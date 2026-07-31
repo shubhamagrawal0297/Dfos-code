@@ -206,11 +206,41 @@ PHP;
         display: flex;
         align-items: center;
         flex-wrap: nowrap;
-        gap: 6px;
+        gap: 8px;
     }
-    .data-api-action-cell .dropdown {
-        margin-top: 0 !important;
+    .data-api-edit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.25;
+        color: #45464E;
+        background: #fff;
+        border: 1px solid #E8EAEF;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none !important;
+        white-space: nowrap;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        vertical-align: middle;
+    }
+    .data-api-edit-btn:hover,
+    .data-api-edit-btn:focus {
+        color: #45464E;
+        background: #F3F4F6;
+        border-color: #D1D5DB;
+        outline: none;
+        box-shadow: 0 1px 4px rgba(16, 24, 40, 0.06);
+    }
+    .data-api-edit-btn img {
+        width: 15px;
+        height: 15px;
         flex-shrink: 0;
+        display: block;
+        opacity: 0.85;
     }
     .data-api-test-btn {
         display: inline-flex;
@@ -714,21 +744,11 @@ $isDataApiEdit = isset($edit_data) && !empty($edit_data);
                     <tr>
                         <td>
                             <div class="data-api-action-cell">
-                                <div class="dropdown">
-                                    <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-                                        <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
-                                    </a>
-                                    <div class="dropdown-menu dropdown-menu-right">
-                                    <?php
-                                    // if($value->user_id == $this->user_id)
-                                    // {
-                                    ?>
-                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/data_api_builder?file=<?=$value->name . '.php';?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
-                                    <?php
-                                    // }
-                                    ?>
-                                    </div>
-                                </div>
+                                <a title="Edit API" class="data-api-edit-btn editFile"
+                                    href="<?= site_url(); ?>admin/data_api_builder?file=<?= $value->name . '.php'; ?>">
+                                    <img src="<?= site_url(); ?>assets/image_used/edit.svg" alt="" aria-hidden="true">
+                                    Edit
+                                </a>
                                 <?php if ($canTestApi): ?>
                                 <a title="Test API" href="#" class="data-api-test-btn test-api-btn"
                                     data-api-name="<?= htmlspecialchars($value->name, ENT_QUOTES, 'UTF-8'); ?>"
