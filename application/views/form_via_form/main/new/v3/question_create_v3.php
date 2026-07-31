@@ -352,13 +352,71 @@ $(document).ready(function() {
     // Base URL for AJAX calls
     const baseUrl = '<?= site_url(); ?>';
 
-    //@kiran@31072026#fvfSaveQuestionsScrollRestore - After Save Questions refresh, jump to bottom (Save button area)
-    if (sessionStorage.getItem('fvfQuestionCreateScrollBottom') === '1') {
-        sessionStorage.removeItem('fvfQuestionCreateScrollBottom');
+    //@kiran@31072026#fvfSaveQuestionsScrollRestore - After Save Questions, scroll to last added/updated question
+    const scrollTargetKey = 'fvfQuestionCreateScrollTarget_<?= (int)$form_id; ?>_<?= (int)$section_id; ?>';
+    let lastTouchedFieldId = null;
+    let lastTouchedQuestionText = '';
+
+    function restoreScrollToLastQuestion() {
+        let target = null;
+        try {
+            const raw = sessionStorage.getItem(scrollTargetKey);
+            if (!raw) {
+                return;
+            }
+            sessionStorage.removeItem(scrollTargetKey);
+            target = JSON.parse(raw);
+        } catch (e) {
+            return;
+        }
+        if (!target) {
+            return;
+        }
+
         setTimeout(function() {
-            window.scrollTo(0, document.body.scrollHeight);
-        }, 100);
+            let $row = $();
+            const fieldId = target.fieldId ? String(target.fieldId) : '';
+            const questionText = target.questionText ? String(target.questionText).trim() : '';
+
+            // Existing saved questions keep the same field ID after reload
+            if (fieldId && fieldId.indexOf('new_') !== 0) {
+                $row = $('#row_' + fieldId);
+            }
+
+            // New questions get a DB ID after save — match by question text
+            if (!$row.length && questionText) {
+                $('#questionsTableBody tr:not(#emptyRowMessage)').each(function() {
+                    const rowText = $(this).find('.question-text').val();
+                    if (rowText && String(rowText).trim() === questionText) {
+                        $row = $(this);
+                        return false;
+                    }
+                });
+            }
+
+            // Fallback: last row (typical when adding a new question at the bottom)
+            if (!$row.length) {
+                $row = $('#questionsTableBody tr:not(#emptyRowMessage)').last();
+            }
+
+            if ($row.length && $row[0]) {
+                $row[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const restoreFieldId = $row.data('field-id');
+                if (restoreFieldId) {
+                    highlightRow(restoreFieldId);
+                }
+            }
+        }, 150);
     }
+
+    restoreScrollToLastQuestion();
+
+    // Track last question the user added/edited so we can return there after save
+    $(document).on('focus input change', '.question-text, .answer-type, .tag-id', function() {
+        const $row = $(this).closest('tr');
+        lastTouchedFieldId = $row.data('field-id');
+        lastTouchedQuestionText = ($row.find('.question-text').val() || '').trim();
+    });
 
     // Initialize Select2 for existing answer type dropdowns
     initializeSelect2();
@@ -513,8 +571,20 @@ $(document).ready(function() {
                 firstError.closest('tr')[0].scrollIntoView({ behavior: 'smooth' });
             }
         } else {
-            //@kiran@31072026#fvfSaveQuestionsScrollRestore - Flag so page scrolls to bottom after reload
-            sessionStorage.setItem('fvfQuestionCreateScrollBottom', '1');
+            //@kiran@31072026#fvfSaveQuestionsScrollRestore - Remember last added/updated question for post-save scroll
+            const $fallbackRow = $('#questionsTableBody tr:not(#emptyRowMessage)').filter(function() {
+                return String($(this).data('field-id')).indexOf('new_') === 0;
+            }).last();
+            const $targetRow = lastTouchedFieldId
+                ? $('#questionsTableBody tr[data-field-id="' + lastTouchedFieldId + '"]')
+                : ($fallbackRow.length ? $fallbackRow : $('#questionsTableBody tr:not(#emptyRowMessage)').last());
+
+            try {
+                sessionStorage.setItem(scrollTargetKey, JSON.stringify({
+                    fieldId: $targetRow.data('field-id') || lastTouchedFieldId || '',
+                    questionText: ($targetRow.find('.question-text').val() || lastTouchedQuestionText || '').trim()
+                }));
+            } catch (err) {}
 
             // Log form data before submission
             console.log('Form submitted with data:');
