@@ -4083,8 +4083,11 @@ $route['admin/pqcs/vendor-material/template'] = 'admin/settings/pqcs/PqcsVendorM
 //@bhavesh@23072026 - Amber API's
 // Amber external partner APIs (isolated auth/config)
 $route['api/v4/amber/authenticate'] = 'api/v4/AmberDataApiController/authenticate';
-$route['api/v4/amber/master-data'] = 'api/v4/AmberDataApiController/masterData';
-$route['api/v4/amber/machine/latest-data'] = 'api/v4/AmberDataApiController/latestData';
-$route['api/v4/amber/machine/history-data'] = 'api/v4/AmberDataApiController/historyData';
+$route['api/v4/amber/Jhajjar-1/master-data'] = 'api/v4/AmberDataApiController/masterData/Jhajjar-1';
+$route['api/v4/amber/Jhajjar-1/machine/latest-data'] = 'api/v4/AmberDataApiController/latestData/Jhajjar-1';
+$route['api/v4/amber/Jhajjar-1/machine/history-data'] = 'api/v4/AmberDataApiController/historyData/Jhajjar-1';
+$route['api/v4/amber/Jhajjar-2/master-data'] = 'api/v4/AmberDataApiController/masterData/Jhajjar-2';
+$route['api/v4/amber/Jhajjar-2/machine/latest-data'] = 'api/v4/AmberDataApiController/latestData/Jhajjar-2';
+$route['api/v4/amber/Jhajjar-2/machine/history-data'] = 'api/v4/AmberDataApiController/historyData/Jhajjar-2';
 //@end@bhavesh@23072026 - Amber API's
 ?>

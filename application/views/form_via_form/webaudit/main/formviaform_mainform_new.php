@@ -150,68 +150,84 @@ foreach ($form_list as $key => $value_f) {
 		form_unique_number = <?=$form_unique_number?>;
 	<?php } ?>
 
+	//@mitesh@30072026#FormListScrollVanish - Search resets list; scroll only appends load-more
 	function searchFilter(){
-		var filter_search = $('#formFilter').val();
-		if(filter_search != undefined || filter_search != ''){
-			var offset = 0;
-		}
-		$('.loadMore').attr('rel',0)
-		formList();
+		$('.loadMore').attr('rel', 0);
+		formList({ reset: true });
 	}
 
 	let isLoading = false;
-	$(window).on('scroll', function () {
-		if (isLoading) return;
-		// Check if user reached near bottom
-		if ($(window).scrollTop() + $(window).height() >= $(document).height() - 100) {
-			let $btn = $('.loadMore');
+	let hasMoreData = <?= !empty($is_more_data) ? 'true' : 'false' ?>; //@mitesh@30072026#FormListScrollVanish
+	let xhr;
 
-			if ($btn.length && $btn.attr('rel')) {
-				isLoading = true;
-				formList();
-			}
+	$(window).on('scroll', function () {
+		//@mitesh@30072026#FormListScrollVanish - Do not treat rel="0" as load-more; only when more pages exist
+		if (isLoading || !hasMoreData) return;
+		if ($(window).scrollTop() + $(window).height() >= $(document).height() - 100) {
+			isLoading = true;
+			formList({ reset: false });
 		}
 	});
 
-	let xhr;
-	function formList(){
+	function formList(opts){
+		opts = opts || {};
+		var reset = !!opts.reset;
+
 		if (xhr && xhr.readyState !== 4) {
-			// If so, abort it
 			xhr.abort();
 		}
 		var filter_search = $('#formFilter').val();
 		var offset = $('.loadMore').attr('rel');
-		if(offset == 0){
+
+		//@mitesh@30072026#FormListScrollVanish - Never clear existing rows on infinite scroll.
+		// Clearing only on explicit search/reset prevents the list vanishing while scrolling.
+		if (reset) {
 			$(".section-list-container").html('');
+			hasMoreData = true;
+		} else {
+			var offsetNum = parseInt(offset, 10);
+			//@mitesh@30072026#FormListScrollVanish - Skip refetch of first page while list already rendered
+			if ((!offsetNum || offsetNum === 0) && $(".section-list-container").children().length > 0) {
+				isLoading = false;
+				return;
+			}
 		}
-		$('.loadMore').hide();
-		xhr =  $.ajax({
+
+		xhr = $.ajax({
 			type: 'POST',
 			url: site_url+'admin/form_via_form/webaudit/FormViaFormWebController/formViaFormMainListFilter',
 			data:{offset:offset, filter_search:filter_search,theme:'new'},   
 			success:function(data){
-				data = JSON.parse(data);
+				try {
+					data = (typeof data === 'string') ? JSON.parse(data) : data;
+				} catch (e) {
+					isLoading = false;
+					return;
+				}
 				if(data && data.status)
 				{
-					$(".section-list-container").append(data.data);
-					$('.loadMore').attr('rel',data.offset);
-					
-					if(!data.is_more_data){
-						//$('.loadMore').hide()
-						isLoading = true;
+					if (reset) {
+						$(".section-list-container").html(data.data || '');
+					} else {
+						$(".section-list-container").append(data.data);
 					}
-					else {
-						//$('.loadMore').show()
-						isLoading = false;
+					if (typeof data.offset !== 'undefined' && data.offset !== null && data.offset !== '') {
+						$('.loadMore').attr('rel', data.offset);
 					}
+					hasMoreData = !!data.is_more_data;
+					isLoading = false;
 				}
 				else {
-					//$('.loadMore').hide();
-					isLoading = true;
+					if (reset) {
+						hasMoreData = false;
+					}
+					isLoading = false;
 				}
 			},
-			error: function () {
-				isLoading = true;
+			error: function (jqXHR, textStatus) {
+				//@mitesh@30072026#FormListScrollVanish - Ignore abort from a newer request; allow retry otherwise
+				if (textStatus === 'abort') return;
+				isLoading = false;
 			}
 		});
 

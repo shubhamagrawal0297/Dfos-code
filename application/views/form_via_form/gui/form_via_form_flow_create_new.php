@@ -2341,7 +2341,8 @@
             return false;
         }
 
-        if(bot != ''){
+        //@kiran@28072026 - Green only when both bot name and bot URL are present
+        if(bot != '' && botURL != ''){
             $('#node-'+modelCnt[1]).find('color').removeClass('grayColor');
             $('#node-'+modelCnt[1]).find('color').addClass('greenColor');
         }else{
@@ -3473,8 +3474,15 @@
                     $('#node-<?=$nvalue->node2?>').find('.title-box > img').addClass('botShow');
                     //End Node Label and click event arrangment
                     <?php 
-                        if($nvalue->typeName != ''){?>
-                          $('#node-<?=$nvalue->node2?>').find('.botShowText').text(`<?=$botExitsData->bot_name?>`);//@kiran@01072024#botApiImplementation
+                        //@kiran@28072026 - Green only when bot node exists on form AND active bot_configurations has bot_name + bot_url
+                        $botFormId = $nvalue->left_node_id;
+                        $botNodeExists = false;
+                        if($botFormId){
+                            $botNodeExists = $this->db->query("SELECT fvf_node_connector_id FROM form_via_form_node_connector WHERE left_node_id = {$botFormId} AND nodeName = 'bot'")->row();
+                        }
+                        $isBotConfigured = ($botNodeExists && $botExitsData && !empty($botExitsData->bot_name) && !empty($botExitsData->bot_url));
+                        if($isBotConfigured){?>
+                          $('#node-<?=$nvalue->node2?>').find('.botShowText').text(`<?=addslashes($botExitsData->bot_name)?>`);//@kiran@01072024#botApiImplementation
                           $('#node-<?=$nvalue->node2?>').find('.botShowText').append('<color class="greenColor"></color>');
                         <?php 
                     }?>
