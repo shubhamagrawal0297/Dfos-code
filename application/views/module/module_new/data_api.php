@@ -124,6 +124,84 @@ PHP;
         border: 1px solid #ddd;
         font-size: 14px;
     }
+    #apiTestResultBody {
+        max-height: 320px;
+        overflow: auto;
+        background: #1e1e1e;
+        color: #d4d4d4;
+        padding: 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    .api-test-status-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 12px;
+    }
+    .api-test-status-success {
+        background: #34bfa3;
+        color: #fff;
+    }
+    .api-test-status-error {
+        background: #f4516c;
+        color: #fff;
+    }
+    #apiTestModal .modal-body {
+        padding: 0 24px 24px 24px;
+    }
+    #apiTestModal .modal-body .form-group {
+        margin-bottom: 20px;
+    }
+    #apiTestModal .modal-body .form-group:last-child {
+        margin-bottom: 0;
+    }
+    #apiTestModal .modal-body label.form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+    #apiTestModal .modal-footer {
+        border-top: 1px solid #E1E2E9;
+        padding: 16px 24px 24px;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    #apiTestModal .modal-footer .btn {
+        min-width: 100px;
+        margin: 0;
+    }
+    #apiTestResultSection {
+        margin-top: 8px;
+        padding-top: 16px;
+    }
+    #apiTestResultSection hr {
+        margin: 0 0 16px 0;
+        border-color: #E1E2E9;
+    }
+    #apiTestResultMessage {
+        color: #45464E;
+        font-size: 14px;
+    }
+    #test_simple_fields .test-section-title {
+        font-weight: 600;
+        color: #45464E;
+        margin: 16px 0 12px;
+        font-size: 14px;
+    }
+    #test_simple_fields .test-section-title:first-child {
+        margin-top: 0;
+    }
+    #test_advanced_toggle {
+        color: #5570F1;
+        cursor: pointer;
+        font-size: 13px;
+        display: inline-block;
+        margin-top: 8px;
+    }
     /* end */
 </style>
 <div class="m-content">
@@ -311,6 +389,14 @@ PHP;
                                     // {
                                     ?>
                                     <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/data_api_builder?file=<?=$value->name . '.php';?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
+                                    <?php if (in_array($value->method, array('GET', 'VALIDATION', 'POST'), true)): ?>
+                                    <a title="Test API" href="#" class="dropdown-item test-api-btn"
+                                        data-api-name="<?= htmlspecialchars($value->name, ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-method="<?= htmlspecialchars($value->method, ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-parameters="<?= htmlspecialchars($value->parameters ?? '[]', ENT_QUOTES, 'UTF-8'); ?>">
+                                        <img src="<?= site_url(); ?>assets/image_used/Search.svg?>" alt="Test" class="ml-0"> Test API
+                                    </a>
+                                    <?php endif; ?>
                                     <!-- <a title="Delete" class="dropdown-item deleteFile" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a> -->
                                     <?php
                                     // }
@@ -330,6 +416,83 @@ PHP;
         </div>
     </div>
 
+
+    <div class="modal fade" id="apiTestModal" tabindex="-1" role="dialog" aria-labelledby="apiTestModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="apiTestModalLabel">Test API</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="api-test-modal-content">
+                    <input type="hidden" id="test_api_name" value="">
+                    <input type="hidden" id="test_request_type" value="">
+
+                    <div class="form-group">
+                        <label class="form-label">API Name</label>
+                        <input type="text" class="form-control m-input" id="test_api_name_display" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Request Type</label>
+                        <input type="text" class="form-control m-input" id="test_request_type_display" readonly>
+                    </div>
+
+                    <div id="test_argument_fields"></div>
+
+                    <div id="test_simple_fields"></div>
+                    <div id="test_simple_fields_message" class="text-muted" style="display:none; font-size: 13px;"></div>
+
+                    <div id="test_advanced_fields" style="display:none;">
+                        <div id="test_validation_fields" style="display:none;">
+                            <div class="form-group">
+                                <label class="form-label">form_answer_json <span class="text-danger">*</span></label>
+                                <textarea class="form-control m-input" id="test_form_answer_json" rows="6" placeholder='[{"section_id": 1, "question_array": [[{"fvf_main_field_id": "123", "answer": "sample"}]]}]'></textarea>
+                            </div>
+                        </div>
+
+                        <div id="test_drilldown_fields" style="display:none;">
+                            <div class="form-group">
+                                <label class="form-label">selected_values <span class="text-danger">*</span></label>
+                                <textarea class="form-control m-input" id="test_selected_values" rows="6" placeholder='{"section_key": [{"question_id": "1", "answer": "sample"}]}'></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">current_section_key <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control m-input" id="test_current_section_key" placeholder="section_key">
+                            </div>
+                        </div>
+
+                        <div id="test_infra_data_field" style="display:none;">
+                            <div class="form-group">
+                                <label class="form-label">infra_data (optional JSON)</label>
+                                <textarea class="form-control m-input" id="test_infra_data" rows="3" placeholder='{"plant_id": "1"}'></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#" id="test_advanced_toggle" style="display:none;">Show advanced JSON options</a>
+
+                    <div id="apiTestResultSection" style="display:none;">
+                        <hr>
+                        <div class="d-flex align-items-center mb-2">
+                            <strong class="mr-2">Result</strong>
+                            <span id="apiTestStatusBadge" class="api-test-status-badge"></span>
+                            <span id="apiTestExecutionTime" class="ml-auto text-muted" style="font-size: 12px;"></span>
+                        </div>
+                        <div id="apiTestResultMessage" class="mb-2"></div>
+                        <pre id="apiTestResultBody"></pre>
+                    </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-success" id="runApiTestBtn">Run Test</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </div>
 
@@ -529,6 +692,282 @@ PHP;
             }
             $(this).closest('.argument_row').remove();
         }
+    });
+
+
+    function getApiMethodLabel(method) {
+        if (method === 'POST') {
+            return 'DrillDown';
+        }
+        if (method === 'VALIDATION') {
+            return 'Validation';
+        }
+        return method;
+    }
+
+    function resetApiTestResult() {
+        $('#apiTestResultSection').hide();
+        $('#apiTestStatusBadge').removeClass('api-test-status-success api-test-status-error').text('');
+        $('#apiTestExecutionTime').text('');
+        $('#apiTestResultMessage').text('');
+        $('#apiTestResultBody').text('');
+    }
+
+    function escapeHtml(value) {
+        return $('<div>').text(value || '').html();
+    }
+
+    function getVariableTypeLabel(type) {
+        if (type === 'option_question') {
+            return 'Option question';
+        }
+        if (type === 'sum') {
+            return 'Sum field';
+        }
+        return 'Field';
+    }
+
+    function buildSimpleTestFields(config, method) {
+        var html = '';
+        var hasFields = false;
+
+        if (config.arguments && config.arguments.length > 0) {
+            hasFields = true;
+            html += '<div class="test-section-title">Arguments</div>';
+            html += '<p class="text-muted mb-3" style="font-size: 13px;">Enter values for the arguments configured in this API.</p>';
+            config.arguments.forEach(function(argKey) {
+                html += '<div class="form-group">';
+                html += '<label class="form-label">' + escapeHtml(argKey) + '</label>';
+                html += '<input type="text" class="form-control m-input test-simple-input" data-field-type="arg" data-field-key="' + escapeHtml(argKey) + '" placeholder="Enter value for ' + escapeHtml(argKey) + '">';
+                html += '</div>';
+            });
+        }
+
+        if (config.variables && config.variables.length > 0) {
+            hasFields = true;
+            html += '<div class="test-section-title">Test Values</div>';
+            html += '<p class="text-muted mb-3" style="font-size: 13px;">Enter sample values for the variables defined in this API.</p>';
+            config.variables.forEach(function(variable) {
+                html += '<div class="form-group">';
+                html += '<label class="form-label">' + escapeHtml(variable.key) + ' <small class="text-muted">(' + getVariableTypeLabel(variable.type) + ')</small></label>';
+                html += '<input type="text" class="form-control m-input test-simple-input" data-field-type="var" data-field-key="' + escapeHtml(variable.key) + '" placeholder="Enter test value">';
+                html += '</div>';
+            });
+        }
+
+        if (config.infra_fields && config.infra_fields.length > 0) {
+            hasFields = true;
+            html += '<div class="test-section-title">Infra Data (optional)</div>';
+            config.infra_fields.forEach(function(infraKey) {
+                html += '<div class="form-group">';
+                html += '<label class="form-label">' + escapeHtml(infraKey) + '</label>';
+                html += '<input type="text" class="form-control m-input test-simple-input" data-field-type="infra" data-field-key="' + escapeHtml(infraKey) + '" placeholder="Enter value for ' + escapeHtml(infraKey) + '">';
+                html += '</div>';
+            });
+        }
+
+        $('#test_simple_fields').html(html);
+
+        if (!hasFields) {
+            $('#test_simple_fields_message').text('No test variables were found in this API. Use advanced JSON options below.').show();
+        } else {
+            $('#test_simple_fields_message').hide();
+        }
+
+        return hasFields;
+    }
+
+    function configureAdvancedFields(method, showByDefault) {
+        $('#test_validation_fields').hide();
+        $('#test_drilldown_fields').hide();
+        $('#test_infra_data_field').hide();
+
+        if (method === 'VALIDATION') {
+            $('#test_validation_fields').show();
+        } else if (method === 'POST') {
+            $('#test_drilldown_fields').show();
+            $('#test_infra_data_field').show();
+        } else if (method === 'GET') {
+            $('#test_infra_data_field').show();
+        }
+
+        if (showByDefault) {
+            $('#test_advanced_fields').show();
+            $('#test_advanced_toggle').text('Hide advanced JSON options');
+        } else {
+            $('#test_advanced_fields').hide();
+            $('#test_advanced_toggle').text('Show advanced JSON options');
+        }
+    }
+
+    $(document).on('click', '.test-api-btn', function(e) {
+        e.preventDefault();
+
+        var apiName = $(this).data('api-name');
+        var method = $(this).data('method');
+        var $btn = $(this);
+
+        $('#test_api_name').val(apiName);
+        $('#test_request_type').val(method);
+        $('#test_api_name_display').val(apiName);
+        $('#test_request_type_display').val(getApiMethodLabel(method));
+
+        $('#test_argument_fields').empty();
+        $('#test_simple_fields').empty();
+        $('#test_simple_fields_message').hide().text('');
+        $('#test_form_answer_json').val('');
+        $('#test_selected_values').val('');
+        $('#test_current_section_key').val('');
+        $('#test_infra_data').val('');
+        $('#test_advanced_fields').hide();
+        $('#test_advanced_toggle').hide();
+        resetApiTestResult();
+
+        $('#apiTestModal').modal('show');
+        $('#runApiTestBtn').prop('disabled', true).text('Loading...');
+
+        $.ajax({
+            url: "<?= site_url('admin/data_api/test_fields'); ?>",
+            type: "POST",
+            data: {
+                api_name: apiName,
+                request_type: method,
+                csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
+            },
+            dataType: "json",
+            success: function(response) {
+                if (response.status !== 'success') {
+                    alert(response.message || 'Unable to load test fields.');
+                    $('#apiTestModal').modal('hide');
+                    return;
+                }
+
+                var hasSimpleFields = buildSimpleTestFields(response, method);
+                configureAdvancedFields(method, !hasSimpleFields);
+                $('#test_advanced_toggle').show();
+            },
+            error: function() {
+                alert('Unable to load test fields.');
+                $('#apiTestModal').modal('hide');
+            },
+            complete: function() {
+                $('#runApiTestBtn').prop('disabled', false).text('Run Test');
+            }
+        });
+    });
+
+    $('#test_advanced_toggle').on('click', function(e) {
+        e.preventDefault();
+        if ($('#test_advanced_fields').is(':visible')) {
+            $('#test_advanced_fields').hide();
+            $(this).text('Show advanced JSON options');
+        } else {
+            $('#test_advanced_fields').show();
+            $(this).text('Hide advanced JSON options');
+        }
+    });
+
+    $('#runApiTestBtn').on('click', function() {
+        var apiName = $('#test_api_name').val();
+        var requestType = $('#test_request_type').val();
+        var useAdvancedJson = $('#test_advanced_fields').is(':visible') ? '1' : '0';
+        var postData = {
+            api_name: apiName,
+            request_type: requestType,
+            use_advanced_json: useAdvancedJson,
+            csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
+        };
+
+        $('.test-simple-input[data-field-type="arg"]').each(function() {
+            postData['test_arg_' + $(this).data('field-key')] = $(this).val();
+        });
+
+        if (useAdvancedJson === '1') {
+            if (requestType === 'GET') {
+                postData.infra_data = $('#test_infra_data').val();
+            } else if (requestType === 'VALIDATION') {
+                postData.form_answer_json = $('#test_form_answer_json').val();
+            } else if (requestType === 'POST') {
+                postData.selected_values = $('#test_selected_values').val();
+                postData.current_section_key = $('#test_current_section_key').val();
+                postData.infra_data = $('#test_infra_data').val();
+            }
+        } else {
+            $('.test-simple-input[data-field-type="var"], .test-simple-input[data-field-type="infra"]').each(function() {
+                var fieldType = $(this).data('field-type');
+                var fieldKey = $(this).data('field-key');
+                var fieldValue = $(this).val();
+
+                if (fieldType === 'infra') {
+                    postData['test_infra_' + fieldKey] = fieldValue;
+                } else {
+                    postData['test_var_' + fieldKey] = fieldValue;
+                }
+            });
+        }
+
+        resetApiTestResult();
+        $('#runApiTestBtn').prop('disabled', true).text('Running...');
+
+        $.ajax({
+            url: "<?= site_url('admin/data_api/test'); ?>",
+            type: "POST",
+            data: postData,
+            dataType: "json",
+            success: function(response) {
+                var httpCode = response.http_code || 500;
+                var isSuccess = response.status === 'success';
+                var badgeClass = isSuccess ? 'api-test-status-success' : 'api-test-status-error';
+
+                $('#apiTestStatusBadge')
+                    .addClass(badgeClass)
+                    .text('HTTP ' + httpCode);
+
+                if (response.execution_time_ms !== undefined) {
+                    $('#apiTestExecutionTime').text(response.execution_time_ms + ' ms');
+                }
+
+                $('#apiTestResultMessage').text(response.message || '');
+
+                if (response.body !== null && response.body !== undefined && response.body !== '') {
+                    if (typeof response.body === 'object') {
+                        $('#apiTestResultBody').text(JSON.stringify(response.body, null, 2));
+                    } else {
+                        $('#apiTestResultBody').text(response.body);
+                    }
+                } else {
+                    $('#apiTestResultBody').text('No response body returned.');
+                }
+
+                $('#apiTestResultSection').show();
+            },
+            error: function(xhr) {
+                var message = 'Unable to run API test.';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    message = xhr.responseJSON.message;
+                }
+
+                $('#apiTestStatusBadge')
+                    .addClass('api-test-status-error')
+                    .text('HTTP ' + (xhr.status || 500));
+                $('#apiTestResultMessage').text(message);
+
+                if (xhr.responseJSON && xhr.responseJSON.body) {
+                    if (typeof xhr.responseJSON.body === 'object') {
+                        $('#apiTestResultBody').text(JSON.stringify(xhr.responseJSON.body, null, 2));
+                    } else {
+                        $('#apiTestResultBody').text(xhr.responseJSON.body);
+                    }
+                } else if (xhr.responseText) {
+                    $('#apiTestResultBody').text(xhr.responseText);
+                }
+
+                $('#apiTestResultSection').show();
+            },
+            complete: function() {
+                $('#runApiTestBtn').prop('disabled', false).text('Run Test');
+            }
+        });
     });
 
 
