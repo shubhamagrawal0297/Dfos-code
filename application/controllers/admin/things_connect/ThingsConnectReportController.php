@@ -309,7 +309,7 @@
             }
             // echo $this->db->last_query();
             // echo "<pre>";print_r($this->data['shift_list']);exit;
-            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","reason_type","downtime","*",array("company_id"=>$this->company_id,"module_id"=>$this->module_id));
+            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","reason_type","downtime","*",array("deleted_at"=>"0000-00-00 00:00:00","company_id"=>$this->company_id,"module_id"=>$this->module_id));
 
             $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_report"));  
             
@@ -899,7 +899,7 @@
             }
             
             // Fetch downtime reasons
-            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master", "reason_type", "downtime", "*",array("company_id" => $this->company_id, "module_id" => $this->module_id));
+            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master", "reason_type", "downtime", "*",array("deleted_at"=>"0000-00-00 00:00:00","company_id" => $this->company_id, "module_id" => $this->module_id));
             
             $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_report"));  
 
@@ -1787,7 +1787,7 @@
                 5 => 'model',
                 6 => 'loss_start_time',
                 7 => 'loss_end_time',
-                8 => 'total_loss_time'
+                8 => 'loss_time'
             ];
             $orderColumn = $columnMap[$orderColumnIndex] ?? 'loss_start_time';
 
@@ -1827,7 +1827,6 @@
 
             echo json_encode($response);
         }
-
         public function getProductionLossData(){
             $row_id = $this->input->get('row_id');
             $this->data['loss_category'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220863,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
