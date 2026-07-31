@@ -69,16 +69,36 @@ if (!empty($question->is_info_display_view)) {
 }
 $has_info_content = !empty($info_bullets);
 
-//@kiran@22072026#fvfMobilePreviewQuestionImage - Show question_image (fvf_main_field_image) between info bullets and answer field
-$question_image_file = !empty($question->fvf_main_field_image) ? trim((string)$question->fvf_main_field_image) : '';
-$question_image_src = '';
-if ($question_image_file !== '') {
-    if (preg_match('#^https?://#i', $question_image_file)) {
-        $question_image_src = $question_image_file;
-    } else {
-        $question_image_src = site_url() . FVF_QUESTION_IMAGE_PATH . $question_image_file;
+//@kiran@22072026#fvfMobilePreviewQuestionImage
+//@kiran@31072026#fvfMobilePreviewQuestionMedia - Show all attached question media (image / video / pdf / excel) in one row
+$resolveQuestionMediaUrl = function ($value, $relativeBase) {
+    $value = trim((string)$value);
+    if ($value === '') {
+        return '';
     }
-}
+    if (preg_match('#^https?://#i', $value)) {
+        return $value;
+    }
+    return site_url() . $relativeBase . ltrim($value, '/');
+};
+
+$question_image_src = $resolveQuestionMediaUrl(
+    isset($question->fvf_main_field_image) ? $question->fvf_main_field_image : '',
+    FVF_QUESTION_IMAGE_PATH
+);
+$question_video_src = $resolveQuestionMediaUrl(
+    isset($question->fvf_main_field_video) ? $question->fvf_main_field_video : '',
+    IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/question_video/'
+);
+$question_pdf_src = $resolveQuestionMediaUrl(
+    isset($question->fvf_main_field_pdf) ? $question->fvf_main_field_pdf : '',
+    IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/question_pdf/'
+);
+$question_excel_src = $resolveQuestionMediaUrl(
+    isset($question->fvf_main_field_excel) ? $question->fvf_main_field_excel : '',
+    IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/question_excel/'
+);
+$has_question_media = ($question_image_src !== '' || $question_video_src !== '' || $question_pdf_src !== '' || $question_excel_src !== '');
 ?>
 <div class="mobile-preview-card">
     <div class="mobile-preview-card-header">
@@ -98,9 +118,34 @@ if ($question_image_file !== '') {
         </ul>
     <?php endif; ?>
 
-    <?php if ($question_image_src !== '') : ?>
-        <div class="mobile-preview-question-image-wrap">
-            <img class="mobile-preview-question-image" src="<?= htmlspecialchars($question_image_src); ?>" alt="Question Image" title="Question Image">
+    <?php if ($has_question_media) : ?>
+        <div class="mobile-preview-question-media-row">
+            <?php if ($question_image_src !== '') : ?>
+                <a class="mobile-preview-question-media-item" href="<?= htmlspecialchars($question_image_src); ?>" target="_blank" title="Question Image">
+                    <img class="mobile-preview-question-media-thumb" src="<?= htmlspecialchars($question_image_src); ?>" alt="Question Image">
+                </a>
+            <?php endif; ?>
+            <?php if ($question_video_src !== '') : ?>
+                <a class="mobile-preview-question-media-item mobile-preview-question-media-video" href="<?= htmlspecialchars($question_video_src); ?>" target="_blank" title="Question Video">
+                    <video class="mobile-preview-question-media-thumb" src="<?= htmlspecialchars($question_video_src); ?>" muted preload="metadata"></video>
+                    <span class="mobile-preview-question-media-play"><i class="fa fa-play"></i></span>
+                </a>
+            <?php endif; ?>
+            <?php if ($question_pdf_src !== '') : ?>
+                <a class="mobile-preview-question-media-item mobile-preview-question-media-file" href="<?= htmlspecialchars($question_pdf_src); ?>" target="_blank" title="Question PDF">
+                    <span class="mobile-preview-question-media-file-icon is-pdf">
+                        <i class="fa fa-file-text"></i>
+                        <span>PDF</span>
+                    </span>
+                </a>
+            <?php endif; ?>
+            <?php if ($question_excel_src !== '') : ?>
+                <a class="mobile-preview-question-media-item mobile-preview-question-media-file" href="<?= htmlspecialchars($question_excel_src); ?>" target="_blank" title="Question Excel">
+                    <span class="mobile-preview-question-media-file-icon is-excel">
+                        <i class="fa fa-file"></i>
+                    </span>
+                </a>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 

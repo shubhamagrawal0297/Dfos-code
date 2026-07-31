@@ -7,6 +7,18 @@ $current_section_name = isset($sectionData->fvf_section_name) ? $sectionData->fv
 $current_section_id = isset($current_section_id) ? (int)$current_section_id : 0;
 $preview_mode = isset($preview_mode) ? $preview_mode : 'all-sections'; //@kiran@21072026#fvfMobilePreviewSectionList - 'all-sections' | 'section-detail'
 $setup_infra_fields = isset($setup_infra_fields) ? $setup_infra_fields : []; //@kiran@21072026#fvfMobilePreviewSetupInfra
+//@kiran@31072026#fvfMobilePreviewFooterButtons - Dynamic footer buttons from questions API other_data
+$footer_buttons = isset($footer_buttons) && is_array($footer_buttons) ? $footer_buttons : array(
+    'show_preview' => true,
+    'show_draft' => true,
+    'show_submit' => true,
+    'preview_label' => 'Preview',
+    'draft_label' => 'Save as draft',
+    'submit_label' => 'Submit',
+);
+$has_footer_buttons = !empty($footer_buttons['show_preview'])
+    || !empty($footer_buttons['show_draft'])
+    || !empty($footer_buttons['show_submit']);
 $display_question_count = min(1, $total_question_count);
 $progress_percent = $total_question_count > 0 ? min(100, round(($display_question_count / $total_question_count) * 100)) : 0;
 ?>
@@ -82,6 +94,12 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         font-size: 11px;
         padding: 4px 8px;
         min-width: 48px;
+    }
+    .mobile-preview-header-back {
+        border: none;
+        min-width: 24px;
+        padding: 4px 6px;
+        font-size: 16px;
     }
     .mobile-preview-back-to-sections {
         cursor: pointer;
@@ -550,7 +568,94 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
         font-size: 12px;
         line-height: 1.5;
     }
-    /*@kiran@22072026#fvfMobilePreviewQuestionImage - Question image between info bullets and answer field*/
+    /*@kiran@22072026#fvfMobilePreviewQuestionImage
+      @kiran@31072026#fvfMobilePreviewQuestionMedia - Horizontal row for image / video / pdf / excel (matches mobile app)*/
+    .mobile-preview-question-media-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 8px;
+        padding: 8px 14px 4px;
+    }
+    .mobile-preview-question-media-item {
+        position: relative;
+        width: 72px;
+        height: 72px;
+        border-radius: 4px;
+        overflow: hidden;
+        background: #e5e7eb;
+        flex-shrink: 0;
+        display: block;
+        text-decoration: none;
+    }
+    .mobile-preview-question-media-thumb {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        background: #111827;
+    }
+    .mobile-preview-question-media-play {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #e53935;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+        pointer-events: none;
+    }
+    .mobile-preview-question-media-play .fa {
+        margin-left: 2px;
+    }
+    .mobile-preview-question-media-file {
+        background: #eef0f3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .mobile-preview-question-media-file-icon {
+        width: 42px;
+        height: 48px;
+        border-radius: 3px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        color: #1e293b;
+        font-size: 28px;
+        line-height: 1;
+    }
+    .mobile-preview-question-media-file-icon.is-pdf {
+        color: #1e3a5f;
+    }
+    .mobile-preview-question-media-file-icon.is-pdf span {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        color: #fff;
+        background: #1e3a5f;
+        padding: 1px 3px;
+        border-radius: 1px;
+        line-height: 1.1;
+    }
+    .mobile-preview-question-media-file-icon.is-excel {
+        color: #111827;
+        font-size: 30px;
+    }
+    /* legacy single-image class kept for safety if older markup is cached */
     .mobile-preview-question-image-wrap {
         display: flex;
         justify-content: center;
@@ -831,7 +936,7 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
             </div>
 
             <div class="mobile-preview-header">
-                <span class="mobile-preview-header-btn<?= $preview_mode === 'section-detail' ? ' mobile-preview-back-to-sections' : ''; ?>"><i class="la la-angle-left"></i></span>
+                <span class="mobile-preview-header-btn mobile-preview-header-back<?= $preview_mode === 'section-detail' ? ' mobile-preview-back-to-sections' : ''; ?>"><i class="la la-angle-left"></i></span>
                 <div class="mobile-preview-header-title"><?= htmlspecialchars($form_name); ?></div>
                 <span class="mobile-preview-header-btn">Clear</span>
             </div>
@@ -904,11 +1009,19 @@ $progress_percent = $total_question_count > 0 ? min(100, round(($display_questio
                 <div class="mobile-preview-scroll-hint">Hover and scroll inside the phone to view all questions</div>
             <?php endif; ?>
 
+            <?php if ($has_footer_buttons) : ?>
             <div class="mobile-preview-footer">
-                <div class="mobile-preview-footer-btn preview">Preview</div>
-                <div class="mobile-preview-footer-btn draft">Save as draft</div>
-                <div class="mobile-preview-footer-btn submit">Submit</div>
+                <?php if (!empty($footer_buttons['show_preview'])) : ?>
+                    <div class="mobile-preview-footer-btn preview"><?= htmlspecialchars($footer_buttons['preview_label']); ?></div>
+                <?php endif; ?>
+                <?php if (!empty($footer_buttons['show_draft'])) : ?>
+                    <div class="mobile-preview-footer-btn draft"><?= htmlspecialchars($footer_buttons['draft_label']); ?></div>
+                <?php endif; ?>
+                <?php if (!empty($footer_buttons['show_submit'])) : ?>
+                    <div class="mobile-preview-footer-btn submit"><?= htmlspecialchars($footer_buttons['submit_label']); ?></div>
+                <?php endif; ?>
             </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>
