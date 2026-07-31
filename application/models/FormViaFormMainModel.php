@@ -2036,6 +2036,9 @@ Class FormViaFormMainModel extends CI_Model
         //@kiran@03072025#feature_answer_remark_label
         $data->answer_remark_label = $question_data->answer_remark_label;
 
+        //@Nilesh@31072026#DynamicRenamingAttachmentLabel
+        $data->attachment_label = $question_data->attachment_label ?? '';
+
         //@kiran@12122025 - is_camera_only added
         $data->is_camera_only = $question_data->is_camera_only;
 
