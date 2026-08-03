@@ -4160,12 +4160,17 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         const inputFiles = this.files;
                         if (inputFiles && inputFiles.length > 0) {
                             const fileNames = Array.from(inputFiles).map(f => f.name).join(', ');
+                            //@Nilesh@31072026#DynamicRenamingAttachmentLabel - use custom label in audit preview if given
+                            const $ansAttachDiv = $(this).closest('[id^="AnswerAttachmentDiv"]');
+                            const previewAttachmentLabel = ($ansAttachDiv.length && $ansAttachDiv.data('attachment-label'))
+                                ? $ansAttachDiv.data('attachment-label')
+                                : 'Attachment';
                             
                             // We only show the "New" text if the preview isn't already handled by a browser preview
                             attachmentHtml += `
                                 <div class="p-1 mb-1" style="border-left:3px solid #28a745; background:#f4fff6;">
                                     <i class="fa fa-paperclip text-success mr-2"></i>
-                                    <small class="text-success">Attachment:</small> <strong>${fileNames}</strong>
+                                    <small class="text-success">${previewAttachmentLabel}:</small> <strong>${fileNames}</strong>
                                 </div>`;
                         }
                     });

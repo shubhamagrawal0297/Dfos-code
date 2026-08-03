@@ -2083,9 +2083,11 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                 <!-- AnswerAttachmentDiv -->
                 <?php
                 if ($value->enable_attachment) {
+                    //@Nilesh@31072026#DynamicRenamingAttachmentLabel - use custom label if given
+                    $attachmentLabel = !empty($value->attachment_label) ? $value->attachment_label : 'Attachment';
                 ?>
-                    <div id="AnswerAttachmentDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" class="mt-3">
-                        <label class="form-label">Attachment
+                    <div id="AnswerAttachmentDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" class="mt-3" data-attachment-label="<?= htmlspecialchars($attachmentLabel, ENT_QUOTES, 'UTF-8'); ?>">
+                        <label class="form-label"><?= $attachmentLabel ?>
                             <?php
                             $helpText = "";
                             if(isset($value->is_attachment_mandatory_required) && $value->is_attachment_mandatory_required==1)
@@ -2099,7 +2101,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             ?>
                             <!-- <span class="sub-label">(<?=$helpText ?>)</span> -->
 
-                            <span class="req-star cursor-pointer label_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" title="Attachment mandatory"><?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? "*" : ""; ?></span>
+                            <span class="req-star cursor-pointer label_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" title="<?= $attachmentLabel ?> mandatory"><?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? "*" : ""; ?></span>
                             <?php
                             if ($answerAttachmentFileUrl) {
                             ?>
