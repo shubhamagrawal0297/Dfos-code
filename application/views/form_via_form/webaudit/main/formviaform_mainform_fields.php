@@ -1588,8 +1588,11 @@ if ($is_open_url) {
                                                                     </div>
 
                                                                     <!-- @maulik@21062024 -->
+                                                                    <?php //@Nilesh@31072026#DynamicRenamingAttachmentLabel
+                                                                    $attachmentLabel = !empty($value->attachment_label) ? $value->attachment_label : 'Attachment';
+                                                                    ?>
                                                                     <div id="AnswerAttachmentDiv<?= $value->fvf_main_field_id; ?>" class="mt-3 ml-3" style="display: <?= $value->enable_attachment ? 'block' : 'none'; ?>;">
-                                                                        <label class="form-label">Attachment <?php
+                                                                        <label class="form-label"><?= $attachmentLabel ?> <?php
                                                                         if($answerAttachmentFileUrl)
                                                                         {
                                                                             ?>
