@@ -4536,7 +4536,7 @@ class UserController extends CI_Controller
             return [];
         }
 
-        return array_values(array_filter(array_map('trim', explode(',', $value)), function ($item) {
+        return array_values(array_filter(array_map('trim', explode('##', $value)), function ($item) {
             return $item !== '';
         }));
     }
