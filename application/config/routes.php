@@ -140,6 +140,8 @@ $route['admin/mapmachine/store'] = 'admin/settings/infra/infraSettings/LocationC
 
 $route['admin/location/csv/add'] = 'admin/settings/infra/infraSettings/LocationController/locationCSV';
 $route['admin/location/csv/store'] = 'admin/settings/infra/infraSettings/LocationController/locationCSVStore';
+$route['admin/location/csv/map/add'] = 'admin/settings/infra/infraSettings/LocationController/machineMapCSV';
+$route['admin/location/csv/map/store'] = 'admin/settings/infra/infraSettings/LocationController/machineMapCSVStore';
 
 $route['admin/location/additionalinfo/add'] = 'admin/settings/infra/infraSettings/LocationController/locationAdditionalInfoAdd';
 $route['admin/location/additionalinfo/store'] = 'admin/settings/infra/infraSettings/LocationController/additionalInfoStore';
