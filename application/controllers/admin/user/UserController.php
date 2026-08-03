@@ -4427,9 +4427,27 @@ class UserController extends CI_Controller
                 $rowUpdated = true;
             }
 
-            $siteId = trim($row['site_id'] ?? '');
-            if ($siteId !== '') {
-                $siteResult = $this->applyMappingSiteUpdate($userId, $siteId, $company_id);
+            $siteIdsRaw = $this->parseMappingCsvIdList($row['site_id'] ?? '');
+            $allowedSiteIds = [];
+            foreach ($siteIdsRaw as $siteIdCandidate) {
+                $siteIdCandidate = (int) $siteIdCandidate;
+                if ($siteIdCandidate <= 0) {
+                    continue;
+                }
+                $site = $this->Sitefunction->fetchData(
+                    'sites',
+                    ['site_id' => $siteIdCandidate, 'company_id' => $company_id, 'deleted_at' => '0000-00-00 00:00:00']
+                )[0] ?? null;
+                if ($site) {
+                    $allowedSiteIds[] = $siteIdCandidate;
+                } else {
+                    $rowWarnings[] = 'Invalid site_id ' . $siteIdCandidate . '.';
+                }
+            }
+            $allowedSiteIds = array_values(array_unique($allowedSiteIds));
+
+            if (!empty($allowedSiteIds)) {
+                $siteResult = $this->applyMappingSiteUpdate($userId, (string) $allowedSiteIds[0], $company_id);
                 if ($siteResult === true) {
                     $rowUpdated = true;
                 } elseif ($siteResult !== false) {
@@ -4437,11 +4455,9 @@ class UserController extends CI_Controller
                 }
             }
 
-            $rowSiteId = $siteId !== '' ? (int) $siteId : (int) ($user->site_id ?? 0);
-
             $plantIds = $this->parseMappingCsvIdList($row['plant_id'] ?? '');
             foreach ($plantIds as $plantId) {
-                $plantResult = $this->mergeMappingPlant($userId, $plantId, $company_id, $rowSiteId);
+                $plantResult = $this->mergeMappingPlant($userId, $plantId, $company_id, $allowedSiteIds);
                 if ($plantResult === true) {
                     $rowUpdated = true;
                 } elseif ($plantResult !== false) {
@@ -4704,7 +4720,7 @@ class UserController extends CI_Controller
         return array_values(array_filter(array_map('trim', explode(',', $assigned->area_assigned))));
     }
 
-    private function mergeMappingPlant($userId, $plantId, $company_id, $rowSiteId = 0)
+    private function mergeMappingPlant($userId, $plantId, $company_id, $allowedSiteIds = [])
     {
         $plantId = (int) $plantId;
         if ($plantId <= 0) {
@@ -4729,8 +4745,9 @@ class UserController extends CI_Controller
             return 'plant_id ' . $plantId . ' does not belong to company.';
         }
 
-        if ($rowSiteId > 0 && (int) $plant->site_id !== (int) $rowSiteId) {
-            return 'plant_id ' . $plantId . ' does not belong to site_id ' . $rowSiteId . '.';
+        $allowedSiteIds = is_array($allowedSiteIds) ? array_filter(array_map('intval', $allowedSiteIds)) : [];
+        if (!empty($allowedSiteIds) && !in_array((int) $plant->site_id, $allowedSiteIds, true)) {
+            return 'plant_id ' . $plantId . ' does not belong to site_id(s) ' . implode('##', $allowedSiteIds) . '.';
         }
 
         $existing = $this->Sitefunction->fetchData('user_plants', ['user_id' => $userId, 'plant_id' => $plantId])[0] ?? null;

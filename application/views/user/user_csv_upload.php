@@ -114,7 +114,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                     Site, plant, area, line, modules, and resources are merged with existing mappings.
                                     Get Site / Plant / Area / Line IDs from
                                     <a href="<?= site_url(); ?>admin/infra/view/new" target="_blank">Setup Infra</a>.
-                                    Use <strong>##</strong>-separated IDs for multiple plant, area, line, module, or resource values.
+                                    Use <strong>##</strong>-separated IDs for multiple site, plant, area, line, module, or resource values (primary <strong>site_id</strong> on the user is the first site in the list).
                                     Date of joining: <strong>dd/mm/yyyy</strong> or <strong>dd-mm-yyyy</strong>.
                                     Role type: same values as Edit (e.g. On Role, Contractual).
                                     Resources (<strong>mapped_resources</strong>): location IDs from Map → Resources.
