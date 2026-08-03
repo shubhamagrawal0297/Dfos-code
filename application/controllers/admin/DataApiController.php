@@ -3000,6 +3000,81 @@ PHP;
         return $apiRecord;
     }
 
+    /**
+     * User-written query/condition only (excludes API boilerplate such as infra_data parsing).
+     */
+    private function _extractInfraFieldKeysFromText($text)
+    {
+        if ($text === null || trim((string) $text) === '') {
+            return [];
+        }
+
+        preg_match_all('/\{?\$infra_([a-zA-Z0-9_]+)\}?/', (string) $text, $infraMatches);
+
+        $infraFields = array_values(array_unique($infraMatches[1] ?? []));
+        $boilerplateInfraKeys = ['data', 'data_raw'];
+
+        return array_values(array_diff($infraFields, $boilerplateInfraKeys));
+    }
+
+    private function _extractEditorQuerySectionsFromCode($code)
+    {
+        $sections = [];
+        $code = (string) $code;
+
+        if (preg_match_all('/<!--\s*Write your query here\s*!?-->(.*?)<!--\s*End your query\s*-->/is', $code, $matches)) {
+            foreach ($matches[1] as $section) {
+                $section = trim($section);
+                if ($section !== '') {
+                    $sections[] = $section;
+                }
+            }
+        }
+
+        if (empty($sections)) {
+            $clean = $this->removeCommentLines($code);
+            $clean = preg_replace('/^<\?php\s*/', '', $clean);
+            $clean = trim((string) $clean);
+            if ($clean !== '') {
+                $sections[] = $clean;
+            }
+        }
+
+        return $sections;
+    }
+
+    private function _extractUserAuthoredContentForInfraScan($fileContent, $apiRecord = null)
+    {
+        $parts = [];
+
+        $queries = $this->extractQuery($fileContent);
+        if (is_array($queries)) {
+            foreach ($queries as $querySnippet) {
+                $querySnippet = trim((string) $querySnippet);
+                if ($querySnippet !== '') {
+                    $parts[] = $querySnippet;
+                }
+            }
+        }
+
+        foreach ($this->_extractEditorQuerySectionsFromCode($fileContent) as $section) {
+            $parts[] = $section;
+        }
+
+        $conditionCode = $this->extractAdditionalCode($fileContent);
+        if ($conditionCode !== '') {
+            $parts[] = $conditionCode;
+        }
+
+        if ($apiRecord && !empty($apiRecord->query)) {
+            foreach ($this->_extractEditorQuerySectionsFromCode($apiRecord->query) as $section) {
+                $parts[] = $section;
+            }
+        }
+
+        return implode("\n", array_unique($parts));
+    }
+
     private function _extractApiTestConfig($filePath, $apiRecord)
     {
         $content = file_get_contents($filePath);
@@ -3029,8 +3104,8 @@ PHP;
             }
         }
 
-        preg_match_all('/\$infra_([a-zA-Z0-9_]+)/', $content, $infraMatches);
-        $infraFields = array_values(array_unique($infraMatches[1] ?? []));
+        $userCodeForInfra = $this->_extractUserAuthoredContentForInfraScan($content, $apiRecord);
+        $infraFields = $this->_extractInfraFieldKeysFromText($userCodeForInfra);
 
         $arguments = [];
         $parameters = json_decode($apiRecord->parameters ?? '[]', true);
@@ -3322,31 +3397,18 @@ PHP;
 
         // Collect all test input before resetting superglobals for API execution.
         $testValues = $this->_collectSimpleTestValues($originalPost);
-        $advancedInfraData = trim((string) ($originalPost['infra_data'] ?? ''));
+        // Test API: advanced infra / manual DrillDown JSON disabled — uncomment to restore
+        // $advancedInfraData = trim((string) ($originalPost['infra_data'] ?? ''));
         $advancedFormAnswerJson = $originalPost['form_answer_json'] ?? '';
-        $advancedSelectedValues = $originalPost['selected_values'] ?? '';
-        $advancedCurrentSectionKey = $originalPost['current_section_key'] ?? null;
+        // $advancedSelectedValues = $originalPost['selected_values'] ?? '';
+        // $advancedCurrentSectionKey = $originalPost['current_section_key'] ?? null;
 
         $_GET = [];
         $_POST = [];
 
         if ($requestType === 'GET') {
             $_SERVER['REQUEST_METHOD'] = 'GET';
-
-            if ($useAdvancedJson) {
-                $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
-
-                if ($advancedInfraData !== '') {
-                    $_GET['infra_data'] = $advancedInfraData;
-                }
-            } else {
-                $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
-
-                $infraData = $this->_buildInfraDataJson($testConfig['infra_fields'], $testValues['infra']);
-                if ($infraData !== '') {
-                    $_GET['infra_data'] = $infraData;
-                }
-            }
+            $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
         } else {
             $_SERVER['REQUEST_METHOD'] = 'POST';
 
@@ -3367,6 +3429,7 @@ PHP;
                     $_POST['form_answer_json'] = $advancedFormAnswerJson;
                 }
 
+                /* Test API: manual DrillDown JSON + infra_data disabled — uncomment to restore
                 if ($requestType === 'POST') {
                     if (empty($advancedSelectedValues) || $advancedCurrentSectionKey === null || $advancedCurrentSectionKey === '') {
                         $this->_restoreTestApiRequest($originalGet, $originalPost, $originalRequestMethod);
@@ -3386,6 +3449,7 @@ PHP;
                 if ($advancedInfraData !== '') {
                     $_POST['infra_data'] = $advancedInfraData;
                 }
+                */
             } else {
                 $this->_applyTestArguments($testConfig['arguments'], $testValues['arguments'], $requestType);
 
@@ -3424,8 +3488,15 @@ PHP;
                     }
                 }
 
-                $infraData = $this->_buildInfraDataJson($testConfig['infra_fields'], $testValues['infra']);
-                if ($infraData !== '') {
+            }
+        }
+
+        if (in_array($requestType, ['GET', 'POST'], true)) {
+            $infraData = $this->_buildInfraDataJson($testConfig['infra_fields'], $testValues['infra']);
+            if ($infraData !== '') {
+                if ($requestType === 'GET') {
+                    $_GET['infra_data'] = $infraData;
+                } else {
                     $_POST['infra_data'] = $infraData;
                 }
             }
