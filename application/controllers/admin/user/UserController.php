@@ -4376,6 +4376,9 @@ class UserController extends CI_Controller
         $file = $_FILES['user_mapping_csv']['tmp_name'];
         $handle = fopen($file, 'r');
         $headers = fgetcsv($handle, 10000, ',');
+        if (!empty($headers[0])) {
+            $headers[0] = preg_replace('/^\xEF\xBB\xBF/', '', $headers[0]);
+        }
 
         $hasSalaryColumn = false;
         if ($headers === $expectedHeadersWithSalary) {
@@ -4400,8 +4403,15 @@ class UserController extends CI_Controller
             $rowLabel = 'Row ' . $rowNumber;
             $row = $this->mapCsvRowByHeaders($headers, $data);
 
+            if ($this->isBulkMappingCsvRowEmpty($row)) {
+                continue;
+            }
+
             $email = trim($row['email'] ?? '');
             $employeeIdRaw = trim($row['employee_id'] ?? '');
+            if ($employeeIdRaw !== '' && is_numeric($employeeIdRaw)) {
+                $employeeIdRaw = sprintf('%.0F', $employeeIdRaw);
+            }
 
             if ($email === '' && $employeeIdRaw === '') {
                 $rowErrors[] = $rowLabel . ': Email or employee ID is required.';
@@ -4555,6 +4565,21 @@ class UserController extends CI_Controller
         return array_values(array_filter(array_map('trim', explode('##', $value)), function ($item) {
             return $item !== '';
         }));
+    }
+
+    private function isBulkMappingCsvRowEmpty($row)
+    {
+        if (!is_array($row) || empty($row)) {
+            return true;
+        }
+
+        foreach ($row as $value) {
+            if (trim((string) $value) !== '') {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function getCompanyModuleIdList()
