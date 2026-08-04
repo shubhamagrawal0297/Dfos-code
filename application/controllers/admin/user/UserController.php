@@ -4237,8 +4237,9 @@ class UserController extends CI_Controller
 
             $mobile1 = isset($data[7]) ? sprintf('%.0F', $data[7]) : '';
             $land_line_no1 = isset($data[8]) ? sprintf('%.0F', $data[8]) : '';
-            //@kiran@28072026#mobileOtpLogin - country_code is last CSV column
-            $country_code = trim((string) ($data[17] ?? ''));
+            //@kiran@04082026#mobileOtpLogin - country_code is last CSV column (index 17 with salary, 16 without)
+            $countryCodeIndex = $hasSalaryColumn ? 17 : 16;
+            $country_code = trim((string) ($data[$countryCodeIndex] ?? ''));
 
             if (!empty($mobile1)) {
                 $mobile1 = normalize_mobile_number($mobile1);
@@ -5094,6 +5095,9 @@ class UserController extends CI_Controller
         if ($withSalary) {
             $headers[] = 'employee_salary';
         }
+
+        //@kiran@04082026#mobileOtpLogin - country_code is always the last CSV column
+        $headers[] = 'country_code';
 
         return $headers;
     }
