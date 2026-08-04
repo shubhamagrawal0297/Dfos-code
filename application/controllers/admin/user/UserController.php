@@ -405,6 +405,7 @@ class UserController extends CI_Controller
             $data['bulk_user_mapping_sample'] = $showEmployeeSalarySample
                 ? 'user_mapping_update_csv_techfiles_with_salary.csv'
                 : 'user_mapping_update_csv_techfiles.csv';
+            $data['show_employee_salary_sample'] = $showEmployeeSalarySample;
 
             $this->load->view('user/user_csv_upload', $data);
         } else {
@@ -4948,7 +4949,8 @@ class UserController extends CI_Controller
 
     private function canApplyEmployeeSalaryInBulk()
     {
-        return $this->isEmployeeSalaryEnabledForCompany() && (int) $this->user_role === 1;
+        return $this->isEmployeeSalaryEnabledForCompany()
+            && in_array((int) $this->user_role, [2, 7], true);
     }
 
     private function canDownloadEmployeeSalarySample($company_id = null, $employeeSalaryStatus = null)
