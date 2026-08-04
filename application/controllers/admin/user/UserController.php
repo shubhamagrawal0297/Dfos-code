@@ -3358,6 +3358,34 @@ class UserController extends CI_Controller
             return false;
         }
         //End email
+
+        //@kiran@04082026#mobileOtpLogin - Block insert/update when mobile number already exists
+        if ($mobile_number !== '') {
+            $this->db->select('u.mobile_number');
+            $this->db->from('users u');
+            $this->db->join('companies c', 'u.company_id = c.company_id', 'inner');
+            $this->db->where('u.mobile_number', $mobile_number);
+            $this->db->where('u.deleted_at', "0000-00-00 00:00:00");
+            $this->db->where('c.deleted_at', "0000-00-00 00:00:00");
+            if ($user_role == 7) {
+                $this->db->where('u.company_id', $this->company_id);
+            }
+            if ($user_id) {
+                $this->db->where('u.user_id !=', $user_id);
+            }
+            $this->db->limit(1);
+            $mobile_already = $this->db->get();
+            if ($mobile_already->num_rows() > 0) {
+                $response = array(
+                    'success' => false,
+                    'error' => 'This mobile number is already in use.'
+                );
+                echo json_encode($response);
+                return false;
+            }
+        }
+        //End mobile
+
         //Check if employee already exists with join to companies table
         if (strpos($employee_id, $emp_id_prefix) !== 0) {
             $employee_id = $emp_id_prefix . $employee_id;
