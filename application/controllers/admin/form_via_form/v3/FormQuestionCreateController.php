@@ -1257,6 +1257,7 @@ class FormQuestionCreateController extends CI_Controller {
                 'question_level_edit' => isset($postData['question_level_edit']) ? 1 : 2, //@mitesh@15042026#QuestionLevelEdit - 1=Enable, 2=Disable, 0=Default Disable for exising records
                 'type_settings' => $postData['type_settings'] ?? 0,
                 'is_voice_record' => isset($postData['is_voice_record']) ? 1 : 0,
+                'attachment_label' => $postData['attachment_label'] ?? NULL,//@Nilesh@31072026#DynamicRenamingAttachmentLabel
                 'updated_at' => date('Y-m-d H:i:s')
             );
 
@@ -1415,5 +1416,6 @@ class FormQuestionCreateController extends CI_Controller {
         $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $field_id, $updateQnData);
         echo json_encode(['success' => true, 'message' => 'Future time option updated']);
     }
+
 }
 ?>

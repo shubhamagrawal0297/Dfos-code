@@ -1411,7 +1411,7 @@
                         </div>\
                     </div>\
                 ';
-                editor.addNode('bot', 1, 1, pos_x, pos_y, 'bot', { "channel": 'channel_3','name':'Bot'}, bot );
+                editor.addNode('bot', 1, 0, pos_x, pos_y, 'bot', { "channel": 'channel_3','name':'Bot'}, bot );
             break;
             case 'termination':
                 var termination = `

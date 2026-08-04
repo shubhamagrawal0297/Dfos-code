@@ -1187,6 +1187,11 @@ class SiteFunction extends CI_Model
 
         $is_sociallogin = $this->session->userdata('is_sociallogin');//@kiran@08052025
 
+        //@kiran@03082026#is_open_url - Check if the URL contains is_open_url=1 and set the is_sociallogin to 1 to bypass is_new_password related checkw thewholetruth client
+        if (strpos($url, 'is_open_url=1') !== false) {
+            $is_sociallogin = 1;
+        }
+
         //@kiran@29012026#headernamechangephpfpm
         $curlHeader = [
             'Authorization: ' . $token,

@@ -217,7 +217,10 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 								<!-- @Maulik@24-06-2024 - show attachment -->
 								<?php if ($value->answer_attachment) : ?>
-									<p><strong>Attachment : </strong>
+									<?php //@Nilesh@31072026#DynamicRenamingAttachmentLabel
+									$activityAttachmentLabel = !empty($value->attachment_label) ? $value->attachment_label : 'Attachment';
+									?>
+									<p><strong><?= $activityAttachmentLabel ?> : </strong>
 										<a href="<?= $value->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
 									</p>
 								<?php endif; ?>
