@@ -1061,7 +1061,6 @@ class UserController extends CI_Controller
         $departmentId = $postData['department_id'];
         $userModules = $postData['user_modules'];
         $userRole = $postData['user_role'];
-        $mobileNumber = $postData['mobile_number'];
         $aggregatorStatus = $postData['user_aggregator_status'];
         $userResources = $postData['user_resources'];
         $userType = $postData['user_type'];
@@ -1087,13 +1086,6 @@ class UserController extends CI_Controller
         }
         //end
 
-        //@maulik20062024 Validate mobile number length
-        if ($mobileNumber !== '' && strlen($mobileNumber) !== 10) {
-            $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
-            echo json_encode($response);
-            return false;
-        }
-
         //@kiran17062024#userAdminModule - Note - This user has now been made an admin for the selected modules, and can therefore view all audits submitted in those modules in activity tab.
         // @maulik@18072024 - Allow user role IT admin to select admin modules.
         // $adminModules = $adminModules && $userRole == 5 ? implode(',', $adminModules) : '';
@@ -1105,7 +1097,6 @@ class UserController extends CI_Controller
             'user_resources' => $userResources ?: '',
             'user_admin_modules' => $adminModules ?: '',
             'user_role' => $userRole,
-            'mobile_number' => $mobileNumber,
             'user_aggregator_status' => isset($aggregatorStatus) && $aggregatorStatus != '' ? $aggregatorStatus : '0',
             'group_id' => $user_group !=='' ? $user_group : null, // @maulik@29-08-2024 ##Userpersona
             'is_man_power_planning' => $is_man_power_planning // @Nilesh@27012025##-manpower planning checked added
@@ -3334,24 +3325,16 @@ class UserController extends CI_Controller
         }
 
         /* -------@kiran@14042025 ---*/
-        //Check if email already exists with join to companies table
-        $this->db->select('email');
-        $this->db->from('users u');
-        $this->db->join('companies c','u.company_id = c.company_id','inner');
-        $this->db->where('u.email',$email);
-        $this->db->where('u.deleted_at',"0000-00-00 00:00:00");
-        $this->db->where('c.deleted_at',"0000-00-00 00:00:00");
-        if ($user_role == 7) {
-            $this->db->where('u.company_id',$this->company_id);
-        }
-        if ($user_id) {
-            $this->db->where('u.user_id !=',$user_id);
-        }
-        $this->db->limit(1);
-        $email_already = $this->db->get();
-        if ($email_already->num_rows() > 0) {
+        //@kiran@04082026#mobileOtpLogin - Shared email uniqueness (same rules as mobile)
+        $target_user_role = empty($user_role) ? 3 : $user_role;
+        if ($this->User->isEmailAlreadyInUse(
+            $email,
+            $user_id ?: null,
+            $target_user_role,
+            $this->company_id
+        )) {
             $response = array(
-                'success' => false, 
+                'success' => false,
                 'error' => 'Email already exists.'
             );
             echo json_encode($response);
@@ -3360,29 +3343,18 @@ class UserController extends CI_Controller
         //End email
 
         //@kiran@04082026#mobileOtpLogin - Block insert/update when mobile number already exists
-        if ($mobile_number !== '') {
-            $this->db->select('u.mobile_number');
-            $this->db->from('users u');
-            $this->db->join('companies c', 'u.company_id = c.company_id', 'inner');
-            $this->db->where('u.mobile_number', $mobile_number);
-            $this->db->where('u.deleted_at', "0000-00-00 00:00:00");
-            $this->db->where('c.deleted_at', "0000-00-00 00:00:00");
-            if ($user_role == 7) {
-                $this->db->where('u.company_id', $this->company_id);
-            }
-            if ($user_id) {
-                $this->db->where('u.user_id !=', $user_id);
-            }
-            $this->db->limit(1);
-            $mobile_already = $this->db->get();
-            if ($mobile_already->num_rows() > 0) {
-                $response = array(
-                    'success' => false,
-                    'error' => 'This mobile number is already in use.'
-                );
-                echo json_encode($response);
-                return false;
-            }
+        if ($mobile_number !== '' && $this->User->isMobileNumberAlreadyInUse(
+            $mobile_number,
+            $user_id ?: null,
+            $target_user_role,
+            $this->company_id
+        )) {
+            $response = array(
+                'success' => false,
+                'error' => 'This mobile number is already in use.'
+            );
+            echo json_encode($response);
+            return false;
         }
         //End mobile
 
@@ -4251,10 +4223,11 @@ class UserController extends CI_Controller
                     $second_incre++;
                     continue;
                 }
+                // Bulk CSV creates Normal users (role 3) — IT-admin mobiles elsewhere must block
                 if ($this->User->isMobileNumberAlreadyInUse(
                     $mobile1,
                     null,
-                    $this->user_role,
+                    3,
                     $this->company_id
                 )) {
                     $second_incre++;

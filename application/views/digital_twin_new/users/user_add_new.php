@@ -295,7 +295,7 @@
                         $('#sample_1').DataTable().ajax.reload(null, false);
                         $('#userAddEditView').modal('hide');
                     } else {
-                        let errorHtml = `<p class="error">* ${response.error}</p>`;
+                        let errorHtml = `<p class="error">* ${response.error ? response.error : 'Something went wrong'}</p>`;
                         $('#validationMessageContainer').html(errorHtml);
                     }
 

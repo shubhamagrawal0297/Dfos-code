@@ -157,28 +157,137 @@ class User extends CI_Model
 
     /**
      * Check if mobile number is already used by another active user.
-     * IT admin (role 7): uniqueness is scoped to company_id.
+     *
+     * Rules:
+     * 1) Used by a normal/non-IT-admin user (role != 7) in any company → block for everyone.
+     * 2) Used by IT admin (role 7):
+     *    - Allowed only when target role is also IT admin in a different company.
+     *    - Blocked for any other role, and for IT admin in the same company.
      *
      * @param string   $mobile_number
      * @param int|null $exclude_user_id User to exclude (e.g. profile update)
-     * @param int|null $user_role       Acting user's role
-     * @param int|null $company_id      Company scope when role is 7
-     * @return bool
+     * @param int|null $user_role       Target user's role being created/updated
+     * @param int|null $company_id      Target user's company_id
+     * @return bool true = already in use (block), false = allowed
      */
-    //@kiran@28072026#mobileOtpLogin - Shared mobile uniqueness check for users table
+    //@kiran@04082026#mobileOtpLogin - Global unique for non-IT-admin; IT-admin mobile reusable across companies for role 7 only
     public function isMobileNumberAlreadyInUse($mobile_number, $exclude_user_id = null, $user_role = null, $company_id = null)
     {
-        $this->db->select('1');
-        $this->db->from($this->table_users);
-        $this->db->where('deleted_at', DELETED_AT_DEFAULT_VAL);
-        $this->db->where('mobile_number', $mobile_number);
+        $mobile_number = trim((string) $mobile_number);
+        if ($mobile_number === '') {
+            return false;
+        }
+
+        $targetRole = (int) $user_role;
+
+        $this->db->select('u.user_id, u.user_role, u.company_id');
+        $this->db->from($this->table_users . ' u');
+        $this->db->join('companies c', 'c.company_id = u.company_id', 'inner');
+        $this->db->where('u.deleted_at', DELETED_AT_DEFAULT_VAL);
+        $this->db->where('c.deleted_at', DELETED_AT_DEFAULT_VAL);
+        $this->db->where('u.mobile_number', $mobile_number);
         if ($exclude_user_id !== null && $exclude_user_id !== '') {
-            $this->db->where('user_id !=', $exclude_user_id);
+            $this->db->where('u.user_id !=', $exclude_user_id);
         }
-        if ((int) $user_role === 7 && $company_id !== null && $company_id !== '') {
-            $this->db->where('company_id', $company_id);
+        $existingUsers = $this->db->get()->result();
+
+        if (empty($existingUsers)) {
+            return false;
         }
-        return $this->db->get()->num_rows() > 0;
+
+        foreach ($existingUsers as $existing) {
+            
+            $existingRole = (int) $existing->user_role;
+
+            // Rule 1: normal/non-IT-admin has this mobile anywhere → always block
+            if ($existingRole !== 7) {
+                return true;
+            }
+
+            // Rule 2: existing is IT admin
+            // Non-IT-admin target cannot use an IT-admin mobile
+            if ($targetRole !== 7) {
+                return true;
+            }
+
+            // IT-admin target in the same company → block
+            if ($company_id !== null && $company_id !== ''
+                && (string) $existing->company_id === (string) $company_id) {
+                return true;
+            }
+
+            // IT-admin target in a different company → this row does not block; check others
+        }
+
+        // Only IT admins in other companies hold this mobile, and target is IT admin → allow
+        return false;
+    }
+
+    /**
+     * Check if email is already used by another active user.
+     *
+     * Rules (same as mobile):
+     * 1) Used by a normal/non-IT-admin user (role != 7) in any company → block for everyone.
+     * 2) Used by IT admin (role 7):
+     *    - Allowed only when target role is also IT admin in a different company.
+     *    - Blocked for any other role, and for IT admin in the same company.
+     *
+     * @param string   $email
+     * @param int|null $exclude_user_id User to exclude (e.g. update)
+     * @param int|null $user_role       Target user's role being created/updated
+     * @param int|null $company_id      Target user's company_id
+     * @return bool true = already in use (block), false = allowed
+     */
+    //@kiran@04082026#mobileOtpLogin - Shared email uniqueness check (same rules as mobile)
+    public function isEmailAlreadyInUse($email, $exclude_user_id = null, $user_role = null, $company_id = null)
+    {
+        $email = strtolower(trim((string) $email));
+        if ($email === '') {
+            return false;
+        }
+
+        $targetRole = (int) $user_role;
+
+        $this->db->select('u.user_id, u.user_role, u.company_id');
+        $this->db->from($this->table_users . ' u');
+        $this->db->join('companies c', 'u.company_id = c.company_id', 'inner');
+        $this->db->where('u.deleted_at', DELETED_AT_DEFAULT_VAL);
+        $this->db->where('c.deleted_at', DELETED_AT_DEFAULT_VAL);
+        $this->db->where('u.email', $email);
+        if ($exclude_user_id !== null && $exclude_user_id !== '') {
+            $this->db->where('u.user_id !=', $exclude_user_id);
+        }
+        $existingUsers = $this->db->get()->result();
+
+        if (empty($existingUsers)) {
+            return false;
+        }
+
+        foreach ($existingUsers as $existing) {
+            $existingRole = (int) $existing->user_role;
+
+            // Rule 1: normal/non-IT-admin has this email anywhere → always block
+            if ($existingRole !== 7) {
+                return true;
+            }
+
+            // Rule 2: existing is IT admin
+            // Non-IT-admin target cannot use an IT-admin email
+            if ($targetRole !== 7) {
+                return true;
+            }
+
+            // IT-admin target in the same company → block
+            if ($company_id !== null && $company_id !== ''
+                && (string) $existing->company_id === (string) $company_id) {
+                return true;
+            }
+
+            // IT-admin target in a different company → this row does not block; check others
+        }
+
+        // Only IT admins in other companies hold this email, and target is IT admin → allow
+        return false;
     }
 
     public function getSelectedDepartmentLocation($user_id)

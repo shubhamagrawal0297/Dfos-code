@@ -210,14 +210,14 @@
 					</select>
                 </div>
             </div>
-			<div class="col-md-4">
+			<!-- <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Mobile Number </label> 
                     <input id="mobile_number" type="number" class="form-control m-input" name="mobile_number" value="<?=!empty($user_data->mobile_number) ? $user_data->mobile_number : '';?>" placeholder="Mobile Number" style="width:100%;" oninput="validateMobileNumber()">
 					<small><span>(<strong>Note : </strong>Please do not enter prefix country code.)</span></small>
 					<div id="mobileNumberError" class="error"></div>
                 </div>
-            </div>
+            </div> -->
 			<div class="col-md-4 mt-4" id="manpowerDiv">
                 <div class="form-group">
 					<div class="m-checkbox-inline">
