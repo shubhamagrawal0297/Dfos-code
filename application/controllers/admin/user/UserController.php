@@ -4128,6 +4128,7 @@ class UserController extends CI_Controller
         $canApplySalary = $this->canApplyEmployeeSalaryInBulk();
 
         $already_exists_users = [];
+        $mobile_not_saved = [];
         $inserted_count = 0;
         $second_incre = 1;
 
@@ -4258,6 +4259,15 @@ class UserController extends CI_Controller
                     $existingUpdate['employee_salary'] = addslashes($employee_salary_value);
                 }
 
+                if (!empty($mobile1)) {
+                    $mobileResolve = $this->resolveBulkMobileForSave($mobile1, $company_id, $user_id);
+                    if ($mobileResolve['mobile'] !== null) {
+                        $existingUpdate['mobile_number'] = $mobileResolve['mobile'];
+                    } elseif ($mobileResolve['warning'] !== null) {
+                        $mobile_not_saved[] = $email . ': ' . $mobileResolve['warning'];
+                    }
+                }
+
                 if (!empty($existingUpdate)) {
                     $this->Sitefunction->updateData('users', 'user_id', $user_id, $existingUpdate);
                     $this->addUserLog('user', 'update', $user_id, $existingUserForLog);
@@ -4298,6 +4308,18 @@ class UserController extends CI_Controller
             if ($employee_id_already) {
                 $second_incre++;
                 continue;
+            }
+
+            if (!empty($mobile1)) {
+                $mobileResolve = $this->resolveBulkMobileForSave($mobile1, $company_id, null);
+                if ($mobileResolve['mobile'] !== null) {
+                    $insert_user['mobile_number'] = $mobileResolve['mobile'];
+                } else {
+                    $insert_user['mobile_number'] = '';
+                    if ($mobileResolve['warning'] !== null) {
+                        $mobile_not_saved[] = $email . ': ' . $mobileResolve['warning'];
+                    }
+                }
             }
 
             // ✅ Insert New User
@@ -4343,8 +4365,16 @@ class UserController extends CI_Controller
         }
 
         if (!empty($already_exists_users)) {
-            $message .= count($already_exists_users) . " users already exist. Modules, date of joining, and resources from the file are merged where provided:<br>";
+            $message .= count($already_exists_users) . " users already exist. Modules, date of joining, mobile, and resources from the file are merged where provided:<br>";
             $message .= implode("<br>", $already_exists_users);
+        }
+
+        if (!empty($mobile_not_saved)) {
+            if ($message !== '') {
+                $message .= '<br><br>';
+            }
+            $message .= 'Mobile number could not be saved (already in use):<br>';
+            $message .= implode('<br>', $mobile_not_saved);
         }
 
         if (!empty($message)) {
@@ -4430,7 +4460,11 @@ class UserController extends CI_Controller
             $rowWarnings = [];
             $rowUpdated = false;
 
-            $profileUpdate = $this->buildMappingProfileUpdate($row, $company_id, $canApplySalary, $hasSalaryColumn);
+            $profileResult = $this->buildMappingProfileUpdate($row, $company_id, $canApplySalary, $hasSalaryColumn, $userId);
+            $profileUpdate = $profileResult['update'];
+            if (!empty($profileResult['warnings'])) {
+                $rowWarnings = array_merge($rowWarnings, $profileResult['warnings']);
+            }
             if (!empty($profileUpdate)) {
                 $existingUser = $this->getUserDetails($userId);
                 $this->Sitefunction->updateData('users', 'user_id', $userId, $profileUpdate);
@@ -4623,9 +4657,10 @@ class UserController extends CI_Controller
         )[0] ?? null;
     }
 
-    private function buildMappingProfileUpdate($row, $company_id, $canApplySalary = false, $hasSalaryColumn = false)
+    private function buildMappingProfileUpdate($row, $company_id, $canApplySalary = false, $hasSalaryColumn = false, $excludeUserId = null)
     {
         $update = [];
+        $warnings = [];
 
         $firstname = trim($row['firstname'] ?? '');
         if ($firstname !== '' && preg_match('/^[A-Za-z\s]+$/', $firstname)) {
@@ -4644,9 +4679,11 @@ class UserController extends CI_Controller
 
         $mobile = trim($row['mobile_number'] ?? '');
         if ($mobile !== '') {
-            $mobile = sprintf('%.0F', $mobile);
-            if (preg_match('/^[0-9]{10}$/', $mobile)) {
-                $update['mobile_number'] = $mobile;
+            $mobileResolve = $this->resolveBulkMobileForSave($mobile, $company_id, $excludeUserId);
+            if ($mobileResolve['mobile'] !== null) {
+                $update['mobile_number'] = $mobileResolve['mobile'];
+            } elseif ($mobileResolve['warning'] !== null) {
+                $warnings[] = $mobileResolve['warning'];
             }
         }
 
@@ -4692,7 +4729,7 @@ class UserController extends CI_Controller
             $update['updated_at'] = CURRENT_DATETIME;
         }
 
-        return $update;
+        return ['update' => $update, 'warnings' => $warnings];
     }
 
     private function applyMappingSiteUpdate($userId, $siteId, $company_id)
@@ -4927,6 +4964,82 @@ class UserController extends CI_Controller
         }
 
         return true;
+    }
+
+    private function formatBulkUserIdentifier($user)
+    {
+        if (!empty($user->email)) {
+            return $user->email;
+        }
+
+        if (!empty($user->employee_id)) {
+            return $user->employee_id;
+        }
+
+        return 'user #' . ($user->user_id ?? '');
+    }
+
+    private function findUserOwningMobileNumber($mobile, $company_id, $exclude_user_id = null)
+    {
+        $mobile = trim((string) $mobile);
+        if ($mobile === '') {
+            return null;
+        }
+
+        $mobile = sprintf('%.0F', $mobile);
+        if (!preg_match('/^[0-9]{10}$/', $mobile)) {
+            return null;
+        }
+
+        $owners = $this->Sitefunction->fetchData(
+            'users',
+            [
+                'mobile_number' => $mobile,
+                'company_id' => $company_id,
+                'deleted_at' => '0000-00-00 00:00:00',
+            ],
+            'user_id,email,employee_id'
+        );
+
+        foreach ($owners as $owner) {
+            if ($exclude_user_id !== null && (int) $owner->user_id === (int) $exclude_user_id) {
+                continue;
+            }
+
+            return $owner;
+        }
+
+        return null;
+    }
+
+    private function getBulkMobileConflictMessage($mobile, $owner)
+    {
+        $label = $this->formatBulkUserIdentifier($owner);
+
+        return 'Mobile number ' . $mobile . ' is already assigned to user ' . $label . '.';
+    }
+
+    private function resolveBulkMobileForSave($mobile, $company_id, $exclude_user_id = null)
+    {
+        $mobile = trim((string) $mobile);
+        if ($mobile === '') {
+            return ['mobile' => null, 'warning' => null];
+        }
+
+        $mobile = sprintf('%.0F', $mobile);
+        if (!preg_match('/^[0-9]{10}$/', $mobile)) {
+            return ['mobile' => null, 'warning' => null];
+        }
+
+        $owner = $this->findUserOwningMobileNumber($mobile, $company_id, $exclude_user_id);
+        if ($owner) {
+            return [
+                'mobile' => null,
+                'warning' => $this->getBulkMobileConflictMessage($mobile, $owner),
+            ];
+        }
+
+        return ['mobile' => $mobile, 'warning' => null];
     }
 
     private function isEmployeeSalaryEnabledForCompany($company_id = null)
