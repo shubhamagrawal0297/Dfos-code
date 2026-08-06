@@ -194,17 +194,36 @@ class FormViaFormCloneServiceModel extends CI_Model
 
         $versionData = null;
         if (!$formData->linked_main_form && $formData->cloneType === 'create_new_type_version') {
-            $versionData = $this->db->select('workflow_version')
+            //@mitesh@09022026#WorflowVersioning - integer versions (2,3,4...) instead of 1.1/2.1
+            // Last cloned version count (exclude rejected)
+            $versionData = $this->db->select('count(workflow_version) as workflow_version')
                 ->from('form_via_form_main_forms')
                 ->where('clone_reference_id', $formData->fvf_main_form_id)
+                ->where('workflow_approve_status !=', '2') // 2 = Rejected
                 ->where('deleted_at', '0000-00-00 00:00:00')
                 ->order_by('fvf_main_form_id', 'DESC')
-                ->limit(1)
                 ->get()
                 ->row();
-            $formInsert['workflow_version'] = ($versionData && $versionData->workflow_version != 0)
-                ? $versionData->workflow_version + 0.2
-                : 1.1;
+
+            $rejectedVersionData = $this->db->select('workflow_version as rejected_workflow_version')
+                ->from('form_via_form_main_forms')
+                ->where('fvf_main_form_id', $formData->fvf_main_form_id)
+                ->where('workflow_approve_status', '2') // 2 = Rejected
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->order_by('fvf_main_form_id', 'ASC')
+                ->get()
+                ->row();
+
+            $newVersion = ($versionData && $versionData->workflow_version != 0)
+                ? $versionData->workflow_version + 2
+                : 2;
+            if ($rejectedVersionData) {
+                $newVersion = $rejectedVersionData->rejected_workflow_version == 0
+                    ? 1
+                    : $rejectedVersionData->rejected_workflow_version;
+            }
+
+            $formInsert['workflow_version'] = $newVersion; //@mitesh@13042026#WorflowVersioning
             $formInsert['clone_reference_id'] = 0;
         }
 
@@ -232,6 +251,11 @@ class FormViaFormCloneServiceModel extends CI_Model
 
         $this->formIdMap[(int) $formData->fvf_main_form_id] = $new_form_id;
 
+        //@mitesh@09022026#WorflowVersioning - renumber prior versions as 1,2,3...
+        if (!$formData->linked_main_form && $formData->cloneType === 'create_new_type_version') {
+            $this->updateWorkflowVersion($formData->fvf_main_form_id);
+        }
+
         if (!$linkedMainForm && $formData->selectType === 'with_question') {
             $this->cloneIFblockconditions($formData, $new_form_id);
             $this->cloneProcessConditions($formData, $new_form_id);
@@ -241,8 +265,8 @@ class FormViaFormCloneServiceModel extends CI_Model
 
         if (!$formData->linked_main_form && $formData->cloneType === 'create_new_type_version') {
             $versionNew = ($versionData && $versionData->workflow_version != 0)
-                ? $versionData->workflow_version + 0.1
-                : 1.0;
+                ? $versionData->workflow_version + 1
+                : 1; //@mitesh@09022026#WorflowVersioning
             $this->Sitefunction->updateData(
                 'form_via_form_main_forms',
                 'fvf_main_form_id',
@@ -273,6 +297,26 @@ class FormViaFormCloneServiceModel extends CI_Model
         }
 
         return $new_form_id;
+    }
+
+    //@mitesh@09022026#WorflowVersioning
+    private function updateWorkflowVersion($fvf_main_form_id)
+    {
+        $fvf_main_form_id = (int) $fvf_main_form_id;
+        $query = "SELECT f.fvf_main_form_id,f.clone_reference_id,f.workflow_version 
+            FROM form_via_form_main_forms f 
+            WHERE f.clone_reference_id={$fvf_main_form_id} 
+            AND f.workflow_approve_status!='2'
+            AND f.deleted_at='0000-00-00 00:00:00' 
+            ORDER BY f.fvf_main_form_id ASC";
+
+        $result = $this->db->query($query)->result();
+        $version = 1;
+        foreach ($result as $row) {
+            $this->db->where('fvf_main_form_id', $row->fvf_main_form_id);
+            $this->db->update('form_via_form_main_forms', ['workflow_version' => $version]);
+            $version++;
+        }
     }
 
     private function cloneSecondaryForms($formData, $new_form_id)
