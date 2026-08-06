@@ -520,7 +520,6 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
 <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_6" role="tablist">
     <?php
     $detailSectionIndex = 0;
-    $detailSectionIndex = 0;
     foreach ($audit_detail as $keys => $audit_data) {
         //@mitesh@06072026#sub_section - Main section with child sub-sections: outer accordion + nested sub-section accordion
         if (!empty($audit_data->has_sub_section) && !empty($audit_data->sub_sections)) {

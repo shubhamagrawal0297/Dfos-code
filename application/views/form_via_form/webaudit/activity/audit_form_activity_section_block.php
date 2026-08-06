@@ -365,14 +365,17 @@
 
                             <!-- @Maulik@24-06-2024 - show attachment -->
                             <?php if ($value->answer_attachment && $value->answer_attachment_fileurl) : ?>
-                                <?php if ($isAuditDetailUi) {
+                                <?php
+                                //@Nilesh@31072026#DynamicRenamingAttachmentLabel - use custom label if given
+                                $activityAttachmentLabel = !empty($value->attachment_label) ? $value->attachment_label : 'Attachment';
+                                if ($isAuditDetailUi) {
                                     $activityDetailAttachmentValue = '';
                                     if (!empty($value->answer_attachment_fileurl)) {
                                         $activityDetailAttachmentValue = '<a href="' . htmlspecialchars($value->answer_attachment_fileurl, ENT_QUOTES, 'UTF-8') . '" target="_blank">View Attachment</a>';
                                     }
-                                    activity_detail_render_prefix_value_row('Attachment', $activityDetailAttachmentValue, 'activity-detail-qna-row--meta');
+                                    activity_detail_render_prefix_value_row($activityAttachmentLabel, $activityDetailAttachmentValue, 'activity-detail-qna-row--meta');
                                 } else { ?>
-                                <p><strong>Attachment : </strong>
+                                <p><strong><?= $activityAttachmentLabel ?> : </strong>
                                     <?php
                                     if (!empty($value->answer_attachment_fileurl)) {
                                     ?>
