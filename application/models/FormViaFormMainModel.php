@@ -1454,11 +1454,14 @@ Class FormViaFormMainModel extends CI_Model
         if($array_arg['enable_conditional_sections'] == 1){
             
             // Get required section IDs
+            //@mitesh@05082026#IgnoreDeletedSectionForDraft - Required sections must still exist on the form (deleted sections are not counted)
             $required_result = $this->db->query("
-                SELECT GROUP_CONCAT(section_id) as required_sectionids 
-                FROM form_via_form_audit_required_sections 
-                WHERE audit_id = '{$audit_id}'
-                AND deleted_at IS NULL
+                SELECT GROUP_CONCAT(rs.section_id) as required_sectionids 
+                FROM form_via_form_audit_required_sections rs
+                INNER JOIN form_via_form_main_sections s ON s.fvf_section_id = rs.section_id
+                WHERE rs.audit_id = '{$audit_id}'
+                AND rs.deleted_at IS NULL
+                AND s.deleted_at = '0000-00-00 00:00:00'
             ")->row();
             $required_sections = $required_result->required_sectionids ?? '';
             if(empty($required_sections)){
@@ -1466,13 +1469,16 @@ Class FormViaFormMainModel extends CI_Model
             }
             
             // Get audited section IDs (only from required sections)
+            //@mitesh@05082026#IgnoreDeletedSectionForDraft - Exclude answers in deleted sections from draft completion check
             $audited_result = $this->db->query("
-                SELECT GROUP_CONCAT(DISTINCT fvf_section_id) as audited_sectionids
-                FROM form_via_form_main_audit_answers 
-                WHERE fvf_main_audit_id = '{$audit_id}' 
-                AND deleted_at = '0000-00-00 00:00:00' 
-                AND is_draft_answer = 0
-                AND fvf_section_id IN ({$required_sections})
+                SELECT GROUP_CONCAT(DISTINCT a.fvf_section_id) as audited_sectionids
+                FROM form_via_form_main_audit_answers a
+                INNER JOIN form_via_form_main_sections s ON s.fvf_section_id = a.fvf_section_id
+                WHERE a.fvf_main_audit_id = '{$audit_id}' 
+                AND a.deleted_at = '0000-00-00 00:00:00' 
+                AND a.is_draft_answer = 0
+                AND s.deleted_at = '0000-00-00 00:00:00'
+                AND a.fvf_section_id IN ({$required_sections})
             ")->row();
             $audited_sections = $audited_result->audited_sectionids ?? '';
             if(!$audited_sections){
@@ -1494,10 +1500,16 @@ Class FormViaFormMainModel extends CI_Model
         }
         //end@kiran@22012026#conditionalsectionopen
         
+        //@mitesh@05082026#IgnoreDeletedSectionForDraft - Count only answers belonging to active (non-deleted) form sections
         $query = "
-            SELECT count(DISTINCT fvf_section_id) as total_audited_section 
-            FROM {$this->table_form_via_form_main_audit_answers} 
-            WHERE fvf_main_audit_id = '{$audit_id}' 
+            SELECT count(DISTINCT a.fvf_section_id) as total_audited_section 
+            FROM {$this->table_form_via_form_main_audit_answers} a
+            INNER JOIN form_via_form_main_sections s ON s.fvf_section_id = a.fvf_section_id
+            WHERE a.fvf_main_audit_id = '{$audit_id}' 
+            AND a.deleted_at = '0000-00-00 00:00:00'
+            AND s.fvf_main_form_id = '{$form_id}'
+            AND s.is_hide_section = 0 
+            AND s.deleted_at = '0000-00-00 00:00:00'
             
             UNION ALL 
             
@@ -1555,11 +1567,14 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->select('COUNT(a.is_draft_answer) AS total_drafted_answer');
         $this->db->from($this->table_form_via_form_main_audit_answers . ' a');
         $this->db->join('form_via_form_main_fields f', 'f.fvf_main_field_id = a.fvf_main_field_id');
+        //@mitesh@05082026#IgnoreDeletedSectionForDraft - Draft answers in deleted sections must not keep audit in draft
+        $this->db->join('form_via_form_main_sections s', 's.fvf_section_id = a.fvf_section_id');
         
         $this->db->where('a.fvf_main_audit_id', $array_arg['fvf_main_audit_id']);
         $this->db->where('a.is_draft_answer', 1);
         $this->db->where('a.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('f.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('s.deleted_at', '0000-00-00 00:00:00');
         
         // Optional: Filter by section ID if provided
         if (isset($array_arg['fvf_section_id']) && $array_arg['fvf_section_id']) {
