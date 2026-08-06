@@ -52,9 +52,7 @@ class BotModel extends CI_Model{
                 return false;//Bot is connected but api data not exits
             endif;
             
-            $hostname = parse_url($botData->bot_url, PHP_URL_HOST);
-            $urlArray = $this->botWhitelistedURLs();
-            if(!in_array($hostname,$urlArray)):
+            if(!$this->isBotUrlWhitelisted($botData->bot_url)):
                 //@kiran@28072026
                 $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
                     'form_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
@@ -195,9 +193,7 @@ class BotModel extends CI_Model{
                 return false;//Bot is connected but api data not exits
             endif;
             
-            $hostname = parse_url($botData->bot_url, PHP_URL_HOST);
-            $urlArray = $this->botWhitelistedURLs();
-            if(!in_array($hostname,$urlArray)):
+            if(!$this->isBotUrlWhitelisted($botData->bot_url)):
                 return false;
             endif;
 
@@ -817,6 +813,29 @@ class BotModel extends CI_Model{
     //@kiran@25092025 - Added two new url in bot whitelisted urls
     function botWhitelistedURLs(){
         return array("airflow.dfos.co","airflowprod.dfos.co","qabot.dfos.co","bot.dfos.co","dfosreport.heromotocorp.com:8080","dfosreport.heromotocorp.com");
+    }
+
+    //@kiran@06082026 - Reuse same validation for popup/save/runtime bot URL checks
+    function isBotUrlWhitelisted($botUrl){
+        if(!$botUrl || !filter_var($botUrl, FILTER_VALIDATE_URL)){
+            return false;
+        }
+
+        $parsedUrl = parse_url($botUrl);
+        $scheme = strtolower($parsedUrl['scheme'] ?? '');
+        if(!in_array($scheme, ['http', 'https'], true)){
+            return false;
+        }
+
+        $host = $parsedUrl['host'] ?? '';
+        if($host === ''){
+            return false;
+        }
+
+        $hostWithPort = isset($parsedUrl['port']) ? $host . ':' . $parsedUrl['port'] : $host;
+        $urlArray = $this->botWhitelistedURLs();
+
+        return in_array($host, $urlArray, true) || in_array($hostWithPort, $urlArray, true);
     }
 
     // @Nilesh@27052026## bot for raised ticket creation/closed/reopen

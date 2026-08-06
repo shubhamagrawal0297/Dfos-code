@@ -1143,7 +1143,8 @@
                         </div>
                         <div class="col-md-12 form-group m-form__group">
                             <label>Enter BOT URL <span style="color:red">*</span></label>
-                            <input type="text" name="bot_url[]" id="boturl" value="" class="form-control" />
+                            <!-- @kiran@06082026 - textarea for long bot URLs -->
+                            <textarea name="bot_url[]" id="boturl" class="form-control" rows="3"></textarea>
                             <span class="error"></span>
                         </div>
                         <div class="col-md-12 form-group m-form__group">
@@ -1444,6 +1445,29 @@
     var site_url="<?=site_url();?>";
     var module_flow_id = "<?=$module_flow_id ? $module_flow_id : '';?>";
     var fvf_main_form_id = "<?=$fvf_main_form_id ? $fvf_main_form_id : '';?>";
+    var botWhitelistedURLs = <?= json_encode($this->BotModel->botWhitelistedURLs()); ?>;
+
+    function isValidWhitelistedBotUrl(botUrl) {
+        if (!botUrl) {
+            return { valid: false, message: 'Please fill all required fields' };
+        }
+
+        try {
+            var parsedUrl = new URL(botUrl.trim());
+            if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+                return { valid: false, message: 'Please enter a valid BOT URL' };
+            }
+
+            var isWhitelisted = botWhitelistedURLs.includes(parsedUrl.hostname) || botWhitelistedURLs.includes(parsedUrl.host);
+            if (!isWhitelisted) {
+                return { valid: false, message: 'BOT URL is not allowed. Please use a whitelisted BOT URL.' };
+            }
+
+            return { valid: true, normalizedUrl: botUrl.trim() };
+        } catch (error) {
+            return { valid: false, message: 'Please enter a valid BOT URL' };
+        }
+    }
 </script>
 
 
@@ -2322,24 +2346,35 @@
         //@kiran@01072024#botApiImplementation
         var modelNode = $(this).parents('.drawflow-node').attr('id');
         var modelCnt = modelNode.split('-');
-        var bot = $(this).parents('.bot_model').find('[name="bot[]"]').val();
-        var botURL = $(this).parents('.bot_model').find('[name="bot_url[]"]').val();
-        var botConf = $(this).parents('.bot_model').find('[name="bot_conf[]"]').val();
-        var botNote = $(this).parents('.bot_model').find('[name="bot_note[]"]').val();
-        var botUser = $(this).parents('.bot_model').find('[name="bot_user[]"]').val();
-        var botPass = $(this).parents('.bot_model').find('[name="bot_pass[]"]').val();
+        var $botModal = $(this).parents('.bot_model');
+        var bot = $botModal.find('[name="bot[]"]').val();
+        var botURL = $botModal.find('[name="bot_url[]"]').val();
+        var botConf = $botModal.find('[name="bot_conf[]"]').val();
+        var botNote = $botModal.find('[name="bot_note[]"]').val();
+        var botUser = $botModal.find('[name="bot_user[]"]').val();
+        var botPass = $botModal.find('[name="bot_pass[]"]').val();
+        var botUrlValidation = isValidWhitelistedBotUrl(botURL);
+
+        $botModal.find('.botvalidate').text("");
         $('#createFlow').find('#bot_'+modelCnt[1]).attr('value',bot);
-        $('#createFlow').find('#boturl_'+modelCnt[1]).attr('value',botURL);
         $('#createFlow').find('#botconf_'+modelCnt[1]).attr('value',botConf);
         $('#createFlow').find('#botnote_'+modelCnt[1]).attr('value',botNote);
         $('#createFlow').find('#botuser_'+modelCnt[1]).attr('value',botUser);
         $('#createFlow').find('#botpass_'+modelCnt[1]).attr('value',botPass);
-        
-        $(this).parents('.bot_model').find('.botvalidate').text("");
+
         if(!bot || !botURL){
-            $(this).parents('.bot_model').find('.botvalidate').text('Please fill all required fields');
+            $botModal.find('.botvalidate').text('Please fill all required fields');
             return false;
         }
+
+        if(!botUrlValidation.valid){
+            $botModal.find('.botvalidate').text(botUrlValidation.message);
+            return false;
+        }
+
+        botURL = botUrlValidation.normalizedUrl;
+        $botModal.find('[name="bot_url[]"]').val(botURL);
+        $('#createFlow').find('#boturl_'+modelCnt[1]).attr('value',botURL);
 
         //@kiran@28072026 - Green only when both bot name and bot URL are present
         if(bot != '' && botURL != ''){
@@ -3399,6 +3434,8 @@
                     $botExitsData = $this->Sitefunction->fetchData("bot_configurations",array("form_id"=>$nvalue->left_node_id,"modules_url_id"=>null,"deleted_at"=>null))[0] ?? false;
                     //End
                 ?>
+                    // @kiran@06082026 - refresh existing bot node modal with latest template
+                    $('#node-<?=$nvalue->node2?>').find('.bot_model').html($('#bot_model').html());
                     //@kiran@01072024#botApiImplementation
                     $('form#createFlow').append(`<input type="hidden" name="bot[<?=$nvalue->node2?>]" id="bot_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_name?>">`);
                     $('form#createFlow').append(`<input type="hidden" name="bot_url[<?=$nvalue->node2?>]" id="boturl_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_url?>">`);
@@ -3408,7 +3445,7 @@
                     $('form#createFlow').append(`<input type="hidden" name="bot_pass[<?=$nvalue->node2?>]" id="botpass_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_pass?>">`);
 
                     $('#node-<?=$nvalue->node2?>').find('[name="bot[]"]').attr('value',"<?=$botExitsData->bot_name?>");
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_url[]"]').attr('value',"<?=$botExitsData->bot_url?>");
+                    $('#node-<?=$nvalue->node2?>').find('[name="bot_url[]"]').val(<?= json_encode($botExitsData->bot_url)?>); //@kiran@06082026 - textarea needs .val() not .attr('value')
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_conf[]"]').attr('value','<?=$botExitsData->bot_conf?>');
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_note[]"]').text(<?= json_encode($botExitsData->bot_note)?>); //@kiran@12012025 - bot note not showing in flowy issue resolved
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_user[]"]').attr('value',"<?=$botExitsData->bot_user?>");
