@@ -1672,11 +1672,39 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function mainSectionDelete($fvf_section_id)
     {
-        $section_data = $this->Sitefunction->fetchData("form_via_form_main_sections", array("fvf_section_id" => $fvf_section_id), 'fvf_main_form_id,fvf_section_name')[0] ?? "";
+        //@mitesh@06082026#MainSectionCascadeDelete - Also load parent/sub flags so main-section delete can cascade to children
+        $section_data = $this->Sitefunction->fetchData("form_via_form_main_sections", array("fvf_section_id" => $fvf_section_id), 'fvf_main_form_id,fvf_section_name,parent_section_id,is_sub_section')[0] ?? "";
         if (!$fvf_section_id || !$section_data) {
             $this->session->set_flashdata('error', 'Delete error.');
             redirect($_SERVER['HTTP_REFERER']);
         }
+
+        //@mitesh@06082026#MainSectionCascadeDelete - Main section only: soft-delete each active sub-section + its questions (same helpers as single-section delete). Sub-section delete path unchanged.
+        $isMainSection = empty($section_data->is_sub_section)
+            && (empty($section_data->parent_section_id) || (int) $section_data->parent_section_id === 0);
+        if ($isMainSection) {
+            $subSections = $this->Sitefunction->fetchData(
+                "form_via_form_main_sections",
+                array(
+                    "parent_section_id" => $fvf_section_id,
+                    "fvf_main_form_id" => $section_data->fvf_main_form_id,
+                    "deleted_at" => "0000-00-00 00:00:00"
+                ),
+                "fvf_section_id,fvf_section_name"
+            );
+            if (!empty($subSections)) {
+                foreach ($subSections as $subSection) {
+                    $this->FormViaFormMainModel->deleteQuestionsFromSection($subSection->fvf_section_id, $section_data->fvf_main_form_id);
+                    $this->Sitefunction->updateData(
+                        "form_via_form_main_sections",
+                        "fvf_section_id",
+                        $subSection->fvf_section_id,
+                        array("deleted_at" => CURRENT_DATETIME)
+                    );
+                }
+            }
+        }
+
         $is_deleted = $this->FormViaFormMainModel->deleteQuestionsFromSection($fvf_section_id, $section_data->fvf_main_form_id);
         $delete_section = array("deleted_at" => CURRENT_DATETIME);
         $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $fvf_section_id, $delete_section);
