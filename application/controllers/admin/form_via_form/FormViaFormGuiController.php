@@ -289,11 +289,14 @@ class FormViaFormGuiController extends CI_Controller
             ,
 
             //@kiran@01072024#botApiImplementation
+            //@kiran@06082026 - Allow only one bot per form (UI connection rule)
             'bot'=>[
                 'inputFrom' => [ #Left side connection rules
                     'main_form',
                     'secondary_form',
                 ],
+                'maxNoOfConnections' => 1, # one bot node can take input from only one parent form
+                'maxNoOfParentConnections' => 1, # one form can connect with only one bot node
             ]
             //End
         ];
