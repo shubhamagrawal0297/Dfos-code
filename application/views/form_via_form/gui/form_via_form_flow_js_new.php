@@ -1407,7 +1407,7 @@
                     <div>\
                         <div class="title-box"> <img class="botShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Bot_Powered_by_Robocorp.png" width="35px">\
                             <div class="bot_model modal" id="model_bot_'+n+'" data-rel="'+n+'" >'+botMV+'</div>\
-                            <span class="botShowText ml-2" data-rel='+n+'>Bot <color class="grayColor"></color></span>\
+                            <span class="botShowText ml-2" data-rel='+n+'>Bot <color class="redColor"></color></span>\
                         </div>\
                     </div>\
                 ';

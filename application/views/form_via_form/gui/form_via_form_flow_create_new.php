@@ -207,6 +207,17 @@
         left: 185px;
         top: 4px;
     }
+    /* @kiran@06082026 - Red status dot for invalid / incomplete bot node */
+    color.redColor {
+        background-color: #d33;
+        width: 10px;
+        height: 10px;
+        border-radius: 15px;
+        display: inline-block;
+        position: absolute;
+        left: 185px;
+        top: 4px;
+    }
     /* @kiran@06082026 - Red border when bot URL is invalid / not whitelisted */
     .drawflow-node.bot.bot-url-invalid {
         border: 2px solid #d33 !important;
@@ -1465,7 +1476,7 @@
 
             var isWhitelisted = botWhitelistedURLs.includes(parsedUrl.hostname) || botWhitelistedURLs.includes(parsedUrl.host);
             if (!isWhitelisted) {
-                return { valid: false, message: 'BOT URL is not allowed. Please use a whitelisted BOT URL.' };
+                return { valid: false, message: 'The BOT URL is invalid. Please provide a valid, whitelisted BOT URL.' };
             }
 
             return { valid: true, normalizedUrl: botUrl.trim() };
@@ -1474,19 +1485,19 @@
         }
     }
 
-    //@kiran@06082026 - Green only for valid whitelisted URL; grey + red border otherwise
+    //@kiran@06082026 - Green only for valid whitelisted URL; red + red border otherwise
     function setBotNodeStatus(nodeId, isConfigured) {
         var $node = $('#node-' + nodeId);
         var $dot = $node.find('color');
         if ($dot.length === 0) {
-            $node.find('.botShowText').append('<color class="grayColor"></color>');
+            $node.find('.botShowText').append('<color class="redColor"></color>');
             $dot = $node.find('color');
         }
         if (isConfigured) {
-            $dot.removeClass('grayColor').addClass('greenColor');
+            $dot.removeClass('grayColor redColor').addClass('greenColor');
             $node.removeClass('bot-url-invalid');
         } else {
-            $dot.addClass('grayColor').removeClass('greenColor');
+            $dot.removeClass('grayColor greenColor').addClass('redColor');
             $node.addClass('bot-url-invalid');
         }
     }
@@ -2392,7 +2403,7 @@
 
         if(!botUrlValidation.valid){
             $botModal.find('.botvalidate').text(botUrlValidation.message);
-            setBotNodeStatus(modelCnt[1], false); //@kiran@06082026 - grey + red border for invalid / non-whitelisted URL
+            setBotNodeStatus(modelCnt[1], false); //@kiran@06082026 - red dot + red border for invalid / non-whitelisted URL
             return false;
         }
 
@@ -3540,7 +3551,7 @@
                         $isBotConfigured = ($botNodeExists && $botExitsData && !empty($botExitsData->bot_name) && $botUrlOk);
                         if($botExitsData && !empty($botExitsData->bot_name)){?>
                           $('#node-<?=$nvalue->node2?>').find('.botShowText').text(`<?=addslashes($botExitsData->bot_name)?>`);//@kiran@01072024#botApiImplementation
-                          $('#node-<?=$nvalue->node2?>').find('.botShowText').append('<color class="<?= $isBotConfigured ? 'greenColor' : 'grayColor' ?>"></color>');
+                          $('#node-<?=$nvalue->node2?>').find('.botShowText').append('<color class="<?= $isBotConfigured ? 'greenColor' : 'redColor' ?>"></color>');
                           <?php if($isBotConfigured){ ?>
                           $('#node-<?=$nvalue->node2?>').removeClass('bot-url-invalid');
                           <?php } else { ?>
