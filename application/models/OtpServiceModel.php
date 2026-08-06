@@ -18,7 +18,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  *                      and any older still-pending OTP for the same number is invalidated
  *                      as soon as a new one is generated.
  *  - Attempt limiting: session is locked after OTP_MAX_ATTEMPTS wrong attempts;
- *                      a fresh OTP request (resend/send) is required afterwards.
+ *                      send/resend is blocked for OTP_LOCKOUT_MINUTES afterwards.
  *  - OTP secrecy     : only a bcrypt hash of the OTP is ever stored; the plain OTP is
  *                      never persisted and never returned in the API response in
  *                      production (APP_ENVIRONMENT == 'LIVE').
@@ -33,9 +33,11 @@ class OtpServiceModel extends CI_Model
     const OTP_LENGTH = 6;
     const OTP_EXPIRY_MINUTES = 5;
     const OTP_MAX_ATTEMPTS = 5;
-    const OTP_MAX_PER_MOBILE_PER_HOUR = 10;
-    const OTP_MAX_PER_IP_PER_HOUR = 10;
+    const OTP_MAX_PER_MOBILE_PER_HOUR = 30; // for devn server for testing purpose else make it 10
+    const OTP_MAX_PER_IP_PER_HOUR = 30; // for devn server for testing purpose else make it 10
     const OTP_RESEND_COOLDOWN_SECONDS = 60;
+    //@kiran@06082026#mobileOtpLogin - After max wrong attempts, block new OTP send/resend
+    const OTP_LOCKOUT_MINUTES = 5;
     //@kiran@27072026#mobileOtpLogin - Allowed dial codes for OTP login (India, UAE, Japan, USA)
     const OTP_ALLOWED_COUNTRY_CODES = '+91,+971,+81,+1';
 
@@ -124,7 +126,8 @@ class OtpServiceModel extends CI_Model
 
         $mobileNumber = $this->normalizeMobile($mobileNumber);
 
-        $user = $this->findActiveUserByMobile($mobileNumber);
+        //@kiran@06082026#mobileOtpLogin - Match both mobile number and selected country code
+        $user = $this->findActiveUserByMobile($mobileNumber, $countryCode);
         if (!$user) {
             // No DB writes and no rate limiting for unregistered numbers.
             return $this->result(false, 404, 'This mobile number is not registered with us.');
@@ -136,6 +139,12 @@ class OtpServiceModel extends CI_Model
 
         if ($this->isIpRateLimited($ipAddress)) {
             return $this->result(false, 429, 'Too many OTP requests from this network. Please try again after some time.');
+        }
+
+        //@kiran@06082026#mobileOtpLogin - Block new OTP while attempt-lockout is active
+        $lockoutRemaining = $this->getAttemptLockoutRemainingSecondsForMobile($mobileNumber);
+        if ($lockoutRemaining > 0) {
+            return $this->lockoutResult($lockoutRemaining);
         }
 
         // A fresh OTP supersedes any earlier, still-pending OTP for this number.
@@ -195,6 +204,12 @@ class OtpServiceModel extends CI_Model
             return $this->result(false, 401, 'This OTP session has already been used. Please request a new OTP.');
         }
 
+        //@kiran@06082026#mobileOtpLogin - Do not resend while attempt-lockout is active
+        $lockoutRemaining = $this->getAttemptLockoutRemainingSeconds($session);
+        if ($lockoutRemaining > 0) {
+            return $this->lockoutResult($lockoutRemaining);
+        }
+
         if ($this->isMobileRateLimited($session->mobile_number)) {
             return $this->result(false, 429, 'Too many OTP requests for this mobile number. Please try again after some time.');
         }
@@ -247,8 +262,15 @@ class OtpServiceModel extends CI_Model
             return $this->result(false, 401, 'This OTP has already been used. Please request a new OTP.');
         }
 
-        if ($session->is_locked || $session->attempts >= $session->max_attempts) {
-            return $this->result(false, 423, 'Too many incorrect attempts. Please request a new OTP.');
+        //@kiran@06082026#mobileOtpLogin - Locked after max wrong attempts; block verify/resend for OTP_LOCKOUT_MINUTES
+        $lockoutRemaining = $this->getAttemptLockoutRemainingSeconds($session);
+        if ($lockoutRemaining > 0) {
+            return $this->lockoutResult($lockoutRemaining);
+        }
+
+        // Lockout window ended — clear stale lock so verify can proceed if OTP still valid
+        if ((int) $session->is_locked === 1 || (int) $session->attempts >= (int) $session->max_attempts) {
+            return $this->result(false, 429, 'Too many incorrect attempts. Please request a new OTP.');
         }
 
         if (strtotime($session->expires_at) < time()) {
@@ -266,7 +288,7 @@ class OtpServiceModel extends CI_Model
             ]);
 
             if ($isLocked) {
-                return $this->result(false, 423, 'Too many incorrect attempts. Please request a new OTP.');
+                return $this->lockoutResult(self::OTP_LOCKOUT_MINUTES * 60);
             }
 
             $remaining = (int) $session->max_attempts - $attempts;
@@ -508,6 +530,64 @@ class OtpServiceModel extends CI_Model
             ->row();
     }
 
+    /**
+     * Remaining lockout seconds for an attempt-locked session (not invalidated).
+     * Uses updated_at as the lock start time.
+     */
+    private function getAttemptLockoutRemainingSeconds($session)
+    {
+        if (!$session) {
+            return 0;
+        }
+
+        $isAttemptLocked = ((int) $session->is_locked === 1 || (int) $session->attempts >= (int) $session->max_attempts)
+            && empty($session->invalidated_at);
+
+        if (!$isAttemptLocked) {
+            return 0;
+        }
+
+        $lockedAt = !empty($session->updated_at) ? strtotime($session->updated_at) : strtotime($session->created_at);
+        if (!$lockedAt) {
+            return 0;
+        }
+
+        $unlockAt = $lockedAt + (self::OTP_LOCKOUT_MINUTES * 60);
+        $remaining = $unlockAt - time();
+
+        return $remaining > 0 ? $remaining : 0;
+    }
+
+    private function getAttemptLockoutRemainingSecondsForMobile($mobileNumber)
+    {
+        $session = $this->db->select('id, attempts, max_attempts, is_locked, invalidated_at, updated_at, created_at')
+            ->from('mobile_otp_sessions')
+            ->where('mobile_number', $mobileNumber)
+            ->where('is_verified', 0)
+            ->where('invalidated_at IS NULL', null, false)
+            ->where('is_locked', 1)
+            ->order_by('updated_at', 'DESC')
+            ->limit(1)
+            ->get()
+            ->row();
+
+        return $this->getAttemptLockoutRemainingSeconds($session);
+    }
+
+    private function lockoutResult($remainingSeconds)
+    {
+        $remainingSeconds = max(1, (int) $remainingSeconds);
+        $minutes = (int) ceil($remainingSeconds / 60);
+        $message = $minutes <= 1
+            ? 'Too many incorrect attempts. Please try again after 1 minute.'
+            : "Too many incorrect attempts. Please try again after {$minutes} minutes.";
+
+        return $this->result(false, 429, $message, [
+            'lockout_seconds' => $remainingSeconds,
+            'lockout_minutes' => self::OTP_LOCKOUT_MINUTES,
+        ]);
+    }
+
     private function invalidateActiveSessions($mobileNumber)
     {
         $this->db->where('mobile_number', $mobileNumber)
@@ -521,16 +601,32 @@ class OtpServiceModel extends CI_Model
             ]);
     }
 
-    private function findActiveUserByMobile($mobileNumber)
+    /**
+     * Find an active user by mobile number and country dial code.
+     * Legacy users with empty/NULL country_code are treated as +91.
+     */
+    private function findActiveUserByMobile($mobileNumber, $countryCode = null)
     {
-        return $this->db->select('user_id, firstname, lastname, email, mobile_number, company_id')
-            ->from('users')
-            ->where('mobile_number', $mobileNumber)
-            ->where('user_status', 0)
-            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
-            ->limit(1)
-            ->get()
-            ->row();
+        $countryCode = trim((string) $countryCode);
+
+        $this->db->select('user_id, firstname, lastname, email, mobile_number, company_id, country_code');
+        $this->db->from('users');
+        $this->db->where('mobile_number', $mobileNumber);
+        $this->db->where('user_status', 0);
+        $this->db->where('deleted_at', DELETED_AT_DEFAULT_VAL);
+
+        if ($countryCode !== '') {
+            $this->db->group_start();
+            $this->db->where('country_code', $countryCode);
+            // Legacy rows without country_code are treated as India (+91)
+            if ($countryCode === '+91') {
+                $this->db->or_where('country_code', '');
+                $this->db->or_where('country_code IS NULL', null, false);
+            }
+            $this->db->group_end();
+        }
+
+        return $this->db->limit(1)->get()->row();
     }
 
     private function saveDeviceToken($userId, $deviceType, $deviceToken)

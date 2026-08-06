@@ -440,7 +440,15 @@ $login_logo = $logo_data['login_logo'];
 			}).done(function(response, textStatus, jqXHR) {
 				onDone(response, jqXHR.status);
 			}).fail(function(jqXHR) {
+				//@kiran@06082026#mobileOtpLogin - Parse JSON body on non-2xx so lockout messages are shown
 				var response = jqXHR && jqXHR.responseJSON;
+				if (!response && jqXHR && jqXHR.responseText) {
+					try {
+						response = JSON.parse(jqXHR.responseText);
+					} catch (e) {
+						response = null;
+					}
+				}
 				onDone(response || { status: 'error', message: 'Something went wrong. Please try again.' }, jqXHR.status);
 			});
 		}
@@ -554,6 +562,12 @@ $login_logo = $logo_data['login_logo'];
 					otpInputs[0].focus();
 				} else {
 					showFieldError(otpErrorContainer, (response && response.message) || 'Unable to resend OTP. Please try again.');
+					var lockoutSeconds = response && response.Root && response.Root.lockout_seconds
+						? parseInt(response.Root.lockout_seconds, 10)
+						: 0;
+					if (statusCode === 429 && lockoutSeconds > 0) {
+						startResendTimer(lockoutSeconds);
+					}
 					// The session is no longer usable (expired/invalid) — start over.
 					if (statusCode === 401) {
 						goBackToSignin();
@@ -603,9 +617,15 @@ $login_logo = $logo_data['login_logo'];
 				showFieldError(otpErrorContainer, (response && response.message) || 'Invalid OTP. Please try again.');
 
 				// Locked or expired sessions can't be retried — clear the boxes (keeping
-				// the error message visible) so the user knows to use Resend OTP.
-				if (statusCode === 410 || statusCode === 423) {
+				// the error message visible). On attempt lockout, start the resend cooldown.
+				if (statusCode === 410 || statusCode === 423 || statusCode === 429) {
 					clearOtpDigits();
+					var lockoutSeconds = response && response.Root && response.Root.lockout_seconds
+						? parseInt(response.Root.lockout_seconds, 10)
+						: 0;
+					if (statusCode === 429 && lockoutSeconds > 0) {
+						startResendTimer(lockoutSeconds);
+					}
 				} else {
 					otpInputs[0].focus();
 				}
