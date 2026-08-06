@@ -207,6 +207,11 @@
         left: 185px;
         top: 4px;
     }
+    /* @kiran@06082026 - Red border when bot URL is invalid / not whitelisted */
+    .drawflow-node.bot.bot-url-invalid {
+        border: 2px solid #d33 !important;
+        box-shadow: 0 0 0 1px rgba(211, 51, 51, 0.25);
+    }
     .drawflow-node.action img{ cursor: pointer; }
     img { cursor: pointer; }
 
@@ -1150,7 +1155,7 @@
                         <div class="col-md-12 form-group m-form__group">
                             <label>BOT Note</label>
                             <!-- <input type="text" name="bot_note[]" id="botnote" value="" class="form-control" /> -->
-                            <textarea name="bot_note[]" id="botnote" class="form-control" rows="8" cols="50"></textarea>
+                            <textarea name="bot_note[]" id="botnote" class="form-control" rows="3" cols="50"></textarea>
                         </div>
                         <!-- @maulik@31012025 ## bot_credentials ## remove bot username and password field -->
                         <!-- <div class="col-md-6 form-group m-form__group">
@@ -1466,6 +1471,23 @@
             return { valid: true, normalizedUrl: botUrl.trim() };
         } catch (error) {
             return { valid: false, message: 'Please enter a valid BOT URL' };
+        }
+    }
+
+    //@kiran@06082026 - Green only for valid whitelisted URL; grey + red border otherwise
+    function setBotNodeStatus(nodeId, isConfigured) {
+        var $node = $('#node-' + nodeId);
+        var $dot = $node.find('color');
+        if ($dot.length === 0) {
+            $node.find('.botShowText').append('<color class="grayColor"></color>');
+            $dot = $node.find('color');
+        }
+        if (isConfigured) {
+            $dot.removeClass('grayColor').addClass('greenColor');
+            $node.removeClass('bot-url-invalid');
+        } else {
+            $dot.addClass('grayColor').removeClass('greenColor');
+            $node.addClass('bot-url-invalid');
         }
     }
 </script>
@@ -2364,11 +2386,13 @@
 
         if(!bot || !botURL){
             $botModal.find('.botvalidate').text('Please fill all required fields');
+            setBotNodeStatus(modelCnt[1], false); //@kiran@06082026
             return false;
         }
 
         if(!botUrlValidation.valid){
             $botModal.find('.botvalidate').text(botUrlValidation.message);
+            setBotNodeStatus(modelCnt[1], false); //@kiran@06082026 - grey + red border for invalid / non-whitelisted URL
             return false;
         }
 
@@ -2376,14 +2400,8 @@
         $botModal.find('[name="bot_url[]"]').val(botURL);
         $('#createFlow').find('#boturl_'+modelCnt[1]).attr('value',botURL);
 
-        //@kiran@28072026 - Green only when both bot name and bot URL are present
-        if(bot != '' && botURL != ''){
-            $('#node-'+modelCnt[1]).find('color').removeClass('grayColor');
-            $('#node-'+modelCnt[1]).find('color').addClass('greenColor');
-        }else{
-            $('#node-'+modelCnt[1]).find('color').addClass('grayColor');
-            $('#node-'+modelCnt[1]).find('color').removeClass('greenColor');
-        }
+        //@kiran@28072026 @kiran@06082026 - Green only when name + valid whitelisted URL
+        setBotNodeStatus(modelCnt[1], true);
         //End @kiran@01072024#botApiImplementation
 
         $('.bot_model').hide();
@@ -3512,15 +3530,24 @@
                     //End Node Label and click event arrangment
                     <?php 
                         //@kiran@28072026 - Green only when bot node exists on form AND active bot_configurations has bot_name + bot_url
+                        //@kiran@06082026 - Also require valid whitelisted URL; otherwise grey + red border
                         $botFormId = $nvalue->left_node_id;
                         $botNodeExists = false;
                         if($botFormId){
                             $botNodeExists = $this->db->query("SELECT fvf_node_connector_id FROM form_via_form_node_connector WHERE left_node_id = {$botFormId} AND nodeName = 'bot'")->row();
                         }
-                        $isBotConfigured = ($botNodeExists && $botExitsData && !empty($botExitsData->bot_name) && !empty($botExitsData->bot_url));
-                        if($isBotConfigured){?>
+                        $botUrlOk = ($botExitsData && !empty($botExitsData->bot_url) && $this->BotModel->isBotUrlWhitelisted($botExitsData->bot_url));
+                        $isBotConfigured = ($botNodeExists && $botExitsData && !empty($botExitsData->bot_name) && $botUrlOk);
+                        if($botExitsData && !empty($botExitsData->bot_name)){?>
                           $('#node-<?=$nvalue->node2?>').find('.botShowText').text(`<?=addslashes($botExitsData->bot_name)?>`);//@kiran@01072024#botApiImplementation
-                          $('#node-<?=$nvalue->node2?>').find('.botShowText').append('<color class="greenColor"></color>');
+                          $('#node-<?=$nvalue->node2?>').find('.botShowText').append('<color class="<?= $isBotConfigured ? 'greenColor' : 'grayColor' ?>"></color>');
+                          <?php if($isBotConfigured){ ?>
+                          $('#node-<?=$nvalue->node2?>').removeClass('bot-url-invalid');
+                          <?php } else { ?>
+                          $('#node-<?=$nvalue->node2?>').addClass('bot-url-invalid');
+                          <?php }
+                        } else { ?>
+                          setBotNodeStatus('<?=$nvalue->node2?>', false);
                         <?php 
                     }?>
                     
