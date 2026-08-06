@@ -365,7 +365,7 @@ $this->load->view("layout/image_preview");
                     { data: 'model' },
                     { data: 'loss_start_time' },
                     { data: 'loss_end_time' },
-                    { data: 'total_loss_time' },
+                    { data: 'loss_time' },
                     { data: 'loss_category' },
                     { data: 'loss_reason' },
                     { data: 'department' },

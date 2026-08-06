@@ -3936,6 +3936,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         $url  = site_url() . "api/v2/formviaform/mainform/hide-answer-data-view?user_id=" . $this->user_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&fvf_main_op_quest_audit_id=" . $fvf_main_op_quest_audit_id;
         $audit_data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        if (!is_object($audit_data) || !isset($audit_data->fvf_main_op_quest_answer)) {
+            return false;
+        }
         $audit_data->answer = $audit_data->fvf_main_op_quest_answer;
         $data['audit_data'] = $audit_data;
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_audit_hide_edit', $data);

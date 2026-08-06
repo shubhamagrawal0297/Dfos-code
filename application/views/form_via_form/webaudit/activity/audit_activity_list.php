@@ -648,7 +648,7 @@
         border-radius: 8px;
         background: #fff;
     }
-    /* Dynamic answers collapse — height-based (~6 answer lines), toggled in JS */
+    /* Dynamic answers — 2-column grid (like Submitted By / Audit Date), 4 visible then View more */
     .card-dynamic-answers-wrap {
         display: flex;
         flex-direction: column;
@@ -658,40 +658,21 @@
         min-height: auto;
     }
     .card-dynamic-answers-panel {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 20px;
         width: 100%;
         flex-shrink: 0;
         min-height: auto;
     }
-    .card-dynamic-answers-panel.is-collapsible.is-collapsed {
-        max-height: var(--card-answers-collapsed-max, 142px);
-        overflow: hidden;
-        position: relative;
+    .card-dynamic-answers-panel .card-stack-field {
+        min-width: 0;
     }
-    .card-dynamic-answers-panel.is-collapsible.is-collapsed .card-stack-field {
-        flex-shrink: 0;
+    .card-dynamic-answers-panel.is-collapsible.is-collapsed .card-stack-field:nth-child(n+5) {
+        display: none;
     }
-    .card-dynamic-answers-panel.is-collapsible.is-expanded {
-        max-height: none;
-        overflow: visible;
-    }
-    .card-dynamic-answers-panel.is-collapsible.is-collapsed::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 24px;
-        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.96));
-        pointer-events: none;
-    }
-    .submission-card.is-draft .card-dynamic-answers-panel.is-collapsible.is-collapsed::after {
-        background: linear-gradient(to bottom, rgba(240,253,244,0), rgba(240,253,244,0.96));
-    }
-    .submission-card.card-custom-color .card-dynamic-answers-panel.is-collapsible.is-collapsed::after {
-        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.96));
+    .card-dynamic-answers-panel.is-collapsible.is-expanded .card-stack-field {
+        display: flex;
     }
     .card-view-more-btn {
         align-self: flex-start;
@@ -1299,12 +1280,6 @@
     .submission-card.card-custom-color.card-cate-fail .card-title-marquee::after {
         background: linear-gradient(to left, #FEF2F2 15%, rgba(254,242,242,0));
     }
-    .submission-card.card-custom-color.card-cate-pass .card-dynamic-answers-panel.is-collapsible.is-collapsed::after {
-        background: linear-gradient(to bottom, rgba(240,253,244,0), rgba(240,253,244,0.96));
-    }
-    .submission-card.card-custom-color.card-cate-fail .card-dynamic-answers-panel.is-collapsible.is-collapsed::after {
-        background: linear-gradient(to bottom, rgba(254,242,242,0), rgba(254,242,242,0.96));
-    }
     @media (max-width: 768px) {
         .m-portlet.activity-portlet {
             --activity-gutter-x: 16px;
@@ -1465,6 +1440,10 @@
         }
         .card-meta-grid,
         .card-meta-grid--fixed-top {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        .card-dynamic-answers-panel {
             grid-template-columns: 1fr;
             gap: 12px;
         }
@@ -1806,8 +1785,8 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	});
 	// ─────────────────────────────────────────────────────────────────
 
-	// ── Dynamic answers collapse (~6 lines visible, then View more) ───
-	var CARD_ANSWER_COLLAPSED_MAX_PX = 142;
+	// ── Dynamic answers collapse (4 items = 2x2 grid, then View more) ───
+	var CARD_ANSWER_VISIBLE_COUNT = 4;
 
 	function refreshCardDynamicAnswersCollapse(scope) {
 		var root = scope || document;
@@ -1821,8 +1800,8 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 			btn.hidden = true;
 			btn.textContent = 'View more';
 
-			var fullHeight = panel.scrollHeight;
-			if (fullHeight > CARD_ANSWER_COLLAPSED_MAX_PX) {
+			var fields = panel.querySelectorAll(':scope > .card-stack-field');
+			if (fields.length > CARD_ANSWER_VISIBLE_COUNT) {
 				wrap.classList.add('is-collapsible');
 				panel.classList.add('is-collapsible', 'is-collapsed');
 				btn.hidden = false;

@@ -68,3 +68,9 @@ build/
 
 #@Nilesh@10062026
 .editorconfig
+
+#@bhavesh280726
+application/config/firebase.php
+application/config/keys/*.json
+!application/config/keys/*.json.example
+application/config/keys/Grafana_*.pem

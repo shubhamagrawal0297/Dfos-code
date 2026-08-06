@@ -1246,6 +1246,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         $answer_user_id = $value->user_id ? $value->user_id : $user_id;
                         //end@kiran
 
+                        //@mitesh@27072026#OptionIdValidation - Allow only numeric or comma-separated numeric option ids
+                        $value->fvf_main_field_option_id = $this->sanitizeMainFieldOptionId($value->fvf_main_field_option_id ?? null);
+
                         $insert_ar = array(
                             "user_id"=>$answer_user_id,
                             "fvf_main_form_id"=>$fvf_main_form_id,
@@ -1678,6 +1681,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $is_final_audited = 1;
             }
 
+            //@kiran@28072026 - Capture workflow trigger before next_section UX override (is_final_audited stays for client redirect; ifblock/bot must not depend on it)
+            $should_trigger_ifblock = ($is_final_audited == 1) ? 1 : 0;
+
             if($next_section_id)
             {
                 //@mitesh@19062026#AuditEditChanges - Keep audit in non-final state when a next section exists so client can redirect to the next section (especially audit edit where all sections were already answered)
@@ -1735,6 +1741,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             if($isDraft)
             {
                 $is_final_audited = 0;//@mitesh@22072024 - Flag set to 0 if isdraft
+                $should_trigger_ifblock = 0; //@kiran@28072026 - draft must not trigger ifblock/bot
             }
             
             //@kiran@01072024#botApiImplementation - Call bot api after audit submit
@@ -1838,9 +1845,17 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $this->db->trans_commit();
 
             //@kiran@14072025 - Stop ifblock api call for android //1 : web , 2 : android , 3 : iOS , 4 : Bot
-            if( in_array($platform_type,[1,2,3]) && $is_final_audited == 1){
+            //@kiran@28072026 - Use should_trigger_ifblock (not is_final_audited) so next_section UX redirect does not skip bot
+            if( in_array($platform_type,[1,2,3]) && $should_trigger_ifblock == 1){
                 $this->load->model("v3/Form_audit_model");
                 $this->Form_audit_model->fnIfblockApiCall($user_id, $fvf_main_audit_id);
+            }elseif($should_trigger_ifblock == 1){
+                //@kiran@28072026 - Completed audit but platform not eligible for ifblock call
+                $this->load->model("v3/Form_audit_model");
+                $this->Form_audit_model->upsertAuditTriggerLog($fvf_main_audit_id, [
+                    'ifblock_called_at' => CURRENT_DATETIME,
+                    'ifblock_status' => 'skipped'
+                ]);
             }
             //end@kiran
             
@@ -2283,6 +2298,26 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
         $message = "Record listed";
         $techfiles = $question_info_data;
         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+    }
+
+    //@mitesh@27072026#OptionIdValidation - Permit: 1 / 1,2 / 1,2,3 / 0 / NULL
+    private function sanitizeMainFieldOptionId($optionId)
+    {
+        if ($optionId === null || $optionId === '') {
+            return 0;
+        }
+
+        if (is_array($optionId) || is_object($optionId)) {
+            return 0;
+        }
+
+        $optionId = str_replace(' ', '', trim((string)$optionId));
+
+        if ($optionId === '' || $optionId === '0') {
+            return 0;
+        }
+
+        return preg_match('/^\d+(,\d+)*$/', $optionId) ? $optionId : 0;
     }
 
     //@mitesh@22062026#RepeatSectionDraftDuplicate - Soft-delete stale active rows left when repeat-section submit inserted instead of updating draft (same audit/section/field/repeat index)

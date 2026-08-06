@@ -623,6 +623,14 @@
                                                         </div>
                                                     </div>
                                                     <!-- end -->
+                                                    <!-- @Nilesh@31072026#DynamicRenamingAttachmentLabel -->
+                                                    <div class="col-md-3">
+                                                        <div class="form-group">
+                                                            <label class="form-label"> Attachment Label </label>
+                                                            <input class="form-control m-input" type="text" value="<?= isset($qvalue->attachment_label) ? $qvalue->attachment_label : ''; ?>" name="attachment_label" placeholder="Enter Attachment Label">
+                                                        </div>
+                                                    </div>
+                                                    <!-- end@Nilesh -->
                                                     <div class="col-md-3">
                                                         <div class="form-group">
                                                             <label for="example-email-input" class="form-label">

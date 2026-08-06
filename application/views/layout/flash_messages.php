@@ -3,10 +3,6 @@ $flashSuccess = $this->session->flashdata('success');
 $flashError = $this->session->flashdata('error');
 $flashErrorMsg = @$_GET['errormsg'];
 $hasFlash = $flashSuccess || $flashError || $flashErrorMsg;
-
-if (!$hasFlash) {
-    return;
-}
 ?>
 <style>
     .sf-flash-banner {
@@ -20,6 +16,8 @@ if (!$hasFlash) {
         border: 1px solid transparent;
         box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
         animation: sf-flash-slide-in 0.35s ease-out;
+        box-sizing: border-box;
+        width: 100%;
     }
 
     .sf-flow-page > .sf-flash-banner {
@@ -45,7 +43,7 @@ if (!$hasFlash) {
         width: 36px;
         height: 36px;
         border-radius: 50%;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         line-height: 0;
@@ -125,6 +123,8 @@ if (!$hasFlash) {
     .sf-flash-banner--error .sf-flash-banner__message { color: #b91c1c; }
 </style>
 
+<?php if ($hasFlash) : ?>
+
 <?php if ($flashSuccess) : ?>
     <div class="sf-flash-banner sf-flash-banner--success alert-success" role="alert" aria-live="polite">
         <div class="sf-flash-banner__body">
@@ -171,6 +171,8 @@ if (!$hasFlash) {
     </div>
 <?php endif; ?>
 
+<?php endif; ?>
+
 <script>
     document.addEventListener('click', function(e) {
         var btn = e.target.closest('.sf-flash-banner__close');
@@ -185,7 +187,15 @@ if (!$hasFlash) {
         banner.style.opacity = '0';
         banner.style.transform = 'translateY(-6px)';
         setTimeout(function() {
-            banner.remove();
+            if (banner.id === 'responseDiv') {
+                banner.style.display = 'none';
+                banner.style.opacity = '';
+                banner.style.transform = '';
+                banner.className = '';
+                banner.innerHTML = '';
+            } else {
+                banner.remove();
+            }
         }, 300);
     });
 </script>

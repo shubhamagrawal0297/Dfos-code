@@ -101,17 +101,277 @@ $font_color = "#45464E";
 		</style>
 		<style type="text/css">
 			.img-h {
-					height: 50px;
+					height: 40px;
 				}
 			.raise_ticket {
-				top: 8px; 
+				width: 40px !important;
+				height: 40px !important;
+				max-width: 40px !important;
+				max-height: 40px !important;
+				display: block;
 				position: relative;
-				/* height: 32px; */
-				width: 43px;
+				top: 0;
+				margin: 0;
+				padding: 0;
+				vertical-align: middle;
 			}
-			@media (max-width: 992px){
+			.raise-ticket-btn__wrap,
+			.header-home-btn__wrap {
+				display: inline-flex !important;
+				align-items: center;
+				justify-content: center;
+				width: 40px !important;
+				height: 40px !important;
+				min-width: 40px !important;
+				min-height: 40px !important;
+				max-width: 40px !important;
+				max-height: 40px !important;
+				border-radius: 50% !important;
+				background: #EEF0FF;
+				border: 1px solid #D8DCF8;
+				box-shadow: 0 2px 8px rgba(124, 92, 252, 0.14);
+				box-sizing: border-box;
+				overflow: hidden;
+				line-height: 0;
+				padding: 0;
+				margin: 0;
+				flex-shrink: 0;
+			}
+			.header-home-btn__wrap {
+				border: none !important;
+			}
+			/* Same Need Help headset icon — SVG already has circular bg */
+			.raise-ticket-btn__wrap {
+				background: transparent !important;
+				box-shadow: none !important;
+				border: none !important;
+				border-radius: 50% !important;
+				overflow: visible;
+			}
+			.header-home-btn__wrap .la-home {
+				font-size: 22px !important;
+				color: #6366F1 !important;
+				line-height: 1 !important;
+				margin: 0 !important;
+				padding: 0 !important;
+			}
+			/* @Nilesh@22072026 - desktop: keep icons on right; vertically center */
+			@media (min-width: 993px) {
+				#pageHeader > .m-container,
+				#pageHeader > .m-container > .m-stack {
+					height: 100% !important;
+				}
+				#m_header_nav.m-header-head {
+					display: flex !important;
+					align-items: center !important;
+					height: 100% !important;
+				}
+				#m_header_menu {
+					flex: 1 1 auto;
+					min-width: 0;
+				}
+				#m_header_topbar.m-topbar {
+					float: none !important;
+					margin-left: auto !important;
+					margin-right: 0 !important;
+					height: auto !important;
+					display: flex !important;
+					align-items: center !important;
+					align-self: center !important;
+					padding: 0 !important;
+				}
+				#m_header_topbar .m-topbar__nav-wrapper {
+					display: flex !important;
+					align-items: center !important;
+					height: auto !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav {
+					display: flex !important;
+					align-items: center !important;
+					margin: 0 12px 0 0 !important;
+					height: auto !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav > .m-nav__item {
+					display: flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					height: auto !important;
+					padding: 0 8px !important;
+					float: none !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav > .m-nav__item > .m-nav__link {
+					display: flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					height: auto !important;
+					min-height: 0 !important;
+					padding: 0 !important;
+					line-height: normal !important;
+				}
+				#m_header_topbar .m-topbar__userpic {
+					display: inline-flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					margin: 0 !important;
+					padding: 0 !important;
+				}
+				#m_header_topbar .m-topbar__userpic img {
+					width: 40px !important;
+					height: 40px !important;
+					max-width: 40px !important;
+					max-height: 40px !important;
+					border-radius: 50%;
+					margin: 0 !important;
+					display: block;
+					object-fit: cover;
+				}
+			}
+			/* @Nilesh@22072026 - mobile: always show home/support/profile in header */
+			@media (max-width: 992px) {
 				.img-h {
-					height: 27px;
+					height: 32px;
+				}
+				#pageHeader > .m-container > .m-stack {
+					display: flex !important;
+					align-items: center !important;
+					width: 100% !important;
+					height: 100% !important;
+				}
+				#pageHeader .m-brand {
+					flex: 1 1 auto;
+					min-width: 0;
+					width: auto !important;
+				}
+				#m_header_nav.m-header-head {
+					display: flex !important;
+					align-items: center !important;
+					justify-content: flex-end !important;
+					height: 100% !important;
+					width: auto !important;
+					flex: 0 0 auto !important;
+					overflow: visible !important;
+					padding: 0 !important;
+				}
+				#m_header_menu {
+					display: none !important;
+				}
+				#m_header_topbar.m-topbar {
+					display: flex !important;
+					float: none !important;
+					width: auto !important;
+					max-width: none !important;
+					height: auto !important;
+					min-height: 0 !important;
+					margin: 0 4px 0 0 !important;
+					padding: 0 !important;
+					position: relative !important;
+					top: 0 !important;
+					left: auto !important;
+					right: auto !important;
+					background: transparent !important;
+					box-shadow: none !important;
+					align-items: center !important;
+					align-self: center !important;
+					z-index: 5;
+				}
+				body.m-header--fixed-mobile #m_header_topbar.m-topbar,
+				body.m-header--fixed-mobile.m-topbar--on #m_header_topbar.m-topbar {
+					top: 0 !important;
+					margin-top: 0 !important;
+					display: flex !important;
+				}
+				#m_header_topbar .m-topbar__nav-wrapper {
+					display: flex !important;
+					align-items: center !important;
+					height: auto !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav {
+					display: flex !important;
+					align-items: center !important;
+					flex-wrap: nowrap !important;
+					margin: 0 !important;
+					height: auto !important;
+					float: none !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav > .m-nav__item {
+					display: flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					height: auto !important;
+					padding: 0 3px !important;
+					float: none !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav > .m-nav__item > .m-nav__link {
+					display: flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					height: auto !important;
+					min-height: 0 !important;
+					padding: 0 !important;
+				}
+				.raise-ticket-btn__wrap,
+				.header-home-btn__wrap {
+					width: 40px !important;
+					height: 40px !important;
+					min-width: 40px !important;
+					min-height: 40px !important;
+					max-width: 40px !important;
+					max-height: 40px !important;
+					border-radius: 50% !important;
+				}
+				.header-home-btn__wrap .la-home {
+					font-size: 22px !important;
+				}
+				.raise_ticket {
+					width: 40px !important;
+					height: 40px !important;
+					max-width: 40px !important;
+					max-height: 40px !important;
+				}
+				#m_header_topbar .m-topbar__userpic {
+					display: inline-flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					margin: 0 !important;
+					padding: 0 !important;
+				}
+				#m_header_topbar .m-topbar__userpic img {
+					width: 40px !important;
+					height: 40px !important;
+					max-width: 40px !important;
+					max-height: 40px !important;
+					border-radius: 50%;
+					margin: 0 !important;
+					display: block;
+					object-fit: cover;
+				}
+				#m_aside_header_topbar_mobile_toggle,
+				#m_aside_header_menu_mobile_toggle {
+					display: none !important;
+				}
+				#m_aside_left_minimize_toggle {
+					display: none !important;
+				}
+				#m_aside_left_offcanvas_toggle {
+					display: inline-block !important;
+				}
+				/* @Nilesh@22072026 - center profile popup on mobile */
+				.m-topbar__user-profile.m-dropdown > .m-dropdown__wrapper,
+				.m-topbar__user-profile .m-dropdown__wrapper {
+					position: fixed !important;
+					left: 50% !important;
+					right: auto !important;
+					transform: translateX(-50%) !important;
+					-webkit-transform: translateX(-50%) !important;
+					width: calc(100vw - 32px) !important;
+					max-width: 330px !important;
+					margin: 0 !important;
+					top: 64px !important;
+					z-index: 99999 !important;
+				}
+				.m-topbar__user-profile .m-dropdown__inner {
+					width: 100% !important;
+					max-width: 100% !important;
 				}
 			}
 
@@ -387,21 +647,27 @@ $font_color = "#45464E";
 								<div class="m-stack__item m-topbar__nav-wrapper">
 									<ul class="m-topbar__nav m-nav m-nav--inline">
 
+										<!-- @Nilesh@22072026 - home icon style match support icon -->
 										<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
-											<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-nav__link">
-												<span class="m-nav__link-badge m-badge m-badge--dot m-badge--info m--hide"></span>
-												<span class="m-nav__link-icon">
-													<i class="la la-home" style="font-size: 30px;color: <?= $font_color;?>"></i>
+											<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-nav__link header-home-btn" title="Home">
+												<span class="header-home-btn__wrap">
+													<i class="la la-home"></i>
 												</span>
 											</a>
 										</li>
 										
 										<!-- @maulik@15102024 - ## add raise ticket code -->
+										<!-- @Nilesh@22072026 - support ticket icon (no count badge) -->
+										<!-- @Nilesh@24072026 - Hide support ticket icon for Super Admin (role 1) -->
+										<?php if ($user_role != 1) : ?>
 										<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
-											<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link">
-												<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/raise_ticket.gif" alt="No image" title="Raise Ticket"/>
+											<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link raise-ticket-btn" title="Raise Ticket">
+												<span class="raise-ticket-btn__wrap">
+													<img class="raise_ticket" src="<?= site_url(); ?>assets/image_used/menu/new/support-help.svg?v=5" alt="Raise Ticket" title="Raise Ticket"/>
+												</span>
 											</a>
 										</li>
+										<?php endif; ?>
 										<!-- end -->
 										 
 										<!-- @maulik@09102024 - ##hide icons: cart,setting,modules icon -->

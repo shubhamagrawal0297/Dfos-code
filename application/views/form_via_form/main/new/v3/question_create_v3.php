@@ -125,6 +125,122 @@ tfoot tr td {
     color: #6c757d;
     font-style: italic;
 }
+
+/*@kiran@21072026#fvfMobilePreviewDrawer - Mobile Preview: converted from a centered modal to a right-docked
+slide-over panel (matches the SafetyCulture-style drawer), with a dimmed backdrop over the rest of the page.*/
+.fvf-mobile-preview-modal {
+    position: fixed;
+    z-index: 999999;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: rgba(15, 23, 42, 0);
+    box-sizing: border-box;
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, background-color 0.25s ease, visibility 0.25s ease;
+}
+.fvf-mobile-preview-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    background-color: rgba(15, 23, 42, 0.45);
+}
+.fvf-mobile-preview-modal-content {
+    background-color: #fefefe;
+    margin: 0;
+    border: none;
+    border-left: 1px solid #d1d5db;
+    /*@kiran@21072026#fvfMobilePreviewNarrowPanel - Snugged to the phone's rendered width (~287px after the
+    0.7 zoom) plus a small breathing margin, instead of the previous 460px which left a wide empty gutter.*/
+    width: 340px;
+    max-width: 92vw;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: -18px 0 40px rgba(15, 23, 42, 0.18);
+    transform: translateX(100%);
+    transition: transform 0.28s ease;
+}
+.fvf-mobile-preview-modal.is-open .fvf-mobile-preview-modal-content {
+    transform: translateX(0);
+}
+.fvf-mobile-preview-modal-header {
+    /*@kiran@21072026#fvfMobilePreviewHideHeader - Hidden so the mobile view gets the full panel height.
+    Click outside the panel (on the dimmed backdrop) to close it.*/
+    display: none;
+}
+.fvf-mobile-preview-modal-title-wrap {
+    min-width: 0;
+    flex: 1;
+}
+.fvf-mobile-preview-modal-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 2px;
+}
+.fvf-mobile-preview-modal-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.fvfMobilePreviewBodyContent {
+    /*@kiran@21072026#fvfMobilePreviewScrollFix - The phone is sized to safely fit almost every screen (see
+    .mobile-preview-phone), so this outer scroll is mainly a fallback for very short browser windows: it lets
+    the whole popup scroll to reveal the rest of the phone (including its bottom buttons) if needed.*/
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-overflow-scrolling: touch;
+}
+.fvfMobilePreviewBodyContent::-webkit-scrollbar {
+    width: 6px;
+}
+.fvfMobilePreviewBodyContent::-webkit-scrollbar-thumb {
+    background: rgba(40, 53, 147, 0.25);
+    border-radius: 999px;
+}
+.fvfMobilePreviewBodyContent .mobile-preview-layout {
+    width: 100%;
+}
+body.fvf-mobile-preview-open {
+    overflow: hidden;
+}
+.fvf-mobile-preview-close {
+    color: #64748b;
+    font-size: 28px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding-left: 8px;
+}
+.fvf-mobile-preview-close:hover {
+    color: #111827;
+}
 </style>
 
 <div class="m-content p-3">
@@ -136,13 +252,14 @@ tfoot tr td {
                         <i class="la la-arrow-left"></i> Back 
                     </a>
                     
-                    <?php if($allowQuestionCreation){ ?>
-                    <button class="btn btn-secondary float-right ml-3 addQuestionBtn" style="border: 1px solid lightgrey;">
-                        <i class="la la-plus"></i> Add Questions
+                    <button type="button" class="btn btn-primary float-right ml-3 fvfMobilePreviewBtn">
+                        <i class="la la-mobile"></i> Mobile Preview
                     </button>
+                    
+                    <?php if($allowQuestionCreation){ ?>
                     <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $section_id ?>/<?= $form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> 
                         <i class="la la-exchange"></i>
-                        <span style="vertical-align: super;margin-left: 6px;">Change Preview</span>
+                        <span style="vertical-align: super;margin-left: 6px;">Reorder</span>
                     </a>
                     <a href="<?= site_url(); ?>admin/formviaform/main/field/customized-ui/<?= $section_id; ?>/<?= $form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> <img src="<?= base_url(); ?>assets/image_used/arrow-3.svg">Customized View</a>
                     <?php } ?>
@@ -189,25 +306,38 @@ tfoot tr td {
                             }
                             ?>
                         </tbody>
-                        <?php if($allowQuestionCreation){ ?>
-                        <tfoot id="tableFooter" style="display: <?= (isset($existing_questions) && !empty($existing_questions)) ? 'table-footer-group' : 'none'; ?>;">
+                        <tfoot id="tableFooter" style="display: table-footer-group;">
                             <tr>
                                 <td colspan="6" class="text-left py-3" style="border-top: 2px solid #dee2e6 !important;">
+                                    <?php if($allowQuestionCreation){ ?>
                                     <button type="submit" class="btn btn-primary">
                                         <i class="la la-save"></i> Save Questions
                                     </button>
                                     <button class="btn btn-secondary float-right ml-3 addQuestionBtn" style="border: 1px solid lightgrey;">
                                         <i class="la la-plus"></i> Add Questions
                                     </button>
+                                    <?php } ?>
                                 </td>
                             </tr>
                         </tfoot>
-                        <?php } ?>
                     </table>
                     <p class="mt-2"><strong>Note : </strong>The settings and info icons become available only after you save the question.</p>
                 </form>
             </div>
         </div>
+    </div>
+</div>
+
+<div id="fvfMobilePreviewModal" class="fvf-mobile-preview-modal">
+    <div class="fvf-mobile-preview-modal-content">
+        <div class="fvf-mobile-preview-modal-header">
+            <div class="fvf-mobile-preview-modal-title-wrap">
+                <span class="fvf-mobile-preview-modal-label">Checksheet Preview</span>
+                <h5 class="fvf-mobile-preview-modal-title" title="<?= htmlspecialchars($formData->fvf_main_form_name); ?>"><?= htmlspecialchars($formData->fvf_main_form_name); ?></h5>
+            </div>
+            <span class="fvf-mobile-preview-close" title="Close">&times;</span>
+        </div>
+        <div class="fvfMobilePreviewBodyContent"></div>
     </div>
 </div>
 
@@ -221,6 +351,72 @@ $this->load->view('layout/DatatableJsCss');
 $(document).ready(function() {
     // Base URL for AJAX calls
     const baseUrl = '<?= site_url(); ?>';
+
+    //@kiran@31072026#fvfSaveQuestionsScrollRestore - After Save Questions, scroll to last added/updated question
+    const scrollTargetKey = 'fvfQuestionCreateScrollTarget_<?= (int)$form_id; ?>_<?= (int)$section_id; ?>';
+    let lastTouchedFieldId = null;
+    let lastTouchedQuestionText = '';
+
+    function restoreScrollToLastQuestion() {
+        let target = null;
+        try {
+            const raw = sessionStorage.getItem(scrollTargetKey);
+            if (!raw) {
+                return;
+            }
+            sessionStorage.removeItem(scrollTargetKey);
+            target = JSON.parse(raw);
+        } catch (e) {
+            return;
+        }
+        if (!target) {
+            return;
+        }
+
+        setTimeout(function() {
+            let $row = $();
+            const fieldId = target.fieldId ? String(target.fieldId) : '';
+            const questionText = target.questionText ? String(target.questionText).trim() : '';
+
+            // Existing saved questions keep the same field ID after reload
+            if (fieldId && fieldId.indexOf('new_') !== 0) {
+                $row = $('#row_' + fieldId);
+            }
+
+            // New questions get a DB ID after save — match by question text
+            if (!$row.length && questionText) {
+                $('#questionsTableBody tr:not(#emptyRowMessage)').each(function() {
+                    const rowText = $(this).find('.question-text').val();
+                    if (rowText && String(rowText).trim() === questionText) {
+                        $row = $(this);
+                        return false;
+                    }
+                });
+            }
+
+            // Fallback: last row (typical when adding a new question at the bottom)
+            if (!$row.length) {
+                $row = $('#questionsTableBody tr:not(#emptyRowMessage)').last();
+            }
+
+            if ($row.length && $row[0]) {
+                $row[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const restoreFieldId = $row.data('field-id');
+                if (restoreFieldId) {
+                    highlightRow(restoreFieldId);
+                }
+            }
+        }, 150);
+    }
+
+    restoreScrollToLastQuestion();
+
+    // Track last question the user added/edited so we can return there after save
+    $(document).on('focus input change', '.question-text, .answer-type, .tag-id', function() {
+        const $row = $(this).closest('tr');
+        lastTouchedFieldId = $row.data('field-id');
+        lastTouchedQuestionText = ($row.find('.question-text').val() || '').trim();
+    });
 
     // Initialize Select2 for existing answer type dropdowns
     initializeSelect2();
@@ -336,7 +532,7 @@ $(document).ready(function() {
                     </td>
                 </tr>
             `);
-            $('#tableFooter').hide();
+            $('#tableFooter').show();
         }
     });
     
@@ -375,6 +571,21 @@ $(document).ready(function() {
                 firstError.closest('tr')[0].scrollIntoView({ behavior: 'smooth' });
             }
         } else {
+            //@kiran@31072026#fvfSaveQuestionsScrollRestore - Remember last added/updated question for post-save scroll
+            const $fallbackRow = $('#questionsTableBody tr:not(#emptyRowMessage)').filter(function() {
+                return String($(this).data('field-id')).indexOf('new_') === 0;
+            }).last();
+            const $targetRow = lastTouchedFieldId
+                ? $('#questionsTableBody tr[data-field-id="' + lastTouchedFieldId + '"]')
+                : ($fallbackRow.length ? $fallbackRow : $('#questionsTableBody tr:not(#emptyRowMessage)').last());
+
+            try {
+                sessionStorage.setItem(scrollTargetKey, JSON.stringify({
+                    fieldId: $targetRow.data('field-id') || lastTouchedFieldId || '',
+                    questionText: ($targetRow.find('.question-text').val() || lastTouchedQuestionText || '').trim()
+                }));
+            } catch (err) {}
+
             // Log form data before submission
             console.log('Form submitted with data:');
             const formData = [];
@@ -411,6 +622,160 @@ $(document).ready(function() {
     
     // Initialize striped rows
     updateStripedRows();
+
+    // Keep preview modal above layout/header stacking contexts
+    $('#fvfMobilePreviewModal').appendTo('body');
+
+    function collectPreviewQuestions() {
+        const previewQuestions = [];
+        $('#questionsTableBody tr:not(#emptyRowMessage)').each(function() {
+            const fieldId = $(this).data('field-id');
+            const questionName = $(this).find('.question-text').val().trim();
+            const answerType = $(this).find('.answer-type').val();
+            if (!questionName) {
+                return;
+            }
+            previewQuestions.push({
+                field_id: fieldId,
+                name: questionName,
+                type: answerType
+            });
+        });
+        return previewQuestions;
+    }
+
+    //@kiran@21072026#fvfMobilePreviewScrollFix - Native overflow scrolling on .mobile-preview-scroll-area already
+    //handles this (it's the only scrollable region in the modal), so no hover-gated wheel hijacking is needed.
+
+    function openMobilePreviewModal() {
+        const $modal = $('#fvfMobilePreviewModal');
+        if (!$modal.parent().is('body')) {
+            $modal.appendTo('body');
+        }
+        $modal.addClass('is-open');
+        $('body').addClass('fvf-mobile-preview-open');
+    }
+
+    function closeMobilePreviewModal() {
+        $('#fvfMobilePreviewModal').removeClass('is-open');
+        $('body').removeClass('fvf-mobile-preview-open');
+    }
+
+    //@kiran@21072026#fvfMobilePreviewSectionList - Caches the last rendered "Section List" screen HTML so the
+    //back arrow inside a section's detail view can return to the list without another round-trip.
+    let lastSectionListHtml = null;
+
+    function renderMobilePreviewContent(html) {
+        const $content = $('#fvfMobilePreviewModal .fvfMobilePreviewBodyContent');
+        $content.html(html);
+
+        const previewMode = $content.find('.mobile-preview-layout').attr('data-preview-mode');
+        if (previewMode === 'section-list') {
+            lastSectionListHtml = html;
+        }
+    }
+
+    function openMobilePreview() {
+        const previewQuestions = collectPreviewQuestions();
+
+        const $btn = $('.fvfMobilePreviewBtn');
+        const originalHtml = $btn.html();
+        $btn.prop('disabled', true).html('<i class="la la-spinner la-spin"></i> Loading...');
+
+        $.ajax({
+            type: 'POST',
+            url: baseUrl + 'admin/formviaform/main/field/mobile-preview/<?= $form_id; ?>/<?= $section_id; ?>',
+            data: {
+                preview_questions: previewQuestions,
+                builder_section_id: <?= (int)$section_id; ?>//@kiran@22072026#fvfMobilePreviewSectionQuestionsFix
+            },
+            success: function(response) {
+                renderMobilePreviewContent(response);
+                openMobilePreviewModal();
+            },
+            error: function() {
+                alert('Unable to load mobile preview. Please try again.');
+            },
+            complete: function() {
+                $btn.prop('disabled', false).html(originalHtml);
+            }
+        });
+    }
+
+    //@kiran@21072026#fvfMobilePreviewSectionList - Loads a single section's questions (mobile-preview-section-detail screen)
+    //@kiran@22072026#fvfMobilePreviewSectionQuestionsFix - Only send live builder questions when opening the SAME
+    //section currently open in the question builder. Otherwise other sections were showing the builder section's
+    //questions (e.g. clicking "Api and Drilldown" showed Section 1 Date/Time/User fields).
+    function openMobilePreviewSectionDetail(sectionId) {
+        const builderSectionId = <?= (int)$section_id; ?>;
+        const clickedSectionId = parseInt(sectionId, 10);
+        const postData = {
+            builder_section_id: builderSectionId
+        };
+        if (clickedSectionId === builderSectionId) {
+            postData.preview_questions = collectPreviewQuestions();
+        }
+
+        const $scrollArea = $('#fvfMobilePreviewModal .mobile-preview-scroll-area');
+        $scrollArea.css('opacity', 0.5);
+
+        $.ajax({
+            type: 'POST',
+            url: baseUrl + 'admin/formviaform/main/field/mobile-preview-section/<?= $form_id; ?>/' + sectionId,
+            data: postData,
+            success: function(response) {
+                renderMobilePreviewContent(response);
+            },
+            error: function() {
+                alert('Unable to load section preview. Please try again.');
+                $scrollArea.css('opacity', 1);
+            }
+        });
+    }
+
+    $('.fvfMobilePreviewBtn').on('click', function() {
+        openMobilePreview();
+    });
+
+    $(document).on('click', '#fvfMobilePreviewModal .mobile-preview-section-item', function() {
+        const sectionId = $(this).data('section-id');
+        if (sectionId) {
+            openMobilePreviewSectionDetail(sectionId);
+        }
+    });
+
+    $(document).on('click', '#fvfMobilePreviewModal .mobile-preview-back-to-sections', function() {
+        if (lastSectionListHtml) {
+            renderMobilePreviewContent(lastSectionListHtml);
+        }
+    });
+
+    $(document).on('keyup', '#fvfMobilePreviewModal .mobile-preview-section-search-input', function() {
+        const term = $(this).val().trim().toLowerCase();
+        const $items = $('#fvfMobilePreviewModal .mobile-preview-section-item');
+        let visibleCount = 0;
+
+        $items.each(function() {
+            const matches = !term || $(this).data('section-name').indexOf(term) !== -1;
+            $(this).toggle(matches);
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        $('#fvfMobilePreviewModal .mobile-preview-section-no-match').toggle(visibleCount === 0);
+    });
+    //end@kiran@21072026#fvfMobilePreviewSectionList
+
+    $(document).on('click', '.fvf-mobile-preview-close', function() {
+        closeMobilePreviewModal();
+    });
+
+    $(document).on('click', '#fvfMobilePreviewModal', function(e) {
+        if ($(e.target).is('#fvfMobilePreviewModal')) {
+            closeMobilePreviewModal();
+        }
+    });
 
     // Clone question handler
     $(document).on('click', '.cloneQuestion', function() {

@@ -163,6 +163,12 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
             endif;
             $this->db->group_end();
         endif;
+
+        if (!isset($this->Form_task_model)) {
+            $this->load->model('v3/Form_task_model');
+        }
+        //@mitesh@20072026#TTM_Search - NC audit approval CI lists: apply general_search AND with existing filters
+        $this->Form_task_model->applyTtmGeneralSearchCI($arg, 'main');
     }
 
     public function mainFormQuery($arg)
@@ -234,6 +240,12 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
 
             $filter_json_ex->filter_status = $filterStatus;
         }
+
+        if (!isset($this->Form_task_model)) {
+            $this->load->model('v3/Form_task_model');
+        }
+        //@mitesh@20072026#TTM_Search - Append general_search to NC audit approval raw SQL filters
+        $sql .= $this->Form_task_model->buildTtmGeneralSearchSql($arg);
 
         return $sql;
     }
@@ -446,13 +458,14 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
             f.checksheet_masking_name,
             f.is_checksheet_display_type,
             f.is_checksheet_question,
-            CONCAT(u.firstname, ' ', u.lastname) AS audited_by,
+            //@mitesh@20072026#TTM_Search - Alias users as `ur` so shared applyTtmGeneralSearchCI auditor-name match works
+            CONCAT(ur.firstname, ' ', ur.lastname) AS audited_by,
             '1' AS type_flag ");
             
         $this->db->from('form_via_form_main_audits AS a');
         
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
-        $this->db->join('users u','u.user_id = a.user_id','LEFT');
+        $this->db->join('users ur','ur.user_id = a.user_id','LEFT'); //@mitesh@20072026#TTM_Search - ur alias for TTM quick search
         $this->db->join('form_via_form_main_audit_answers ans', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
 
         //@gunjan@29082024 - Conditional logic based on f.is_self_nc_approve
@@ -519,6 +532,12 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
         //@mitesh@02052024#filter
        // $this->mainFormCIQuery($arg);#newapichanges@mitesh
         //End@mitesh@02052024#filter
+
+        //@mitesh@20072026#TTM_Search - Wire general_search into NC Approval Audits list (allNcListApi); modal filter CI stays commented to preserve existing filter behavior
+        if (!isset($this->Form_task_model)) {
+            $this->load->model('v3/Form_task_model');
+        }
+        $this->Form_task_model->applyTtmGeneralSearchCI($arg, 'main');
         
         
         $this->db->order_by("a.fvf_main_audit_id", "desc");

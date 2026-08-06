@@ -1819,12 +1819,12 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 document.addEventListener('DOMContentLoaded', function() { //#Pending
                                     var inputElement = document.querySelector('#numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
                                     checkFormValidation(inputElement, {
-                                            is_answer_remark_required: <?= $value->is_answer_remark_required; ?>,
-                                            is_number_range: <?= $value->is_number_range; ?>,
-                                            number_min_range: <?= $value->number_min_range; ?>,
-                                            number_max_range: <?= $value->number_max_range; ?>,
-                                            question_id: <?= $value->fvf_main_field_id; ?>,
-                                            is_nc_flag: <?= $value->is_nc_flag; ?>
+                                            is_answer_remark_required: '<?= $value->is_answer_remark_required; ?>',
+                                            is_number_range: '<?= $value->is_number_range; ?>',
+                                            number_min_range: '<?= $value->number_min_range; ?>',
+                                            number_max_range: '<?= $value->number_max_range; ?>',
+                                            question_id: '<?= $value->fvf_main_field_id; ?>',
+                                            is_nc_flag: '<?= $value->is_nc_flag; ?>'
                                         },
                                         '<?= !empty($validation_fields) ? json_encode($validation_fields) : "" ?> ',
                                         '<?= $uniqueSectionCount ?>',
@@ -2085,9 +2085,11 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                 <!-- AnswerAttachmentDiv -->
                 <?php
                 if ($value->enable_attachment) {
+                    //@Nilesh@31072026#DynamicRenamingAttachmentLabel - use custom label if given
+                    $attachmentLabel = !empty($value->attachment_label) ? $value->attachment_label : 'Attachment';
                 ?>
-                    <div id="AnswerAttachmentDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" class="mt-3">
-                        <label class="form-label">Attachment
+                    <div id="AnswerAttachmentDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" class="mt-3" data-attachment-label="<?= htmlspecialchars($attachmentLabel, ENT_QUOTES, 'UTF-8'); ?>">
+                        <label class="form-label"><?= $attachmentLabel ?>
                             <?php
                             $helpText = "";
                             if(isset($value->is_attachment_mandatory_required) && $value->is_attachment_mandatory_required==1)
@@ -2101,7 +2103,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             ?>
                             <!-- <span class="sub-label">(<?=$helpText ?>)</span> -->
 
-                            <span class="req-star cursor-pointer label_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" title="Attachment mandatory"><?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? "*" : ""; ?></span>
+                            <span class="req-star cursor-pointer label_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" title="<?= $attachmentLabel ?> mandatory"><?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? "*" : ""; ?></span>
                             <?php
                             if ($answerAttachmentFileUrl) {
                             ?>

@@ -674,6 +674,7 @@ class DataModelController extends CI_Controller
 
         $question_answer_id = $this->input->get('question_answer_id');
         $unique_id = $unique_id ?? $question_answer_id;
+        $unique_id = rawurldecode($unique_id);
         // echo $offset;exit;
 
         $tablename = "data_model_" . $data_model_id;

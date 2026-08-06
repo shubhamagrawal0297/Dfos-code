@@ -1,12 +1,13 @@
 <!-- #@bhavesh@08022026#Audit Approval Table View -->
 <?php if (!empty($approvals)): ?>
     <div class="table-container">
-        <table class="table table-bordered table-stripe">
+        <table class="table activity-table">
             <thead>
                 <tr>
-                    <?php if($approvals[0]->approve_status == 0): // Show checkbox header only if there are pending approvals ?>
-                    <!-- <th><input type="checkbox" id="select_all_approvals"></th> -->
-                    <th></th>
+                    <?php if($approvals[0]->approve_status == 0): ?>
+                    <th class="th-checkbox-col">
+                        <input type="checkbox" id="approvalSelectAll" class="approval_select_all" title="Select all" aria-label="Select all">
+                    </th>
                     <?php endif; ?>
                     <th>Form Name</th>
                     <th><?=isset($dynamic_labels->ticket_no_list)?$dynamic_labels->ticket_no_list:'Ticket No'?></th>
@@ -14,15 +15,18 @@
                     <th>Audit Details</th>
                     <th><?=isset($dynamic_labels->submitted_by_list)?$dynamic_labels->submitted_by_list:'Submitted By'?></th>
                     <th>Answer</th>
-                    <!-- <th class="text-center">Actions</th> -->
                 </tr>
             </thead>
             <tbody class="activity_list_data">
                 <?php
-                $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data_table_view_tbody');
+                $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data_table_view_tbody', [
+                    'approvals' => $approvals,
+                    'dynamic_labels' => $dynamic_labels,
+                ]);
                 ?>
             </tbody>
         </table>
+        <div id="scrollSentinel"></div>
     </div>
 <?php else: ?>
     <div class="col-md-12">

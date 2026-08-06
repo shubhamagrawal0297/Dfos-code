@@ -11,5 +11,10 @@
                 Bulk Tags Upload
             </a>
         </div>
+        <div class="btn-div">
+            <a href="<?=site_url('admin/location/csv/map/add')?>" class="btn btn-twins <?=$submenu_active == 'machine_map_upload' ? 'btn-success' : 'btn-default';?> ">
+                Bulk Machine Map
+            </a>
+        </div>
     </div>
 </div>

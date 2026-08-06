@@ -23,6 +23,13 @@ class FormWebNcAuditApprovalController extends CI_Controller{
             unset($getParams['clearfilter']);
         }
 
+        //@mitesh@20072026#TTM_Search - Strip general_search from GET so it is not mixed into filter_json
+        $general_search = '';
+        if (isset($getParams['general_search'])) {
+            $general_search = trim((string) $getParams['general_search']);
+            unset($getParams['general_search']);
+        }
+
         $filteredParams = array_filter((is_array($getParams)?$getParams:[]), function($value) {
             return !empty($value);
         });
@@ -32,6 +39,10 @@ class FormWebNcAuditApprovalController extends CI_Controller{
             //@kiran@25062024#ncapprovalweb
             'filter_json'=>$filteredParams ? json_encode($filteredParams) : ''
         ];
+        //@mitesh@20072026#TTM_Search - Pass general_search header independently for NC Approval Audits list
+        if ($general_search !== '') {
+            $requestHeader['general_search'] = $general_search;
+        }
 
         return $requestHeader;
     }
@@ -112,11 +123,21 @@ class FormWebNcAuditApprovalController extends CI_Controller{
             $requestHeader['filter_status'] = $filterData['filter_status'];
         }
 
+        //@mitesh@20072026#TTM_Search - Read listing quick search from AJAX POST for NC Approval Audits
+        $general_search = trim((string) $this->input->post('general_search'));
+
         if($requestHeader)
         {
             $requestHeader = [
                 'filter_json'=>json_encode($requestHeader)
             ];
+        } else {
+            $requestHeader = [];
+        }
+
+        //@mitesh@20072026#TTM_Search - Keep general_search outside filter_json
+        if ($general_search !== '') {
+            $requestHeader['general_search'] = $general_search;
         }
 
         return $requestHeader?$requestHeader:null;

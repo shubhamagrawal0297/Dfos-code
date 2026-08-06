@@ -973,6 +973,9 @@ class UserLoginController extends CI_Controller
     //@kiran@10022026#impSecurityResetpassword
     public function forgetPassword()
     {
+        //Validate CSRF token
+        validateCsrf("custom_csrf_token_forgot_password");
+        
         // Allow POST only
         if ($this->input->method(TRUE) !== 'POST') {
             show_error('Invalid request method', 405);

@@ -1637,7 +1637,7 @@ class Form_audit_model extends CI_Model
         //@mitesh@24022026#NotAuditedButton- a.is_not_audited added in select
         //@mitesh@15042026#QuestionLevelEdit- qn.question_level_edit" added in select
         // @Nilesh@29052026##-a.is_rnc,qn.is_na as question_is_na,qn.is_rnc as question_is_rnc,qn.fvf_main_field_na_name,qn.fvf_main_field_rnc_name, added to get question level NA and RNC details in audit detail API
-        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,a.is_rnc,qn.is_na as question_is_na,qn.is_rnc as question_is_rnc,qn.fvf_main_field_na_name,qn.fvf_main_field_rnc_name,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.linked_mainaudit_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id,qn.fvf_max_question_number,a.bot_engine,a.is_not_audited,a.workflow_userids,qn.question_level_edit,a.voice_recording_file"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label //@mitesh@15062026#MultiUserSecondaryForm - a.linked_mainaudit_id added to identify secondary form answers for answered-by display
+        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,a.is_rnc,qn.is_na as question_is_na,qn.is_rnc as question_is_rnc,qn.fvf_main_field_na_name,qn.fvf_main_field_rnc_name,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.linked_mainaudit_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id,qn.fvf_max_question_number,a.bot_engine,a.is_not_audited,a.workflow_userids,qn.question_level_edit,a.voice_recording_file,qn.attachment_label,qn.enable_attachment"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label //@mitesh@15062026#MultiUserSecondaryForm - a.linked_mainaudit_id added to identify secondary form answers for answered-by display //@Nilesh@31072026#DynamicRenamingAttachmentLabel - qn.attachment_label,qn.enable_attachment
         //@mitesh@23092025#ShowTaskDetailsInAuditDetail - added task related fields to the above string //@kiran@25092025#ShowTaskDetailsInAuditDetail
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id');
@@ -2162,6 +2162,12 @@ class Form_audit_model extends CI_Model
             }
             $this->db->group_end();
         endif;
+
+        if (!isset($this->Form_task_model)) {
+            $this->load->model('v3/Form_task_model');
+        }
+        //@mitesh@20072026#TTM_Search - Audit Approval quick search; mode=audit skips ans.fvf_main_field_name because auditsApprovalList has no `ans` join
+        $this->Form_task_model->applyTtmGeneralSearchCI($arg, 'audit');
     }
 
     public function materialQtyApprovalList($arg)
@@ -2992,6 +2998,50 @@ class Form_audit_model extends CI_Model
         $result = $query->result(); // or ->result_array() if you want array
 
         return $result;
+    }
+
+    //@kiran@28072026 - Upsert ifblock/bot call status per audit
+    public function upsertAuditTriggerLog($audit_id, $data = [])
+    {
+        if (!$audit_id || empty($data)) {
+            return false;
+        }
+        if (!$this->db->table_exists('form_via_form_audit_trigger_log')) {
+            return false;
+        }
+
+        $now = defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s');
+        $allowed = [
+            'ifblock_called_at', 'ifblock_status', 'ifblock_skip_reason',
+            'static_bot_called_at', 'static_bot_status', 'static_bot_skip_reason', 'static_bot_dag_run_id',
+            'form_bot_called_at', 'form_bot_status', 'form_bot_skip_reason', 'form_bot_dag_run_id'
+        ];
+        $update = [];
+        foreach ($allowed as $key) {
+            if (array_key_exists($key, $data)) {
+                $update[$key] = $data[$key];
+            }
+        }
+        if (empty($update)) {
+            return false;
+        }
+
+        $update['updated_at'] = $now;
+        $existing = $this->db->select('id')
+            ->from('form_via_form_audit_trigger_log')
+            ->where('fvf_main_audit_id', $audit_id)
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if ($existing) {
+            $this->db->where('id', $existing->id)->update('form_via_form_audit_trigger_log', $update);
+        } else {
+            $update['fvf_main_audit_id'] = $audit_id;
+            $update['created_at'] = $now;
+            $this->db->insert('form_via_form_audit_trigger_log', $update);
+        }
+        return true;
     }
 
 }
