@@ -458,13 +458,13 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
             f.checksheet_masking_name,
             f.is_checksheet_display_type,
             f.is_checksheet_question,
-            //@mitesh@20072026#TTM_Search - Alias users as `ur` so shared applyTtmGeneralSearchCI auditor-name match works
             CONCAT(ur.firstname, ' ', ur.lastname) AS audited_by,
             '1' AS type_flag ");
             
         $this->db->from('form_via_form_main_audits AS a');
         
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
+        //@mitesh@20072026#TTM_Search - Alias users as `ur` so shared applyTtmGeneralSearchCI auditor-name match works
         $this->db->join('users ur','ur.user_id = a.user_id','LEFT'); //@mitesh@20072026#TTM_Search - ur alias for TTM quick search
         $this->db->join('form_via_form_main_audit_answers ans', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
 
