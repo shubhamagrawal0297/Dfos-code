@@ -1722,11 +1722,6 @@ class FormViaFormGuiController extends CI_Controller
                         $botData = [];
                         $name = $value;
                         $botUrl = trim($_POST['bot_url'][$nodeKey] ?? '');
-                        if(!$this->BotModel->isBotUrlWhitelisted($botUrl)){
-                            $this->session->set_flashdata('error', 'BOT URL for ' . $name . ' is invalid or not whitelisted.');
-                            redirect($_SERVER['HTTP_REFERER'], 'refresh');
-                            return;
-                        }
                         $botData['bot_name'] = $name;
                         $botData['bot_url'] = $botUrl;
                         $botData['bot_conf'] = $_POST['bot_conf'][$nodeKey];
