@@ -52,9 +52,7 @@ class BotModel extends CI_Model{
                 return false;//Bot is connected but api data not exits
             endif;
             
-            $hostname = parse_url($botData->bot_url, PHP_URL_HOST);
-            $urlArray = $this->botWhitelistedURLs();
-            if(!in_array($hostname,$urlArray)):
+            if(!$this->isBotUrlWhitelisted($botData->bot_url)):
                 //@kiran@28072026
                 $this->Form_audit_model->upsertAuditTriggerLog($audit_id, [
                     'form_bot_called_at' => defined('CURRENT_DATETIME') ? CURRENT_DATETIME : date('Y-m-d H:i:s'),
@@ -195,9 +193,7 @@ class BotModel extends CI_Model{
                 return false;//Bot is connected but api data not exits
             endif;
             
-            $hostname = parse_url($botData->bot_url, PHP_URL_HOST);
-            $urlArray = $this->botWhitelistedURLs();
-            if(!in_array($hostname,$urlArray)):
+            if(!$this->isBotUrlWhitelisted($botData->bot_url)):
                 return false;
             endif;
 
@@ -817,6 +813,55 @@ class BotModel extends CI_Model{
     //@kiran@25092025 - Added two new url in bot whitelisted urls
     function botWhitelistedURLs(){
         return array("airflow.dfos.co","airflowprod.dfos.co","qabot.dfos.co","bot.dfos.co","dfosreport.heromotocorp.com:8080","dfosreport.heromotocorp.com");
+    }
+
+    //@kiran@06082026 - Reuse same validation for popup/save/runtime bot URL checks
+    //@kiran@07082026 - Also reject multiline / spaced / malformed URLs with clear reason
+    function getBotUrlValidationError($botUrl){
+        if($botUrl === null || trim((string)$botUrl) === ''){
+            return 'BOT URL is required.';
+        }
+
+        if(preg_match('/[\r\n]/', $botUrl)){
+            return 'BOT URL cannot contain line breaks. Enter a single URL only (no Enter / no multiple URLs).';
+        }
+
+        $botUrl = trim($botUrl);
+        if(preg_match('/\s/', $botUrl)){
+            return 'BOT URL cannot contain spaces. Enter a single valid URL.';
+        }
+
+        //@kiran@07082026 - reject concatenated multiple URLs (e.g. .../dagRunshttps://...)
+        if(preg_match('/https?:\/\//i', $botUrl) && preg_match_all('/https?:\/\//i', $botUrl) > 1){
+            return 'BOT URL looks like multiple URLs joined together. Enter only one URL.';
+        }
+
+        if(!filter_var($botUrl, FILTER_VALIDATE_URL)){
+            return 'BOT URL format is invalid. Example: https://qabot.dfos.co:8080/api/v1/dags/your_dag/dagRuns';
+        }
+
+        $parsedUrl = parse_url($botUrl);
+        $scheme = strtolower($parsedUrl['scheme'] ?? '');
+        if(!in_array($scheme, ['http', 'https'], true)){
+            return 'BOT URL must start with http:// or https://';
+        }
+
+        $host = $parsedUrl['host'] ?? '';
+        if($host === ''){
+            return 'BOT URL host is missing.';
+        }
+
+        $hostWithPort = isset($parsedUrl['port']) ? $host . ':' . $parsedUrl['port'] : $host;
+        $urlArray = $this->botWhitelistedURLs();
+        if(!in_array($host, $urlArray, true) && !in_array($hostWithPort, $urlArray, true)){
+            return 'BOT URL host is not whitelisted. Allowed hosts: ' . implode(', ', $urlArray);
+        }
+
+        return null;
+    }
+
+    function isBotUrlWhitelisted($botUrl){
+        return $this->getBotUrlValidationError($botUrl) === null;
     }
 
     // @Nilesh@27052026## bot for raised ticket creation/closed/reopen
