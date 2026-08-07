@@ -816,26 +816,47 @@ class BotModel extends CI_Model{
     }
 
     //@kiran@06082026 - Reuse same validation for popup/save/runtime bot URL checks
-    function isBotUrlWhitelisted($botUrl){
-        if(!$botUrl || !filter_var($botUrl, FILTER_VALIDATE_URL)){
-            return false;
+    //@kiran@07082026 - Also reject multiline / spaced / malformed URLs with clear reason
+    function getBotUrlValidationError($botUrl){
+        if($botUrl === null || trim((string)$botUrl) === ''){
+            return 'BOT URL is required.';
+        }
+
+        if(preg_match('/[\r\n]/', $botUrl)){
+            return 'BOT URL cannot contain line breaks. Enter a single URL only (no Enter / no multiple URLs).';
+        }
+
+        $botUrl = trim($botUrl);
+        if(preg_match('/\s/', $botUrl)){
+            return 'BOT URL cannot contain spaces. Enter a single valid URL.';
+        }
+
+        if(!filter_var($botUrl, FILTER_VALIDATE_URL)){
+            return 'BOT URL format is invalid. Example: https://qabot.dfos.co:8080/api/v1/dags/your_dag/dagRuns';
         }
 
         $parsedUrl = parse_url($botUrl);
         $scheme = strtolower($parsedUrl['scheme'] ?? '');
         if(!in_array($scheme, ['http', 'https'], true)){
-            return false;
+            return 'BOT URL must start with http:// or https://';
         }
 
         $host = $parsedUrl['host'] ?? '';
         if($host === ''){
-            return false;
+            return 'BOT URL host is missing.';
         }
 
         $hostWithPort = isset($parsedUrl['port']) ? $host . ':' . $parsedUrl['port'] : $host;
         $urlArray = $this->botWhitelistedURLs();
+        if(!in_array($host, $urlArray, true) && !in_array($hostWithPort, $urlArray, true)){
+            return 'BOT URL host is not whitelisted. Allowed hosts: ' . implode(', ', $urlArray);
+        }
 
-        return in_array($host, $urlArray, true) || in_array($hostWithPort, $urlArray, true);
+        return null;
+    }
+
+    function isBotUrlWhitelisted($botUrl){
+        return $this->getBotUrlValidationError($botUrl) === null;
     }
 
     // @Nilesh@27052026## bot for raised ticket creation/closed/reopen

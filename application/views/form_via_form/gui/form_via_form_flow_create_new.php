@@ -218,10 +218,22 @@
         left: 185px;
         top: 4px;
     }
-    /* @kiran@06082026 - Reddish shadow when bot URL is invalid / not whitelisted */
+    /* @kiran@06082026 - Reddish shadow only for invalid bot (red dot) */
     .drawflow-node.bot.bot-url-invalid {
         border: none !important;
         box-shadow: 0 0 10px 3px rgba(211, 51, 51, 0.55), 0 0 4px 1px rgba(211, 51, 51, 0.35);
+    }
+    .bot-url-stored-info {
+        display: block;
+        color: #a94442;
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 4px;
+        padding: 8px 10px;
+        margin-top: 6px;
+        font-size: 12px;
+        word-break: break-all;
+        white-space: pre-wrap;
     }
     .drawflow-node.action img{ cursor: pointer; }
     img { cursor: pointer; }
@@ -1156,8 +1168,9 @@
                         <div class="col-md-12 form-group m-form__group">
                             <label>Enter BOT URL <span style="color:red">*</span></label>
                             <!-- @kiran@06082026 - textarea for long bot URLs -->
-                            <textarea name="bot_url[]" id="boturl" class="form-control" rows="3"></textarea>
+                            <textarea name="bot_url[]" id="boturl" class="form-control bot-url-input" rows="3"></textarea>
                             <span class="error"></span>
+                            <span class="bot-url-stored-info" style="display:none;"></span>
                         </div>
                         <div class="col-md-6 form-group m-form__group">
                             <label>BOT Conf</label>
@@ -1465,43 +1478,78 @@
     var botWhitelistedURLs = <?= json_encode($this->BotModel->botWhitelistedURLs()); ?>;
 
     function isValidWhitelistedBotUrl(botUrl) {
-        if (!botUrl) {
+        if (!botUrl || !String(botUrl).trim()) {
             return { valid: false, message: 'Please fill all required fields' };
         }
 
+        //@kiran@07082026 - block multiline / multiple URLs / spaces
+        if (/[\r\n]/.test(botUrl)) {
+            return { valid: false, message: 'BOT URL cannot contain line breaks. Enter a single URL only (no Enter / no multiple URLs).' };
+        }
+
+        var trimmedUrl = String(botUrl).trim();
+        if (/\s/.test(trimmedUrl)) {
+            return { valid: false, message: 'BOT URL cannot contain spaces. Enter a single valid URL.' };
+        }
+
         try {
-            var parsedUrl = new URL(botUrl.trim());
+            var parsedUrl = new URL(trimmedUrl);
             if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
-                return { valid: false, message: 'Please enter a valid BOT URL' };
+                return { valid: false, message: 'Please enter a valid BOT URL (http/https only)' };
             }
 
             var isWhitelisted = botWhitelistedURLs.includes(parsedUrl.hostname) || botWhitelistedURLs.includes(parsedUrl.host);
             if (!isWhitelisted) {
-                return { valid: false, message: 'The BOT URL is invalid. Please provide a valid, whitelisted BOT URL.' };
+                return { valid: false, message: 'BOT URL host is not whitelisted. Allowed: ' + botWhitelistedURLs.join(', ') };
             }
 
-            return { valid: true, normalizedUrl: botUrl.trim() };
+            return { valid: true, normalizedUrl: trimmedUrl };
         } catch (error) {
-            return { valid: false, message: 'Please enter a valid BOT URL' };
+            return { valid: false, message: 'Please enter a valid BOT URL. Example: https://qabot.dfos.co:8080/api/v1/dags/your_dag/dagRuns' };
         }
     }
 
-    //@kiran@06082026 - Green only for valid whitelisted URL; red + red border otherwise
+    //@kiran@06082026 @kiran@07082026 - Green for valid URL; red + shadow otherwise
     function setBotNodeStatus(nodeId, isConfigured) {
         var $node = $('#node-' + nodeId);
         var $dot = $node.find('color');
         if ($dot.length === 0) {
-            $node.find('.botShowText').append('<color class="redColor"></color>');
+            $node.find('.botShowText, .title-box > span').first().append('<color class="redColor"></color>');
             $dot = $node.find('color');
         }
         if (isConfigured) {
             $dot.removeClass('grayColor redColor').addClass('greenColor');
-            $node.removeClass('bot-url-invalid');
+            $node.removeClass('bot-url-invalid bot-url-valid');
         } else {
             $dot.removeClass('grayColor greenColor').addClass('redColor');
-            $node.addClass('bot-url-invalid');
+            $node.removeClass('bot-url-valid').addClass('bot-url-invalid');
         }
     }
+
+    function showBotUrlStoredInfo($botModal, message, storedUrl) {
+        var $info = $botModal.find('.bot-url-stored-info');
+        if (!$info.length) {
+            return;
+        }
+        var displayUrl = storedUrl ? String(storedUrl).replace(/\r/g, '\\r').replace(/\n/g, '\\n') : '';
+        $info.html(
+            '<b>Invalid stored BOT URL</b><br>' +
+            message +
+            (displayUrl ? '<br><br><b>Stored value:</b><br>' + $('<div/>').text(displayUrl).html() : '')
+        ).show();
+    }
+
+    function clearBotUrlStoredInfo($botModal) {
+        $botModal.find('.bot-url-stored-info').hide().empty();
+    }
+
+    // Block Enter in BOT URL field so multiline URLs cannot be typed
+    $(document).on('keydown', '.bot-url-input, [name="bot_url[]"]', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            return false;
+        }
+    });
 </script>
 
 
@@ -2390,6 +2438,7 @@
         var botUrlValidation = isValidWhitelistedBotUrl(botURL);
 
         $botModal.find('.botvalidate').text("");
+        clearBotUrlStoredInfo($botModal);
         $('#createFlow').find('#bot_'+modelCnt[1]).attr('value',bot);
         $('#createFlow').find('#botconf_'+modelCnt[1]).attr('value',botConf);
         $('#createFlow').find('#botnote_'+modelCnt[1]).attr('value',botNote);
@@ -2404,7 +2453,8 @@
 
         if(!botUrlValidation.valid){
             $botModal.find('.botvalidate').text(botUrlValidation.message);
-            setBotNodeStatus(modelCnt[1], false); //@kiran@06082026 - red dot + red border for invalid / non-whitelisted URL
+            showBotUrlStoredInfo($botModal, botUrlValidation.message, botURL);
+            setBotNodeStatus(modelCnt[1], false); //@kiran@06082026 - red for invalid / non-whitelisted URL
             return false;
         }
 
@@ -3462,107 +3512,95 @@
                 {
                     //@kiran@01072024#botApiImplementation
                     $botExitsData = $this->Sitefunction->fetchData("bot_configurations",array("form_id"=>$nvalue->left_node_id,"modules_url_id"=>null,"deleted_at"=>null))[0] ?? false;
+                    $botNameSafe = ($botExitsData && isset($botExitsData->bot_name)) ? $botExitsData->bot_name : '';
+                    $botUrlSafe = ($botExitsData && isset($botExitsData->bot_url)) ? $botExitsData->bot_url : '';
+                    $botConfSafe = ($botExitsData && isset($botExitsData->bot_conf)) ? $botExitsData->bot_conf : '';
+                    $botNoteSafe = ($botExitsData && isset($botExitsData->bot_note)) ? $botExitsData->bot_note : '';
+                    $botUserSafe = ($botExitsData && isset($botExitsData->bot_user)) ? $botExitsData->bot_user : '';
+                    $botPassSafe = ($botExitsData && isset($botExitsData->bot_pass)) ? $botExitsData->bot_pass : '';
+                    //@kiran@07082026 - validate stored URL (multiline etc.) and force red + info when invalid
+                    $botUrlErrorMsg = $this->BotModel->getBotUrlValidationError($botUrlSafe);
+                    $botFormId = $nvalue->left_node_id;
+                    $botNodeExists = false;
+                    if($botFormId){
+                        $botNodeExists = $this->db->query("SELECT fvf_node_connector_id FROM form_via_form_node_connector WHERE left_node_id = {$botFormId} AND nodeName = 'bot'")->row();
+                    }
+                    $isBotConfigured = ($botNodeExists && !empty($botNameSafe) && $botUrlErrorMsg === null);
                     //End
                 ?>
-                    // @kiran@06082026 - refresh existing bot node modal with latest template
+                    // @kiran@06082026 @kiran@07082026 - safe bot load (json_encode prevents multiline URL from breaking JS)
                     $('#node-<?=$nvalue->node2?>').find('.bot_model').html($('#bot_model').html());
-                    //@kiran@01072024#botApiImplementation
-                    $('form#createFlow').append(`<input type="hidden" name="bot[<?=$nvalue->node2?>]" id="bot_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_name?>">`);
-                    $('form#createFlow').append(`<input type="hidden" name="bot_url[<?=$nvalue->node2?>]" id="boturl_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_url?>">`);
-                    $('form#createFlow').append(`<input type="hidden" name="bot_conf[<?=$nvalue->node2?>]" id="botconf_<?=$nvalue->node2?>" value='<?=$botExitsData->bot_conf?>'>`);
-                    $('form#createFlow').append(`<input type="hidden" name="bot_note[<?=$nvalue->node2?>]" id="botnote_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_note?>">`);
-                    $('form#createFlow').append(`<input type="hidden" name="bot_user[<?=$nvalue->node2?>]" id="botuser_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_user?>">`);
-                    $('form#createFlow').append(`<input type="hidden" name="bot_pass[<?=$nvalue->node2?>]" id="botpass_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_pass?>">`);
+                    (function(){
+                        var botNodeId = '<?=$nvalue->node2?>';
+                        var botNameVal = <?= json_encode($botNameSafe) ?>;
+                        var botUrlVal = <?= json_encode($botUrlSafe) ?>;
+                        var botConfVal = <?= json_encode($botConfSafe) ?>;
+                        var botNoteVal = <?= json_encode($botNoteSafe) ?>;
+                        var botUserVal = <?= json_encode($botUserSafe) ?>;
+                        var botPassVal = <?= json_encode($botPassSafe) ?>;
+                        var botUrlError = <?= json_encode($botUrlErrorMsg) ?>;
+                        var isBotConfigured = <?= $isBotConfigured ? 'true' : 'false' ?>;
 
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot[]"]').attr('value',"<?=$botExitsData->bot_name?>");
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_url[]"]').val(<?= json_encode($botExitsData->bot_url)?>); //@kiran@06082026 - textarea needs .val() not .attr('value')
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_conf[]"]').val(<?= json_encode($botExitsData->bot_conf)?>); //@kiran@07082026 - textarea needs .val() not .attr('value')
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_note[]"]').text(<?= json_encode($botExitsData->bot_note)?>); //@kiran@12012025 - bot note not showing in flowy issue resolved
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_user[]"]').attr('value',"<?=$botExitsData->bot_user?>");
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('value',"<?=$botExitsData->bot_pass?>");
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('type',"password"); // @maulik@12092024 replace type to password
+                        $('form#createFlow').find('#bot_'+botNodeId+', #boturl_'+botNodeId+', #botconf_'+botNodeId+', #botnote_'+botNodeId+', #botuser_'+botNodeId+', #botpass_'+botNodeId).remove();
+                        $('<input>').attr({type:'hidden', name:'bot['+botNodeId+']', id:'bot_'+botNodeId, value: botNameVal}).appendTo('form#createFlow');
+                        $('<input>').attr({type:'hidden', name:'bot_url['+botNodeId+']', id:'boturl_'+botNodeId, value: botUrlVal}).appendTo('form#createFlow');
+                        $('<input>').attr({type:'hidden', name:'bot_conf['+botNodeId+']', id:'botconf_'+botNodeId, value: botConfVal}).appendTo('form#createFlow');
+                        $('<input>').attr({type:'hidden', name:'bot_note['+botNodeId+']', id:'botnote_'+botNodeId, value: botNoteVal}).appendTo('form#createFlow');
+                        $('<input>').attr({type:'hidden', name:'bot_user['+botNodeId+']', id:'botuser_'+botNodeId, value: botUserVal}).appendTo('form#createFlow');
+                        $('<input>').attr({type:'hidden', name:'bot_pass['+botNodeId+']', id:'botpass_'+botNodeId, value: botPassVal}).appendTo('form#createFlow');
 
-                    // @Nilesh@19092025## bot view log button dyanmic added.
+                        var $botNode = $('#node-'+botNodeId);
+                        var $botModal = $botNode.find('.bot_model');
+                        $botNode.find('[name="bot[]"]').val(botNameVal);
+                        $botNode.find('[name="bot_url[]"]').val(botUrlVal);
+                        $botNode.find('[name="bot_conf[]"]').val(botConfVal);
+                        $botNode.find('[name="bot_note[]"]').val(botNoteVal);
+                        $botNode.find('[name="bot_user[]"]').val(botUserVal);
+                        $botNode.find('[name="bot_pass[]"]').val(botPassVal).attr('type','password');
 
-                    <?php if($user_role == 2 || $user_role == 7) : ?>
+                        $botNode.find('span.botShow').removeClass('botShow');
+                        $botNode.find('.title-box > span').addClass('botShowText');
+                        $botNode.find('.title-box > img').attr('data-rel', botNodeId).addClass('botShow');
 
-                    var bot_url_new = "<?=$botExitsData->bot_url?>";
-
-                    var dagName = "";
-                    var match = bot_url_new.match(/\/dags\/([^/]+)\/dagRuns/);
-
-                    if (match) {
-                        dagName = match[1];
-                    }
-
-                    if (dagName) {
-                        var domain = new URL(bot_url_new).host;
-                        // Build View log button
-                        var viewLogBtn = `<a class="btn btn-blueButton view-log-btn" 
-                                            href="https://${domain}/dags/${dagName}/grid" 
-                                            target="_blank" 
-                                            style="margin-top: 15px; margin-left:10px;">
-                                            View log
-                                        </a>`;
-
-                        // Append after Add Bot button
-                        $('#node-<?=$nvalue->node2?>').find(".addBot").after(viewLogBtn);
-
-                        //@kiran@13012026#viewbotbuttonflowy -  Get existing view bot button URL and append new parameter called file to existingViewBtnUrl
-                        $('#node-<?=$nvalue->node2?>').find(".view-bot-button").remove();
-                        let viewBotUrl = "<?= site_url('admin/bot_external_api?redirect=' .  urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING']))?>";
-                        $('#node-<?=$nvalue->node2?>').find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;"  href="' + viewBotUrl + '" target="_blank">View Bot</a>');
-                        let existingViewBtnUrl = viewBotUrl;
-                        if(existingViewBtnUrl){
-                            //@kiran@16012026#viewbotbuttonflowy
-                            if(!dagName.includes('.txt')){
-                                dagName = dagName + '.txt';
-                            }
-                            //end@kiran
-                            let separator = existingViewBtnUrl.includes('?') ? '&' : '?';
-                            existingViewBtnUrl += separator + "file=" + encodeURIComponent(dagName);
-                            $('#node-<?=$nvalue->node2?>').find(".view-bot-button").attr('href', existingViewBtnUrl);
+                        if(botNameVal){
+                            $botNode.find('.botShowText').text(botNameVal);
                         }
-                        //@end@kiran@13012026#viewbotbuttonflowy
+                        setBotNodeStatus(botNodeId, isBotConfigured);
 
-                    }
-
-                    <?php endif; ?>
-
-                    // Nilesh@19092025#end.
-
-
-                    //End@kiran@01072024#botApiImplementation
-
-                    //Node Label and click event arrangment
-                    $('#node-<?=$nvalue->node2?>').find('span.botShow').removeClass('botShow');
-                    $('#node-<?=$nvalue->node2?>').find('.title-box > span').addClass('botShowText');
-                    $('#node-<?=$nvalue->node2?>').find('.title-box > img').attr('data-rel', '<?=$nvalue->node2?>');
-                    $('#node-<?=$nvalue->node2?>').find('.title-box > img').addClass('botShow');
-                    //End Node Label and click event arrangment
-                    <?php 
-                        //@kiran@28072026 - Green only when bot node exists on form AND active bot_configurations has bot_name + bot_url
-                        //@kiran@06082026 - Also require valid whitelisted URL; otherwise grey + red border
-                        $botFormId = $nvalue->left_node_id;
-                        $botNodeExists = false;
-                        if($botFormId){
-                            $botNodeExists = $this->db->query("SELECT fvf_node_connector_id FROM form_via_form_node_connector WHERE left_node_id = {$botFormId} AND nodeName = 'bot'")->row();
+                        if(botUrlError){
+                            $botModal.find('.botvalidate').text(botUrlError);
+                            showBotUrlStoredInfo($botModal, botUrlError, botUrlVal);
+                        } else {
+                            clearBotUrlStoredInfo($botModal);
                         }
-                        $botUrlOk = ($botExitsData && !empty($botExitsData->bot_url) && $this->BotModel->isBotUrlWhitelisted($botExitsData->bot_url));
-                        $isBotConfigured = ($botNodeExists && $botExitsData && !empty($botExitsData->bot_name) && $botUrlOk);
-                        if($botExitsData && !empty($botExitsData->bot_name)){?>
-                          $('#node-<?=$nvalue->node2?>').find('.botShowText').text(`<?=addslashes($botExitsData->bot_name)?>`);//@kiran@01072024#botApiImplementation
-                          $('#node-<?=$nvalue->node2?>').find('.botShowText').append('<color class="<?= $isBotConfigured ? 'greenColor' : 'redColor' ?>"></color>');
-                          <?php if($isBotConfigured){ ?>
-                          $('#node-<?=$nvalue->node2?>').removeClass('bot-url-invalid');
-                          <?php } else { ?>
-                          $('#node-<?=$nvalue->node2?>').addClass('bot-url-invalid');
-                          <?php }
-                        } else { ?>
-                          setBotNodeStatus('<?=$nvalue->node2?>', false);
-                        <?php 
-                    }?>
-                    
+
+                        <?php if($user_role == 2 || $user_role == 7) : ?>
+                        //@kiran@07082026 - View log only for a clean single-line valid URL
+                        if(isBotConfigured && botUrlVal){
+                            try {
+                                var match = botUrlVal.match(/\/dags\/([^/]+)\/dagRuns/);
+                                var dagName = match ? match[1] : '';
+                                if (dagName) {
+                                    var domain = new URL(botUrlVal).host;
+                                    var viewLogBtn = `<a class="btn btn-blueButton view-log-btn" href="https://${domain}/dags/${dagName}/grid" target="_blank" style="margin-top: 15px; margin-left:10px;">View log</a>`;
+                                    $botNode.find(".addBot").after(viewLogBtn);
+                                    $botNode.find(".view-bot-button").remove();
+                                    let viewBotUrl = "<?= site_url('admin/bot_external_api?redirect=' .  urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING']))?>";
+                                    $botNode.find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;" href="' + viewBotUrl + '" target="_blank">View Bot</a>');
+                                    let existingViewBtnUrl = viewBotUrl;
+                                    if(existingViewBtnUrl){
+                                        if(!dagName.includes('.txt')){
+                                            dagName = dagName + '.txt';
+                                        }
+                                        let separator = existingViewBtnUrl.includes('?') ? '&' : '?';
+                                        existingViewBtnUrl += separator + "file=" + encodeURIComponent(dagName);
+                                        $botNode.find(".view-bot-button").attr('href', existingViewBtnUrl);
+                                    }
+                                }
+                            } catch (e) {}
+                        }
+                        <?php endif; ?>
+                    })();
                   <?php 
                 }
                 if($nvalue->nodeName == 'schedule'){?>
