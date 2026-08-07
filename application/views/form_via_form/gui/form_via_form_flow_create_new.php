@@ -1170,7 +1170,6 @@
                             <!-- @kiran@06082026 - textarea for long bot URLs -->
                             <textarea name="bot_url[]" id="boturl" class="form-control bot-url-input" rows="3"></textarea>
                             <span class="error"></span>
-                            <span class="bot-url-stored-info" style="display:none;"></span>
                         </div>
                         <div class="col-md-6 form-group m-form__group">
                             <label>BOT Conf</label>
@@ -1490,6 +1489,12 @@
         var trimmedUrl = String(botUrl).trim();
         if (/\s/.test(trimmedUrl)) {
             return { valid: false, message: 'BOT URL cannot contain spaces. Enter a single valid URL.' };
+        }
+
+        //@kiran@07082026 - reject concatenated multiple URLs (e.g. .../dagRunshttps://...)
+        var schemeMatches = trimmedUrl.match(/https?:\/\//gi);
+        if (schemeMatches && schemeMatches.length > 1) {
+            return { valid: false, message: 'BOT URL looks like multiple URLs joined together. Enter only one URL.' };
         }
 
         try {
@@ -2453,7 +2458,6 @@
 
         if(!botUrlValidation.valid){
             $botModal.find('.botvalidate').text(botUrlValidation.message);
-            showBotUrlStoredInfo($botModal, botUrlValidation.message, botURL);
             setBotNodeStatus(modelCnt[1], false); //@kiran@06082026 - red for invalid / non-whitelisted URL
             return false;
         }
@@ -3569,8 +3573,8 @@
 
                         if(botUrlError){
                             $botModal.find('.botvalidate').text(botUrlError);
-                            showBotUrlStoredInfo($botModal, botUrlError, botUrlVal);
                         } else {
+                            $botModal.find('.botvalidate').text('');
                             clearBotUrlStoredInfo($botModal);
                         }
 

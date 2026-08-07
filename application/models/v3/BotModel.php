@@ -831,6 +831,11 @@ class BotModel extends CI_Model{
             return 'BOT URL cannot contain spaces. Enter a single valid URL.';
         }
 
+        //@kiran@07082026 - reject concatenated multiple URLs (e.g. .../dagRunshttps://...)
+        if(preg_match('/https?:\/\//i', $botUrl) && preg_match_all('/https?:\/\//i', $botUrl) > 1){
+            return 'BOT URL looks like multiple URLs joined together. Enter only one URL.';
+        }
+
         if(!filter_var($botUrl, FILTER_VALIDATE_URL)){
             return 'BOT URL format is invalid. Example: https://qabot.dfos.co:8080/api/v1/dags/your_dag/dagRuns';
         }
