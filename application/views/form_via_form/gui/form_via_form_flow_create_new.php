@@ -1142,20 +1142,16 @@
         </div>
 
         <div class="modal" id="bot_model">
-            <div class="modal-content" style="margin:10% auto;width: 750px !important;">
+            <div class="modal-content" style="margin:2% auto;width: 900px !important;">
                 <span class="close">&times;</span>
                 <div class="modal-body" style="padding: 0px !important;">
                     <!-- @kiran@01072024#botApiImplementation -->
                     <div class="col-md-12 row">
                         <span class="col-md-12 botvalidate" style="color:red"></span>
-                        <div class="col-md-6 form-group m-form__group">
+                        <div class="col-md-12 form-group m-form__group">
                             <label>Enter BOT Name<span style="color:red">*</span></label>
                             <input type="text" name="bot[]" id="bot" value="" class="form-control" />
                             <span class="error"></span>
-                        </div>
-                        <div class="col-md-6 form-group m-form__group">
-                            <label>BOT Conf</label>
-                            <input type="text" name="bot_conf[]" id="botconf" value='' class="form-control" />
                         </div>
                         <div class="col-md-12 form-group m-form__group">
                             <label>Enter BOT URL <span style="color:red">*</span></label>
@@ -1163,7 +1159,12 @@
                             <textarea name="bot_url[]" id="boturl" class="form-control" rows="3"></textarea>
                             <span class="error"></span>
                         </div>
-                        <div class="col-md-12 form-group m-form__group">
+                        <div class="col-md-6 form-group m-form__group">
+                            <label>BOT Conf</label>
+                            <!-- @kiran@07082026 - textarea same as BOT Note -->
+                            <textarea name="bot_conf[]" id="botconf" class="form-control" rows="3" cols="50"></textarea>
+                        </div>
+                        <div class="col-md-6 form-group m-form__group">
                             <label>BOT Note</label>
                             <!-- <input type="text" name="bot_note[]" id="botnote" value="" class="form-control" /> -->
                             <textarea name="bot_note[]" id="botnote" class="form-control" rows="3" cols="50"></textarea>
@@ -3475,7 +3476,7 @@
 
                     $('#node-<?=$nvalue->node2?>').find('[name="bot[]"]').attr('value',"<?=$botExitsData->bot_name?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_url[]"]').val(<?= json_encode($botExitsData->bot_url)?>); //@kiran@06082026 - textarea needs .val() not .attr('value')
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_conf[]"]').attr('value','<?=$botExitsData->bot_conf?>');
+                    $('#node-<?=$nvalue->node2?>').find('[name="bot_conf[]"]').val(<?= json_encode($botExitsData->bot_conf)?>); //@kiran@07082026 - textarea needs .val() not .attr('value')
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_note[]"]').text(<?= json_encode($botExitsData->bot_note)?>); //@kiran@12012025 - bot note not showing in flowy issue resolved
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_user[]"]').attr('value',"<?=$botExitsData->bot_user?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('value',"<?=$botExitsData->bot_pass?>");
