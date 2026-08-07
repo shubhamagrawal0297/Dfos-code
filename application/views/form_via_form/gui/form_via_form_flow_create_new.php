@@ -218,10 +218,10 @@
         left: 185px;
         top: 4px;
     }
-    /* @kiran@06082026 - Red border when bot URL is invalid / not whitelisted */
+    /* @kiran@06082026 - Reddish shadow when bot URL is invalid / not whitelisted */
     .drawflow-node.bot.bot-url-invalid {
-        border: 2px solid #d33 !important;
-        box-shadow: 0 0 0 1px rgba(211, 51, 51, 0.25);
+        border: none !important;
+        box-shadow: 0 0 10px 3px rgba(211, 51, 51, 0.55), 0 0 4px 1px rgba(211, 51, 51, 0.35);
     }
     .drawflow-node.action img{ cursor: pointer; }
     img { cursor: pointer; }
