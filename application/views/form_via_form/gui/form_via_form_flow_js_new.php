@@ -885,6 +885,9 @@
             let outputNodeDetails = editor.getNodeFromId(connection.output_id);
             let outputNodeName = '"' + ((outputNodeDetails.data['name']?outputNodeDetails.data['name']:outputNodeDetails.name).replace(/_/g, ' ').toUpperCase()) + '"';
             let inputNodeName = '"' + ((inputNodeDetails.data['name']?inputNodeDetails.data['name']:inputNodeDetails.name).replace(/_/g, ' ').toUpperCase()) +'"';
+            //@kiran@07082026 - stop connector save / remove invalid bot node when rule fails
+            let connectionRejected = false;
+            let removeRejectedBotNode = false;
             
             if (editorRules.hasOwnProperty(inputNodeDetails.name)) //Right side node check
             {
@@ -894,42 +897,45 @@
                 if(editorRules[inputNodeDetails.name].inputFrom && !editorRules[inputNodeDetails.name].inputFrom.includes(outputNodeDetails.name))
                 {
                     Swal.fire({ title: outputNodeName+" cannot connect with "+inputNodeName});
-                    //Remove created connection if output node cannot connect with input node
-                    removeConnection(editor,connection)
+                    connectionRejected = true;
                 }
 
                 /*
                 * Rule 2 :: Check if output node can connect with how many input nodes
                 */
                 let maxNoOfConnections = editorRules[inputNodeDetails.name].maxNoOfConnections;
-                if(maxNoOfConnections && maxNoOfConnections> 0 && (editor.getNodeFromId(connection.input_id).inputs[connection.input_class].connections.length > maxNoOfConnections))
+                if(!connectionRejected && maxNoOfConnections && maxNoOfConnections> 0 && (editor.getNodeFromId(connection.input_id).inputs[connection.input_class].connections.length > maxNoOfConnections))
                 {
                     Swal.fire({ title: inputNodeName+" can connect with only "+maxNoOfConnections+" node"});
-                    removeConnection(editor,connection);
+                    connectionRejected = true;
                 }
 
                 /*
                 * Rule 3 :: Check if input node of same type can connect how much time with same parent
                 */
                 let maxNoOfParentConnections = editorRules[inputNodeDetails.name].maxNoOfParentConnections;                
-                if(maxNoOfParentConnections && maxNoOfParentConnections>0)
+                if(!connectionRejected && maxNoOfParentConnections && maxNoOfParentConnections>0)
                 {
                     let countParentNodeConnection = 0;
                     $.each(outputNodeDetails.outputs[connection.output_class].connections, function(index, value){
                         if(editor.getNodeFromId(value.node).name == inputNodeDetails.name)
                         {
                             countParentNodeConnection++;
-                            if(countParentNodeConnection>maxNoOfParentConnections)
-                            {
-                                Swal.fire({ title: outputNodeName+" can connect with only "+maxNoOfParentConnections+" "+inputNodeName});
-                                removeConnection(editor,connection);
-                            }
                         }
                     });
+                    if(countParentNodeConnection>maxNoOfParentConnections)
+                    {
+                        Swal.fire({ title: outputNodeName+" can connect with only "+maxNoOfParentConnections+" "+inputNodeName});
+                        connectionRejected = true;
+                        //@kiran@07082026 - second bot on same form: remove the rejected bot from canvas
+                        if(inputNodeDetails.name === 'bot'){
+                            removeRejectedBotNode = true;
+                        }
+                    }
                 }
             }
 
-            if(editorRules.hasOwnProperty(outputNodeDetails.name)) //Left side node check
+            if(!connectionRejected && editorRules.hasOwnProperty(outputNodeDetails.name)) //Left side node check
             {
                 /*
                 * Rule 4 :: Can create connection with
@@ -937,9 +943,19 @@
                 if(editorRules[outputNodeDetails.name].outputTo && !editorRules[outputNodeDetails.name].outputTo.includes(inputNodeDetails.name))
                 {
                     Swal.fire({ title: outputNodeName+" cannot connect with "+inputNodeName});
-                    //Remove created connection if output node cannot connect with input node
-                    removeConnection(editor,connection)
+                    connectionRejected = true;
                 }
+            }
+
+            if(connectionRejected){
+                removeConnection(editor,connection);
+                if(removeRejectedBotNode){
+                    removeBotHiddenInputsForNode(connection.input_id);
+                    suppressConnectionRemovedDialog = true;
+                    editor.removeNodeId('node-' + connection.input_id);
+                    suppressConnectionRemovedDialog = false;
+                }
+                return; // do not append connector[] / do not continue
             }
             /*
             * End :: Rules check for connection
