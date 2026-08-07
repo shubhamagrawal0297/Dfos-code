@@ -4097,4 +4097,8 @@ $route['api/v4/amber/Jhajjar-2/master-data'] = 'api/v4/AmberDataApiController/ma
 $route['api/v4/amber/Jhajjar-2/machine/latest-data'] = 'api/v4/AmberDataApiController/latestData/Jhajjar-2';
 $route['api/v4/amber/Jhajjar-2/machine/history-data'] = 'api/v4/AmberDataApiController/historyData/Jhajjar-2';
 //@end@bhavesh@23072026 - Amber API's
+// @Nilesh@07082026## - picl winding line tracebility report
+$route['admin/winding/line/tracebility/report'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReport';
+$route['admin/winding/line/tracebility/report/filter'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReportFilter';
+// end
 ?>
