@@ -535,6 +535,14 @@
 
                 var selectedNodeClass = getNodeClassName(selectedNodeId);
 
+                //@kiran@07082026 - Confirm before deleting bot node so Cancel keeps it on canvas
+                if (selectedNodeClass === 'bot') {
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    confirmRemoveBotNode(selectedNodeId);
+                    return;
+                }
+
                 // Only intercept delete for secondary_form nodes themselves.
                 // For all other node types (if_block, etc.) let Drawflow handle deletion normally.
                 if (selectedNodeClass !== 'secondary_form') {
@@ -555,6 +563,49 @@
             // Drawflow deletes on mousedown/touchstart, not click — must intercept before that handler runs.
             drawflowEl.addEventListener('mousedown', handleSecondaryFormDelete, true);
             drawflowEl.addEventListener('touchstart', handleSecondaryFormDelete, { capture: true, passive: false });
+        }
+
+        //@kiran@07082026 - Bot node delete: confirm first; Cancel = keep on canvas + no API
+        function confirmRemoveBotNode(botNodeId) {
+            Swal.fire(Object.assign({
+                title: 'Delete Bot?',
+                html: 'This will remove the Bot node from the workflow and delete its configuration.',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'No, cancel',
+                confirmButtonColor: '#d33'
+            }, getSwalDialogDefaults())).then(function(result) {
+                if (result.value) {
+                    removeBotNodeCompletely(botNodeId);
+                }
+                // Cancel: do nothing — node stays on canvas, delete API not called
+            });
+        }
+
+        function removeBotHiddenInputsForNode(nodeId) {
+            removeConnectorHiddenInputsForNode(nodeId);
+            $('form#createFlow').find('[name="bot['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="bot_url['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="bot_conf['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="bot_note['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="bot_user['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="bot_pass['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="node['+nodeId+']"]').remove();
+        }
+
+        function removeBotNodeCompletely(botNodeId) {
+            var inboundConn = findInboundConnection(botNodeId);
+
+            removeBotHiddenInputsForNode(botNodeId);
+
+            // Call delete API only when a saved connection exists
+            if (inboundConn) {
+                removeNode(inboundConn.output_id, inboundConn.input_id);
+            }
+
+            suppressConnectionRemovedDialog = true;
+            editor.removeNodeId('node-' + botNodeId);
+            suppressConnectionRemovedDialog = false;
         }
 
         function removeSecondaryFormCompletely(connection) {
