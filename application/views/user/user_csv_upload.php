@@ -50,6 +50,9 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                     <small>
                                         Date of joining: use <strong>dd/mm/yyyy</strong> or <strong>dd-mm-yyyy</strong>.
                                         Resources: enter location IDs (same as Map → Resources), multiple values separated by <strong>##</strong> in the <strong>resource_id</strong> column.
+                                        <?php if (!empty($show_employee_salary_sample)) { ?>
+                                            Employee salary: use the <strong>employee_salary</strong> column in the sample file (Company Admin / IT Admin only, when Employee Salary is enabled for your company).
+                                        <?php } ?>
                                     </small>
                                 </p>
                             </div>
@@ -118,6 +121,9 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                     Date of joining: <strong>dd/mm/yyyy</strong> or <strong>dd-mm-yyyy</strong>.
                                     Role type: same values as Edit (e.g. On Role, Contractual).
                                     Resources (<strong>mapped_resources</strong>): location IDs from Map → Resources.
+                                    <?php if (!empty($show_employee_salary_sample)) { ?>
+                                        Employee salary: use the <strong>employee_salary</strong> column in the sample file (Company Admin / IT Admin only, when Employee Salary is enabled for your company).
+                                    <?php } ?>
                                 </p>
                             </div>
                         </div>

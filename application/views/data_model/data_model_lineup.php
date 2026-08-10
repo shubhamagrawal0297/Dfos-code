@@ -45,6 +45,10 @@ $this->load->view("layout/header");
         border: 1px solid #dbe3ee !important;
         border-radius: 8px !important;
     }
+    #sample_2 tbody.data-model-list-loading {
+        opacity: 0.45;
+        pointer-events: none;
+    }
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -71,22 +75,16 @@ $this->load->view("layout/header");
                                     <th><strong>Action</strong></th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <?php foreach ($row_list as $rowindex => $row) : ?>
-                                    <tr>
-                                        <td>
-                                            <a href="<?=site_url('admin/data/model/data/edit/');?><?=$data_model_id;?>?question_answer_id=<?=$row->$unique_column;?>" style="color: #1B7EBC;"><?=$row->$unique_column;?></a>
-                                        </td>
-                                        <td>
-                                            <a href="<?=site_url('admin/data/model/data/edit/');?><?=$data_model_id;?>?question_answer_id=<?=$row->$unique_column;?>" class="btn btn-success">View</a>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                                
+                            <tbody id="data_model_lineup_tbody">
+                                <?php $this->load->view('data_model/partials/data_model_lineup_tbody', [
+                                    'row_list' => $row_list,
+                                    'unique_column' => $unique_column,
+                                    'data_model_id' => $data_model_id,
+                                ]); ?>
                             </tbody>
                         </table>
                     </div>
-                    <div class="pagination-container" style="margin-top:15px;">
+                    <div class="pagination-container data-model-list-pagination" style="margin-top:15px;">
                         <?=$pagination_links;?>
                     </div>
                 <!--end: Datatable -->
@@ -110,19 +108,113 @@ $this->load->view("layout/header");
 <script type="text/javascript">
     $(document).ready(function () {
         $('.hidden').css('visibility', 'visible');
+
+        var ajaxListUrl = <?= json_encode(site_url('admin/data/model/lineup/list/' . $data_model_id)) ?>;
+        var lineupUrl = <?= json_encode(site_url('admin/data/model/lineup/' . $data_model_id)) ?>;
+        var initialSearch = <?= json_encode($search ?? '') ?>;
+        var searchIconSrc = <?= json_encode(site_url('assets/image_used/Search.svg')) ?>;
+        var listRequest = null;
+        var lastLoadedSearch = initialSearch;
+        var lastLoadedOffset = <?= (int) ($offset ?? 0) ?>;
+
+        function syncLineupUrl(searchTerm, pageOffset) {
+            if (!window.history || !window.history.replaceState) {
+                return;
+            }
+            var url = lineupUrl;
+            var parts = [];
+            if (searchTerm) {
+                parts.push('search=' + encodeURIComponent(searchTerm));
+            }
+            if (pageOffset > 0) {
+                parts.push('page=' + encodeURIComponent(pageOffset));
+            }
+            if (parts.length) {
+                url += '?' + parts.join('&');
+            }
+            window.history.replaceState(null, '', url);
+        }
+
+        function loadLineupList(pageOffset) {
+            pageOffset = pageOffset || 0;
+            var searchTerm = ($('#lineup_search').val() || '').trim();
+
+            if (searchTerm === lastLoadedSearch && pageOffset === lastLoadedOffset) {
+                return;
+            }
+
+            if (listRequest) {
+                listRequest.abort();
+            }
+
+            var $tbody = $('#data_model_lineup_tbody');
+            $tbody.addClass('data-model-list-loading');
+
+            listRequest = $.ajax({
+                type: 'GET',
+                url: ajaxListUrl,
+                data: {
+                    search: searchTerm,
+                    page: pageOffset
+                },
+                dataType: 'json',
+                success: function (response) {
+                    if (response.status !== 'success') {
+                        return;
+                    }
+                    $tbody.html(response.tbody);
+                    $('.data-model-list-pagination').html(response.pagination);
+                    lastLoadedSearch = searchTerm;
+                    lastLoadedOffset = response.offset || 0;
+                    syncLineupUrl(searchTerm, lastLoadedOffset);
+                },
+                complete: function () {
+                    $tbody.removeClass('data-model-list-loading');
+                    listRequest = null;
+                }
+            });
+        }
+
+        $('#sample_2').dataTable({
+            "paging": false,
+            "ordering": false,
+            "info": false,
+            "searching": false,
+            dom: 'rtlip',
+            initComplete: function () {
+                var $wrapper = $('#sample_2').closest('.dataTables_wrapper');
+                var $input = $('<input type="search" placeholder="Search" id="lineup_search">').val(initialSearch);
+                var $filter = $('<div id="sample_2_filter" class="dataTables_filter"><label></label></div>');
+                $filter.find('label').append($('<img width="16px" style="margin-right: 8px;">').attr('src', searchIconSrc)).append($input);
+                $wrapper.prepend($filter);
+
+                var debounceTimer;
+                $input.on('keyup input', function () {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(function () {
+                        loadLineupList(0);
+                    }, 400);
+                });
+            },
+        });
+
+        $(document).on('click', '.data-model-list-pagination a', function (e) {
+            e.preventDefault();
+            var href = $(this).attr('href');
+            if (!href) {
+                return;
+            }
+            var pageOffset = 0;
+            try {
+                var linkUrl = new URL(href, window.location.origin);
+                pageOffset = parseInt(linkUrl.searchParams.get('page') || '0', 10) || 0;
+            } catch (err) {
+                var match = href.match(/[?&]page=(\d+)/);
+                pageOffset = match ? parseInt(match[1], 10) : 0;
+            }
+            loadLineupList(pageOffset);
+        });
     });
-    $('#sample_2').dataTable({
-        "paging":   false,
-        "ordering": false,
-        "info":     false,
-        //"searching": false,
-        dom: 'frtlip',
-        "language": {
-            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
-            "searchPlaceholder": "Search",
-        },
-    });
-    
 </script>
 
 

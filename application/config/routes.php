@@ -3910,6 +3910,7 @@ $route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelCo
 $route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController/dataModelAddView";
 $route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
 $route['admin/data/model/data/edit/(:num)/(:any)'] = "admin/data_model/DataModelController/showDataModelData/$1/$2";
+$route['admin/data/model/data/edit/list/(:num)'] = "admin/data_model/DataModelController/ajaxDataModelShowList/$1";
 $route['admin/data/model/view'] = "admin/data_model/DataModelController/dataModelList";
 $route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
 $route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/DigitalTwinNewMachineController/machineQRCodePDF';
@@ -3970,6 +3971,7 @@ $route['admin/settings/highlights/toggle-status'] = 'admin/settings/HighlightCon
 $route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco integration
 
 $route['admin/data/model/lineup/(:num)'] = "admin/data_model/DataModelController/dataModelLineup/$1";
+$route['admin/data/model/lineup/list/(:num)'] = "admin/data_model/DataModelController/ajaxDataModelLineupList/$1";
 $route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
 #@mitesh@02012026#ManageFvfCombined
 $route['api/v3/cronjob/manage-failed-jobs-fvf-combined'] = "api/v3/job-worker/ManageFvfCombined/getCronJobData";
