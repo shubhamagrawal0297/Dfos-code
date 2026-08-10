@@ -102,37 +102,48 @@ if ($mainform_data->is_secondary == 1) {
         line-height: 1;
         font-weight: 400;
     }
+    /* Match Back button size/alignment; red outline for delete only */
     .pqcs-delete-btn {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        gap: 6px;
+        gap: 4px;
+        padding: 5px 12px;
+        height: auto;
         min-height: 32px;
-        padding: 5px 14px;
         border-radius: 6px;
-        border: 1px solid #fecaca;
-        background: #fff;
+        border: 1px solid #dc2626;
+        background: transparent;
         color: #dc2626;
-        font-size: 13px;
-        font-weight: 600;
+        font-size: 14px;
+        font-weight: 500;
         text-decoration: none;
+        text-transform: none;
         line-height: 1.2;
         box-shadow: none;
-        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        flex-shrink: 0;
+        margin: 0;
         float: none !important;
-        margin: 0 !important;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        box-sizing: border-box;
+        vertical-align: middle;
     }
     .pqcs-delete-btn:hover,
     .pqcs-delete-btn:focus {
-        background: #fef2f2;
-        border-color: #f87171;
+        background: rgba(220, 38, 38, 0.06);
+        border-color: #dc2626;
         color: #b91c1c;
         text-decoration: none;
     }
     .pqcs-delete-btn__icon {
-        font-size: 13px;
+        font-size: 15px;
         line-height: 1;
-        font-weight: 700;
+        font-weight: 400;
+        display: inline-flex;
+        align-items: center;
+    }
+    .pqcs-page-head__actions .pqcs-delete-btn,
+    .pqcs-page-head__actions .pqcs-back-btn {
+        align-self: center;
     }
     .pqcs-stepper {
         display: flex;
