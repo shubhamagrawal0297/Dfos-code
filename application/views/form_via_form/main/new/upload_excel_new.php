@@ -1178,6 +1178,149 @@ if ($mainform_data->is_secondary == 1) {
             flex: 1 1 100%;
         }
     }
+
+    /* //@mitesh@10082026#StdExcelUploadUi - Standard Excel upload screen (presentation only) */
+    .std-excel-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+        overflow: hidden;
+        margin: 8px 0 24px;
+        width: 100%;
+    }
+    .std-excel-card__head {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 18px 22px;
+        background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+        border-bottom: 1px solid #eef2f7;
+    }
+    .std-excel-card__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+    .std-excel-card__icon svg {
+        width: 22px;
+        height: 22px;
+    }
+    .std-excel-card__title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.3;
+    }
+    .std-excel-card__sub {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.45;
+    }
+    .std-excel-card__body {
+        padding: 22px;
+    }
+    .std-excel-card__body .pqcs-upload-zone {
+        padding: 36px 20px;
+        border-radius: 12px;
+        border-width: 2px;
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        min-height: 180px;
+        justify-content: center;
+    }
+    .std-excel-card__body .pqcs-upload-zone:hover,
+    .std-excel-card__body .pqcs-upload-zone.is-dragover {
+        border-color: #2563eb;
+        background: #eff6ff;
+    }
+    .std-excel-card__body .pqcs-upload-icon-wrapper {
+        width: 56px;
+        height: 56px;
+        margin-bottom: 12px;
+        border-radius: 14px;
+        background: #dbeafe;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .std-excel-card__body .pqcs-upload-icon {
+        width: 28px;
+        height: 28px;
+        color: #2563eb;
+    }
+    .std-excel-card__body .pqcs-upload-text {
+        font-size: 15px;
+        font-weight: 600;
+        color: #334155;
+    }
+    .std-excel-card__body .pqcs-upload-note {
+        margin-top: 6px;
+        font-size: 13px;
+        color: #64748b;
+    }
+    .std-excel-card__footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        margin-top: 18px;
+    }
+    .std-excel-note {
+        flex: 1 1 280px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 0;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #92400e;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+    .std-excel-note__icon {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #f59e0b;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+    }
+    .std-excel-note strong {
+        color: #78350f;
+        font-weight: 700;
+    }
+    .std-excel-card__footer .pqcs-upload-actions {
+        margin: 0;
+        flex: 0 0 auto;
+        margin-left: auto;
+    }
+    @media (max-width: 576px) {
+        .std-excel-card__footer {
+            flex-direction: column;
+        }
+        .std-excel-card__footer .pqcs-upload-actions {
+            width: 100%;
+            margin-left: 0;
+        }
+    }
 </style>
 <?php
 //@mitesh@10082026#PqcsUploadWizardUi - Shared upload-zone markup helper (presentation only)
@@ -1894,61 +2037,68 @@ if (!function_exists('pqcs_render_upload_zone')) {
         } else if ((($_SERVER['HTTP_HOST'] == HERO_URL && !in_array($modDept, [2])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && !in_array($modDept, [70, 71])))) {
     ?>
 
-        <!-- standard excel show -->
-        <div class="row" style="padding-top: 19px;display:block">
-            <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab bg-white">
-                    <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body" style="padding: 24px 18px;">
-                            <div class="form-group m-form__group mb-0">
-                                <label for="standard_excel_input">Standard Excel Upload</label>
-                                <?php pqcs_render_upload_zone('standard_excel_input', 'question_excel_file'); ?>
-                            </div>
-                            <div class="pqcs-upload-actions">
-                                <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
-                                <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
-                            </div>
-                            <!-- @maulik@20092024 - add note -->
-                            <div class="mt-3"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
-                        </div>
-                    </form>
+        <!-- //@mitesh@10082026#StdExcelUploadUi - standard excel (same form action/fields/note) -->
+        <div class="std-excel-card">
+            <div class="std-excel-card__head">
+                <span class="std-excel-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div>
+                    <h5 class="std-excel-card__title">Standard Excel Upload</h5>
+                    <p class="std-excel-card__sub">Upload the question Excel file using the sample template. Drag and drop or browse to select an .xlsx file.</p>
                 </div>
             </div>
-        </div>
-    <?php } else {  ?>
-        <!-- standard excel show -->   
-        <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
-            <div class="m-portlet__head">
-                <div class="m-portlet__head-caption">
-                    <div class="m-portlet__head-title">
-                        <h3 class="m-portlet__head-text">
-                            Standard Excel Upload
-                        </h3>
-                    </div>
-                </div>
-            </div>
-            <div class="m-portlet__body">
-                <!--begin::Form-->
+            <div class="std-excel-card__body">
                 <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data">
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-
-                    <div class="m-portlet__body">
-                        <div class="form-group mb-0">
-                            <?php pqcs_render_upload_zone('standard_excel_input_alt', 'question_excel_file'); ?>
+                    <div class="form-group m-form__group mb-0">
+                        <?php pqcs_render_upload_zone('standard_excel_input', 'question_excel_file'); ?>
+                    </div>
+                    <div class="std-excel-card__footer">
+                        <!-- @maulik@20092024 - add note -->
+                        <div class="std-excel-note">
+                            <span class="std-excel-note__icon" aria-hidden="true">!</span>
+                            <span><strong>Note:-</strong> Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</span>
                         </div>
                         <div class="pqcs-upload-actions">
-                            <button type="Submit" class="btn btn-success">Submit</button>
-                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx'" download="" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download sample file</button>
-                        </div>
-                        <div class="mt-3">
-                            <strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode
+                            <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                            <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
                         </div>
                     </div>
                 </form>
-                <!--end::Form-->
+            </div>
+        </div>
+    <?php } else {  ?>
+        <!-- //@mitesh@10082026#StdExcelUploadUi - standard excel alt host path (same form action/fields/note) -->
+        <div class="std-excel-card">
+            <div class="std-excel-card__head">
+                <span class="std-excel-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div>
+                    <h5 class="std-excel-card__title">Standard Excel Upload</h5>
+                    <p class="std-excel-card__sub">Upload the question Excel file using the sample template. Drag and drop or browse to select an .xlsx file.</p>
+                </div>
+            </div>
+            <div class="std-excel-card__body">
+                <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <div class="form-group mb-0">
+                        <?php pqcs_render_upload_zone('standard_excel_input_alt', 'question_excel_file'); ?>
+                    </div>
+                    <div class="std-excel-card__footer">
+                        <div class="std-excel-note">
+                            <span class="std-excel-note__icon" aria-hidden="true">!</span>
+                            <span><strong>Note:-</strong> Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</span>
+                        </div>
+                        <div class="pqcs-upload-actions">
+                            <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                            <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
     <?php } ?>
