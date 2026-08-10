@@ -1647,8 +1647,8 @@ if (!function_exists('pqcs_render_upload_zone')) {
                                             <?php } ?>
                                         </select>
                                     </div>
-                                    <div class="form-group mb-0">
-                                        <button class="pqcs-linkage-save">Save Linkage</button>
+                                    <div class="form-group mb-0 pqcs-linkage-save-wrap" style="display:none">
+                                        <button type="submit" class="pqcs-linkage-save">Save Linkage</button>
                                     </div>
                                 </form>
                 </div>
@@ -2003,6 +2003,19 @@ function showSweetAlert(url) {
                 allowClear: true,
                 closeOnSelect: false
             });
+
+            //@mitesh@10082026#PqcsLinkageSaveVisibility - show Save only when selection exists (UI only)
+            function pqcsToggleLinkageSaveBtn() {
+                var selected = $("#link_pqcs").val();
+                var hasSelection = selected && selected.length > 0;
+                if (hasSelection) {
+                    $(".pqcs-linkage-save-wrap").show();
+                } else {
+                    $(".pqcs-linkage-save-wrap").hide();
+                }
+            }
+            pqcsToggleLinkageSaveBtn();
+            $("#link_pqcs").on("change select2:select select2:unselect select2:clear", pqcsToggleLinkageSaveBtn);
         }
 
         //@mitesh@16032026#PQCSLinkage
