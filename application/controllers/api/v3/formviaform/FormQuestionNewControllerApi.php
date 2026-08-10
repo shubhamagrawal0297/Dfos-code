@@ -279,27 +279,19 @@ class FormQuestionNewControllerApi extends REST_Controller
 
             //@mitesh@07072026#sub_sectionClosureForm - On closure flat page, hide main-section shell rows when child sub-sections are in the same form (questions live on sub-section ids)
             //@mitesh@16072026#cloneSubSectionSequence - Same grouping for clone flat page so main + its sub-sections stay in sequence
+            //@mitesh@10082026#HideMainSectionQuestionsWhenHasSubs - Same shell hide for normal questions API when a main section has sub-sections (leftover main questions must not appear)
             $applySubSectionFlatGrouping = ((int) ($formData->enable_sub_section ?? 0) === 1)
                 && ($isClosureForm || (int) $is_clone_icon === 1);
-            if ($applySubSectionFlatGrouping) {
-                $mainSectionIdsWithSubsInResult = [];
-                foreach ($sections as $sectionRow) {
+            //@mitesh@10082026#HideMainSectionQuestionsWhenHasSubs - Drop main-section rows that have active children (DB), so leftover main questions are not listed; main-only sections unchanged. Sort still limited to closure/clone below.
+            if ((int) ($formData->enable_sub_section ?? 0) === 1) {
+                $mainFormIdForSubFilter = (int) $fvf_main_form_id;
+                $formViaFormMainModel = $this->FormViaFormMainModel;
+                $sections = array_values(array_filter($sections, function ($sectionRow) use ($mainFormIdForSubFilter, $formViaFormMainModel) {
                     if (!empty($sectionRow->parent_section_id)) {
-                        $parentSectionId = (int) $sectionRow->parent_section_id;
-                        if ($this->FormViaFormMainModel->countSubSectionsByParent($fvf_main_form_id, $parentSectionId) > 0) {
-                            $mainSectionIdsWithSubsInResult[$parentSectionId] = true;
-                        }
-                    }
-                }
-                if ($mainSectionIdsWithSubsInResult) {
-                    $sections = array_values(array_filter($sections, function ($sectionRow) use ($mainSectionIdsWithSubsInResult) {
-                        $sectionId = (int) $sectionRow->fvf_section_id;
-                        if (empty($sectionRow->parent_section_id) && isset($mainSectionIdsWithSubsInResult[$sectionId])) {
-                            return false;
-                        }
                         return true;
-                    }));
-                }
+                    }
+                    return $formViaFormMainModel->countSubSectionsByParent($mainFormIdForSubFilter, (int) $sectionRow->fvf_section_id) === 0;
+                }));
             }
             //end@mitesh@07072026#sub_sectionClosureForm
 
@@ -1039,6 +1031,27 @@ class FormQuestionNewControllerApi extends REST_Controller
             );
         } elseif ($arg->section_id) {
             $this->db->where("fvf_section_id", $arg->section_id);
+        } else {
+            //@mitesh@10082026#HideMainSectionQuestionsWhenHasSubs - Whole-form load: exclude questions still on a main section that has active sub-sections; main-only sections keep their questions unchanged
+            $formId = (int) $arg->form_id;
+            $this->db->where(
+                'fvf_section_id NOT IN (
+                    SELECT s.fvf_section_id
+                    FROM form_via_form_main_sections s
+                    WHERE s.fvf_main_form_id = ' . $formId . "
+                    AND s.deleted_at = '0000-00-00 00:00:00'
+                    AND (s.parent_section_id IS NULL OR s.parent_section_id = 0)
+                    AND EXISTS (
+                        SELECT 1
+                        FROM form_via_form_main_sections ss
+                        WHERE ss.parent_section_id = s.fvf_section_id
+                        AND ss.fvf_main_form_id = " . $formId . "
+                        AND ss.deleted_at = '0000-00-00 00:00:00'
+                    )
+                )",
+                null,
+                false
+            );
         }
         //@kiran@02092025#isrepeatquestion - Filter question for repeat question section
         if ($arg->fvf_main_field_id) {
