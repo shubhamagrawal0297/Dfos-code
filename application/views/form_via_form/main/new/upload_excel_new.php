@@ -145,28 +145,43 @@ if ($mainform_data->is_secondary == 1) {
     .pqcs-page-head__actions .pqcs-back-btn {
         align-self: center;
     }
+    /* //@mitesh@10082026#PqcsConnectedStepper - linear 1---2---3---4 UI only */
     .pqcs-stepper {
         display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin: 8px 0 22px;
-        padding: 16px;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 0;
+        margin: 8px 0 16px;
+        padding: 18px 12px 16px;
         background: #fff;
         border: 1px solid #e5e7eb;
-        border-radius: 12px;
+        border-radius: 14px;
         box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        overflow-x: auto;
+    }
+    .pqcs-stepper__seg {
+        display: flex;
+        align-items: stretch;
+        flex: 1 1 0;
+        min-width: 150px;
+    }
+    .pqcs-stepper__seg:last-child {
+        flex: 1 1 0;
     }
     .pqcs-stepper__item {
-        flex: 1 1 160px;
-        min-width: 140px;
+        flex: 1 1 auto;
         display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        padding: 10px 12px;
-        border-radius: 10px;
-        border: 1px solid #eef2f7;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+        padding: 14px 12px 12px;
+        border-radius: 12px;
+        border: 1px solid #e8eef5;
         background: #f8fafc;
-        opacity: 0.72;
+        opacity: 0.85;
+        position: relative;
+        min-width: 0;
     }
     .pqcs-stepper__item.is-done {
         opacity: 1;
@@ -177,52 +192,140 @@ if ($mainform_data->is_secondary == 1) {
         opacity: 1;
         border-color: #93c5fd;
         background: #eff6ff;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
     }
-    .pqcs-stepper__num {
+    .pqcs-stepper__connector {
         width: 28px;
-        height: 28px;
+        flex: 0 0 28px;
+        align-self: center;
+        height: 0;
+        border-top: 2px dotted #cbd5e1;
+        margin: 0 2px;
+        position: relative;
+        top: -6px;
+    }
+    .pqcs-stepper__seg.is-done-path .pqcs-stepper__connector {
+        border-top-color: #86efac;
+    }
+    .pqcs-stepper__seg.is-current-path .pqcs-stepper__connector {
+        border-top-color: #93c5fd;
+    }
+    .pqcs-stepper__icon {
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 700;
-        background: #e5e7eb;
-        color: #374151;
+        background: #e2e8f0;
+        color: #64748b;
         flex-shrink: 0;
+        line-height: 1;
     }
-    .pqcs-stepper__item.is-done .pqcs-stepper__num {
+    .pqcs-stepper__item.is-done .pqcs-stepper__icon {
         background: #16a34a;
         color: #fff;
     }
-    .pqcs-stepper__item.is-current .pqcs-stepper__num {
+    .pqcs-stepper__item.is-current .pqcs-stepper__icon {
         background: #2563eb;
         color: #fff;
+    }
+    .pqcs-stepper__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 5px;
+        line-height: 1.25;
+    }
+    .pqcs-stepper__num {
+        font-size: 14px;
+        font-weight: 800;
+        color: #334155;
+    }
+    .pqcs-stepper__item.is-done .pqcs-stepper__num {
+        color: #15803d;
+    }
+    .pqcs-stepper__item.is-current .pqcs-stepper__num {
+        color: #1d4ed8;
     }
     .pqcs-stepper__title {
         font-size: 13px;
         font-weight: 700;
-        color: #111827;
+        color: #0f172a;
         line-height: 1.25;
     }
     .pqcs-stepper__desc {
         font-size: 11px;
-        color: #6b7280;
-        margin-top: 2px;
-        line-height: 1.3;
+        color: #64748b;
+        line-height: 1.35;
+        margin: 0;
+        max-width: 100%;
     }
     .pqcs-stepper__badge {
-        display: inline-block;
-        margin-top: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: auto;
+        padding: 3px 10px;
+        border-radius: 999px;
         font-size: 10px;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.03em;
-        color: #2563eb;
+        background: #e2e8f0;
+        color: #475569;
     }
     .pqcs-stepper__item.is-done .pqcs-stepper__badge {
-        color: #16a34a;
+        background: #dcfce7;
+        color: #15803d;
+    }
+    .pqcs-stepper__item.is-current .pqcs-stepper__badge {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+    .pqcs-hint {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 18px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        font-size: 13px;
+        color: #1e40af;
+        line-height: 1.4;
+    }
+    .pqcs-hint__icon {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #2563eb;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        font-style: normal;
+    }
+    @media (max-width: 767px) {
+        .pqcs-stepper {
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 14px;
+        }
+        .pqcs-stepper__seg {
+            flex: 1 1 calc(50% - 10px);
+            min-width: 140px;
+        }
+        .pqcs-stepper__connector {
+            display: none;
+        }
     }
     .pqcs-step-card {
         background: #fff;
@@ -625,12 +728,6 @@ if ($mainform_data->is_secondary == 1) {
         .pqcs-flow-cta {
             width: 100%;
         }
-    }
-    .pqcs-hint {
-        margin: 0 0 12px;
-        font-size: 13px;
-        color: #4b5563;
-        line-height: 1.45;
     }
 
     /* //@mitesh@10082026#PqcsStep4ReviewUi - Step 4 visual only; logic unchanged */
@@ -1065,7 +1162,7 @@ if ($mainform_data->is_secondary == 1) {
         color: #64748b;
     }
     @media (max-width: 767px) {
-        .pqcs-stepper__item {
+        .pqcs-stepper__seg {
             flex: 1 1 100%;
         }
     }
@@ -1283,7 +1380,12 @@ if (!function_exists('pqcs_render_upload_zone')) {
             ];
         ?>
             <div class="pqcs-stepper" aria-label="PQCS upload steps">
-                <?php foreach ($pqcsWizardSteps as $stepNum => $stepMeta) {
+                <?php
+                $pqcsStepKeys = array_keys($pqcsWizardSteps);
+                $pqcsStepTotal = count($pqcsStepKeys);
+                $pqcsStepIndex = 0;
+                foreach ($pqcsWizardSteps as $stepNum => $stepMeta) {
+                    $pqcsStepIndex++;
                     if ((int) $stepNum === 1) {
                         $isDone = $pqcsStep1Complete;
                         $isCurrent = !$pqcsStep1Complete;
@@ -1300,18 +1402,33 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     }
                     $itemClass = $isCurrent ? 'is-current' : ($isDone ? 'is-done' : '');
                     $badge = $isCurrent ? 'In progress' : ($isDone ? 'Completed' : 'Upcoming');
+                    $segClass = $isDone ? 'is-done-path' : ($isCurrent ? 'is-current-path' : '');
+                    $iconHtml = $isDone && !$isCurrent
+                        ? '✓'
+                        : ((int) $stepNum === 4 && $isCurrent
+                            ? '<i class="fa fa-paper-plane" aria-hidden="true"></i>'
+                            : (int) $stepNum);
                     ?>
-                    <div class="pqcs-stepper__item <?= $itemClass; ?>">
-                        <span class="pqcs-stepper__num"><?= $isDone && !$isCurrent ? '✓' : (int) $stepNum; ?></span>
-                        <div>
-                            <div class="pqcs-stepper__title"><?= htmlspecialchars($stepMeta['title'], ENT_QUOTES, 'UTF-8'); ?></div>
-                            <div class="pqcs-stepper__desc"><?= htmlspecialchars($stepMeta['desc'], ENT_QUOTES, 'UTF-8'); ?></div>
+                    <div class="pqcs-stepper__seg <?= $segClass; ?>">
+                        <div class="pqcs-stepper__item <?= $itemClass; ?>">
+                            <span class="pqcs-stepper__icon" aria-hidden="true"><?= $iconHtml; ?></span>
+                            <div class="pqcs-stepper__head">
+                                <span class="pqcs-stepper__num"><?= (int) $stepNum; ?></span>
+                                <span class="pqcs-stepper__title"><?= htmlspecialchars($stepMeta['title'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            </div>
+                            <p class="pqcs-stepper__desc"><?= htmlspecialchars($stepMeta['desc'], ENT_QUOTES, 'UTF-8'); ?></p>
                             <span class="pqcs-stepper__badge"><?= $badge; ?></span>
                         </div>
+                        <?php if ($pqcsStepIndex < $pqcsStepTotal) { ?>
+                            <span class="pqcs-stepper__connector" aria-hidden="true"></span>
+                        <?php } ?>
                     </div>
                 <?php } ?>
             </div>
-            <p class="pqcs-hint">Follow these steps in order. The highlighted step is what you need to do now.</p>
+            <p class="pqcs-hint">
+                <span class="pqcs-hint__icon" aria-hidden="true">i</span>
+                <span>Follow these steps in order. The highlighted step is what you need to do now.</span>
+            </p>
 
             <!-- pqcs 1 show (+ Process Flow Diagram nested when required — same gates as before) -->
             <div class="pqcs-step-card <?= $pqcsStep1Current ? 'is-current' : ($pqcsStep1Complete ? 'is-done' : ''); ?>" style="display:block">
