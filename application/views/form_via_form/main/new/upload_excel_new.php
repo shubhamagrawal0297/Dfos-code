@@ -533,6 +533,14 @@ if ($mainform_data->is_secondary == 1) {
         background: #fff7ed;
         border: 1px solid #fed7aa;
     }
+    .pqcs-flow-in-step1 {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px dashed #fdba74;
+    }
+    .pqcs-flow-in-step1 .pqcs-flow-callout {
+        margin: 0;
+    }
     .pqcs-flow-callout__note {
         display: flex;
         align-items: flex-start;
@@ -1211,7 +1219,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
             $pqcs1Done = ((int) $auditCount > 0);
             $pqcsFlowDone = !empty($processFlowDiagramUploaded);
             $pqcs2Done = ((int) $mainFormAuditCount > 0);
-            // Logical keys stay 1–4 for show/hide & current-step (workflow unchanged)
+            // Logical keys stay 1–4 for gate checks (workflow unchanged)
             if (!$pqcs1Done) {
                 $pqcsActiveStep = 1;
             } elseif (!$pqcsFlowDone) {
@@ -1221,39 +1229,34 @@ if (!function_exists('pqcs_render_upload_zone')) {
             } else {
                 $pqcsActiveStep = 4;
             }
-            //@mitesh@10082026#PqcsStepDisplayRenumber - Sequential labels for visible steps only
-            // Process Flow card uses: display when auditCount>0 && !$processFlowDiagramUploaded
-            // Once that card is hidden, PQCS2/Review must renumber (2 / 3) — logic/show-hide unchanged
-            $pqcsFlowCardVisible = ($pqcs1Done && !$pqcsFlowDone);
+            //@mitesh@10082026#PqcsFlowInsideStep1 - Process Flow is UI-nested in Step 1 (same show/hide & URL)
+            $pqcsFlowInsideStep1 = ($pqcs1Done && !$pqcsFlowDone); // same as old Step 2 card visibility
+            $pqcsStep1Complete = ($pqcs1Done && $pqcsFlowDone);
+            $pqcsStep1Current = !$pqcsStep1Complete; // upload PQCS1 and/or process flow still needed
             $pqcsDispPqcs1 = 1;
-            $pqcsDispFlow = 2;
-            $pqcsDispPqcs2 = $pqcsFlowCardVisible ? 3 : 2;
-            $pqcsDispReview = $pqcsFlowCardVisible ? 4 : 3;
-            if ($pqcsFlowCardVisible || !$pqcsFlowDone) {
-                // Still need Process Flow (or not yet past it): show 4-step guide
-                $pqcsWizardSteps = [
-                    1 => ['logical' => 1, 'title' => 'Upload PQCS 1', 'desc' => 'Upload the PQCS 1 Excel file first'],
-                    2 => ['logical' => 2, 'title' => 'Process Flow Diagram', 'desc' => 'Upload / capture the process flow image'],
-                    3 => ['logical' => 3, 'title' => 'Upload PQCS 2', 'desc' => 'Upload the PQCS 2 Excel file'],
-                    4 => ['logical' => 4, 'title' => 'Review & Next Steps', 'desc' => 'Open reports, confirm, and continue'],
-                ];
-            } else {
-                // Process Flow done/hidden: 3 visible steps
-                $pqcsWizardSteps = [
-                    1 => ['logical' => 1, 'title' => 'Upload PQCS 1', 'desc' => 'Upload the PQCS 1 Excel file first'],
-                    2 => ['logical' => 3, 'title' => 'Upload PQCS 2', 'desc' => 'Upload the PQCS 2 Excel file'],
-                    3 => ['logical' => 4, 'title' => 'Review & Next Steps', 'desc' => 'Open reports, confirm, and continue'],
-                ];
-            }
+            $pqcsDispPqcs2 = 2;
+            $pqcsDispReview = 3;
+            $pqcsWizardSteps = [
+                1 => [
+                    'title' => 'Upload PQCS 1',
+                    'desc' => 'Upload PQCS 1 Excel; process flow is part of this step when required',
+                ],
+                2 => ['title' => 'Upload PQCS 2', 'desc' => 'Upload the PQCS 2 Excel file'],
+                3 => ['title' => 'Review & Next Steps', 'desc' => 'Open reports, confirm, and continue'],
+            ];
         ?>
             <div class="pqcs-stepper" aria-label="PQCS upload steps">
                 <?php foreach ($pqcsWizardSteps as $stepNum => $stepMeta) {
-                    $logicalStep = (int) $stepMeta['logical'];
-                    $isDone = ($logicalStep === 1 && $pqcs1Done)
-                        || ($logicalStep === 2 && $pqcs1Done && $pqcsFlowDone)
-                        || ($logicalStep === 3 && $pqcs2Done)
-                        || ($logicalStep === 4 && $pqcs2Done && !empty($form_data->pqcs_confirmation));
-                    $isCurrent = ((int) $pqcsActiveStep === $logicalStep);
+                    if ((int) $stepNum === 1) {
+                        $isDone = $pqcsStep1Complete;
+                        $isCurrent = !$pqcsStep1Complete;
+                    } elseif ((int) $stepNum === 2) {
+                        $isDone = $pqcs2Done;
+                        $isCurrent = $pqcsStep1Complete && !$pqcs2Done;
+                    } else {
+                        $isDone = ($pqcs2Done && !empty($form_data->pqcs_confirmation));
+                        $isCurrent = ($pqcs2Done && empty($form_data->pqcs_confirmation));
+                    }
                     $itemClass = $isCurrent ? 'is-current' : ($isDone ? 'is-done' : '');
                     $badge = $isCurrent ? 'In progress' : ($isDone ? 'Completed' : 'Upcoming');
                     ?>
@@ -1269,14 +1272,16 @@ if (!function_exists('pqcs_render_upload_zone')) {
             </div>
             <p class="pqcs-hint">Follow these steps in order. The highlighted step is what you need to do now.</p>
 
-            <!-- pqcs 1 show-->
-            <div class="pqcs-step-card <?= $pqcsActiveStep == 1 ? 'is-current' : ($pqcs1Done ? 'is-done' : ''); ?>" style="display:block">
+            <!-- pqcs 1 show (+ Process Flow Diagram nested when required — same gates as before) -->
+            <div class="pqcs-step-card <?= $pqcsStep1Current ? 'is-current' : ($pqcsStep1Complete ? 'is-done' : ''); ?>" style="display:block">
                 <div class="pqcs-step-card__head">
                     <div>
                         <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispPqcs1; ?> · PQCS 1</h5>
-                        <p class="pqcs-step-card__sub">Upload the PQCS 1 Excel file to begin.</p>
+                        <p class="pqcs-step-card__sub"><?= $pqcsFlowInsideStep1
+                            ? 'PQCS 1 is uploaded. Complete the Process Flow Diagram below before PQCS 2.'
+                            : 'Upload the PQCS 1 Excel file to begin.'; ?></p>
                     </div>
-                    <span class="pqcs-step-card__status"><?= $pqcs1Done ? 'Completed' : ($pqcsActiveStep == 1 ? 'In progress' : 'Upcoming'); ?></span>
+                    <span class="pqcs-step-card__status"><?= $pqcsStep1Complete ? 'Completed' : 'In progress'; ?></span>
                 </div>
                 <div class="pqcs-step-card__body">
                     <div class="m-portlet m-portlet--tab bg-white">
@@ -1329,39 +1334,29 @@ if (!function_exists('pqcs_render_upload_zone')) {
                                     ?>
                                 </div>
                             </div>
+                            <?php //@mitesh@10082026#PqcsFlowInsideStep1 - same condition & $pqcs1_url as former Step 2 card ?>
+                            <div class="pqcs-flow-in-step1" style="display:<?php if($auditCount>0 && !$processFlowDiagramUploaded){ echo "block";} else{ echo "none"; } ?>">
+                                <div class="pqcs-flow-callout">
+                                    <div class="pqcs-flow-callout__note">
+                                        <span class="pqcs-flow-callout__icon" aria-hidden="true">!</span>
+                                        <p class="pqcs-flow-callout__text">
+                                            Process Flow Diagram is required
+                                            <span>Complete this before you can upload PQCS 2.</span>
+                                        </p>
+                                    </div>
+                                    <a href="<?=$pqcs1_url?>" class="pqcs-flow-cta">
+                                        Upload Process Flow Diagram
+                                        <span class="pqcs-flow-cta__arrow" aria-hidden="true">→</span>
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                         <!--@end-->
                     </div>
                 </div>
             </div>
 
-            <!-- Step 2: Process Flow Diagram (same visibility rules as before) -->
-            <div class="pqcs-step-card <?= $pqcsActiveStep == 2 ? 'is-current' : (($pqcs1Done && $pqcsFlowDone) ? 'is-done' : ''); ?>" style="display:<?php if($auditCount>0 && !$processFlowDiagramUploaded){ echo "block";} else{ echo "none"; } ?>">
-                <div class="pqcs-step-card__head">
-                    <div>
-                        <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispFlow; ?> · Process Flow Diagram</h5>
-                        <p class="pqcs-step-card__sub">PQCS 1 is uploaded. Capture / upload the process flow image before PQCS 2.</p>
-                    </div>
-                    <span class="pqcs-step-card__status">In progress</span>
-                </div>
-                <div class="pqcs-step-card__body">
-                    <div class="pqcs-flow-callout">
-                        <div class="pqcs-flow-callout__note">
-                            <span class="pqcs-flow-callout__icon" aria-hidden="true">!</span>
-                            <p class="pqcs-flow-callout__text">
-                                Process Flow Diagram is required
-                                <span>Complete this step before you can upload PQCS 2.</span>
-                            </p>
-                        </div>
-                        <a href="<?=$pqcs1_url?>" class="pqcs-flow-cta">
-                            Upload Process Flow Diagram
-                            <span class="pqcs-flow-cta__arrow" aria-hidden="true">→</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- pqcs 2 show-->
+            <!-- pqcs 2 show (unchanged visibility gate) -->
             <div class="pqcs-step-card <?= $pqcsActiveStep == 3 ? 'is-current' : ($pqcs2Done ? 'is-done' : ''); ?>" style="display:<?php if($auditCount>0 && $processFlowDiagramUploaded) { echo "block";} else{ echo "none"; } ?>">
                 <div class="pqcs-step-card__head">
                     <div>
