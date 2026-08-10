@@ -756,7 +756,7 @@ if ($mainform_data->is_secondary == 1) {
     .verification_messsage,
     .pqcs-verify-hint {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         gap: 12px;
         padding: 14px 16px;
         border-radius: 12px;
@@ -769,21 +769,33 @@ if ($mainform_data->is_secondary == 1) {
     }
     .verification_messsage .pqcs-verify-hint__icon,
     .pqcs-verify-hint .pqcs-verify-hint__icon {
-        width: 32px;
-        height: 32px;
+        width: 22px;
+        height: 22px;
         border-radius: 50%;
         flex-shrink: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: #dbeafe;
-        color: #1d4ed8;
-        font-size: 14px;
+        background: #2563eb;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        font-style: normal;
+        line-height: 1;
+    }
+    .verification_messsage .pqcs-verify-hint__icon i,
+    .pqcs-verify-hint .pqcs-verify-hint__icon i {
+        margin: 0;
+        line-height: 1;
+        font-size: 12px;
+        display: block;
     }
     .verification_messsage strong,
     .pqcs-verify-hint strong {
+        margin: 0;
         font-weight: 600;
         color: #1e3a8a;
+        line-height: 1.45;
     }
     /* //@mitesh@10082026#PqcsStep4ConfirmUi - Confirm checkbox/button presentation only */
     .pqcs_confirmation {
@@ -1777,7 +1789,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
             {
                 ?>
                 <div class="verification_messsage pqcs-verify-hint" style="display:<?php if($mainFormAuditCount>0){ echo "flex";} else{ echo "none"; } ?>">
-                    <span class="pqcs-verify-hint__icon" aria-hidden="true"><i class="fa fa-info"></i></span>
+                    <span class="pqcs-verify-hint__icon" aria-hidden="true">i</span>
                     <strong>Please review the PQCS_1 and PQCS_2 reports thoroughly before advancing to the next step.</strong>
                 </div>
                 <?php
