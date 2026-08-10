@@ -4087,5 +4087,8 @@ $route['api/v4/amber/Jhajjar-1/machine/history-data'] = 'api/v4/AmberDataApiCont
 $route['api/v4/amber/Jhajjar-2/master-data'] = 'api/v4/AmberDataApiController/masterData/Jhajjar-2';
 $route['api/v4/amber/Jhajjar-2/machine/latest-data'] = 'api/v4/AmberDataApiController/latestData/Jhajjar-2';
 $route['api/v4/amber/Jhajjar-2/machine/history-data'] = 'api/v4/AmberDataApiController/historyData/Jhajjar-2';
+$route['api/v4/amber/production/runs'] = 'api/v4/AmberProductionApiController/productionRuns';
+$route['api/v4/amber/shifts'] = 'api/v4/AmberProductionApiController/shifts';
+$route['api/v4/amber/downtime'] = 'api/v4/AmberProductionApiController/downtime';
 //@end@bhavesh@23072026 - Amber API's
 ?>
