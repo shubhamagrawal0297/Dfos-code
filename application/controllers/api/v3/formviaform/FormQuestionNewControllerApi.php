@@ -254,8 +254,10 @@ class FormQuestionNewControllerApi extends REST_Controller
             $isClosureForm = !empty($formData->is_closure_form) && (int) $formData->is_closure_form === 1;
 
             //@mitesh@06072026#sub_section - When fvf_section_id is a main section that has child sub-sections, audit all sub-section questions on one flat page (no per-sub-section step)
+            //@mitesh@10082026#ExcludeDeletedSectionTree - Do not flat-load children when the main section itself is deleted
             $forceFlatSubSectionAudit = false;
-            if ($fvf_section_id && $this->FormViaFormMainModel->countSubSectionsByParent($fvf_main_form_id, (int) $fvf_section_id) > 0) {
+            if ($fvf_section_id && $this->isActiveMainSection((int) $fvf_main_form_id, (int) $fvf_section_id)
+                && $this->FormViaFormMainModel->countSubSectionsByParent($fvf_main_form_id, (int) $fvf_section_id) > 0) {
                 $forceFlatSubSectionAudit = true;
             }
 
@@ -283,12 +285,14 @@ class FormQuestionNewControllerApi extends REST_Controller
             $applySubSectionFlatGrouping = ((int) ($formData->enable_sub_section ?? 0) === 1)
                 && ($isClosureForm || (int) $is_clone_icon === 1);
             //@mitesh@10082026#HideMainSectionQuestionsWhenHasSubs - Drop main-section rows that have active children (DB), so leftover main questions are not listed; main-only sections unchanged. Sort still limited to closure/clone below.
+            //@mitesh@10082026#ExcludeDeletedSectionTree - Also drop sub-sections whose parent main section is deleted/missing
             if ((int) ($formData->enable_sub_section ?? 0) === 1) {
                 $mainFormIdForSubFilter = (int) $fvf_main_form_id;
                 $formViaFormMainModel = $this->FormViaFormMainModel;
-                $sections = array_values(array_filter($sections, function ($sectionRow) use ($mainFormIdForSubFilter, $formViaFormMainModel) {
+                $activeParentIds = $this->getActiveMainSectionIds($mainFormIdForSubFilter);
+                $sections = array_values(array_filter($sections, function ($sectionRow) use ($mainFormIdForSubFilter, $formViaFormMainModel, $activeParentIds) {
                     if (!empty($sectionRow->parent_section_id)) {
-                        return true;
+                        return in_array((int) $sectionRow->parent_section_id, $activeParentIds, true);
                     }
                     return $formViaFormMainModel->countSubSectionsByParent($mainFormIdForSubFilter, (int) $sectionRow->fvf_section_id) === 0;
                 }));
@@ -963,6 +967,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                 'fvfms.deleted_at' => '0000-00-00 00:00:00',
                 'fvfms.is_hide_section' => 0,
             ]);
+            //@mitesh@10082026#ExcludeDeletedSectionTree - Draft/clone section list: hide orphan sub-sections under deleted parents
+            $this->applyExcludeOrphanSubSectionsFilter('fvfms');
             if ($arg->section_id) :
                 $this->db->where("ans.fvf_section_id", $arg->section_id);
             endif;
@@ -989,6 +995,8 @@ class FormQuestionNewControllerApi extends REST_Controller
             ->where('fvfms.is_hide_section', 0)
             //->order_by('fvfms.order_sequence', 'asc');
             ->order_by("CASE WHEN (fvfms.order_sequence = 0 OR fvfms.order_sequence IS NULL) THEN fvfms.fvf_section_id ELSE fvfms.order_sequence END", "ASC"); //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
+        //@mitesh@10082026#ExcludeDeletedSectionTree - Hide orphan sub-sections under deleted parents
+        $this->applyExcludeOrphanSubSectionsFilter('fvfms');
         //@mitesh@06072026#sub_section - parent_section_id: all sub-sections under main section; section_id: single section (unchanged behaviour)
         if (!empty($arg->parent_section_id)) {
             $this->db->where('fvfms.parent_section_id', (int) $arg->parent_section_id);
@@ -1023,6 +1031,29 @@ class FormQuestionNewControllerApi extends REST_Controller
             //->order_by('order_sequence', 'asc');
             ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC"); //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
         //@mitesh@06072026#sub_section - When auditing main section with sub-sections, load questions from all child fvf_section_id rows (questions live on sub-section ids after move)
+        //@mitesh@10082026#ExcludeDeletedSectionTree - Only questions on active sections (and active parent when sub-section)
+        $formIdForSectionGate = (int) $arg->form_id;
+        $this->db->where(
+            'fvf_section_id IN (
+                SELECT s.fvf_section_id
+                FROM form_via_form_main_sections s
+                WHERE s.fvf_main_form_id = ' . $formIdForSectionGate . "
+                AND s.deleted_at = '0000-00-00 00:00:00'
+                AND (
+                    s.parent_section_id IS NULL
+                    OR s.parent_section_id = 0
+                    OR EXISTS (
+                        SELECT 1
+                        FROM form_via_form_main_sections p
+                        WHERE p.fvf_section_id = s.parent_section_id
+                        AND p.fvf_main_form_id = " . $formIdForSectionGate . "
+                        AND p.deleted_at = '0000-00-00 00:00:00'
+                    )
+                )
+            )",
+            null,
+            false
+        );
         if (!empty($arg->parent_section_id)) {
             $this->db->where(
                 'fvf_section_id IN (SELECT fvf_section_id FROM form_via_form_main_sections WHERE parent_section_id = ' . (int) $arg->parent_section_id . ' AND fvf_main_form_id = ' . (int) $arg->form_id . " AND deleted_at = '0000-00-00 00:00:00')",
@@ -1490,6 +1521,8 @@ class FormQuestionNewControllerApi extends REST_Controller
         $this->db->where('fmms.fvf_main_form_id', $fvf_main_form_id);
         $this->db->where('fmms.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('fmms.is_hide_section', 0);
+        //@mitesh@10082026#ExcludeDeletedSectionTree - Section list API: hide orphan sub-sections under deleted parents
+        $this->applyExcludeOrphanSubSectionsFilter('fmms');
         //@mitesh@06072026#sub_section - parent_section_id set: sub-section list with field join; not set: main sections only via applyMainSectionsOnlyFilter
         if ($parent_section_id) {
             $this->db->where('fmms.parent_section_id', $parent_section_id);
@@ -1849,6 +1882,60 @@ class FormQuestionNewControllerApi extends REST_Controller
         $this->db->where($alias . '.parent_section_id IS NULL', null, false);
         $this->db->or_where($alias . '.parent_section_id', 0);
         $this->db->group_end();
+    }
+
+    //@mitesh@10082026#ExcludeDeletedSectionTree - Exclude sub-sections whose parent main section is deleted or missing
+    private function applyExcludeOrphanSubSectionsFilter($alias)
+    {
+        $this->db->where(
+            '(' . $alias . '.parent_section_id IS NULL OR ' . $alias . '.parent_section_id = 0 OR EXISTS (
+                SELECT 1
+                FROM form_via_form_main_sections p
+                WHERE p.fvf_section_id = ' . $alias . '.parent_section_id
+                AND p.fvf_main_form_id = ' . $alias . ".fvf_main_form_id
+                AND p.deleted_at = '0000-00-00 00:00:00'
+            ))",
+            null,
+            false
+        );
+    }
+
+    //@mitesh@10082026#ExcludeDeletedSectionTree - Active (non-deleted) main-section ids for a form
+    private function getActiveMainSectionIds($fvf_main_form_id)
+    {
+        $rows = $this->db
+            ->select('fvf_section_id')
+            ->from('form_via_form_main_sections')
+            ->where('fvf_main_form_id', (int) $fvf_main_form_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->group_start()
+            ->where('parent_section_id IS NULL', null, false)
+            ->or_where('parent_section_id', 0)
+            ->group_end()
+            ->get()
+            ->result_array();
+        if (!$rows) {
+            return array();
+        }
+        return array_map('intval', array_column($rows, 'fvf_section_id'));
+    }
+
+    //@mitesh@10082026#ExcludeDeletedSectionTree - True when section exists, belongs to form, is not deleted
+    private function isActiveMainSection($fvf_main_form_id, $fvf_section_id)
+    {
+        if (!$fvf_main_form_id || !$fvf_section_id) {
+            return false;
+        }
+        $row = $this->db
+            ->select('fvf_section_id')
+            ->from('form_via_form_main_sections')
+            ->where('fvf_main_form_id', (int) $fvf_main_form_id)
+            ->where('fvf_section_id', (int) $fvf_section_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+        return !empty($row);
     }
 
     //@mitesh@06072026#sub_section - Replaces inner join on main section fields only; keeps main sections visible after questions moved to child sub-section fvf_section_id
