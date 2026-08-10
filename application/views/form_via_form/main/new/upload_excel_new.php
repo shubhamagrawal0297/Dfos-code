@@ -35,38 +35,1070 @@ if ($mainform_data->is_secondary == 1) {
     .m-portlet{
         margin-bottom: 0px!important;
     }
-</style>
-<?php $this->load->view("layout/flash_messages"); ?>
-<div class="m-content">
-    <h4 style="text-align: center;color: darkblue;"><?= $form_data->fvf_main_form_name; ?></h4>
-    <!-- <a href="<?= site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0">BACK</a> -->
-    <!-- @maulik@23092024- ##backURL -->
-    <a href="<?= $redirect_url ? urldecode($redirect_url) : site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0">BACK</a>
 
-    <?php
-    if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
-    {
-    ?>
-        <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
-        <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="btn btn-danger float-right delete-pqcs">
-            Delete
-        </a>
-    <?php
+    /* //@mitesh@10082026#PqcsUploadWizardUi - Step guide + drag-drop upload (UI only) */
+    .pqcs-wizard-page {
+        max-width: none;
+        width: 100%;
+        margin: 0 0 24px;
+        box-sizing: border-box;
     }
-    else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || (($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && $module_id == 1540)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
-    {
-        //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
-        if($isScpUser || $isScp2User)
-        {
-    ?>
-        <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
-        <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="btn btn-danger float-right delete-pqcs">
-            Delete PQCS
-        </a>
-    <?php
+    .pqcs-page-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+        width: 100%;
+    }
+    .pqcs-page-head h4 {
+        margin: 0;
+        color: #1e3a8a;
+        font-weight: 700;
+        font-size: 20px;
+        text-align: left;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .pqcs-page-head__actions {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+    /* Match Activity Detail back button (audit_activity_list_detail) */
+    .pqcs-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 12px;
+        height: auto;
+        min-height: 32px;
+        border-radius: 6px;
+        border: 1px solid #5570F1;
+        background: transparent;
+        color: #5570F1;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        text-transform: none;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        box-shadow: none;
+        flex-shrink: 0;
+        margin: 0;
+    }
+    .pqcs-back-btn:hover {
+        background: rgba(85, 112, 241, 0.06);
+        border-color: #5570F1;
+        color: #4461E8;
+        text-decoration: none;
+    }
+    .pqcs-back-btn__chev {
+        font-size: 15px;
+        line-height: 1;
+        font-weight: 400;
+    }
+    .pqcs-delete-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 32px;
+        padding: 5px 14px;
+        border-radius: 6px;
+        border: 1px solid #fecaca;
+        background: #fff;
+        color: #dc2626;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        line-height: 1.2;
+        box-shadow: none;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        float: none !important;
+        margin: 0 !important;
+    }
+    .pqcs-delete-btn:hover,
+    .pqcs-delete-btn:focus {
+        background: #fef2f2;
+        border-color: #f87171;
+        color: #b91c1c;
+        text-decoration: none;
+    }
+    .pqcs-delete-btn__icon {
+        font-size: 13px;
+        line-height: 1;
+        font-weight: 700;
+    }
+    .pqcs-stepper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 8px 0 22px;
+        padding: 16px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+    .pqcs-stepper__item {
+        flex: 1 1 160px;
+        min-width: 140px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #eef2f7;
+        background: #f8fafc;
+        opacity: 0.72;
+    }
+    .pqcs-stepper__item.is-done {
+        opacity: 1;
+        border-color: #bbf7d0;
+        background: #f0fdf4;
+    }
+    .pqcs-stepper__item.is-current {
+        opacity: 1;
+        border-color: #93c5fd;
+        background: #eff6ff;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    }
+    .pqcs-stepper__num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 700;
+        background: #e5e7eb;
+        color: #374151;
+        flex-shrink: 0;
+    }
+    .pqcs-stepper__item.is-done .pqcs-stepper__num {
+        background: #16a34a;
+        color: #fff;
+    }
+    .pqcs-stepper__item.is-current .pqcs-stepper__num {
+        background: #2563eb;
+        color: #fff;
+    }
+    .pqcs-stepper__title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1.25;
+    }
+    .pqcs-stepper__desc {
+        font-size: 11px;
+        color: #6b7280;
+        margin-top: 2px;
+        line-height: 1.3;
+    }
+    .pqcs-stepper__badge {
+        display: inline-block;
+        margin-top: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #2563eb;
+    }
+    .pqcs-stepper__item.is-done .pqcs-stepper__badge {
+        color: #16a34a;
+    }
+    .pqcs-step-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        overflow: hidden;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+    .pqcs-step-card.is-current {
+        border-color: #93c5fd;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    }
+    .pqcs-step-card.is-done {
+        border-color: #bbf7d0;
+    }
+    .pqcs-step-card__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        background: #f8fafc;
+        border-bottom: 1px solid #eef2f7;
+    }
+    .pqcs-step-card.is-current .pqcs-step-card__head {
+        background: #eff6ff;
+    }
+    .pqcs-step-card.is-done .pqcs-step-card__head {
+        background: #f0fdf4;
+    }
+    .pqcs-step-card__title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: #111827;
+    }
+    .pqcs-step-card__sub {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: #6b7280;
+    }
+    .pqcs-step-card__status {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        color: #374151;
+        white-space: nowrap;
+    }
+    .pqcs-step-card.is-current .pqcs-step-card__status {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+    .pqcs-step-card.is-done .pqcs-step-card__status {
+        background: #dcfce7;
+        color: #15803d;
+    }
+    .pqcs-step-card__body {
+        padding: 18px;
+    }
+    .pqcs-step-card__body .m-portlet {
+        box-shadow: none !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+    .pqcs-step-card__body .m-portlet__body {
+        padding: 0 !important;
+    }
+    .pqcs-upload-zone {
+        border: 2px dashed #d1d5db;
+        border-radius: 8px;
+        padding: 18px 12px;
+        text-align: center;
+        background: #f9fafb;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 0;
+        width: 100%;
+    }
+    .pqcs-upload-zone:hover,
+    .pqcs-upload-zone.is-dragover {
+        border-color: #1e60eb;
+        background: #f3f7ff;
+    }
+    .pqcs-upload-icon-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: rgba(30, 96, 235, 0.06);
+        color: #1e60eb;
+        margin-bottom: 8px;
+    }
+    .pqcs-upload-icon {
+        width: 20px;
+        height: 20px;
+    }
+    .pqcs-upload-text {
+        font-size: 14px;
+        color: #4b5563;
+    }
+    .pqcs-upload-browse {
+        color: #1e60eb;
+        font-weight: 600;
+    }
+    .pqcs-upload-note {
+        font-size: 12px;
+        color: #9ca3af;
+        margin-top: 4px;
+    }
+    .pqcs-upload-filename {
+        margin-top: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #1d4ed8;
+        word-break: break-all;
+    }
+    .pqcs-file-input-hidden {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        border: 0 !important;
+    }
+    .pqcs-upload-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 16px;
+        width: 100%;
+    }
+    .pqcs-upload-actions .btn,
+    .pqcs-btn-upload,
+    .pqcs-btn-sample {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 38px;
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.2;
+        box-shadow: none;
+        text-decoration: none;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease, filter .15s ease;
+    }
+    .pqcs-upload-actions .btn-success,
+    .pqcs-btn-upload {
+        background: #2563eb;
+        border: 1px solid #2563eb;
+        color: #fff;
+    }
+    .pqcs-upload-actions .btn-success:hover,
+    .pqcs-upload-actions .btn-success:focus,
+    .pqcs-btn-upload:hover,
+    .pqcs-btn-upload:focus {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        color: #fff;
+        filter: none;
+    }
+    .pqcs-upload-actions .btn-secondary,
+    .pqcs-btn-sample {
+        background: #fff;
+        border: 1px solid #93c5fd;
+        color: #2563eb;
+    }
+    .pqcs-upload-actions .btn-secondary:hover,
+    .pqcs-upload-actions .btn-secondary:focus,
+    .pqcs-btn-sample:hover,
+    .pqcs-btn-sample:focus {
+        background: #eff6ff;
+        border-color: #60a5fa;
+        color: #1d4ed8;
+    }
+    @media (max-width: 576px) {
+        .pqcs-upload-actions {
+            justify-content: stretch;
+        }
+        .pqcs-upload-actions .btn,
+        .pqcs-btn-upload,
+        .pqcs-btn-sample {
+            flex: 1 1 auto;
         }
     }
-    ?>
+    .pqcs-progress {
+        display: none;
+        margin-top: 14px;
+        width: 100%;
+    }
+    .pqcs-progress.is-visible {
+        display: block;
+    }
+    .pqcs-progress__meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+    .pqcs-progress__title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #4b5563;
+    }
+    .pqcs-progress__pct {
+        font-size: 12px;
+        font-weight: 700;
+        color: #15803d;
+        font-variant-numeric: tabular-nums;
+    }
+    .pqcs-progress__track {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        overflow: hidden;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    .pqcs-progress__bar {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #22c55e 0%, #16a34a 100%);
+        box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.15);
+        transition: width 0.12s ease;
+    }
+    .pqcs-done-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        margin: 0;
+    }
+    .pqcs-done-row__label {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: #111827;
+    }
+    .pqcs-done-row__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin: 0;
+        justify-content: flex-end;
+    }
+    .pqcs-done-row__actions .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 7px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0;
+        box-shadow: none;
+        text-decoration: none;
+        line-height: 1.2;
+    }
+    .pqcs-done-row__actions .btn svg {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+    }
+    .pqcs-done-row__actions .btn-success,
+    .pqcs-done-row__actions .pqcs1_report,
+    .pqcs-done-row__actions .pqcs2_report,
+    .pqcs-done-row__actions a.btn.btn-success {
+        background: #2563eb !important;
+        border: 1px solid #2563eb !important;
+        color: #fff !important;
+    }
+    .pqcs-done-row__actions .btn-success:hover,
+    .pqcs-done-row__actions .pqcs1_report:hover,
+    .pqcs-done-row__actions .pqcs2_report:hover,
+    .pqcs-done-row__actions a.btn.btn-success:hover {
+        background: #1d4ed8 !important;
+        border-color: #1d4ed8 !important;
+        color: #fff !important;
+    }
+    .pqcs-done-row__actions .btn-primary,
+    .pqcs-done-row__actions a.btn.btn-primary {
+        background: #1e3a8a !important;
+        border: 1px solid #1e3a8a !important;
+        color: #fff !important;
+    }
+    .pqcs-done-row__actions .btn-primary:hover,
+    .pqcs-done-row__actions a.btn.btn-primary:hover {
+        background: #172554 !important;
+        border-color: #172554 !important;
+        color: #fff !important;
+    }
+    .pqcs-flow-callout {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px;
+        border-radius: 12px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+    }
+    .pqcs-flow-callout__note {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 0;
+    }
+    .pqcs-flow-callout__icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffedd5;
+        color: #c2410c;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1;
+    }
+    .pqcs-flow-callout__text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.45;
+        color: #9a3412;
+        font-weight: 600;
+    }
+    .pqcs-flow-callout__text span {
+        display: block;
+        margin-top: 2px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #c2410c;
+    }
+    .pqcs-flow-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        align-self: flex-start;
+        min-height: 42px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+        color: #fff !important;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none !important;
+        box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+        transition: filter .15s ease, transform .12s ease;
+    }
+    .pqcs-flow-cta:hover,
+    .pqcs-flow-cta:focus {
+        color: #fff !important;
+        filter: brightness(1.04);
+        text-decoration: none !important;
+    }
+    .pqcs-flow-cta__arrow {
+        font-size: 16px;
+        line-height: 1;
+    }
+    @media (max-width: 576px) {
+        .pqcs-done-row {
+            align-items: flex-start;
+        }
+        .pqcs-done-row__actions {
+            width: 100%;
+            justify-content: flex-start;
+        }
+        .pqcs-flow-cta {
+            width: 100%;
+        }
+    }
+    .pqcs-hint {
+        margin: 0 0 12px;
+        font-size: 13px;
+        color: #4b5563;
+        line-height: 1.45;
+    }
+
+    /* //@mitesh@10082026#PqcsStep4ReviewUi - Step 4 visual only; logic unchanged */
+    .pqcs-combined-report {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        background: #2563eb !important;
+        border: 1px solid #2563eb !important;
+        color: #fff !important;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none !important;
+        margin-bottom: 4px;
+    }
+    .pqcs-combined-report:hover,
+    .pqcs-combined-report:focus {
+        background: #1d4ed8 !important;
+        border-color: #1d4ed8 !important;
+        color: #fff !important;
+        text-decoration: none !important;
+    }
+    .verification_messsage,
+    .pqcs-verify-hint {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e3a8a;
+        font-size: 14px;
+        line-height: 1.45;
+        margin: 0;
+    }
+    .verification_messsage .pqcs-verify-hint__icon,
+    .pqcs-verify-hint .pqcs-verify-hint__icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #dbeafe;
+        color: #1d4ed8;
+        font-size: 14px;
+    }
+    .verification_messsage strong,
+    .pqcs-verify-hint strong {
+        font-weight: 600;
+        color: #1e3a8a;
+    }
+    /* //@mitesh@10082026#PqcsStep4ConfirmUi - Confirm checkbox/button presentation only */
+    .pqcs_confirmation {
+        margin-top: 4px;
+    }
+    .pqcs-confirm-card {
+        display: block;
+        padding: 18px 18px 16px;
+        border-radius: 12px;
+        background: #f0f7ff;
+        border: 1px solid #bfdbfe;
+        box-shadow: 0 1px 2px rgba(30, 64, 175, 0.06);
+    }
+    .pqcs-confirm-card__head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+    .pqcs-confirm-card__icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #1e40af;
+        color: #fff !important;
+        font-size: 18px;
+        line-height: 1;
+    }
+    .pqcs-confirm-card__title {
+        margin: 0 0 4px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e3a8a !important;
+        line-height: 1.3;
+    }
+    .pqcs-confirm-card__desc {
+        margin: 0;
+        font-size: 13px;
+        color: #475569 !important;
+        line-height: 1.45;
+    }
+    .pqcs-confirm-tile {
+        display: flex !important;
+        align-items: flex-start;
+        gap: 12px;
+        width: 100%;
+        margin: 0 0 14px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        background: #fff !important;
+        border: 2px solid #93c5fd;
+        cursor: pointer;
+        transition: border-color .15s ease, box-shadow .15s ease;
+        box-sizing: border-box;
+    }
+    .pqcs-confirm-tile:hover {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .pqcs-confirm-tile__input {
+        width: 20px !important;
+        height: 20px !important;
+        min-width: 20px;
+        margin: 2px 0 0 !important;
+        flex-shrink: 0;
+        cursor: pointer;
+        accent-color: #2563eb;
+    }
+    .pqcs-confirm-tile__text {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b !important;
+        line-height: 1.45;
+        cursor: pointer;
+    }
+    .pqcs-confirm-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+    .pqcs-confirm-btn,
+    button.pqcs-confirm-btn,
+    .pqcs-confirm-card .pqcs-confirm-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 24px !important;
+        border-radius: 10px !important;
+        border: none !important;
+        background: #1e3a8a !important;
+        color: #fff !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        line-height: 1.2 !important;
+        box-shadow: 0 4px 12px rgba(30, 58, 138, 0.28);
+        cursor: pointer;
+        transition: background .15s ease, filter .15s ease;
+    }
+    .pqcs-confirm-btn:hover,
+    .pqcs-confirm-btn:focus,
+    button.pqcs-confirm-btn:hover,
+    button.pqcs-confirm-btn:focus {
+        background: #172554 !important;
+        color: #fff !important;
+        filter: brightness(1.03);
+        outline: none;
+    }
+    .pqcs-confirm-btn__icon {
+        font-size: 14px;
+        line-height: 1;
+    }
+    .pqcs-review-success {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        margin-bottom: 16px;
+    }
+    .pqcs-review-success__icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #d1fae5;
+        color: #059669;
+        font-size: 16px;
+    }
+    .pqcs-review-success__text {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #065f46;
+        line-height: 1.35;
+    }
+    .pqcs-linkage-panel {
+        padding: 16px 18px;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 14px;
+    }
+    .pqcs-linkage-panel__title {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+    .pqcs-linkage-panel__hint {
+        margin: 0 0 14px;
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.45;
+    }
+    .pqcs-linkage-panel .form-group {
+        margin-bottom: 12px;
+    }
+    .pqcs-linkage-panel label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+    }
+    .pqcs-linkage-panel .select2-container {
+        width: 100% !important;
+    }
+    .pqcs-linkage-save {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 8px 18px;
+        border-radius: 10px;
+        border: none;
+        background: #1e3a8a;
+        color: #fff !important;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .pqcs-linkage-save:hover,
+    .pqcs-linkage-save:focus {
+        background: #172554;
+        color: #fff !important;
+    }
+    .pqcs-acceptance-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+    }
+    .pqcs-acceptance-row__note {
+        flex: 1;
+        min-width: 180px;
+        margin: 0;
+        font-size: 13px;
+        color: #475569;
+        line-height: 1.4;
+    }
+    .pqcs-accept-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        background: linear-gradient(180deg, #1e40af 0%, #1e3a8a 100%) !important;
+        border: none !important;
+        color: #fff !important;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none !important;
+        box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+    }
+    .pqcs-accept-cta:hover,
+    .pqcs-accept-cta:focus {
+        color: #fff !important;
+        filter: brightness(1.05);
+        text-decoration: none !important;
+    }
+    @media (max-width: 576px) {
+        .pqcs-confirm-card__head {
+            flex-direction: column;
+        }
+        .pqcs-confirm-btn,
+        .pqcs-accept-cta,
+        .pqcs-linkage-save {
+            width: 100%;
+        }
+    }
+
+    /* //@mitesh@10082026#PqcsUploadWizardUi - Match Manage Control / view-controls SweetAlert look */
+    .sf-status-swal.swal2-popup {
+        width: 420px;
+        padding: 28px 28px 22px;
+        border-radius: 16px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+    }
+    .sf-status-swal-confirm .swal2-title,
+    .sf-status-swal-confirm .swal2-icon {
+        display: none !important;
+    }
+    .sf-status-swal-confirm .swal2-header {
+        padding: 0;
+    }
+    .sf-status-swal .swal2-content {
+        margin: 0;
+        padding: 0;
+    }
+    .sf-status-swal .swal2-actions {
+        margin: 22px 0 0;
+        gap: 10px;
+    }
+    .sf-status-swal .swal2-styled {
+        min-width: 110px;
+        padding: 10px 22px;
+        border-radius: 999px !important;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: none !important;
+    }
+    .sf-status-swal .swal2-confirm {
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28) !important;
+    }
+    .sf-status-swal.sf-status-swal--danger .swal2-confirm {
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.28) !important;
+    }
+    .sf-status-swal .swal2-cancel {
+        background: #f1f5f9 !important;
+        color: #475569 !important;
+    }
+    .sf-status-swal .swal2-cancel:hover {
+        background: #e2e8f0 !important;
+    }
+    .sf-status-popup {
+        text-align: center;
+    }
+    .sf-status-popup__icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        font-weight: 700;
+    }
+    .sf-status-popup__icon.is-enable {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #047857;
+    }
+    .sf-status-popup__icon.is-disable {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        color: #b45309;
+    }
+    .sf-status-popup__icon.is-error {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        color: #b91c1c;
+    }
+    .sf-status-popup__badge {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+    .sf-status-popup__badge.is-enable {
+        background: #ecfdf5;
+        color: #047857;
+    }
+    .sf-status-popup__badge.is-disable {
+        background: #fffbeb;
+        color: #b45309;
+    }
+    .sf-status-popup__badge.is-error {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+    .sf-status-popup__title {
+        margin: 0 0 8px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #1f2937;
+        line-height: 1.3;
+    }
+    .sf-status-popup__text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #64748b;
+    }
+    @media (max-width: 767px) {
+        .pqcs-stepper__item {
+            flex: 1 1 100%;
+        }
+    }
+</style>
+<?php
+//@mitesh@10082026#PqcsUploadWizardUi - Shared upload-zone markup helper (presentation only)
+if (!function_exists('pqcs_render_upload_zone')) {
+    function pqcs_render_upload_zone($inputId, $inputName, $acceptNote = 'Supports .xlsx Excel files', $accept = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    {
+        ?>
+        <div class="pqcs-upload-wrap position-relative">
+            <label for="<?= htmlspecialchars($inputId, ENT_QUOTES, 'UTF-8'); ?>" class="pqcs-upload-zone">
+                <div class="pqcs-upload-icon-wrapper" aria-hidden="true">
+                    <svg class="pqcs-upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                </div>
+                <div class="pqcs-upload-text">Drag & drop or <span class="pqcs-upload-browse">browse</span></div>
+                <div class="pqcs-upload-note"><?= htmlspecialchars($acceptNote, ENT_QUOTES, 'UTF-8'); ?></div>
+                <div class="pqcs-upload-filename" data-file-label-for="<?= htmlspecialchars($inputId, ENT_QUOTES, 'UTF-8'); ?>" style="display:none;"></div>
+            </label>
+            <input
+                class="form-control pqcs-file-input-hidden"
+                type="file"
+                id="<?= htmlspecialchars($inputId, ENT_QUOTES, 'UTF-8'); ?>"
+                name="<?= htmlspecialchars($inputName, ENT_QUOTES, 'UTF-8'); ?>"
+                value=""
+                required
+                accept="<?= htmlspecialchars($accept, ENT_QUOTES, 'UTF-8'); ?>">
+        </div>
+        <?php
+    }
+}
+?>
+<?php $this->load->view("layout/flash_messages"); ?>
+<div class="m-content pqcs-wizard-page">
+    <div class="pqcs-page-head">
+        <h4><?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?></h4>
+        <div class="pqcs-page-head__actions">
+            <?php
+            //@mitesh@10082026#PqcsUploadWizardUi - Placement/style only; show conditions unchanged from DeletePQCSWorkFlow
+            if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
+            {
+            ?>
+                <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
+                <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="pqcs-delete-btn delete-pqcs">
+                    <span class="pqcs-delete-btn__icon" aria-hidden="true">✕</span>
+                    Delete
+                </a>
+            <?php
+            }
+            else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || (($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && $module_id == 1540)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
+            {
+                //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
+                if($isScpUser || $isScp2User)
+                {
+            ?>
+                <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
+                <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="pqcs-delete-btn delete-pqcs">
+                    <span class="pqcs-delete-btn__icon" aria-hidden="true">✕</span>
+                    Delete PQCS
+                </a>
+            <?php
+                }
+            }
+            ?>
+            <!-- @maulik@23092024- ##backURL -->
+            <a href="<?= $redirect_url ? urldecode($redirect_url) : site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id; ?>" class="pqcs-back-btn">
+                <span class="pqcs-back-btn__chev" aria-hidden="true">&lt;</span>
+                Back
+            </a>
+        </div>
+    </div>
+
     <!--  create section -->
     
     <?php
@@ -82,21 +1114,24 @@ if ($mainform_data->is_secondary == 1) {
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="NDP PQCS Excel Upload">NPD PQCS1</label>
-                                <input class="form-control" type="file" value="" name="ndp_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
+                        <div class="m-portlet__body" style="padding: 24px 18px;"> 
+                            <div class="form-group m-form__group mb-0">
+                                <label for="ndp_pqcs1_excel_input">NPD PQCS1</label>
+                                <?php pqcs_render_upload_zone('ndp_pqcs1_excel_input', 'ndp_excel_file'); ?>
                             </div>
-                            <div class="form-group col-md-5  pl-0 pr-0" style="margin-top:30px;">
-                                <button type="Submit" class="btn btn-success" onclick>
-                                    Upload
-                                </button>
-                                <!-- <a href="https://devn.dfos.co/app/sample_csv/PQCS.xlsx" class="btn btn-secondary" download> -->
-                                <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary" download>
-                                    Sample File
-                                </a> 
+                            <div class="pqcs-upload-actions">
+                                <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                                <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
                             </div>
-                            <div id="progressPqcsNdp" style="width: 0%; background-color: #00a963; color: white; padding: 5px;display:none;margin:0px 29px 0px;"></div>
+                            <div class="pqcs-progress" data-progress-wrap="progressPqcsNdp">
+                                <div class="pqcs-progress__meta">
+                                    <span class="pqcs-progress__title">Uploading…</span>
+                                    <span class="pqcs-progress__pct" data-progress-label>0%</span>
+                                </div>
+                                <div class="pqcs-progress__track">
+                                    <div id="progressPqcsNdp" class="pqcs-progress__bar" style="width: 0%;"></div>
+                                </div>
+                            </div>
                         </div>
                     </form>
                     
@@ -125,21 +1160,24 @@ if ($mainform_data->is_secondary == 1) {
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="PQCS Excel Upload">NPD PQCS2</label>
-                                <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
+                        <div class="m-portlet__body" style="padding: 24px 18px;"> 
+                            <div class="form-group m-form__group mb-0">
+                                <label for="ndp_pqcs2_excel_input">NPD PQCS2</label>
+                                <?php pqcs_render_upload_zone('ndp_pqcs2_excel_input', 'question_excel_file'); ?>
                             </div>
-                            <div class="form-group col-md-5  pl-0 pr-0" style="margin-top:30px;">
-                                <button type="Submit" class="btn btn-success">
-                                    Upload
-                                </button>
-                                <!-- <a href="<?= site_url(); ?>sample_csv/PQCS-Excel-Format.xlsx" class="btn btn-secondary" download> -->
-                                <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary" download>
-                                    Sample File
-                                </a>
+                            <div class="pqcs-upload-actions">
+                                <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                                <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
                             </div>
-                            <div id="progressPqcs2npd" style="width: 0%; background-color: #00a963; color: white; padding: 5px;display:none;margin:0px 29px 0px;"></div>
+                            <div class="pqcs-progress" data-progress-wrap="progressPqcs2npd">
+                                <div class="pqcs-progress__meta">
+                                    <span class="pqcs-progress__title">Uploading…</span>
+                                    <span class="pqcs-progress__pct" data-progress-label>0%</span>
+                                </div>
+                                <div class="pqcs-progress__track">
+                                    <div id="progressPqcs2npd" class="pqcs-progress__bar" style="width: 0%;"></div>
+                                </div>
+                            </div>
                         </div>
                     </form>
                     
@@ -169,40 +1207,112 @@ if ($mainform_data->is_secondary == 1) {
         //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
         if($isScpUser)
         {
+            //@mitesh@10082026#PqcsUploadWizardUi - Step states from existing flags only (no logic change)
+            $pqcs1Done = ((int) $auditCount > 0);
+            $pqcsFlowDone = !empty($processFlowDiagramUploaded);
+            $pqcs2Done = ((int) $mainFormAuditCount > 0);
+            // Logical keys stay 1–4 for show/hide & current-step (workflow unchanged)
+            if (!$pqcs1Done) {
+                $pqcsActiveStep = 1;
+            } elseif (!$pqcsFlowDone) {
+                $pqcsActiveStep = 2;
+            } elseif (!$pqcs2Done) {
+                $pqcsActiveStep = 3;
+            } else {
+                $pqcsActiveStep = 4;
+            }
+            //@mitesh@10082026#PqcsStepDisplayRenumber - Sequential labels for visible steps only
+            // Process Flow card uses: display when auditCount>0 && !$processFlowDiagramUploaded
+            // Once that card is hidden, PQCS2/Review must renumber (2 / 3) — logic/show-hide unchanged
+            $pqcsFlowCardVisible = ($pqcs1Done && !$pqcsFlowDone);
+            $pqcsDispPqcs1 = 1;
+            $pqcsDispFlow = 2;
+            $pqcsDispPqcs2 = $pqcsFlowCardVisible ? 3 : 2;
+            $pqcsDispReview = $pqcsFlowCardVisible ? 4 : 3;
+            if ($pqcsFlowCardVisible || !$pqcsFlowDone) {
+                // Still need Process Flow (or not yet past it): show 4-step guide
+                $pqcsWizardSteps = [
+                    1 => ['logical' => 1, 'title' => 'Upload PQCS 1', 'desc' => 'Upload the PQCS 1 Excel file first'],
+                    2 => ['logical' => 2, 'title' => 'Process Flow Diagram', 'desc' => 'Upload / capture the process flow image'],
+                    3 => ['logical' => 3, 'title' => 'Upload PQCS 2', 'desc' => 'Upload the PQCS 2 Excel file'],
+                    4 => ['logical' => 4, 'title' => 'Review & Next Steps', 'desc' => 'Open reports, confirm, and continue'],
+                ];
+            } else {
+                // Process Flow done/hidden: 3 visible steps
+                $pqcsWizardSteps = [
+                    1 => ['logical' => 1, 'title' => 'Upload PQCS 1', 'desc' => 'Upload the PQCS 1 Excel file first'],
+                    2 => ['logical' => 3, 'title' => 'Upload PQCS 2', 'desc' => 'Upload the PQCS 2 Excel file'],
+                    3 => ['logical' => 4, 'title' => 'Review & Next Steps', 'desc' => 'Open reports, confirm, and continue'],
+                ];
+            }
         ?>
+            <div class="pqcs-stepper" aria-label="PQCS upload steps">
+                <?php foreach ($pqcsWizardSteps as $stepNum => $stepMeta) {
+                    $logicalStep = (int) $stepMeta['logical'];
+                    $isDone = ($logicalStep === 1 && $pqcs1Done)
+                        || ($logicalStep === 2 && $pqcs1Done && $pqcsFlowDone)
+                        || ($logicalStep === 3 && $pqcs2Done)
+                        || ($logicalStep === 4 && $pqcs2Done && !empty($form_data->pqcs_confirmation));
+                    $isCurrent = ((int) $pqcsActiveStep === $logicalStep);
+                    $itemClass = $isCurrent ? 'is-current' : ($isDone ? 'is-done' : '');
+                    $badge = $isCurrent ? 'In progress' : ($isDone ? 'Completed' : 'Upcoming');
+                    ?>
+                    <div class="pqcs-stepper__item <?= $itemClass; ?>">
+                        <span class="pqcs-stepper__num"><?= $isDone && !$isCurrent ? '✓' : (int) $stepNum; ?></span>
+                        <div>
+                            <div class="pqcs-stepper__title"><?= htmlspecialchars($stepMeta['title'], ENT_QUOTES, 'UTF-8'); ?></div>
+                            <div class="pqcs-stepper__desc"><?= htmlspecialchars($stepMeta['desc'], ENT_QUOTES, 'UTF-8'); ?></div>
+                            <span class="pqcs-stepper__badge"><?= $badge; ?></span>
+                        </div>
+                    </div>
+                <?php } ?>
+            </div>
+            <p class="pqcs-hint">Follow these steps in order. The highlighted step is what you need to do now.</p>
+
             <!-- pqcs 1 show-->
-            <div class="row" style="padding-top: 19px;display:block">
-                <div class="col-md-12">
+            <div class="pqcs-step-card <?= $pqcsActiveStep == 1 ? 'is-current' : ($pqcs1Done ? 'is-done' : ''); ?>" style="display:block">
+                <div class="pqcs-step-card__head">
+                    <div>
+                        <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispPqcs1; ?> · PQCS 1</h5>
+                        <p class="pqcs-step-card__sub">Upload the PQCS 1 Excel file to begin.</p>
+                    </div>
+                    <span class="pqcs-step-card__status"><?= $pqcs1Done ? 'Completed' : ($pqcsActiveStep == 1 ? 'In progress' : 'Upcoming'); ?></span>
+                </div>
+                <div class="pqcs-step-card__body">
                     <div class="m-portlet m-portlet--tab bg-white">
                         <!--@gunjan@15062024-PQCS2 excel file upload --> 
                         <form id="upload_form" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
-                        <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <input type="hidden" name="fvf_main_form_name" value="<?= $form_data->fvf_main_form_name; ?>">
                             <input type="hidden" name="file_type" value="PQCS1">
-                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                                <div class="form-group m-form__group col-md-7">
-                                    <label for="PQCS2 Excel Upload">PQCS1</label>
-                                    <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
+                            <div class="m-portlet__body">
+                                <div class="form-group m-form__group mb-0">
+                                    <label for="pqcs1_excel_input">PQCS1 Excel file</label>
+                                    <?php pqcs_render_upload_zone('pqcs1_excel_input', 'question_excel_file'); ?>
                                 </div>
-                                <div class="form-group col-md-5  pl-0 pr-0" style="margin-top:30px;">
-                                    <button type="Submit" class="btn btn-success" onclick>
-                                        Upload
-                                    </button>
-                                    <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary" download>
-                                        Sample File
-                                    </a> 
+                                <div class="pqcs-upload-actions">
+                                    <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                                    <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
                                 </div>
-                                <div id="progress" style="width: 0%; background-color: #00a963; color: white; padding: 5px;display:none;margin:0px 29px 0px;"></div>
+                                <div class="pqcs-progress" data-progress-wrap="progress">
+                                    <div class="pqcs-progress__meta">
+                                        <span class="pqcs-progress__title">Uploading…</span>
+                                        <span class="pqcs-progress__pct" data-progress-label>0%</span>
+                                    </div>
+                                    <div class="pqcs-progress__track">
+                                        <div id="progress" class="pqcs-progress__bar" style="width: 0%;"></div>
+                                    </div>
+                                </div>
                             </div>
                         </form>
                         
-                        <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
-                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                                <div class="form-group m-form__group col-md-7">
-                                    <label for="PQCS2 Excel Upload">PQCS1</label><br>
-                                    <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success pqcs1_report" >
+                        <div class="m-portlet__body" style="display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
+                            <div class="pqcs-done-row">
+                                <p class="pqcs-done-row__label">PQCS1</p>
+                                <div class="pqcs-done-row__actions">
+                                    <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success pqcs1_report">
+                                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                                         Report
                                     </a>
                                     <?php
@@ -210,17 +1320,12 @@ if ($mainform_data->is_secondary == 1) {
                                         if (file_exists($file_path)) {
                                             $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
                                             ?>
-                                            <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">Download</a>
+                                            <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">
+                                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                                                Download
+                                            </a>
                                             <?php
                                         }
-                                    ?>
-                                    <?php
-                                    if(!$processFlowDiagramUploaded)
-                                    {
-                                        ?>
-                                        <a href="<?=$pqcs1_url?>" class="btn btn-warning">Click here to upload Process Flow Diagram</a>
-                                        <?php
-                                    }
                                     ?>
                                 </div>
                             </div>
@@ -230,46 +1335,82 @@ if ($mainform_data->is_secondary == 1) {
                 </div>
             </div>
 
+            <!-- Step 2: Process Flow Diagram (same visibility rules as before) -->
+            <div class="pqcs-step-card <?= $pqcsActiveStep == 2 ? 'is-current' : (($pqcs1Done && $pqcsFlowDone) ? 'is-done' : ''); ?>" style="display:<?php if($auditCount>0 && !$processFlowDiagramUploaded){ echo "block";} else{ echo "none"; } ?>">
+                <div class="pqcs-step-card__head">
+                    <div>
+                        <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispFlow; ?> · Process Flow Diagram</h5>
+                        <p class="pqcs-step-card__sub">PQCS 1 is uploaded. Capture / upload the process flow image before PQCS 2.</p>
+                    </div>
+                    <span class="pqcs-step-card__status">In progress</span>
+                </div>
+                <div class="pqcs-step-card__body">
+                    <div class="pqcs-flow-callout">
+                        <div class="pqcs-flow-callout__note">
+                            <span class="pqcs-flow-callout__icon" aria-hidden="true">!</span>
+                            <p class="pqcs-flow-callout__text">
+                                Process Flow Diagram is required
+                                <span>Complete this step before you can upload PQCS 2.</span>
+                            </p>
+                        </div>
+                        <a href="<?=$pqcs1_url?>" class="pqcs-flow-cta">
+                            Upload Process Flow Diagram
+                            <span class="pqcs-flow-cta__arrow" aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
             <!-- pqcs 2 show-->
-            <div class="row" style="padding-top: 19px;display:<?php if($auditCount>0 && $processFlowDiagramUploaded) { echo "block";} else{ echo "none"; } ?>">
-                <div class="col-md-12">
+            <div class="pqcs-step-card <?= $pqcsActiveStep == 3 ? 'is-current' : ($pqcs2Done ? 'is-done' : ''); ?>" style="display:<?php if($auditCount>0 && $processFlowDiagramUploaded) { echo "block";} else{ echo "none"; } ?>">
+                <div class="pqcs-step-card__head">
+                    <div>
+                        <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispPqcs2; ?> · PQCS 2</h5>
+                        <p class="pqcs-step-card__sub">Upload the PQCS 2 Excel file after PQCS 1<?= !$processFlowDiagramUploaded ? '' : ' and the process flow diagram'; ?>.</p>
+                    </div>
+                    <span class="pqcs-step-card__status"><?= $pqcs2Done ? 'Completed' : ($pqcsActiveStep == 3 ? 'In progress' : 'Upcoming'); ?></span>
+                </div>
+                <div class="pqcs-step-card__body">
                     <div class="m-portlet m-portlet--tab bg-white">
                     <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
-                        <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <input type="hidden" name="fvf_main_form_name" value="<?= $form_data->fvf_main_form_name; ?>">
                             <input type="hidden" name="file_type" value="PQCS2">
-                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                                <div class="form-group m-form__group col-md-7">
-                                    <label for="PQCS Excel Upload">PQCS2</label>
-                                    <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
+                            <div class="m-portlet__body">
+                                <div class="form-group m-form__group mb-0">
+                                    <label for="pqcs2_excel_input">PQCS2 Excel file</label>
+                                    <?php pqcs_render_upload_zone('pqcs2_excel_input', 'question_excel_file'); ?>
                                 </div>
-                                <div class="form-group col-md-5  pl-0 pr-0" style="margin-top:30px;">
-                                    <button type="Submit" class="btn btn-success">
-                                        Upload
-                                    </button>
-                                    <!-- <a href="<?= site_url(); ?>sample_csv/PQCS-Excel-Format.xlsx" class="btn btn-secondary" download> -->
-                                    <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary" download>
-                                        Sample File
-                                    </a>
+                                <div class="pqcs-upload-actions">
+                                    <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                                    <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
                                 </div>
-                                <div id="progressPqcs2" style="width: 0%; background-color: #00a963; color: white; padding: 5px;display:none;margin:0px 29px 0px;"></div>
+                                <div class="pqcs-progress" data-progress-wrap="progressPqcs2">
+                                    <div class="pqcs-progress__meta">
+                                        <span class="pqcs-progress__title">Uploading…</span>
+                                        <span class="pqcs-progress__pct" data-progress-label>0%</span>
+                                    </div>
+                                    <div class="pqcs-progress__track">
+                                        <div id="progressPqcs2" class="pqcs-progress__bar" style="width: 0%;"></div>
+                                    </div>
+                                </div>
                             </div>
                         </form>
                         
-                        <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
-                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                                <div class="form-group m-form__group col-md-7">
-                                    <label for="PQCS2 Excel Upload">PQCS2</label><br>
-                                    <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" class="btn btn-success pqcs2_report" >
+                        <div class="m-portlet__body" style="display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
+                            <div class="pqcs-done-row">
+                                <p class="pqcs-done-row__label">PQCS2</p>
+                                <div class="pqcs-done-row__actions">
+                                    <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" class="btn btn-success pqcs2_report">
+                                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                                         Report
                                     </a>
                                     <?php 
                                         $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
                                         if (file_exists($file2_path)) {
                                             $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
-                                            echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '">Download</a>';
+                                            echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Download</a>';
                                         }
                                     ?>
                                 </div>
@@ -279,100 +1420,88 @@ if ($mainform_data->is_secondary == 1) {
                 </div>
             </div>
 
-            <?php
-            if(isset($staticReports['pqcs_combined_report']) && $department == "HMCL") { ?>
-            <div class="row" style="padding-top: 19px;display:block">
-                <div class="col-md-12">
-                    <div class="m-portlet m-portlet--tab bg-white">
-                        <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
-                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                                <div class="form-group m-form__group col-md-7">
-                                    <!-- <label for="">Combined Report</label><br> -->
-                                    <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" class="btn btn-success" >
-                                    Combined Report
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
+            <div class="pqcs-step-card <?= $pqcsActiveStep == 4 ? 'is-current' : (!empty($form_data->pqcs_confirmation) ? 'is-done' : ''); ?>" style="display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
+                <div class="pqcs-step-card__head">
+                    <div>
+                        <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispReview; ?> · Review & Next Steps</h5>
+                        <p class="pqcs-step-card__sub">Open both reports, confirm verification, then continue with linkage / acceptance if available.</p>
                     </div>
+                    <span class="pqcs-step-card__status"><?= !empty($form_data->pqcs_confirmation) ? 'Completed' : 'In progress'; ?></span>
                 </div>
+                <div class="pqcs-step-card__body">
+            <?php
+            //@mitesh@10082026#PqcsStep4ReviewUi - visual redesign only; same conditions/forms/IDs
+            if(isset($staticReports['pqcs_combined_report']) && $department == "HMCL") { ?>
+            <div class="mb-3">
+                <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" class="pqcs-combined-report">
+                    <i class="fa fa-file-text-o" aria-hidden="true"></i>
+                    Combined Report
+                </a>
             </div>
             <?php } ?>
 
-            <div class="row pqcs_confirmation" style="padding-top: 19px;display:none">
-                <div class="col-md-12">
-                    <div class="m-portlet m-portlet--tab bg-white">
-                        <div class="m-portlet__body row" style="padding: 0px 0px 21px 4%;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
-                            <div class="m-portlet__body row"> 
+            <div class="pqcs_confirmation mb-3" style="display:none">
                                 <?php
-                                if(!$form_data->pqcs_confirmation){
+                                //@mitesh@10082026#PqcsStep4ConfirmUi - same form/fields/IDs; presentation only
+                                if(empty($form_data->pqcs_confirmation)){
                                 ?>
-                                <form id="pqcsForm" action="<?= site_url('admin/form_via_form/main/pqcs/confirmation'); ?>" method="post">
-        
-                                    <div class="mb-3 col-md-12">
-                                        
+                                <div class="pqcs-confirm-card">
+                                    <div class="pqcs-confirm-card__head">
+                                        <span class="pqcs-confirm-card__icon" aria-hidden="true"><i class="fa fa-check-square-o"></i></span>
+                                        <div>
+                                            <h6 class="pqcs-confirm-card__title">Verify reports before confirming</h6>
+                                            <p class="pqcs-confirm-card__desc">Both PQCS reports are open. Tick the box below, then confirm to continue.</p>
+                                        </div>
+                                    </div>
+                                    <form id="pqcsForm" action="<?= site_url('admin/form_via_form/main/pqcs/confirmation'); ?>" method="post">
                                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id ?>">
-
-                                        <div class="form-check">
-                                            <input class="form-check-input"
+                                        <label class="pqcs-confirm-tile" for="pqcs_confirmation">
+                                            <input class="pqcs-confirm-tile__input"
                                                 type="checkbox"
                                                 id="pqcs_confirmation"
                                                 name="pqcs_confirmation"
                                                 value="1"
                                                 required>
-                                            <label class="form-check-label" for="pqcs_confirmation">
-                                                Select the checkbox to confirm that the reports have been confirmed and verified.
-                                            </label>
+                                            <span class="pqcs-confirm-tile__text">Select the checkbox to confirm that the reports have been confirmed and verified.</span>
+                                        </label>
+                                        <div class="pqcs-confirm-actions">
+                                            <button type="submit" class="pqcs-confirm-btn">
+                                                <i class="fa fa-check pqcs-confirm-btn__icon" aria-hidden="true"></i>
+                                                Confirm
+                                            </button>
                                         </div>
-                                    </div>
-                                    <button type="submit" class="btn btn-primary mt-3">
-                                        Confirm
-                                    </button>
-                                </form>
-
+                                    </form>
+                                </div>
                                 <?php
                                 }
                                 else
                                 {
                                     ?>
-                                    <div class="form-group m-form__group">
-                                        <i class="fa fa-check-circle me-2 text-success"></i>
-                                        <strong>PQCS is confirmed and verified</strong>
+                                    <div class="pqcs-review-success mb-0">
+                                        <span class="pqcs-review-success__icon" aria-hidden="true"><i class="fa fa-check"></i></span>
+                                        <p class="pqcs-review-success__text">PQCS is confirmed and verified</p>
                                     </div>
                                     <?php
                                 }
                                 ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
             <?php
-            if($form_data->pqcs_confirmation)
+            if(!empty($form_data->pqcs_confirmation))
             {
             ?>
-            <div class="row" style="padding-top: 19px;">
-                <div class="col-md-12">
-                    <div class="m-portlet m-portlet--tab bg-white">
-                        <div class="m-portlet__body row" style="padding: 0px 0px 21px 4%;"> 
-                            <div class="m-portlet__body row"> 
-                                <div class="form-group m-form__group">
-                                    <i class="fa fa-check-circle me-2 text-success"></i>
-                                    <strong>PQCS is confirmed and verified</strong>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="pqcs-next-actions">
+                <div class="pqcs-review-success">
+                    <span class="pqcs-review-success__icon" aria-hidden="true"><i class="fa fa-check"></i></span>
+                    <p class="pqcs-review-success__text">PQCS is confirmed and verified</p>
                 </div>
                 <!-- //@mitesh@16032026#PQCSLinkage -->
-                <div class="col-md-12">
-                    <div class="m-portlet m-portlet--tab bg-white">
-                        <div class="" style="padding: 0px 0px 21px 4%;"> 
-                            <div class=""> 
+                <div class="pqcs-linkage-panel">
+                    <h6 class="pqcs-linkage-panel__title">Link PQCS</h6>
+                    <p class="pqcs-linkage-panel__hint">Select the form where the part number is similar and the PQCS1 and PQCS2 Excel files are the same.</p>
                                 <form action="<?=site_url('admin/pqcs/save-linkage')?>" method="post" id="pqcs_linkage_form">
                                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id ?>">
                                     <div class="form-group">
-                                        <label for="">Link PQCS (Select the form where the part number is similar and the PQCS1 and PQCS2 Excel files are the same)</label>
+                                        <label for="link_pqcs">Available forms</label>
                                         <select name="link_pqcs[]" id="link_pqcs" class="form-control select2" style="width: 100%;" multiple>
                                             <?php foreach($link_pqcs as $lp){ 
                                                 $label = $lp->fvf_main_form_id.' - '.$lp->fvf_main_form_name;
@@ -478,26 +1607,16 @@ if ($mainform_data->is_secondary == 1) {
                                             <?php } ?>
                                         </select>
                                     </div>
-                                    <div class="form-group">
-                                        <button class="btn btn-primary">Save Linkage</button>
+                                    <div class="form-group mb-0">
+                                        <button class="pqcs-linkage-save">Save Linkage</button>
                                     </div>
                                 </form>
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 <!-- //@mitesh@16032026#PQCSLinkage -->
                 <?php if($sentForAcceptance){ ?>
-                <div class="col-md-12">
-                    <div class="m-portlet m-portlet--tab bg-white">
-                        <div class="" style="padding: 0px 0px 21px 4%;"> 
-                            <div class=""> 
-                                <div class="form-group">
-                                    <a href="<?= $sentForAcceptance->url .= (strpos($sentForAcceptance->url, '?') !== false ? '&' : '?') . 'acceptance_form_id=' . $fvf_main_form_id; ?>" class="btn btn-primary"><?=$sentForAcceptance->title?></a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="pqcs-acceptance-row">
+                    <p class="pqcs-acceptance-row__note">Ready for the next workflow action.</p>
+                    <a href="<?= $sentForAcceptance->url .= (strpos($sentForAcceptance->url, '?') !== false ? '&' : '?') . 'acceptance_form_id=' . $fvf_main_form_id; ?>" class="pqcs-accept-cta"><?=$sentForAcceptance->title?></a>
                 </div>
                 <?php } ?>
             </div>
@@ -506,23 +1625,15 @@ if ($mainform_data->is_secondary == 1) {
             else
             {
                 ?>
-                <div class="row verification_messsage" style="padding-top: 19px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
-                    <div class="col-md-12">
-                            <div class="m-portlet m-portlet--tab bg-white">
-                                <div class="m-portlet__body row" style="padding: 0px 0px 21px 4%;"> 
-                                    <div class="m-portlet__body row"> 
-                                        <div class="form-group m-form__group">
-                                            <i class="fa fa-check me-2 text-success"></i>
-                                            <strong>Please review the PQCS_1 and PQCS_2 reports thoroughly before advancing to the next step.</strong>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="verification_messsage pqcs-verify-hint" style="display:<?php if($mainFormAuditCount>0){ echo "flex";} else{ echo "none"; } ?>">
+                    <span class="pqcs-verify-hint__icon" aria-hidden="true"><i class="fa fa-info"></i></span>
+                    <strong>Please review the PQCS_1 and PQCS_2 reports thoroughly before advancing to the next step.</strong>
+                </div>
                 <?php
             }
             ?>
+                </div><!-- /.pqcs-step-card__body -->
+            </div><!-- /.pqcs-step-card step 4 -->
         <?php
         }
         else
@@ -598,21 +1709,17 @@ if ($mainform_data->is_secondary == 1) {
                     <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data" >
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body row" style="padding: 34px 10px 19px;">
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="Standard Excel Upload">Standard Excel Upload</label>
-                                <input class="form-control" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
+                        <div class="m-portlet__body" style="padding: 24px 18px;">
+                            <div class="form-group m-form__group mb-0">
+                                <label for="standard_excel_input">Standard Excel Upload</label>
+                                <?php pqcs_render_upload_zone('standard_excel_input', 'question_excel_file'); ?>
                             </div>
-                            <div class="form-group m-form__group col-md-5 pt-0 pl-0 pr-0" style="margin-top:30px;">
-                                <button type="Submit" class="btn btn-success">
-                                    Upload
-                                </button>
-                                <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary" download>
-                                    Sample File
-                                </a>  
+                            <div class="pqcs-upload-actions">
+                                <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                                <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
                             </div>
                             <!-- @maulik@20092024 - add note -->
-                            <div style="margin-left: 30px;"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
+                            <div class="mt-3"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
                         </div>
                     </form>
                 </div>
@@ -637,33 +1744,15 @@ if ($mainform_data->is_secondary == 1) {
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
 
                     <div class="m-portlet__body">
-                        <div class="row">
-                            <div class="col-md-9">
-                                <div class="form-group">
-                                    <input class="form-control m-input" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="margin-bottom:10px;">
-                                </div>
-                            </div>
-                        
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx'" download="" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download sample file</button>
-                                </div>
-                            </div>
+                        <div class="form-group mb-0">
+                            <?php pqcs_render_upload_zone('standard_excel_input_alt', 'question_excel_file'); ?>
                         </div>
-                        <div class="row">
-                            <div class="col-md-12 mb-3">
-                                <strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode
-                            </div>
+                        <div class="pqcs-upload-actions">
+                            <button type="Submit" class="btn btn-success">Submit</button>
+                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx'" download="" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download sample file</button>
                         </div>
-                    </div>
-
-                    <div class="m-portlet__foot m-portlet__foot--fit">
-                        <div class="m-form__actions">
-                            <div class="row">
-                                <div class="col-12">
-                                    <button type="Submit" class="btn btn-success">Submit</button>
-                                </div>
-                            </div>
+                        <div class="mt-3">
+                            <strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode
                         </div>
                     </div>
                 </form>
@@ -677,6 +1766,71 @@ if ($mainform_data->is_secondary == 1) {
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/j9query.min.js"></script>
+<script>
+/* //@mitesh@10082026#PqcsUploadWizardUi - Progress bar UI helper (same % updates as before) */
+function pqcsShowUploadProgress(barId, percentComplete) {
+    var $bar = $('#' + barId);
+    if (!$bar.length) {
+        return;
+    }
+    var $wrap = $bar.closest('.pqcs-progress');
+    var pct = Math.max(0, Math.min(100, Number(percentComplete) || 0));
+    $wrap.addClass('is-visible').show();
+    $bar.css('width', pct + '%');
+    $wrap.find('[data-progress-label]').text(pct.toFixed(0) + '%');
+}
+
+/* //@mitesh@10082026#PqcsUploadWizardUi - Same Swal shell as Manage Control / view-controls (presentation only) */
+function pqcsBuildStatusPopupHtml(options) {
+    var type = options.type || 'warning';
+    var iconClass = type === 'success' ? 'is-enable' : (type === 'error' ? 'is-error' : 'is-disable');
+    var iconHtml = type === 'success' ? '&#10003;' : (type === 'error' ? '&#10005;' : '&#9888;');
+    var badge = options.badge || (type === 'success' ? 'Success' : (type === 'error' ? 'Error' : 'Confirm'));
+    var title = options.title || '';
+    var text = options.text || '';
+    return ''
+        + '<div class="sf-status-popup">'
+        + '  <div class="sf-status-popup__icon ' + iconClass + '">' + iconHtml + '</div>'
+        + '  <span class="sf-status-popup__badge ' + iconClass + '">' + badge + '</span>'
+        + '  <h3 class="sf-status-popup__title">' + title + '</h3>'
+        + '  <p class="sf-status-popup__text">' + text + '</p>'
+        + '</div>';
+}
+
+function pqcsFireStatusSwal(options) {
+    var isDanger = !!options.danger;
+    return Swal.fire({
+        html: pqcsBuildStatusPopupHtml(options),
+        showCancelButton: !!options.showCancelButton,
+        confirmButtonText: options.confirmButtonText || 'OK',
+        cancelButtonText: options.cancelButtonText || 'Cancel',
+        confirmButtonColor: options.confirmButtonColor || (isDanger ? '#ef4444' : '#2563eb'),
+        cancelButtonColor: options.cancelButtonColor || '#94a3b8',
+        allowOutsideClick: false,
+        focusConfirm: false,
+        customClass: {
+            popup: 'sf-status-swal sf-status-swal-confirm' + (isDanger ? ' sf-status-swal--danger' : '')
+        }
+    });
+}
+
+function showSweetAlert(url) {
+    pqcsFireStatusSwal({
+        type: 'warning',
+        badge: 'Delete',
+        title: 'Are you sure?',
+        text: 'Are you sure you want to delete?',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Delete',
+        cancelButtonText: 'Cancel',
+        danger: true
+    }).then(function (result) {
+        if (result.isConfirmed) {
+            window.location.href = url;
+        }
+    });
+}
+</script>
 <script>
     $(document).ready(function() {
 
@@ -694,10 +1848,10 @@ if ($mainform_data->is_secondary == 1) {
             }, 0);
         });
 
-        $('#upload_form').on('submit', function(e) {
+            $('#upload_form').on('submit', function(e) {
             e.preventDefault();
             var formData = new FormData(this);
-            $('#progress').show();
+            pqcsShowUploadProgress('progress', 0);
             $.ajax({
                 beforeSend: function() {
                   $("#loading_ajax").show();  
@@ -710,8 +1864,7 @@ if ($mainform_data->is_secondary == 1) {
                     xhr.upload.addEventListener("progress", function(evt) {
                         if (evt.lengthComputable) {
                             var percentComplete = evt.loaded / evt.total * 100;
-                            $('#progress').css('width', percentComplete + '%');
-                            $('#progress').html(percentComplete.toFixed(0) + '%');
+                            pqcsShowUploadProgress('progress', percentComplete);
                         }
                     }, false);
                     return xhr;
@@ -725,11 +1878,13 @@ if ($mainform_data->is_secondary == 1) {
                     //window.location.href = data;
                     //alert(data); // Show any response from the server
                     data = JSON.parse(data);
-                    Swal.fire({
-                        title: data.status?'Success':'Error',
-                        text: data.message,
-                        icon: data.status?'success':'error',
-                    }).then(() => {
+                    pqcsFireStatusSwal({
+                        type: data.status ? 'success' : 'error',
+                        badge: data.status ? 'Success' : 'Error',
+                        title: data.status ? 'Success' : 'Error',
+                        text: data.message || '',
+                        confirmButtonText: 'OK'
+                    }).then(function () {
                         if(data.status)
                         {
                             window.location.href = data.url;
@@ -742,11 +1897,13 @@ if ($mainform_data->is_secondary == 1) {
                 },
                 error: function()
                 {
-                    Swal.fire({
+                    pqcsFireStatusSwal({
+                        type: 'error',
+                        badge: 'Error',
                         title: 'Error',
                         text: 'Something went wrong! Please try again',
-                        icon: 'error',
-                    }).then(() => {
+                        confirmButtonText: 'OK'
+                    }).then(function () {
                         window.location.reload();
                     });
                 }
@@ -759,13 +1916,12 @@ if ($mainform_data->is_secondary == 1) {
 
             var form = this;
 
-            Swal.fire({
+            pqcsFireStatusSwal({
+                type: 'warning',
+                badge: 'Confirm',
                 title: 'Are you sure?',
                 text: "You want to confirm? This action can't be undone.",
-                icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
                 confirmButtonText: 'Yes, Confirm',
                 cancelButtonText: 'Cancel'
             }).then(function (result) {
@@ -826,10 +1982,11 @@ if ($mainform_data->is_secondary == 1) {
             if(showAlert){
                 e.preventDefault();
 
-                Swal.fire({
+                pqcsFireStatusSwal({
+                    type: 'warning',
+                    badge: 'Confirm',
                     title: 'Are you sure?',
-                    html: "<p>You have seleced following types of forms<br>"+Array.from(message).join("<br>") + "</p><br><br>Do you want to continue?",
-                    icon: 'warning',
+                    text: "You have selected following types of forms<br>" + Array.from(message).join("<br>") + "<br><br>Do you want to continue?",
                     showCancelButton: true,
                     confirmButtonText: 'Yes, Submit',
                     cancelButtonText: 'Cancel'
@@ -860,7 +2017,7 @@ if ($mainform_data->is_secondary == 1) {
     {
         if(pqcs1ReportClicked && pqcs2ReportClicked)
         {
-            $(".pqcs_confirmation").show();
+            $(".pqcs_confirmation").css("display", "block");
             $(".verification_messsage").hide();
         }
         else
@@ -874,15 +2031,14 @@ if ($mainform_data->is_secondary == 1) {
             $('#pqcs2').on('submit', function(e) {
                 e.preventDefault();
                 var formData = new FormData(this);
-                $('#progressPqcs2').show();
+                pqcsShowUploadProgress('progressPqcs2', 0);
                 $.ajax({
                     xhr: function() {
                         var xhr = new window.XMLHttpRequest();
                         xhr.upload.addEventListener("progress", function(evt) {
                             if (evt.lengthComputable) {
                                 var percentComplete = evt.loaded / evt.total * 100;
-                                $('#progressPqcs2').css('width', percentComplete + '%');
-                                $('#progressPqcs2').html(percentComplete.toFixed(0) + '%');
+                                pqcsShowUploadProgress('progressPqcs2', percentComplete);
                             }
                         }, false);
                         return xhr;
@@ -906,11 +2062,13 @@ if ($mainform_data->is_secondary == 1) {
                             ?>
                         }
                         
-                        Swal.fire({
-                            title: data.status?'Success':'Error',
-                            text: data.message,
-                            icon: data.status?'success':'error',
-                        }).then(() => {
+                        pqcsFireStatusSwal({
+                            type: data.status ? 'success' : 'error',
+                            badge: data.status ? 'Success' : 'Error',
+                            title: data.status ? 'Success' : 'Error',
+                            text: data.message || '',
+                            confirmButtonText: 'OK'
+                        }).then(function () {
                             //window.location.href = data.url;
                             window.location.reload();
                         }); 
@@ -925,15 +2083,14 @@ if ($mainform_data->is_secondary == 1) {
             $('#ndpPqcs').on('submit', function(e) {
                 e.preventDefault();
                 var formData = new FormData(this);
-                $('#progressPqcsNdp').show();
+                pqcsShowUploadProgress('progressPqcsNdp', 0);
                 $.ajax({
                     xhr: function() {
                         var xhr = new window.XMLHttpRequest();
                         xhr.upload.addEventListener("progress", function(evt) {
                             if (evt.lengthComputable) {
                                 var percentComplete = evt.loaded / evt.total * 100;
-                                $('#progressPqcsNdp').css('width', percentComplete + '%');
-                                $('#progressPqcsNdp').html(percentComplete.toFixed(0) + '%');
+                                pqcsShowUploadProgress('progressPqcsNdp', percentComplete);
                             }
                         }, false);
                         return xhr;
@@ -957,15 +2114,14 @@ if ($mainform_data->is_secondary == 1) {
             $('#npdpqcs2').on('submit', function(e) {
                 e.preventDefault();
                 var formData = new FormData(this);
-                $('#progressPqcs2npd').show();
+                pqcsShowUploadProgress('progressPqcs2npd', 0);
                 $.ajax({
                     xhr: function() {
                         var xhr = new window.XMLHttpRequest();
                         xhr.upload.addEventListener("progress", function(evt) {
                             if (evt.lengthComputable) {
                                 var percentComplete = evt.loaded / evt.total * 100;
-                                $('#progressPqcs2npd').css('width', percentComplete + '%');
-                                $('#progressPqcs2npd').html(percentComplete.toFixed(0) + '%');
+                                pqcsShowUploadProgress('progressPqcs2npd', percentComplete);
                             }
                         }, false);
                         return xhr;
@@ -984,6 +2140,60 @@ if ($mainform_data->is_secondary == 1) {
         });
     </script>
 
+<script>
+/* //@mitesh@10082026#PqcsUploadWizardUi - Drag/drop + filename label for upload zones (UI only; form names/IDs unchanged) */
+(function ($) {
+    function updatePqcsFileLabel(input) {
+        var $input = $(input);
+        var id = $input.attr('id');
+        if (!id) {
+            return;
+        }
+        var $label = $('[data-file-label-for="' + id + '"]');
+        var file = input.files && input.files[0] ? input.files[0] : null;
+        if (file) {
+            $label.text(file.name).show();
+        } else {
+            $label.text('').hide();
+        }
+    }
+
+    $(document).on('change', '.pqcs-file-input-hidden', function () {
+        updatePqcsFileLabel(this);
+    });
+
+    $(document).on('dragenter dragover', '.pqcs-upload-zone', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $(this).addClass('is-dragover');
+    });
+
+    $(document).on('dragleave drop', '.pqcs-upload-zone', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $(this).removeClass('is-dragover');
+    });
+
+    $(document).on('drop', '.pqcs-upload-zone', function (e) {
+        var inputId = $(this).attr('for');
+        var input = inputId ? document.getElementById(inputId) : null;
+        var files = e.originalEvent && e.originalEvent.dataTransfer
+            ? e.originalEvent.dataTransfer.files
+            : null;
+        if (!input || !files || !files.length) {
+            return;
+        }
+        try {
+            var dt = new DataTransfer();
+            dt.items.add(files[0]);
+            input.files = dt.files;
+            $(input).trigger('change');
+        } catch (err) {
+            // Older browsers: user can still use browse
+        }
+    });
+})(jQuery);
+</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
  
