@@ -1790,7 +1790,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 ?>
                 <div class="verification_messsage pqcs-verify-hint" style="display:<?php if($mainFormAuditCount>0){ echo "flex";} else{ echo "none"; } ?>">
                     <span class="pqcs-verify-hint__icon" aria-hidden="true">i</span>
-                    <strong>Please review the PQCS_1 and PQCS_2 reports thoroughly before advancing to the next step.</strong>
+                    <strong>Please review the PQCS 1 and PQCS 2 reports thoroughly from step 1 and step 2 before advancing to the next step.</strong>
                 </div>
                 <?php
             }
