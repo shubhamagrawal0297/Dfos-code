@@ -849,12 +849,34 @@ if ($mainform_data->is_secondary == 1) {
         font-size: 15px;
         font-weight: 700;
         color: #0f172a;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .pqcs-optional-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        line-height: 1.3;
     }
     .pqcs-linkage-panel__hint {
         margin: 0 0 14px;
         font-size: 13px;
         color: #64748b;
         line-height: 1.45;
+    }
+    .pqcs-linkage-panel__hint strong {
+        color: #475569;
+        font-weight: 600;
     }
     .pqcs-linkage-panel .form-group {
         margin-bottom: 12px;
@@ -1247,13 +1269,17 @@ if (!function_exists('pqcs_render_upload_zone')) {
             $pqcsDispPqcs1 = 1;
             $pqcsDispPqcs2 = 2;
             $pqcsDispReview = 3;
+            $pqcsDispAcceptance = 4;
+            $pqcsConfirmed = !empty($form_data->pqcs_confirmation);
+            $pqcsHasAcceptanceBtn = !empty($sentForAcceptance);
             $pqcsWizardSteps = [
                 1 => [
                     'title' => 'Upload PQCS 1',
                     'desc' => 'Upload PQCS 1 Excel; process flow is part of this step when required',
                 ],
                 2 => ['title' => 'Upload PQCS 2', 'desc' => 'Upload the PQCS 2 Excel file'],
-                3 => ['title' => 'Review & Next Steps', 'desc' => 'Open reports, confirm, and continue'],
+                3 => ['title' => 'Review & Confirm', 'desc' => 'Open reports, confirm; link PQCS if applicable'],
+                4 => ['title' => 'Send for Acceptance', 'desc' => 'Submit PQCS for acceptance when ready'],
             ];
         ?>
             <div class="pqcs-stepper" aria-label="PQCS upload steps">
@@ -1264,9 +1290,13 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     } elseif ((int) $stepNum === 2) {
                         $isDone = $pqcs2Done;
                         $isCurrent = $pqcsStep1Complete && !$pqcs2Done;
+                    } elseif ((int) $stepNum === 3) {
+                        $isDone = $pqcsConfirmed;
+                        $isCurrent = $pqcs2Done && !$pqcsConfirmed;
                     } else {
-                        $isDone = ($pqcs2Done && !empty($form_data->pqcs_confirmation));
-                        $isCurrent = ($pqcs2Done && empty($form_data->pqcs_confirmation));
+                        // Step 4: current while Send for Acceptance button is available; done after sent/accepted
+                        $isCurrent = $pqcsConfirmed && $pqcsHasAcceptanceBtn;
+                        $isDone = $pqcsConfirmed && !$pqcsHasAcceptanceBtn && in_array((int) $workflowApproveStatus, [1, 4], true);
                     }
                     $itemClass = $isCurrent ? 'is-current' : ($isDone ? 'is-done' : '');
                     $badge = $isCurrent ? 'In progress' : ($isDone ? 'Completed' : 'Upcoming');
@@ -1426,13 +1456,13 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 </div>
             </div>
 
-            <div class="pqcs-step-card <?= $pqcsActiveStep == 4 ? 'is-current' : (!empty($form_data->pqcs_confirmation) ? 'is-done' : ''); ?>" style="display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
+            <div class="pqcs-step-card <?= ($pqcs2Done && !$pqcsConfirmed) ? 'is-current' : ($pqcsConfirmed ? 'is-done' : ''); ?>" style="display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
                 <div class="pqcs-step-card__head">
                     <div>
-                        <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispReview; ?> · Review & Next Steps</h5>
-                        <p class="pqcs-step-card__sub">Open both reports, confirm verification, then continue with linkage / acceptance if available.</p>
+                        <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispReview; ?> · Review & Confirm</h5>
+                        <p class="pqcs-step-card__sub">Open both reports and confirm verification. Link PQCS only if applicable.</p>
                     </div>
-                    <span class="pqcs-step-card__status"><?= !empty($form_data->pqcs_confirmation) ? 'Completed' : 'In progress'; ?></span>
+                    <span class="pqcs-step-card__status"><?= $pqcsConfirmed ? 'Completed' : 'In progress'; ?></span>
                 </div>
                 <div class="pqcs-step-card__body">
             <?php
@@ -1501,9 +1531,13 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <p class="pqcs-review-success__text">PQCS is confirmed and verified</p>
                 </div>
                 <!-- //@mitesh@16032026#PQCSLinkage -->
+                <!-- //@mitesh@10082026#PqcsLinkOptionalNote - optional UI note only; form/logic unchanged -->
                 <div class="pqcs-linkage-panel">
-                    <h6 class="pqcs-linkage-panel__title">Link PQCS</h6>
-                    <p class="pqcs-linkage-panel__hint">Select the form where the part number is similar and the PQCS1 and PQCS2 Excel files are the same.</p>
+                    <h6 class="pqcs-linkage-panel__title">
+                        Link PQCS
+                        <span class="pqcs-optional-badge">If Applicable</span>
+                    </h6>
+                    <p class="pqcs-linkage-panel__hint"><strong>Optional.</strong> Only if applicable — select the form where the part number is similar and the PQCS1 and PQCS2 Excel files are the same. You can skip this and continue to Send for Acceptance.</p>
                                 <form action="<?=site_url('admin/pqcs/save-linkage')?>" method="post" id="pqcs_linkage_form">
                                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id ?>">
                                     <div class="form-group">
@@ -1619,12 +1653,6 @@ if (!function_exists('pqcs_render_upload_zone')) {
                                 </form>
                 </div>
                 <!-- //@mitesh@16032026#PQCSLinkage -->
-                <?php if($sentForAcceptance){ ?>
-                <div class="pqcs-acceptance-row">
-                    <p class="pqcs-acceptance-row__note">Ready for the next workflow action.</p>
-                    <a href="<?= $sentForAcceptance->url .= (strpos($sentForAcceptance->url, '?') !== false ? '&' : '?') . 'acceptance_form_id=' . $fvf_main_form_id; ?>" class="pqcs-accept-cta"><?=$sentForAcceptance->title?></a>
-                </div>
-                <?php } ?>
             </div>
             <?php
             }
@@ -1639,7 +1667,36 @@ if (!function_exists('pqcs_render_upload_zone')) {
             }
             ?>
                 </div><!-- /.pqcs-step-card__body -->
-            </div><!-- /.pqcs-step-card step 4 -->
+            </div><!-- /.pqcs-step-card step 3 review -->
+
+            <?php //@mitesh@10082026#PqcsStep4AcceptanceUi - same $sentForAcceptance gate/URL; presentation split only ?>
+            <div class="pqcs-step-card <?= ($pqcsConfirmed && $pqcsHasAcceptanceBtn) ? 'is-current' : (($pqcsConfirmed && in_array((int) $workflowApproveStatus, [1, 4], true)) ? 'is-done' : ''); ?>" style="display:<?php if(!empty($form_data->pqcs_confirmation)){ echo "block";} else{ echo "none"; } ?>">
+                <div class="pqcs-step-card__head">
+                    <div>
+                        <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispAcceptance; ?> · Send for Acceptance</h5>
+                        <p class="pqcs-step-card__sub">Submit this PQCS for acceptance when confirmation is complete.</p>
+                    </div>
+                    <span class="pqcs-step-card__status"><?= ($pqcsConfirmed && $pqcsHasAcceptanceBtn) ? 'In progress' : (in_array((int) $workflowApproveStatus, [1, 4], true) ? 'Completed' : 'Upcoming'); ?></span>
+                </div>
+                <div class="pqcs-step-card__body">
+                <?php if($sentForAcceptance){ ?>
+                <div class="pqcs-acceptance-row">
+                    <p class="pqcs-acceptance-row__note">Ready for the next workflow action.</p>
+                    <a href="<?= $sentForAcceptance->url .= (strpos($sentForAcceptance->url, '?') !== false ? '&' : '?') . 'acceptance_form_id=' . $fvf_main_form_id; ?>" class="pqcs-accept-cta"><?=$sentForAcceptance->title?></a>
+                </div>
+                <?php } else if ((int) $workflowApproveStatus === 4) { ?>
+                <div class="pqcs-review-success mb-0">
+                    <span class="pqcs-review-success__icon" aria-hidden="true"><i class="fa fa-check"></i></span>
+                    <p class="pqcs-review-success__text">Already sent for acceptance</p>
+                </div>
+                <?php } else if ((int) $workflowApproveStatus === 1) { ?>
+                <div class="pqcs-review-success mb-0">
+                    <span class="pqcs-review-success__icon" aria-hidden="true"><i class="fa fa-check"></i></span>
+                    <p class="pqcs-review-success__text">PQCS has been accepted</p>
+                </div>
+                <?php } ?>
+                </div><!-- /.pqcs-step-card__body -->
+            </div><!-- /.pqcs-step-card step 4 acceptance -->
         <?php
         }
         else
