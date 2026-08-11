@@ -688,6 +688,8 @@ class FormQuestionCreateController extends CI_Controller {
         $ans_option_values = $this->input->post('ans_option_value');
         $is_notok_flags = $this->input->post('is_notok_flag');
         $is_option_remark_required = $this->input->post('is_option_remark_required');
+        //@mitesh@11082026#AttachmentAtOptionLevel - Capture option-level attachment required flag from settings modal (same pattern as is_option_remark_required)
+        $is_option_attachment_required = $this->input->post('is_option_attachment_required');
         $enable_color_code_flags = $this->input->post('enable_color_code_flag');
         $is_color_flags = $this->input->post('is_color_flag');
         $removed_option_ids = $this->input->post('removed_option_ids');
@@ -757,6 +759,8 @@ class FormQuestionCreateController extends CI_Controller {
                     'fvf_main_field_type' => $answer_type,
                     'is_notok_flag' => isset($is_notok_flags[$option_id]) ? 1 : 0,
                     'is_option_remark_required' => isset($is_option_remark_required[$option_id]) ? 1 : 0,
+                    //@mitesh@11082026#AttachmentAtOptionLevel - Persist option-level attachment required so audit can show attachment for selected option
+                    'is_option_attachment_required' => isset($is_option_attachment_required[$option_id]) ? 1 : 0,
                     'enable_color_code_flag' => isset($enable_color_code_flags[$option_id]) ? 1 : 0,
                     'is_color_flag' => isset($is_color_flags[$option_id]) ? $is_color_flags[$option_id] : '#000000',
                     'next_section_id' => $is_conditional_section_qn == 1 ? (isset($next_section_ids[$option_id]) ? $next_section_ids[$option_id] : null) : null,

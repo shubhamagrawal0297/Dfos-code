@@ -355,7 +355,7 @@ Class FormViaFormMainModel extends CI_Model
     }
     
     public function getMainFieldOptionsApi($fvf_main_field_id){
-        $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,fvf_main_field_option_value,fvfmain_optionworkflow_users,is_notok_flag,fvf_main_field_option_image,is_option_remark_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination");
+        $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,fvf_main_field_option_value,fvfmain_optionworkflow_users,is_notok_flag,fvf_main_field_option_image,is_option_remark_required,IFNULL(is_option_attachment_required,0) as is_option_attachment_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination"); //@mitesh@11082026#AttachmentAtOptionLevel - include option attachment flag for API/mobile consumers
         $this->db->where("fvf_main_field_id",$fvf_main_field_id);
         $this->db->where("deleted_at", '0000-00-00 00:00:00');//@kiran@02052025
         $res = $this->db->get($this->table_form_via_form_main_field_options);
