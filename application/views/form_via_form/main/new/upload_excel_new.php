@@ -1613,13 +1613,13 @@ if (!function_exists('pqcs_render_upload_zone')) {
                                     <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
                                     <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Download Sample File</a>
                                 </div>
-                                <div class="pqcs-progress" data-progress-wrap="progress">
+                                <div class="pqcs-progress" data-progress-wrap="progressPqcs1">
                                     <div class="pqcs-progress__meta">
                                         <span class="pqcs-progress__title">Uploading…</span>
                                         <span class="pqcs-progress__pct" data-progress-label>0%</span>
                                     </div>
                                     <div class="pqcs-progress__track">
-                                        <div id="progress" class="pqcs-progress__bar" style="width: 0%;"></div>
+                                        <div id="progressPqcs1" class="pqcs-progress__bar" style="width: 0%;"></div>
                                     </div>
                                 </div>
                             </div>
@@ -2109,17 +2109,36 @@ if (!function_exists('pqcs_render_upload_zone')) {
 <?php $this->load->view("layout/newDesignJsCss");?>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/j9query.min.js"></script>
 <script>
-/* //@mitesh@10082026#PqcsUploadWizardUi - Progress bar UI helper (same % updates as before) */
-function pqcsShowUploadProgress(barId, percentComplete) {
+/* //@mitesh@11082026#PqcsUploadProgressFix - Upload bytes map to 0–90%; 100% only when AJAX finishes (server processing) */
+function pqcsShowUploadProgress(barId, percentComplete, options) {
+    options = options || {};
     var $bar = $('#' + barId);
     if (!$bar.length) {
         return;
     }
     var $wrap = $bar.closest('.pqcs-progress');
-    var pct = Math.max(0, Math.min(100, Number(percentComplete) || 0));
+    var rawPct = Math.max(0, Math.min(100, Number(percentComplete) || 0));
+    var pct = options.complete ? 100 : Math.min(90, rawPct);
+    var title = options.complete ? 'Done' : (pct >= 90 ? 'Processing…' : 'Uploading…');
     $wrap.addClass('is-visible').show();
     $bar.css('width', pct + '%');
-    $wrap.find('[data-progress-label]').text(pct.toFixed(0) + '%');
+    $wrap.find('[data-progress-label]').text(Math.round(pct) + '%');
+    $wrap.find('.pqcs-progress__title').text(title);
+}
+
+/* //@mitesh@11082026#PqcsUploadProgressFix - Wire xhr.upload progress (0–90) + complete (100); logic/endpoints unchanged */
+function pqcsBindAjaxUploadProgress(barId) {
+    return function () {
+        var xhr = new window.XMLHttpRequest();
+        xhr.upload.addEventListener('progress', function (evt) {
+            if (!evt.lengthComputable || !evt.total) {
+                return;
+            }
+            var uploadPct = (evt.loaded / evt.total) * 90;
+            pqcsShowUploadProgress(barId, uploadPct);
+        }, false);
+        return xhr;
+    };
 }
 
 /* //@mitesh@10082026#PqcsUploadWizardUi - Same Swal shell as Manage Control / view-controls (presentation only) */
@@ -2193,7 +2212,7 @@ function showSweetAlert(url) {
             $('#upload_form').on('submit', function(e) {
             e.preventDefault();
             var formData = new FormData(this);
-            pqcsShowUploadProgress('progress', 0);
+            pqcsShowUploadProgress('progressPqcs1', 0);
             $.ajax({
                 beforeSend: function() {
                   $("#loading_ajax").show();  
@@ -2201,16 +2220,7 @@ function showSweetAlert(url) {
                 complete: function() {
                   $("#loading_ajax").hide();  
                 },
-                xhr: function() {
-                    var xhr = new window.XMLHttpRequest();
-                    xhr.upload.addEventListener("progress", function(evt) {
-                        if (evt.lengthComputable) {
-                            var percentComplete = evt.loaded / evt.total * 100;
-                            pqcsShowUploadProgress('progress', percentComplete);
-                        }
-                    }, false);
-                    return xhr;
-                },
+                xhr: pqcsBindAjaxUploadProgress('progressPqcs1'),
                 url: '<?php echo site_url().'admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS'; ?>',
                 type: 'POST',
                 data: formData,
@@ -2220,6 +2230,7 @@ function showSweetAlert(url) {
                     //window.location.href = data;
                     //alert(data); // Show any response from the server
                     data = JSON.parse(data);
+                    pqcsShowUploadProgress('progressPqcs1', 100, { complete: true });
                     pqcsFireStatusSwal({
                         type: data.status ? 'success' : 'error',
                         badge: data.status ? 'Success' : 'Error',
@@ -2239,6 +2250,7 @@ function showSweetAlert(url) {
                 },
                 error: function()
                 {
+                    pqcsShowUploadProgress('progressPqcs1', 100, { complete: true });
                     pqcsFireStatusSwal({
                         type: 'error',
                         badge: 'Error',
@@ -2388,16 +2400,7 @@ function showSweetAlert(url) {
                 var formData = new FormData(this);
                 pqcsShowUploadProgress('progressPqcs2', 0);
                 $.ajax({
-                    xhr: function() {
-                        var xhr = new window.XMLHttpRequest();
-                        xhr.upload.addEventListener("progress", function(evt) {
-                            if (evt.lengthComputable) {
-                                var percentComplete = evt.loaded / evt.total * 100;
-                                pqcsShowUploadProgress('progressPqcs2', percentComplete);
-                            }
-                        }, false);
-                        return xhr;
-                    },
+                    xhr: pqcsBindAjaxUploadProgress('progressPqcs2'),
                     url: '<?php echo site_url().'admin/formviaform/main/field/process-excel'; ?>',
                     type: 'POST',
                     data: formData,
@@ -2405,6 +2408,7 @@ function showSweetAlert(url) {
                     contentType: false,
                     success:function(data) {
                         data = JSON.parse(data);
+                        pqcsShowUploadProgress('progressPqcs2', 100, { complete: true });
                         if(data.status)
                         {
                             <?php
@@ -2427,6 +2431,9 @@ function showSweetAlert(url) {
                             //window.location.href = data.url;
                             window.location.reload();
                         }); 
+                    },
+                    error: function() {
+                        pqcsShowUploadProgress('progressPqcs2', 100, { complete: true });
                     }
                 });
             });
