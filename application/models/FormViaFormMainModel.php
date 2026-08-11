@@ -1567,6 +1567,7 @@ Class FormViaFormMainModel extends CI_Model
             
             // Get required section IDs
             //@mitesh@05082026#IgnoreDeletedSectionForDraft - Required sections must still exist on the form (deleted sections are not counted)
+            //@mitesh@11082026#AuditableSectionsForDraftFinalize - Also ignore orphan sub-sections under deleted parents
             $required_result = $this->db->query("
                 SELECT GROUP_CONCAT(rs.section_id) as required_sectionids 
                 FROM form_via_form_audit_required_sections rs
@@ -1574,6 +1575,17 @@ Class FormViaFormMainModel extends CI_Model
                 WHERE rs.audit_id = '{$audit_id}'
                 AND rs.deleted_at IS NULL
                 AND s.deleted_at = '0000-00-00 00:00:00'
+                AND (
+                    s.parent_section_id IS NULL
+                    OR s.parent_section_id = 0
+                    OR EXISTS (
+                        SELECT 1
+                        FROM form_via_form_main_sections p
+                        WHERE p.fvf_section_id = s.parent_section_id
+                        AND p.fvf_main_form_id = s.fvf_main_form_id
+                        AND p.deleted_at = '0000-00-00 00:00:00'
+                    )
+                )
             ")->row();
             $required_sections = $required_result->required_sectionids ?? '';
             if(empty($required_sections)){
@@ -1613,6 +1625,27 @@ Class FormViaFormMainModel extends CI_Model
         //end@kiran@22012026#conditionalsectionopen
         
         //@mitesh@05082026#IgnoreDeletedSectionForDraft - Count only answers belonging to active (non-deleted) form sections
+        //@mitesh@11082026#AuditableSectionsForDraftFinalize - Match questions/section-list rules: ignore orphan subs under deleted parents, and main shells that have active sub-sections (questions live on child ids). Keeps draft finalize aligned with green/completed UI without changing submit/draft rules.
+        $auditableSectionSql = "
+            AND (
+                s.parent_section_id IS NULL
+                OR s.parent_section_id = 0
+                OR EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_sections p
+                    WHERE p.fvf_section_id = s.parent_section_id
+                    AND p.fvf_main_form_id = s.fvf_main_form_id
+                    AND p.deleted_at = '0000-00-00 00:00:00'
+                )
+            )
+            AND NOT EXISTS (
+                SELECT 1
+                FROM form_via_form_main_sections ss
+                WHERE ss.parent_section_id = s.fvf_section_id
+                AND ss.fvf_main_form_id = s.fvf_main_form_id
+                AND ss.deleted_at = '0000-00-00 00:00:00'
+            )
+        ";
         $query = "
             SELECT count(DISTINCT a.fvf_section_id) as total_audited_section 
             FROM {$this->table_form_via_form_main_audit_answers} a
@@ -1622,10 +1655,11 @@ Class FormViaFormMainModel extends CI_Model
             AND s.fvf_main_form_id = '{$form_id}'
             AND s.is_hide_section = 0 
             AND s.deleted_at = '0000-00-00 00:00:00'
+            {$auditableSectionSql}
             
             UNION ALL 
             
-            SELECT count(DISTINCT fvf_section_id) as total_section 
+            SELECT count(DISTINCT s.fvf_section_id) as total_section 
             FROM form_via_form_main_sections s
             WHERE s.fvf_main_form_id = '{$form_id}' 
             AND s.is_hide_section = 0 
@@ -1637,6 +1671,7 @@ Class FormViaFormMainModel extends CI_Model
                 AND deleted_at = '0000-00-00 00:00:00' 
                 AND (is_hide_question = 0 || is_hide_question IS NULL)
             )
+            {$auditableSectionSql}
         ";
         
         $result = $this->db->query($query);
