@@ -282,11 +282,11 @@ class FormQuestionNewControllerApi extends REST_Controller
             //@mitesh@07072026#sub_sectionClosureForm - On closure flat page, hide main-section shell rows when child sub-sections are in the same form (questions live on sub-section ids)
             //@mitesh@16072026#cloneSubSectionSequence - Same grouping for clone flat page so main + its sub-sections stay in sequence
             //@mitesh@10082026#HideMainSectionQuestionsWhenHasSubs - Same shell hide for normal questions API when a main section has sub-sections (leftover main questions must not appear)
-            $applySubSectionFlatGrouping = ((int) ($formData->enable_sub_section ?? 0) === 1)
-                && ($isClosureForm || (int) $is_clone_icon === 1);
-            //@mitesh@10082026#HideMainSectionQuestionsWhenHasSubs - Drop main-section rows that have active children (DB), so leftover main questions are not listed; main-only sections unchanged. Sort still limited to closure/clone below.
+            //@mitesh@11082026#sub_sectionSequence - Hierarchical sort for every enable_sub_section flat list (not only closure/clone); filter/hide rules unchanged
+            $applySubSectionFlatGrouping = ((int) ($formData->enable_sub_section ?? 0) === 1);
+            //@mitesh@10082026#HideMainSectionQuestionsWhenHasSubs - Drop main-section rows that have active children (DB), so leftover main questions are not listed; main-only sections unchanged.
             //@mitesh@10082026#ExcludeDeletedSectionTree - Also drop sub-sections whose parent main section is deleted/missing
-            if ((int) ($formData->enable_sub_section ?? 0) === 1) {
+            if ($applySubSectionFlatGrouping) {
                 $mainFormIdForSubFilter = (int) $fvf_main_form_id;
                 $formViaFormMainModel = $this->FormViaFormMainModel;
                 $activeParentIds = $this->getActiveMainSectionIds($mainFormIdForSubFilter);
@@ -327,8 +327,9 @@ class FormQuestionNewControllerApi extends REST_Controller
             }
             //end@mitesh@07072026#sub_sectionCloneStrip
 
-            //@mitesh@07072026#sub_sectionClosureForm - Sort flat closure list by parent main-section order, then sub-section order
+            //@mitesh@07072026#sub_sectionClosureForm - Sort flat list by parent main-section order, then sub-section order
             //@mitesh@16072026#cloneSubSectionSequence - Apply same hierarchical order on clone so sequence is Main1+subs, Main2+subs, standalone, ...
+            //@mitesh@11082026#sub_sectionSequence - Also for normal questions API (is_clone_icon=0) so form 10687-style lists stay: Your Info subs → Company Information → Education subs → Review subs
             if ($applySubSectionFlatGrouping) {
                 $sections = $this->sortClosureFormSections($sections, $parentSectionOrderMap);
             }
