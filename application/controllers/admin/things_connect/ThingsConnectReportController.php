@@ -1829,14 +1829,17 @@
         }
         public function getProductionLossData(){
             $row_id = $this->input->get('row_id');
+            // loss_type: 0 = Assembly, 1 = Winding
+            $loss_type = intval($this->input->get('loss_type') ?? 0);
             $this->data['loss_category'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220863,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
 
             $this->data['loss_reason'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220864,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
 
             $this->data['department'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220865,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
 
-            $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason","downtime_id",$row_id)[0] ?? [];
+            $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason","downtime_id",$row_id,"*",array("deleted_at"=>null,"loss_type"=>$loss_type))[0] ?? [];
             $this->data['row_id'] = $row_id;
+            $this->data['loss_type'] = $loss_type;
             // echo "<pre>";print_r($this->data);exit;
             $this->load->view('things_connect/report/picl/production_loss_data_model', $this->data);
            
@@ -1845,22 +1848,23 @@
         public function productionLossUpdate(){
             $postData = $this->input->post();
             $row_id = $postData['row_id'];
+            $loss_type = 0; // Assembly
             if(!$row_id){
                 $this->session->set_flashdata('error', 'Row ID is missing. Unable to update data.');
                 redirect('admin/production/data/report');
             }
 
-            $alreadyExists = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason", "downtime_id", $row_id)[0] ?? null;
+            $alreadyExists = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason", "downtime_id", $row_id, "*", array("deleted_at"=>null,"loss_type"=>$loss_type))[0] ?? null;
 
             $updateData = [
                 'downtime_id' => $row_id,
+                'loss_type' => $loss_type,
                 'loss_category' => $postData['loss_category'],
                 'loss_reason' => $postData['loss_reason'],
                 'department' => $postData['department'],
                 'remark' => $postData['remarks'],
                 'updated_at' => CURRENT_DATETIME
             ];
-
             if(!empty($alreadyExists) && $alreadyExists->id){
                 $this->SitefunctionIot->updateData('downtime_losses_reason', 'id', $alreadyExists->id, $updateData);
                 $this->session->set_flashdata('success', 'Production loss data updated successfully.');
@@ -1892,6 +1896,151 @@
             redirect($redirect_url);
         }
 
+        // end
+
+        // @Nilesh@07082026## - picl winding line tracebility report
+        public function windingLineTracebilityReport(){
+            $fromdate = $this->input->get('fromdate');
+            $todate = $this->input->get('todate');
+            $line_id = $this->input->get('line_id');
+
+            $line_list = [
+                (object) ['line_value'=>'Winding Line 1','disp_name' => 'Winding Line 1'],
+                (object) ['line_value'=>'Winding Line 2','disp_name' => 'Winding Line 2'],
+                (object) ['line_value'=>'Winding Line 3','disp_name' => 'Winding Line 3'],
+                (object) ['line_value'=>'Winding Line 4','disp_name' => 'Winding Line 4'],
+                (object) ['line_value'=>'Winding Line 5','disp_name' => 'Winding Line 5'],
+                (object) ['line_value'=>'Winding Line 6','disp_name' => 'Winding Line 6'],
+                (object) ['line_value'=>'Winding Line 7','disp_name' => 'Winding Line 7'],
+                (object) ['line_value'=>'Winding Line 8','disp_name' => 'Winding Line 8'],
+                (object) ['line_value'=>'Winding Line 9','disp_name' => 'Winding Line 9'],
+                (object) ['line_value'=>'Winding Line 10','disp_name' => 'Winding Line 10'],
+                (object) ['line_value'=>'Winding Line 11','disp_name' => 'Winding Line 11']
+            ];
+
+            $this->data['line_list'] = $line_list;
+            $this->data['search_data'] = (object)[
+                'formdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id
+            ];
+            $this->data['search_data']->line_id = !empty($line_id) ? $line_id : 'Winding Line 1';
+
+            $this->load->view('things_connect/report/picl/winding_line_tracebility_report', $this->data);
+        }
+
+        public function windingLineTracebilityReportFilter(){
+            $postData = $this->input->post();
+            $draw = intval($postData['draw'] ?? 0);
+            $start = intval($postData['start'] ?? 0);
+            $rowperpage = intval($postData['length'] ?? 10);
+            $orderColumnIndex = intval($postData['order'][0]['column'] ?? 0);
+            $orderDir = $postData['order'][0]['dir'] ?? 'asc';
+            $searchValue = $postData['search']['value'] ?? '';
+            $fromdate = !empty($postData['fromdate']) ? date('Y-m-d', strtotime($postData['fromdate'])) : '';
+            $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : '';
+            $line_id = !empty($postData['line_id']) ? $postData['line_id'] : '';
+
+            $columnMap = [
+                0 => 'loss_start_time',
+                1 => 'Production_date',
+                2 => 'cus_shift',
+                3 => 'line_name',
+                4 => 'model',
+                5 => 'loss_start_time',
+                6 => 'loss_end_time',
+                7 => 'loss_time'
+            ];
+            $orderColumn = $columnMap[$orderColumnIndex] ?? 'loss_start_time';
+
+            $arg_total = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'is_total' => 1,
+                'is_limit' => 0,
+                'searchValue' => ''
+            ];
+            $totalRecords = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg_total);
+
+            $arg = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'searchValue' => $searchValue,
+                'orderColumn' => $orderColumn,
+                'orderDir' => $orderDir,
+                'is_limit' => 1,
+                'rowperpage' => $rowperpage,
+                'start' => $start
+            ];
+            $records = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg);
+
+            $arg['is_limit'] = 0;
+            $arg['is_total'] = 1;
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg);
+
+            $response = [
+                'draw' => $draw,
+                'iTotalRecords' => $totalRecords,
+                'iTotalDisplayRecords' => $totalRecordsWithFilter,
+                'aaData' => $records
+            ];
+
+            echo json_encode($response);
+        }
+
+        public function windingLineTracebilityLossUpdate(){
+            $postData = $this->input->post();
+            $row_id = $postData['row_id'];
+            $loss_type = 1; // Winding
+            if(!$row_id){
+                $this->session->set_flashdata('error', 'Row ID is missing. Unable to update data.');
+                redirect('admin/winding/line/tracebility/report');
+            }
+
+            $alreadyExists = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason", "downtime_id", $row_id, "*", array("deleted_at"=>null,"loss_type"=>$loss_type))[0] ?? null;
+
+            $updateData = [
+                'downtime_id' => $row_id,
+                'loss_type' => $loss_type,
+                'loss_category' => $postData['loss_category'],
+                'loss_reason' => $postData['loss_reason'],
+                'department' => $postData['department'],
+                'remark' => $postData['remarks'],
+                'updated_at' => CURRENT_DATETIME
+            ];
+
+            if(!empty($alreadyExists) && $alreadyExists->id){
+                $this->SitefunctionIot->updateData('downtime_losses_reason', 'id', $alreadyExists->id, $updateData);
+                $this->session->set_flashdata('success', 'Winding loss data updated successfully.');
+            }else{
+                $updateData['created_at'] = CURRENT_DATETIME;
+                $this->SitefunctionIot->insertData("downtime_losses_reason", $updateData);
+                $this->session->set_flashdata('success', 'Winding loss data updated successfully.');
+            }
+
+            $filter_fromdate = $this->input->post('filter_fromdate');
+            $filter_todate = $this->input->post('filter_todate');
+            $filter_line_id = $this->input->post('filter_line_id');
+
+            $redirect_url = 'admin/winding/line/tracebility/report';
+            $params = [];
+            if ($filter_fromdate) {
+                $params['fromdate'] = date('d-m-Y', strtotime($filter_fromdate));
+            }
+            if ($filter_todate) {
+                $params['todate'] = date('d-m-Y', strtotime($filter_todate));
+            }
+            if ($filter_line_id) {
+                $params['line_id'] = $filter_line_id;
+            }
+
+            if (!empty($params)) {
+                $redirect_url .= '?' . http_build_query($params);
+            }
+            redirect($redirect_url);
+        }
         // end
     }
 ?>
