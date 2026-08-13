@@ -10,6 +10,7 @@
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/all.min.js"></script>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/drawflow.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/beautiful.css" />
+<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20260813o" />
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/micromodal.min.js"></script>
 
@@ -348,11 +349,13 @@
 /* end */
 </style>
 
-    <div class="wrapper" style="margin-top: 80px;">
-        <div class="col" style="padding: 0;">
-          <div style="margin-top: 15px;border-bottom: 1px solid black;padding-bottom: 15px;padding-left: 10px;padding-right: 10px;">
-            <div>
-            <!-- @maulik@02092024 - ##userpersona-  add backurl so that if i open flowy from workflow listing then backurl is workflow listing page and if i open flowy page form section listing then backurl is section listing page -->
+    <?php
+        $flowy_ui = site_url().'assets/flowy-master/demo/assets/flowy-ui/';
+        $flowyTitle = (!empty($edit_data) && !empty($edit_data->fvf_main_form_name)) ? $edit_data->fvf_main_form_name : 'New Workflow';
+        $flowyStatus = !empty($edit_data) ? 'Saved' : 'Draft';
+    ?>
+    <div class="wrapper flowy-screen-new">
+        <div class="flowy-toolbar">
             <?php
                 // Get the screen parameter to determine the back URL
                 $screen = isset($_GET['screen']) ? $_GET['screen'] : '';
@@ -368,32 +371,37 @@
                     // $backURL = site_url() . "admin/formviaform/schedule/list/" . $fvf_main_form_id;
                 }
             ?>
-                <!-- <a href="<?=site_url();?>admin/formviaform/gui/flow?fvfflowview=1" class="btn btn-default mt-2" style="margin-bottom: 10px;">Back</a> -->
-                <!-- Back Button -->
-                <a href="<?= $backURL; ?>" class="btn btn-default mt-2" style="margin-bottom: 10px;">Back</a>
+            <div class="flowy-toolbar__left">
+                <form id="createFlow" action="<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainStoreNew" method="post" />
 
+                    <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                    <input type="hidden" name="csrf_time" value="<?= $csrfTime; ?>" />
+                  
+                    <input type="hidden" name="workflow_thumb" id="workflow_thumb" value="">
+                    <input type="hidden" name="flowdata" id="flowdata" value="">
 
+                    <!-- @kiran@19-4-23 form shifting from other module issue  -->
+                    <input type="hidden" name="module_id" id="module_id" value="<?=$module_id;?>">
+                    <!-- @maulik@02092024 - ##userpersona-  add backurl so that if i open flowy from workflow listing then backurl is workflow listing page and if i open flowy page form section listing then backurl is section listing page -->
+                    <input type="hidden" name="backScreen" value="<?=$screen;?>">
+                    <input type="hidden" name="fvf_main_form_id" value="<?=!empty($edit_data) ? $fvf_main_form_id : '';?>">
+                    <button type="submit" class="btn-export btn btn-primary">Commit</button>
+                </form>
                 <?php if(!$edit_data):?>
-                    <a href="" class="btn btn-default mb-2" id="removeblockid">Reset</a>
+                    <a href="" class="btn btn-default" id="removeblockid">Reset</a>
                 <?php endif;?>
             </div>
-            <?php $this->load->view("layout/flash_messages"); ?>
-            <form id="createFlow" action="<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainStoreNew" method="post" />
-
-                <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
-                <input type="hidden" name="csrf_time" value="<?= $csrfTime; ?>" />
-              
-                <input type="hidden" name="workflow_thumb" id="workflow_thumb" value="">
-                <input type="hidden" name="flowdata" id="flowdata" value="">
-
-                <!-- @kiran@19-4-23 form shifting from other module issue  -->
-                <input type="hidden" name="module_id" id="module_id" value="<?=$module_id;?>">
-                <!-- @maulik@02092024 - ##userpersona-  add backurl so that if i open flowy from workflow listing then backurl is workflow listing page and if i open flowy page form section listing then backurl is section listing page -->
-                <input type="hidden" name="backScreen" value="<?=$screen;?>">
-                <input type="hidden" name="fvf_main_form_id" value="<?=!empty($edit_data) ? $fvf_main_form_id : '';?>">
-                <button type="submit" class="btn-export btn btn-primary">Commit</button>
-            </form>
-          </div>
+            <div class="flowy-toolbar-title">
+                <h1 title="<?=htmlspecialchars($flowyTitle, ENT_QUOTES, 'UTF-8');?>"><?=htmlspecialchars($flowyTitle, ENT_QUOTES, 'UTF-8');?></h1>
+                <span class="flowy-status-badge"><?=$flowyStatus;?></span>
+            </div>
+            <div class="flowy-toolbar__right">
+                <a href="<?= $backURL; ?>" class="btn flowy-btn-back">Back</a>
+            </div>
+        </div>
+        <?php $this->load->view("layout/flash_messages"); ?>
+        <div class="flowy-workspace">
+        <div class="col" style="padding: 0;">
           <div class="TabDiv">
               <ul>
                 <li class="clickmeTab TabActive"><a href="javascript:void();" class="TabName" data-tag="one">
@@ -468,50 +476,59 @@
           </div>-->
           <div class="ListIcons" id="one" style="padding-left: 10px;padding-right: 10px;">
             <div class="drag-drawflow main_form" draggable="<?=!empty($edit_data) ? 'false' : 'true';?>" ondragstart="drag(event)" data-node="main_form">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/flowy-master/demo/assets/checksheet.png" width="35px"><span> DICE</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>dice.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>DICE</span><small>Data capture and entry</small></div>
                 </div>
             </div>
             <div class="drag-drawflow secondary_form" draggable="true" ondragstart="drag(event)" data-node="secondary_form">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/image_used/registration-form.png" width="35px"><span> Secondary Form</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>secondary-form.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Secondary Form</span><small>Additional form step</small></div>
                 </div>
             </div>
             <!-- //@kiran@23052024#informationForm -->
             <div class="drag-drawflow" draggable="true" ondragstart="drag(event)" data-node="information_form">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/flowy-master/demo/assets/information_node.png" width="35px"><span> Information</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>information.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Information</span><small>Display information</small></div>
                 </div>
             </div>
             <!-- End -->
             <div class="drag-drawflow sub_form" draggable="true" ondragstart="drag(event)" data-node="sub_form">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/image_used/sub_form.png" width="35px"><span> Sub Form</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>sub-form.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Sub Form</span><small>Nested form section</small></div>
                 </div>
             </div>
             <div class="drag-drawflow action" draggable="true" ondragstart="drag(event)" data-node="action">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/flowy-master/demo/assets/action.png" width="35px"><span> Action</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>action.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Action</span><small>User or system action</small></div>
                 </div>
             </div>
             <div class="drag-drawflow schedule" draggable="true" ondragstart="drag(event)" data-node="schedule">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/flowy-master/demo/assets/event.png" width="35px"><span> Schedule</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>schedule.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Schedule</span><small>Time-based activity</small></div>
                 </div>
             </div>
             <div class="drag-drawflow" draggable="true" ondragstart="drag(event)" data-node="non-conformity">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/flowy-master/demo/assets/Non_Conformity.png" width="35px"><span> Process Terminate</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>terminate.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Process Terminate</span><small>End the process</small></div>
                 </div>
             </div>
             <div class="drag-drawflow" draggable="true" ondragstart="drag(event)" data-node="withdraw">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/flowy-master/demo/assets/Withdraw.png" width="35px"><span> Process Categorisation</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>categorisation.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Process Categorisation</span><small>Categorise the process</small></div>
                 </div>
             </div>
             <div class="drag-drawflow" draggable="true" ondragstart="drag(event)" data-node="deviation">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/flowy-master/demo/assets/Deviation.png" width="35px"><span> If Block</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>if-block.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>If Block</span><small>Conditional branching</small></div>
                 </div>
             </div>
             <!-- <div class="drag-drawflow schedule" draggable="true" ondragstart="drag(event)" data-node="withdraw">
@@ -532,18 +549,21 @@
           </div>
           <div class="ListIcons hideTab" id="two" style="padding-left: 10px;padding-right: 10px;">
             <div class="drag-drawflow users" draggable="true" ondragstart="drag(event)" data-node="users">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/flowy-master/demo/assets/users.png" width="35px"><span> Users</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>users.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Users</span><small>Assign users</small></div>
                 </div>
             </div>
             <div class="drag-drawflow approvers" draggable="true" ondragstart="drag(event)" data-node="approvers">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/flowy-master/demo/assets/approvers.png" width="35px"><span> Approvers</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>approvers.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Approvers</span><small>Approval step</small></div>
                 </div>
             </div>
             <div class="drag-drawflow monitorUsers" draggable="true" ondragstart="drag(event)" data-node="monitorUsers">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/flowy-master/demo/assets/users.png" width="35px"><span> Monitor Users</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>monitor.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Monitor Users</span><small>Monitor activity</small></div>
                 </div>
             </div>
             <!-- <div class="drag-drawflow sap" draggable="true" ondragstart="drag(event)" data-node="man">
@@ -552,18 +572,21 @@
                 </div>
             </div> -->
             <div class="drag-drawflow machine" draggable="true" ondragstart="drag(event)" data-node="machine">
-                <div class="title-box">
-                    <img src="<?=site_url();?>assets/flowy-master/demo/assets/resource.png" width="35px"><span> Machine</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>machine.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Machine</span><small>Machine resource</small></div>
                 </div>
             </div>
             <div class="drag-drawflow sap" draggable="true" ondragstart="drag(event)" data-node="material">
-                <div class="title-box">
-                    <img src="<?=site_url();?>assets/flowy-master/demo/assets/Material.png" width="35px"><span> Material</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>material.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Material</span><small>Material resource</small></div>
                 </div>
             </div>
             <div class="drag-drawflow sap" draggable="true" ondragstart="drag(event)" data-node="method">
-                <div class="title-box">
-                    <img src="<?=site_url();?>assets/flowy-master/demo/assets/Method.png" width="35px"><span> Method</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>method.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Method</span><small>Method resource</small></div>
                 </div>
             </div>
             <?php
@@ -571,8 +594,9 @@
             {
             ?>
             <div class="drag-drawflow sap" draggable="true" ondragstart="drag(event)" data-node="squentialApprover">
-                <div class="title-box">
-                    <img src="<?=site_url();?>assets/flowy-master/demo/assets/squential_approver.svg" width="35px"><span> Sequential Approver</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>seq-approver.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Sequential Approver</span><small>Sequential approval</small></div>
                 </div>
             </div>
             <?php
@@ -586,34 +610,40 @@
           </div>
           <div class="ListIcons hideTab" id="three" style="padding-left: 10px;padding-right: 10px;">
             <div class="drag-drawflow sap" draggable="true" ondragstart="drag(event)" data-node="notify">
-                <div class="title-box">
-                    <img src="<?=site_url();?>assets/flowy-master/demo/assets/Notification.png" width="35px"><span> Notification</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>notify.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Notification</span><small>Send notification</small></div>
                 </div>
             </div>
             <div class="drag-drawflow dntfy" draggable="true" ondragstart="drag(event)" data-node="delayNotify">
-                <div class="title-box">
-                    <img src="<?=site_url();?>assets/flowy-master/demo/assets/delayNotification.png" width="35px"><span> Delay Notification</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>delay-notify.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Delay Notification</span><small>Delayed notification</small></div>
                 </div>
             </div>
             <div class="drag-drawflow bulk_uplod" draggable="true" ondragstart="drag(event)" data-node="bulk_uplod">
-                <div class="title-box">
-                    <img src="<?=site_url()?>assets/flowy-master/demo/assets/bulk_uplod.png" width="35px"><span> Bulk Upload</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>bulk.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Bulk Upload</span><small>Bulk data upload</small></div>
                 </div>
             </div>
                        
             <div class="drag-drawflow sap" draggable="true" ondragstart="drag(event)" data-node="sap">
-                <div class="title-box">
-                    <img src="<?=site_url();?>assets/flowy-master/demo/assets/sap.png" width="35px"><span> SAP</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>sap.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>SAP</span><small>SAP integration</small></div>
                 </div>
             </div>
             <div class="drag-drawflow sap" draggable="true" ondragstart="drag(event)" data-node="bot">
-                <div class="title-box">
-                    <img src="<?=site_url();?>assets/flowy-master/demo/assets/Bot_Powered_by_Robocorp.png" width="35px"><span> Bot</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>bot.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>Bot</span><small>Automation bot</small></div>
                 </div>
             </div>
             <div class="drag-drawflow alarm" draggable="true" ondragstart="drag(event)" data-node="alarm">
-                <div class="title-box">
-                    <img src="<?=site_url();?>assets/flowy-master/demo/assets/alarm.png" width="35px"><span> IOT alarms</span>
+                <div class="title-box flowy-lib-card">
+                    <div class="flowy-lib-icon"><img src="<?=$flowy_ui?>alarm.svg" width="35px" alt=""></div>
+                    <div class="flowy-lib-text"><span>IOT alarms</span><small>IoT alarm trigger</small></div>
                 </div>
             </div> 
             <!-- <div class="drag-drawflow sap" draggable="true" ondragstart="drag(event)" data-node="termination">
@@ -631,24 +661,47 @@
         </div>
         
         <div class="col-right">
-            <div id="drawflow" ondrop="drop(event)" ondragover="allowDrop(event)">
-                
-
-                <!-- <div class="btn-export" id="
-                  _btn">Commit</div> -->
-
-                <!-- <div class="btn-export" onclick="Swal.fire({ title: 'Export',html: '<pre><code>'+JSON.stringify(editor.export(), null,4)+'</code></pre>'})">Commit</div> -->
-                <!-- <div class="btn-clear" onclick="editor.clearModuleSelected()">Clear</div> -->
-                <!-- <div class="btn-lock">
-                    <i id="lock" class="fas fa-lock" onclick="editor.editor_mode='fixed'; changeMode('lock');"></i>
-                    <i id="unlock" class="fas fa-lock-open" onclick="editor.editor_mode='edit'; changeMode('unlock');" style="display:none;"></i>
-                </div>
-                <div class="bar-zoom">
-                    <i class="fas fa-search-minus" onclick="editor.zoom_out()"></i>
-                    <i class="fas fa-search" onclick="editor.zoom_reset()"></i>
-                    <i class="fas fa-search-plus" onclick="editor.zoom_in()"></i>
-                </div> -->
+            <div class="flowy-zoom-bar">
+                <button type="button" title="Zoom out" onclick="editor.zoom_out(); if(window.flowyUpdateZoomLabel){flowyUpdateZoomLabel();}">−</button>
+                <span class="flowy-zoom-value" id="flowy-zoom-value">100%</span>
+                <button type="button" title="Zoom in" onclick="editor.zoom_in(); if(window.flowyUpdateZoomLabel){flowyUpdateZoomLabel();}">+</button>
+                <button type="button" class="flowy-zoom-text-btn" title="Reset zoom" onclick="editor.zoom_reset(); if(window.flowyUpdateZoomLabel){flowyUpdateZoomLabel();}">Reset Zoom</button>
+                <button type="button" id="flowy-fullscreen-btn" title="Full Screen" aria-label="Full Screen">
+                    <svg class="flowy-fs-enter" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+                        <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+                        <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+                        <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+                    </svg>
+                    <svg class="flowy-fs-exit" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+                        <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+                        <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+                        <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+                    </svg>
+                </button>
             </div>
+            <div id="drawflow" ondrop="drop(event)" ondragover="allowDrop(event)">
+            </div>
+            <div class="flowy-legend">
+                <span><i class="lg-user"></i> User Task</span>
+                <span><i class="lg-form"></i> Form</span>
+                <span><i class="lg-info"></i> Information</span>
+                <span><i class="lg-action"></i> Action</span>
+                <span><i class="lg-if"></i> If Block</span>
+                <span><i class="lg-line"></i> Connector</span>
+            </div>
+        </div>
+        <aside id="flowy-right-panel" aria-hidden="true">
+            <div class="flowy-panel-head">
+                <div>
+                    <p class="flowy-panel-kicker">Selected Node</p>
+                    <h2 class="flowy-panel-title" id="flowy-panel-title-text">Selected Node</h2>
+                </div>
+                <button type="button" class="flowy-panel-close" id="flowy-right-panel-close" title="Close">&times;</button>
+            </div>
+            <div id="flowy-right-panel-body"></div>
+        </aside>
         </div>
     </div>
         <!-- models -->
@@ -1560,6 +1613,7 @@
 
 <!-- <script src="<?=site_url();?>assets/flowy-master/demo/flowy.min.js"></script> -->
 <?php $this->load->view("form_via_form/gui/form_via_form_flow_js_new",array("module_flow"=>$module_flow,'user_list'=>$user_list,'edit_sub_form'=>$edit_sub_form,'edit_data'=>$edit_data,'fvf_main_form_id'=>$fvf_main_form_id ? $fvf_main_form_id: '')); ?>
+<script src="<?=site_url();?>assets/js/flowy_screen_ui.js?v=20260813o"></script>
 
 
 <script type="text/javascript">
@@ -2823,6 +2877,9 @@
     $("form").on('submit', function(e) {
         e.preventDefault(); // prevent form submission
         console.log('Submit Prevented...');
+        if (typeof flowyRestoreDockedModals === 'function') {
+            flowyRestoreDockedModals();
+        }
         
         $("#error_messages").text("");
          var flowdata = JSON.stringify(editor.export(), null,4);
@@ -3914,6 +3971,9 @@
 
     <?php endif;?>
 
+        if (typeof applyFlowyExistingNodesUI === 'function') {
+            applyFlowyExistingNodesUI();
+        }
   });
 </script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>

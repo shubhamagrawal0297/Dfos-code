@@ -250,7 +250,7 @@
             secFormMV.find(':text').attr('data-value', secFormCnt);
             var secHtml = secFormMV.wrap("<div />").html();
             var secondary_form = '<div>\
-                        <div class="title-box"><img class="secondaryForm" src="<?=site_url()?>assets/image_used/registration-form.png" width="35px">\
+                        <div class="title-box"><img class="secondaryForm" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/secondary-form.svg" width="35px">\
                             <div class="secondary_form_model modal" id="model_secondary_form_'+secFormCnt+'" data-rel="'+secFormCnt+'" >'+secHtml+'</div>\
                         <span class="" data-rel='+secFormCnt+'>Secondary Form <color class="grayColor"></color></span>\
                         </div>\
@@ -811,6 +811,9 @@
             //     $(".schedule").attr("draggable", "False");
             // }
             dataArray[id] = class_name;
+            if (typeof applyFlowyNodeUI === 'function') {
+                applyFlowyNodeUI(id);
+            }
             // $(".schedule").removeAttr("ondragstart");
             // $(this).attr("draggable", "False");
             // $(this).removeAttr("ondragstart");
@@ -1102,9 +1105,13 @@
         })
 
         editor.on('translate', function(position) {
-           //console.log('Translate x:' + position.x + ' y:'+ position.y);
-           $('.modal').css('left', -(position.x) + 'px');
-           $('.modal').css('top', -(position.y) + 'px');
+           $('.modal').each(function() {
+               if ($(this).closest('#flowy-right-panel').length) {
+                   return;
+               }
+               $(this).css('left', -(position.x) + 'px');
+               $(this).css('top', -(position.y) + 'px');
+           });
         })
 
         editor.on('addReroute', function(id) {
@@ -1140,7 +1147,8 @@
             if (ev.type === "touchstart") {
                 mobile_item_selec = ev.target.closest(".drag-drawflow").getAttribute('data-node');
             } else {
-                ev.dataTransfer.setData("node", ev.target.getAttribute('data-node'));
+                var dragEl = ev.target.closest ? ev.target.closest(".drag-drawflow") : ev.target;
+                ev.dataTransfer.setData("node", dragEl ? dragEl.getAttribute('data-node') : ev.target.getAttribute('data-node'));
             }
         }
 
@@ -1182,9 +1190,9 @@
 
                 var currentLen = totalCut - 1;
                 var checksheetFormMV = document.getElementById("newForm_model").innerHTML;
-                //var main_form = '<div class="main_form" id="check_sheet"><div class="title-box"><img src="<?=site_url()?>assets/flowy-master/demo/assets/checksheet.png" width="35px"><span class="checksheetShow ml-2" data-rel='+n+'>Checksheet</span> </div><div class="box"><input type="text" df-name></div></div>';
+                //var main_form = '<div class="main_form" id="check_sheet"><div class="title-box"><img src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/dice.svg" width="35px"><span class="checksheetShow ml-2" data-rel='+n+'>Checksheet</span> </div><div class="box"><input type="text" df-name></div></div>';
 
-                var main_form = '<div class="main_form" id="check_sheet"><div class="title-box"><img src="<?=site_url()?>assets/flowy-master/demo/assets/checksheet.png" width="35px" class="checksheetShow" data-rel='+n+'><div class="checksheet_model modal" id="model_checksheet_'+n+'" data-rel='+n+' >'+checksheetFormMV+'</div><span class="checksheetShowText ml-2" data-rel='+n+'>DICE<color class="grayColor"></color></span> </div></div>';
+                var main_form = '<div class="main_form" id="check_sheet"><div class="title-box"><img src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/dice.svg" width="35px" class="checksheetShow" data-rel='+n+'><div class="checksheet_model modal" id="model_checksheet_'+n+'" data-rel='+n+' >'+checksheetFormMV+'</div><span class="checksheetShowText ml-2" data-rel='+n+'>DICE<color class="grayColor"></color></span> </div></div>';
                     $('form#createFlow').append('<input type="hidden" name="main_form_name['+n+']" id="main_form_name_'+n+'" value="">');
                     $('form#createFlow').append('<input type="hidden" name="is_sequence_wise_audit['+n+']" id="is_sequence_wise_audit_'+n+'" value="">');
                     $('form#createFlow').append('<input type="hidden" name="control_number" id="control_number1" value="">');
@@ -1201,7 +1209,7 @@
                 console.log('node no:'+ n);
                 var userFormMV = document.getElementById("userModel").innerHTML;
                 var users = '<div>\
-                                <div class="title-box"><img class="usersShow" src="<?=site_url()?>assets/flowy-master/demo/assets/users.png" width="35px">\
+                                <div class="title-box"><img class="usersShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/users.svg" width="35px">\
                                     <div class="user_model modal" id="model_user_'+n+'" data-rel="'+n+'" >'+userFormMV+'</div>\
                                 <span class="ml-2" data-rel='+n+'>Users <color class="grayColor"></color></span>\
                                 </div>\
@@ -1234,7 +1242,7 @@
             case 'action':
                 var action = `
                     <div>
-                        <div class="title-box"><img class="actionShow" src="<?=site_url()?>assets/flowy-master/demo/assets/action.png" width="35px">
+                        <div class="title-box"><img class="actionShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/action.svg" width="35px">
                         <span class="ml-2">Action</span>
                         </div>
                     </div>
@@ -1244,7 +1252,7 @@
             case 'approvers':
                 var approverFormMV = document.getElementById("approver_model").innerHTML;
                 var approvers = '<div>\
-                            <div class="title-box"><img class="approversShow" src="<?=site_url()?>assets/flowy-master/demo/assets/approvers.png" width="35px">\
+                            <div class="title-box"><img class="approversShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/approvers.svg" width="35px">\
                                 <div class="approver_model modal" id="model_approver_'+n+'" data-rel="'+n+'" >'+approverFormMV+'</div>\
                                 <span class="ml-2" data-rel='+n+'>Approvers <color class="grayColor"></color></span>\
                             </div>\
@@ -1258,7 +1266,7 @@
                 var alarmMV = document.getElementById("monitor_users_model").innerHTML;
                 var monitorUsers = '\
                     <div>\
-                        <div class="title-box"> <img class="MonitorUserPopup" src="<?=site_url()?>assets/flowy-master/demo/assets/users.png" width="35px">\
+                        <div class="title-box"> <img class="MonitorUserPopup" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/monitor.svg" width="35px">\
                         <div class="monitor_model modal" id="model_monitor_'+n+'" data-rel="'+n+'" >'+alarmMV+'</div>\
                         <span class="ml-2" data-rel='+n+'>Monitor Users <color class="grayColor"></color></span>\
                         </div>\
@@ -1271,7 +1279,7 @@
                 var bulkMV = document.getElementById("bulkUploadModel").innerHTML;
                 var bulk_uplod = '\
                     <div>\
-                        <div class="title-box"><img class="bulkShow" src="<?=site_url()?>assets/flowy-master/demo/assets/bulk_uplod.png" width="35px">\
+                        <div class="title-box"><img class="bulkShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/bulk.svg" width="35px">\
                             <div class="bulk_model modal" id="model_bulk_'+n+'" data-rel="'+n+'" >'+bulkMV+'</div>\
                             <span class="bulkShowText ml-2" data-rel='+n+'>Bulk Upload <color class="grayColor"></color></span>\
                         </div>\
@@ -1283,7 +1291,7 @@
                 var scheduleMV = document.getElementById("scheduleModel").innerHTML;
                 var schedule = '\
                     <div>\
-                        <div class="title-box scheduleDirect"> <img class="scheduleShow" src="<?=site_url()?>assets/flowy-master/demo/assets/event.png" width="35px">\
+                        <div class="title-box scheduleDirect"> <img class="scheduleShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/schedule.svg" width="35px">\
                             <div class="schedule_model modal" id="model_schedule_'+n+'" data-rel="'+n+'" >'+scheduleMV+'</div>\
                             <span class="scheduleShowText ml-2" data-rel='+n+'>Schedule <color class="grayColor"></color></span>\
                         </div>\
@@ -1300,7 +1308,7 @@
                 subFormMV.find('[name="control_number_subform[]"]').attr("id",'control_number_subform'+n);
                 var subHtml = subFormMV.wrap("<div />").html();
                 var sub_form = '<div>\
-                            <div class="title-box"><img class="subForm" src="<?=site_url()?>assets/image_used/sub_form.png" width="35px">\
+                            <div class="title-box"><img class="subForm" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/sub-form.svg" width="35px">\
                                 <div class="sub_form_model modal" id="model_sub_form_'+n+'" data-rel="'+n+'" >'+subHtml+'</div>\
                             <span class="subFormText" data-rel='+n+'>Sub Form <color class="grayColor"></color></span>\
                             </div>\
@@ -1318,7 +1326,7 @@
                 secFormMV.find(':text').attr('data-value', secFormCnt);
                 var secHtml = secFormMV.wrap("<div />").html();
                 var secondary_form = '<div>\
-                            <div class="title-box"><img class="secondaryForm" src="<?=site_url()?>assets/image_used/registration-form.png" width="35px">\
+                            <div class="title-box"><img class="secondaryForm" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/secondary-form.svg" width="35px">\
                                 <div class="secondary_form_model modal" id="model_secondary_form_'+n+'" data-rel="'+n+'" >'+secHtml+'</div>\
                             <span class="" data-rel='+n+'>Secondary Form <color class="grayColor"></color></span>\
                             </div>\
@@ -1333,7 +1341,7 @@
                 secFormMV.find(':text').attr('data-value', secFormCnt);
                 var secHtml = secFormMV.wrap("<div />").html();
                 var information_form = '<div>\
-                    <div class="title-box"><img class="informationForm" src="<?=site_url()?>assets/flowy-master/demo/assets/information_node.png" width="35px">\
+                    <div class="title-box"><img class="informationForm" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/information.svg" width="35px">\
                             <div class="information_form_model modal" id="model_information_form_'+n+'" data-rel="'+n+'" >'+secHtml+'</div>\
                         <span class="" data-rel='+n+'>Information Form <color class="grayColor"></color></span>\
                         </div>\
@@ -1345,7 +1353,7 @@
                 var sapMV = document.getElementById("sapModel").innerHTML;
                 var sap = '\
                     <div>\
-                        <div class="title-box"> <img class="sapShow" src="<?=site_url()?>assets/flowy-master/demo/assets/sap.png" width="35px">\
+                        <div class="title-box"> <img class="sapShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/sap.svg" width="35px">\
                             <div class="sap_model modal" id="model_sap_'+n+'" data-rel="'+n+'" >'+sapMV+'</div>\
                             <span class="sapShowText ml-2" data-rel='+n+'>SAP <color class="grayColor"></color></span>\
                         </div>\
@@ -1357,7 +1365,7 @@
                 var alarmMV = document.getElementById("alarmModel").innerHTML;
                 var alarm = '\
                     <div>\
-                        <div class="title-box"> <img class="alarmShow" src="<?=site_url()?>assets/flowy-master/demo/assets/alarm.png" width="35px">\
+                        <div class="title-box"> <img class="alarmShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/alarm.svg" width="35px">\
                             <div class="alarm_model modal" id="model_alarm_'+n+'" data-rel="'+n+'" >'+alarmMV+'</div>\
                             <span class="alarmShowText ml-2" data-rel='+n+'>Alarm <color class="grayColor"></color></span>\
                         </div>\
@@ -1369,7 +1377,7 @@
                 var machineMV = document.getElementById("machineModel").innerHTML;
                 var machine = '\
                     <div>\
-                        <div class="title-box"> <img class="machineShow" src="<?=site_url()?>assets/flowy-master/demo/assets/resource.png" width="35px">\
+                        <div class="title-box"> <img class="machineShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/machine.svg" width="35px">\
                             <div class="machine_model modal" id="model_machine_'+n+'" data-rel="'+n+'" >'+machineMV+'</div>\
                             <span class="machineShowText ml-2" data-rel='+n+'>Machine <color class="grayColor"></color></span>\
                         </div>\
@@ -1381,7 +1389,7 @@
                 var withdrawMV = document.getElementById("procesCategorisationModel").innerHTML;
                 var withdraw = '\
                     <div>\
-                        <div class="title-box processCategoriRedirect"> <img class="categorisationShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Withdraw.png" width="35px">\
+                        <div class="title-box processCategoriRedirect"> <img class="categorisationShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/categorisation.svg" width="35px">\
                             <div class="categorisation_model modal" id="model_categorisation_'+n+'" data-rel="'+n+'" >'+withdrawMV+'</div>\
                             <span class="categorisationShowText ml-2" data-rel='+n+'>Process Categorisation <color class="grayColor"></color></span>\
                         </div>\
@@ -1393,7 +1401,7 @@
                 var nonConfirmativeMV = document.getElementById("processTerminateModel").innerHTML;
                 var non_conformity = '\
                     <div>\
-                        <div class="title-box processTermiDirect"> <img class="terminateShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Non_Conformity.png" width="35px">\
+                        <div class="title-box processTermiDirect"> <img class="terminateShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/terminate.svg" width="35px">\
                             <div class="terminate_model modal" id="model_terminate_'+n+'" data-rel="'+n+'" >'+nonConfirmativeMV+'</div>\
                             <span class="terminateShowText ml-2" data-rel='+n+'>Process Terminate <color class="grayColor"></color></span>\
                         </div>\
@@ -1406,7 +1414,7 @@
                 var deviation = `
                     <div>
                         <div class="title-box IfBlockRedirect">
-                            <img src="<?=site_url()?>assets/flowy-master/demo/assets/Deviation.png" width="35px"> If block
+                            <img src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/if-block.svg" width="35px"> If block
                         </div>
                         <div class="ifb_model modal" id="ifb_model_${n}" data-rel="${n}" >${ifbMV}</div>
                     </div>
@@ -1426,7 +1434,7 @@
                 var materialMV = document.getElementById("materialModel").innerHTML;
                 var material = '\
                     <div>\
-                        <div class="title-box"> <img class="materialShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Material.png" width="35px">\
+                        <div class="title-box"> <img class="materialShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/material.svg" width="35px">\
                             <div class="material_model modal" id="model_material_'+n+'" data-rel="'+n+'" >'+materialMV+'</div>\
                             <span class="materialShowText ml-2" data-rel='+n+'>Material <color class="grayColor"></color></span>\
                         </div>\
@@ -1438,7 +1446,7 @@
                 var methodMV = document.getElementById("methodModel").innerHTML;
                 var method = '\
                     <div>\
-                        <div class="title-box"> <img class="methodShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Method.png" width="35px">\
+                        <div class="title-box"> <img class="methodShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/method.svg" width="35px">\
                             <div class="method_model modal" id="model_method_'+n+'" data-rel="'+n+'" >'+methodMV+'</div>\
                             <span class="methodShowText ml-2" data-rel='+n+'>Method <color class="grayColor"></color></span>\
                         </div>\
@@ -1450,7 +1458,7 @@
                 var squentialApproverMV = document.getElementById("squentialApproverModel").innerHTML;
                 var squentialApprover = '\
                     <div>\
-                        <div class="title-box"> <img class="seqApprovalShow" src="<?=site_url()?>assets/flowy-master/demo/assets/squential_approver.svg" width="35px">\
+                        <div class="title-box"> <img class="seqApprovalShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/seq-approver.svg" width="35px">\
                             <div class="sa_model modal" id="sa_model_'+n+'" data-rel="'+n+'" >'+squentialApproverMV+'</div>\
                             <span class="seqApprovalShowText ml-2" data-rel='+n+'>Squential Approver <color class="grayColor"></color></span>\
                         </div>\
@@ -1472,7 +1480,7 @@
                 // console.log(botMV);
                 var bot = '\
                     <div>\
-                        <div class="title-box"> <img class="botShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Bot_Powered_by_Robocorp.png" width="35px">\
+                        <div class="title-box"> <img class="botShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/bot.svg" width="35px">\
                             <div class="bot_model modal" id="model_bot_'+n+'" data-rel="'+n+'" >'+botMV+'</div>\
                             <span class="botShowText ml-2" data-rel='+n+'>Bot <color class="redColor"></color></span>\
                         </div>\
@@ -1493,7 +1501,7 @@
                 var notifyMV = document.getElementById("notifyModel").innerHTML;
                 var notify = '\
                     <div>\
-                        <div class="title-box"> <img class="notifyShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Notification.png" width="35px">\
+                        <div class="title-box"> <img class="notifyShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/notify.svg" width="35px">\
                             <div class="notify_model modal" id="model_notify_'+n+'" data-rel="'+n+'" >'+notifyMV+'</div>\
                             <span class="notifyShowText ml-2" data-rel='+n+'>Notify <color class="grayColor"></color></span>\
                         </div>\
@@ -1505,7 +1513,7 @@
                 var dnotifyMV = document.getElementById("dNotifyModel").innerHTML;
                 var dnotify = '\
                     <div>\
-                        <div class="title-box"> <img class="dnotifyShow" src="<?=site_url()?>assets/flowy-master/demo/assets/delayNotification.png" width="35px">\
+                        <div class="title-box"> <img class="dnotifyShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/delay-notify.svg" width="35px">\
                             <div class="dnotify_model modal" id="model_dnotify_'+n+'" data-rel="'+n+'" >'+dnotifyMV+'</div>\
                             <span class="dnotifyShowText ml-2" data-rel='+n+'>Delay Notify <color class="grayColor"></color></span>\
                         </div>\
