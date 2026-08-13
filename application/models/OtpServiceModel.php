@@ -74,24 +74,24 @@ class OtpServiceModel extends CI_Model
                 'label'    => '+91',
                 'flag'     => 'in.png',
             ],
-            [
-                'code'     => '+971',
-                'name'     => 'UAE',
-                'label'    => '+971',
-                'flag'     => 'ae.png',
-            ],
-            [
-                'code'     => '+81',
-                'name'     => 'Japan',
-                'label'    => '+81',
-                'flag'     => 'jp.png',
-            ],
-            [
-                'code'     => '+1',
-                'name'     => 'USA',
-                'label'    => '+1',
-                'flag'     => 'us.png',
-            ],
+            // [
+            //     'code'     => '+971',
+            //     'name'     => 'UAE',
+            //     'label'    => '+971',
+            //     'flag'     => 'ae.png',
+            // ],
+            // [
+            //     'code'     => '+81',
+            //     'name'     => 'Japan',
+            //     'label'    => '+81',
+            //     'flag'     => 'jp.png',
+            // ],
+            // [
+            //     'code'     => '+1',
+            //     'name'     => 'USA',
+            //     'label'    => '+1',
+            //     'flag'     => 'us.png',
+            // ],
         ];
 
         $codes = [];
