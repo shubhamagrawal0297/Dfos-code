@@ -616,18 +616,18 @@ $login_logo = $logo_data['login_logo'];
 
 				showFieldError(otpErrorContainer, (response && response.message) || 'Invalid OTP. Please try again.');
 
-				// Locked or expired sessions can't be retried — clear the boxes (keeping
-				// the error message visible). On attempt lockout, start the resend cooldown.
-				if (statusCode === 410 || statusCode === 423 || statusCode === 429) {
-					clearOtpDigits();
+				//@kiran@14082026#mobileOtpLogin - Clear OTP boxes on any failed verify (including invalid OTP)
+				clearOtpDigits();
+				otpInputs[0].focus();
+
+				// On attempt lockout, start the resend cooldown from API lockout_seconds.
+				if (statusCode === 429) {
 					var lockoutSeconds = response && response.Root && response.Root.lockout_seconds
 						? parseInt(response.Root.lockout_seconds, 10)
 						: 0;
-					if (statusCode === 429 && lockoutSeconds > 0) {
+					if (lockoutSeconds > 0) {
 						startResendTimer(lockoutSeconds);
 					}
-				} else {
-					otpInputs[0].focus();
 				}
 			});
 		});

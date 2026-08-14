@@ -221,16 +221,24 @@ class OtpServiceModel extends CI_Model
         $otp       = $this->generateOtpCode();
         $expiresAt = date('Y-m-d H:i:s', strtotime('+' . self::OTP_EXPIRY_MINUTES . ' minutes'));
 
-        $this->db->where('id', $session->id)->update('mobile_otp_sessions', [
+        //@kiran@14082026#mobileOtpLogin - Keep attempts across normal resends; reset only after lockout window ends
+        $hadHitMaxAttempts = ((int) $session->is_locked === 1
+            || (int) $session->attempts >= (int) $session->max_attempts);
+
+        $updateData = [
             'otp_hash'     => password_hash($otp, PASSWORD_BCRYPT),
-            'attempts'     => 0,
             'is_locked'    => 0,
             'resend_count' => $session->resend_count + 1,
             'expires_at'   => $expiresAt,
             'ip_address'   => $ipAddress,
             'device_type'  => $this->normalizeDeviceType($params['device_type'] ?? null) ?: $session->device_type,
             'updated_at'   => date('Y-m-d H:i:s'),
-        ]);
+        ];
+        if ($hadHitMaxAttempts) {
+            $updateData['attempts'] = 0;
+        }
+
+        $this->db->where('id', $session->id)->update('mobile_otp_sessions', $updateData);
 
         $this->logDispatchEvent($session->mobile_number, $session->country_code, $ipAddress, 'resend', $sessionToken);
 
@@ -532,7 +540,8 @@ class OtpServiceModel extends CI_Model
 
     /**
      * Remaining lockout seconds for an attempt-locked session (not invalidated).
-     * Uses updated_at as the lock start time.
+     * Uses updated_at as the lock start time. Only is_locked=1 counts as lockout
+     * (attempts alone must not restart the timer after a post-lockout resend).
      */
     private function getAttemptLockoutRemainingSeconds($session)
     {
@@ -540,8 +549,7 @@ class OtpServiceModel extends CI_Model
             return 0;
         }
 
-        $isAttemptLocked = ((int) $session->is_locked === 1 || (int) $session->attempts >= (int) $session->max_attempts)
-            && empty($session->invalidated_at);
+        $isAttemptLocked = ((int) $session->is_locked === 1) && empty($session->invalidated_at);
 
         if (!$isAttemptLocked) {
             return 0;
