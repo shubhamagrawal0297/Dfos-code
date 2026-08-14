@@ -1045,10 +1045,10 @@ Class Form_task_model extends CI_Model {
             $this->db->where("sts.is_auditable",1);
 
             //Match user in ifblock users
+            //@kiran@14082026 - Use FIND_IN_SET instead of LIKE so user 8 does not match ifblock_users 81/18/80 (same fix as assigned_users ticket 98953) - The **"Task to Me"** section in the **Visitor** module is displaying tasks that were not assigned to the selected person
             $this->db->group_start();
-            $this->db->where('sts.ifblock_users IS NOT NULL');
-            $this->db->like('sts.ifblock_users', $arg->user_id, 'both');
-            $this->db->or_where('sts.ifblock_users IS NULL');
+            $this->db->where('sts.ifblock_users IS NULL');
+            $this->db->or_where("FIND_IN_SET('".$arg->user_id."', sts.ifblock_users) !=", 0);
             $this->db->group_end();
             //Code commented @kiran@29012024
             /*$this->db->group_start();
@@ -1077,10 +1077,10 @@ Class Form_task_model extends CI_Model {
             $this->db->where("sts.is_auditable",1); //@kiran@14042025-Wrong NC card visible to all secondary form users in task to me completed filter
 
             //@kiran@10032025 - Improvement - In the 'Task to Me' section of the secondary audit list, only assigned audits should be shown to the user in the completed filter.
+            //@kiran@14082026 - FIND_IN_SET instead of LIKE (substring false positives e.g. 8 vs 81)
             $this->db->group_start();
-            $this->db->where('sts.ifblock_users IS NOT NULL');
-            $this->db->like('sts.ifblock_users', $arg->user_id, 'both');
-            $this->db->or_where('sts.ifblock_users IS NULL');
+            $this->db->where('sts.ifblock_users IS NULL');
+            $this->db->or_where("FIND_IN_SET('".$arg->user_id."', sts.ifblock_users) !=", 0);
             $this->db->group_end();
             //End
             
@@ -1549,7 +1549,6 @@ Class Form_task_model extends CI_Model {
     public function getSecondaryCountsApi($arg){
         $user_id = (int) $arg->user_id;
         $module_id = (int) $arg->module_id;
-        $user_like = $this->db->escape_like_str((string) $user_id);
 
         $sql = "
             SELECT COUNT(DISTINCT a.fvf_main_audit_id) AS total
@@ -1577,8 +1576,8 @@ Class Form_task_model extends CI_Model {
                     OR (sf.is_approval_required = 1 AND a.approve_status = 1)
                 )
                 AND (
-                    (sts.ifblock_users IS NOT NULL AND sts.ifblock_users LIKE '%{$user_like}%')
-                    OR sts.ifblock_users IS NULL
+                    sts.ifblock_users IS NULL
+                    OR FIND_IN_SET({$user_id}, sts.ifblock_users) != 0
                 )
                 AND NOT EXISTS (
                     SELECT 1
