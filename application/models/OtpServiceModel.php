@@ -346,12 +346,18 @@ class OtpServiceModel extends CI_Model
         //@kiran@24072026#mobileOtpLogin - Same login payload shape as api/v1/login (Root + data)
         $loginPayload = $this->buildAppLoginPayload($user, $token, $params['device_type'] ?? null);
 
+        //@kiran@14082026#mobileOtpLogin - Mobile OTP already authenticates; skip MFA / password screens
+        $loginPayload['enable_mfa'] = '0';
+        $loginPayload['enable_password'] = '0';
+        $loginPayload['is_new_password'] = '0';
+        $loginPayload['is_reset_password'] = '0';
+
         if ($user->is_companyselect_screen) {
             // Same session bootstrap admin/login/UserLoginController::loginAction() uses
             // before sending a browser to the company-selection screen.
             $this->session->set_userdata('login_email_id', $user->email);
             $this->session->set_userdata('login_user_id', $user->user_id);
-            $this->session->set_userdata('is_sociallogin', false);
+            $this->session->set_userdata('is_sociallogin', 'mobile');
 
             $loginPayload['is_companyselect_screen'] = 1;
             $loginPayload['redirect_url'] = site_url('admin/user/outlook/OutlookLoginController/selectCompany');
@@ -359,24 +365,11 @@ class OtpServiceModel extends CI_Model
             return $this->result(true, 200, 'OTP verified successfully.', $loginPayload);
         }
 
-        // Mirrors the existing email-OTP (MFA) flow: enforce the 90-day password
-        // policy before establishing a session — see api/v4/UserController::verify_otp_post().
-        if ($user->enable_password == 1) {
-            $encryptUserId = $this->User->checkPasswordChange($user);
-            if ($encryptUserId) {
-                $loginPayload['is_new_password'] = '1';
-                $loginPayload['is_new_password_90'] = '1';
-                $loginPayload['is_new_password_Msg'] = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
-                $loginPayload['redirect_url'] = site_url('user/reset/newpassword/' . $encryptUserId);
-
-                return $this->result(true, 200, 'OTP verified successfully.', $loginPayload);
-            }
-        }
-
         // Setting type=otp makes process_login() RETURN a redirect URL (while still
         // establishing the web session cookie for browser clients) instead of issuing
         // an HTTP redirect itself — the same contract the existing email-OTP flow relies
         // on. Native apps ignore redirect_url and just use the Authorization token above.
+        // Password expiry / MFA screens are intentionally skipped for mobile OTP login.
         $user->type = 'otp';
         $redirectUrl = $this->User->process_login($user);
         $loginPayload['redirect_url'] = $redirectUrl;
