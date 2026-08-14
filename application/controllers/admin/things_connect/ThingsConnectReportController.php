@@ -1986,7 +1986,7 @@
                 'todate' => $todate,
                 'line_id' => $line_id
             ];
-            $this->data['search_data']->line_id = !empty($line_id) ? $line_id : 'Winding Line 1';
+            $this->data['search_data']->line_id = !empty($line_id) ? $line_id : '';
 
             $this->load->view('things_connect/report/picl/winding_line_tracebility_report', $this->data);
         }
