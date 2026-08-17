@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require FCPATH.'vendor/autoload.php';
 use Jumbojett\OpenIDConnectClient;
 use Firebase\JWT\JWT;

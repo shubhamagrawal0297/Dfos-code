@@ -1,5 +1,8 @@
 <?php 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require APPPATH . '/libraries/REST_Controller.php';
 //@kiran@09092025#ncassigntab_itc
 class FormNCassignApiController extends REST_Controller {

@@ -1,6 +1,9 @@
 <?php 
 //@kiran@16092024#newsubmissionapi
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 ini_set('display_errors',1);
 require APPPATH . '/libraries/REST_Controller.php';
 

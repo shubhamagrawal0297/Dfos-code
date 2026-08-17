@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 //@kiran@02042025-Feature - 380432 - Sign in With Google SSG (same as outlook)
 class GoogleLoginNewController extends CI_Controller {
 
