@@ -53,7 +53,7 @@ $font_color = "#45464E";
 		<link href="<?=site_url();?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
 		<!--end::Base Styles -->
 		<!-- <link rel="shortcut icon" href="<?=site_url();?>assets/image_used/favicon.png" /> -->
-		<link rel="shortcut icon" href="<?=$login_logo;?>" />
+		<link rel="shortcut icon" href="<?=getFavIcon();?>" />
 		<link href="<?=site_url();?>assets/css/custom.css?<?=time();?>" rel="stylesheet" type="text/css" />
 
 		<!-- //@kiran@12082025#sidebardesign -->
