@@ -86,7 +86,13 @@ class CronJobDellortoReportController extends CI_Controller {
         //echo $url;
         $response = $this->Sitefunction->callAPI("GET",$url,"",$Authorization,"return_status");
       //echo "<pre>";print_r($response);exit();
-       $delComConn = mysqli_connect("34.93.224.200","prem","dfos@123","dfos_dellorto_combined_db");
+        $this->config->load('integrations', true);
+        $delComConn = mysqli_connect(
+            $this->config->item('dellorto_db_host', 'integrations'),
+            $this->config->item('dellorto_db_user', 'integrations'),
+            $this->config->item('dellorto_db_password', 'integrations'),
+            $this->config->item('dellorto_db_name', 'integrations')
+        );
       //$deleteData=$delComConn->query("TRUNCATE TABLE dellorto_plan_production_data");
      //exit;
         foreach($response->Root as $res)

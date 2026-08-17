@@ -369,7 +369,13 @@ class BotModel extends CI_Model{
     // @maulik@31012025 ## bot_credentials
     public function botCredentials()
     {
-        return array("username" => "bot_engine", "password" => ")zY^D9z=5;j`vHyh");
+        $CI =& get_instance();
+        $CI->config->load('integrations', true);
+
+        return array(
+            "username" => $CI->config->item('bot_engine_username', 'integrations'),
+            "password" => $CI->config->item('bot_engine_password', 'integrations'),
+        );
     }
 
     //@kiran@16052025 - Duplicate dag_run_id in airflow resolved

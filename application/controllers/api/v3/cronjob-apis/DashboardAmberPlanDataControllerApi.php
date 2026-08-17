@@ -59,7 +59,13 @@ class DashboardAmberPlanDataControllerApi extends REST_Controller {
     /*@prem @05072024 dellorto status udpate */
     public function amberPlanProductionData_get()
     {
-        $conn = mysqli_connect("34.93.31.170","amber-bidevloper","Xplot@321","techfile_ifactory_tf");
+        $this->config->load('integrations', true);
+        $conn = mysqli_connect(
+            $this->config->item('amber_db_host', 'integrations'),
+            $this->config->item('amber_db_user', 'integrations'),
+            $this->config->item('amber_db_password', 'integrations'),
+            $this->config->item('amber_db_name', 'integrations')
+        );
 
         $otherdb = $this->load->database('otherdb', TRUE);
 

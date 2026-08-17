@@ -269,11 +269,11 @@ class UserController extends REST_Controller
 
     public function sampleApi_post()
     {
-        // Database connection
-        $host = '34.93.224.200'; // Your database host
-        $dbname = 'techfile_ifactory_tf'; // Your database name
-        $username = 'root'; // Your database username
-        $password = 'Dfos@123'; // Your database password
+        $this->config->load('integrations', true);
+        $host = $this->config->item('sample_api_db_host', 'integrations');
+        $dbname = $this->config->item('sample_api_db_name', 'integrations');
+        $username = $this->config->item('sample_api_db_user', 'integrations');
+        $password = $this->config->item('sample_api_db_password', 'integrations');
 
         try {
             $conn = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);

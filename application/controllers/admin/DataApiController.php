@@ -836,9 +836,10 @@ class DataApiController extends CI_Controller
 
             // Trigger bot if bot URL is provided
             if(!empty($botUrl)) {
+                $botEngineCreds = $this->getBotEngineCredentials();
                 $botTrigger = "
-                    \$apiUser = 'bot_engine';
-                    \$apiPass = ')zY^D9z=5;j`vHyh';
+                    \$apiUser = " . var_export($botEngineCreds['username'], true) . ";
+                    \$apiPass = " . var_export($botEngineCreds['password'], true) . ";
 
                     \$ch = curl_init('{$botUrl}');
                     curl_setopt(\$ch, CURLOPT_RETURNTRANSFER, true);
@@ -1901,8 +1902,9 @@ PHP;
                 $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
             }
             
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             // cURL init
             $ch = curl_init($url);
 
@@ -2076,19 +2078,11 @@ PHP;
             } else {
                 $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
             }
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             // cURL init
             $ch = curl_init($url);
-
-            /*curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_POST, true);
-            //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                "Content-Type: application/json",
-                "Authorization: Basic " . base64_encode("bot_engine:)zY^D9z=5;j`vHyh")
-            ]);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);*/
 
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');
@@ -2179,8 +2173,9 @@ PHP;
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             
             $ch = curl_init($checkUrl);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -2309,8 +2304,9 @@ PHP;
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             
             $ch = curl_init($checkUrl);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -3719,6 +3715,16 @@ PHP;
         http_response_code($httpCode);
         header('Content-Type: application/json');
         echo json_encode($payload);
+    }
+
+    private function getBotEngineCredentials()
+    {
+        $this->config->load('integrations', true);
+
+        return [
+            'username' => $this->config->item('bot_engine_username', 'integrations'),
+            'password' => $this->config->item('bot_engine_password', 'integrations'),
+        ];
     }
 
 }
