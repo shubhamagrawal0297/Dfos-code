@@ -2114,7 +2114,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     endif;
     
                     // Generate new file name
-                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $imgcmEx[1];
+                    $newFileName = strtotime(CURRENT_DATETIME) . random_int(10, 50) . '.' . $imgcmEx[1];
                     $newImagePath = $upload_path . $newFileName;
     
                     // Attempt to copy the file
@@ -2152,7 +2152,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     endif;
     
                     // Generate new file name
-                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $imgcmEx[1];
+                    $newFileName = strtotime(CURRENT_DATETIME) . random_int(10, 50) . '.' . $imgcmEx[1];
                     $newImagePath = $upload_path . $newFileName;
     
                     // Attempt to copy the file
@@ -2173,7 +2173,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $answerExattach = explode('.', $value->answer);
                 if (count($answerExattach) >= 2) {
                     // Generate new file name
-                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $answerExattach[1];
+                    $newFileName = strtotime(CURRENT_DATETIME) . random_int(10, 50) . '.' . $answerExattach[1];
                     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answertype_attachment/";
                     $newImagePath = $upload_path . $newFileName;
                     // Attempt to copy the file

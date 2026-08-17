@@ -43,7 +43,7 @@ class ImageUpload extends CI_Model
         // Generate a unique image name if not provided
         if ($imagename === null) {
             $curr_time = time(); // Use `time()` instead of `strtotime(CURRENT_DATETIME)` for simplicity
-            $imagename = $curr_time . rand(10, 50) . '.' . $fileType;
+            $imagename = $curr_time . random_int(10, 50) . '.' . $fileType;
         }
 
         // Ensure the target directory exists
@@ -87,7 +87,7 @@ class ImageUpload extends CI_Model
         } else {
             $ext = explode(".", $file);
             $curr_time = strtotime(CURRENT_DATETIME);
-            $imagename = $curr_time . rand(10, 50) . "." . end($ext);
+            $imagename = $curr_time . random_int(10, 50) . "." . end($ext);
         }
 
         $movefilename = $path . $imagename;
@@ -130,7 +130,7 @@ class ImageUpload extends CI_Model
         } else {
             $ext = explode(".", $file);
             $curr_time = strtotime(CURRENT_DATETIME);
-            $imagename = $curr_time . rand(10, 50) . "." . end($ext);
+            $imagename = $curr_time . random_int(10, 50) . "." . end($ext);
         }
 
         $movefilename = $path . $imagename;
@@ -231,7 +231,7 @@ class ImageUpload extends CI_Model
         else :
             $timestamp = time();
             $extension = pathinfo($original_name, PATHINFO_EXTENSION);
-            $random_string = rand(10, 50);
+            $random_string = random_int(10, 50);
             $new_filename = $timestamp . $random_string . '.' . $extension;
         endif;
         if ($is_date === 1) :
@@ -312,7 +312,7 @@ class ImageUpload extends CI_Model
         else :
             $timestamp = time();
             $extension = pathinfo($original_name, PATHINFO_EXTENSION);
-            $random_string = rand(10, 50);
+            $random_string = random_int(10, 50);
             $new_filename = $timestamp . $random_string . '.' . $extension;
         endif;
 
@@ -399,7 +399,7 @@ class ImageUpload extends CI_Model
             else :
                 $timestamp = time();
                 $extension = pathinfo($original_name, PATHINFO_EXTENSION);
-                $random_string = rand(10, 50);
+                $random_string = random_int(10, 50);
                 $new_filename = $timestamp . $random_string . '.' . $extension;
             endif;
            

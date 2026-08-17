@@ -1860,7 +1860,7 @@ PHP;
         // Suppose you already handled upload
         $filePath = base_url('uploads/botApis/' . $api_name);
         $miliseconds = substr(str_replace('.', '', microtime(true)), -3); 
-        $randomNo = rand(100, 999);
+        $randomNo = random_int(100, 999);
         $dag_run_id = $miliseconds.$randomNo;
         // Prepare payload (replace null with empty string)
         if($edit_file && $edit_file != ''){

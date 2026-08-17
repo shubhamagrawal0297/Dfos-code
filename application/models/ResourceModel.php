@@ -65,7 +65,7 @@ Class ResourceModel extends CI_Model
                 }
                 for ($i = 0; $i < $image_count; $i++) 
                 {
-                    $file_config['file_name'] = md5(time() . rand());
+                    $file_config['file_name'] = md5(time() . random_int(100000, 999999));
                     $_FILES['Upload_Image']['name'] = $_FILES['images']['name'][$i];
                     $_FILES['Upload_Image']['type'] = $_FILES['images']['type'][$i];
                     $_FILES['Upload_Image']['tmp_name'] = $_FILES['images']['tmp_name'][$i];

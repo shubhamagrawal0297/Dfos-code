@@ -111,7 +111,7 @@ class FormQuestionCreateController extends CI_Controller {
         $row_number = $this->input->post('row_number');
         if (!$row_number) {
             // Generate a unique ID for new rows
-            $row_number = time() . rand(100, 999);
+            $row_number = time() . random_int(100, 999);
         }
         // Generate a temporary field ID for new rows
         $temp_field_id = 'temp_' . time();

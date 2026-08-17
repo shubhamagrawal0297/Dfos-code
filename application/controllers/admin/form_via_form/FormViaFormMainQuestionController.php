@@ -1020,7 +1020,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . random_int(10, 50) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -1132,7 +1132,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . random_int(10, 50) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -3563,7 +3563,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . random_int(10, 50) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -3726,7 +3726,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . random_int(10, 50) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -4207,7 +4207,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . random_int(10, 50) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -4402,7 +4402,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . random_int(10, 50) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {

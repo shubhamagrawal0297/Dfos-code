@@ -7,7 +7,7 @@ $answer_options = isset($answer_options) ? $answer_options : [];
 
 // Generate empty row template for JavaScript
 $empty_row_html = '';
-$new_random_id = 'new_'.time().rand(10,100);
+$new_random_id = 'new_'.time().random_int(10,100);
 ob_start();
 ?>
 <tr class="new-option-row">

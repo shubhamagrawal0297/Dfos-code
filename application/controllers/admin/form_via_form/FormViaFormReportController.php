@@ -321,7 +321,7 @@ class FormViaFormReportController extends CI_Controller
             $excel_row++;
         }
         //download code
-        $name = "Consolidated_Report_" . substr(md5(uniqid(rand(1, 6))), 0, 10);
+        $name = "Consolidated_Report_" . substr(md5(uniqid('', true)), 0, 10);
         $object_writer = PHPExcel_IOFactory::createWriter($object, 'Excel5');
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="' . $name . '.xls"');
@@ -4030,7 +4030,7 @@ class FormViaFormReportController extends CI_Controller
         $fileName = $auditData->form_unique_number ? $auditData->form_unique_number : $audit_id;
         $zipTmpDir = "uploads/form_via_form/tmp_zip/";
         if (!is_dir($zipTmpDir))
-            mkdir($zipTmpDir, 0777, true);
+            mkdir($zipTmpDir, 0755, true);
         $zipName = $fileName . '.zip';
         $zipPath = $zipTmpDir . $zipName;
 
@@ -4064,7 +4064,6 @@ class FormViaFormReportController extends CI_Controller
 
                 readfile($zipPath);
                 // Clean up the zip file after download
-                @chmod($zipPath, 0777);
                 @unlink($zipPath);
                 exit;
             } else {

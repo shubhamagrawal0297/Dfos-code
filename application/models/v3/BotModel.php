@@ -382,7 +382,7 @@ class BotModel extends CI_Model{
     function getDagRunID($audit_date) {
         $audit_date_utc = strtotime(gmdate('Y-m-d\TH:i:s\Z', strtotime($audit_date)));
         $miliseconds = substr(str_replace('.', '', microtime(true)), -3); // Ensures 3 digits without a dot
-        $randomNo = rand(100, 999);
+        $randomNo = random_int(100, 999);
         $dagRunID = (string) $audit_date_utc . $miliseconds . $randomNo;
         return $dagRunID;
     }

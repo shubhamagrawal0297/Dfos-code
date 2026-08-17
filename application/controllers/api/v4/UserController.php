@@ -221,7 +221,7 @@ class UserController extends REST_Controller
     private function generate_and_send_otp($user_id, $email)
     {
         // Generate a 6-digit OTP
-        $otp = rand(100000, 999999);
+        $otp = random_int(100000, 999999);
         //$otp = 278715;
         // Set expiration time for 10 minutes from now
         $expiry_time = date('Y-m-d H:i:s', strtotime('+10 minutes'));

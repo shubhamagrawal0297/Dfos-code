@@ -1380,7 +1380,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     <?php
                                     foreach ($answerMultipleImage as $img) {
                                         if ($img) {
-                                            $imgClass = $value->fvf_main_field_id . '_' . $uniqueSectionCount . '_' . $uniqueQuestionCount . '_' . rand(1, 1000) . '_' . strtotime("now");
+                                            $imgClass = $value->fvf_main_field_id . '_' . $uniqueSectionCount . '_' . $uniqueQuestionCount . '_' . random_int(1, 1000) . '_' . strtotime("now");
                                     ?>
                                             <div class="image-container attachment_preview_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> <?= $imgClass ?>_div">
                                                 <img title="Click here to preview" src="<?= $img ?>" onclick="showDetails('<?= $img ?>')" alt="Image" class="img_preview mr-2">
@@ -2010,7 +2010,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             if ($answerImage) {
                                 foreach ($answerImageUrl as $ansImg) {
                                     if ($ansImg) {
-                                        $imgClass = $value->fvf_main_field_id . '_' . $uniqueSectionCount .'_' . $uniqueQuestionCount . '_' . rand(1, 1000) . '_' . strtotime("now");
+                                        $imgClass = $value->fvf_main_field_id . '_' . $uniqueSectionCount .'_' . $uniqueQuestionCount . '_' . random_int(1, 1000) . '_' . strtotime("now");
                             ?>
                                         <div class="image-container answer_attachment_preview_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> <?= $imgClass ?>_div">
                                             <img title="Click here to preview" src="<?= $ansImg ?>" onclick="showDetails('<?= $ansImg ?>')" alt="Image" class="img_preview mr-2">

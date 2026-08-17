@@ -780,7 +780,7 @@ class DigitaltwinController extends CI_Controller {
                         $file = $_FILES['model_image']['name'][$key];
                         $ext = explode(".",$file);
                         $curr_time = strtotime(CURRENT_DATETIME);
-                        $imagename = $curr_time.rand(10,50).".".$ext[1];
+                        $imagename = $curr_time.random_int(10,50).".".$ext[1];
                         $movefilename = $upload_path.$imagename;
                         $array_cmd = array("pathInfo"=>$upload_path);
                         $this->Sitefunction->createDirectoryMultiple($array_cmd);
@@ -1173,7 +1173,7 @@ class DigitaltwinController extends CI_Controller {
                         $file = $_FILES['model_image']['name'][$key];
                         $ext = explode(".",$file);
                         $curr_time = strtotime(CURRENT_DATETIME);
-                        $imagename = $curr_time.rand(10,50).".".$ext[1];
+                        $imagename = $curr_time.random_int(10,50).".".$ext[1];
                         $movefilename = $upload_path.$imagename;
                         $array_cmd = array("pathInfo"=>$upload_path);
                         $this->Sitefunction->createDirectoryMultiple($array_cmd);

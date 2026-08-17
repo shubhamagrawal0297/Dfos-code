@@ -1003,8 +1003,7 @@ class SiteFunction extends CI_Model
             $initialPath = $initialPath . $paths . '/';
             if (!file_exists(FCPATH . $initialPath)) {
 
-                mkdir(FCPATH . $initialPath, 0777);
-                chmod(FCPATH . $initialPath, 0777); //Set Permission
+                mkdir(FCPATH . $initialPath, DIR_WRITE_MODE);
 
                 $content = "<!DOCTYPE html><html><head>
                     <title>403 Forbidden</title></head>

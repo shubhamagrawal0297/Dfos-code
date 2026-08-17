@@ -38,7 +38,7 @@ Class FormViaFormQRCodeModel extends CI_Model
     public function generateFvfQRcodes($qrdata){
         $codeContents = json_encode($qrdata);
         $imagedir = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/qrcodes/";
-        $image_name = time().rand(0,100).".png";
+        $image_name = time().random_int(0,100).".png";
         $data['codeContents'] = $codeContents;
         $data['image_name'] = $image_name;
         $data['imagedir'] = $imagedir;
@@ -110,7 +110,7 @@ Class FormViaFormQRCodeModel extends CI_Model
     public function generateFvfAreaQRcodes($qrdata){
         $codeContents = json_encode($qrdata);
         $imagedir = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/areaqrcodes/";
-        $image_name = time().rand(0,100).".png";
+        $image_name = time().random_int(0,100).".png";
         $data['codeContents'] = $codeContents;
         $data['image_name'] = $image_name;
         $data['imagedir'] = $imagedir;
