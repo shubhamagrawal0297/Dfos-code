@@ -4108,5 +4108,6 @@ $route['admin/winding/line/tracebility/report/filter'] = 'admin/things_connect/T
 // end
 // @Nilesh@18082026## - api for module wise submission data
 $route['api/v4/module/submission/data/get'] = 'api/v4/OpenApiController/moduleSubmissionData';
+$route['api/v4/module/user/submission/data/get'] = 'api/v4/OpenApiController/moduleUserSubmissionData';
 // end
 ?>
