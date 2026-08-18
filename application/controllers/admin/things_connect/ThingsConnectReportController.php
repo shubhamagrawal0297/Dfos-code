@@ -2015,16 +2015,6 @@
             ];
             $orderColumn = $columnMap[$orderColumnIndex] ?? 'loss_start_time';
 
-            $arg_total = [
-                'fromdate' => $fromdate,
-                'todate' => $todate,
-                'line_id' => $line_id,
-                'is_total' => 1,
-                'is_limit' => 0,
-                'searchValue' => ''
-            ];
-            $totalRecords = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg_total);
-
             $arg = [
                 'fromdate' => $fromdate,
                 'todate' => $todate,
@@ -2038,9 +2028,26 @@
             ];
             $records = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg);
 
-            $arg['is_limit'] = 0;
-            $arg['is_total'] = 1;
-            $totalRecordsWithFilter = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg);
+            $totalRecordsWithFilter = 0;
+            if (!empty($records)) {
+                $totalRecordsWithFilter = intval($records[0]->_dt_total ?? 0);
+                foreach ($records as $row) {
+                    unset($row->_dt_total);
+                }
+            }
+
+            if ($searchValue === '') {
+                $totalRecords = $totalRecordsWithFilter;
+            } else {
+                $totalRecords = $this->ThingsConnectReportModel->windingLineTracebilityReportData([
+                    'fromdate' => $fromdate,
+                    'todate' => $todate,
+                    'line_id' => $line_id,
+                    'is_total' => 1,
+                    'is_limit' => 0,
+                    'searchValue' => ''
+                ]);
+            }
 
             $response = [
                 'draw' => $draw,

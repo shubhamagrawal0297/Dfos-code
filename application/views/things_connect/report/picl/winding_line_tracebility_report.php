@@ -961,8 +961,8 @@ $this->load->view("layout/header");
 
 	function cb(start, end) {
 		$('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
-		$('#fromdate').attr('value', start.format('MM/DD/YYYY'));
-		$('#todate').attr('value', end.format('MM/DD/YYYY'));
+		$('#fromdate').val(start.format('MM/DD/YYYY'));
+		$('#todate').val(end.format('MM/DD/YYYY'));
 	}
 
 	$('#datepicker_todate').daterangepicker({
@@ -978,8 +978,8 @@ $this->load->view("layout/header");
 	cb(start, end);
 
 	$('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
-	$('#fromdate').attr('value', start.format('MM/DD/YYYY'));
-	$('#todate').attr('value', end.format('MM/DD/YYYY'));
+	$('#fromdate').val(start.format('MM/DD/YYYY'));
+	$('#todate').val(end.format('MM/DD/YYYY'));
 
 	$(document).on('click', '.applydatefilter', function(e) {
 		e.preventDefault();
