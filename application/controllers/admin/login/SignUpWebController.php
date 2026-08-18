@@ -59,8 +59,9 @@ class SignUpWebController extends CI_Controller
         $this->form_validation->set_rules('firstname', 'First Name', 'required|trim|strip_tags|min_length[2]|max_length[100]');
         $this->form_validation->set_rules('lastname', 'Last Name', 'required|trim|strip_tags|min_length[2]|max_length[100]');
         $this->form_validation->set_rules('email', 'Email', 'required|trim|strip_tags|valid_email|max_length[100]');
-        $this->form_validation->set_rules('country_code', 'Country Code', 'required|trim');
-        $this->form_validation->set_rules('mobile_number', 'Mobile Number', 'required|trim|strip_tags');
+        //@kiran@18082026#mobileOtpLogin - Mobile number and country code are optional on web signup
+        $this->form_validation->set_rules('country_code', 'Country Code', 'trim');
+        $this->form_validation->set_rules('mobile_number', 'Mobile Number', 'trim|strip_tags');
         $this->form_validation->set_rules('password', 'Password', 'required|trim');
         $this->form_validation->set_rules('rpassword', 'Confirm Password', 'required|trim|matches[password]');
 
@@ -79,9 +80,10 @@ class SignUpWebController extends CI_Controller
         $countryCode  = trim((string) $this->input->post('country_code'));
         $mobileNumber = normalize_mobile_number($this->input->post('mobile_number'));
 
+        //@kiran@18082026#mobileOtpLogin - Validate only when mobile is provided
         $mobileValidation = validate_mobile_number($countryCode, $mobileNumber, [
-            'required' => true,
-            'require_country_code' => true,
+            'required' => false,
+            'require_country_code' => false,
         ]);
         if ($mobileValidation !== true) {
             $this->reloadSignupForm($mobileValidation);

@@ -151,7 +151,7 @@ $signupFieldError = function ($field) use ($signup_field_errors) {
 							<label class="login-field-label" for="signup-mobile-number">Mobile number</label>
 							<div class="login-mobile-input-row">
 								<div class="country-code-picker" id="signup-country-picker">
-									<input type="hidden" name="country_code" id="signup-country-code" value="<?= html_escape(set_value('country_code', '')); ?>" required />
+									<input type="hidden" name="country_code" id="signup-country-code" value="<?= html_escape(set_value('country_code', '')); ?>" />
 									<button type="button" class="country-code-trigger" aria-label="Country code" aria-haspopup="listbox" aria-expanded="false" disabled>
 										<img
 											class="country-flag-img"
@@ -173,8 +173,7 @@ $signupFieldError = function ($field) use ($signup_field_errors) {
 									placeholder="10-digit mobile number"
 									inputmode="numeric"
 									autocomplete="tel-national"
-									maxlength="15"
-									required />
+									maxlength="15" />
 							</div>
 							<div class="register-field-error"><?= $signupFieldError('country_code'); ?><?= $signupFieldError('mobile_number'); ?></div>
 						</div>
