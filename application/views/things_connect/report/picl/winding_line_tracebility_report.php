@@ -955,8 +955,8 @@ $this->load->view("layout/header");
 
 	var fromDateVal = $('#fromdate').val();
 	var toDateVal = $('#todate').val();
-	var start = fromDateVal ? (fromDateVal.includes('-') ? moment(fromDateVal, 'DD-MM-YYYY') : moment(fromDateVal, 'MM/DD/YYYY')) : moment().subtract('days');
-	var end = toDateVal ? (toDateVal.includes('-') ? moment(toDateVal, 'DD-MM-YYYY') : moment(toDateVal, 'MM/DD/YYYY')) : moment().set('hour', 23);
+	var start = fromDateVal ? (fromDateVal.includes('-') ? moment(fromDateVal, 'DD-MM-YYYY') : moment(fromDateVal, 'MM/DD/YYYY')) : moment().set('hour', 0).set('minute', 0).set('second', 0);
+	var end = toDateVal ? (toDateVal.includes('-') ? moment(toDateVal, 'DD-MM-YYYY') : moment(toDateVal, 'MM/DD/YYYY')) : moment().set('hour', 23).set('minute', 59).set('second', 59);
 	var windingTable;
 
 	function cb(start, end) {
