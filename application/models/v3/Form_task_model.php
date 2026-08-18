@@ -1047,9 +1047,10 @@ Class Form_task_model extends CI_Model {
 
             //Match user in ifblock users
             //@kiran@14082026 - Use FIND_IN_SET instead of LIKE so user 8 does not match ifblock_users 81/18/80 (same fix as assigned_users ticket 98953) - The **"Task to Me"** section in the **Visitor** module is displaying tasks that were not assigned to the selected person
+            //@kiran@17082026 - REPLACE spaces so FIND_IN_SET matches IDs like " 340" / " 446" in ifblock_users (e.g. 62,484,...,42, 340, 446)
             $this->db->group_start();
             $this->db->where('sts.ifblock_users IS NULL');
-            $this->db->or_where("FIND_IN_SET('".$arg->user_id."', sts.ifblock_users) !=", 0);
+            $this->db->or_where("FIND_IN_SET('".$arg->user_id."', REPLACE(sts.ifblock_users, ' ', '')) !=", 0);
             $this->db->group_end();
             //Code commented @kiran@29012024
             /*$this->db->group_start();
@@ -1079,9 +1080,10 @@ Class Form_task_model extends CI_Model {
 
             //@kiran@10032025 - Improvement - In the 'Task to Me' section of the secondary audit list, only assigned audits should be shown to the user in the completed filter.
             //@kiran@14082026 - FIND_IN_SET instead of LIKE (substring false positives e.g. 8 vs 81)
+            //@kiran@17082026 - REPLACE spaces so FIND_IN_SET matches IDs like " 340" / " 446"
             $this->db->group_start();
             $this->db->where('sts.ifblock_users IS NULL');
-            $this->db->or_where("FIND_IN_SET('".$arg->user_id."', sts.ifblock_users) !=", 0);
+            $this->db->or_where("FIND_IN_SET('".$arg->user_id."', REPLACE(sts.ifblock_users, ' ', '')) !=", 0);
             $this->db->group_end();
             //End
             
@@ -1142,7 +1144,7 @@ Class Form_task_model extends CI_Model {
                 AND adt.fvf_main_audit_id IS NULL
                 AND (
                     FIND_IN_SET('{$arg->user_id}', fvf.assigned_users) != 0 
-                    AND (st.ifblock_users IS NULL OR FIND_IN_SET('{$arg->user_id}', st.ifblock_users) != 0)
+                    AND (st.ifblock_users IS NULL OR FIND_IN_SET('{$arg->user_id}', REPLACE(st.ifblock_users, ' ', '')) != 0)
                 )
                 LIMIT 1
             )
@@ -1524,7 +1526,7 @@ Class Form_task_model extends CI_Model {
                  ->where("FIND_IN_SET('{$user_id}', fvf.assigned_users) !=", 0)
                  ->group_start()
                  ->where('st.ifblock_users IS NULL')
-                 ->or_where("FIND_IN_SET('{$user_id}', st.ifblock_users) !=", 0)
+                 ->or_where("FIND_IN_SET('{$user_id}', REPLACE(st.ifblock_users, ' ', '')) !=", 0)
                  ->group_end()
              ->group_end()
              //end@kiran
@@ -1541,7 +1543,7 @@ Class Form_task_model extends CI_Model {
         $nextSecondaryUsers = $nextSecondaryData->ifblock_users ? $nextSecondaryData->ifblock_users : $nextSecondaryData->assigned_users;
 
         // Check whether login user is exists in secondary form users
-        $next_ncsecondary_name = $nextSecondaryUsers && in_array($user_id, explode(',', $nextSecondaryUsers)) ? $nextSecondaryData->fvf_main_form_name : '';
+        $next_ncsecondary_name = $nextSecondaryUsers && in_array($user_id, array_map('trim', explode(',', $nextSecondaryUsers))) ? $nextSecondaryData->fvf_main_form_name : '';
 
         return $next_ncsecondary_name;
     }
@@ -1579,7 +1581,7 @@ Class Form_task_model extends CI_Model {
                 )
                 AND (
                     sts.ifblock_users IS NULL
-                    OR FIND_IN_SET({$user_id}, sts.ifblock_users) != 0
+                    OR FIND_IN_SET({$user_id}, REPLACE(sts.ifblock_users, ' ', '')) != 0
                 )
                 AND NOT EXISTS (
                     SELECT 1
@@ -1616,7 +1618,7 @@ Class Form_task_model extends CI_Model {
                  ->where("FIND_IN_SET('{$user_id}', fvf.assigned_users) !=" , 0)
                  ->group_start()
                  ->where('st.ifblock_users IS NULL')
-                 ->or_where("FIND_IN_SET('{$user_id}', st.ifblock_users) !=" , 0)
+                 ->or_where("FIND_IN_SET('{$user_id}', REPLACE(st.ifblock_users, ' ', '')) !=" , 0)
                  ->group_end()
              ->group_end()
              //end@kiran
