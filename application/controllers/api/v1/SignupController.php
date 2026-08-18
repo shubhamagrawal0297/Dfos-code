@@ -45,7 +45,7 @@ class SignupController extends REST_Controller
             $_POST['phone']     = $phone;
             $_POST['password']  = $password;
 
-            $param_req = ['firstname', 'email', 'password', 'phone'];
+            $param_req = ['firstname', 'email', 'password'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
             if ($param_error) {
                 $this->response($param_error, 200);
@@ -54,7 +54,8 @@ class SignupController extends REST_Controller
             $this->form_validation->set_rules('email', 'Email', 'required|valid_email|max_length[150]');
             $this->form_validation->set_rules('firstname', 'First name', 'required|alpha_numeric_spaces|min_length[2]|max_length[100]');
             $this->form_validation->set_rules('lastname', 'Last name', 'alpha_numeric_spaces|max_length[100]');
-            $this->form_validation->set_rules('phone', 'Phone', 'required|min_length[6]|max_length[15]');
+            //@kiran@18082026#mobileOtpLogin - Phone is optional on api/v1/signup
+            $this->form_validation->set_rules('phone', 'Phone', 'min_length[6]|max_length[15]');
             $this->form_validation->set_rules('password', 'Password', 'required|min_length[10]');
 
             if ($this->form_validation->run() == FALSE) {
@@ -72,9 +73,9 @@ class SignupController extends REST_Controller
                 ], 200);
             }
 
-            //@kiran@27072026#mobileOtpLogin - Country code optional for legacy signup clients
+            //@kiran@18082026#mobileOtpLogin - Validate phone/country only when phone is provided
             $mobileValidation = validate_mobile_number($country_code, $phone, [
-                'required' => true,
+                'required' => false,
             ]);
             if ($mobileValidation !== true) {
                 $this->response([

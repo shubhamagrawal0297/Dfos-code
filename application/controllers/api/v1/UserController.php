@@ -1166,6 +1166,9 @@ class UserController extends REST_Controller
 
                         $update_data['mobile_number'] = $mobile_number;
                         $update_data['country_code']  = $country_code;
+                    }else{
+                        $update_data['mobile_number'] = '';
+                        $update_data['country_code']  = '';
                     }
 
                     $up_res = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_data);
