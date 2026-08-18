@@ -133,6 +133,11 @@ class OtpServiceModel extends CI_Model
             return $this->result(false, 404, 'This mobile number is not registered with us.');
         }
 
+        //@kiran@18082026#mobileOtpLogin - Company must have mobile OTP login enabled
+        if (!$this->isCompanyMobileOtpLoginEnabled($user->company_id)) {
+            return $this->result(false, 403, 'Mobile OTP login is not enabled for your company. Please connect with Df-OS Support to activate it.');
+        }
+
         if ($this->isMobileRateLimited($mobileNumber)) {
             return $this->result(false, 429, 'Too many OTP requests for this mobile number. Please try again after some time.');
         }
@@ -202,6 +207,19 @@ class OtpServiceModel extends CI_Model
 
         if ($session->is_verified) {
             return $this->result(false, 401, 'This OTP session has already been used. Please request a new OTP.');
+        }
+
+        //@kiran@18082026#mobileOtpLogin - Block resend if company disabled OTP login
+        if (!empty($session->user_id)) {
+            $sessionUser = $this->db->select('company_id')
+                ->from('users')
+                ->where('user_id', $session->user_id)
+                ->limit(1)
+                ->get()
+                ->row();
+            if (!$sessionUser || !$this->isCompanyMobileOtpLoginEnabled($sessionUser->company_id)) {
+                return $this->result(false, 403, 'Mobile OTP login is not enabled for your company. Please connect with Df-OS Support to activate it.');
+            }
         }
 
         //@kiran@06082026#mobileOtpLogin - Do not resend while attempt-lockout is active
@@ -326,6 +344,11 @@ class OtpServiceModel extends CI_Model
 
         if (!$user) {
             return $this->result(false, 404, 'No active account found for this mobile number.');
+        }
+
+        //@kiran@18082026#mobileOtpLogin - Re-check company flag in case it was disabled mid-session
+        if (!$this->isCompanyMobileOtpLoginEnabled($user->company_id)) {
+            return $this->result(false, 403, 'Mobile OTP login is not enabled for your company. Please connect with Df-OS Support to activate it.');
         }
 
         // Issue the same stateless auth token used across the rest of the platform's APIs
@@ -628,6 +651,29 @@ class OtpServiceModel extends CI_Model
         }
 
         return $this->db->limit(1)->get()->row();
+    }
+
+    //@kiran@18082026#mobileOtpLogin - companies.is_mobile_otp_login must be 1 (default 0 = off)
+    private function isCompanyMobileOtpLoginEnabled($companyId)
+    {
+        $companyId = (int) $companyId;
+        if ($companyId <= 0) {
+            return false;
+        }
+
+        if (!$this->db->field_exists('is_mobile_otp_login', 'companies')) {
+            return false;
+        }
+
+        $row = $this->db->select('is_mobile_otp_login')
+            ->from('companies')
+            ->where('company_id', $companyId)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->limit(1)
+            ->get()
+            ->row();
+
+        return $row && (int) $row->is_mobile_otp_login === 1;
     }
 
     private function saveDeviceToken($userId, $deviceType, $deviceToken)

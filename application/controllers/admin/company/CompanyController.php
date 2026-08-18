@@ -552,6 +552,17 @@ class CompanyController extends CI_Controller {
         $this->session->set_flashdata('success', 'Company Updated.');
         redirect($_SERVER['HTTP_REFERER']);
     }
+
+    //@kiran@18082026#mobileOtpLogin - Enable/Disable mobile OTP login (1 = enable, default 0)
+    public function changeMobileOtpLoginStatus(){
+        $company_id = $this->input->get("company_id");
+        $otp_login_status = (int) $this->input->get("otp_login_status");
+        $otp_login_status = $otp_login_status === 1 ? 1 : 0;
+        $data = array("updated_at" => CURRENT_DATETIME, "is_mobile_otp_login" => $otp_login_status);
+        $this->Sitefunction->updateData("companies", "company_id", $company_id, $data);
+        $this->session->set_flashdata('success', 'Company Updated.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
     public function updatedStatus(){
         $job_id = $this->input->get("job_id");
         $job_status = $this->input->get("job_status");  
