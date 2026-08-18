@@ -26,8 +26,6 @@ class ThingsConnectController extends CI_Controller {
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         
         // echo $this->user_id;exit;
         // echo $this->module_id;exit;

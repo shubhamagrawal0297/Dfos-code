@@ -15,8 +15,6 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 if (file_exists(FCPATH . 'vendor/autoload.php')) {
     require FCPATH . 'vendor/autoload.php';
 }
-//error_reporting(E_ALL);
-//ini_set("display_errors",1);
 
 class FormStandardExcelController extends CI_Controller {
     

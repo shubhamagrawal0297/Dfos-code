@@ -17,8 +17,6 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
         $this->load->model('FormViaFormWorkFlowModel');
         $this->load->model('MaterialModel');
         $techfiles = array(); 
-        /*error_reporting(E_ALL);
-        ini_set('display_errors', '1');*/
     }
 
     function is_json($string,$return_data = false) {

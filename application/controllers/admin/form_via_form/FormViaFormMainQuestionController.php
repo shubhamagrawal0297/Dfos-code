@@ -1560,8 +1560,6 @@ class FormViaFormMainQuestionController extends CI_Controller
     //@udit-18112024 new excel code
     public function exportQuestionExcel($form_id)
     {
-        // error_reporting(-1);
-        // ini_set('display_errors', 1);
         $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id), "fvf_main_form_id,fvf_main_form_name")[0] ?? "";
         if (!$formdata) {
             return;
@@ -2133,8 +2131,6 @@ class FormViaFormMainQuestionController extends CI_Controller
     //@kiran Exportpdf for questions 
     public function questionPdf($form_id)
     {
-        //error_reporting(E_ALL);
-        //ini_set('display_errors',1);
 
         $data = array();
         $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id), "fvf_main_form_id,fvf_main_form_name")[0] ?? "";
@@ -2261,8 +2257,6 @@ class FormViaFormMainQuestionController extends CI_Controller
     /*Vipin #31Oct2023*/
     public function mainSectionQuestionsNew($fvf_main_form_id, $fvf_section_id)
     {
-        // error_reporting(-1);
-        // ini_set('display_errors', 1);
         //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
         $isAdmin = $this->User->checkModuleAdmin();
         if (!$isAdmin):
@@ -3767,8 +3761,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function excelUploadMainFormNew()
     {
-        //  error_reporting(-1);
-        //ini_set('display_errors', 1);
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!isset($_FILES["question_excel_file"]["name"])) {
@@ -4499,9 +4491,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             // uploaded File name
             $path = $_FILES["question_excel_file"]["tmp_name"];
 
-            // ini_set('display_errors', '1');
             // ini_set('display_startup_errors', '1');
-            // error_reporting(E_ALL);
 
             // $this->load->library("SpreadsheetLib");
 
@@ -5759,9 +5749,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 exit;
             }
-            // ini_set('display_errors', '1');
             // ini_set('display_startup_errors', '1');
-            // error_reporting(E_ALL);
             $sheet = $object->getActiveSheet();
             $hasHiddenRows = false;
             $hasHiddenColumns = false;
@@ -6668,9 +6656,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 exit;
             }
-            // ini_set('display_errors', '1');
             // ini_set('display_startup_errors', '1');
-            // error_reporting(E_ALL);
             $sheet = $object->getActiveSheet();
             $hasHiddenRows = false;
             $hasHiddenColumns = false;
@@ -7686,9 +7672,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             // uploaded File name
             $path = $_FILES["ndp_excel_file"]["tmp_name"];
 
-            // ini_set('display_errors', '1');
             // ini_set('display_startup_errors', '1');
-            // error_reporting(E_ALL);
 
             // $this->load->library("SpreadsheetLib");
             $object = IOFactory::load($path);

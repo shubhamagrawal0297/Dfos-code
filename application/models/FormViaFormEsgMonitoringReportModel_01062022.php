@@ -1,6 +1,5 @@
 <?php
 
-//ini_set("display_errors",1);
 
 Class FormViaFormEsgMonitoringReportModel extends CI_Model
 {

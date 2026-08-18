@@ -11,9 +11,7 @@ class UserController extends REST_Controller
 
     public function __construct()
     {
-        // ini_set('display_errors', '1');
         // ini_set('display_startup_errors', '1');
-        // error_reporting(E_ALL);
         parent::__construct();
         $this->load->model('User');
         $this->load->model('Sitefunction');
@@ -64,9 +62,7 @@ class UserController extends REST_Controller
 
     public function verify_otp_post()
     {
-        // ini_set('display_errors', '1');
         // ini_set('display_startup_errors', '1');
-        // error_reporting(E_ALL);
         $email = trim($this->input->post('userEmail'));
         $otp = trim($this->input->post('otp'));
         $dataValue = $this->input->post('dataValue');

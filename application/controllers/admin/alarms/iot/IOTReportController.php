@@ -28,8 +28,6 @@ class IOTReportController extends CI_Controller
         if(empty($this->module_id)){
             $this->module_id = $this->input->get('module_id');
         }
-        // error_reporting(E_ALL);
-		// ini_set('display_errors', '1');
 	}
 	public function IOTReportList(){
 
@@ -520,8 +518,6 @@ class IOTReportController extends CI_Controller
 	}
 
 	public function IOTSPCMultipleReportList(){
-		// error_reporting(E_ALL);
-		// ini_set('display_errors', '1');
 		$headerColArray = array();
 		$table_name = "";
 		$tag_status_check = false;

@@ -10,7 +10,6 @@ Date : 24-01-2025
 Des : Central DB for all users to get login without set config URL in app only.
 hashtag : #centraldblogin
 */
-//ini_set('display_errors',1);
 class CentralDBApiController extends REST_Controller {
     
     protected $centraldb;

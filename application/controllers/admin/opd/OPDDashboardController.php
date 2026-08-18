@@ -681,8 +681,6 @@ class OPDDashboardController extends CI_Controller
 							// <tr>
 			// </tr>
 						// </table>
-			// error_reporting(E_ALL);
-			// ini_set('display_errors', '1');
 			/*<img src="'.base_url("assets/image_used/favicon.png").'" width="100" height="100"/>*/
 			$patient_visits = $this->Sitefunction->getIdWiseDataAllData("opd_patient_visits","employee_id",$employee_id);
 			$html = '';

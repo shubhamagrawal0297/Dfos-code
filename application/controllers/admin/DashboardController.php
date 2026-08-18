@@ -5,8 +5,6 @@ class DashboardController extends CI_Controller
 {
     public function __construct()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('Sitefunction');
         $this->load->model('User');
@@ -605,8 +603,6 @@ class DashboardController extends CI_Controller
 
     public function dashboardModuleAdd_old()
     {
-        // error_reporting(-1);
-        // ini_set('display_errors', 1);
         $this->UrlAccessModel->canAcessDashboard([2,5,7]);////@mitesh@26112024#brokenaccesscontrol
         //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Module Creation
         //$this->load->helper('ratelimit_helper');

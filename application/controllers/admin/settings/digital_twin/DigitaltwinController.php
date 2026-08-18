@@ -9,8 +9,6 @@ class DigitaltwinController extends CI_Controller {
 
     public function __construct()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('Sitefunction');
         $this->load->model('User');
@@ -564,8 +562,6 @@ class DigitaltwinController extends CI_Controller {
         $this->load->view("settings/digital_twin/dashboard_digital_twin_location_filter", $data);
     }
     public function updateLocationOnChangeStatus(){
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
         $location_id = $this->input->get('location_id');
         $onchange_statu = $this->input->get('onchange_statu');

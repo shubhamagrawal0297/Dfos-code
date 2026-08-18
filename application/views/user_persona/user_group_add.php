@@ -6,8 +6,6 @@
 
 
 <?php 
-// error_reporting(1);
-//ini_set('display_errors', 1); 
 ?>
 <style type="text/css">
     .select2-dropdown {z-index: 1050 !important;}

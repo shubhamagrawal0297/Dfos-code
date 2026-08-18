@@ -2,15 +2,11 @@
 if (!defined('BASEPATH')) {
     exit('No direct script access allowed');
 }
-// ini_set('display_errors', 1);
-// error_reporting(E_ALL);
 class FormViaFormReportController extends CI_Controller {
 
     public function __construct()
     {
 
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('FormViaFormReportModel');
         $this->load->model("FormViaFormMainModel");

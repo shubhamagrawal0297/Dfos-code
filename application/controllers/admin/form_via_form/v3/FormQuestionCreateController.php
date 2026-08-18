@@ -12,8 +12,6 @@ Hash : #fvfQuestionCreateTableDesignV3
 // For specific long-running scripts
 set_time_limit(0); // No time limit
 ini_set('max_execution_time', 0);
-ini_set('display_errors', 0);
-error_reporting(E_ALL);
 
 class FormQuestionCreateController extends CI_Controller {
     

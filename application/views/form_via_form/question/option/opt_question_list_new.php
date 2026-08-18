@@ -1,6 +1,4 @@
 <?php 
-// error_reporting(E_ALL);
-// ini_set('display_errors', '1');
 $this->load->view("layout/header");
 
 ?>
@@ -541,8 +539,6 @@ $this->load->view("layout/header");
                                 <select class="form-control m-select2" id="answerTypeList" name="answer_type" required>
                                     <option value="">---Select Answer Type---</option>
                                     <?php
-                                    // error_reporting(E_ALL);
-                                    // ini_set('display_errors', '1');
                                     $answer_type = $this->FormViaFormMainModel->formViaFormFieldTypes("form_via_form_field_types");
                                     foreach ($answer_type as $key => $value) {
                                     ?>

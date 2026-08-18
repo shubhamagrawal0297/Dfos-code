@@ -6,8 +6,6 @@ class FormViaFormModulePlanningController extends CI_Controller {
 
     public function __construct()
     {   
-        /*error_reporting(E_ALL);
-        ini_set('display_errors', '1'); */
         parent::__construct();
         $this->load->model('MqttSiteFunction');
     }

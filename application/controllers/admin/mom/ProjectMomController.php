@@ -3,7 +3,6 @@ if (!defined('BASEPATH')) {
     exit('No direct script access allowed');
 }
 
-//ini_set("display_errors",1);
 
 class ProjectMomController extends CI_Controller {
 

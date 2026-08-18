@@ -281,7 +281,6 @@ class MicroservicesApiController extends REST_Controller
     //@gunjan@18092024-function for creating form name on basis of appending audit answers.
     public function formNameAppend_get()
     {
-        ini_set('display_errors', 1);
         $moduleId = $_GET['module_id']; //Get module Id
         $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
         $modName = $getModuleName->module_name; //Get module name
@@ -575,7 +574,6 @@ class MicroservicesApiController extends REST_Controller
             // endif;
 
 
-            ini_set('display_errors', 1);
             $moduleId = $_GET['module_id']; //Get module Id
             $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
             $modName = $getModuleName->module_name; //Get module name
@@ -691,7 +689,6 @@ class MicroservicesApiController extends REST_Controller
     public function formAnswerUpdate_post()
     {
         try {
-            ini_set('display_errors', 1);
             $json = file_get_contents('php://input');
             $data = json_decode($json, true);
 
@@ -853,7 +850,6 @@ class MicroservicesApiController extends REST_Controller
     public function formStatusUpdate_post()
     {
         try {
-            ini_set('display_errors', 1);
             $json = file_get_contents('php://input');
             $data = json_decode($json, true);
 

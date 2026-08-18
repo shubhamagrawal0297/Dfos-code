@@ -4,8 +4,6 @@ if (!defined('BASEPATH')) {
 }
 
 // Uncomment the following lines for debugging purposes
-//error_reporting(E_ALL);
-//ini_set('display_errors',1);
 
 class FormEsgController extends CI_Controller {
 

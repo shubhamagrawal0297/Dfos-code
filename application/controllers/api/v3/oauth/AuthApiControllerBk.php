@@ -6,8 +6,6 @@ if (!defined('BASEPATH')) {
 }
 require APPPATH . '/libraries/REST_Controller.php';
 require_once('vendor/autoload.php');
-//error_reporting(E_ALL);
-//ini_set('display_errors',1);
 
 class AuthApiController extends REST_Controller {
     
@@ -136,8 +134,6 @@ class AuthApiController extends REST_Controller {
             exit('Invalid state');
         
         } else {
-           error_reporting(E_ALL);
-            ini_set('display_errors', '1');
             try {
                 // Optional, only required when PKCE is enabled.
                 // Restore the PKCE code stored in the session.

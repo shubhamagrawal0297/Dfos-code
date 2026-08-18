@@ -6,8 +6,6 @@ class DigitalTwinNewUserController extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();

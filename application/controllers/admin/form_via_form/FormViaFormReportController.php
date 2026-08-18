@@ -1,14 +1,11 @@
 <?php if (!defined('BASEPATH'))
     exit('No direct script access allowed');
-//ini_set("display_errors", 1);
 class FormViaFormReportController extends CI_Controller
 {
 
     public function __construct()
     {
 
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('FormViaFormReportModel');
         $this->load->model("FormViaFormMainModel");
@@ -4087,8 +4084,6 @@ class FormViaFormReportController extends CI_Controller
 
     public function checksheetAuditPDFreportNew($fvf_main_audit_id)
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', 1);
 
         require_once 'vendor/autoload.php';
         $mpdf = new \Mpdf\Mpdf([

@@ -796,8 +796,6 @@ Class EmailModel extends CI_Model
 
 		//@kiran@12072024#phpmailerRemove - Code commented to remove php-mailer
 		/*
-		// error_reporting(E_ALL);
-		// ini_set('display_errors', 1);
 		$domain_name = parse_url(base_url(), PHP_URL_HOST);
 		// if($domain_name == 'dev.dfos.co'){
 		// 	return true;

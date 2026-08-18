@@ -293,8 +293,6 @@ class TicketController extends CI_Controller
         
         // echo '<pre>';print_r($apiResponse);exit;
         // $apiData = json_decode($apiResponse, true);
-		// error_reporting(-1);
-		// ini_set('display_errors', 1);
         
 
         echo json_encode($response);

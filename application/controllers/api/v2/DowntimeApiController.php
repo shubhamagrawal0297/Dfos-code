@@ -13,8 +13,6 @@ class DowntimeApiController extends REST_Controller
         $this->load->model('ThingsConnectModel');
         $this->load->model('ThingsConnectReportModel');
         $techfiles = array();
-        // error_reporting(E_ALL);
-		// ini_set('display_errors', '1');
     }
     function is_json($string,$return_data = false) {
         $data = json_decode($string);

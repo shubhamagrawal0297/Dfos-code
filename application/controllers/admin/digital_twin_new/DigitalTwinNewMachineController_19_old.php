@@ -15,8 +15,6 @@ class DigitalTwinNewMachineController extends CI_Controller {
         $this->load->model('LocationModel');
         $this->load->model('DigitalTwinModel');
         $this->load->model('ImageUpload');
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
     }
     

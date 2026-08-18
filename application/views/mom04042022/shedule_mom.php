@@ -235,7 +235,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                         <tr>
                                             <td>
                                                 <?php 
-                                                  $randon_no = rand(10,100);
+                                                  $randon_no = random_int(10,100);
                                                 ?><input type="hidden" value="<?php echo $randon_no; ?>" id="random_mom_id" name="random_mom_id" >
                                                 <input class="form-control lastFieldTable m-input" type="text" value=""  name="mom_persons_name_third_ven" id="essai" >
 

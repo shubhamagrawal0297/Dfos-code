@@ -27,9 +27,6 @@ if (!defined('BASEPATH')) {
             $this->load->model('ThingsConnectReportModel');
             $this->load->model('ReportColumnDynamicModel');
 
-			// ini_set('display_errors', '1');
-       		// error_reporting(E_ALL);
-        	// error_reporting(E_ERROR | E_PARSE);
 		}
         // hourly report from combined oee table 
         public function hourlyReport(){

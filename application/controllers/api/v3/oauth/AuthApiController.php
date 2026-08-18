@@ -10,8 +10,6 @@ class AuthApiController extends REST_Controller {
         
     public function __construct(){
         parent::__construct();
-        #error_reporting(E_ALL);#remove
-        #ini_set('display_errors', '1');#remove
     }
 
     #DB connection API

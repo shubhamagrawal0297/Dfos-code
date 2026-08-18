@@ -22,8 +22,6 @@ class AuthApiController extends REST_Controller {
             'redirect_uri' => 'https://xreport.dfos.co/signin-oauth',
             'scope' => 'openid profile email',
         ];
-        error_reporting(E_ALL);
-        ini_set('display_errors', '1');
     }
 
     public function authorizationPage_get()

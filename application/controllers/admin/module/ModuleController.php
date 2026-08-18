@@ -6,8 +6,6 @@ class ModuleController extends CI_Controller
     {
         parent::__construct();
 
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         $this->load->model('User');
         $this->load->model('Sitefunction');
         $this->load->model('ModuleModel');
@@ -3360,8 +3358,6 @@ class ModuleController extends CI_Controller
     public function sendModuleKpiReport()
     {
         // $this->load->model("FormViaFormDashboardModel");
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
 
         $this->load->model('FormViaFormDashboardModel');
@@ -4291,8 +4287,6 @@ class ModuleController extends CI_Controller
     }
     public function weldModuleConfig()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
         $module_id = $this->input->get("module_id");
         $this->data['module'] = $this->Sitefunction->getIdWiseData("modules", "module_id", $module_id);
@@ -4777,8 +4771,6 @@ class ModuleController extends CI_Controller
 
     public function storeDetails()
     {
-        //error_reporting(E_ALL);
-        //ini_set('display_errors', '1');
         $module_id = $this->input->post('module_id');
         $module_details_id = $this->input->post('module_details_id');
         $consultant_email = $this->input->post('consultant_email');
