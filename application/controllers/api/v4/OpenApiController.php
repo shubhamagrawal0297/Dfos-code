@@ -432,5 +432,64 @@ class OpenApiController extends REST_Controller
             return [];
         }
         // end@Nilesh
+
+        // @Nilesh@18082026## - api for module wise submission data
+        public function moduleSubmissionData_get(){
+            try 
+            {
+                    // 1. Authorization Check
+                $static_token = $this->Sitefunction->getSecretApiKey();
+                $headers = $this->input->request_headers();
+                $auth_header = $headers['Authorization'] ?? $headers['authorization'] ?? "";
+
+                if (empty($auth_header)) {
+                    return $this->response([
+                        'status'  => 'header request failed',
+                        'message' => 'Authorization header is missing',
+                        'Root'    => []
+                    ], 200);
+                }
+
+                if ($auth_header !== $static_token) {
+                    return $this->response([
+                        'status'  => 'invalid',
+                        'message' => 'Unauthorized access or session expired',
+                        'Root'    => []
+                    ], 200);
+                }
+
+                // 2. Data Retrieval
+                // Logic: Fetches all module wise submission data
+                $raw_sql = "SELECT m.module_id AS module_id,m.module_name AS module_name,COALESCE(m.module_department, 0) AS module_department,co.company_id AS company_id,co.company_name AS company_name,COUNT(aud.fvf_main_audit_id) AS total_submission,MAX(aud.created_at) AS last_date_of_submission,m.module_status AS module_status,case when aud.site_id != 0 then s.site_id ELSE 0 END AS site_id,case when aud.site_id != 0 then s.site_name ELSE 0 END AS site_name FROM modules AS m JOIN companies AS co ON co.company_id = m.company_id AND co.deleted_at = 0 JOIN form_via_form_main_audits AS aud ON aud.module_id = m.module_id AND aud.deleted_at = 0 left JOIN sites AS s ON s.deleted_at = 0 AND s.site_id = aud.site_id WHERE m.module_type = 'form_via_form' AND m.deleted_at = 0 GROUP BY m.module_id, m.module_name, co.company_id, co.company_name, m.module_status";
+            
+                $query = $this->db->query($raw_sql);
+
+                // echo $this->db->last_query();exit;
+
+                // 3. Result Validation
+                if (!$query || $query->num_rows() === 0) {
+                    return $this->response([
+                        'status'  => 'error',
+                        'message' => 'No record found',
+                        'Root'    => []
+                    ], 200);
+                }
+
+                $result = $query->result();
+            
+                // 4. Success Response
+                $this->response([
+                    'status'  => 'success',
+                    'message' => 'Records listed successfully',
+                    'Root'    => $result
+                ], 200);
+            }catch (Exception $e) {
+                return $this->response([
+                    'status'  => 'error',
+                    'message' => 'An unexpected error occurred: ' . $e->getMessage(),
+                    'Root'    => []
+                ], 500);
+            }
+        }
     }
-?>
+    // end@Nilesh@18082026## - api for module wise submission data

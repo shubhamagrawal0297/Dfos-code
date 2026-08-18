@@ -4106,4 +4106,7 @@ $route['api/v4/amber/downtime'] = 'api/v4/AmberProductionApiController/downtime'
 $route['admin/winding/line/tracebility/report'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReport';
 $route['admin/winding/line/tracebility/report/filter'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReportFilter';
 // end
+// @Nilesh@18082026## - api for module wise submission data
+$route['api/v4/module/submission/data/get'] = 'api/v4/OpenApiController/moduleSubmissionData';
+// end
 ?>
