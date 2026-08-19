@@ -10,7 +10,7 @@
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/all.min.js"></script>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/drawflow.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/beautiful.css" />
-<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20260813o" />
+<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20260818h" />
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/micromodal.min.js"></script>
 
@@ -372,6 +372,12 @@
                 }
             ?>
             <div class="flowy-toolbar__left">
+                <a href="<?= $backURL; ?>" class="btn flowy-btn-back" title="Back" aria-label="Back">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5"></path>
+                        <path d="M12 19l-7-7 7-7"></path>
+                    </svg>
+                </a>
                 <form id="createFlow" action="<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainStoreNew" method="post" />
 
                     <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
@@ -395,9 +401,7 @@
                 <h1 title="<?=htmlspecialchars($flowyTitle, ENT_QUOTES, 'UTF-8');?>"><?=htmlspecialchars($flowyTitle, ENT_QUOTES, 'UTF-8');?></h1>
                 <span class="flowy-status-badge"><?=$flowyStatus;?></span>
             </div>
-            <div class="flowy-toolbar__right">
-                <a href="<?= $backURL; ?>" class="btn flowy-btn-back">Back</a>
-            </div>
+            <div class="flowy-toolbar__right"></div>
         </div>
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="flowy-workspace">
@@ -867,7 +871,7 @@
                         </div>
                         
                         <div class="form-group m-form__group col-md-3">
-                            <button type="button" class="btn btn-primary filter_user" style="margin-top:16%">Apply Filter</button>
+                            <button type="button" class="btn btn-primary filter_user" style="margin-top:16%" title="Search" aria-label="Search">Apply Filter</button>
                         </div>
                         
                         <div class="form-group m-form__group col-md-12">
@@ -881,7 +885,7 @@
                     </span>
                     <!-- @pravesh@13062024 - Select all functionality  -->
                     <div class="form-group m-form__group">
-                        <div class="" style="margin-top:1%;"><input type="checkbox" class="checked_user">&nbsp; <span style="position: absolute;margin-top:-4px;margin-left: 16px;">Select All User</span></div>
+                        <div class="" style="margin-top:1%;"><input type="checkbox" class="checked_user"><span style="position: absolute;margin-top:-4px;margin-left: 16px;">Select All User</span></div>
 
                         <select class="form-control all_checked_user" id="selected_user_id" name="selected_user_id[]" multiple multiselect-select-all="true" data-value="" style="width: 100%;" >
                             
@@ -1613,7 +1617,7 @@
 
 <!-- <script src="<?=site_url();?>assets/flowy-master/demo/flowy.min.js"></script> -->
 <?php $this->load->view("form_via_form/gui/form_via_form_flow_js_new",array("module_flow"=>$module_flow,'user_list'=>$user_list,'edit_sub_form'=>$edit_sub_form,'edit_data'=>$edit_data,'fvf_main_form_id'=>$fvf_main_form_id ? $fvf_main_form_id: '')); ?>
-<script src="<?=site_url();?>assets/js/flowy_screen_ui.js?v=20260813o"></script>
+<script src="<?=site_url();?>assets/js/flowy_screen_ui.js?v=20260818i"></script>
 
 
 <script type="text/javascript">

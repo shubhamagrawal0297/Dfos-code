@@ -60,6 +60,7 @@ composer.lock
 application/config/database_bk.php
 uploads_zips/*
 .vscode/
+.cursor/
 #React
 build/
 

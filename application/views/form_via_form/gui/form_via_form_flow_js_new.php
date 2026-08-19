@@ -1183,6 +1183,12 @@
 
         switch (name) {
             case 'main_form':
+                if (document.querySelector('#drawflow .drawflow-node.main_form')) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({ title: "You can add only one DICE node in workflow." });
+                    }
+                    return false;
+                }
                 // var ChecksheetFormCnt = $('.checksheet_name').length;
                 // alert(ChecksheetFormCnt);
                 // var currentLen = ChecksheetFormCnt - 1;

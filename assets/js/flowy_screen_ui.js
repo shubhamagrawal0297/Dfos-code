@@ -99,6 +99,15 @@
         }
     }
 
+    function removeCheckedUserSpacer($root) {
+        $root.find('.checked_user').each(function() {
+            var next = this.nextSibling;
+            if (next && next.nodeType === 3 && /^\s*$/.test(next.nodeValue)) {
+                next.parentNode.removeChild(next);
+            }
+        });
+    }
+
     function decoratePanelFields($root) {
         if (!$root || !$root.length) return;
         $root.find('input[type="checkbox"]').each(function() {
@@ -108,6 +117,166 @@
                 wrapFlagOption(this);
             }
         });
+        $root.find('.filter_user').attr('title', 'Search').attr('aria-label', 'Search');
+        removeCheckedUserSpacer($root);
+    }
+
+    function decorateFlowyPageLinks($root) {
+        var $scope = $root && $root.length ? $root : $('.flowy-screen-new');
+        $scope.find('a[href]').each(function() {
+            var href = String(this.getAttribute('href') || '').trim();
+            if (!href || href === '#' || href.indexOf('javascript:') === 0) return;
+            if (this.id === 'removeblockid' || this.classList.contains('flowy-btn-back') || this.classList.contains('add_condition')) return;
+            if (this.closest('.TabDiv')) return;
+            this.setAttribute('target', '_blank');
+            this.setAttribute('rel', 'noopener noreferrer');
+        });
+    }
+
+    function syncDiceLibrary() {
+        var hasDice = $('#drawflow .drawflow-node.main_form').length > 0;
+        $('.drag-drawflow[data-node="main_form"]').each(function() {
+            this.setAttribute('draggable', hasDice ? 'false' : 'true');
+            this.classList.toggle('flowy-drag-disabled', hasDice);
+            if (hasDice) {
+                this.setAttribute('title', 'Only one DICE node is allowed');
+            } else {
+                this.removeAttribute('title');
+            }
+        });
+    }
+
+    function portsHaveConnection(ports) {
+        if (!ports) {
+            return false;
+        }
+        var key;
+        var conns;
+        for (key in ports) {
+            if (!Object.prototype.hasOwnProperty.call(ports, key)) {
+                continue;
+            }
+            conns = ports[key] && ports[key].connections;
+            if (conns && conns.length > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function nodeHasConnector(nodeId) {
+        if (typeof editor === 'undefined' || !editor || typeof editor.getNodeFromId !== 'function') {
+            return false;
+        }
+        var node = null;
+        try {
+            node = editor.getNodeFromId(nodeId);
+        } catch (err) {
+            node = null;
+        }
+        if (!node) {
+            return false;
+        }
+        return portsHaveConnection(node.inputs) || portsHaveConnection(node.outputs);
+    }
+
+    function hasNonEmptyValue(val) {
+        if (Array.isArray(val)) {
+            return val.filter(Boolean).length > 0;
+        }
+        return !!(val && String(val).trim() !== '');
+    }
+
+    function readNamedField($root, name) {
+        var $el = $root.find('[name="' + name + '"]');
+        if (!$el.length) {
+            return '';
+        }
+        if (hasNonEmptyValue($el.val())) {
+            return $el.val();
+        }
+        if (hasNonEmptyValue($el.attr('value'))) {
+            return $el.attr('value');
+        }
+        if (hasNonEmptyValue($el.attr('data-value'))) {
+            return $el.attr('data-value');
+        }
+        return '';
+    }
+
+    function setStatusDot($node, isReady) {
+        if (!$node || !$node.length) {
+            return;
+        }
+        var $dot = $node.find('color').first();
+        if (!$dot.length) {
+            $node.find('.title-box > span').first().append('<color class="redColor"></color>');
+            $dot = $node.find('color').first();
+        }
+        if (isReady) {
+            $dot.removeClass('grayColor redColor').addClass('greenColor');
+            return;
+        }
+        $dot.removeClass('greenColor grayColor').addClass('redColor');
+    }
+
+    function userNodeHasSelectedUser(nodeId) {
+        var $node = $('#node-' + nodeId);
+        if (hasNonEmptyValue(readNamedField($node, 'selected_user_id[]'))) {
+            return true;
+        }
+        return hasNonEmptyValue($('#selected_user_id_' + nodeId).val());
+    }
+
+    function setUserNodeStatusDot(nodeId) {
+        var $node = $('#node-' + nodeId);
+        if (!$node.length || !$node.hasClass('users')) {
+            return;
+        }
+        setStatusDot($node, nodeHasConnector(nodeId) && userNodeHasSelectedUser(nodeId));
+    }
+
+    function refreshUserNodeStatusDots() {
+        $('#drawflow .drawflow-node.users').each(function() {
+            var id = String(this.id || '').replace('node-', '');
+            if (id) {
+                setUserNodeStatusDot(id);
+            }
+        });
+    }
+
+    function secondaryFormNameInput(nodeId) {
+        var $input = $('#node-' + nodeId).find('[name="secondary_form_name[]"]').first();
+        if ($input.length) {
+            return $input;
+        }
+        return $('.secondary_form_model[data-rel="' + nodeId + '"]').find('[name="secondary_form_name[]"]').first();
+    }
+
+    function secondaryFormNodeHasName(nodeId) {
+        return hasNonEmptyValue(secondaryFormNameInput(nodeId).val());
+    }
+
+    function setSecondaryFormNodeStatusDot(nodeId) {
+        var $node = $('#node-' + nodeId);
+        if (!$node.length || !$node.hasClass('secondary_form')) {
+            return;
+        }
+        setStatusDot($node, nodeHasConnector(nodeId) && secondaryFormNodeHasName(nodeId));
+    }
+
+    function refreshSecondaryFormStatusDots() {
+        $('#drawflow .drawflow-node.secondary_form').each(function() {
+            var id = String(this.id || '').replace('node-', '');
+            if (id) {
+                setSecondaryFormNodeStatusDot(id);
+            }
+        });
+    }
+
+    function refreshStatusDots() {
+        refreshUserNodeStatusDots();
+        refreshSecondaryFormStatusDots();
     }
 
     function applyNodeChrome($node) {
@@ -238,12 +407,15 @@
         $modal.css({ left: '', top: '', transform: 'none' });
         fitModalContent($modal, false);
         decoratePanelFields($modal);
+        decorateFlowyPageLinks($modal);
         setTimeout(function() {
             decoratePanelFields($modal);
+            decorateFlowyPageLinks($modal);
         }, 0);
         $('#flowy-right-panel').addClass('is-open');
         $('body').addClass('flowy-panel-open');
         setTimeout(refreshDrawflowConnections, 200);
+        setTimeout(refreshStatusDots, 0);
     }
 
     $.fn.show = function() {
@@ -318,9 +490,14 @@
 
     window.applyFlowyNodeUI = function(id) {
         applyNodeChrome($('#node-' + id));
+        syncDiceLibrary();
     };
 
-    window.applyFlowyExistingNodesUI = applyAllNodeChrome;
+    window.applyFlowyExistingNodesUI = function() {
+        applyAllNodeChrome();
+        syncDiceLibrary();
+        refreshStatusDots();
+    };
 
     window.flowyUpdateZoomLabel = function() {
         if (typeof editor === 'undefined' || !editor) return;
@@ -379,13 +556,62 @@
         $('#flowy-right-panel-body > .modal').hide();
     });
 
+    $(document).on('click', '#drawflow', function(e) {
+        var $t = $(e.target);
+        if ($t.closest('.drawflow-node, .input, .output, .connection, .main-path').length) return;
+        if ($('#flowy-right-panel').hasClass('is-open') && typeof window.flowyRestoreDockedModals === 'function') {
+            window.flowyRestoreDockedModals();
+        }
+    });
+
+    $(document).on('dragstart', '.drag-drawflow[data-node="main_form"]', function(e) {
+        if ($('#drawflow .drawflow-node.main_form').length) {
+            e.preventDefault();
+            return false;
+        }
+    });
+
+    $(document).on('click', '.flowy-screen-new a[href]', function() {
+        var href = String(this.getAttribute('href') || '').trim();
+        if (!href || href === '#' || href.indexOf('javascript:') === 0) return;
+        if (this.id === 'removeblockid' || this.classList.contains('flowy-btn-back') || this.classList.contains('add_condition')) return;
+        if (this.closest('.TabDiv')) return;
+        this.setAttribute('target', '_blank');
+        this.setAttribute('rel', 'noopener noreferrer');
+    });
+
+    $(document).on('click', '.addUsers, .addSecondaryForm', function() {
+        setTimeout(refreshStatusDots, 0);
+    });
+
+    $(document).on('input change', '[name="secondary_form_name[]"]', function() {
+        setTimeout(refreshSecondaryFormStatusDots, 0);
+    });
+
     $(function() {
         applyAllNodeChrome();
+        syncDiceLibrary();
+        decorateFlowyPageLinks();
         if (typeof editor !== 'undefined' && editor && typeof editor.on === 'function') {
             editor.on('zoom', function() {
                 window.flowyUpdateZoomLabel();
             });
+            editor.on('nodeCreated', function() {
+                syncDiceLibrary();
+                setTimeout(refreshStatusDots, 0);
+            });
+            editor.on('nodeRemoved', function() {
+                syncDiceLibrary();
+                setTimeout(refreshStatusDots, 0);
+            });
+            editor.on('connectionCreated', function() {
+                setTimeout(refreshStatusDots, 0);
+            });
+            editor.on('connectionRemoved', function() {
+                setTimeout(refreshStatusDots, 0);
+            });
         }
         window.flowyUpdateZoomLabel();
+        setTimeout(refreshStatusDots, 0);
     });
 })(window, window.jQuery);

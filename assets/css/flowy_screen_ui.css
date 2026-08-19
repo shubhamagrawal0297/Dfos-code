@@ -8,10 +8,17 @@
     --flowy-border: #e5e7eb;
     --flowy-text: #111827;
     --flowy-muted: #6b7280;
-    --flowy-panel: 400px;
+    --flowy-panel: 520px;
     --flowy-left: 25%;
     --flowy-toolbar-h: 56px;
     background: #f8fafc;
+}
+
+body:has(.flowy-screen-new) .m-header {
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    border-bottom: 1px solid #d1d5db;
+    z-index: 101;
 }
 
 .flowy-screen-new.wrapper {
@@ -19,6 +26,7 @@
     height: calc(100vh - 80px);
     flex-direction: column;
     overflow: hidden;
+    position: relative;
 }
 
 .flowy-screen-new.wrapper:fullscreen,
@@ -39,8 +47,10 @@
     gap: 12px;
     min-height: var(--flowy-toolbar-h);
     padding: 8px 16px;
-    background: #fff;
-    border-bottom: 1px solid var(--flowy-border);
+    background: #eef2f7;
+    border-top: 1px solid #d8dee8;
+    border-bottom: 1px solid #c5cdd8;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
     flex-shrink: 0;
     position: relative;
 }
@@ -77,13 +87,20 @@
 
 .flowy-toolbar .btn-export,
 .flowy-toolbar .btn-primary {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    height: 36px !important;
+    min-height: 36px !important;
+    box-sizing: border-box !important;
     background: var(--flowy-blue) !important;
     border: 1px solid var(--flowy-blue) !important;
     color: #fff !important;
     border-radius: 8px !important;
-    padding: 6px 16px !important;
+    padding: 0 16px !important;
     font-size: 13px !important;
     font-weight: 600;
+    line-height: 1 !important;
     position: static !important;
     float: none !important;
     top: auto !important;
@@ -91,22 +108,31 @@
 }
 
 .flowy-toolbar .flowy-btn-back {
-    background: transparent !important;
-    background-color: transparent !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px !important;
+    min-height: 36px !important;
+    box-sizing: border-box !important;
+    background: #fff !important;
+    background-color: #fff !important;
     border: 1px solid #d1d5db !important;
     color: #374151 !important;
     border-radius: 8px !important;
-    padding: 6px 14px !important;
-    font-size: 13px !important;
-    font-weight: 600;
-    line-height: 1.4;
+    padding: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
+    line-height: 1;
+}
+
+.flowy-toolbar .flowy-btn-back svg {
+    display: block;
 }
 
 .flowy-toolbar .flowy-btn-back:hover,
 .flowy-toolbar .flowy-btn-back:focus {
-    background: transparent !important;
+    background: #fff !important;
     color: var(--flowy-blue) !important;
     border-color: var(--flowy-blue) !important;
     box-shadow: none !important;
@@ -163,6 +189,7 @@
     flex: 1;
     min-height: 0;
     width: 100%;
+    align-items: stretch;
 }
 
 .flowy-screen-new > .alert,
@@ -253,6 +280,18 @@
 .flowy-screen-new .drag-drawflow:hover {
     border-color: #bfdbfe;
     background: #f8fbff;
+}
+
+.flowy-screen-new .ListIcons#one .drag-drawflow[data-node="sub_form"] {
+    display: none;
+}
+
+.flowy-screen-new .drag-drawflow.flowy-drag-disabled,
+.flowy-screen-new .drag-drawflow.flowy-drag-disabled:hover {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #fff;
+    border-color: var(--flowy-border);
 }
 
 .flowy-screen-new .drag-drawflow .title-box,
@@ -528,29 +567,39 @@
     border-radius: 2px;
 }
 
-/* Right properties panel */
+/* Right properties panel — full height of the Flowy screen (below app header) */
 #flowy-right-panel {
     width: 0;
     min-width: 0;
-    height: 100%;
+    height: auto;
     background: #fff;
     border-left: 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
+    align-self: stretch;
     transition: width 0.18s ease, min-width 0.18s ease, box-shadow 0.18s ease;
 }
 
 #flowy-right-panel.is-open {
-    width: min(400px, 34vw);
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: auto;
+    width: min(var(--flowy-panel), 42vw);
     min-width: min(320px, 100%);
     max-width: 100%;
     background: #fff;
-    border: 1px solid #94a3b8;
-    border-left: 3px solid var(--flowy-blue);
+    border: 0;
+    border-left: 1px solid #c5cdd8;
     box-shadow: -10px 0 28px rgba(15, 23, 42, 0.14);
-    z-index: 12;
+    z-index: 30;
+}
+
+body.flowy-panel-open .flowy-workspace {
+    padding-right: min(var(--flowy-panel), 42vw);
 }
 
 .flowy-panel-head {
@@ -601,7 +650,7 @@
 }
 
 #flowy-right-panel-body {
-    flex: 1;
+    flex: 1 1 auto;
     overflow-y: auto;
     overflow-x: hidden;
     padding: 0;
@@ -617,6 +666,7 @@
     right: auto !important;
     width: 100% !important;
     height: auto !important;
+    min-height: 100%;
     max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -812,6 +862,17 @@
     display: contents;
 }
 
+#flowy-right-panel .checksheet_model .form-group:has(#fvf_main_type),
+#flowy-right-panel .checksheet_model .form-group:has([name="is_sequence_wise_audit[]"]),
+#flowy-right-panel .checksheet_model .form-group:has(#is_signature),
+#flowy-right-panel .checksheet_model .form-group:has(#is_section_wise_audit),
+#flowy-right-panel .checksheet_model .form-group:has(#is_hira_checksheet),
+#flowy-right-panel .checksheet_model .ncclose_mandatory,
+#flowy-right-panel .user_model .form-group:has([name="user_group[]"]),
+#flowy-right-panel .user_model #usercodename {
+    display: none !important;
+}
+
 #flowy-right-panel .btn,
 #flowy-right-panel input[type="button"].btn,
 #flowy-right-panel input[type="submit"].btn,
@@ -896,9 +957,68 @@
     float: none !important;
 }
 
+#flowy-right-panel .row:has(.filter_user) {
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+#flowy-right-panel .row:has(.filter_user) > [class*="col-md-3"] {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0;
+    margin-bottom: 10px;
+}
+
+#flowy-right-panel .row:has(.filter_user) > .form-group:has(.filter_user) {
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    max-width: 40px !important;
+}
+
+#flowy-right-panel .row:has(.filter_user) > [class*="col-md-12"] {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex-wrap: wrap;
+}
+
 #flowy-right-panel .filter_user {
-    margin-top: 0 !important;
-    width: 100%;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    color: transparent !important;
+    overflow: hidden;
+    border-radius: 8px !important;
+}
+
+#flowy-right-panel .filter_user::after {
+    content: "";
+    display: block;
+    width: 18px;
+    height: 18px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px 18px;
+}
+
+#flowy-right-panel .form-group:has(.checked_user) > div:has(.checked_user) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 16px !important;
+}
+
+#flowy-right-panel .form-group:has(.checked_user) .all_checked_user + .select2-container {
+    margin-top: 0;
 }
 
 #flowy-right-panel .form-group.col-md-12 > span:not(.error):not(:empty) {
@@ -995,8 +1115,14 @@ body.flowy-panel-open .swal2-container {
 
 @media only screen and (max-width: 1200px) {
     #flowy-right-panel.is-open {
-        width: min(380px, 40vw);
-        min-width: 280px;
+        width: min(480px, 48vw);
+        min-width: 320px;
+        top: 0;
+        bottom: 0;
+        height: auto;
+    }
+    body.flowy-panel-open .flowy-workspace {
+        padding-right: min(480px, 48vw);
     }
 }
 
@@ -1007,8 +1133,13 @@ body.flowy-panel-open .swal2-container {
         position: absolute;
         right: 0;
         top: 0;
-        z-index: 20;
+        bottom: 0;
+        height: auto;
+        z-index: 30;
         box-shadow: -8px 0 24px rgba(15, 23, 42, 0.12);
+    }
+    body.flowy-panel-open .flowy-workspace {
+        padding-right: 0;
     }
 }
 
@@ -1034,7 +1165,12 @@ body.flowy-panel-open .swal2-container {
         position: absolute;
         right: 0;
         top: 0;
-        z-index: 20;
+        bottom: 0;
+        height: auto;
+        z-index: 30;
         box-shadow: -8px 0 24px rgba(15, 23, 42, 0.12);
+    }
+    body.flowy-panel-open .flowy-workspace {
+        padding-right: 0;
     }
 }
