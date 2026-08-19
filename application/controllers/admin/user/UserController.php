@@ -3194,6 +3194,18 @@ class UserController extends CI_Controller
         $user_role = $this->input->post("user_role");
         $user_type = $this->input->post("user_type");
         $password_en = $this->Sitefunction->encrypt($password);
+        //@kiran@19082026#mobileOtpLogin - Persist signup country code and mobile onto users
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $this->input->post('mobile_number');
+        $mobile_number = $mobile_number !== null && $mobile_number !== '' ? preg_replace('/\D/', '', (string) $mobile_number) : '';
+
+        header('Content-Type: application/json');
+
+        //@kiran@19082026 - Assign company is required before creating the user
+        if ($company_id === null || $company_id === '' || $company_id === '0') {
+            echo json_encode(array('success' => false, 'error' => 'Please select a company'));
+            return;
+        }
 
         $insert_array = array(
             "company_id" => $company_id,
@@ -3204,19 +3216,32 @@ class UserController extends CI_Controller
             "user_type" => $user_type ?? 'Normal'
         );
 
+        if ($mobile_number !== '') {
+            $insert_array['mobile_number'] = $mobile_number;
+            $insert_array['country_code'] = $country_code !== '' ? $country_code : '+91';
+        }
+
         if ($password) {
             $insert_array['password'] = $password_en;
         }
 
         $insert_array['created_at'] = CURRENT_DATETIME;
         $this->Sitefunction->insertData("users", $insert_array);
+
+        $company_row = $this->Sitefunction->fetchData("companies", array("company_id" => $company_id), "company_name")[0] ?? null;
+        $company_name = $company_row->company_name ?? '';
+        echo json_encode(array(
+            'success' => true,
+            'company_name' => $company_name,
+            'message' => 'User assigned to ' . $company_name
+        ));
     }
 
 
 
     public function subUserDelete($id)
     {
-        if (isset($this->session->userdata("is_user_logged_in")['USER_ID']) && $this->session->userdata('is_user_logged_in')['USER_ROLE'] == 2) {
+        if (isset($this->session->userdata("is_user_logged_in")['USER_ID']) && $this->session->userdata('is_user_logged_in')['USER_ROLE'] == 1) {
             if ($id != '') {
                 $deleteUp = array("deleted_at" => CURRENT_DATETIME);
                 $this->CommonConnectionModel->updateData("signup_temp", "id", $id, $deleteUp);
