@@ -1121,10 +1121,10 @@ class UserController extends REST_Controller
                     }
 
                     if ($firstname != '') {
-                        //$update_data['firstname'] = $firstname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
+                        $update_data['firstname'] = $firstname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
                     }
                     if ($lastname != '') {
-                        //$update_data['lastname'] = $lastname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
+                        $update_data['lastname'] = $lastname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
                     }
 
                     $update_data['selected_module_id'] = $selected_module_id;
