@@ -1097,6 +1097,122 @@ body.flowy-panel-open .flowy-workspace {
     margin-right: 0;
 }
 
+#flowy-right-panel .user_model .addUsers.btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: auto !important;
+    min-width: 110px;
+    max-width: 100%;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    margin: 12px 0 0 !important;
+    padding: 0 16px !important;
+    font-size: 13px !important;
+    line-height: 36px !important;
+    float: none !important;
+}
+
+#flowy-right-panel .secondary_form_model .model-body,
+#flowy-right-panel .checksheet_model .model-body,
+#flowy-right-panel .ifb_model .model-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+#flowy-right-panel .secondary_form_model .form-group,
+#flowy-right-panel .checksheet_model .form-group,
+#flowy-right-panel .ifb_model .form-group,
+#flowy-right-panel .ifb_model .ifb_modal_body {
+    flex: 1 1 100%;
+    margin-bottom: 0;
+}
+
+#flowy-right-panel .secondary_form_model [name="secondary_form_name[]"],
+#flowy-right-panel .secondary_form_model input.form-control,
+#flowy-right-panel .checksheet_model [name="main_form_name[]"],
+#flowy-right-panel .checksheet_model [name="control_number"],
+#flowy-right-panel .checksheet_model input.form-control:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+#flowy-right-panel .ifb_model [name="ifb_block_name[]"],
+#flowy-right-panel .ifb_model input.form-control {
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 6px 12px !important;
+    line-height: 24px !important;
+    font-size: 13px !important;
+    box-sizing: border-box !important;
+}
+
+#flowy-right-panel .secondary_form_model .model-body > span,
+#flowy-right-panel .checksheet_model .model-body > span,
+#flowy-right-panel .ifb_model .model-body > span {
+    flex: 1 1 100%;
+}
+
+#flowy-right-panel .secondary_form_model .model-body > input.btn,
+#flowy-right-panel .secondary_form_model .model-body > .btn,
+#flowy-right-panel .secondary_form_model .addSecondaryForm.btn,
+#flowy-right-panel .secondary_form_model a.btn.btn-success,
+#flowy-right-panel .checksheet_model .model-body > input.btn,
+#flowy-right-panel .checksheet_model .model-body > .btn,
+#flowy-right-panel .checksheet_model .addChecksheet.btn,
+#flowy-right-panel .checksheet_model a.btn.btn-success,
+#flowy-right-panel .ifb_model .model-body > input.btn,
+#flowy-right-panel .ifb_model .model-body > .btn,
+#flowy-right-panel .ifb_model .add_ifb_name.btn,
+#flowy-right-panel .ifb_model a.btn.add_condition {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: auto !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    margin: 4px 0 0 !important;
+    padding: 0 14px !important;
+    font-size: 13px !important;
+    line-height: 36px !important;
+    border-width: 1px !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    float: none !important;
+}
+
+#flowy-right-panel .secondary_form_model .addSecondaryForm.btn,
+#flowy-right-panel .checksheet_model .addChecksheet.btn,
+#flowy-right-panel .ifb_model .add_ifb_name.btn {
+    flex: 0 0 auto;
+    min-width: 88px;
+}
+
+#flowy-right-panel .secondary_form_model a.btn.btn-success,
+#flowy-right-panel .checksheet_model a.btn.btn-success,
+#flowy-right-panel .ifb_model a.btn.add_condition {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+}
+
+#flowy-right-panel .secondary_form_model a.btn.btn-success::after,
+#flowy-right-panel .checksheet_model a.btn.btn-success::after,
+#flowy-right-panel .ifb_model a.btn.add_condition::after {
+    content: "";
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    flex: 0 0 13px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5h5v5'/%3E%3Cpath d='M10 14L19 5'/%3E%3Cpath d='M19 12v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 13px 13px;
+}
+
 #flowy-right-panel table,
 #flowy-right-panel img,
 #flowy-right-panel iframe {

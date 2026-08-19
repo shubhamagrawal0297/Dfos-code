@@ -10,7 +10,7 @@
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/all.min.js"></script>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/drawflow.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/beautiful.css" />
-<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20260818h" />
+<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20260819f" />
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/micromodal.min.js"></script>
 
@@ -1019,7 +1019,7 @@
                 </div>
                 <!-- END NC TYPES ADDING FOR NEW STRUCTURE -->
 
-                <input type="button" name="btn" value="Add" class="btn btn-primary addChecksheet" style="margin-top: 15px;" />
+                <input type="button" name="btn" value="Save" class="btn btn-primary addChecksheet" style="margin-top: 15px;" />
               </div>
            </div>
         </div>
@@ -1055,7 +1055,7 @@
                     <span>
                         <p id="datacodenw" style="color:red;display:none;">Please enter form name</p>
                     </span>
-                    <input type="button" name="btn" value="Add" class="btn btn-primary addSecondaryForm" style="margin-top: 15px;" />
+                    <input type="button" name="btn" value="Save" class="btn btn-primary addSecondaryForm" style="margin-top: 15px;" />
                 </div>
             </div>
         </div>
@@ -1617,7 +1617,7 @@
 
 <!-- <script src="<?=site_url();?>assets/flowy-master/demo/flowy.min.js"></script> -->
 <?php $this->load->view("form_via_form/gui/form_via_form_flow_js_new",array("module_flow"=>$module_flow,'user_list'=>$user_list,'edit_sub_form'=>$edit_sub_form,'edit_data'=>$edit_data,'fvf_main_form_id'=>$fvf_main_form_id ? $fvf_main_form_id: '')); ?>
-<script src="<?=site_url();?>assets/js/flowy_screen_ui.js?v=20260818i"></script>
+<script src="<?=site_url();?>assets/js/flowy_screen_ui.js?v=20260819d"></script>
 
 
 <script type="text/javascript">
@@ -1743,11 +1743,11 @@
         //alert(modelNode);
         var currentIfbName = $("#node-"+modelNode+" .if_block_name").text();
         $('#node-'+modelNode).find('[name="ifb_block_name[]"]').val(currentIfbName);
-        $('#node-'+modelNode).find("#ifb_model_"+modelNode).show();
         if(fvf_main_form_id){
             //window.location.href = openUrl; //Prevent old action of redirection
             $('#node-'+modelNode+" .add_condition").attr("href",openUrl);
         }
+        $('#node-'+modelNode).find("#ifb_model_"+modelNode).show();
     });
 
     $(document).on('click','.processCategoriRedirect img',function(){

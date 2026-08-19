@@ -118,6 +118,9 @@
             }
         });
         $root.find('.filter_user').attr('title', 'Search').attr('aria-label', 'Search');
+        $root.find('.addSecondaryForm, .addChecksheet').each(function() {
+            this.value = 'Save';
+        });
         removeCheckedUserSpacer($root);
     }
 
@@ -126,10 +129,15 @@
         $scope.find('a[href]').each(function() {
             var href = String(this.getAttribute('href') || '').trim();
             if (!href || href === '#' || href.indexOf('javascript:') === 0) return;
-            if (this.id === 'removeblockid' || this.classList.contains('flowy-btn-back') || this.classList.contains('add_condition')) return;
+            if (this.id === 'removeblockid' || this.classList.contains('flowy-btn-back')) return;
             if (this.closest('.TabDiv')) return;
             this.setAttribute('target', '_blank');
             this.setAttribute('rel', 'noopener noreferrer');
+            if (this.classList.contains('add_condition')) {
+                this.setAttribute('title', 'Add Condition (opens in a new window)');
+            } else if (this.classList.contains('btn-success') && origClosest.call($(this), '.secondary_form_model, .checksheet_model').length) {
+                this.setAttribute('title', 'Add Question (opens in a new window)');
+            }
         });
     }
 
@@ -574,14 +582,22 @@
     $(document).on('click', '.flowy-screen-new a[href]', function() {
         var href = String(this.getAttribute('href') || '').trim();
         if (!href || href === '#' || href.indexOf('javascript:') === 0) return;
-        if (this.id === 'removeblockid' || this.classList.contains('flowy-btn-back') || this.classList.contains('add_condition')) return;
+        if (this.id === 'removeblockid' || this.classList.contains('flowy-btn-back')) return;
         if (this.closest('.TabDiv')) return;
         this.setAttribute('target', '_blank');
         this.setAttribute('rel', 'noopener noreferrer');
     });
 
-    $(document).on('click', '.addUsers, .addSecondaryForm', function() {
+    $(document).on('click', '.addUsers', function() {
         setTimeout(refreshStatusDots, 0);
+    });
+
+    $(document).on('click', '.addSecondaryForm, .addChecksheet', function() {
+        var $modal = origClosest.call($(this), '.modal');
+        setTimeout(function() {
+            refreshStatusDots();
+            decorateFlowyPageLinks($modal);
+        }, 0);
     });
 
     $(document).on('input change', '[name="secondary_form_name[]"]', function() {
