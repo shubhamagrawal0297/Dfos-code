@@ -127,6 +127,7 @@ $edit_remark = (!empty($edit_data) && is_object($edit_data) && isset($edit_data-
 <form class="m-form m-form--fit m-form--label-align-right sf-loss-edit" method="post" id="ticketClosureForm" action="<?=site_url();?>admin/things_connect/ThingsConnectReportController/productionLossUpdate" enctype="multipart/form-data" novalidate>
 	<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	<input type="hidden" name="row_id" value="<?=$row_id?>">
+	<input type="hidden" id="loss_type" name="loss_type" value="<?=isset($loss_type) ? intval($loss_type) : 0?>">
 	<div class="sf-le-body">
 		<div class="form-group">
 			<label for="loss_category">Loss Category</label>
@@ -134,7 +135,7 @@ $edit_remark = (!empty($edit_data) && is_object($edit_data) && isset($edit_data-
 				<option value="">Select Loss Category</option>
 				<?php if(!empty($loss_category)): ?>
 					<?php foreach($loss_category as $category): ?>
-						<option value="<?=$category->fvf_main_field_option_name?>" <?=($edit_loss_category == $category->fvf_main_field_option_name) ? 'selected' : ''?>><?=$category->fvf_main_field_option_name?></option>
+						<option value="<?=$category->Loss_Category?>" <?=($edit_loss_category == $category->Loss_Category) ? 'selected' : ''?>><?=$category->Loss_Category?></option>
 					<?php endforeach; ?>
 				<?php endif; ?>
 			</select>
@@ -143,9 +144,11 @@ $edit_remark = (!empty($edit_data) && is_object($edit_data) && isset($edit_data-
 			<label for="loss_reason">Loss Reason</label>
 			<select class="form-control m-input sf-le-select" id="loss_reason" name="loss_reason" required>
 				<option value="">Select Loss Reason</option>
-				<?php if(!empty($loss_reason)): ?>
+				<?php if(!empty($loss_reason) && $edit_loss_category): ?>
 					<?php foreach($loss_reason as $reason): ?>
-						<option value="<?=$reason->fvf_main_field_option_name?>" <?=($edit_loss_reason == $reason->fvf_main_field_option_name) ? 'selected' : ''?>><?=$reason->fvf_main_field_option_name?></option>
+						<?php if(($reason->Loss_Category ?? '') == $edit_loss_category): ?>
+							<option value="<?=$reason->Loss_Reason?>" <?=($edit_loss_reason == $reason->Loss_Reason) ? 'selected' : ''?>><?=$reason->Loss_Reason?></option>
+						<?php endif; ?>
 					<?php endforeach; ?>
 				<?php endif; ?>
 			</select>
@@ -156,7 +159,7 @@ $edit_remark = (!empty($edit_data) && is_object($edit_data) && isset($edit_data-
 				<option value="">Select Department</option>
 				<?php if(!empty($department)): ?>
 					<?php foreach($department as $dept): ?>
-						<option value="<?=$dept->fvf_main_field_option_name?>" <?=($edit_department == $dept->fvf_main_field_option_name) ? 'selected' : ''?>><?=$dept->fvf_main_field_option_name?></option>
+						<option value="<?=$dept->department_name?>" <?=($edit_department == $dept->department_name) ? 'selected' : ''?>><?=$dept->department_name?></option>
 					<?php endforeach; ?>
 				<?php endif; ?>
 			</select>
@@ -175,6 +178,9 @@ $edit_remark = (!empty($edit_data) && is_object($edit_data) && isset($edit_data-
 	(function() {
 		var $modal = $('#editRowModal');
 		var $parent = $modal.length ? $modal : $('body');
+		var selectedReason = <?= json_encode($edit_loss_reason) ?>;
+		var reasonUrl = '<?= site_url('admin/things_connect/ThingsConnectReportController/getLossReasonsByCategory'); ?>';
+
 		$('.sf-loss-edit .sf-le-select').each(function() {
 			var $el = $(this);
 			if ($el.hasClass('select2-hidden-accessible')) {
@@ -187,5 +193,59 @@ $edit_remark = (!empty($edit_data) && is_object($edit_data) && isset($edit_data-
 				allowClear: false
 			});
 		});
+
+		function updateLossReasonOptions(keepSelectedReason) {
+			var category = $('#loss_category').val();
+			var $reason = $('#loss_reason');
+			$reason.empty().append($('<option>', { value: '', text: 'Select Loss Reason' }));
+
+			if (!category) {
+				$reason.val('').trigger('change');
+				return;
+			}
+
+			$.ajax({
+				type: 'GET',
+				url: reasonUrl,
+				data: {
+					loss_category: category,
+					loss_type: $('#loss_type').val() || 0
+				},
+				dataType: 'json',
+				success: function(res) {
+					var reasons = (res && res.data) ? res.data : [];
+					$.each(reasons, function(i, item) {
+						if (!item || !item.Loss_Reason) {
+							return;
+						}
+						$reason.append($('<option>', {
+							value: item.Loss_Reason,
+							text: item.Loss_Reason
+						}));
+					});
+					var matchValue = '';
+					if (keepSelectedReason) {
+						$reason.find('option').each(function() {
+							if ($(this).val() === keepSelectedReason) {
+								matchValue = keepSelectedReason;
+								return false;
+							}
+						});
+					}
+					$reason.val(matchValue).trigger('change');
+				},
+				error: function() {
+					$reason.val('').trigger('change');
+				}
+			});
+		}
+
+		$('#loss_category').off('change.lossReason').on('change.lossReason', function() {
+			updateLossReasonOptions('');
+		});
+
+		if ($('#loss_category').val()) {
+			updateLossReasonOptions(selectedReason);
+		}
 	})();
 </script>
