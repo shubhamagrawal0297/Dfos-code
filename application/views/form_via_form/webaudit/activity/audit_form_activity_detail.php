@@ -1372,6 +1372,9 @@ $this->load->view("layout/image_preview");
                 if (typeof syncEditOptionAttachmentVisibility === 'function') {
                     syncEditOptionAttachmentVisibility();
                 }
+                if (typeof syncEditOptionRemarkVisibility === 'function') {
+                    syncEditOptionRemarkVisibility();
+                }
             }
         });
     });
