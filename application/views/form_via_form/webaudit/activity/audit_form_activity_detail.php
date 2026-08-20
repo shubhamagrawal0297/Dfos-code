@@ -1369,6 +1369,9 @@ $this->load->view("layout/image_preview");
                     placeholder: "Select Here",
                     dropdownParent: $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`)
                 }); //end
+                if (typeof syncEditOptionAttachmentVisibility === 'function') {
+                    syncEditOptionAttachmentVisibility();
+                }
             }
         });
     });

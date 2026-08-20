@@ -2222,7 +2222,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
         getOptionId(thisa, 'checked', 'idname');
         //@mitesh@11082026#AttachmentAtOptionLevel - Show attachment if any checked checkbox option requires it
         var attachmentCheck = $(thisa).parents('.question-ans-options').find('.checkboxquestion:checked').toArray().some(function(checkbox) {
-            return $(checkbox).attr('attachmentcheck') == 1;
+            return readEditOptionAttachmentFlag($(checkbox));
         });
         hideShowAttachmentEdit(attachmentCheck);
     }
@@ -3358,6 +3358,10 @@ if ($audit_data->is_nc_marked){
             $row.find('.delete-file').show();
         });
 
+        //@mitesh@11082026#AttachmentAtOptionLevel - Apply current option attachment state before other onload handlers
+        syncEditOptionAttachmentVisibility();
+        bindEditOptionAttachmentEvents();
+
         //@mitesh@04072024
         $('.dropdownTypeAnswers').each(function() {
             if ($(this).val()) {
@@ -3397,13 +3401,68 @@ if ($audit_data->is_nc_marked){
                 $('#AnswerRemarkDiv').hide();
             }
             //@mitesh@11082026#AttachmentAtOptionLevel
-            hideShowAttachmentEdit(selectedOption.attr('data-attachment-required') == 1);
+            hideShowAttachmentEdit(readEditOptionAttachmentFlag(selectedOption));
         }
 
-        //@mitesh@11082026#AttachmentAtOptionLevel - Sync attachment visibility for current selection on modal open
+        //@mitesh@11082026#AttachmentAtOptionLevel - Sync again after Select2 init from the parent detail page
         syncEditOptionAttachmentVisibility();
+        setTimeout(syncEditOptionAttachmentVisibility, 0);
+        setTimeout(syncEditOptionAttachmentVisibility, 200);
     });
     // end
+
+    //@mitesh@11082026#AttachmentAtOptionLevel - Match audit screen: option json / data-attachment-required / attachmentcheck
+    function readEditOptionAttachmentFlag($el) {
+        if (!$el || !$el.length) {
+            return false;
+        }
+        var attrFlag = $el.attr('data-attachment-required');
+        if (attrFlag === undefined) {
+            attrFlag = $el.attr('attachmentcheck');
+        }
+        if (attrFlag == 1 || attrFlag === true || attrFlag === '1') {
+            return true;
+        }
+        var jsonRaw = $el.attr('jsonobject');
+        if (!jsonRaw) {
+            return false;
+        }
+        try {
+            var parsed = JSON.parse(jsonRaw);
+            return parsed.is_option_attachment_required == 1 || parsed.is_option_attachment_required === true || parsed.is_option_attachment_required == '1';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function getCurrentEditAttachmentCheck() {
+        var answerType = '<?= $audit_data->fvf_main_field_type; ?>';
+        if (answerType === 'Dropdown') {
+            return readEditOptionAttachmentFlag($('#dropdownAnswerType option:selected'));
+        }
+        if (answerType === 'Radio') {
+            return readEditOptionAttachmentFlag($('input[name="answer"]:checked'));
+        }
+        if (answerType === 'Checkbox') {
+            return $('.checkboxquestion:checked').toArray().some(function (checkbox) {
+                return readEditOptionAttachmentFlag($(checkbox));
+            });
+        }
+        return false;
+    }
+
+    function bindEditOptionAttachmentEvents() {
+        $(document).off('.optionAttachmentEdit');
+        $(document).on('change.optionAttachmentEdit select2:select.optionAttachmentEdit', '#dropdownAnswerType', function () {
+            hideShowAttachmentEdit(readEditOptionAttachmentFlag($(this).find('option:selected')));
+        });
+        $(document).on('change.optionAttachmentEdit', '.question-ans-options input[type="radio"][name="answer"]', function () {
+            hideShowAttachmentEdit(readEditOptionAttachmentFlag($(this)));
+        });
+        $(document).on('change.optionAttachmentEdit', '.question-ans-options .checkboxquestion', function () {
+            hideShowAttachmentEdit(getCurrentEditAttachmentCheck());
+        });
+    }
 
     //@mitesh@11082026#AttachmentAtOptionLevel - Edit modal: option-level first, then question-level enable_attachment (1=Mandatory, 2=Non Mandatory)
     function hideShowAttachmentEdit(attachmentCheck, callFrom) {
@@ -3468,21 +3527,12 @@ if ($audit_data->is_nc_marked){
     }
 
     function syncEditOptionAttachmentVisibility() {
-        var answerType = '<?= $audit_data->fvf_main_field_type; ?>';
-        var attachmentCheck = false;
-        if (answerType === 'Dropdown') {
-            attachmentCheck = $('#dropdownAnswerType option:selected').attr('data-attachment-required') == 1;
-        } else if (answerType === 'Radio') {
-            attachmentCheck = $('input[name="answer"]:checked').attr('attachmentcheck') == 1;
-        } else if (answerType === 'Checkbox') {
-            attachmentCheck = $('.checkboxquestion:checked').toArray().some(function (checkbox) {
-                return $(checkbox).attr('attachmentcheck') == 1;
-            });
-        }
-        hideShowAttachmentEdit(attachmentCheck, 'onload');
+        hideShowAttachmentEdit(getCurrentEditAttachmentCheck(), 'onload');
     }
 
     function changeDropdown(thiselement, question_id) {
+        //@mitesh@11082026#AttachmentAtOptionLevel - Run before getOptionId so Select2/json parse cannot skip it
+        hideShowAttachmentEdit(readEditOptionAttachmentFlag($(thiselement).find('option:selected')));
         getOptionId(thiselement, 'selected', 'optionid');
 
         //@mitesh@02072024-get hidden question=>if selected option has value is_parent_question == 1 then call api to get hidden question
@@ -3491,8 +3541,6 @@ if ($audit_data->is_nc_marked){
         var sectionId = $(thiselement).data('section-id');
         getHiddenQuestions(isParentQuestion, question_id, selectedOptionId, sectionId);
         //@end@mitesh@02072024-get hidden question
-        //@mitesh@11082026#AttachmentAtOptionLevel
-        hideShowAttachmentEdit($(thiselement).find('option:selected').attr('data-attachment-required') == 1);
         try { //@mitesh@21082024
             var is_not_ok_flag = $(thiselement).find('option:selected').attr("rel");
             if (is_not_ok_flag == 1) {
@@ -3631,7 +3679,7 @@ if ($audit_data->is_nc_marked){
         }
 
         //@mitesh@11082026#AttachmentAtOptionLevel
-        hideShowAttachmentEdit($(thiselement).attr('attachmentcheck') == 1);
+        hideShowAttachmentEdit(readEditOptionAttachmentFlag($(thiselement)));
 
         $(thiselement).parents('.question-ans-options').find('.radio-view-button').css('background-color', '#eee');
         $(thiselement).parents('.question-ans-options').find('.radio-view-button').css('color', '#000');
@@ -3687,6 +3735,11 @@ if ($audit_data->is_nc_marked){
             $('#fvf_main_field_jsonobject').val(selected_option_jsonobject);
             var selectedOption = $(thiselement).find("option:selected");
 
+            //@mitesh@11082026#AttachmentAtOptionLevel - Apply before JSON.parse so a bad jsonobject cannot skip attachment
+            if (currentQnAnswerType == 'Dropdown') {
+                hideShowAttachmentEdit(readEditOptionAttachmentFlag(selectedOption));
+            }
+
             //@kiran@13052024 - Check dropdown answer type
             if (selected_option_jsonobject) {
                 var jsonValue = selected_option_jsonobject;
@@ -3734,8 +3787,6 @@ if ($audit_data->is_nc_marked){
                 } else {
                     $('#AnswerRemarkDiv').hide();
                 }
-                //@mitesh@11082026#AttachmentAtOptionLevel
-                hideShowAttachmentEdit($(thiselement).find('option:selected').attr('data-attachment-required') == 1);
             }
         }
         if (type == 'checked') {
