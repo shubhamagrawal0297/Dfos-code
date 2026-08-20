@@ -4109,4 +4109,12 @@ $route['api/v4/amber/production/runs'] = 'api/v4/AmberProductionApiController/pr
 $route['api/v4/amber/shifts'] = 'api/v4/AmberProductionApiController/shifts';
 $route['api/v4/amber/downtime'] = 'api/v4/AmberProductionApiController/downtime';
 //@end@bhavesh@23072026 - Amber API's
+// @Nilesh@07082026## - picl winding line tracebility report
+$route['admin/winding/line/tracebility/report'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReport';
+$route['admin/winding/line/tracebility/report/filter'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReportFilter';
+// end
+// @Nilesh@18082026## - api for module wise submission data
+$route['api/v4/module/submission/data/get'] = 'api/v4/OpenApiController/moduleSubmissionData';
+$route['api/v4/module/user/submission/data/get'] = 'api/v4/OpenApiController/moduleUserSubmissionData';
+// end
 ?>
