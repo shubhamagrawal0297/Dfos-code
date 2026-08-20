@@ -283,6 +283,7 @@ $login_logo = $logo_data['login_logo'];
 		var resendTimerText = document.getElementById('resendTimerText');
 		var resendOtpBtn = document.getElementById('resendOtpBtn');
 
+		var loginFormPanel = document.querySelector('.login-form-panel');
 		var currentMethod = 'email';
 		var resendInterval = null;
 
@@ -301,6 +302,13 @@ $login_logo = $logo_data['login_logo'];
 		function showFieldError(container, message) {
 			if (!container) return;
 			container.innerHTML = message ? '<div class="register-field-error">' + message + '</div>' : '';
+		}
+
+		function setFormPanelAlign(isTop) {
+			if (!loginFormPanel) {
+				return;
+			}
+			loginFormPanel.classList.toggle('login-form-panel--top', !!isTop);
 		}
 
 		function setMethod(method) {
@@ -329,6 +337,7 @@ $login_logo = $logo_data['login_logo'];
 				loginOrDivider.style.display = 'none';
 				loginSocialRow.style.display = 'none';
 				loginFooterStack.style.display = 'none';
+				setFormPanelAlign(true);
 			} else {
 				emailFields.style.display = 'block';
 				mobileFields.style.display = 'none';
@@ -342,6 +351,7 @@ $login_logo = $logo_data['login_logo'];
 				loginOrDivider.style.display = 'flex';
 				loginSocialRow.style.display = 'grid';
 				loginFooterStack.style.display = 'flex';
+				setFormPanelAlign(false);
 			}
 		}
 
@@ -408,6 +418,7 @@ $login_logo = $logo_data['login_logo'];
 			otpMaskedNumber.textContent = countryCode + ' ' + maskMobileForDisplay(digits);
 			signinView.style.display = 'none';
 			otpView.style.display = 'block';
+			setFormPanelAlign(true);
 			resetOtpInputs();
 			startResendTimer(resendAllowedIn);
 			otpInputs[0].focus();
