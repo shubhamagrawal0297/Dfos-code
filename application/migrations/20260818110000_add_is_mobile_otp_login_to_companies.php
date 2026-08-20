@@ -11,7 +11,7 @@ class Migration_Add_is_mobile_otp_login_to_companies extends CI_Migration {
                     'type' => 'INT',
                     'constraint' => 1,
                     'null' => TRUE,
-                    'default' => 0,
+                    'default' => 1, //Default Enabled
                     'comment' => '1 = mobile OTP login enabled for company users; 0 = disabled (default)',
                 ),
             ));

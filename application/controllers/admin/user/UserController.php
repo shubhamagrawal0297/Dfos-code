@@ -1269,6 +1269,9 @@ class UserController extends CI_Controller
 
             $array_update['mobile_number'] = $mobile_number;
             $array_update['country_code'] = $country_code;
+        }else{
+            $array_update['mobile_number'] = null;
+            $array_update['country_code'] = null;
         }
 
         // @gunjan@20092024 - Call the custom helper function to validate the password

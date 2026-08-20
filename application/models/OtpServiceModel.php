@@ -130,12 +130,12 @@ class OtpServiceModel extends CI_Model
         $user = $this->findActiveUserByMobile($mobileNumber, $countryCode);
         if (!$user) {
             // No DB writes and no rate limiting for unregistered numbers.
-            return $this->result(false, 404, 'This mobile number is not registered with us.');
+            return $this->result(false, 404, 'Your mobile number is not registered with us. Please log in using your email ID and password to update your mobile number from the Profile section, or contact your IT Admin or Df-OS Support team for assistance.');
         }
 
         //@kiran@18082026#mobileOtpLogin - Company must have mobile OTP login enabled
         if (!$this->isCompanyMobileOtpLoginEnabled($user->company_id)) {
-            return $this->result(false, 403, 'Mobile OTP login is not enabled for your company. Please connect with Df-OS Support to activate it.');
+            return $this->result(false, 403, 'Login with mobile number is not enabled for your account. Please contact your IT Support team for assistance.');
         }
 
         if ($this->isMobileRateLimited($mobileNumber)) {
@@ -218,7 +218,7 @@ class OtpServiceModel extends CI_Model
                 ->get()
                 ->row();
             if (!$sessionUser || !$this->isCompanyMobileOtpLoginEnabled($sessionUser->company_id)) {
-                return $this->result(false, 403, 'Mobile OTP login is not enabled for your company. Please connect with Df-OS Support to activate it.');
+                return $this->result(false, 403, 'Login with mobile number is not enabled for your account. Please contact your IT Support team for assistance.');
             }
         }
 
@@ -348,7 +348,7 @@ class OtpServiceModel extends CI_Model
 
         //@kiran@18082026#mobileOtpLogin - Re-check company flag in case it was disabled mid-session
         if (!$this->isCompanyMobileOtpLoginEnabled($user->company_id)) {
-            return $this->result(false, 403, 'Mobile OTP login is not enabled for your company. Please connect with Df-OS Support to activate it.');
+            return $this->result(false, 403, 'Login with mobile number is not enabled for your account. Please contact your IT Support team for assistance.');
         }
 
         // Issue the same stateless auth token used across the rest of the platform's APIs
