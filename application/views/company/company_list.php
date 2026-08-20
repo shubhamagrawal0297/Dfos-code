@@ -624,6 +624,21 @@ $this->load->view("layout/header");
         background: #F1F5F9;
     }
 
+    /* Keep switch checkbox inside the toggle so focus does not scroll the table left */
+    #sample_1_wrapper .m-switch,
+    #sample_1_wrapper .m-switch > label {
+        position: relative;
+        display: inline-block;
+        vertical-align: middle;
+    }
+    #sample_1_wrapper .m-switch input:empty {
+        margin-left: 0 !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+    }
+
 
     /* Action edit button green styling override */
     .table-action-circle.btn-green-outline {
@@ -728,6 +743,7 @@ $this->load->view("layout/header");
 									Status
 								</th>
 								<th class="text-center">Enable Email</th>
+                                <th class="text-center">Enable Insight</th>
 								<th class="text-center">Enable Schedule</th>
 								<th class="text-center">Action</th>
 							</tr>
@@ -815,6 +831,14 @@ $this->load->view("layout/header");
 									<span class="m-switch m-switch--outline m-switch--warning">
 										<label class="mb-0">
 											<input type="checkbox" class="company_notification_change" name="email_notification" rel="<?=$value->company_id;?>" <?=$value->email_notification == 1 ? 'checked="checked"' : '';?>>
+											<span></span>
+										</label>
+									</span>
+								</td>
+                                <td class="text-center">
+									<span class="m-switch m-switch--outline m-switch--warning">
+										<label class="mb-0">
+											<input type="checkbox" class="company_insight_change" name="company_insight" rel="<?=$value->company_id;?>" <?=$value->dashboard_insight_status == 1 ? 'checked="checked"' : '';?>>
 											<span></span>
 										</label>
 									</span>
@@ -963,6 +987,18 @@ $this->load->view("layout/header");
             }, 100);
         }
 	});
+
+    // Preserve table scroll position when a switch is focused/clicked
+    $('#sample_1_wrapper').on('mousedown', '.m-switch', function () {
+        var $scroll = $(this).closest('.dataTables_scroll');
+        var $body = $scroll.find('.dataTables_scrollBody');
+        var $head = $scroll.find('.dataTables_scrollHead');
+        var scrollLeft = $body.scrollLeft();
+        requestAnimationFrame(function () {
+            $body.scrollLeft(scrollLeft);
+            $head.scrollLeft(scrollLeft);
+        });
+    });
 	});
 
     // $('#sample_1').dataTable({
@@ -1146,4 +1182,49 @@ $this->load->view("layout/header");
 		});
 	});
 	// end
+
+    $('#sample_1').on('change', '.company_insight_change', function(event) {
+		var $this = $(event.target);
+		var state = event.target.checked;
+	    var company_id = $this.attr("rel");
+	    var status = state == true ? 1 : 0;
+
+	    Swal.fire({
+			title: 'Are you sure?',
+			text: "Do you really want to change Insight status?",
+			icon: 'warning',
+			showCancelButton: true,
+			confirmButtonColor: '#3085d6',
+			cancelButtonColor: '#d33',
+			cancelButtonText: 'Cancel',
+			confirmButtonText: 'Yes',
+		}).then((result) => {
+			if (result.isConfirmed) {
+				$.ajax({
+					type: 'GET',
+					url: site_url+"admin/company/CompanyController/changeInsightStatus",
+					data:{insight_status:status,company_id:company_id},	
+					success:function(data){
+						Swal.fire(
+							'Updated!',
+							'Company Insight status updated successfully',
+							'success'
+						);
+					},
+					error: function(xhr, status, error) {
+						// Revert the checkbox to its original state if the request fails
+						$this.prop('checked', !state);
+						Swal.fire(
+							'Error!',
+							'An error occurred while updating the company Insight.',
+							'error'
+						);
+					}
+				});
+			} else {
+				// User cancelled the change, revert the checkbox to its previous state
+				$this.prop('checked', !state);
+			}
+		});
+	});
 </script>

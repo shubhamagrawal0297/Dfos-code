@@ -83,6 +83,28 @@ $this->load->view("layout/header");
         margin-top: 0;
     }
 
+    /* Disabled-insights toolbar: keep Search (left) and Add Module (right) at enabled size */
+    .dashboard-module-toolbar .btn-success {
+        min-height: 38px;
+        min-width: 120px;
+        white-space: nowrap;
+    }
+    .dashboard-module-toolbar .select2-container {
+        width: 100% !important;
+    }
+    .dashboard-module-toolbar .select2-container .select2-selection--single {
+        height: 38px;
+        display: flex;
+        align-items: center;
+    }
+    .dashboard-module-toolbar .select2-container .select2-selection--single .select2-selection__rendered {
+        line-height: 36px;
+        padding-left: 12px;
+    }
+    .dashboard-module-toolbar .select2-container .select2-selection--single .select2-selection__arrow {
+        height: 36px;
+    }
+
     /* @Nilesh@22072026 - DFOS home banner full-width background + heading overlay */
     .dfos-home-banner-wrap {
         position: relative;
@@ -241,6 +263,8 @@ $this->load->view("layout/header");
             <?php
             }
             ?>
+            <!-- @Nilesh@20082026 - Show insights section only if dashboard insight status is active -->
+            <?php if($dashboard_insight_status == 1){ ?>
             <!-- Factory Insights -->
             <div class="bg-white w-full rounded-[5px] dashboard-insights-section <?= empty($highlights) ? 'mt-[10px] lg:mt-[5px]' : '' ?> py-[7px] lg:py-[15px]">
                 <div class="">
@@ -407,12 +431,9 @@ $this->load->view("layout/header");
                                     <?php endforeach; ?>
                                 </select>
                             </div>
-
                         </div>
-
                     </div>
                 </div>
-
                 <div class="w-full mt-[7px] lg:mt-[0px] mb-[10px] lg:mb-[0px] px-[5px] lg:px-[10px] hrLine">
                     <hr class="border-[1px] border-solid border-[#E2E6EB]" />
                 </div>
@@ -508,7 +529,176 @@ $this->load->view("layout/header");
                     </div> -->
                 </div>
             </div>
+            <?php }else{ ?>
+            <div class="bg-white w-full rounded-[5px] dashboard-insights-section <?= empty($highlights) ? 'mt-[10px] lg:mt-[5px]' : '' ?> py-[7px] lg:py-[15px]">
+                <div class="">
+                    <div class="flex items-center justify-between w-full dashboard-module-toolbar moduleSelectDiv">
+                        <!-- LEFT: Search Module -->
+                        <div class="form-group mb-0" style="width: 33.333%; padding-left: 9px; padding-right: 9px;">
+                            <select class="name form-control" id="moduleSelect" style="width: 100%;">
+                                <option></option>
+                                <?php foreach ($all_data->modules as $categoryId => $modules) : ?>
+                                    <?php foreach ($modules->category_modules as $module) : ?>
+                                        <option data-category-id="<?= $modules->module_category_id ?>" value="<?= $module->module_id; ?>">
+                                            <?= $module->module_name; ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
 
+                        <!-- RIGHT: Add Module button -->
+                        <div class="d-flex align-items-center pr-[9px]">
+                            <?php
+                            $showAddModuleButton = false;
+                            $selectModuleClass = "col-md-12";
+                            $parentDivClass = "col-2";
+                            if ($user_role == 2 || ($group_id && $isAddModuleAvailable && $user_role == 7)) {
+                                $showAddModuleButton = true;
+                                $selectModuleClass = "col-md-8";
+                                $parentDivClass = "col-4";
+                            }
+                            if ($showAddModuleButton) : ?>
+                                <a href="javascript:void(0)"
+                                    class="btn btn-success d-flex items-center"
+                                    data-toggle="modal" data-target="#newModule"
+                                    style="color:#fff; min-width:120px;">
+                                    <img src="<?= site_url(); ?>assets/image_used/addiconwhite.svg"
+                                        style="width:14px; height:20px; margin-right:8px;">
+                                    Add Module
+                                </a>
+
+                                <div class="modal fade" id="newModule" tabindex="-1" role="dialog" aria-hidden="true">
+                                    <div class="modal-dialog modal-lg" role="document" style="max-width:500px;">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title"> Add Module </h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"> <span aria-hidden="true"> &times; </span> </button>
+                                            </div>
+                                            <!-- Modal content -->
+                                            <div class="modal-body">
+                                                <form class="m-form m-form--fit m-form--label-align-right module-add-form" id="datanew" method="post" action="<?= site_url(); ?>admin/dashboard/module_add" enctype="multipart/form-data">
+                                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                    <input type="hidden" name="company_id" value="<?= $company_id; ?>">
+
+                                                    <div class="m-portlet__body">
+                                                        <!-- <input type="hidden" name="module_type" id="module_name" value="<?= $value->module_type; ?>"> -->
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <label for="example-email-input" class="form-label">
+                                                                        Module Name <span class="required_field">*</span> <!-- @maulik@20092024 - add * to show required field -->
+                                                                    </label>
+                                                                    <input placeholder="Enter Module Name" class="form-control m-input" type="text" value="" name="module_name" required="" autocomplete="off">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <?php
+                                                                    if ($value->module_department) {
+                                                                    ?>
+                                                                        <input type="hidden" name="module_department" value="<?= $value->module_department; ?>">
+                                                                    <?php
+                                                                    }
+                                                                    ?>
+                                                                    <label for="example-email-input" class="form-label">
+                                                                        Module Type <span class="required_field">*</span>
+                                                                    </label>
+                                                                    <select placeholder="Select Module Type" class="form-control m-input DynamicSelect" name="module_type" style="width: 100%;" required>
+                                                                        <option value="" selected disabled>Select Module Type</option>
+                                                                        <?php foreach ($moduletype_list  as $key => $value) { ?>
+                                                                            <option value="<?= $value->module_name ?>"><?= $value->display_module_name ?></option>
+                                                                        <?php } ?>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- //@mitesh@08122025#AddModule-ShowModuleDepartmentInPopup -->
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <label for="example-email-input" class="form-label">
+                                                                        Module Department <span class="required_field">*</span>
+                                                                    </label>
+                                                                    <select placeholder="Select Module Department" class="form-control m-input DynamicSelect" name="module_department" style="width: 100%;" required>
+                                                                        <option value="" selected disabled>Select Module Department</option>
+                                                                        <?php foreach ($departments  as $key => $value) { ?>
+                                                                            <option value="<?= $value->id ?>"><?= $value->master_name ?></option>
+                                                                        <?php } ?>
+                                                                        <option value="0">Others</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <?php if ($value->module_type == "form_via_form") : ?>
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <div class="form-group">
+                                                                        <div class="m-checkbox-list">
+                                                                            <label class="m-checkbox m-checkbox--brand">
+                                                                                <input type="checkbox" value="1" name="is_aggregator">Is Aggregator Module
+                                                                                <span></span>
+                                                                            </label>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        <?php endif; ?>
+                                                        <!-- @maulik@01012025 ## new ui for module image selection -->
+                                                        <div class="row mt-2">
+                                                            <div class="col-md-6">
+                                                                <div class="form-group">
+                                                                    <label for="example-text-input" class="form-label">
+                                                                        Module Image <span class="required_field">*</span>
+                                                                    </label>
+                                                                    <input type="hidden" name="module_image" class="module_image" value="">
+                                                                    <div>
+                                                                        <button type="button" class="btn btn-success select-image-btn">Select Image</button>
+                                                                    </div>
+                                                                    <div class="image-preview-container" style="margin-top: 10px;">
+                                                                        <img src="" class="selected-image-preview" style="max-width: 85px; display:none;" />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <div class="form-group">
+                                                                    <label class="form-label">Select color</label>
+                                                                    <input class="form-control m-input module_bgcolor col-md-6 p-0" type="color" id="module_bgcolor" name="module_bgcolor" value="<?= $edit_data ? $edit_data->module_bgcolor : ''; ?>">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <!--@end-->
+                                                    </div>
+                                                    <div class="m-portlet__foot m-portlet__foot--fit">
+                                                        <div class="m-form__actions">
+                                                            <div class="row">
+                                                                <div class="col-12">
+                                                                    <button type="button" title="Preview Image" style="width: 145px; color:#6C7D91; display:none;" class="btn btn-add preview" data-toggle="modal" data-target="#exampleModal">Preview Image</button>
+                                                                    <button type="Submit" class="btn btn-success">
+                                                                        Submit
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php } ?>
+            <!-- end@Nilesh@20082026 -->
             <div class="filter_data">
                 <?php $this->load->view("dashboard/2025/dashboard_moduleselection_filter"); ?>
             </div>
