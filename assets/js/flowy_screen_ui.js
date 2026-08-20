@@ -135,6 +135,10 @@
             this.setAttribute('rel', 'noopener noreferrer');
             if (this.classList.contains('add_condition')) {
                 this.setAttribute('title', 'Add Condition (opens in a new window)');
+            } else if (this.classList.contains('view-bot-button')) {
+                this.setAttribute('title', 'View Bot (opens in a new window)');
+            } else if (this.classList.contains('view-log-btn')) {
+                this.setAttribute('title', 'View log (opens in a new window)');
             } else if (this.classList.contains('btn-success') && origClosest.call($(this), '.secondary_form_model, .checksheet_model').length) {
                 this.setAttribute('title', 'Add Question (opens in a new window)');
             }

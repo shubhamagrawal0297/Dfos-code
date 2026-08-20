@@ -1201,7 +1201,9 @@ body.flowy-panel-open .flowy-workspace {
 
 #flowy-right-panel .secondary_form_model a.btn.btn-success::after,
 #flowy-right-panel .checksheet_model a.btn.btn-success::after,
-#flowy-right-panel .ifb_model a.btn.add_condition::after {
+#flowy-right-panel .ifb_model a.btn.add_condition::after,
+#flowy-right-panel .bot_model a.view-bot-button::after,
+#flowy-right-panel .bot_model a.view-log-btn::after {
     content: "";
     display: inline-block;
     width: 13px;
@@ -1211,6 +1213,74 @@ body.flowy-panel-open .flowy-workspace {
     background-repeat: no-repeat;
     background-position: center;
     background-size: 13px 13px;
+}
+
+#flowy-right-panel .bot_model input.form-control:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="password"]) {
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 6px 12px !important;
+    line-height: 24px !important;
+    font-size: 13px !important;
+    box-sizing: border-box !important;
+}
+
+#flowy-right-panel .bot_model textarea.form-control {
+    min-height: 72px !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 8px 12px !important;
+    line-height: 20px !important;
+    font-size: 13px !important;
+    box-sizing: border-box !important;
+    resize: vertical;
+}
+
+#flowy-right-panel .bot_model .col-md-6:has(.addBot),
+#flowy-right-panel .bot_model .form-group:has(.addBot) {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+#flowy-right-panel .bot_model .addBot.btn,
+#flowy-right-panel .bot_model a.view-bot-button,
+#flowy-right-panel .bot_model a.view-log-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: auto !important;
+    min-width: 96px;
+    max-width: 100%;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    margin: 4px 0 0 !important;
+    padding: 0 14px !important;
+    font-size: 13px !important;
+    line-height: 36px !important;
+    border-width: 1px !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    float: none !important;
+    gap: 8px;
+    color: #fff !important;
+}
+
+#flowy-right-panel .bot_model a.view-bot-button:hover,
+#flowy-right-panel .bot_model a.view-bot-button:focus,
+#flowy-right-panel .bot_model a.view-bot-button:active,
+#flowy-right-panel .bot_model a.view-bot-button:visited,
+#flowy-right-panel .bot_model a.view-log-btn:hover,
+#flowy-right-panel .bot_model a.view-log-btn:focus,
+#flowy-right-panel .bot_model a.view-log-btn:active,
+#flowy-right-panel .bot_model a.view-log-btn:visited {
+    color: #fff !important;
 }
 
 #flowy-right-panel table,
