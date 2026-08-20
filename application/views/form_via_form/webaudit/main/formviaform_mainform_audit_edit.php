@@ -1814,7 +1814,10 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
         <?php endif; ?>
         <!-- #M01@maulik@01072024 - show attachment in audit edit view -->
         <?php if ($audit_data->answer_attachment) : ?>
-            <p class="mt-4" style="word-break: break-all;display: <?= $audit_data->enable_attachment ? 'block' : 'none'; ?>;"><strong>Attachment : </strong>
+            <?php //@Nilesh@31072026#DynamicRenamingAttachmentLabel
+            $attachmentLabel = !empty($audit_data->attachment_label) ? $audit_data->attachment_label : 'Attachment';
+            ?>
+            <p class="mt-4" style="word-break: break-all;display: <?= $audit_data->enable_attachment ? 'block' : 'none'; ?>;"><strong><?= $attachmentLabel ?> : </strong>
                 <a href="<?= $audit_data->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
             </p>
             <!-- @maulik@21062024 -->

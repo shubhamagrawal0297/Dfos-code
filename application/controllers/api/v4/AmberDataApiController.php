@@ -69,11 +69,15 @@ class AmberDataApiController extends REST_Controller
     }
 
     /**
-     * GET /api/v4/amber/master-data
+     * GET /api/v4/amber/{company}/master-data
      */
-    public function masterData_get()
+    public function masterData_get($companyKey = null)
     {
         if (!$this->isAuthorized()) {
+            return;
+        }
+
+        if (!$this->setCompanyScope($companyKey)) {
             return;
         }
 
@@ -103,11 +107,15 @@ class AmberDataApiController extends REST_Controller
     }
 
     /**
-     * GET /api/v4/amber/machine/latest-data?machine_id=
+     * GET /api/v4/amber/{company}/machine/latest-data?machine_id=
      */
-    public function latestData_get()
+    public function latestData_get($companyKey = null)
     {
         if (!$this->isAuthorized()) {
+            return;
+        }
+
+        if (!$this->setCompanyScope($companyKey)) {
             return;
         }
 
@@ -145,11 +153,15 @@ class AmberDataApiController extends REST_Controller
     }
 
     /**
-     * GET /api/v4/amber/machine/history-data?machine_id=&fromdate=&todate=&page=&limit=
+     * GET /api/v4/amber/{company}/machine/history-data?machine_id=&fromdate=&todate=&page=&limit=
      */
-    public function historyData_get()
+    public function historyData_get($companyKey = null)
     {
         if (!$this->isAuthorized()) {
+            return;
+        }
+
+        if (!$this->setCompanyScope($companyKey)) {
             return;
         }
 
@@ -204,6 +216,32 @@ class AmberDataApiController extends REST_Controller
                 'Root'    => [],
             ], 500);
         }
+    }
+
+    private function setCompanyScope($companyKey)
+    {
+        $companyKey = trim((string) $companyKey);
+        if ($companyKey === '') {
+            $this->response([
+                'status'  => 'error',
+                'message' => 'Company is required. Allowed values: Jhajjar-1, Jhajjar-2',
+                'Root'    => [],
+            ], 400);
+
+            return false;
+        }
+
+        if (!$this->AmberDataApiModel->setCompanyScope($companyKey)) {
+            $this->response([
+                'status'  => 'error',
+                'message' => 'Invalid company. Allowed values: Jhajjar-1, Jhajjar-2',
+                'Root'    => [],
+            ], 404);
+
+            return false;
+        }
+
+        return true;
     }
 
     private function isAuthorized()

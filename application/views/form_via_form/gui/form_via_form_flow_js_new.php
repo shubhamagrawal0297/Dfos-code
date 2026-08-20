@@ -535,6 +535,14 @@
 
                 var selectedNodeClass = getNodeClassName(selectedNodeId);
 
+                //@kiran@07082026 - Confirm before deleting bot node so Cancel keeps it on canvas
+                if (selectedNodeClass === 'bot') {
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    confirmRemoveBotNode(selectedNodeId);
+                    return;
+                }
+
                 // Only intercept delete for secondary_form nodes themselves.
                 // For all other node types (if_block, etc.) let Drawflow handle deletion normally.
                 if (selectedNodeClass !== 'secondary_form') {
@@ -555,6 +563,49 @@
             // Drawflow deletes on mousedown/touchstart, not click — must intercept before that handler runs.
             drawflowEl.addEventListener('mousedown', handleSecondaryFormDelete, true);
             drawflowEl.addEventListener('touchstart', handleSecondaryFormDelete, { capture: true, passive: false });
+        }
+
+        //@kiran@07082026 - Bot node delete: confirm first; Cancel = keep on canvas + no API
+        function confirmRemoveBotNode(botNodeId) {
+            Swal.fire(Object.assign({
+                title: 'Delete Bot?',
+                html: 'This will remove the Bot node from the workflow and delete its configuration.',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'No, cancel',
+                confirmButtonColor: '#d33'
+            }, getSwalDialogDefaults())).then(function(result) {
+                if (result.value) {
+                    removeBotNodeCompletely(botNodeId);
+                }
+                // Cancel: do nothing — node stays on canvas, delete API not called
+            });
+        }
+
+        function removeBotHiddenInputsForNode(nodeId) {
+            removeConnectorHiddenInputsForNode(nodeId);
+            $('form#createFlow').find('[name="bot['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="bot_url['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="bot_conf['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="bot_note['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="bot_user['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="bot_pass['+nodeId+']"]').remove();
+            $('form#createFlow').find('[name="node['+nodeId+']"]').remove();
+        }
+
+        function removeBotNodeCompletely(botNodeId) {
+            var inboundConn = findInboundConnection(botNodeId);
+
+            removeBotHiddenInputsForNode(botNodeId);
+
+            // Call delete API only when a saved connection exists
+            if (inboundConn) {
+                removeNode(inboundConn.output_id, inboundConn.input_id);
+            }
+
+            suppressConnectionRemovedDialog = true;
+            editor.removeNodeId('node-' + botNodeId);
+            suppressConnectionRemovedDialog = false;
         }
 
         function removeSecondaryFormCompletely(connection) {
@@ -834,6 +885,9 @@
             let outputNodeDetails = editor.getNodeFromId(connection.output_id);
             let outputNodeName = '"' + ((outputNodeDetails.data['name']?outputNodeDetails.data['name']:outputNodeDetails.name).replace(/_/g, ' ').toUpperCase()) + '"';
             let inputNodeName = '"' + ((inputNodeDetails.data['name']?inputNodeDetails.data['name']:inputNodeDetails.name).replace(/_/g, ' ').toUpperCase()) +'"';
+            //@kiran@07082026 - stop connector save / remove invalid bot node when rule fails
+            let connectionRejected = false;
+            let removeRejectedBotNode = false;
             
             if (editorRules.hasOwnProperty(inputNodeDetails.name)) //Right side node check
             {
@@ -843,42 +897,45 @@
                 if(editorRules[inputNodeDetails.name].inputFrom && !editorRules[inputNodeDetails.name].inputFrom.includes(outputNodeDetails.name))
                 {
                     Swal.fire({ title: outputNodeName+" cannot connect with "+inputNodeName});
-                    //Remove created connection if output node cannot connect with input node
-                    removeConnection(editor,connection)
+                    connectionRejected = true;
                 }
 
                 /*
                 * Rule 2 :: Check if output node can connect with how many input nodes
                 */
                 let maxNoOfConnections = editorRules[inputNodeDetails.name].maxNoOfConnections;
-                if(maxNoOfConnections && maxNoOfConnections> 0 && (editor.getNodeFromId(connection.input_id).inputs[connection.input_class].connections.length > maxNoOfConnections))
+                if(!connectionRejected && maxNoOfConnections && maxNoOfConnections> 0 && (editor.getNodeFromId(connection.input_id).inputs[connection.input_class].connections.length > maxNoOfConnections))
                 {
                     Swal.fire({ title: inputNodeName+" can connect with only "+maxNoOfConnections+" node"});
-                    removeConnection(editor,connection);
+                    connectionRejected = true;
                 }
 
                 /*
                 * Rule 3 :: Check if input node of same type can connect how much time with same parent
                 */
                 let maxNoOfParentConnections = editorRules[inputNodeDetails.name].maxNoOfParentConnections;                
-                if(maxNoOfParentConnections && maxNoOfParentConnections>0)
+                if(!connectionRejected && maxNoOfParentConnections && maxNoOfParentConnections>0)
                 {
                     let countParentNodeConnection = 0;
                     $.each(outputNodeDetails.outputs[connection.output_class].connections, function(index, value){
                         if(editor.getNodeFromId(value.node).name == inputNodeDetails.name)
                         {
                             countParentNodeConnection++;
-                            if(countParentNodeConnection>maxNoOfParentConnections)
-                            {
-                                Swal.fire({ title: outputNodeName+" can connect with only "+maxNoOfParentConnections+" "+inputNodeName});
-                                removeConnection(editor,connection);
-                            }
                         }
                     });
+                    if(countParentNodeConnection>maxNoOfParentConnections)
+                    {
+                        Swal.fire({ title: outputNodeName+" can connect with only "+maxNoOfParentConnections+" "+inputNodeName});
+                        connectionRejected = true;
+                        //@kiran@07082026 - second bot on same form: remove the rejected bot from canvas
+                        if(inputNodeDetails.name === 'bot'){
+                            removeRejectedBotNode = true;
+                        }
+                    }
                 }
             }
 
-            if(editorRules.hasOwnProperty(outputNodeDetails.name)) //Left side node check
+            if(!connectionRejected && editorRules.hasOwnProperty(outputNodeDetails.name)) //Left side node check
             {
                 /*
                 * Rule 4 :: Can create connection with
@@ -886,9 +943,19 @@
                 if(editorRules[outputNodeDetails.name].outputTo && !editorRules[outputNodeDetails.name].outputTo.includes(inputNodeDetails.name))
                 {
                     Swal.fire({ title: outputNodeName+" cannot connect with "+inputNodeName});
-                    //Remove created connection if output node cannot connect with input node
-                    removeConnection(editor,connection)
+                    connectionRejected = true;
                 }
+            }
+
+            if(connectionRejected){
+                removeConnection(editor,connection);
+                if(removeRejectedBotNode){
+                    removeBotHiddenInputsForNode(connection.input_id);
+                    suppressConnectionRemovedDialog = true;
+                    editor.removeNodeId('node-' + connection.input_id);
+                    suppressConnectionRemovedDialog = false;
+                }
+                return; // do not append connector[] / do not continue
             }
             /*
             * End :: Rules check for connection
@@ -1407,11 +1474,11 @@
                     <div>\
                         <div class="title-box"> <img class="botShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Bot_Powered_by_Robocorp.png" width="35px">\
                             <div class="bot_model modal" id="model_bot_'+n+'" data-rel="'+n+'" >'+botMV+'</div>\
-                            <span class="botShowText ml-2" data-rel='+n+'>Bot <color class="grayColor"></color></span>\
+                            <span class="botShowText ml-2" data-rel='+n+'>Bot <color class="redColor"></color></span>\
                         </div>\
                     </div>\
                 ';
-                editor.addNode('bot', 1, 1, pos_x, pos_y, 'bot', { "channel": 'channel_3','name':'Bot'}, bot );
+                editor.addNode('bot', 1, 0, pos_x, pos_y, 'bot', { "channel": 'channel_3','name':'Bot'}, bot );
             break;
             case 'termination':
                 var termination = `

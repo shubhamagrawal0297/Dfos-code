@@ -1937,6 +1937,11 @@ $this->load->view("layout/header");
                 } else {
                     console.warn('QR Code button not found in DOM');
                 }
+
+                //@mitesh@31072026#WorkflowCheckboxPersist - Re-apply selections after search/page redraw
+                if (typeof window.restoreWorkflowSelectedCheckboxes === 'function') {
+                    window.restoreWorkflowSelectedCheckboxes();
+                }
             },
             aoColumnDefs: [{
                 bSortable: false,
@@ -2557,12 +2562,10 @@ $(document).on("click", '.users_mainform_model', function(){
     if(fvf_main_form_id == 'bulk_add' || fvf_main_form_id == 'bulk_remove'){
         is_bulk = true;
         bulk_type = fvf_main_form_id;
-        let selectedIds = [];
-
-        $('.rowCheckbox:checked').each(function () {
-            selectedIds.push($(this).val());
-            console.log($(this).val());
-        });
+        //@mitesh@31072026#WorkflowCheckboxPersist - Use persisted IDs (survives search clear/redraw)
+        let selectedIds = (typeof window.getWorkflowSelectedFormIds === 'function')
+            ? window.getWorkflowSelectedFormIds()
+            : $('.rowCheckbox:checked:not(#checkAll)').map(function () { return $(this).val(); }).get().filter(Boolean);
 
         fvf_main_form_id = selectedIds.join(",");
     }
@@ -2951,21 +2954,74 @@ $(document).on("click", '.users_mainform_model', function(){
 
 
 <!-- @Nilesh@27102025#check all checkbox selected and download selected checkbox qr code in pdf -->
+<!-- //@mitesh@31072026#WorkflowCheckboxPersist - Persist row selections across search/page redraw (UI only) -->
 <script>
+	window.workflowSelectedFormIds = window.workflowSelectedFormIds || new Set();
+
+	window.getWorkflowSelectedFormIds = function () {
+		return Array.from(window.workflowSelectedFormIds);
+	};
+
+	window.syncWorkflowBulkUserButtons = function () {
+		var anyChecked = window.workflowSelectedFormIds.size > 0;
+		if (anyChecked) {
+			$('#assignUserBtn').show();
+			$('#removeUserBtn').show();
+		} else {
+			$('#assignUserBtn').hide();
+			$('#removeUserBtn').hide();
+		}
+	};
+
+	window.syncWorkflowCheckAllState = function () {
+		var $rows = $('#sample_1 tbody .rowCheckbox:not(#checkAll)');
+		if (!$rows.length) {
+			$('#checkAll, .checkAll').prop('checked', false);
+			return;
+		}
+		var allChecked = $rows.length === $rows.filter(':checked').length;
+		$('#checkAll, .checkAll').prop('checked', allChecked);
+	};
+
+	window.restoreWorkflowSelectedCheckboxes = function () {
+		$('#sample_1 tbody .rowCheckbox:not(#checkAll)').each(function () {
+			var id = String($(this).val() || $(this).attr('rel') || '');
+			if (!id) return;
+			$(this).prop('checked', window.workflowSelectedFormIds.has(id));
+		});
+		window.syncWorkflowCheckAllState();
+		window.syncWorkflowBulkUserButtons();
+	};
+
 	$(document).ready(function () {
-		// When checkAll checkbox is clicked
-		$('.checkAll').on('change', function () {
-			// Check or uncheck all checkboxes based on the state of checkAll
-			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+		//@mitesh@31072026#WorkflowCheckboxPersist - Track individual row toggles in persisted set
+		$(document).on('change', '#sample_1 tbody .rowCheckbox:not(#checkAll)', function () {
+			var id = String($(this).val() || $(this).attr('rel') || '');
+			if (!id) return;
+			if ($(this).prop('checked')) {
+				window.workflowSelectedFormIds.add(id);
+			} else {
+				window.workflowSelectedFormIds.delete(id);
+			}
+			window.syncWorkflowCheckAllState();
+			window.syncWorkflowBulkUserButtons();
 		});
 
-		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
-		$(document).on('change', '.rowCheckbox', function () {
-			if (!$('.rowCheckbox:checked').length) {
-				$('.checkAll').prop('checked', false);
-			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
-				$('.checkAll').prop('checked', true);
-			}
+		//@mitesh@31072026#WorkflowCheckboxPersist - Select-all applies to current page rows only
+		$(document).on('change', '#checkAll, .checkAll', function () {
+			var checked = $(this).prop('checked');
+			$('#checkAll, .checkAll').prop('checked', checked);
+			$('#sample_1 tbody .rowCheckbox:not(#checkAll)').each(function () {
+				var id = String($(this).val() || $(this).attr('rel') || '');
+				$(this).prop('checked', checked);
+				if (!id) return;
+				if (checked) {
+					window.workflowSelectedFormIds.add(id);
+				} else {
+					window.workflowSelectedFormIds.delete(id);
+				}
+			});
+			window.syncWorkflowBulkUserButtons();
 		});
 	});
 
@@ -2976,29 +3032,18 @@ $(document).on("click", '.users_mainform_model', function(){
 
         var sort_order = $('#sort_order').val();
 
-		// Example: open the PDF in a new tab
-		var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?offset=" + offset_start + "&limit=" + page_limit;
+		//@mitesh@31072026#WorkflowCheckboxPersist - Prefer persisted selections for QR export
+		var selectedIds = (typeof window.getWorkflowSelectedFormIds === 'function')
+			? window.getWorkflowSelectedFormIds()
+			: Array.from(document.querySelectorAll('#sample_1 tbody .rowCheckbox:checked:not(#checkAll)')).map(function (cb) {
+				return cb.getAttribute('rel') || cb.value;
+			}).filter(Boolean);
 
-		// Select all checked checkboxes
-		const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
-
-		// Map the checked checkboxes into an array of objects
-		const selectedData = checkedCheckboxes.map(cb => ({
-			fvf_main_form_id : cb.getAttribute('rel') // `rel` attribute
-		}));
-
-		// Output the resulting array
-		
-
-		var fvf_main_form_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
-
-
-		// console.log(fvf_main_form_id);
+		var fvf_main_form_id = String(selectedIds);
 
 		if (fvf_main_form_id.length > 0) {
 			var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?fvf_main_form_ids= " + fvf_main_form_id + "&sort=" + sort_order;
 		}else{
-			// Example: open the PDF in a new tab
 			var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?offset=" + offset_start + "&limit=" + page_limit + "&sort=" + sort_order;
 		}
 		
@@ -3006,35 +3051,3 @@ $(document).on("click", '.users_mainform_model', function(){
 	});
 </script>
 <!-- end -->
-
-<!-- //@mitesh@04052026#BulkAddRemoveMainFormUsers -->
-<script>
-    $(document).on('change', '#checkAll', function() {
-        $('.rowCheckbox').prop('checked', $(this).prop('checked'));
-    });
-
-    $(document).on('change', '.rowCheckbox', function() {
-        if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
-            $('#checkAll').prop('checked', true);
-        } else {
-            $('#checkAll').prop('checked', false);
-        }
-    });
-
-    $(document).on('change', '.rowCheckbox, #checkAll', function () {
-        let anyChecked = $('.rowCheckbox:checked').length > 0;
-
-        if (anyChecked) {
-            $('#assignUserBtn').show();
-            $('#removeUserBtn').show();
-        } else {
-            $('#assignUserBtn').hide();
-            $('#removeUserBtn').hide();
-        }
-    });
-
-    $(document).on('change', '#checkAll', function () {
-        $('.rowCheckbox').prop('checked', this.checked).trigger('change');
-    });
-
-</script>

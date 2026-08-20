@@ -25,6 +25,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 </div> -->
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
+	<?php $this->load->view("layout/flash_messages"); ?>
 
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
@@ -37,12 +38,26 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                 </div> -->
             </div>
         </div>
-        <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
             <!--begin::Form-->
             <form class="m-form m-form--fit m-form--label-align-right" id="userInsert" method="post" action="<?= site_url(); ?>admin/user/insert/csv" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-0">
+                                <p class="mb-0 text-muted">
+                                    <small>
+                                        Date of joining: use <strong>dd/mm/yyyy</strong> or <strong>dd-mm-yyyy</strong>.
+                                        Resources: enter location IDs (same as Map → Resources), multiple values separated by <strong>##</strong> in the <strong>resource_id</strong> column.
+                                        <?php if (!empty($show_employee_salary_sample)) { ?>
+                                            Employee salary: use the <strong>employee_salary</strong> column in the sample file (Company Admin / IT Admin only, when Employee Salary is enabled for your company).
+                                        <?php } ?>
+                                    </small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                     <div class="row">
 						<div class="col-md-6">
 							<div class="form-group">
@@ -64,7 +79,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 					</div>
                     <div class="row">
                         <div class="ml-3 mb-3">
-                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/user_add_csv_techfiles.csv'" download="" class="btn btn-secondary downloadBtn"><img src="<?=site_url();?>assets/image_used/import.svg">Download sample file</button>
+                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/<?= $bulk_user_insert_sample; ?>'" download="" class="btn btn-secondary downloadBtn"><img src="<?=site_url();?>assets/image_used/import.svg">Download sample file</button>
                         </div>
                     </div>
                 </div>
@@ -73,6 +88,65 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                         <div class="row">
                             <div class="col-12">
                                 <button type="Submit" class="btn btn-success"> Submit </button>
+                                <button type="button" onclick="window.location.href='<?= site_url(); ?>admin/digital-twin-new/users'" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">Bulk User Mapping / Update</h3>
+                </div>
+            </div>
+        </div>
+        <div class="m-portlet__body">
+            <form class="m-form m-form--fit m-form--label-align-right" id="userMappingUpdate" method="post" action="<?= site_url(); ?>admin/user/mapping/csv" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-0">
+                                <p class="mb-0">
+                                    Update existing users by <strong>email</strong> or <strong>employee ID</strong>.
+                                    Site, plant, area, line, modules, and resources are merged with existing mappings.
+                                    Get Site / Plant / Area / Line IDs from
+                                    <a href="<?= site_url(); ?>admin/infra/view/new" target="_blank">Setup Infra</a>.
+                                    Use <strong>##</strong>-separated IDs for multiple site, plant, area, line, module, or resource values (primary <strong>site_id</strong> on the user is the first site in the list).
+                                    Date of joining: <strong>dd/mm/yyyy</strong> or <strong>dd-mm-yyyy</strong>.
+                                    Role type: same values as Edit (e.g. On Role, Contractual).
+                                    Resources (<strong>mapped_resources</strong>): location IDs from Map → Resources.
+                                    <?php if (!empty($show_employee_salary_sample)) { ?>
+                                        Employee salary: use the <strong>employee_salary</strong> column in the sample file (Company Admin / IT Admin only, when Employee Salary is enabled for your company).
+                                    <?php } ?>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Upload File</label>
+                                <input type="file" name="user_mapping_csv" class="form-control" required="" value="" accept=".csv" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="ml-3 mb-3">
+                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/<?= $bulk_user_mapping_sample; ?>'" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download sample file</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success">Submit</button>
                                 <button type="button" onclick="window.location.href='<?= site_url(); ?>admin/digital-twin-new/users'" class="btn btn-secondary">Cancel</button>
                             </div>
                         </div>

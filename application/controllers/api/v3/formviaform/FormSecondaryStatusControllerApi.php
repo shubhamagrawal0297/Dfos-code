@@ -31,9 +31,9 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                 $this->response($param_error, 403);
             endif;
 
-            //@kiran@14072025 - Stop ifblock api call for android to resolve hulnesa issue , for android added this api call in audit submit api
-            //$headers = $this->input->request_headers();
-            //$platform_type = isset($headers['platform_type']) ? $headers['platform_type'] : 0;
+            //@kiran@14072025 - Stop ifblock api call for android/iOS (intentional):
+            // Mobile already triggers ifblock from audit submit API via fnIfblockApiCall (callAPI sends X-Platform-Type: 1).
+            // Do NOT write ifblock_status=skipped here — that would overwrite success already logged from submit.
             $platform_type = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
             if(in_array($platform_type,[2,3])){ //1 : web , 2 : android , 3 : iOS , 4 : Bot
                 $response = [
@@ -55,6 +55,12 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
             $query = $this->db->get();
             $auditData = $query->row();
             if(!$auditData):
+                //@kiran@28072026
+                $this->Form_audit_model->upsertAuditTriggerLog($fvf_main_audit_id, [
+                    'ifblock_called_at' => CURRENT_DATETIME,
+                    'ifblock_status' => 'failed',
+                    'ifblock_skip_reason' => 'Audit not found or deleted or draft save'
+                ]);
                 $response = [
                     'status' => 'error',
                     'message' => 'No record found'
@@ -86,6 +92,11 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
 
             //@kiran@110124-No secondaryform exits
             if(empty($forms)){
+                //@kiran@28072026 - ifblock API executed (no secondary to enable)
+                $this->Form_audit_model->upsertAuditTriggerLog($fvf_main_audit_id, [
+                    'ifblock_called_at' => CURRENT_DATETIME,
+                    'ifblock_status' => 'success'
+                ]);
                 //@kiran@14052025 - Flowy level bot call on IFblock API //@kiran@19052025 - Passed on audit answer edit
                 if(!$is_edit_mode){
                     $this->callFormLevelBot($auditData);
@@ -155,6 +166,12 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                 $this->db->where_in("fvf_main_form_id",$formIDs);
                 $res = $this->db->get();
                 if($res->num_rows() > 0):
+                    //@kiran@28072026
+                    $this->Form_audit_model->upsertAuditTriggerLog($fvf_main_audit_id, [
+                        'ifblock_called_at' => CURRENT_DATETIME,
+                        'ifblock_status' => 'skipped',
+                        'ifblock_skip_reason' => 'You cannot change the workflow once one of the relational forms is submitted'
+                    ]);
                     $response = [
                         'status' => 'success',
                         'message' => 'You cannot change the workflow once one of the relational form submitted',
@@ -339,6 +356,11 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
             //End@@kiran@20032025#botApiImplementation #findnextformidbot
 
             //@kiran@14052025 - Flowy level bot call on IFblock API //@kiran@19052025 - Passed on audit answer edit
+            //@kiran@28072026 - Mark ifblock success before bot
+            $this->Form_audit_model->upsertAuditTriggerLog($fvf_main_audit_id, [
+                'ifblock_called_at' => CURRENT_DATETIME,
+                'ifblock_status' => 'success'
+            ]);
             if(!$is_edit_mode){
                 $auditData->next_form_json = $next_form_json ? json_encode($next_form_json) : '';
                 $this->callFormLevelBot($auditData);
@@ -354,6 +376,14 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
             $this->response($response, 200);
 
         }catch (Exception $e) {
+            //@kiran@28072026
+            if (!empty($fvf_main_audit_id)) {
+                $this->Form_audit_model->upsertAuditTriggerLog($fvf_main_audit_id, [
+                    'ifblock_called_at' => CURRENT_DATETIME,
+                    'ifblock_status' => 'failed',
+                    'ifblock_skip_reason' => 'Error in secondary status update'
+                ]);
+            }
             $response = [
                 'status' => 'error',
                 'message' => $e->getMessage()

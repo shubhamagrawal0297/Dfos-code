@@ -329,7 +329,7 @@ class OpenApiController extends REST_Controller
 
             // 2. Data Retrieval
             // Logic: Fetches all service tickets with corresponding display status in selected date range.
-            $raw_sql = "SELECT st.id AS ticket_id,st.service_ticket_no,st.module_id,IFNULL(m.module_name, 'Other') AS module_name,st.service_subject,st.service_type,st.service_remark,st.service_image,st.user_id,st.user_name,IFNULL(CONCAT(ur.firstname, ' ', ur.lastname), st.user_name) AS raised_by,ur.email AS raised_by_email,ur.company_id,co.company_name,st.contact_number,st.status AS status_id,CASE WHEN st.status = 1 AND st.is_escalation_send = 1 THEN 'Escalated' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NOT NULL THEN 'Reopened' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NULL THEN 'Pending' WHEN st.status IN (2, 3, 4) THEN 'Closed' ELSE '' END AS status_name,CASE WHEN st.status = 1 AND st.is_escalation_send = 1 THEN 'escalated' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NOT NULL THEN 'reopened' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NULL THEN 'pending' WHEN st.status IN (2, 3, 4) THEN 'closed' ELSE '' END AS status_key,st.is_escalation_send,st.closed_by AS closed_by_id,IFNULL(CONCAT(cu.firstname, ' ', cu.lastname), '') AS closed_by,st.closed_remark,st.closed_at,st.issue_related_to,st.issue_attachment,st.service_severity,st.service_category,st.reopen_description,st.reopen_images,st.reopen_created_at,st.rating,st.feedback_description,st.feedback_date,st.created_at,st.updated_at FROM service_tickets AS st LEFT JOIN users AS ur ON ur.user_id = st.user_id LEFT JOIN users AS cu ON cu.user_id = st.closed_by LEFT JOIN modules AS m ON m.module_id = st.module_id LEFT JOIN companies AS co ON co.company_id = ur.company_id WHERE st.deleted_at IS NULL AND (st.created_at BETWEEN ".$this->db->escape($fromdate)." AND ".$this->db->escape($todate)." OR st.updated_at BETWEEN ".$this->db->escape($fromdate)." AND ".$this->db->escape($todate).") ".$ticket_check." ORDER BY st.updated_at DESC";
+            $raw_sql = "SELECT st.id AS ticket_id,st.service_ticket_no,st.module_id,IFNULL(m.module_name, 'Other') AS module_name,COALESCE(m.module_department, 0) AS module_department,st.service_subject,st.service_type,st.service_remark,st.service_image,st.user_id,st.user_name,IFNULL(CONCAT(ur.firstname, ' ', ur.lastname), st.user_name) AS raised_by,ur.email AS raised_by_email,ur.company_id,co.company_name,st.contact_number,st.status AS status_id,CASE WHEN st.status = 1 AND st.is_escalation_send = 1 THEN 'Escalated' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NOT NULL THEN 'Reopened' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NULL THEN 'Pending' WHEN st.status IN (2, 3, 4) THEN 'Closed' ELSE '' END AS status_name,CASE WHEN st.status = 1 AND st.is_escalation_send = 1 THEN 'escalated' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NOT NULL THEN 'reopened' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NULL THEN 'pending' WHEN st.status IN (2, 3, 4) THEN 'closed' ELSE '' END AS status_key,st.is_escalation_send,st.closed_by AS closed_by_id,IFNULL(CONCAT(cu.firstname, ' ', cu.lastname), '') AS closed_by,st.closed_remark,st.closed_at,st.issue_related_to,st.issue_attachment,st.service_severity,st.service_category,st.reopen_description,st.reopen_images,st.reopen_created_at,st.rating,st.feedback_description,st.feedback_date,st.created_at,st.updated_at FROM service_tickets AS st LEFT JOIN users AS ur ON ur.user_id = st.user_id LEFT JOIN users AS cu ON cu.user_id = st.closed_by LEFT JOIN modules AS m ON m.module_id = st.module_id LEFT JOIN companies AS co ON co.company_id = ur.company_id WHERE st.deleted_at IS NULL AND (st.created_at BETWEEN ".$this->db->escape($fromdate)." AND ".$this->db->escape($todate)." OR st.updated_at BETWEEN ".$this->db->escape($fromdate)." AND ".$this->db->escape($todate).") ".$ticket_check." ORDER BY st.updated_at DESC";
 
             $query = $this->db->query($raw_sql);
 
@@ -432,5 +432,123 @@ class OpenApiController extends REST_Controller
             return [];
         }
         // end@Nilesh
+
+        // @Nilesh@18082026## - api for module wise submission data
+        public function moduleSubmissionData_get(){
+            try 
+            {
+                    // 1. Authorization Check
+                $static_token = $this->Sitefunction->getSecretApiKey();
+                $headers = $this->input->request_headers();
+                $auth_header = $headers['Authorization'] ?? $headers['authorization'] ?? "";
+
+                if (empty($auth_header)) {
+                    return $this->response([
+                        'status'  => 'header request failed',
+                        'message' => 'Authorization header is missing',
+                        'Root'    => []
+                    ], 200);
+                }
+
+                if ($auth_header !== $static_token) {
+                    return $this->response([
+                        'status'  => 'invalid',
+                        'message' => 'Unauthorized access or session expired',
+                        'Root'    => []
+                    ], 200);
+                }
+
+                // 2. Data Retrieval
+                // Logic: Fetches all module wise submission data
+                $raw_sql = "SELECT m.module_id AS module_id,m.module_name AS module_name,COALESCE(m.module_department, 0) AS module_department,co.company_id AS company_id,co.company_name AS company_name,COUNT(aud.fvf_main_audit_id) AS total_submission,MAX(aud.created_at) AS last_date_of_submission,m.module_status AS module_status,case when aud.site_id != 0 then s.site_id ELSE 0 END AS site_id,case when aud.site_id != 0 then s.site_name ELSE 0 END AS site_name FROM modules AS m JOIN companies AS co ON co.company_id = m.company_id AND co.deleted_at = 0 JOIN form_via_form_main_audits AS aud ON aud.module_id = m.module_id AND aud.deleted_at = 0 left JOIN sites AS s ON s.deleted_at = 0 AND s.site_id = aud.site_id WHERE m.module_type = 'form_via_form' AND m.deleted_at = 0 GROUP BY m.module_id, m.module_name, co.company_id, co.company_name, m.module_status";
+            
+                $query = $this->db->query($raw_sql);
+
+                // echo $this->db->last_query();exit;
+
+                // 3. Result Validation
+                if (!$query || $query->num_rows() === 0) {
+                    return $this->response([
+                        'status'  => 'error',
+                        'message' => 'No record found',
+                        'Root'    => []
+                    ], 200);
+                }
+
+                $result = $query->result();
+            
+                // 4. Success Response
+                $this->response([
+                    'status'  => 'success',
+                    'message' => 'Records listed successfully',
+                    'Root'    => $result
+                ], 200);
+            }catch (Exception $e) {
+                return $this->response([
+                    'status'  => 'error',
+                    'message' => 'An unexpected error occurred: ' . $e->getMessage(),
+                    'Root'    => []
+                ], 500);
+            }
+        }
+        // end@Nilesh@18082026## - api for module wise submission data
+        // @Nilesh@18082026## - api for module wise user submission data
+        public function moduleUserSubmissionData_get(){
+            try 
+            {
+                    // 1. Authorization Check
+                $static_token = $this->Sitefunction->getSecretApiKey();
+                $headers = $this->input->request_headers();
+                $auth_header = $headers['Authorization'] ?? $headers['authorization'] ?? "";
+
+                if (empty($auth_header)) {
+                    return $this->response([
+                        'status'  => 'header request failed',
+                        'message' => 'Authorization header is missing',
+                        'Root'    => []
+                    ], 200);
+                }
+
+                if ($auth_header !== $static_token) {
+                    return $this->response([
+                        'status'  => 'invalid',
+                        'message' => 'Unauthorized access or session expired',
+                        'Root'    => []
+                    ], 200);
+                }
+
+                // 2. Data Retrieval
+                // Logic: Fetches all module wise submission data
+                $raw_sql = "SELECT m.module_id AS module_id, m.module_name AS module_name,COALESCE(m.module_department, 0) AS module_department,co.company_id AS company_id,co.company_name AS company_name,m.module_type AS type_of_module, u.user_id AS user_id, CONCAT(u.firstname, ' ', u.lastname) AS user_name, u.email AS email, COUNT(fva.fvf_main_audit_id) AS no_of_audits_done, SUM(CASE WHEN fva.is_secondary_audit = 0 THEN 1 ELSE 0 END) AS audits_in_main_form, SUM(CASE WHEN fva.is_secondary_audit = 1 THEN 1 ELSE 0 END) AS audits_in_secondary_form FROM modules AS m JOIN companies AS co ON co.company_id = m.company_id AND co.deleted_at = 0 JOIN users AS u ON FIND_IN_SET(m.module_id, u.user_modules) AND u.email NOT LIKE '%@dfos.ai' AND u.email NOT LIKE '%@designx.in' AND u.user_status = 0 LEFT JOIN form_via_form_main_audits AS fva ON fva.module_id = m.module_id AND fva.user_id = u.user_id AND fva.deleted_at = 0 AND fva.created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01 00:00:00') AND fva.created_at <= LAST_DAY(CURDATE()) + INTERVAL 23 HOUR + INTERVAL 59 MINUTE + INTERVAL 59 SECOND WHERE m.deleted_at = 0 AND m.module_type = 'form_via_form' GROUP BY m.module_id, m.module_name, co.company_id, co.company_name, m.module_type, u.user_id, CONCAT(u.firstname, ' ', u.lastname), u.email";
+            
+                $query = $this->db->query($raw_sql);
+
+                // echo $this->db->last_query();exit;
+
+                // 3. Result Validation
+                if (!$query || $query->num_rows() === 0) {
+                    return $this->response([
+                        'status'  => 'error',
+                        'message' => 'No record found',
+                        'Root'    => []
+                    ], 200);
+                }
+
+                $result = $query->result();
+            
+                // 4. Success Response
+                $this->response([
+                    'status'  => 'success',
+                    'message' => 'Records listed successfully',
+                    'Root'    => $result
+                ], 200);
+            }catch (Exception $e) {
+                return $this->response([
+                    'status'  => 'error',
+                    'message' => 'An unexpected error occurred: ' . $e->getMessage(),
+                    'Root'    => []
+                ], 500);
+            }
+        }
+        // end@Nilesh@18082026## - api for module wise user submission data
     }
-?>

@@ -210,7 +210,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                             </svg>
                             <h3>Support Availability</h3>
                         </div>
-                        <p class="support-availability-text">Monday to Saturday, 9:30 AM to 6:30 PM.</p>
+                        <p class="support-availability-text">Monday to Saturday, 9:30 AM to 5:30 PM.</p>
                     </div>
 
                     <!-- Specialists Banner -->

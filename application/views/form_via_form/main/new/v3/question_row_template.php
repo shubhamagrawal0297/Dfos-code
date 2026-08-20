@@ -77,7 +77,9 @@ $icon_base_url = site_url('assets/image_used/');
         </div>
         <?php elseif($question_data->fvf_main_field_type == 'ExternalApi'): ?>
             <div class="btn-group">
-                <a href="<?=site_url();?>admin/formviaform/question/external/add/<?=$question_data->fvf_main_form_id;?>/<?=$question_data->fvf_section_id;?>/<?=$field_id;?>?backurl=<?=urlencode(current_url());?>" class="btn btn-sm btn-outline-primary">Add API <br>Configuration</a>
+                <a href="<?=site_url();?>admin/formviaform/question/external/add/<?=$question_data->fvf_main_form_id;?>/<?=$question_data->fvf_section_id;?>/<?=$field_id;?>?backurl=<?=urlencode(current_url());?>" class="btn btn-sm btn-outline-primary" title="Add API Configuration" data-toggle="tooltip">
+                    <i class="la la-cog"></i>
+                </a>
             </div>
         <?php endif; ?>
         <div class="btn-group">
