@@ -860,12 +860,10 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
 <?php $this->load->view('layout/DatatableJsCss'); ?>
 
 <!-- DataTables -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.css">
+<script src="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.js"></script>
 
-<!-- FixedColumns -->
-<link rel="stylesheet" href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.dataTables.min.css">
-<script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+<?php $this->load->view('layout/cdn/datatable_fixedcolumns'); ?>
 
 <!-- After DataTables CSS so footer/pagination styles win -->
 <style>

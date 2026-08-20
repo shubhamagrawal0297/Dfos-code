@@ -17,8 +17,8 @@
         color: red;
     }
 </style>
-<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/1.10.11/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
+<link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.css">
 
 <div class="m-content">
     <h4 style="text-align: center;color: darkblue;"><?=$checksheet_name;?></h4>
@@ -479,7 +479,7 @@
 <?php $this->load->view("layout/kendoui/KendoDatatableJsCss");?>
 <?php $this->load->view("layout/kendoui/KendoDatatableIntialize");?>
 
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
 <script>
   
   function toQuestionMsg()
@@ -493,8 +493,8 @@
 
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
-<script src="https://cdn.datatables.net/1.10.11/js/jquery.dataTables.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/bootstrap/bootstrap-3.4.1.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.js"></script>
 
 
 <script type="text/javascript">

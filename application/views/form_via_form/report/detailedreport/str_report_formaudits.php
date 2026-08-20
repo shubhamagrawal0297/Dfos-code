@@ -4,16 +4,14 @@
     <title>BREAKDOWN DETAILS</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
-    <link href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css" rel="stylesheet"/>
-    <link href="https://nightly.datatables.net/css/jquery.dataTables.css" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css"/>
-    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/1.7.0/css/buttons.dataTables.min.css"/>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
-    <!-- <script src="http://code.jquery.com/jquery-latest.js"></script> -->
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/bootstrap/bootstrap-4.5.2.min.css">
+    <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.css"/>
+    <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/datatable/buttons.dataTables.min.css"/>
+    <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.5.1.min.js"></script>
+    <script src="<?= site_url(); ?>assets/externaljscss/bootstrap/bootstrap-4.5.2.min.js"></script>
+    <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
+    <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/daterangepicker/daterangepicker.css" />
     <style type="text/css">
 
       body {

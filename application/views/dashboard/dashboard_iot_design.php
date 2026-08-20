@@ -389,7 +389,6 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/modernizr.custom.js"></script>
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/cbpFWTabs.js"></script>
-<!-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> -->
 <script src="<?=site_url();?>assets/externaljscss/chart/gauge.min.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/chart/Chart.min.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/chart/chartjs-plugin-labels.js"></script>
@@ -1301,7 +1300,7 @@ $(document).ready(function(){
         });
     }
 </script>
-<script type="text/javascript" src="https://bernii.github.io/gauge.js/dist/gauge.min.js" ></script>
+<?php $this->load->view('layout/cdn/gauge'); ?>
 <script type="text/javascript">
     function getRandomColorGauge() {
         const colorsArray = ["#30B32D","#FFDD00","#F03E3E","#0074CC","#eb09d1","#09cdeb"];

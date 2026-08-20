@@ -579,7 +579,6 @@ $module_active_status = 0;
 <?php $this->load->view("layout/footer");?>
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/modernizr.custom.js"></script>
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/cbpFWTabs.js"></script>
-<!-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> -->
 <script src="<?=site_url();?>assets/externaljscss/chart/gauge.min.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/chart/Chart.min.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/chart/chartjs-plugin-labels.js"></script>

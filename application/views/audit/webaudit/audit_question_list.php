@@ -9,7 +9,7 @@ $is_signature = $this->input->get("is_signature");
 ?>
 <?php $this->load->view("layout/header");?>
 
-<link rel="stylesheet" type="text/css" href="https://seiyria.com/bootstrap-slider/css/bootstrap-slider.css">
+<?php $this->load->view('layout/cdn/bootstrap_slider_head'); ?>
 
 <style type="text/css">
 
@@ -789,8 +789,8 @@ $is_signature = $this->input->get("is_signature");
 
 
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view('layout/cdn/bootstrap_slider_scripts'); ?>
 
-<script type="text/javascript" src="https://seiyria.com/bootstrap-slider/js/bootstrap-slider.js"></script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <?php
 	$cookieTaskassignViewDisplay = get_cookie("taskassign_view_display");

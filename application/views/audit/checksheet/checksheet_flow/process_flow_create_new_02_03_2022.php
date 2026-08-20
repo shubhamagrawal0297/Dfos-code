@@ -5,14 +5,12 @@ $this->load->view("layout/header_flow"); ?>
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
 
 <script src="<?=site_url();?>assets/js/drawflow.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/js/all.min.js" integrity="sha256-KzZiKy0DWYsnwMF+X1DvQngQ2/FxF7MF3Ff72XcpuPs=" crossorigin="anonymous"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/font-awesome/all.min.js"></script>
 <link href='<?=site_url();?>assets/flowy-master/demo/styles.css' rel='stylesheet' type='text/css'>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/drawflow.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/beautiful.css" />
-<!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" integrity="sha256-h20CPZ0QyXlBuAw7A+KluUYx/3pK+c7lYEpqLTlxjYQ=" crossorigin="anonymous" />
-<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet"> -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@9"></script>
-<script src="https://unpkg.com/micromodal/dist/micromodal.min.js"></script>
+<?php $this->load->view('layout/cdn/sweetalert2'); ?>
+<?php $this->load->view('layout/cdn/micromodal'); ?>
 
 <style type="text/css">
     .modal {
@@ -1146,8 +1144,6 @@ $this->load->view("layout/header_flow"); ?>
         });
     }
 </script>
-
-<!-- <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.js"></script> -->
 
 <script type="text/javascript">
    $("form").on('submit', function(e) {

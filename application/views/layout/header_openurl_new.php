@@ -18,7 +18,7 @@
 		<meta http-equiv="Cache-Control" content="no-cache" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 		<!--begin::Web font -->
-		<script src="https://dev.dfos.co/app/assets/externaljscss/jquery/webfont.js"></script>
+		<script src="<?= site_url(); ?>assets/externaljscss/jquery/webfont.js"></script>
 		<script>
           WebFont.load({
             google: {"families":["Montserrat:300,400,500,600,700","Roboto:300,400,500,600,700"]},
@@ -29,13 +29,13 @@
 		</script>
 		<!--end::Web font -->
         <!--begin::Base Styles -->
-		<link href="https://dev.dfos.co/app/assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
-		<link href="https://dev.dfos.co/app/assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
+		<link href="<?= site_url(); ?>assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
+		<link href="<?= site_url(); ?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
 		<!--end::Base Styles -->
-		<!-- <link rel="shortcut icon" href="https://dev.dfos.co/app/assets/image_used/favicon.png" /> -->
-		<!-- <link rel="shortcut icon" href="https://dev.dfos.co/app/assets/image_used/logo_login.png" /> -->
-		<link rel="shortcut icon" href="https://dev.dfos.co/app/assets/image_used/logo_login.png" />
-		<link href="https://dev.dfos.co/app/assets/css/custom.css?1672223989" rel="stylesheet" type="text/css" />
+		<!-- <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/favicon.png" /> -->
+		<!-- <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" /> -->
+		<link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" />
+		<link href="<?= site_url(); ?>assets/css/custom.css?1672223989" rel="stylesheet" type="text/css" />
 		<style type="text/css">
 			/*.search_txt{
 				padding: 11px 20px;
@@ -94,7 +94,7 @@
 							<div class="m-stack m-stack--ver m-stack--general">
 								<div class="m-stack__item m-stack__item--middle m-stack__item--center m-brand__logo">
 									<a href="https://dev.dfos.co/app/admin/dashboard?clear=1" class="m-brand__logo-wrapper">
-										<img alt="" src="https://dev.dfos.co/app/assets/image_used/logo_name.png" width="100"/>
+										<img alt="" src="<?= site_url(); ?>assets/image_used/logo_name.png" width="100"/>
 									</a>
 								</div>
 								<div class="m-stack__item m-stack__item--middle m-brand__tools">
@@ -147,7 +147,7 @@
 											<a href="https://dev.dfos.co/app/admin/shop/view" class="m-nav__link">
 												<span class="m-nav__link-badge m-badge m-badge--dot m-badge--info m--hide"></span>
 												<span class="m-nav__link-icon">
-													<!-- <img src="https://dev.dfos.co/app/assets/image_used/shop_icon.png" width="30"> -->
+													<!-- <img src="<?= site_url(); ?>assets/image_used/shop_icon.png" width="30"> -->
 													<i class="fa fa-shopping-cart" style="font-size: 30px;" aria-hidden="true"></i>
 
 
@@ -209,21 +209,21 @@
 																																																	        																	        			<div class="m-nav-grid__row">
 															        																					<a href="https://dev.dfos.co/app/admin/module/dashboard/selection?module_id=322" class="m-nav-grid__item ">
 																				<div class="circle-icon" style="background-color: #003466">
-																					<img src="https://dev.dfos.co/app/assets/image_used/module_icons/meeting-2.png" class="m-nav-grid__icon circle-icon-img">
+																					<img src="<?= site_url(); ?>assets/image_used/module_icons/meeting-2.png" class="m-nav-grid__icon circle-icon-img">
 																				</div>
 																				<span class="m-nav-grid__text">
 																					Minutes of Meeting (MOM)																				</span>
 																			</a>
 																																																																						        																					<a href="https://dev.dfos.co/app/admin/module/dashboard/selection?module_id=758" class="m-nav-grid__item ">
 																				<div class="circle-icon" style="background-color: #325C84">
-																					<img src="https://dev.dfos.co/app/assets/image_used/module_icons/result.png" class="m-nav-grid__icon circle-icon-img">
+																					<img src="<?= site_url(); ?>assets/image_used/module_icons/result.png" class="m-nav-grid__icon circle-icon-img">
 																				</div>
 																				<span class="m-nav-grid__text">
 																					Engine Testing																				</span>
 																			</a>
 																																																																						        																					<a href="https://dev.dfos.co/app/admin/module/dashboard/selection?module_id=767" class="m-nav-grid__item active_module">
 																				<div class="circle-icon" style="background-color: #4D7195">
-																					<img src="https://dev.dfos.co/app/assets/image_used/module_icons/big-data.png" class="m-nav-grid__icon circle-icon-img">
+																					<img src="<?= site_url(); ?>assets/image_used/module_icons/big-data.png" class="m-nav-grid__icon circle-icon-img">
 																				</div>
 																				<span class="m-nav-grid__text">
 																					Keizen System																				</span>
@@ -232,14 +232,14 @@
 															        																																																					        																	        			<div class="m-nav-grid__row">
 															        																					<a href="https://dev.dfos.co/app/admin/module/dashboard/selection?module_id=845" class="m-nav-grid__item ">
 																				<div class="circle-icon" style="background-color: #6685A2">
-																					<img src="https://dev.dfos.co/app/assets/image_used/module_icons/meeting-3.png" class="m-nav-grid__icon circle-icon-img">
+																					<img src="<?= site_url(); ?>assets/image_used/module_icons/meeting-3.png" class="m-nav-grid__icon circle-icon-img">
 																				</div>
 																				<span class="m-nav-grid__text">
 																					DS AC																				</span>
 																			</a>
 																																																																						        																					<a href="https://dev.dfos.co/app/admin/module/dashboard/selection?module_id=883" class="m-nav-grid__item ">
 																				<div class="circle-icon" style="background-color: #809AB3">
-																					<img src="https://dev.dfos.co/app/assets/image_used/module_icons/checklist-3.png" class="m-nav-grid__icon circle-icon-img">
+																					<img src="<?= site_url(); ?>assets/image_used/module_icons/checklist-3.png" class="m-nav-grid__icon circle-icon-img">
 																				</div>
 																				<span class="m-nav-grid__text">
 																					NCPDR																				</span>
@@ -247,7 +247,7 @@
 																																																							
 																																	        																        																				<!-- <a href="https://dev.dfos.co/app/admin/module/dashboard/selection?module_id=1234" class="m-nav-grid__item ">
 																				<div class="circle-icon" style="background-color: #003466">
-																					<img src="https://dev.dfos.co/app/assets/image_used/module_dash_static/general.png" class="m-nav-grid__icon circle-icon-img">
+																					<img src="<?= site_url(); ?>assets/image_used/module_dash_static/general.png" class="m-nav-grid__icon circle-icon-img">
 																				</div>
 																				<span class="m-nav-grid__text">
 																					General Module
@@ -256,7 +256,7 @@
 
 																			<!-- <a href="https://dev.dfos.co/app/admin/module/dashboard/selection?module_id=12345" class="m-nav-grid__item ">
 																				<div class="circle-icon" style="background-color: #325C84">
-																					<img src="https://dev.dfos.co/app/assets/image_used/module_dash_static/hectos.png" class="m-nav-grid__icon circle-icon-img">
+																					<img src="<?= site_url(); ?>assets/image_used/module_dash_static/hectos.png" class="m-nav-grid__icon circle-icon-img">
 																				</div>
 																				<span class="m-nav-grid__text">
 																					Hectos
@@ -264,7 +264,7 @@
 																			</a>
 																			<a href="https://dev.dfos.co/app/admin/module/dashboard/selection?module_id=123456" class="m-nav-grid__item ">
 																				<div class="circle-icon" style="background-color: #4D7195">
-																					<img src="https://dev.dfos.co/app/assets/image_used/module_dash_static/iot.png" class="m-nav-grid__icon circle-icon-img">
+																					<img src="<?= site_url(); ?>assets/image_used/module_dash_static/iot.png" class="m-nav-grid__icon circle-icon-img">
 																				</div>
 																				<span class="m-nav-grid__text">
 																					IOT
@@ -284,7 +284,7 @@
 										<li class="m-nav__item m-topbar__user-profile m-topbar__user-profile--img m-dropdown m-dropdown--medium m-dropdown--arrow m-dropdown--header-bg-fill m-dropdown--align-right m-dropdown--mobile-full-width m-dropdown--skin-light" data-dropdown-toggle="click">
 											<a href="#" class="m-nav__link m-dropdown__toggle">
 																								<span class="m-topbar__userpic">
-													<img src="https://dev.dfos.co/app/assets/app/media/img/default_avatar.png" alt=""/>
+													<img src="<?= site_url(); ?>assets/app/media/img/default_avatar.png" alt=""/>
 												</span>
 											</a>
 											<div class="m-dropdown__wrapper">
@@ -293,7 +293,7 @@
 													<div class="m-dropdown__header m--align-center theme_gradiant_bg">
 														<div class="m-card-user m-card-user--skin-dark">
 															<div class="m-card-user__pic">
-																<img src="https://dev.dfos.co/app/assets/app/media/img/default_avatar.png" alt=""/>
+																<img src="<?= site_url(); ?>assets/app/media/img/default_avatar.png" alt=""/>
 															</div>
 															<div class="m-card-user__details">
 																<span class="m-card-user__name m--font-weight-500">
@@ -1364,19 +1364,19 @@ data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout
 		</script>	
 		
     	<!--begin::Base Scripts -->
-		<script src="https://dev.dfos.co/app/assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
-		<script src="https://dev.dfos.co/app/assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
+		<script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
+		<script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
 		<!--end::Base Scripts -->   
         <!--begin::Page Snippets -->
-		<script src="https://dev.dfos.co/app/assets/app/js/dashboard.js" type="text/javascript"></script>
+		<script src="<?= site_url(); ?>assets/app/js/dashboard.js" type="text/javascript"></script>
 		<!--end::Page Snippets -->
 
-		<script src="https://dev.dfos.co/app/assets/demo/demo3/custom/components/forms/widgets/bootstrap-datepicker.js" type="text/javascript"></script>
+		<script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-datepicker.js" type="text/javascript"></script>
 
-		<script src="https://dev.dfos.co/app/assets/js/validator/validation.js?1672223989" type="text/javascript"></script>
-		<script src="https://dev.dfos.co/app/assets/js/validator/jquery.validate.js" type="text/javascript"></script>
+		<script src="<?= site_url(); ?>assets/js/validator/validation.js?1672223989" type="text/javascript"></script>
+		<script src="<?= site_url(); ?>assets/js/validator/jquery.validate.js" type="text/javascript"></script>
 		
-		<script src="https://dev.dfos.co/app/assets/js/serverJS/serverAjaxCall.js?1672223989" type="text/javascript"></script>
+		<script src="<?= site_url(); ?>assets/js/serverJS/serverAjaxCall.js?1672223989" type="text/javascript"></script>
 
 		
 
@@ -1447,8 +1447,8 @@ data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout
 
 
 
-<link rel="stylesheet" type="text/css" href="https://dev.dfos.co/app/assets/externaljscss/jquery/bootstrap-slider.css">
-<script type="text/javascript" src="https://dev.dfos.co/app/assets/externaljscss/jquery/bootstrap-slider.js"></script>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.css">
+<script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.js"></script>
 
 <script type="text/javascript">
 	/*$('.DynamicSelect').select2({
@@ -1814,7 +1814,7 @@ data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout
 </script>
 
 <!-- Signature -->
-<script type="text/javascript" src="https://dev.dfos.co/app/assets/js/signaturepad/signature_pad.min.js"></script>
+<script type="text/javascript" src="<?= site_url(); ?>assets/js/signaturepad/signature_pad.min.js"></script>
 <script type="text/javascript">
 	var signaturePad = new SignaturePad(document.getElementById('signature-pad'));
 	var saveButton = document.getElementById('save_signature');

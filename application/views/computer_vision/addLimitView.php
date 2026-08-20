@@ -128,7 +128,7 @@
 
 
 <!-- Include Select2 JS -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+<?php $this->load->view('layout/cdn/select2'); ?>
 <script type="text/javascript">
 	$(document).on("click", ".clear_limit", function(){
         console.log('clear limit');

@@ -1,6 +1,7 @@
 <?php 
 $this->load->view("layout/header");
 ?>
+<?php $this->load->view('layout/cdn/bootstrap_slider_head'); ?>
 <style type="text/css">
     .info_msg_radio {
         font-size: 12px;
@@ -1339,7 +1340,7 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-<script type="text/javascript" src="https://github.com/marioizquierdo/jquery.serializeJSON/raw/master/jquery.serializejson.min.js"> </script>
+<?php $this->load->view('layout/cdn/jquery_serializejson'); ?>
 
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <!-- New Design Script -->
@@ -1977,7 +1978,7 @@ $this->load->view("layout/header");
         }
     });
 </script>
-<script type="text/javascript" src="https://seiyria.com/bootstrap-slider/js/bootstrap-slider.js"></script>
+<?php $this->load->view('layout/cdn/bootstrap_slider_scripts'); ?>
 <script type="text/javascript">
     $(".ex5").slider({
         tooltip: ''

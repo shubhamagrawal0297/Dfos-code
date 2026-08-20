@@ -299,8 +299,7 @@
 </div>
 
 <!-- Range slider -->
-<link rel="stylesheet" type="text/css" href="https://seiyria.com/bootstrap-slider/css/bootstrap-slider.css">
-<script type="text/javascript" src="https://seiyria.com/bootstrap-slider/js/bootstrap-slider.js"></script>
+<?php $this->load->view('layout/cdn/bootstrap_slider'); ?>
 <script type="text/javascript">
 	$(".ex5").slider({
 		tooltip: ''

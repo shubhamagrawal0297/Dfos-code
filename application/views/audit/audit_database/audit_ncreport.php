@@ -4,8 +4,8 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
 $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 ?>
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.19/css/jquery.dataTables.min.css">
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/1.5.2/css/buttons.dataTables.min.css">
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.css">
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/datatable/buttons.dataTables.min.css">
 <link rel="stylesheet" href="<?=site_url();?>assets/css/multiselect.css">
 
 <div class="m-content">

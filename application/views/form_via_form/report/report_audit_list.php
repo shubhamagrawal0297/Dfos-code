@@ -109,10 +109,6 @@ if(!empty($group_id) )
         width: 100px !important;
     }
 </style>
-<!-- <script type="text/javascript" src="https://dev.dfos.co/app/assets/externaljscss/datatable/jquery.dataTables.min.js"></script> -->
-<!-- <script type="text/javascript" src="https://dev.dfos.co/app/assets/externaljscss/moment.min.js"></script> -->
-<!-- <script type="text/javascript" src="https://cdn.datatables.net/plug-ins/1.13.4/filtering/row-based/range_dates.js"></script> -->
-
 <!-- End making Pagination and Proxy date Edit/Show :changes by vipin@14Apr2023 -->
 <div class="m-content">
     <?php $this->load->view("layout/flash_messages"); ?>

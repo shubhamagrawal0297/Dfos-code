@@ -38,9 +38,8 @@
     <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportviewer/bold.widgets.core.bootstrap.min.css" />
     <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportdesigner/bootstrap-theme/bold.theme.min.css" />
     <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportdesigner/bold.widgets.core.bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <?php $this->load->view('layout/cdn/codemirror_boldreport_head'); ?>
+    <?php $this->load->view('layout/cdn/font_awesome_4'); ?>
 
     <style>
         /* Reset margin and padding for body and html */
@@ -238,41 +237,11 @@
 
 <!-- kiran@14022025 - Whole file changed to implement designer view functionlity -->
 
-<!-- <script src="https://cdn.boldreports.com/external/jquery-1.10.2.min.js" type="text/javascript"></script> -->
-<script src="https://cdn.boldreports.com/external/jsrender.min.js" type="text/javascript"></script>
-
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.js"></script> 
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.js"></script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/sql-hint.min.js"></script> 
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/sql/sql.min.js"></script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/vb/vb.min.js"></script>
-
-<!--Render the gauge item. Add this script only if your report contains the gauge report item. -->
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-base.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-data.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-pdf-export.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-svg-base.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-lineargauge.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-circulargauge.min.js"></script>
-
-<!--Render the map item. Add this script only if your report contains the map report item.-->
-<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-maps.min.js"></script>
-
-<!-- Report Viewer component script-->
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.common.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.widgets.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.report-designer-widgets.min.js"></script>
-
-<!--Render the chart item. Add this script only if your report contains the chart report item.-->
-<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej.chart.min.js"></script>
-<!-- <script src="https://cdn.boldreports.com/8.1.3/scripts/bold.report-viewer.min.js"></script> -->
+<?php $this->load->view('layout/cdn/codemirror_boldreport_scripts'); ?>
+<?php $this->load->view('layout/cdn/boldreports_813_scripts'); ?>
 <script src="<?=site_url();?>assets/js/boldreportviewer/bold.report-viewer.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/bold.report-designer.min.js"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js"></script>
-
+<?php $this->load->view('layout/cdn/crypto_js'); ?>
 <script type="text/javascript">
     var report_id = `<?=$report_id;?>`;
     var userEmail = `<?=$userEmail;?>`;
@@ -674,25 +643,21 @@
                 <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportviewer/bootstrap-theme/bold.theme.min.css" />
                 <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportviewer/bold.widgets.core.bootstrap.min.css" />
 
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-base.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-data.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-pdf-export.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-svg-base.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-lineargauge.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-circulargauge.min.js"><\/script>
-
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-maps.min.js"><\/script>
-
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.common.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.widgets.min.js"><\/script>
-
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej.chart.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/bold.report-viewer.min.js"><\/script>
-
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"><\/script>
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"><\/script>
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.6.0.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.3/scripts/common/ej2-base.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.3/scripts/common/ej2-data.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.3/scripts/common/ej2-pdf-export.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.3/scripts/common/ej2-svg-base.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.3/scripts/data-visualization/ej2-lineargauge.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.3/scripts/data-visualization/ej2-circulargauge.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.3/scripts/data-visualization/ej2-maps.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.3/scripts/common/bold.reports.common.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.3/scripts/common/bold.reports.widgets.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.3/scripts/data-visualization/ej.chart.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.3/scripts/bold.report-viewer.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/crypto-js/crypto-js.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/crypto-js/hmac-sha256.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/crypto-js/enc-base64.min.js"><\/script>
             </head>
             <body>
                 <div id="drillViewer" style="width: 100%; height: 950px;"></div>

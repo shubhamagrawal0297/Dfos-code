@@ -1,6 +1,6 @@
 <?php $this->load->view("layout/header");?>
 <!-- //@kiran@28082024#labauditreport -->
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/toastify/toastify.min.css">
 <style type="text/css">
 	.AuditView{
 		background: white;
@@ -93,7 +93,7 @@
 </div>
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script> 
+<script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/toastify/toastify.min.js"></script> 
 
 <script type="text/javascript">
 	function mqtt(){

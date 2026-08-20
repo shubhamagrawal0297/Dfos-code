@@ -34,10 +34,8 @@
 	<link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" />
 	<!--end::Base Styles -->
 
-    <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-designer.min.css" rel="stylesheet" />
-    <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.css" rel="stylesheet" />
+    <?php $this->load->view('layout/cdn/boldreports_815_head'); ?>
+    <?php $this->load->view('layout/cdn/codemirror_boldreport_head'); ?>
 
     <style>
         /* Reset margin and padding for body and html */
@@ -242,32 +240,14 @@
 
 <!-- kiran@14022025 - Whole file changed to implement designer view functionlity -->
 
-<!-- <script src="https://cdn.boldreports.com/external/jquery-1.10.2.min.js" type="text/javascript"></script> -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.6.0.min.js"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.js"
-    type="text/javascript"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.js"
-    type="text/javascript"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/sql-hint.min.js"
-    type="text/javascript"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/sql/sql.min.js"
-    type="text/javascript"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/vb/vb.min.js"
-    type="text/javascript"></script>
+<?php $this->load->view('layout/cdn/codemirror_boldreport_scripts'); ?>
 
 <!-- Report Designer component dependent scripts -->
-<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.common.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.widgets.min.js"></script>
+<?php $this->load->view('layout/cdn/boldreports_815_scripts'); ?>
 
-<!-- Report Viewer and Designer component scripts -->
-<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-viewer.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-designer.min.js"></script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js"></script>
-
+<?php $this->load->view('layout/cdn/crypto_js'); ?>
 <script type="text/javascript">
     var report_id = `<?=$report_id;?>`;
     var userEmail = `<?=$userEmail;?>`;
@@ -722,32 +702,30 @@
                 <title>Drill Viewer</title>
                 
                 <!-- Report Designer component styles -->
-                <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-designer.min.css" rel="stylesheet" />
-                <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />  
-                <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.css" rel="stylesheet" />
-                <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.css" rel="stylesheet" />
-                    
+                <link href="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.5/content/v2.0/tailwind-light/bold.report-designer.min.css" rel="stylesheet" />
+                <link href="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.5/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />
+                <link href="<?= site_url(); ?>assets/externaljscss/codemirror/5.37.0/codemirror.min.css" rel="stylesheet" />
+                <link href="<?= site_url(); ?>assets/externaljscss/codemirror/5.37.0/addon/hint/show-hint.min.css" rel="stylesheet" />
 
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.6.0.min.js"><\/script>
 
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.js" type="text/javascript"><\/script>
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.js" type="text/javascript"><\/script>
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/sql-hint.min.js" type="text/javascript"><\/script>
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/sql/sql.min.js" type="text/javascript"><\/script>
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/vb/vb.min.js" type="text/javascript"><\/script>
-
+                <script src="<?= site_url(); ?>assets/externaljscss/codemirror/5.37.0/codemirror.min.js" type="text/javascript"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/codemirror/5.37.0/addon/hint/show-hint.min.js" type="text/javascript"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/codemirror/5.37.0/addon/hint/sql-hint.min.js" type="text/javascript"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/codemirror/5.37.0/mode/sql/sql.min.js" type="text/javascript"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/codemirror/5.37.0/mode/vb/vb.min.js" type="text/javascript"><\/script>
 
                 <!-- Report Designer component dependent scripts -->
-                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.common.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.widgets.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.5/scripts/v2.0/common/bold.reports.common.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.5/scripts/v2.0/common/bold.reports.widgets.min.js"><\/script>
 
                 <!-- Report Viewer and Designer component scripts -->
-                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-viewer.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-designer.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.5/scripts/v2.0/bold.report-viewer.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.5/scripts/v2.0/bold.report-designer.min.js"><\/script>
 
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"><\/script>
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"><\/script>
-                <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/crypto-js/crypto-js.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/crypto-js/hmac-sha256.min.js"><\/script>
+                <script src="<?= site_url(); ?>assets/externaljscss/crypto-js/enc-base64.min.js"><\/script>
             </head>
             <body>
                 <div id="drillViewer" style="width: 100%; height: 950px;"></div>

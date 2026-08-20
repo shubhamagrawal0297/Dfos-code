@@ -3,7 +3,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $flow_id = $this->input->get('alarm_id');
 $this->load->view("layout/header");
 ?>
-<!-- <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.19/css/jquery.dataTables.min.css"> -->
+<!-- <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.css"> -->
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/datatable_custom.css">
 <style>
 	.addUsers{

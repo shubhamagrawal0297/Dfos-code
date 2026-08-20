@@ -22,7 +22,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/js/TabStylesInspiration/css/tabs.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/js/TabStylesInspiration/css/tabstyles.css" />
 
-<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/morris.js/0.5.1/morris.css">
+<?php $this->load->view('layout/cdn/morris_charts'); ?>
 
 <style type="text/css">
   .tabs-style-bar nav{
@@ -261,8 +261,6 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/modernizr.custom.js"></script>
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/cbpFWTabs.js"></script>
 
-<script src="//cdnjs.cloudflare.com/ajax/libs/raphael/2.1.0/raphael-min.js"></script>
-<script src="//cdnjs.cloudflare.com/ajax/libs/morris.js/0.5.1/morris.min.js"></script>
 <script>
 (function() {
 

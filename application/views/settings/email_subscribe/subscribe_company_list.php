@@ -2,7 +2,6 @@
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $this->load->view("layout/header");
 ?>
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.19/css/jquery.dataTables.min.css">
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/datatable_custom.css">
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile">
@@ -51,9 +50,7 @@ $this->load->view("layout/header");
 			
 <?php $this->load->view("layout/footer");?>
 
-<!-- datatable export -->
-  <script type="text/javascript" src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js "></script>
-
+<?php $this->load->view('layout/cdn/datatable_export'); ?>
     <!-- datatable old required js -->
   <script type="text/javascript" src="<?=site_url();?>assets/demo/demo3/custom/components/datatables_4/extensions/TableTools/js/dataTables.tableTools.min.js"></script>
   <script type="text/javascript" src="<?=site_url();?>assets/demo/demo3/custom/components/datatables_4/extensions/ColReorder/js/dataTables.colReorder.min.js"></script>

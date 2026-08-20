@@ -3,8 +3,7 @@
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
 
 <!-- Font Awesome -->
-<link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<?php $this->load->view('layout/cdn/font_awesome_6'); ?>
 
 <style>
 /* ===============================

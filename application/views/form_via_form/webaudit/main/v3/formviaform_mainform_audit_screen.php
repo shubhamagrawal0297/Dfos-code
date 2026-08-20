@@ -3356,7 +3356,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if (typeof validationFields !== "undefined" && validationFields && validationFields.length > 0) {
             // Dynamically load math.js only if validationFields has a value
             var script = document.createElement('script');
-            script.src = "https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.1.0/math.js";
+            script.src = "<?= site_url(); ?>assets/externaljscss/mathjs/math.js";
             script.onload = function() {
                 console.log("math.js loaded successfully");
                 // You can now use math.js functionality here, like math.evaluate()

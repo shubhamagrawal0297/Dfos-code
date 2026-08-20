@@ -20,7 +20,7 @@
 </style>
 
 <!-- Report Viewer component styles -->
-<link href="https://cdn.boldreports.com/5.4.20/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />
+<?php $this->load->view('layout/cdn/boldreports_5420'); ?>
 
 <div class="m-content p-0">
     <div style="height: 700px; width: 100%;" id="viewer">
@@ -29,17 +29,7 @@
 
 <?php $this->load->view('layout/footer');?>
 
-<!-- Report Viewer component dependent script -->
-<script src="https://cdn.boldreports.com/5.4.20/scripts/v2.0/common/bold.reports.common.min.js"></script>
-<script src="https://cdn.boldreports.com/5.4.20/scripts/v2.0/common/bold.reports.widgets.min.js"></script>
-
-<!-- Report Viewer component script -->
-<script src="https://cdn.boldreports.com/5.4.20/scripts/v2.0/bold.report-viewer.min.js"></script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js"></script>
-
+<?php $this->load->view('layout/cdn/crypto_js'); ?>
 <script type="text/javascript">
     var report_id = `<?=$report_id;?>`;
     var userEmail = `<?=$userEmail;?>`;

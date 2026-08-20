@@ -198,7 +198,7 @@ $is_screen = $this->input->get("is_screen");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script src="<?=site_url();?>assets/externaljscss/chart/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/puppeteer-jquery@0.3.4/lib/index.min.js"></script>
+<?php $this->load->view('layout/cdn/puppeteer_jquery'); ?>
 <script type="text/javascript">
     $('#sample_1').dataTable({
         order: [],

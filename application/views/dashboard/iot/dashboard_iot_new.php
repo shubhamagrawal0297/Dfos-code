@@ -2800,7 +2800,7 @@ $login_logo = $logo_data['login_logo'];
         });
     }
 </script>
-<script type="text/javascript" src="https://bernii.github.io/gauge.js/dist/gauge.min.js" ></script>
+<?php $this->load->view('layout/cdn/gauge'); ?>
 <script type="text/javascript">
     function getRandomColorGauge() {
         const colorsArray = ["#30B32D","#FFDD00","#F03E3E","#0074CC","#eb09d1","#09cdeb"];

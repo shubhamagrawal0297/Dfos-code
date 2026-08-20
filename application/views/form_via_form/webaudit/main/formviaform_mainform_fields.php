@@ -2219,11 +2219,7 @@ if ($is_open_url) {
 <script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.js"></script>
 
 
-<!-- <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.4.1/jquery.js"></script>
-    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jqueryui/1.7.2/jquery-ui.min.js"></script> -->
-    <!-- <link rel="stylesheet" type="text/css" media="screen" href="http://ajax.googleapis.com/ajax/libs/jqueryui/1.7.2/themes/base/jquery-ui.css"> -->
-    <!-- <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jqueryui/1.7.2/jquery-ui.min.js"></script> -->
-    <!-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script> -->
+    <!-- <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.5.1.min.js"></script> -->
 <script type="text/javascript">
     var isDraftClicked = false;
     $('.DynamicSelect').select2({
@@ -5130,7 +5126,7 @@ if ($is_open_url) {
         $("#totalscorevalue").text(totalScore);
     }
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.1.0/math.js"></script>
+<?php $this->load->view('layout/cdn/mathjs'); ?>
 <script type="text/javascript">
     function checkFormValidation(thiselement, range_object,validation_fields=null,answerDivSelector='') {
         let numberCloneId = thiselement?thiselement.getAttribute('clone_id'):'';

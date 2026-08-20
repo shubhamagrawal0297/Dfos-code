@@ -30,7 +30,7 @@ $this->load->view("layout/header");
 </div>
 <?php $this->load->view("layout/footer"); ?>
 <?php //if ($this->session->flashdata('password_reset_alert')): ?>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<?php $this->load->view('layout/cdn/sweetalert2'); ?>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             var uId = $("#userId").val(); 
