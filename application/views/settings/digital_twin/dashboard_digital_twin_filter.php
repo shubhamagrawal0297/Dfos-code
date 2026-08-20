@@ -51,7 +51,7 @@
         <i class="fa fa-sitemap mapUser control_icons ml-2" rel="<?=$value->user_id;?>" style="font-size: 20px;cursor: pointer;color: black;"></i>
         
         <?php if($value->user_qrcode !='') { ?>
-                      &nbsp;&nbsp;<a href="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" class="control_icons" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" width="30"></a>
+                      &nbsp;&nbsp;<a href="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" class="control_icons" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" width="30"></a>
                       <?php } ?>
 
         <button class="btn btn-secondary ml-2 mapAreabtn" rel="<?=$value->user_id;?>">Assign Site</button>

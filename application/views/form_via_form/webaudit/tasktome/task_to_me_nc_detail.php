@@ -682,7 +682,7 @@ $viewDetailsUrl = site_url().'admin/web/formviaform/main/auditedform/list/detail
                         <?php elseif ($nc_button->disp_new_tab == 2) : ?>
                             <a href="javascript:void(0)" data-url="<?= $nc_button->url ?>" class="btn btn-dark btn-dynamic api-button"><?= $nc_button->title ?></a>
                         <?php else : ?>
-                            <a href="<?= $nc_button->url ?>" class="btn btn-dark btn-dynamic" <?= $nc_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><?= $nc_button->title ?></a>
+                            <a href="<?= $nc_button->url ?>" class="btn btn-dark btn-dynamic" <?= $nc_button->disp_new_tab == 1 ? 'target="_blank" rel="noopener noreferrer"' : '' ?>><?= $nc_button->title ?></a>
                         <?php endif; ?>
                     <?php endforeach; ?>
                 <?php endif; ?>

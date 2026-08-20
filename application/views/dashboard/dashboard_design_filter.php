@@ -181,7 +181,7 @@
                     ?>
                   </div>
                   <div class="col-md-12">
-                    <span class="viewmore"><a target="_blank" href="<?= site_url()?>admin/dashboard/iot/linespeed?resource_id=<?=$lValue->location_id?>">View more</a></span>
+                    <span class="viewmore"><a target="_blank" rel="noopener noreferrer" href="<?= site_url()?>admin/dashboard/iot/linespeed?resource_id=<?=$lValue->location_id?>">View more</a></span>
                   </div>
                 </div>
               </div>
@@ -359,7 +359,7 @@
               ?>
             </div>
             <div class="col-md-12">
-              <span class="viewmore"><a target="_blank" href="<?= site_url()?>admin/dashboard/iot/linespeed?resource_id=<?=$lValue->location_id?>">View more</a></span>
+              <span class="viewmore"><a target="_blank" rel="noopener noreferrer" href="<?= site_url()?>admin/dashboard/iot/linespeed?resource_id=<?=$lValue->location_id?>">View more</a></span>
             </div>
           </div>
         </div>

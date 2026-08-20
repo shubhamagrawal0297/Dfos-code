@@ -188,7 +188,7 @@ $this->load->view("layout/header");
                     data: 'template_name',
                     render: function(data, type, row) {
                         let templateEditURL = `<?= site_url('admin/formviaform/notification/template/edit-new-template/'); ?>${row.template_id}`;
-                        return `<a href='${templateEditURL}' target='_blank'>${row.template_name}</a>`;
+                        return `<a href='${templateEditURL}' target='_blank' rel="noopener noreferrer">${row.template_name}</a>`;
                     }
                 },
                 {

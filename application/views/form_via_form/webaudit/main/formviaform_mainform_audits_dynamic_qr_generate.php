@@ -181,7 +181,7 @@
                     </table>
                 </div>
                 <div style="width: 150px;">
-                    <a href="<?= $audit_qrcode ?>" target="_blank"><img src="<?= $audit_qrcode ?>" style="width: 80px;" /></a>
+                    <a href="<?= $audit_qrcode ?>" target="_blank" rel="noopener noreferrer"><img src="<?= $audit_qrcode ?>" style="width: 80px;" /></a>
                 </div>
             </div>
             <!-- <div class="print-content">
@@ -217,7 +217,7 @@
                     </div>
                     <div class="col-lg-6 print-qrcode">
                         <div id="qr-code">
-                            <a href="<?= $audit_qrcode ?>" target="_blank"><img src="<?= $audit_qrcode ?>" style="width: 34%;" /></a>
+                            <a href="<?= $audit_qrcode ?>" target="_blank" rel="noopener noreferrer"><img src="<?= $audit_qrcode ?>" style="width: 34%;" /></a>
                         </div>
                     </div>
                 </div>

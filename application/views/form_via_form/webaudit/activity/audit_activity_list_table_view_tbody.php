@@ -23,7 +23,7 @@
                     ? ($data->audit_workflow_status == '2' ? 'completed' : 'pending') 
                     : '';
                 ?>
-                <a href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank" title="<?=htmlspecialchars($data->fvf_main_form_name, ENT_QUOTES, 'UTF-8')?>">
+                <a href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank" rel="noopener noreferrer" title="<?=htmlspecialchars($data->fvf_main_form_name, ENT_QUOTES, 'UTF-8')?>">
                     <span class="tbl-form-name-text"><b class="<?= $statusClass ?>"><?=$data->fvf_main_form_name?></b></span>
                 </a>
             </td>
@@ -36,7 +36,7 @@
             <td class="td-audit-details">
                 <div class="tbl-cell-stack">
                     <?php if(!empty($data->auditQRcode)): ?>
-                        <a target="_blank" href="<?=site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id;?>" class="tbl-qr-link" onclick="event.stopPropagation()">
+                        <a target="_blank" rel="noopener noreferrer" href="<?=site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id;?>" class="tbl-qr-link" onclick="event.stopPropagation()">
                             <img src="<?=$data->auditQRcode;?>" width="50" height="50" alt="QR Code" class="tbl-qr-img" style="border-radius:4px;display:block;" onerror="this.parentElement.remove();">
                         </a>
                     <?php endif; ?>
@@ -139,7 +139,7 @@
             </td>
             <td class="text-center td-actions">
                 <div class="tbl-action-group">
-                <a title="<?=($activity_type == 2) ? 'Open Draft' : 'View Details'?>" class="btn btn-sm btn-primary" href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank">
+                <a title="<?=($activity_type == 2) ? 'Open Draft' : 'View Details'?>" class="btn btn-sm btn-primary" href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank" rel="noopener noreferrer">
                     <i class="fa fa-eye"></i>
                 </a>
                 <?php if($activity_type == 2): ?>
@@ -148,20 +148,20 @@
                     </a>
                 <?php elseif($activity_type == 1 || $activity_type == 3): ?>
                     <?php if($data->is_clone_icon == 1): ?>
-                        <a title="Clone Audit" target="_blank" href="<?=site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&view=tabular&is_clone_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);?>" class="btn btn-sm btn-primary">
+                        <a title="Clone Audit" target="_blank" rel="noopener noreferrer" href="<?=site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&view=tabular&is_clone_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);?>" class="btn btn-sm btn-primary">
                             <i class="fa fa-copy"></i>
                         </a>
                     <?php endif; ?>
 
                     <?php if($data->enable_audit_resubmission == 1): ?>
-                        <a title="Re-Submit Audit" target="_blank" href="<?=site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&view=tabular&is_clone_icon=1&is_resubmit_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);?>" class="btn btn-sm btn-primary">
+                        <a title="Re-Submit Audit" target="_blank" rel="noopener noreferrer" href="<?=site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&view=tabular&is_clone_icon=1&is_resubmit_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);?>" class="btn btn-sm btn-primary">
                             <i class="fa fa-repeat"></i>
                         </a>
                     <?php endif; ?>
 
                     <?php if($data->enable_edit_auditing == 1): ?>
                         <?php //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: use section-wise Edit URL (formlist rules) instead of always draft/section/list so previous answers load correctly ?>
-                        <a title="Edit Audit" target="_blank" href="<?=activity_audit_edit_url($data, 'view=tabular');?>" class="btn btn-sm btn-primary">
+                        <a title="Edit Audit" target="_blank" rel="noopener noreferrer" href="<?=activity_audit_edit_url($data, 'view=tabular');?>" class="btn btn-sm btn-primary">
                             <i class="fa fa-edit"></i>
                         </a>
                     <?php endif; ?>

@@ -764,7 +764,7 @@ ob_start();*/
 												<td><?=$value_q->answer_remark;?></td>
 												<td>
 													<?php if($value_q->answer_image){ ?>
-                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" >  
+                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" >  
 														  <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                         </a>
 													<?php } ?>
@@ -910,7 +910,7 @@ ob_start();*/
 											<td><?=$value_q->answer_remark;?></td>
 											<td>
 												<?php if($value_q->answer_image){ ?>
-                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" > 
+                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" > 
 													   <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                     </a>
 												<?php } ?>
@@ -1016,7 +1016,7 @@ ob_start();*/
 												<td><?=$value_q->answer_remark;?></td>
 												<td>
 													<?php if($value_q->answer_image){ ?>
-                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" >  
+                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" >  
 														  <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                         </a>
 													<?php } ?>
@@ -1176,7 +1176,7 @@ ob_start();*/
 											<td><?=$value_q->answer_remark;?></td>
 											<td>
 												<?php if($value_q->answer_image){ ?>
-                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" > 
+                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" > 
 													   <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                     </a>
 												<?php } ?>
@@ -1284,7 +1284,7 @@ ob_start();*/
 												<td><?=$value_q->answer_remark;?></td>
 												<td>
 													<?php if($value_q->answer_image){ ?>
-                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" >  
+                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" >  
 														  <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                         </a>
 													<?php } ?>
@@ -1444,7 +1444,7 @@ ob_start();*/
 											<td><?=$value_q->answer_remark;?></td>
 											<td>
 												<?php if($value_q->answer_image){ ?>
-                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" > 
+                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" > 
 													   <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                     </a>
 												<?php } ?>

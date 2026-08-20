@@ -121,9 +121,9 @@
                         ?>
                                 <div class="bg-[#F8FAFC] border-[1px] border-solid border-[#F1F3F9] rounded-[10px] pt-[5px] pb-[0px]">
                                     <div class="justify-between">
-                                        <!--<a <?php if ($target == 1) { ?> target="_blank" <?php } ?> class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" <?php if ($target == 2) { ?> onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" <?php } ?> href="<?= $url; ?>">-->
+                                        <!--<a <?php if ($target == 1) { ?> target="_blank" rel="noopener noreferrer" <?php } ?> class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" <?php if ($target == 2) { ?> onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" <?php } ?> href="<?= $url; ?>">-->
 
-                                        <a  <?php if ($target == 1) echo 'target="_blank"'; ?>
+                                        <a  <?php if ($target == 1) echo 'target="_blank" rel="noopener noreferrer"'; ?>
                                             class="flex text-decoration-none animate appIcon flat-shadow text-white pointer 
                                                 <?= $value->show_expiry_alert_on_click != 1 ? 'show-loader' : '' ?>"
                                             module-name-attr="<?= htmlspecialchars($value->module_name, ENT_QUOTES, 'UTF-8'); ?>"
@@ -446,7 +446,7 @@
                 ?>
                         <div class="bg-[#F8FAFC] border-[1px] border-solid border-[#F1F3F9] rounded-[10px] pt-[5px] pb-[5px]">
                             <div class="flex justify-between">
-                                <a <?php if ($target == 1) { ?> target="_blank" <?php } ?> class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" <?php if ($target == 2) { ?> onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" <?php } ?> href="<?= $url; ?>">
+                                <a <?php if ($target == 1) { ?> target="_blank" rel="noopener noreferrer" <?php } ?> class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" <?php if ($target == 2) { ?> onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" <?php } ?> href="<?= $url; ?>">
                                     <div class="flex py-[10px] px-[10px]">
                                         <img src="<?= $image_url; ?>" alt="" style="width: 67px; height: 67px; object-fit: cover; border-radius:6.7px" />
                                         <div class="ml-[13px]">
@@ -665,8 +665,8 @@
                                     $moduleDocPath = MAIN_UPLOAD_PATH . $module_document;
                                     if ($module_document && file_exists($moduleDocPath)) : ?>
                                         <div style="position: relative;">
-                                            <!-- <a href="<?= site_url() . $moduleDocPath ?>" target="_blank"><i class="fa fa-info-circle info-icon" id="info-icon-<?php echo $value->module_id ?>" module-id="<?php echo $value->module_id ?>"></i></a> -->
-                                            <a href="<?= site_url() . $moduleDocPath ?>" target="_blank"><img src="<?= site_url() . MAIN_UPLOAD_PATH ?>assets/image_used/module_edit_info_icon.svg" class="fa fa-info-circle info-icon" id="info-icon-<?php echo $value->module_id ?>" module-id="<?php echo $value->module_id ?>"></a>
+                                            <!-- <a href="<?= site_url() . $moduleDocPath ?>" target="_blank" rel="noopener noreferrer"><i class="fa fa-info-circle info-icon" id="info-icon-<?php echo $value->module_id ?>" module-id="<?php echo $value->module_id ?>"></i></a> -->
+                                            <a href="<?= site_url() . $moduleDocPath ?>" target="_blank" rel="noopener noreferrer"><img src="<?= site_url() . MAIN_UPLOAD_PATH ?>assets/image_used/module_edit_info_icon.svg" class="fa fa-info-circle info-icon" id="info-icon-<?php echo $value->module_id ?>" module-id="<?php echo $value->module_id ?>"></a>
                                         </div>
                                     <?php endif; ?>
                                     <!-- end -->
@@ -686,7 +686,7 @@
                                             $divBgColor =  $bgColor;
                                         }
                                     ?>
-                                        <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" href="<?= $value->url; ?>" target="_blank" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: <?= $divBgColor ?>; position:relative;">
+                                        <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" href="<?= $value->url; ?>" target="_blank" rel="noopener noreferrer" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: <?= $divBgColor ?>; position:relative;">
                                             <!-- RIBBON -->
                                             <?php if ($value->module_tagline) : ?>
                                                 <div class="ribbon ribbon-top-right"><span><?= $value->module_tagline; ?></span></div>
@@ -901,73 +901,6 @@
     </div>
 <?php endif; ?>
 
-<!-- @maulik@01012025 - ## select and upload images from image gallary -->
-<script type="text/javascript">
-    document.getElementById('select-image-btn').addEventListener('click', function() {
-
-        // Open the modal
-        document.getElementById('image-gallery-modal').style.display = 'block';
-        document.getElementById('overlay').style.display = 'block';
-
-        // set height=auto if not image is available
-        if (document.querySelectorAll('.gallery-image').length === 0) {
-            // Set the modal body height to 'auto' if no images are found
-            document.getElementById('modal-body').style.height = 'auto';
-        }
-
-        // Attach click events to gallery images
-        const imageElements = document.querySelectorAll('.gallery-image');
-        imageElements.forEach(img => {
-            img.addEventListener('click', function() {
-                console.log(123)
-                // Highlight the selected image
-                document.querySelectorAll('.gallery-image').forEach(i => i.classList.remove('selected'));
-                this.classList.add('selected');
-
-                // Update the hidden input value and preview
-                const selectedImage = this.getAttribute('alt');
-                document.getElementById('module_image').value = selectedImage;
-                document.getElementById('selected-image-preview').src = this.src;
-                document.getElementById('selected-image-preview').style.display = 'block';
-
-                // Close the modal
-                document.getElementById('image-gallery-modal').style.display = 'none';
-                document.getElementById('overlay').style.display = 'none';
-                var imagePath = $('#selected-image-preview').attr('src');
-                $('#selected-image-preview').show();
-                $('#imgPreview').attr('src', imagePath);
-                var bgColor = $("#module_bgcolor").val();
-                $("#previewBackground").css("background", bgColor);
-                $(".preview").show();
-            });
-        });
-    });
-
-    document.getElementById('close-btn').addEventListener('click', function() {
-        document.getElementById('image-gallery-modal').style.display = 'none';
-        document.getElementById('overlay').style.display = 'none';
-    });
-</script>
-
-<script type="text/javascript">
-    // On form submit
-    $(document).ready(function() {
-        $('.module-add-form').on('submit', function(e) {
-            // Find the image with a non-empty src attribute
-            var imageSrc = $('#imgPreview').attr('src');
-            // Check if an image is selected
-            if (!imageSrc) {
-                // Prevent form submission
-                Swal.fire({
-                    title: 'Error!',
-                    text: 'Module image is required.',
-                    icon: 'error',
-                });
-                e.preventDefault(); // Stop the form from submitting
-            }
-        });
-    });
-</script>
 <!-- @kiran@21112025 -->
 <script>
     // Simple marquee restart for tab changes

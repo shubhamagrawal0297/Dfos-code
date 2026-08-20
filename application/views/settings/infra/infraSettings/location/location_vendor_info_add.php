@@ -77,7 +77,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <label class="form-label">Attached Invoice</label>
                                 <input type="file" name="attached_invoice" class="form-control" value="">
                                 <?php if($location_data->attached_invoice) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_invoice;?>" target="_blank"><?=$location_data->attached_invoice;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_invoice;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->attached_invoice;?></a>
                                 <?php } ?>
                             </div>
                         </div>

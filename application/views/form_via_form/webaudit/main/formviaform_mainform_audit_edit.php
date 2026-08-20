@@ -1159,7 +1159,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                                     <?php
                                     if ($image) {
                                     ?>
-                                        <a href="<?= $image ?>" target="_blank" id="attachment_preview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>">View Attachment</a>
+                                        <a href="<?= $image ?>" target="_blank" rel="noopener noreferrer" id="attachment_preview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>">View Attachment</a>
                                     <?php
                                     } else {
                                     ?>
@@ -1818,7 +1818,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             $attachmentLabel = !empty($audit_data->attachment_label) ? $audit_data->attachment_label : 'Attachment';
             ?>
             <p class="mt-4" style="word-break: break-all;display: <?= $audit_data->enable_attachment ? 'block' : 'none'; ?>;"><strong><?= $attachmentLabel ?> : </strong>
-                <a href="<?= $audit_data->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
+                <a href="<?= $audit_data->answer_attachment_fileurl; ?>" target="_blank" rel="noopener noreferrer">View Attachment</a>
             </p>
             <!-- @maulik@21062024 -->
             <div id="AnswerAttachmentDiv<?= $audit_data->fvf_main_ans_id; ?>" class="mt-2" style="display: <?= $audit_data->enable_attachment ? 'block' : 'none'; ?>;">
@@ -2634,7 +2634,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
 
                             $(thisa).closest('.col-md-8').find('.cancel-image').click();
                             $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
-                            $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" id="attachment_preview${id}">View Attachment</a>`);
+                            $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" rel="noopener noreferrer" id="attachment_preview${id}">View Attachment</a>`);
                         } else {
                             if (!currentImage) {
                                 newAnswer = currentAnswer + "," + data.audit_temp_image;

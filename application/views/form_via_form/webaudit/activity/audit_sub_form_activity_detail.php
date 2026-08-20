@@ -93,12 +93,12 @@ $audit_detail = $activity_details->audit_detail;
 				<div class="<?=($value->is_nc_marked == '1')?'nc':''?>" rel="<?= $value->fvf_sub_ans_id; ?>">
 				<p><strong><?=$labelData->app_question?> : </strong><?= $value->fvf_sub_field_name; ?></p>
 			<?php if ($value->fvf_sub_field_type == "Attachment") : ?>
-				<p><strong><?=$labelData->app_answer?> : </strong><a href="<?= $value->answer; ?>" target="_blank"><?= $value->answer; ?></a></p>
+				<p><strong><?=$labelData->app_answer?> : </strong><a href="<?= $value->answer; ?>" target="_blank" rel="noopener noreferrer"><?= $value->answer; ?></a></p>
 			<?php elseif ($value->fvf_sub_field_type == 'MultipleImage' && $value->answer) : ?>
 				<?php $multi_ans = explode(',', $value->answer);
 				foreach ($multi_ans as $img_url) :
 				?>
-				<a href="<?= $img_url; ?>" target="_blank"><img src="<?= $img_url; ?>" width="100"></a>
+				<a href="<?= $img_url; ?>" target="_blank" rel="noopener noreferrer"><img src="<?= $img_url; ?>" width="100"></a>
 				<?php endforeach; ?>
 			<?php else : ?>
 				<p><strong><?=$labelData->app_answer?> : </strong><span style="color:<?= $value->is_answer_color; ?>"><?= $value->answer; ?></span></p>
@@ -113,7 +113,7 @@ $audit_detail = $activity_details->audit_detail;
 			<!-- @Maulik@24-06-2024 - show attachment -->
 			<?php if ($value->answer_attachment) : ?>
 				<p><strong>Attachment : </strong>
-					<a href="<?= $value->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
+					<a href="<?= $value->answer_attachment_fileurl; ?>" target="_blank" rel="noopener noreferrer">View Attachment</a>
 				</p>
 			<?php endif; ?>
 			<!-- end -->

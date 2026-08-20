@@ -112,7 +112,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <label class="form-label">Gateway Flow File (Json File)</label>
                                 <input type="file" name="flow_file" class="form-control" value="" accept=".json" >
                                 <?php if($location_data->flow_file) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/flowFile/<?=$location_data->flow_file;?>" target="_blank"><?=$location_data->flow_file;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/flowFile/<?=$location_data->flow_file;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->flow_file;?></a>
                                 <?php } ?>
                             </div>
                         </div>
@@ -121,7 +121,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <label class="form-label">IVM Flow File(Json File)</label>
                                 <input type="file" name="ivm_flow_file" class="form-control" value="" accept=".json" >
                                 <?php if($location_data->ivm_flow_file) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/flowFile/<?=$location_data->ivm_flow_file;?>" target="_blank"><?=$location_data->ivm_flow_file;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/flowFile/<?=$location_data->ivm_flow_file;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->ivm_flow_file;?></a>
                                 <?php } ?>
                             </div>
                         </div>

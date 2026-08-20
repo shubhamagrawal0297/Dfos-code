@@ -2,18 +2,8 @@
 $this->load->view("layout/header");
 //$this->load->view("dashboard/dashboardmodule.css");
 ?>
-<link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-      crossorigin="anonymous"
-    />
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-    crossorigin="anonymous"
-></script>
-<script src="https://cdn.tailwindcss.com"></script>
+<?php $this->load->view('layout/cdn/bootstrap5_css'); ?>
+<?php $this->load->view('layout/cdn/tailwind'); ?>
 
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/normalize.css" />
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/demo.css" />
@@ -822,7 +812,11 @@ $('.modal').on('hidden.bs.modal', function () {
         const tabBar = document.querySelector('.tab-bar');
         const scrollLeftBtn = document.querySelector('.scroll-left');
         const scrollRightBtn = document.querySelector('.scroll-right');
-        
+
+        if (!tabBarWrapper || !tabBar || !scrollLeftBtn || !scrollRightBtn) {
+            return;
+        }
+
         // Configuration
         const MIN_TAB_WIDTH = 120; // Minimum width for inactive tabs
         const ACTIVE_TAB_PADDING = 10; // Extra padding for active tab

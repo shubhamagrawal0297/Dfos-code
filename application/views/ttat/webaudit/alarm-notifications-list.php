@@ -45,7 +45,7 @@
                                   <td><?=$row->action_by_name;?></td>
                                   <td>
                                     <?php if($row->action_image):?>
-                                      <a href="<?=$row->action_image;?>" target="_blank"><img src="<?=$row->action_image;?>" width="100"></a>
+                                      <a href="<?=$row->action_image;?>" target="_blank" rel="noopener noreferrer"><img src="<?=$row->action_image;?>" width="100"></a>
                                     <?php endif;?>
                                   </td>
                                   <td><?=$row->action_remark;?></td>

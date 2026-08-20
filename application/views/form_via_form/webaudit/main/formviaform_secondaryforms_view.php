@@ -14,7 +14,7 @@
             <p><strong>Total Submission:</strong> <?= $value->lastaudit_data->total_audit; ?></p>
         </a>
         <?php if ($value->lastaudit_data->auditQRcode) : ?>
-            <a href="<?= $value->lastaudit_data->auditQRcode; ?>" target="_blank"><img src="<?= $value->lastaudit_data->auditQRcode; ?>" width="100"></a>
+            <a href="<?= $value->lastaudit_data->auditQRcode; ?>" target="_blank" rel="noopener noreferrer"><img src="<?= $value->lastaudit_data->auditQRcode; ?>" width="100"></a>
         <?php endif; ?>
     </div>
     <?php if ($value->is_allow_multiple_audit) :

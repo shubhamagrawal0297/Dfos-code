@@ -1139,10 +1139,10 @@ $this->load->view("layout/header");
                                     <!-- <a href="<?=site_url();?>admin/question/list/<?=$checksheet_id;?>" class="btn btn-secondary">
                                         Cancel
                                     </a> -->
-                                    <!--target="_blank" href="<?=site_url();?>admin/checksheet/mobilepreview/<?=$checksheet_id;?>"-->
+                                    <!--target="_blank" rel="noopener noreferrer" href="<?=site_url();?>admin/checksheet/mobilepreview/<?=$checksheet_id;?>"-->
                                     <a href="javascript:void();" class="btn btn-primary mobilePreviewPopup">Mobile Preview</a>
 
-                                    <a target="_blank" href="<?=site_url();?>admin/question/orderchange?checksheet_id=<?=$checksheet_id;?>" class="btn btn-primary">Change Preview</a>
+                                    <a target="_blank" rel="noopener noreferrer" href="<?=site_url();?>admin/question/orderchange?checksheet_id=<?=$checksheet_id;?>" class="btn btn-primary">Change Preview</a>
                                 </div>
                             </div>
                         </div>

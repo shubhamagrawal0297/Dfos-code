@@ -122,7 +122,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                      <div class="bg-icon float-left"> <i class="flaticon-folder-2" style="color:#fff; font-size:2rem;"></i> 
                      </div>
                      <div class="text-right">
-                        <a target="_blank" href="<?= site_url();?>admin/dashboard/material/report" style="text-decoration:none; font-size:16px; color:#fff;"> <span>Total Material</span>
+                        <a target="_blank" rel="noopener noreferrer" href="<?= site_url();?>admin/dashboard/material/report" style="text-decoration:none; font-size:16px; color:#fff;"> <span>Total Material</span>
                         </a>
                         <br>
                         <span style="color:#FFF; font-size:24px;"><?php echo count($material_list); ?></span> 
@@ -138,7 +138,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                          <div class="bg-icon float-left"> <i class="flaticon-folder-2" style="color:#fff; font-size:2rem;"></i> 
                          </div>
                          <div class="text-right">
-                            <a href="<?= site_url();?>admin/dashboard/material/report?material_type=<?= $mvalue->materialtype_id?>" target="_blank" style="text-decoration:none; font-size:16px; color:#fff;"> <span><?= $mvalue->material_type?></span>
+                            <a href="<?= site_url();?>admin/dashboard/material/report?material_type=<?= $mvalue->materialtype_id?>" target="_blank" rel="noopener noreferrer" style="text-decoration:none; font-size:16px; color:#fff;"> <span><?= $mvalue->material_type?></span>
                             </a>
                             <br>
                             <span style="color:#FFF; font-size:24px;"><?= $mvalue->count; ?></span> 

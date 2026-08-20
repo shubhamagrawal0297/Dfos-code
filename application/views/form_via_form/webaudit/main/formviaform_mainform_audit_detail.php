@@ -196,7 +196,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 								<p><strong>Question : </strong><?= $value->fvf_main_field_name; ?></p>
 								<?php if ($value->fvf_main_field_type == "Attachment") : ?>
-									<p><strong>Ans : </strong><a href="<?= $value->answer; ?>" target="_blank"><?= $value->answer; ?></a></p>
+									<p><strong>Ans : </strong><a href="<?= $value->answer; ?>" target="_blank" rel="noopener noreferrer"><?= $value->answer; ?></a></p>
 								<?php elseif ($value->fvf_main_field_type == 'MultipleImage' && $value->answer) : ?>
 									<?php
 									$multi_ans = explode(',', $value->answer);
@@ -221,7 +221,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 									$activityAttachmentLabel = !empty($value->attachment_label) ? $value->attachment_label : 'Attachment';
 									?>
 									<p><strong><?= $activityAttachmentLabel ?> : </strong>
-										<a href="<?= $value->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
+										<a href="<?= $value->answer_attachment_fileurl; ?>" target="_blank" rel="noopener noreferrer">View Attachment</a>
 									</p>
 								<?php endif; ?>
 								<!-- end -->
@@ -357,7 +357,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 												<a href="<?= site_url(); ?>admin/web/formviaform/main/formfields/<?= $value->ncform_obj->nc_form_id; ?>?nc_id=<?= $value->ncform_obj->nc_id; ?>&backbtn=<?=base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING'])?>" class="col-md-1"><i class="fa fa-plus-circle" style="font-size: 37px;color: black;"></i></a>
 											</div>
 										<?php else : ?>
-											<a href="<?= site_url(); ?>admin/web/formviaform/main/auditedform/detail/<?= $value->ncform_obj->nc_audit_id; ?>" target="_blank" class="btn btn-primary">NC Submission Detail</a>
+											<a href="<?= site_url(); ?>admin/web/formviaform/main/auditedform/detail/<?= $value->ncform_obj->nc_audit_id; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary">NC Submission Detail</a>
 
 										<?php endif; ?>
 									<?php endif; ?>

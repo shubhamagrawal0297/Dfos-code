@@ -26,7 +26,7 @@
 			<div class="login-app-qr">
 				<a
 					href="https://play.google.com/store/apps/details?id=com.designx.techfiles&hl=en_IN"
-					target="_blank"
+					target="_blank" rel="noopener noreferrer"
 					rel="noopener noreferrer"
 					class="login-app-qr__card"
 					aria-label="Download Df-OS on Android"
@@ -35,7 +35,7 @@
 				</a>
 				<a
 					href="https://apps.apple.com/in/app/df-os/id1458479861"
-					target="_blank"
+					target="_blank" rel="noopener noreferrer"
 					rel="noopener noreferrer"
 					class="login-app-qr__card"
 					aria-label="Download Df-OS on iOS"

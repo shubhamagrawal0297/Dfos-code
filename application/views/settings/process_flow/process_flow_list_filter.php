@@ -13,10 +13,10 @@
             foreach ($process_flows as $key1 => $value_pf) {
          ?>
             <?php if($value_pf->process_file_type == 'pdf'): ?>
-            <a href="<?=site_url();?>uploads/process_flow/document/<?=$value_pf->process_flow_file;?>" target="_blank"><i class="fa fa-file-pdf-o" style="font-size: 30px;color: darkgrey;"></i></a>&nbsp;
+            <a href="<?=site_url();?>uploads/process_flow/document/<?=$value_pf->process_flow_file;?>" target="_blank" rel="noopener noreferrer"><i class="fa fa-file-pdf-o" style="font-size: 30px;color: darkgrey;"></i></a>&nbsp;
             <?php endif;?>
             <?php if($value_pf->process_file_type == 'image'): ?>
-            <a href="<?=site_url();?>uploads/process_flow/document/<?=$value_pf->process_flow_file;?>" target="_blank"><i class="fa fa-file-image-o" style="font-size: 30px;color: darkgrey;"></i></a>&nbsp;
+            <a href="<?=site_url();?>uploads/process_flow/document/<?=$value_pf->process_flow_file;?>" target="_blank" rel="noopener noreferrer"><i class="fa fa-file-image-o" style="font-size: 30px;color: darkgrey;"></i></a>&nbsp;
             <?php endif;?>
             <?php if($value_pf->process_file_type == 'video'): ?>
             

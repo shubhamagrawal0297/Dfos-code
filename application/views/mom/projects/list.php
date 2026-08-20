@@ -39,7 +39,7 @@
                                  <td><?=$row->project_owner_name->name ?? '';?></td>
                                  <td>
                                     <?php if($row->project_document): ?>
-                                        <a href="<?=site_url();?>uploads/mom/project_documents/<?=$row->project_document;?>" target="_blank">View file</a>
+                                        <a href="<?=site_url();?>uploads/mom/project_documents/<?=$row->project_document;?>" target="_blank" rel="noopener noreferrer">View file</a>
                                     <?php endif; ?>
                                  </td>
                                  <td><?=$row->created_at;?></td>

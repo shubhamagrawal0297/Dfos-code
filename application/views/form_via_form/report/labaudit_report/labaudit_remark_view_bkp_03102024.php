@@ -128,7 +128,7 @@
 			</button>
 		<?php endif;?>
     <?php // endif;?>
-    <!-- <a href="https://<?=HERO_URL?>/getApi/getApi_new.php" target="_blank">
+    <!-- <a href="https://<?=HERO_URL?>/getApi/getApi_new.php" target="_blank" rel="noopener noreferrer">
 	<button type="button" class="btn btn-warning">
         Send SAP    
     </button>

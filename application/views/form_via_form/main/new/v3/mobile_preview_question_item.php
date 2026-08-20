@@ -121,18 +121,18 @@ $has_question_media = ($question_image_src !== '' || $question_video_src !== '' 
     <?php if ($has_question_media) : ?>
         <div class="mobile-preview-question-media-row">
             <?php if ($question_image_src !== '') : ?>
-                <a class="mobile-preview-question-media-item" href="<?= htmlspecialchars($question_image_src); ?>" target="_blank" title="Question Image">
+                <a class="mobile-preview-question-media-item" href="<?= htmlspecialchars($question_image_src); ?>" target="_blank" rel="noopener noreferrer" title="Question Image">
                     <img class="mobile-preview-question-media-thumb" src="<?= htmlspecialchars($question_image_src); ?>" alt="Question Image">
                 </a>
             <?php endif; ?>
             <?php if ($question_video_src !== '') : ?>
-                <a class="mobile-preview-question-media-item mobile-preview-question-media-video" href="<?= htmlspecialchars($question_video_src); ?>" target="_blank" title="Question Video">
+                <a class="mobile-preview-question-media-item mobile-preview-question-media-video" href="<?= htmlspecialchars($question_video_src); ?>" target="_blank" rel="noopener noreferrer" title="Question Video">
                     <video class="mobile-preview-question-media-thumb" src="<?= htmlspecialchars($question_video_src); ?>" muted preload="metadata"></video>
                     <span class="mobile-preview-question-media-play"><i class="fa fa-play"></i></span>
                 </a>
             <?php endif; ?>
             <?php if ($question_pdf_src !== '') : ?>
-                <a class="mobile-preview-question-media-item mobile-preview-question-media-file" href="<?= htmlspecialchars($question_pdf_src); ?>" target="_blank" title="Question PDF">
+                <a class="mobile-preview-question-media-item mobile-preview-question-media-file" href="<?= htmlspecialchars($question_pdf_src); ?>" target="_blank" rel="noopener noreferrer" title="Question PDF">
                     <span class="mobile-preview-question-media-file-icon is-pdf">
                         <i class="fa fa-file-text"></i>
                         <span>PDF</span>
@@ -140,7 +140,7 @@ $has_question_media = ($question_image_src !== '' || $question_video_src !== '' 
                 </a>
             <?php endif; ?>
             <?php if ($question_excel_src !== '') : ?>
-                <a class="mobile-preview-question-media-item mobile-preview-question-media-file" href="<?= htmlspecialchars($question_excel_src); ?>" target="_blank" title="Question Excel">
+                <a class="mobile-preview-question-media-item mobile-preview-question-media-file" href="<?= htmlspecialchars($question_excel_src); ?>" target="_blank" rel="noopener noreferrer" title="Question Excel">
                     <span class="mobile-preview-question-media-file-icon is-excel">
                         <i class="fa fa-file"></i>
                     </span>

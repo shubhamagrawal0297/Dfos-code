@@ -260,16 +260,16 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 														// @Maulik @23-05-2024 show all uploaded images in single td
 														foreach ($urls as $imgurl) {
 															echo "<div><img src='$imgurl' class='audit-img'><br>
-															<a href='$imgurl' target='_blank' style='word-break: break-all;'>$imgurl</a></div><br>";
+															<a href='$imgurl' target='_blank' rel='noopener noreferrer' style='word-break: break-all;'>$imgurl</a></div><br>";
 														}
 														// end
 														// foreach ($urls as $imgurl) :
 														// 	echo "<td><img src=" . $imgurl . " class='audit-img'>
-														// 		<a href=" . $imgurl . " target='_blank'>" . $imgurl . "</a></td>
+														// 		<a href=" . $imgurl . " target='_blank' rel='noopener noreferrer'>" . $imgurl . "</a></td>
 														// 	";
 														// 	// echo "<td>
 														// 	// <img src=" . $imgurl . " class='audit-img'>
-														// 	// <a href=" . $imgurl . " target='_blank'>" . $imgurl . "</a>
+														// 	// <a href=" . $imgurl . " target='_blank' rel='noopener noreferrer'>" . $imgurl . "</a>
 														// 	// </td>";
 														// endforeach;
 													?>
@@ -287,7 +287,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 																		<strong><?= $value_ai->opt_question_name; ?></strong> :<br>
 																		<img src="<?= $hideq_imgurl; ?>" class="audit-img" width="50">
 																		<strong style="word-break: break-word;">
-																			<a href="<?= $hideq_imgurl; ?>" target="_blank"><?= $hideq_imgurl; ?></a>
+																			<a href="<?= $hideq_imgurl; ?>" target="_blank" rel="noopener noreferrer"><?= $hideq_imgurl; ?></a>
 																		</strong>
 																<?php endif;
 																endif;
@@ -309,7 +309,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 															<img src="<?= $ansimg; ?>" class="audit-img">
 															</strong>
 															<!-- #Maulik#20-03-2024  add class single-line-link -->
-															<a href="<?= $ansimg; ?>" target="_blank" class="single-line-link"><?= $ansimg; ?></a>
+															<a href="<?= $ansimg; ?>" target="_blank" rel="noopener noreferrer" class="single-line-link"><?= $ansimg; ?></a>
 													<?php endforeach;
 													endif; ?>
 												</td>
@@ -320,7 +320,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 													<?php if (!empty($answer_attachmentar)) :
 														foreach ($answer_attachmentar as $ansattch) :
 													?>
-															<a href="<?= $ansattch; ?>" target="_blank" class="single-line-link"><?= $ansattch; ?></a>
+															<a href="<?= $ansattch; ?>" target="_blank" rel="noopener noreferrer" class="single-line-link"><?= $ansattch; ?></a>
 													<?php endforeach;
 													endif; ?>
 												</td>
@@ -431,7 +431,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 														<!-- render answer type img  (subhanshu) -->
 														<img src="<?= $a_url; ?>" class="audit-img">
 														<!-- #Maulik#20-03-2024  add class single-line-link -->
-														<a href="<?= $a_url; ?>" target="_blank" class="single-line-link"><?= $a_url; ?></a>
+														<a href="<?= $a_url; ?>" target="_blank" rel="noopener noreferrer" class="single-line-link"><?= $a_url; ?></a>
 														</strong>
 													<?php } ?>
 												</td>
@@ -578,12 +578,12 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 															// @Maulik @23-05-2024 show all uploaded images in single td
 															foreach ($urls as $imgurl) {
 																echo "<div><img src='$imgurl' class='audit-img'><br>
-																<a href='$imgurl' target='_blank' style='word-break: break-all;'>$imgurl</a></div>";
+																<a href='$imgurl' target='_blank' rel='noopener noreferrer' style='word-break: break-all;'>$imgurl</a></div>";
 															}
 															// foreach ($urls as $imgurl) :
 															// 	echo "<td>
 															// 			<img src='" . $imgurl . "' class='audit-img'><br/>
-															// 			<a href='" . $imgurl . "' target='_blank'>" . $imgurl . "</a>
+															// 			<a href='" . $imgurl . "' target='_blank' rel='noopener noreferrer'>" . $imgurl . "</a>
 															// 		</td>";
 															// endforeach;
 														?>
@@ -604,7 +604,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 																<img src="<?= $ansimg; ?>" class='audit-img'>
 																</strong>
 																<!-- #Maulik#20-03-2024  add class single-line-link -->
-																<a href="<?= $ansimg; ?>" target="_blank" class="single-line-link"><?= $ansimg; ?></a>
+																<a href="<?= $ansimg; ?>" target="_blank" rel="noopener noreferrer" class="single-line-link"><?= $ansimg; ?></a>
 														<?php endforeach;
 														endif; ?>
 													</td>
@@ -615,7 +615,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 														<?php if (!empty($answer_attachmentar)) :
 															foreach ($answer_attachmentar as $ansattch) :
 														?>
-																<a href="<?= $ansattch; ?>" target="_blank" class="single-line-link"><?= $ansattch; ?></a>
+																<a href="<?= $ansattch; ?>" target="_blank" rel="noopener noreferrer" class="single-line-link"><?= $ansattch; ?></a>
 														<?php endforeach;
 														endif; ?>
 													</td>

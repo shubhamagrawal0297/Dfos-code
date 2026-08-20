@@ -155,7 +155,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
        <td><?=$value->task_counter_measure;?></td>
        <td>
           <?php if($value->answer_image !=''){ ?>
-          <a href="<?=site_url();?>uploads/answer_image/<?=$value->answer_image;?>" target="_blank"><img src="<?=site_url();?>uploads/answer_image/<?=$value->answer_image;?>" width="100" height="100"></a>
+          <a href="<?=site_url();?>uploads/answer_image/<?=$value->answer_image;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url();?>uploads/answer_image/<?=$value->answer_image;?>" width="100" height="100"></a>
          <?php } ?>
        </td>
        <td>
@@ -180,7 +180,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
        <td><?=$value->task_completion_date !='0000-00-00' ? date("d M, Y",strtotime($value->task_completion_date)) : '';?></td>
        <td>
          <?php if($value->task_completion_image !=''){ ?>
-          <a href="<?=site_url();?>uploads/task_image/<?=$value->task_completion_image;?>" target="_blank"><img src="<?=site_url();?>uploads/task_image/<?=$value->task_completion_image;?>" width="100" height="100"></a>
+          <a href="<?=site_url();?>uploads/task_image/<?=$value->task_completion_image;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url();?>uploads/task_image/<?=$value->task_completion_image;?>" width="100" height="100"></a>
          <?php } ?>
        </td>
        <td>

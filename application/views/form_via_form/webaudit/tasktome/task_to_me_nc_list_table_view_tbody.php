@@ -20,7 +20,7 @@
         ?>
         <tr class="<?= implode(' ', $rowCustomClasses) ?>" <?= $rowCustomStyle ?>>
             <td class="td-form-name">
-                <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $data->fvf_main_audit_id; ?>" target="_blank" title="<?= htmlspecialchars($data->form_name, ENT_QUOTES, 'UTF-8') ?>">
+                <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $data->fvf_main_audit_id; ?>" target="_blank" rel="noopener noreferrer" title="<?= htmlspecialchars($data->form_name, ENT_QUOTES, 'UTF-8') ?>">
                     <span class="tbl-form-name-text"><b class="<?= $statusClass ?>"><?= $data->form_name ?></b></span>
                 </a>
             </td>
@@ -33,7 +33,7 @@
             <td class="td-audit-details">
                 <div class="tbl-cell-stack">
                     <?php if (!empty($data->auditQRcode)): ?>
-                        <a target="_blank" href="<?= site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id; ?>" class="tbl-qr-link" onclick="event.stopPropagation()">
+                        <a target="_blank" rel="noopener noreferrer" href="<?= site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id; ?>" class="tbl-qr-link" onclick="event.stopPropagation()">
                             <img src="<?= $data->auditQRcode; ?>" width="50" height="50" alt="QR Code" style="border-radius:4px;display:block;" onerror="this.parentElement.remove();">
                         </a>
                     <?php endif; ?>

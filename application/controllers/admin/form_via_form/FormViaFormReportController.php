@@ -318,7 +318,7 @@ class FormViaFormReportController extends CI_Controller
             $excel_row++;
         }
         //download code
-        $name = "Consolidated_Report_" . substr(md5(uniqid('', true)), 0, 10);
+        $name = "Consolidated_Report_" . substr(bin2hex(random_bytes(5)), 0, 10);
         $object_writer = PHPExcel_IOFactory::createWriter($object, 'Excel5');
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="' . $name . '.xls"');

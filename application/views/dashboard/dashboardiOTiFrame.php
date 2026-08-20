@@ -275,7 +275,7 @@
                                               <div class="col-md-4">
                                                 <div class="m-portlet box_portlet ">
                                                       <h5 style="word-break: break-word; padding-top: 10px;">
-                                                        <a href="<?= site_url()?>admin/iot/dashboard/new?resource_id=<?=$lValue->location_id?>&module_id=<?=$module_id;?>" target="_blank" ><?= $lValue->location_name; ?></a>
+                                                        <a href="<?= site_url()?>admin/iot/dashboard/new?resource_id=<?=$lValue->location_id?>&module_id=<?=$module_id;?>" target="_blank" rel="noopener noreferrer" ><?= $lValue->location_name; ?></a>
                                                       <?php if(!empty($resourceStatus) && $resourceStatus != false) { ?>
                                                     <!--     <div class="greenbtn" style="background-color: green;" ></div><label style="float: left;margin-top: -2px;color: green;margin-left: 3px;">Device<br/>Online</label> -->
                                                       <?php }else{ ?>

@@ -365,7 +365,7 @@ $is_screen = $this->input->get("is_screen");
 												?>
 														<img src="<?= $img_url; ?>" width="100">
 														<!-- &nbsp;&nbsp;<strong style="word-break: break-word;">
-													<a href="<?= site_url(); ?>uploads/form_via_form/answer_images/<?= $value_q->answer_image; ?>" target="_blank"><?= site_url(); ?>uploads/form_via_form/answer_images/<?= $value_q->answer_image; ?></a> -->
+													<a href="<?= site_url(); ?>uploads/form_via_form/answer_images/<?= $value_q->answer_image; ?>" target="_blank" rel="noopener noreferrer"><?= site_url(); ?>uploads/form_via_form/answer_images/<?= $value_q->answer_image; ?></a> -->
 														</strong>
 												<?php endif;
 												endif; ?>

@@ -757,7 +757,7 @@ ob_start();*/
                                                                         $imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                                     ?>
                                                                     <?php if($imageNewUrl) : ?>
-                                                                        <a href="<?=$imageNewUrl;?>" target="_blank" >  
+                                                                        <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" >  
                                                                         <img src="<?=$imageNewUrl;?>" width="100">
                                                                         </a>
                                                                     <?php endif; ?>
@@ -892,7 +892,7 @@ ob_start();*/
                                                         	$imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                         ?>
                                                         <?php if($imageNewUrl):?>
-	                                                        <a href="<?=$imageNewUrl;?>" target="_blank" >  
+	                                                        <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" >  
 	                                                          <img src="<?=$imageNewUrl;?>" width="100">
 	                                                        </a>
                                                         <?php endif;?>
@@ -1043,7 +1043,7 @@ ob_start();*/
                                                         	$imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                             ?>
                                                     <?php if($imageNewUrl):?>
-                                                        <a href="<?=$imageNewUrl;?>" target="_blank" >  
+                                                        <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" >  
                                                           <img src="<?=$imageNewUrl;?>" width="100">
                                                         </a>
                                                     <?php endif;?>
@@ -1155,7 +1155,7 @@ ob_start();*/
                                                         	$imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                     ?>
                                                         <?php if($imageNewUrl):?>
-	                                                        <a href="<?=$imageNewUrl;?>" target="_blank" >  
+	                                                        <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" >  
 	                                                          <img src="<?=$imageNewUrl;?>" width="100">
 	                                                        </a>
                                                         <?php endif;?>
@@ -1321,7 +1321,7 @@ ob_start();*/
                                                     	$imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                  ?>
                                                     <?php if($imageNewUrl):?>
-                                                        <a href="<?=$imageNewUrl;?>" target="_blank" >  
+                                                        <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" >  
                                                           <img src="<?=$imageNewUrl;?>" width="100">
                                                         </a>
                                                     <?php endif;?>
@@ -1435,7 +1435,7 @@ ob_start();*/
                                                         	$imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                          ?>
                                                         <?php if($imageNewUrl):?>
-	                                                        <a href="<?=$imageNewUrl;?>" target="_blank" >  
+	                                                        <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" >  
 	                                                          <img src="<?=$imageNewUrl;?>" width="100">
 	                                                        </a>
                                                         <?php endif;?>
@@ -1601,7 +1601,7 @@ ob_start();*/
                                                         	$imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                             ?>
                                                     <?php if($imageNewUrl):?>
-                                                        <a href="<?=$imageNewUrl;?>" target="_blank" >  
+                                                        <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" >  
                                                           <img src="<?=$imageNewUrl;?>" width="100">
                                                         </a>
                                                     <?php endif;?>

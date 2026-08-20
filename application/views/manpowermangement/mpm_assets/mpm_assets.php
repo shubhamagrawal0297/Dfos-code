@@ -221,7 +221,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                         <td><?=$value->mpm_asset_shift;?></td>
                         <td>
                             <?php if($value->mpm_assets_qrcode !=''){ ?>
-                            <a href="<?=site_url().QR_CODE_PATH."man_power/".$value->mpm_assets_qrcode;?>" target="_blank"><img src="<?=site_url().QR_CODE_PATH."man_power/".$value->mpm_assets_qrcode;?>" width="30"></a>
+                            <a href="<?=site_url().QR_CODE_PATH."man_power/".$value->mpm_assets_qrcode;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url().QR_CODE_PATH."man_power/".$value->mpm_assets_qrcode;?>" width="30"></a>
                             <?php } ?>
                         </td>
                         <td>

@@ -276,7 +276,7 @@
 									if($hideq_imgurl){ ?>
 										<img onclick="showDetails('<?=$hideq_imgurl;?>')" src="<?=$hideq_imgurl;?>" width="100" class="mb-3" alt="<?=$answer_data->answer;?>" >
 										<strong style="word-break: break-word;">
-											<a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a>
+											<a href="<?=$hideq_imgurl;?>" target="_blank" rel="noopener noreferrer"><?=$hideq_imgurl;?></a>
 										</strong>
 									<?php }
 								}
@@ -285,7 +285,7 @@
 								if($hideq_imgurl && ($answer_data->fvf_main_field_type == "MultipleImage" && $answer_data->answer ||  $answer_data->answer_image)): ?>
 								<!-- <img src="<?=$hideq_imgurl;?>" width="100" class="mb-3" alt="<?=$answer_data->answer;?>" >
 								<strong style="word-break: break-word;">
-									<a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a>
+									<a href="<?=$hideq_imgurl;?>" target="_blank" rel="noopener noreferrer"><?=$hideq_imgurl;?></a>
 								</strong> -->
 								<?php endif;?>
 
@@ -309,7 +309,7 @@
 													foreach ($images_ans_attch as $valueans_attch) {
 														$attach_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/answertype_attachment/" . $valueans_attch;
 														if(file_exists($attach_url)){
-															$answer_attachmentar[] = '<a href="' . site_url() . $attach_url . '" target="_blank">' . $valueans_attch . '</a>';
+															$answer_attachmentar[] = '<a href="' . site_url() . $attach_url . '" target="_blank" rel="noopener noreferrer">' . $valueans_attch . '</a>';
 														}
 													}
 												endif;	
@@ -350,7 +350,7 @@
 										<img src="<?=$hideq_imgurl;?>" width="50">
 
 										<strong style="word-break: break-word;">
-											<a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a>
+											<a href="<?=$hideq_imgurl;?>" target="_blank" rel="noopener noreferrer"><?=$hideq_imgurl;?></a>
 										</strong>
 										<?php endif;?>
 
@@ -448,7 +448,7 @@
 							?>
 								<img src="<?=$hideq_imgurl;?>" width="100" class="mb-3">
 							
-								<strong style="word-break: break-word;"><a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a></strong>
+								<strong style="word-break: break-word;"><a href="<?=$hideq_imgurl;?>" target="_blank" rel="noopener noreferrer"><?=$hideq_imgurl;?></a></strong>
 							<?php endif;?>
 
 							<?php else: ?>
@@ -502,7 +502,7 @@
 				<?php if($breakdown_completionImage->is_display): ?>
 					<td><?php if($lastncdata->task_completion_image):?>
 							<img src="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?>" width="100" class="mb-3">
-							<!-- <strong style="word-break: break-word;"><a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?>" target="_blank"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?></a></strong> -->
+							<!-- <strong style="word-break: break-word;"><a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?>" target="_blank" rel="noopener noreferrer"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?></a></strong> -->
 						<?php endif;?>
 					</td>
 				<?php endif;?>
@@ -555,7 +555,7 @@
 						$is_qrcode = file_exists($qrpath) ? "yes" : NULL;
 						if($is_qrcode):
 					?>
-						<a href="<?=site_url().$qrpath;?>" target="_blank"><img src="<?=site_url().$qrpath;?>" width="50"></a>
+						<a href="<?=site_url().$qrpath;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url().$qrpath;?>" width="50"></a>
 					<?php endif;?>
 				</td>
 				<?php endif;?>
@@ -606,7 +606,7 @@
 						?>
 								<img src="<?=$hideq_imgurl;?>" width="100" class="mb-3">
 								<strong style="word-break: break-word;">
-									<a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a>
+									<a href="<?=$hideq_imgurl;?>" target="_blank" rel="noopener noreferrer"><?=$hideq_imgurl;?></a>
 								</strong>
 								<?php endif;?>
 
@@ -631,7 +631,7 @@
 													foreach ($images_ans_attch as $valueans_attch) {
 														$attach_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/answertype_attachment/" . $valueans_attch;
 														if(file_exists($attach_url)){
-															$answer_attachmentar[] = '<a href="' . site_url() . $attach_url . '" target="_blank">' . $valueans_attch . '</a>';
+															$answer_attachmentar[] = '<a href="' . site_url() . $attach_url . '" target="_blank" rel="noopener noreferrer">' . $valueans_attch . '</a>';
 														}
 													}
 												endif;	
@@ -672,7 +672,7 @@
 										<img src="<?=$hideq_imgurl;?>" width="50">
 
 										<strong style="word-break: break-word;">
-											<a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a>
+											<a href="<?=$hideq_imgurl;?>" target="_blank" rel="noopener noreferrer"><?=$hideq_imgurl;?></a>
 										</strong>
 										<?php endif;?>
 
@@ -742,7 +742,7 @@
 						?>
 								<img src="<?=$hideq_imgurl;?>" width="100" class="mb-3">
 								<strong style="word-break: break-word;">
-									<a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a>
+									<a href="<?=$hideq_imgurl;?>" target="_blank" rel="noopener noreferrer"><?=$hideq_imgurl;?></a>
 								</strong>
 								<?php endif;?>
 
@@ -767,7 +767,7 @@
 													foreach ($images_ans_attch as $valueans_attch) {
 														$attach_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/answertype_attachment/" . $valueans_attch;
 														if(file_exists($attach_url)){
-															$answer_attachmentar[] = '<a href="' . site_url() . $attach_url . '" target="_blank">' . $valueans_attch . '</a>';
+															$answer_attachmentar[] = '<a href="' . site_url() . $attach_url . '" target="_blank" rel="noopener noreferrer">' . $valueans_attch . '</a>';
 														}
 													}
 												endif;	
@@ -808,7 +808,7 @@
 										<img src="<?=$hideq_imgurl;?>" width="50">
 
 										<strong style="word-break: break-word;">
-											<a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a>
+											<a href="<?=$hideq_imgurl;?>" target="_blank" rel="noopener noreferrer"><?=$hideq_imgurl;?></a>
 										</strong>
 										<?php endif;?>
 

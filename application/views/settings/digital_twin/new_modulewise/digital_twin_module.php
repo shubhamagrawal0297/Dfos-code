@@ -314,7 +314,7 @@ $this->load->view("layout/header");
                                                 <td><?=$value->location_name;?></td>
                                                 <td>
                                                     <?php if($value->resource_qrcode) { ?>
-                                                        <a href="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" target="_blank"><img src="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" width="30"></a>
+                                                        <a href="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" width="30"></a>
                                                     <?php } ?>
                                                 </td>
                                                 <td>
@@ -390,7 +390,7 @@ $this->load->view("layout/header");
                                                 <td><?=$value->material_name;?></td>
                                                 <td>
                                                     <?php if($value->material_qrcode) { ?>
-                                                    <a href="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" target="_blank"><img src="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" width="30"></a>
+                                                    <a href="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" width="30"></a>
                                                     <?php } ?>
                                                 </td>
                                                 <td><?=$value->material_type;?></td>

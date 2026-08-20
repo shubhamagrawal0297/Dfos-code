@@ -181,7 +181,7 @@
 					$is_qrcode = file_exists($qrpath) ? "yes" : NULL;
 					if($is_qrcode):
 				?>
-                <a href="<?=site_url().$qrpath;?>" target="_blank"><img src="<?=site_url().$qrpath;?>" width="50"></a>
+                <a href="<?=site_url().$qrpath;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url().$qrpath;?>" width="50"></a>
                 <?php endif;?>
             </td>
             <?php endif;?>

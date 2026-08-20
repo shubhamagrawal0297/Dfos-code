@@ -169,7 +169,7 @@
                                                 $moduleDocPath = MAIN_UPLOAD_PATH . $module_document;
                                             ?>
                                                 <a <?php if ($target == 1)
-                                                        echo 'target="_blank"'; ?>
+                                                        echo 'target="_blank" rel="noopener noreferrer"'; ?>
                                                     class="shadow rounded-shadow flex text-decoration-none animate appIcon flat-shadow text-white pointer 
                                                         <?= $value->show_expiry_alert_on_click != 1 ? 'show-loader' : '' ?>"
                                                     module-name-attr="<?= htmlspecialchars($value->module_name, ENT_QUOTES, 'UTF-8'); ?>"
@@ -431,73 +431,6 @@
     </div>
 <?php endif; ?>
 
-<!-- @maulik@01012025 - ## select and upload images from image gallary -->
-<script type="text/javascript">
-    document.getElementById('select-image-btn').addEventListener('click', function() {
-
-        // Open the modal
-        document.getElementById('image-gallery-modal').style.display = 'block';
-        document.getElementById('overlay').style.display = 'block';
-
-        // set height=auto if not image is available
-        if (document.querySelectorAll('.gallery-image').length === 0) {
-            // Set the modal body height to 'auto' if no images are found
-            document.getElementById('modal-body').style.height = 'auto';
-        }
-
-        // Attach click events to gallery images
-        const imageElements = document.querySelectorAll('.gallery-image');
-        imageElements.forEach(img => {
-            img.addEventListener('click', function() {
-                console.log(123)
-                // Highlight the selected image
-                document.querySelectorAll('.gallery-image').forEach(i => i.classList.remove('selected'));
-                this.classList.add('selected');
-
-                // Update the hidden input value and preview
-                const selectedImage = this.getAttribute('alt');
-                document.getElementById('module_image').value = selectedImage;
-                document.getElementById('selected-image-preview').src = this.src;
-                document.getElementById('selected-image-preview').style.display = 'block';
-
-                // Close the modal
-                document.getElementById('image-gallery-modal').style.display = 'none';
-                document.getElementById('overlay').style.display = 'none';
-                var imagePath = $('#selected-image-preview').attr('src');
-                $('#selected-image-preview').show();
-                $('#imgPreview').attr('src', imagePath);
-                var bgColor = $("#module_bgcolor").val();
-                $("#previewBackground").css("background", bgColor);
-                $(".preview").show();
-            });
-        });
-    });
-
-    document.getElementById('close-btn').addEventListener('click', function() {
-        document.getElementById('image-gallery-modal').style.display = 'none';
-        document.getElementById('overlay').style.display = 'none';
-    });
-</script>
-
-<script type="text/javascript">
-    // On form submit
-    $(document).ready(function() {
-        $('.module-add-form').on('submit', function(e) {
-            // Find the image with a non-empty src attribute
-            var imageSrc = $('#imgPreview').attr('src');
-            // Check if an image is selected
-            if (!imageSrc) {
-                // Prevent form submission
-                Swal.fire({
-                    title: 'Error!',
-                    text: 'Module image is required.',
-                    icon: 'error',
-                });
-                e.preventDefault(); // Stop the form from submitting
-            }
-        });
-    });
-</script>
 <!-- @kiran@21112025 -->
 <script>
     // Simple marquee restart for tab changes

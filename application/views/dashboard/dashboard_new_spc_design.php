@@ -268,7 +268,7 @@ $module_active_status = 0;
                                           
                                               <h5 style="word-break: break-word; padding-top: 10px;">
                                                 <!-- <button class="btn btn-default" style="float:left;"></button> -->
-                                                <a href="<?= site_url('admin/spc/dashboard')?>?resource_id=<?=$lValue->location_id?>&view_type=dashboard" target="_blank" ><?= $lValue->location_name; ?></a>
+                                                <a href="<?= site_url('admin/spc/dashboard')?>?resource_id=<?=$lValue->location_id?>&view_type=dashboard" target="_blank" rel="noopener noreferrer" ><?= $lValue->location_name; ?></a>
                                                 <span>
                                                 <?php $totalTriggerCount = $this->db->query("SELECT count(*) as count FROM ank_trigger_push_notification where alarm_id IN (SELECT alarm_id FROM alarms where resource_id = ".$lValue->location_id.") and DATE_FORMAT(created_at, '%Y-%m-%d') = CURDATE() ")->row();?>
                                                 <a href="<?= site_url()?>admin/alarm/list?resource_id=<?=$lValue->location_id;?>">
@@ -280,7 +280,7 @@ $module_active_status = 0;
                                               </h5>
                                               <div class="row" style="margin-left: 0; margin-right: 0;">
                                                 <div class="col-md-4 mt-3 mb-3 machine_image">
-                                                  <a href="<?= site_url('admin/spc/dashboard')?>?resource_id=<?=$lValue->location_id?>&view_type=dashboard" target="_blank">
+                                                  <a href="<?= site_url('admin/spc/dashboard')?>?resource_id=<?=$lValue->location_id?>&view_type=dashboard" target="_blank" rel="noopener noreferrer">
                                                     <img src="<?=site_url('assets/image_used')?>default_spc_image.png" id="resourceImg" onerror="this.onerror=null;this.src='<?=site_url()?>assets/image_used/default_spc_image.png';" style="width: -webkit-fill-available;width: 93px !important;">
                                                    <!--  <img src="<?= ($lValue->resource_photo) ? site_url().'uploads/resource/resource_photo/'.$lValue->resource_photo : ''?>" alt="" title="<?=$lValue->location_name?>" id="resourceImg" onerror="this.onerror=null;this.src='<?= site_url();?>assets/image_used/default-machine.jpg';" style="width: -webkit-fill-available;" /> -->
                                                   </a>
@@ -425,7 +425,7 @@ $module_active_status = 0;
                                                     <label style="font-size: 10px !important;    padding-left: 4px;margin-top: -13px;float: left;"> Device Offline Since <?=!empty($last_seen) ? $last_seen->created_at : '';?></label>
                                               <?php } ?>
                                               <?php if( ($lineSpeed->limit_count!=0 && $per!=0)) {?>
-                                              <span class="viewmore"><a target="_blank" href="<?= site_url()?>admin/dashboard/iot/linespeed?resource_id=<?=$lValue->location_id?>">View more</a></span>
+                                              <span class="viewmore"><a target="_blank" rel="noopener noreferrer" href="<?= site_url()?>admin/dashboard/iot/linespeed?resource_id=<?=$lValue->location_id?>">View more</a></span>
                                               <?php } ?>
                                             </div>
                                           </div>

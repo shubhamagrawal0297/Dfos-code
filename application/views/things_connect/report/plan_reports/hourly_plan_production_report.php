@@ -297,7 +297,7 @@ $this->load->view("layout/header");
                     render: function(data, type, detail, meta) {
                         var html_action = '';
                         if (detail.machine_id && detail.machine_id) {
-                            // html_action += `<a href="${detail.machine_id}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.machine_id}" width="30"></a>`;
+                            // html_action += `<a href="${detail.machine_id}" class=" ml-2" target="_blank" rel="noopener noreferrer" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.machine_id}" width="30"></a>`;
 							html_action += `<a class="btn action_btn editModal" data-id="${detail.down}" data-id2="${detail.Hourr}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" href="javascript:void(0)" title="Planned Downtime Add" ><i class="flaticon-edit-1"></i></a>`;
                         }
                         return html_action;

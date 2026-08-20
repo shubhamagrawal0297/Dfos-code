@@ -397,7 +397,7 @@ if ($infra_data->num_rows > 0) {
                         foreach($urls as $imgurl):
                           echo "<td>
                           <img src=".$imgurl." class='audit-img'>
-                          <a href=".$imgurl." target='_blank'>".$imgurl."</a>
+                          <a href=".$imgurl." target='_blank' rel='noopener noreferrer'>".$imgurl."</a>
                           </td>";
                         endforeach;
                       ?>
@@ -412,7 +412,7 @@ if ($infra_data->num_rows > 0) {
                            
                            <img src="<?=$ansimg;?>" class="audit-img">
                           </strong>
-                          <a href="<?=$ansimg;?>" target="_blank"><?=$ansimg;?></a>
+                          <a href="<?=$ansimg;?>" target="_blank" rel="noopener noreferrer"><?=$ansimg;?></a>
                         <?php endforeach; endif; ?>
                       </td>
                       <td><?=$value_q['answer_remark'];?></td>
@@ -467,7 +467,7 @@ if ($infra_data->num_rows > 0) {
                     <td>
                       <?php if($value_q['answer_image']){ ?>
                         <img src="<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/<?=$value_q['answer_image'];?>" class="audit-img">
-                        <a href="<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/<?=$value_q['answer_image'];?>" target="_blank">"<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/"<?=$value_q['answer_image'];?></a>
+                        <a href="<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/<?=$value_q['answer_image'];?>" target="_blank" rel="noopener noreferrer">"<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/"<?=$value_q['answer_image'];?></a>
                         </strong>
                       <?php } ?>
                     </td>
@@ -544,7 +544,7 @@ if ($infra_data->num_rows > 0) {
                         $site_url_answer_images = SITE_URL."uploads/form_via_form/answer_images/";
                         foreach($urls as $imgurl):
                           echo "<td>
-                          <a href=".$site_url_answer_images.$imgurl." target='_blank'>
+                          <a href=".$site_url_answer_images.$imgurl." target='_blank' rel='noopener noreferrer'>
                           <img src=".$site_url_answer_images.$imgurl." class='audit-img'>
                           </a>
                           </td>";
@@ -560,7 +560,7 @@ if ($infra_data->num_rows > 0) {
                          ?>
                            <img src="<?=$ansimg;?>" class='audit-img'>
                           </strong>
-                          <a href="<?=$ansimg;?>" target="_blank"><?=$ansimg;?></a>
+                          <a href="<?=$ansimg;?>" target="_blank" rel="noopener noreferrer"><?=$ansimg;?></a>
                         <?php endforeach; endif; ?>
                       </td>
                       <td><?=$value_q['answer_remark'];?></td>
@@ -776,7 +776,7 @@ if ($infra_data->num_rows > 0) {
                             foreach ($arrAnwerData as $value) { 
                              $site_url_answer_images = SITE_URL_NEW."uploads/form_via_form/answer_images/";
                               ?>
-                                   <td><a href="<?=$site_url_answer_images.$value;?>" target='_blank'><img src="<?=$site_url_answer_images.$value;?>" class='audit-img'> </a></td>
+                                   <td><a href="<?=$site_url_answer_images.$value;?>" target='_blank' rel='noopener noreferrer'><img src="<?=$site_url_answer_images.$value;?>" class='audit-img'> </a></td>
                             <?php  } ?>
                             <?php $arrAnwerDatastatic = true; } ?>
                             

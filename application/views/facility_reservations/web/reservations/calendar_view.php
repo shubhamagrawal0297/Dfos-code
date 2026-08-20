@@ -91,7 +91,7 @@
                         </div>
                         <div class="col-md-6 mb-3 text-right">
                             <button class="btn btn-blueButton print-pdf-btn">PDF</button>
-                            <a href="<?= site_url('admin/facilities/web/reservations/table-view'); ?>" class="btn btn-primary" target="_blank">Table View</a>
+                            <a href="<?= site_url('admin/facilities/web/reservations/table-view'); ?>" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Table View</a>
                         </div>
                     </div>
                     <div id="reservation_calendar"></div>

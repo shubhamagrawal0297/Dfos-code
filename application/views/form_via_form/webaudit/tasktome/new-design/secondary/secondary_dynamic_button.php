@@ -23,7 +23,7 @@
             ?>
                 <a href="<?= $btn->url ?>"
                    class="btn btn-dark btn-dynamic"
-                   <?= $btn->disp_new_tab == 1 ? 'target="_blank"' : '' ?>>
+                   <?= $btn->disp_new_tab == 1 ? 'target="_blank" rel="noopener noreferrer"' : '' ?>>
                     <?= $btn->title ?>
                 </a>
             <?php endif; ?>

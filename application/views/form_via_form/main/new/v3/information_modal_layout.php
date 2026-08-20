@@ -709,7 +709,7 @@
                                                                 $cond_p = 'src="' . htmlspecialchars($question_pdf, ENT_QUOTES, 'UTF-8') . '"';
                                                             ?>
                                                                 <input type="hidden" name="existing_question_pdf" value="<?= htmlspecialchars($qvalue->fvf_main_field_pdf, ENT_QUOTES, 'UTF-8'); ?>">
-                                                                <a href="<?=$question_pdf;?>" target="_blank">View</a>
+                                                                <a href="<?=$question_pdf;?>" target="_blank" rel="noopener noreferrer">View</a>
                                                             <?php
                                                             }
                                                             ?>
@@ -738,7 +738,7 @@
                                                                 $cond_p = 'src="' . htmlspecialchars($question_excel, ENT_QUOTES, 'UTF-8') . '"';
                                                             ?>
                                                                 <input type="hidden" name="existing_question_excel" value="<?= htmlspecialchars($qvalue->fvf_main_field_excel, ENT_QUOTES, 'UTF-8'); ?>">
-                                                                <a href="<?=$question_excel;?>" target="_blank">View</a>
+                                                                <a href="<?=$question_excel;?>" target="_blank" rel="noopener noreferrer">View</a>
                                                             <?php
                                                             }
                                                             ?>

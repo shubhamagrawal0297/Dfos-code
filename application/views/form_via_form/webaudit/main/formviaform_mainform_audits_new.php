@@ -231,7 +231,7 @@
 			// 	render: function(data, type, detail, meta) {
 			// 		let html_action = '';
 			// 		if (detail.auditQRcode != '') {
-			// 			html_action += `<a href="${detail.auditQRcode}" target="_blank" > <img src="${detail.auditQRcode}" style="width: 40px;"></a>`;
+			// 			html_action += `<a href="${detail.auditQRcode}" target="_blank" rel="noopener noreferrer" > <img src="${detail.auditQRcode}" style="width: 40px;"></a>`;
 			// 		}
 			// 		return html_action;
 			// 	}

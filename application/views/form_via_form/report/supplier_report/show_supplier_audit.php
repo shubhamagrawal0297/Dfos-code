@@ -51,7 +51,7 @@ $is_screen = $this->input->get("is_screen");
                                 <!-- Supplier Audit  -->
                                 General Information
                             </h3>
-                            <a href="<?=site_url('admin/form_via_form/FormViaFormReportController/show_reportpdf/')?><?=$fvf_main_audit_id;?>"  class="btn btn-secondary" target="_blank" style="margin-top: -10px;float: right;" ><i class="fa fa-print" aria-hidden="true"></i> pdf</a>
+                            <a href="<?=site_url('admin/form_via_form/FormViaFormReportController/show_reportpdf/')?><?=$fvf_main_audit_id;?>"  class="btn btn-secondary" target="_blank" rel="noopener noreferrer" style="margin-top: -10px;float: right;" ><i class="fa fa-print" aria-hidden="true"></i> pdf</a>
                         </div>
                     </div>
                 </div>

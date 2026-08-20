@@ -201,7 +201,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                         </td>
                         <td>
                           <?php if($value->alarm_workflow_thumb):?>
-                            <a href="<?=site_url();?>uploads/alarms/gui/<?=$value->alarm_workflow_thumb;?>" target="_blank"><img src="<?=site_url();?>uploads/alarms/gui/<?=$value->alarm_workflow_thumb;?>" style="width: 50px;height: 50px;border: 1px solid black;"></a>
+                            <a href="<?=site_url();?>uploads/alarms/gui/<?=$value->alarm_workflow_thumb;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url();?>uploads/alarms/gui/<?=$value->alarm_workflow_thumb;?>" style="width: 50px;height: 50px;border: 1px solid black;"></a>
                             <?php endif;?>
                         </td>
 						<td><?=$value->alarm_name;?></td>

@@ -22,7 +22,7 @@
             //end@kiran@29122025
         ?>
             <a href='<?= $audit_dynamic_button->url ?>' style="margin-top: -5px;"
-                class="btn btn-dark float-right mb-2 mr-3" <?= $audit_dynamic_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>> <?= $audit_dynamic_button->title ?> </a>
+                class="btn btn-dark float-right mb-2 mr-3" <?= $audit_dynamic_button->disp_new_tab == 1 ? 'target="_blank" rel="noopener noreferrer"' : '' ?>> <?= $audit_dynamic_button->title ?> </a>
         <?php
         endif;
         ?>

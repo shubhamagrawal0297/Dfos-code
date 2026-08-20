@@ -141,7 +141,7 @@ class FormViaFormReportController extends CI_Controller {
             $excel_row++;
         }
         //download code
-        $name = "Consolidated_Report_".substr(md5(uniqid(rand(1,6))), 0, 10);
+        $name = "Consolidated_Report_".substr(bin2hex(random_bytes(5)), 0, 10);
         $object_writer = PHPExcel_IOFactory::createWriter($object, 'Excel5');
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="'.$name.'.xls"');
@@ -884,7 +884,7 @@ class FormViaFormReportController extends CI_Controller {
        
        $date = date('Y-m-d H:i:s');
        
-       $multipartSep = '-----'.md5($date).'-----'; 
+       $multipartSep = '-----'.bin2hex(random_bytes(8)).'-----'; 
        
        $headers =  array(
                          "From: $from",
