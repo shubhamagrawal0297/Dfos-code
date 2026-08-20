@@ -525,12 +525,14 @@ $this->load->view("layout/header");
                             <tr>
                                 <th>
                                     <div class="sf-id-cell sf-id-cell--head">
+                                        <?php if ($isEditIconAvailable) { ?>
                                         <div class="m-checkbox-list">
                                             <label class="m-checkbox m-checkbox--brand">    
                                                 <input type="checkbox" class="checkAll rowCheckbox" id="checkAll" rel="" />
                                                 <span></span>
                                             </label>
                                         </div>
+                                        <?php } ?>
                                         <span class="sf-id-cell__label">ID</span>
                                     </div>
                                 </th>
@@ -1469,6 +1471,7 @@ $this->load->view("layout/header");
                     render: function(data, type, detail, meta) {
                         var html_action = '<div class="sf-id-cell">';
                         if (detail.fvf_main_form_id) {
+                                <?php if ($isEditIconAvailable) { ?>
                                 html_action += `
                                 <div class="m-checkbox-list">
                                     <label class="m-checkbox m-checkbox--brand">
@@ -1476,6 +1479,7 @@ $this->load->view("layout/header");
                                         <span></span>
                                     </label>
                                 </div>`; //@mitesh@04052026#BulkAddRemoveMainFormUsers - value attribute added
+                                <?php } ?>
                         }
                         html_action += `<span class="sf-id-cell__id">${detail.fvf_main_form_id}</span>`;
 
