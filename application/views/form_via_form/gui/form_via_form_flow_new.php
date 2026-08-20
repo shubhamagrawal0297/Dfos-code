@@ -1390,12 +1390,12 @@ $this->load->view("layout/header");
                             <span>Remove Users</span>
                         </button>
                     `);
-                <?php } ?>
 
-                $btnContainer.append(
-                    '<a href="javascript:void(0)" class="sf-action-btn sf-action-btn--qr" rel="0" data-id="10" id="qrcode-btn">' +
-                    '<img src="' + site_url + 'assets/image_used/Group 1181.svg" alt=""> QR Code PDF</a>'
-                );
+                    $btnContainer.append(
+                        '<a href="javascript:void(0)" class="sf-action-btn sf-action-btn--qr" rel="0" data-id="10" id="qrcode-btn">' +
+                        '<img src="' + site_url + 'assets/image_used/Group 1181.svg" alt=""> QR Code PDF</a>'
+                    );
+                <?php } ?>
                 //end@mitesh@04052026#BulkAddRemoveMainFormUsers
 
                 wrapSfDataTableFooter('#sample_1');
