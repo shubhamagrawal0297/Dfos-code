@@ -4258,7 +4258,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     'responsibility_list' => $apidata_responsbility,
                     'departments' => $departments,
                     'other_data' => $other_data, #@mitesh@16012025 - #Answer_Formula
-                    'repeat_section_call' => 1 #@mitesh@30012025 - #TotalScroreRepeatSection
+                    'repeat_section_call' => 1, #@mitesh@30012025 - #TotalScroreRepeatSection
+                    'is_audit_edit' => $this->input->post('is_audit_edit') ? 1 : 0 //@mitesh@31072026#AuditEditQuestionLevelLock - keep lock on repeated sections during audit edit
                 ], true);
 
                 $response = [
@@ -4340,7 +4341,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     'question_count' => ($question_count."_1"),
                     'is_repeat_question' => 1,
                     'api_question_selected_answers'=>$apiQuestionSelectedAnswers, //@mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
-                    'department_list' => $departments //@bhavesh@16032026 - department from responsibilty list
+                    'department_list' => $departments, //@bhavesh@16032026 - department from responsibilty list
+                    'is_audit_edit' => $this->input->post('is_audit_edit') ? 1 : 0 //@mitesh@31072026#AuditEditQuestionLevelLock
                 ], true);
 
                 $response = [

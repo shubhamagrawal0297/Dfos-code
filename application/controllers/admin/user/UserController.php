@@ -1062,7 +1062,6 @@ class UserController extends CI_Controller
         $departmentId = $postData['department_id'];
         $userModules = $postData['user_modules'];
         $userRole = $postData['user_role'];
-        $mobileNumber = $postData['mobile_number'];
         $aggregatorStatus = $postData['user_aggregator_status'];
         $userResources = $postData['user_resources'];
         $userType = $postData['user_type'];
@@ -1088,13 +1087,6 @@ class UserController extends CI_Controller
         }
         //end
 
-        //@maulik20062024 Validate mobile number length
-        if ($mobileNumber !== '' && strlen($mobileNumber) !== 10) {
-            $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
-            echo json_encode($response);
-            return false;
-        }
-
         //@kiran17062024#userAdminModule - Note - This user has now been made an admin for the selected modules, and can therefore view all audits submitted in those modules in activity tab.
         // @maulik@18072024 - Allow user role IT admin to select admin modules.
         // $adminModules = $adminModules && $userRole == 5 ? implode(',', $adminModules) : '';
@@ -1106,7 +1098,6 @@ class UserController extends CI_Controller
             'user_resources' => $userResources ?: '',
             'user_admin_modules' => $adminModules ?: '',
             'user_role' => $userRole,
-            'mobile_number' => $mobileNumber,
             'user_aggregator_status' => isset($aggregatorStatus) && $aggregatorStatus != '' ? $aggregatorStatus : '0',
             'group_id' => $user_group !=='' ? $user_group : null, // @maulik@29-08-2024 ##Userpersona
             'is_man_power_planning' => $is_man_power_planning // @Nilesh@27012025##-manpower planning checked added
@@ -1216,6 +1207,10 @@ class UserController extends CI_Controller
         $email = $this->input->post("email");
         $employee_id = $this->input->post("employee_id");
         $employee_id_prefix = $this->input->post("employee_id_prefix"); // @maulik@06012025 - ## add employee prefix along with employee id
+        //@kiran@24072026#mobileOtpLogin - Optional mobile + country code on web edit profile
+        $mobile_number = trim((string) $this->input->post('mobile_number'));
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== '' ? preg_replace('/\D/', '', $mobile_number) : '';
         // $change_password = $this->input->post("change_password");
         // $old_password = $this->input->post("old_password");
 
@@ -1248,6 +1243,36 @@ class UserController extends CI_Controller
             //"email" => $email, //@kiran@10042025 - email & emp edit removed profile
             "updated_at" => CURRENT_DATETIME
         );
+
+        //@kiran@24072026#mobileOtpLogin - Optional: update only when mobile number is entered
+        if ($mobile_number !== '') {
+            $mobileValidation = validate_mobile_number($country_code, $mobile_number, [
+                'require_country_code' => true,
+            ]);
+            if ($mobileValidation !== true) {
+                $this->session->set_flashdata('error', $mobileValidation);
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            //@kiran@28072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
+            if ($this->User->isMobileNumberAlreadyInUse(
+                $mobile_number,
+                $user_id,
+                $this->user_role,
+                $this->company_id
+            )) {
+                $this->session->set_flashdata('error', 'This mobile number is already in use.');
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            $array_update['mobile_number'] = $mobile_number;
+            $array_update['country_code'] = $country_code;
+        }else{
+            $array_update['mobile_number'] = null;
+            $array_update['country_code'] = null;
+        }
 
         // @gunjan@20092024 - Call the custom helper function to validate the password
         // if ($change_password) {
@@ -3172,6 +3197,18 @@ class UserController extends CI_Controller
         $user_role = $this->input->post("user_role");
         $user_type = $this->input->post("user_type");
         $password_en = $this->Sitefunction->encrypt($password);
+        //@kiran@19082026#mobileOtpLogin - Persist signup country code and mobile onto users
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $this->input->post('mobile_number');
+        $mobile_number = $mobile_number !== null && $mobile_number !== '' ? preg_replace('/\D/', '', (string) $mobile_number) : '';
+
+        header('Content-Type: application/json');
+
+        //@kiran@19082026 - Assign company is required before creating the user
+        if ($company_id === null || $company_id === '' || $company_id === '0') {
+            echo json_encode(array('success' => false, 'error' => 'Please select a company'));
+            return;
+        }
 
         $insert_array = array(
             "company_id" => $company_id,
@@ -3182,19 +3219,32 @@ class UserController extends CI_Controller
             "user_type" => $user_type ?? 'Normal'
         );
 
+        if ($mobile_number !== '') {
+            $insert_array['mobile_number'] = $mobile_number;
+            $insert_array['country_code'] = $country_code !== '' ? $country_code : '+91';
+        }
+
         if ($password) {
             $insert_array['password'] = $password_en;
         }
 
         $insert_array['created_at'] = CURRENT_DATETIME;
         $this->Sitefunction->insertData("users", $insert_array);
+
+        $company_row = $this->Sitefunction->fetchData("companies", array("company_id" => $company_id), "company_name")[0] ?? null;
+        $company_name = $company_row->company_name ?? '';
+        echo json_encode(array(
+            'success' => true,
+            'company_name' => $company_name,
+            'message' => 'User assigned to ' . $company_name
+        ));
     }
 
 
 
     public function subUserDelete($id)
     {
-        if (isset($this->session->userdata("is_user_logged_in")['USER_ID']) && $this->session->userdata('is_user_logged_in')['USER_ROLE'] == 2) {
+        if (isset($this->session->userdata("is_user_logged_in")['USER_ID']) && $this->session->userdata('is_user_logged_in')['USER_ROLE'] == 1) {
             if ($id != '') {
                 $deleteUp = array("deleted_at" => CURRENT_DATETIME);
                 $this->CommonConnectionModel->updateData("signup_temp", "id", $id, $deleteUp);
@@ -3237,6 +3287,9 @@ class UserController extends CI_Controller
         $user_type = trim($this->input->post("user_type"));
         $emp_id_prefix = $this->input->post("emp_id_prefix");
         $mobile_number = $this->input->post("mobile_number");
+        //@kiran@24072026#mobileOtpLogin - Country dial code from Digital Twin user form
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== null && $mobile_number !== '' ? preg_replace('/\D/', '', (string) $mobile_number) : '';
         // $mobile_number2 = $this->input->post("mobile_number2");
         $land_line_no1 = $this->input->post("land_line_no1");
         // $land_line_no2 = $this->input->post("land_line_no2");
@@ -3256,10 +3309,14 @@ class UserController extends CI_Controller
             return false;
         }
         //@maulik23jan2024 Validate mobile number length
-        if ($mobile_number !== '' && strlen($mobile_number) !== 10) {
-            $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
-            echo json_encode($response);
-            return false;
+        //@kiran@27072026#mobileOtpLogin - Shared country-code mobile validation via custom_helper
+        if ($mobile_number !== '') {
+            $mobileValidation = validate_mobile_number($country_code, $mobile_number);
+            if ($mobileValidation !== true) {
+                $response = array('success' => false, 'error' => $mobileValidation);
+                echo json_encode($response);
+                return false;
+            }
         }
 
         // @gunjan@20092024 - Call the custom helper function to validate the password
@@ -3297,30 +3354,39 @@ class UserController extends CI_Controller
         }
 
         /* -------@kiran@14042025 ---*/
-        //Check if email already exists with join to companies table
-        $this->db->select('email');
-        $this->db->from('users u');
-        $this->db->join('companies c','u.company_id = c.company_id','inner');
-        $this->db->where('u.email',$email);
-        $this->db->where('u.deleted_at',"0000-00-00 00:00:00");
-        $this->db->where('c.deleted_at',"0000-00-00 00:00:00");
-        if ($user_role == 7) {
-            $this->db->where('u.company_id',$this->company_id);
-        }
-        if ($user_id) {
-            $this->db->where('u.user_id !=',$user_id);
-        }
-        $this->db->limit(1);
-        $email_already = $this->db->get();
-        if ($email_already->num_rows() > 0) {
+        //@kiran@04082026#mobileOtpLogin - Shared email uniqueness (same rules as mobile)
+        $target_user_role = empty($user_role) ? 3 : $user_role;
+        if ($this->User->isEmailAlreadyInUse(
+            $email,
+            $user_id ?: null,
+            $target_user_role,
+            $this->company_id
+        )) {
             $response = array(
-                'success' => false, 
+                'success' => false,
                 'error' => 'Email already exists.'
             );
             echo json_encode($response);
             return false;
         }
         //End email
+
+        //@kiran@04082026#mobileOtpLogin - Block insert/update when mobile number already exists
+        if ($mobile_number !== '' && $this->User->isMobileNumberAlreadyInUse(
+            $mobile_number,
+            $user_id ?: null,
+            $target_user_role,
+            $this->company_id
+        )) {
+            $response = array(
+                'success' => false,
+                'error' => 'This mobile number is already in use.'
+            );
+            echo json_encode($response);
+            return false;
+        }
+        //End mobile
+
         //Check if employee already exists with join to companies table
         if (strpos($employee_id, $emp_id_prefix) !== 0) {
             $employee_id = $emp_id_prefix . $employee_id;
@@ -3397,6 +3463,13 @@ class UserController extends CI_Controller
             'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null,
             'employee_salary' => $employee_salary ?? null
         );
+
+        //@kiran@24072026#mobileOtpLogin - Persist country code when provided (default +91 on form)
+        if ($country_code !== '') {
+            $insert_array['country_code'] = $country_code;
+        } elseif ($mobile_number !== '') {
+            $insert_array['country_code'] = '+91';
+        }
 
         // echo "<pre>";print_r($insert_array);exit;
 
@@ -4166,10 +4239,30 @@ class UserController extends CI_Controller
 
             $mobile1 = isset($data[7]) ? sprintf('%.0F', $data[7]) : '';
             $land_line_no1 = isset($data[8]) ? sprintf('%.0F', $data[8]) : '';
+            //@kiran@04082026#mobileOtpLogin - country_code is last CSV column (index 17 with salary, 16 without)
+            $countryCodeIndex = $hasSalaryColumn ? 17 : 16;
+            $country_code = trim((string) ($data[$countryCodeIndex] ?? ''));
 
-            if (!empty($mobile1) && !preg_match('/^[0-9]{10}$/', $mobile1)) {
-                $second_incre++;
-                continue;
+            if (!empty($mobile1)) {
+                $mobile1 = normalize_mobile_number($mobile1);
+                if ($country_code === '') {
+                    $country_code = '+91';
+                }
+                $mobileValidation = validate_mobile_number($country_code, $mobile1);
+                if ($mobileValidation !== true) {
+                    $second_incre++;
+                    continue;
+                }
+                // Bulk CSV creates Normal users (role 3) — IT-admin mobiles elsewhere must block
+                if ($this->User->isMobileNumberAlreadyInUse(
+                    $mobile1,
+                    null,
+                    3,
+                    $this->company_id
+                )) {
+                    $second_incre++;
+                    continue;
+                }
             }
 
             $plant_id = addslashes($data[9] ?? '');
@@ -4214,6 +4307,11 @@ class UserController extends CI_Controller
                 "date_of_joining" => $doj,
             ];
 
+            //@kiran@28072026#mobileOtpLogin - Persist country code with mobile
+            if ($country_code !== '' && !empty($mobile1)) {
+                $insert_user['country_code'] = $country_code;
+            }
+            
             if ($canApplySalary && $hasSalaryColumn && $employee_salary_value !== '') {
                 $insert_user['employee_salary'] = addslashes($employee_salary_value);
             }
@@ -5113,6 +5211,9 @@ class UserController extends CI_Controller
         if ($withSalary) {
             $headers[] = 'employee_salary';
         }
+
+        //@kiran@04082026#mobileOtpLogin - country_code is always the last CSV column
+        $headers[] = 'country_code';
 
         return $headers;
     }

@@ -777,6 +777,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 'is_clone_icon': '<?= $is_clone_icon ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
                 'is_draft_audit': '0', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time  @mitesh07052025#FeatureAuditEdit -- Passed 0 manually as it featch previous section's answers
                 'linked_mainaudit_id': '<?= $linked_mainaudit_id ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'is_audit_edit': isAuditEditMode //@mitesh@31072026#AuditEditQuestionLevelLock
             },
             dataType: 'json',
             success: function(res) {
@@ -3966,6 +3967,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 'linked_mainaudit_id': '<?= $linked_mainaudit_id ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
                 'question_count': question_count,
                 'api_question_selected_answers': apiQuestionSelectedAnswers, //To Exclude Selected API Answer Type's answers @mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
+                'is_audit_edit': isAuditEditMode //@mitesh@31072026#AuditEditQuestionLevelLock
             },
             dataType: 'json',
             success: function(res) {
