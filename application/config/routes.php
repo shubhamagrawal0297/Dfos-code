@@ -3910,6 +3910,7 @@ $route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelCo
 $route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController/dataModelAddView";
 $route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
 $route['admin/data/model/data/edit/(:num)/(:any)'] = "admin/data_model/DataModelController/showDataModelData/$1/$2";
+$route['admin/data/model/data/edit/list/(:num)'] = "admin/data_model/DataModelController/ajaxDataModelShowList/$1";
 $route['admin/data/model/view'] = "admin/data_model/DataModelController/dataModelList";
 $route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
 $route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/DigitalTwinNewMachineController/machineQRCodePDF';
@@ -3970,6 +3971,7 @@ $route['admin/settings/highlights/toggle-status'] = 'admin/settings/HighlightCon
 $route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco integration
 
 $route['admin/data/model/lineup/(:num)'] = "admin/data_model/DataModelController/dataModelLineup/$1";
+$route['admin/data/model/lineup/list/(:num)'] = "admin/data_model/DataModelController/ajaxDataModelLineupList/$1";
 $route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
 #@mitesh@02012026#ManageFvfCombined
 $route['api/v3/cronjob/manage-failed-jobs-fvf-combined'] = "api/v3/job-worker/ManageFvfCombined/getCronJobData";
@@ -4030,6 +4032,10 @@ $route['api/v4/iot/module/planning/data'] = "api/v4/OpenApiController/IotPlannin
 
 //@mitesh@20052026#QuestionScreenNewUICompulsory
 $route['admin/formviaform/main/field/section-details/(:num)/(:num)'] = 'admin/form_via_form/v3/FormQuestionCreateController/create_question/$1/$2';
+//@kiran@07072026#fvfMobilePreview
+$route['admin/formviaform/main/field/mobile-preview/(:num)/(:num)'] = 'admin/form_via_form/v3/FormMobilePreviewController/mobilePreviewPopup/$1/$2';
+//@kiran@21072026#fvfMobilePreviewSectionList
+$route['admin/formviaform/main/field/mobile-preview-section/(:num)/(:num)'] = 'admin/form_via_form/v3/FormMobilePreviewController/mobilePreviewSectionDetail/$1/$2';
 
 //@bhavesh@14052026 - SJOT user forcefully login based on token
 $route['api/v1/external-url-login-verify'] = 'api/v1/UserController/externalUrlLoginVerify';
@@ -4092,5 +4098,16 @@ $route['api/v4/amber/Jhajjar-1/machine/history-data'] = 'api/v4/AmberDataApiCont
 $route['api/v4/amber/Jhajjar-2/master-data'] = 'api/v4/AmberDataApiController/masterData/Jhajjar-2';
 $route['api/v4/amber/Jhajjar-2/machine/latest-data'] = 'api/v4/AmberDataApiController/latestData/Jhajjar-2';
 $route['api/v4/amber/Jhajjar-2/machine/history-data'] = 'api/v4/AmberDataApiController/historyData/Jhajjar-2';
+$route['api/v4/amber/production/runs'] = 'api/v4/AmberProductionApiController/productionRuns';
+$route['api/v4/amber/shifts'] = 'api/v4/AmberProductionApiController/shifts';
+$route['api/v4/amber/downtime'] = 'api/v4/AmberProductionApiController/downtime';
 //@end@bhavesh@23072026 - Amber API's
+// @Nilesh@07082026## - picl winding line tracebility report
+$route['admin/winding/line/tracebility/report'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReport';
+$route['admin/winding/line/tracebility/report/filter'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReportFilter';
+// end
+// @Nilesh@18082026## - api for module wise submission data
+$route['api/v4/module/submission/data/get'] = 'api/v4/OpenApiController/moduleSubmissionData';
+$route['api/v4/module/user/submission/data/get'] = 'api/v4/OpenApiController/moduleUserSubmissionData';
+// end
 ?>

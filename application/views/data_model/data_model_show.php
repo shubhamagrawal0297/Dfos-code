@@ -63,6 +63,10 @@ $this->load->view("layout/header");
         border: 1px solid #dbe3ee !important;
         border-radius: 8px !important;
     }
+    #sample_2 tbody.data-model-list-loading {
+        opacity: 0.45;
+        pointer-events: none;
+    }
 </style>
 
 <div class="m-content">
@@ -96,46 +100,18 @@ $this->load->view("layout/header");
                                 <?php endforeach; ?>
                             </tr>
                         </thead>
-                        <tbody>
-                            <?php foreach ($row_list as $rowindex => $row) : ?>
-                                <tr data-row-id="<?=$row->id?>"> <td>
-                                        <!-- <i class="fa fa-pencil action-icon editRow" title="Edit"></i> -->
-                                        <!-- <i class="fa fa-save action-icon saveRow" title="Save" style="display:none;"></i> -->
-                                        <?php //if(isset($assigned_users) && !empty($assigned_users) && in_array($this->user_id, explode(',', $assigned_users))):?>
-                                        <a href="javascript:void(0)"class="action-icon editRow" title="Edit" ><img src="<?=site_url()?>assets/image_used/edit.svg" width="16px"></a>
-                                        <?php //endif;?>
-                                        <a href="javascript:void(0)" class="mr-2 action-icon saveRow" style="display:none;" title="Save" ><img src="<?=site_url();?>assets/image_used/document-text-active.svg" width="16px"></a>
-
-                                        <!-- <i class="fa fa-close action-icon deleteRow" title="Delete" data-id="<?=$row->id?>" data-rel="checkboxOptionTable"></i> -->
-                                        <?php if(isset($assignee_delete) && !empty($assignee_delete) && in_array($this->user_id, explode(',', $assignee_delete))):?>
-                                        <a class="deleteRow" data-id="<?=(!empty($row->id) ? $row->id : '');?>" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0">  </a>
-                                        <?php endif;?>
-                                        <a class="viewDetail" data-rel="<?=$data_model_id?>" data-id="<?=(!empty($row->id) ? $row->id : '');?>"><img src="<?= site_url(); ?>assets/image_used/view.svg?>" alt="View"> </a>
-                                    </td>
-                                    <td><?= $row->reference_audit_id?></td>
-                                    <?php foreach ($tags_list as $key => $value) : ?>
-                                        <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
-                                            <?php $columnname = $value->data_tag_column; ?>
-                                            <!-- Check if the column is editable -->
-                                            <?php if($value->editable == 1 && !empty($value->assign_users) && in_array($this->user_id, explode(',', $value->assign_users))  ) :?>
-                                                <td>
-                                                    <span class="cell-display"><?= htmlspecialchars($row->$columnname); ?></span>
-                                                    <input type="text" class="form-control cell-edit" style="display:none;" data-column="<?=$columnname?>" value="<?= htmlspecialchars($row->$columnname); ?>">
-                                                </td>
-                                            <?php else: ?>
-                                                <td>
-                                                    <?= htmlspecialchars($row->$columnname); ?>
-                                                </td>
-                                            <?php endif;?>
-                                            
-                                        <?php endif;?>
-                                    <?php endforeach; ?>
-                                </tr>
-                            <?php endforeach; ?>
+                        <tbody id="data_model_show_tbody">
+                            <?php $this->load->view('data_model/partials/data_model_show_tbody', [
+                                'row_list' => $row_list,
+                                'tags_list' => $tags_list,
+                                'columns_list' => $columns_list,
+                                'data_model_id' => $data_model_id,
+                                'assignee_delete' => $assignee_delete,
+                            ]); ?>
                         </tbody>
                     </table>
                 </div>
-                <div class="pagination-container" style="margin-top:15px;">
+                <div class="pagination-container data-model-list-pagination" style="margin-top:15px;">
                     <?=$pagination_links;?>
                 </div>
             </div>
@@ -189,19 +165,118 @@ $this->load->view("layout/header");
 <script type="text/javascript">
     $(document).ready(function () {
         $('.hidden').css('visibility', 'visible');
-    });
 
-    // Disable DataTables features
-    $('#sample_2').dataTable({
-        "paging": false,
-        "ordering": false,
-        "info": false,
-        //"searching": false,
-        dom: 'frtlip',
-        "language": {
-            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
-            "searchPlaceholder": "Search",
-        },
+        var ajaxListUrl = <?= json_encode(site_url('admin/data/model/data/edit/list/' . $data_model_id)) ?>;
+        var editListUrl = <?= json_encode(site_url('admin/data/model/data/edit/' . $data_model_id)) ?>;
+        var questionAnswerId = <?= json_encode($column_value ?? '') ?>;
+        var initialSearch = <?= json_encode($search ?? '') ?>;
+        var searchIconSrc = <?= json_encode(site_url('assets/image_used/Search.svg')) ?>;
+        var listOffset = <?= (int) ($offset ?? 0) ?>;
+        var listRequest = null;
+        var lastLoadedSearch = initialSearch;
+        var lastLoadedOffset = listOffset;
+
+        function buildEditListUrl(searchTerm, pageOffset) {
+            var parts = [];
+            if (questionAnswerId) {
+                parts.push('question_answer_id=' + encodeURIComponent(questionAnswerId));
+            }
+            if (searchTerm) {
+                parts.push('search=' + encodeURIComponent(searchTerm));
+            }
+            if (pageOffset > 0) {
+                parts.push('page=' + encodeURIComponent(pageOffset));
+            }
+            return parts.length ? (editListUrl + '?' + parts.join('&')) : editListUrl;
+        }
+
+        function syncListUrl(searchTerm, pageOffset) {
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', buildEditListUrl(searchTerm, pageOffset));
+            }
+        }
+
+        function loadDataModelList(pageOffset) {
+            pageOffset = pageOffset || 0;
+            var searchTerm = ($('#data_model_show_search').val() || '').trim();
+
+            if (searchTerm === lastLoadedSearch && pageOffset === lastLoadedOffset) {
+                return;
+            }
+
+            if (listRequest) {
+                listRequest.abort();
+            }
+
+            var $tbody = $('#data_model_show_tbody');
+            $tbody.addClass('data-model-list-loading');
+
+            listRequest = $.ajax({
+                type: 'GET',
+                url: ajaxListUrl,
+                data: {
+                    question_answer_id: questionAnswerId,
+                    search: searchTerm,
+                    page: pageOffset
+                },
+                dataType: 'json',
+                success: function (response) {
+                    if (response.status !== 'success') {
+                        return;
+                    }
+                    $tbody.html(response.tbody);
+                    $('.data-model-list-pagination').html(response.pagination);
+                    listOffset = response.offset || 0;
+                    lastLoadedSearch = searchTerm;
+                    lastLoadedOffset = listOffset;
+                    syncListUrl(searchTerm, listOffset);
+                },
+                complete: function () {
+                    $tbody.removeClass('data-model-list-loading');
+                    listRequest = null;
+                }
+            });
+        }
+
+        $('#sample_2').dataTable({
+            "paging": false,
+            "ordering": false,
+            "info": false,
+            "searching": false,
+            dom: 'rtlip',
+            initComplete: function () {
+                var $wrapper = $('#sample_2').closest('.dataTables_wrapper');
+                var $input = $('<input type="search" placeholder="Search" id="data_model_show_search">').val(initialSearch);
+                var $filter = $('<div id="sample_2_filter" class="dataTables_filter"><label></label></div>');
+                $filter.find('label').append($('<img width="16px" style="margin-right: 8px;">').attr('src', searchIconSrc)).append($input);
+                $wrapper.prepend($filter);
+
+                var debounceTimer;
+                $input.on('keyup input', function () {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(function () {
+                        loadDataModelList(0);
+                    }, 400);
+                });
+            },
+        });
+
+        $(document).on('click', '.data-model-list-pagination a', function (e) {
+            e.preventDefault();
+            var href = $(this).attr('href');
+            if (!href) {
+                return;
+            }
+            var pageOffset = 0;
+            try {
+                var linkUrl = new URL(href, window.location.origin);
+                pageOffset = parseInt(linkUrl.searchParams.get('page') || '0', 10) || 0;
+            } catch (err) {
+                var match = href.match(/[?&]page=(\d+)/);
+                pageOffset = match ? parseInt(match[1], 10) : 0;
+            }
+            loadDataModelList(pageOffset);
+        });
     });
 
     var total_count = "<?=count($row_list) ?? 0;?>";
@@ -274,11 +349,10 @@ $this->load->view("layout/header");
         $row.find('.cell-edit').each(function() {
             var $input = $(this);
             var column = $input.data('column');
-            var value = $input.val();
-            
+            var value = $.trim($input.val());
+
+            $input.val(value);
             rowData.columns[column] = value;
-            
-            // Update the display span for toggling back
             $input.siblings('.cell-display').text(value);
         });
 
@@ -320,7 +394,9 @@ $this->load->view("layout/header");
         $row.find('.cell-edit').each(function() {
             var $input = $(this);
             var column = $input.data('column');
-            var value = $input.val();
+            var value = $.trim($input.val());
+
+            $input.val(value);
             rowData.columns[column] = value;
             $input.siblings('.cell-display').text(value);
         });

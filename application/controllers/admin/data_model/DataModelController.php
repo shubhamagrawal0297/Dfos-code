@@ -601,69 +601,33 @@ class DataModelController extends CI_Controller
     }
 
     public function dataModelLineup($data_model_id){
-        $tablename = "data_model_" . $data_model_id;
-        if(!$this->db->table_exists($tablename)){
+        $limit = 25; // Show 10 records per page
+        $page = $this->input->get('page') ?? 0;
+        $offset = $page;
+        $search = trim((string) ($this->input->get('search') ?? ''));
+
+        $listData = $this->getDataModelLineupListData($data_model_id, $search, $limit, $offset);
+        if ($listData === null) {
             $this->session->set_flashdata('error', 'Raw Table not exists.');
             redirect($_SERVER['HTTP_REFERER'],"refresh");
         }
 
-        // Get unique column info for validation (if needed) @bhavesh@18122025
-        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
-        $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';    // Column marked as unique @bhavesh@18122025
-
-       // echo $unique_column;die();
-
-        $limit = 25; // Show 10 records per page
-        $page = $this->input->get('page') ?? 0;
-        $offset = $page;
-
-        // Get total record count
-        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->group_by($unique_column)
-                            ->count_all_results($tablename);
-
-        // Fetch limited records
-        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->group_by($unique_column)
-                            ->limit($limit, $offset)
-                            ->order_by('id','ASC')
-                            ->get($tablename)
-                            ->result();
-
-        // echo $this->db->last_query();exit;
-
-
-        // Fetch columns list as before
-        $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
-
-        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
-            ->from('data_model_tags')
-            ->where('data_model_id',$data_model_id)
-            ->where('disp_status',1)
-            ->where('deleted_at','0000-00-00 00:00:00')
-            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
-            ->get()
-            ->result();
-
-        // Generate pagination links (optional, using CI pagination library)
-        $this->load->library('pagination');
-        $config['base_url'] = site_url('admin/data/model/lineup/'.$data_model_id);
-        $config['total_rows'] = $total_rows;
-        $config['per_page'] = $limit;
-        $config['page_query_string'] = TRUE;
-        $config['query_string_segment'] = 'page';
-        $this->pagination->initialize($config);
-
-        $pagination_links = $this->pagination->create_links();
+        if ($offset > 0 && $listData['total_rows'] > 0 && $offset >= $listData['total_rows']) {
+            redirect(site_url('admin/data/model/lineup/' . $data_model_id) . ($search !== '' ? '?search=' . rawurlencode($search) : ''));
+        }
 
         $data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
 
         $this->load->view('data_model/data_model_lineup', [
-            'row_list' => $row_list,
-            'unique_column' => $unique_column,
-            'columns_list' => $columns_list,
-            'tags_list' => $tags_list,
-            'pagination_links' => $pagination_links,
+            'row_list' => $listData['row_list'],
+            'unique_column' => $listData['unique_column'],
+            'columns_list' => $listData['columns_list'],
+            'tags_list' => $listData['tags_list'],
+            'pagination_links' => $listData['pagination_links'],
             'data_model_id' => $data_model_id,
-            'data_model_label_data' => $data_model_label_data
+            'data_model_label_data' => $data_model_label_data,
+            'search' => $search,
+            'offset' => $offset,
         ]);
     }
 
@@ -672,78 +636,111 @@ class DataModelController extends CI_Controller
         $page = $this->input->get('page') ?? 0;
         $offset = $page;
 
-        $question_answer_id = $this->input->get('question_answer_id');
-        $unique_id = $unique_id ?? $question_answer_id;
-        $unique_id = rawurldecode($unique_id);
-        // echo $offset;exit;
+        $unique_id = $this->resolveDataModelQuestionAnswerId($unique_id);
+        $search = trim((string) ($this->input->get('search') ?? ''));
 
-        $tablename = "data_model_" . $data_model_id;
-        if(!$this->db->table_exists($tablename)){
+        $listData = $this->getDataModelShowListData($data_model_id, $unique_id, $search, $limit, $offset);
+        if ($listData === null) {
             $this->session->set_flashdata('error', 'Raw Table not exists.');
             redirect($_SERVER['HTTP_REFERER'],"refresh");
         }
 
-        // Get unique column info for validation (if needed) @bhavesh@18122025
-        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00", "is_unique"=>1),"","","","row");
-        $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';    // Column marked as unique @bhavesh@18122025
-
-        // Get total record count
-        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->where($unique_column,$unique_id)
-                            ->count_all_results($tablename);
-
-        // Fetch limited records
-        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')->where('deleted_at','0000-00-00 00:00:00')->where($unique_column,$unique_id)
-                            ->limit($limit, $offset)
-                            ->order_by('id','ASC')
-                            ->get($tablename)
-                            ->result();
-
-        //echo $this->db->last_query();exit;
-
-
-        // Fetch columns list as before
-        $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
-
-        $tags_list = $section_data = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence,editable,assign_users')
-            ->from('data_model_tags')
-            ->where('data_model_id',$data_model_id)
-            ->where('disp_status',1)
-            ->where('deleted_at','0000-00-00 00:00:00')
-            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
-            ->get()
-            ->result();
-
-        // Generate pagination links (optional, using CI pagination library)
-        $this->load->library('pagination');
-        $config['base_url'] = site_url('admin/data/model/data/edit/'.$data_model_id.'/'.$unique_id);
-        $config['total_rows'] = $total_rows;
-        $config['per_page'] = $limit;
-        $config['page_query_string'] = TRUE;
-        $config['query_string_segment'] = 'page';
-        $this->pagination->initialize($config);
-
-        $pagination_links = $this->pagination->create_links();
+        if ($offset > 0 && $listData['total_rows'] > 0 && $offset >= $listData['total_rows']) {
+            $redirect_url = site_url('admin/data/model/data/edit/' . $data_model_id);
+            $redirect_query = http_build_query(array_filter([
+                'question_answer_id' => $unique_id !== '' ? $unique_id : null,
+                'search' => $search !== '' ? $search : null,
+            ]));
+            redirect($redirect_url . ($redirect_query !== '' ? '?' . $redirect_query : ''));
+        }
 
         $data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
         $data_model = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
         $assigned_users = $data_model->assign_users;
-        $assignee_delete = $data_model->delete_user_assigne;
 
         $this->load->view('data_model/data_model_show', [
-            'row_list' => $row_list,
-            'columns_list' => $columns_list,
-            'tags_list' => $tags_list,
-            'pagination_links' => $pagination_links,
+            'row_list' => $listData['row_list'],
+            'columns_list' => $listData['columns_list'],
+            'tags_list' => $listData['tags_list'],
+            'pagination_links' => $listData['pagination_links'],
             'data_model_id' => $data_model_id,
             'data_model_label_data' => $data_model_label_data,
             'assigned_users' => $assigned_users ?? '',
-            'assignee_delete' => $assignee_delete ?? '',
-            'unique_column' => $unique_column,
+            'assignee_delete' => $listData['assignee_delete'],
+            'unique_column' => $listData['unique_column'],
             'column_value' => $unique_id,
             'limit' => $limit,
-            'offset' => $offset
+            'offset' => $offset,
+            'search' => $search,
         ]);
 
+    }
+
+    public function ajaxDataModelShowList($data_model_id, $unique_id = NULL)
+    {
+        $unique_id = $this->resolveDataModelQuestionAnswerId($unique_id);
+        $search = trim((string) ($this->input->get('search') ?? ''));
+        $limit = 25;
+        $offset = max(0, (int) ($this->input->get('page') ?? 0));
+
+        $listData = $this->getDataModelShowListData($data_model_id, $unique_id, $search, $limit, $offset);
+        if ($listData === null) {
+            echo json_encode(['status' => 'error', 'message' => 'Raw Table not exists.']);
+            return;
+        }
+
+        if ($offset > 0 && $listData['total_rows'] > 0 && $offset >= $listData['total_rows']) {
+            $offset = 0;
+            $listData = $this->getDataModelShowListData($data_model_id, $unique_id, $search, $limit, 0);
+        }
+
+        $tbody = $this->load->view('data_model/partials/data_model_show_tbody', [
+            'row_list' => $listData['row_list'],
+            'tags_list' => $listData['tags_list'],
+            'columns_list' => $listData['columns_list'],
+            'data_model_id' => $data_model_id,
+            'assignee_delete' => $listData['assignee_delete'],
+        ], true);
+
+        echo json_encode([
+            'status' => 'success',
+            'tbody' => $tbody,
+            'pagination' => $listData['pagination_links'],
+            'total_rows' => $listData['total_rows'],
+            'offset' => $offset,
+        ]);
+    }
+
+    public function ajaxDataModelLineupList($data_model_id)
+    {
+        $search = trim((string) ($this->input->get('search') ?? ''));
+        $limit = 25;
+        $offset = max(0, (int) ($this->input->get('page') ?? 0));
+
+        $listData = $this->getDataModelLineupListData($data_model_id, $search, $limit, $offset);
+        if ($listData === null) {
+            echo json_encode(['status' => 'error', 'message' => 'Raw Table not exists.']);
+            return;
+        }
+
+        if ($offset > 0 && $listData['total_rows'] > 0 && $offset >= $listData['total_rows']) {
+            $offset = 0;
+            $listData = $this->getDataModelLineupListData($data_model_id, $search, $limit, 0);
+        }
+
+        $tbody = $this->load->view('data_model/partials/data_model_lineup_tbody', [
+            'row_list' => $listData['row_list'],
+            'unique_column' => $listData['unique_column'],
+            'data_model_id' => $data_model_id,
+        ], true);
+
+        echo json_encode([
+            'status' => 'success',
+            'tbody' => $tbody,
+            'pagination' => $listData['pagination_links'],
+            'total_rows' => $listData['total_rows'],
+            'offset' => $offset,
+        ]);
     }
 
     // @Nilesh@15042024-update batch row table data
@@ -759,7 +756,8 @@ class DataModelController extends CI_Controller
                 $insert_data = array();
                 foreach ($columns as $ckey => $colName) {
                     if($colName != 'created_at' && $colName != 'id'  && $colName != 'updated_at' && $colName != 'deleted_at' && $colName != 'reference_audit_id'){
-                        $insert_data[$colName] = $postData[$colName][$key] ?? '';
+                        $value = $postData[$colName][$key] ?? '';
+                        $insert_data[$colName] = is_string($value) ? trim($value) : $value;
                     }
                 }
                 $insert_data['updated_at'] = CURRENT_DATETIME;
@@ -1133,8 +1131,8 @@ class DataModelController extends CI_Controller
 
         // Data to update
         $update_data = [];
+        $columns = $this->trimDataModelColumnValues(is_array($columns) ? $columns : []);
         foreach ($columns as $column_name => $value) {
-            // You should sanitize your inputs here
             $update_data[$column_name] = $value;
         }
 
@@ -1173,8 +1171,8 @@ class DataModelController extends CI_Controller
         }
         // Data to insert
         $insert_data = [];
+        $columns = $this->trimDataModelColumnValues(is_array($columns) ? $columns : []);
         foreach ($columns as $column_name => $value) {
-            // You should sanitize your inputs here
             $insert_data[$column_name] = $value;
         }
 
@@ -1468,5 +1466,148 @@ class DataModelController extends CI_Controller
             $this->session->set_flashdata('success', 'Update Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER'],"refresh");
+    }
+
+    private function trimDataModelColumnValues(array $columns)
+    {
+        foreach ($columns as $column_name => $value) {
+            if (is_string($value)) {
+                $columns[$column_name] = trim($value);
+            }
+        }
+
+        return $columns;
+    }
+
+    private function resolveDataModelQuestionAnswerId($unique_id = null)
+    {
+        $question_answer_id = $this->input->get('question_answer_id');
+        $unique_id = $unique_id ?? $question_answer_id;
+
+        return rawurldecode((string) $unique_id);
+    }
+
+    private function applyDataModelShowSearchFilter($unique_column, $search, $tags_list, $columns_list)
+    {
+        if ($search === '') {
+            return;
+        }
+
+        $this->db->group_start();
+        $this->db->like($unique_column, $search);
+        foreach ($tags_list as $value) {
+            if (in_array($value->data_tag_column, $columns_list, true)) {
+                $this->db->or_like($value->data_tag_column, $search);
+            }
+        }
+        $this->db->group_end();
+    }
+
+    private function getDataModelShowListData($data_model_id, $unique_id, $search, $limit, $offset)
+    {
+        $tablename = "data_model_" . $data_model_id;
+        if (!$this->db->table_exists($tablename)) {
+            return null;
+        }
+
+        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags", "data_model_id", $data_model_id, "*", array("deleted_at" => "0000-00-00 00:00:00", "is_unique" => 1), "", "", "", "row");
+        $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';
+        $columns_list = $this->SitefunctionIot->tableFieldList("data_model_" . $data_model_id);
+
+        $tags_list = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence,editable,assign_users')
+            ->from('data_model_tags')
+            ->where('data_model_id', $data_model_id)
+            ->where('disp_status', 1)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+
+        $this->db->where('created_at != ', '0000-00-00 00:00:00')->where('deleted_at', '0000-00-00 00:00:00')->where($unique_column, $unique_id);
+        $this->applyDataModelShowSearchFilter($unique_column, $search, $tags_list, $columns_list);
+        $total_rows = $this->db->count_all_results($tablename);
+
+        $this->db->where('created_at != ', '0000-00-00 00:00:00')->where('deleted_at', '0000-00-00 00:00:00')->where($unique_column, $unique_id);
+        $this->applyDataModelShowSearchFilter($unique_column, $search, $tags_list, $columns_list);
+        $row_list = $this->db->limit($limit, $offset)->order_by('id', 'ASC')->get($tablename)->result();
+
+        $this->load->library('pagination');
+        $config['base_url'] = site_url('admin/data/model/data/edit/' . $data_model_id . '/' . $unique_id);
+        $config['total_rows'] = $total_rows;
+        $config['per_page'] = $limit;
+        $config['page_query_string'] = TRUE;
+        $config['query_string_segment'] = 'page';
+        $config['reuse_query_string'] = TRUE;
+        $this->pagination->initialize($config);
+        $pagination_links = $this->pagination->create_links();
+
+        $data_model = $this->SitefunctionIot->get_data_by_id("data_model", "data_model_id", $data_model_id, "*", array("deleted_at" => "0000-00-00 00:00:00"), "", "", "", "row");
+
+        return [
+            'row_list' => $row_list,
+            'total_rows' => $total_rows,
+            'unique_column' => $unique_column,
+            'columns_list' => $columns_list,
+            'tags_list' => $tags_list,
+            'pagination_links' => $pagination_links,
+            'assignee_delete' => $data_model->delete_user_assigne ?? '',
+        ];
+    }
+
+    private function getDataModelLineupListData($data_model_id, $search, $limit, $offset)
+    {
+        $tablename = "data_model_" . $data_model_id;
+        if (!$this->db->table_exists($tablename)) {
+            return null;
+        }
+
+        $data_model_tag = $this->SitefunctionIot->get_data_by_id("data_model_tags", "data_model_id", $data_model_id, "*", array("deleted_at" => "0000-00-00 00:00:00", "is_unique" => 1), "", "", "", "row");
+        $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';
+
+        $this->db->where('created_at != ', '0000-00-00 00:00:00')->where('deleted_at', '0000-00-00 00:00:00');
+        if ($search !== '') {
+            $this->db->like($unique_column, $search);
+        }
+        $total_rows = $this->db->group_by($unique_column)->count_all_results($tablename);
+
+        $this->db->where('created_at != ', '0000-00-00 00:00:00')->where('deleted_at', '0000-00-00 00:00:00');
+        if ($search !== '') {
+            $this->db->like($unique_column, $search);
+        }
+        $row_list = $this->db->group_by($unique_column)
+            ->limit($limit, $offset)
+            ->order_by('id', 'ASC')
+            ->get($tablename)
+            ->result();
+
+        $columns_list = $this->SitefunctionIot->tableFieldList("data_model_" . $data_model_id);
+
+        $tags_list = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence')
+            ->from('data_model_tags')
+            ->where('data_model_id', $data_model_id)
+            ->where('disp_status', 1)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+
+        $this->load->library('pagination');
+        $config['base_url'] = site_url('admin/data/model/lineup/' . $data_model_id);
+        $config['total_rows'] = $total_rows;
+        $config['per_page'] = $limit;
+        $config['page_query_string'] = TRUE;
+        $config['query_string_segment'] = 'page';
+        $config['reuse_query_string'] = TRUE;
+        $this->pagination->initialize($config);
+        $pagination_links = $this->pagination->create_links();
+
+        return [
+            'row_list' => $row_list,
+            'total_rows' => $total_rows,
+            'unique_column' => $unique_column,
+            'columns_list' => $columns_list,
+            'tags_list' => $tags_list,
+            'pagination_links' => $pagination_links,
+        ];
     }
 }

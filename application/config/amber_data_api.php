@@ -16,6 +16,11 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | - GET /api/v4/amber/Jhajjar-2/master-data
 | - GET /api/v4/amber/Jhajjar-2/machine/latest-data
 | - GET /api/v4/amber/Jhajjar-2/machine/history-data
+|
+| Addendum A production context (Option B — 3 routes):
+| - GET /api/v4/amber/production/runs
+| - GET /api/v4/amber/shifts
+| - GET /api/v4/amber/downtime
 */
 $config['amber_client_id']     = 'amber_external';
 $config['amber_client_secret'] = 'AmbrClnt9xP2vL7nM8wR4tY6uI1oH3jK0sDfG6cB';
@@ -24,13 +29,29 @@ $config['amber_token_ttl']     = 86400; // 1 day in seconds
 
 $config['amber_companies'] = [
     'Jhajjar-1' => [
-        'company_id' => 192,
-        'module_ids' => [1410, 1416],
+        'company_id'              => 192,
+        'module_ids'              => [1410, 1416],
+        'plant_id'                => 'JHAJJAR_1',
+        'production_module_ids'   => [1415, 1410, 1416],
+        'production_data_tables'  => ['tbl_amber_plan_production_data', 'tbl_amber_plan_production_data_1415'],
     ],
     'Jhajjar-2' => [
-        'company_id' => 184,
-        'module_ids' => [1321, 1322],
+        'company_id'              => 184,
+        'module_ids'              => [1321, 1322],
+        'plant_id'                => 'JHAJJAR_2',
+        'production_module_ids'   => [1321, 1322],
+        'production_data_tables'  => ['tbl_amber_plan_production_data', 'tbl_amber_plan_production_data_1407'],
     ],
+];
+
+$config['amber_production'] = [
+    'timezone'                 => 'Asia/Kolkata',
+    'quantity_unit'            => 'units',
+    'cursor_default_limit'     => 1000,
+    'cursor_max_limit'         => 10000,
+    'process_hold_reason_ids'  => [123456],
+    'machine_id_prefix'        => 'M',
+    'machine_group_prefix'     => 'MG',
 ];
 
 $config['amber_history_default_limit'] = 1000;

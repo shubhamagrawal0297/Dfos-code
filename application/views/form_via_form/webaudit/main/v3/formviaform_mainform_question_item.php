@@ -1817,12 +1817,12 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 document.addEventListener('DOMContentLoaded', function() { //#Pending
                                     var inputElement = document.querySelector('#numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
                                     checkFormValidation(inputElement, {
-                                            is_answer_remark_required: <?= $value->is_answer_remark_required; ?>,
-                                            is_number_range: <?= $value->is_number_range; ?>,
-                                            number_min_range: <?= $value->number_min_range; ?>,
-                                            number_max_range: <?= $value->number_max_range; ?>,
-                                            question_id: <?= $value->fvf_main_field_id; ?>,
-                                            is_nc_flag: <?= $value->is_nc_flag; ?>
+                                            is_answer_remark_required: '<?= $value->is_answer_remark_required; ?>',
+                                            is_number_range: '<?= $value->is_number_range; ?>',
+                                            number_min_range: '<?= $value->number_min_range; ?>',
+                                            number_max_range: '<?= $value->number_max_range; ?>',
+                                            question_id: '<?= $value->fvf_main_field_id; ?>',
+                                            is_nc_flag: '<?= $value->is_nc_flag; ?>'
                                         },
                                         '<?= !empty($validation_fields) ? json_encode($validation_fields) : "" ?> ',
                                         '<?= $uniqueSectionCount ?>',
