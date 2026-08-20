@@ -1101,6 +1101,10 @@ class UserController extends REST_Controller
         $lastname = trim($this->input->post("lastname"));
         $user_avatar = trim($this->input->post("user_avatar"));
         $selected_module_id = trim($this->input->post("selected_module_id"));
+        //@kiran@24072026#mobileOtpLogin - Optional mobile + country code on edit profile
+        $mobile_number = trim((string) $this->input->post('mobile_number'));
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== '' ? preg_replace('/\D/', '', $mobile_number) : '';
 
         if (isset($user_id) && $user_id != '') {
             $headers = $this->input->request_headers();
@@ -1117,13 +1121,55 @@ class UserController extends REST_Controller
                     }
 
                     if ($firstname != '') {
-                        //$update_data['firstname'] = $firstname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
+                        $update_data['firstname'] = $firstname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
                     }
                     if ($lastname != '') {
-                        //$update_data['lastname'] = $lastname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
+                        $update_data['lastname'] = $lastname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
                     }
 
                     $update_data['selected_module_id'] = $selected_module_id;
+
+                    //@kiran@24072026#mobileOtpLogin - Update mobile/country only when both are sent; uniqueness then
+                    if ($mobile_number !== '' && $country_code !== '') {
+                        $mobileValidation = validate_mobile_number($country_code, $mobile_number, [
+                            'require_country_code' => true,
+                        ]);
+                        if ($mobileValidation !== true) {
+                            $this->response([
+                                'status'  => 'error',
+                                'message' => $mobileValidation,
+                                'Root'    => (object) $user_id,
+                            ], 200);
+                        }
+
+                        //@kiran@28072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
+                        $currentUser = $this->db->select('user_role, company_id')
+                            ->from('users')
+                            ->where('user_id', $user_id)
+                            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                            ->limit(1)
+                            ->get()
+                            ->row();
+
+                        if ($this->User->isMobileNumberAlreadyInUse(
+                            $mobile_number,
+                            $user_id,
+                            $currentUser ? $currentUser->user_role : null,
+                            $currentUser ? $currentUser->company_id : null
+                        )) {
+                            $this->response([
+                                'status'  => 'error',
+                                'message' => 'This mobile number is already in use.',
+                                'Root'    => (object) $user_id,
+                            ], 200);
+                        }
+
+                        $update_data['mobile_number'] = $mobile_number;
+                        $update_data['country_code']  = $country_code;
+                    }else{
+                        $update_data['mobile_number'] = '';
+                        $update_data['country_code']  = '';
+                    }
 
                     $up_res = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_data);
 
