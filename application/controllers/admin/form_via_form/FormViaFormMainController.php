@@ -105,7 +105,7 @@ class FormViaFormMainController extends CI_Controller
     public function formViaFormMainDelete_28082025()
     {
         //Validate CSRF token //@mitesh@30102024
-        validateCsrf("custom_csrf_token_view_controls");
+        //validateCsrf("custom_csrf_token_view_controls");
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
@@ -1335,7 +1335,7 @@ class FormViaFormMainController extends CI_Controller
     public function formViaFormMainDelete()
     {
         // Validate CSRF token
-        validateCsrf("custom_csrf_token_view_controls");
+        //validateCsrf("custom_csrf_token_view_controls");
 
         // Validate module access
         $this->UrlAccessModel->validateModuleAccess();

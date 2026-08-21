@@ -434,8 +434,8 @@ class FormViaFormGuiNewController extends CI_Controller
         }
 
         //@mitesh@30102024
-        $token = generate_csrf_token("custom_csrf_token_view_controls");
-        $this->data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_view_controls");
+        //$this->data['csrf'] = $token;
         $user_data = $this->session->userdata("is_user_logged_in");
         $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
         if (isset($selected_theme) && $selected_theme == 2) {

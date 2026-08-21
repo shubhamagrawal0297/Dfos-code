@@ -13,7 +13,7 @@ class UserNewController extends CI_Controller
     public function profile_store()
     {
         // CSRF Validation
-        validateCsrf("custom_csrf_token_user_controller");
+        //validateCsrf("custom_csrf_token_user_controller");
 
         // Check login
         $session = $this->session->userdata("is_user_logged_in");
@@ -113,7 +113,7 @@ class UserNewController extends CI_Controller
     public function changePasswordStore()
     {
         // CSRF Validation
-        validateCsrf("custom_csrf_token_user_controller");
+        //validateCsrf("custom_csrf_token_user_controller");
 
         // Check login
         $session = $this->session->userdata("is_user_logged_in");
@@ -240,8 +240,8 @@ class UserNewController extends CI_Controller
     }
 
     public function mandatoryNewPassword($encrypt_user_id){
-        $token = generate_csrf_token("custom_csrf_token_user_controller");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_user_controller");
+        //$data['csrf'] = $token;
         $data['user_id'] = $encrypt_user_id;
         $this->load->view("login/mandatory_password", $data);
     }
@@ -249,7 +249,7 @@ class UserNewController extends CI_Controller
     public function mandatoryNewPasswordStore()
     {
         // CSRF Protection
-        validateCsrf("custom_csrf_token_user_controller");
+        //validateCsrf("custom_csrf_token_user_controller");
 
         // Get user_id from session (Prevent IDOR)
         $user_id = $this->session->userdata('user_id');

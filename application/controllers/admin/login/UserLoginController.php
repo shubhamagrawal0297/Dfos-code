@@ -502,8 +502,8 @@ class UserLoginController extends CI_Controller
             redirect("admin/dashboard", 'refresh');
         } else {
             //Generate Custom Csrf Token
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
             $this->load->view('login/register', $data);
         }
     }
@@ -511,7 +511,7 @@ class UserLoginController extends CI_Controller
     public function registerUserStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
         // Load form validation library
         $this->load->library('form_validation');
         // Set validation rules for text input
@@ -537,8 +537,8 @@ class UserLoginController extends CI_Controller
         // Check if validation is successful
         if ($this->form_validation->run() == FALSE) {
             // Validation failed, show errors
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
             $this->load->view('login/register', $data);
         } else {
             $company_name = clean_string(trim($this->input->post('company_name')));
@@ -837,8 +837,8 @@ class UserLoginController extends CI_Controller
                 $this->session->set_flashdata('error', $this->input->get('returnMsg'));
             endif;
             //end
-            $token = generate_csrf_token("custom_csrf_token_forgot_password");
-            $data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_forgot_password");
+            //$data['csrf'] = $token;
             $this->load->view('login/forgot_password',$data);
         }
     }
@@ -893,8 +893,8 @@ class UserLoginController extends CI_Controller
         $data['user_id_new'] = $encrypt_user_id; //@kiran@10022026#impSecurityResetpassword
 
         //Generate Custom Csrf Token
-        $token = generate_csrf_token("custom_csrf_token_login_controller");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_login_controller");
+        //$data['csrf'] = $token;
         // $this->load->view('user/login/mandatory_new_password', $data);
         $this->load->view('login/mandatory_new_password', $data); //@mitesh@19112024 - New page for 90 day password page
     }
@@ -902,7 +902,7 @@ class UserLoginController extends CI_Controller
     public function newPasswordStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
         
         // print_r($this->input->post());
         $user_id = $this->input->post("user_id");
@@ -963,7 +963,7 @@ class UserLoginController extends CI_Controller
     public function forgetPassword()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_forgot_password");
+        //validateCsrf("custom_csrf_token_forgot_password");
         
         // Allow POST only
         if ($this->input->method(TRUE) !== 'POST') {

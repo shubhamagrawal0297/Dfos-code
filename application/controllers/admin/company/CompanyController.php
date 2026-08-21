@@ -666,8 +666,8 @@ class CompanyController extends CI_Controller {
         $data['company_list'] = $this->CompanyModel->getCompanyList("companies","inActive");
         
         //@mitesh@29102024 - CSRF Token Added
-        $token = generate_csrf_token("custom_csrf_token_company_list");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_company_list");
+        //$data['csrf'] = $token;
 
         $this->load->view('company/company_list_inactive',$data);
     }
@@ -686,7 +686,7 @@ class CompanyController extends CI_Controller {
     public function deleteCompanyData(){
 
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_company_list"); //@mitesh@29102024
+        //validateCsrf("custom_csrf_token_company_list"); //@mitesh@29102024
         
         $company_id = $this->Sitefunction->decrypt($this->input->post('company_id'));
         if($company_id){
