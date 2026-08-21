@@ -97,7 +97,10 @@
 	//@bhavesh@19032026#newvapt2026 - CSRF token for ajax requests
 	// Robust Universal CSRF Token Injection
 	(function() {
-		var csrfName = '<?= $this->security->get_csrf_token_name(); ?>';
+		// var csrfName = '<?= $this->security->get_csrf_token_name(); ?>';
+		// var csrfCookieName = '<?= $this->config->item("csrf_cookie_name"); ?>';
+
+		var csrfName = '<?= $this->config->item("csrf_token_name"); ?>';
 		var csrfCookieName = '<?= $this->config->item("csrf_cookie_name"); ?>';
 		
 		function getCsrfHash() {
