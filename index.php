@@ -1,5 +1,43 @@
 <?php
 ob_start(); // Start output buffering// Rest of the CI index.php code
+
+//@kiran@14082026#env_variable_credentials
+$envFile = __DIR__ . '/.env';
+if (is_readable($envFile)) {
+    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#') {
+            continue;
+        }
+        if (strpos($line, '=') === false) {
+            continue;
+        }
+        list($name, $value) = explode('=', $line, 2);
+        $name = trim($name);
+        $value = trim($value);
+        if ($value !== '' && ($value[0] === '"' || $value[0] === "'")) {
+            $quote = $value[0];
+            if (substr($value, -1) === $quote) {
+                $value = substr($value, 1, -1);
+            }
+        }
+        putenv($name . '=' . $value);
+        $_ENV[$name] = $value;
+    }
+}
+
+if (!function_exists('env')) {
+    function env($key, $default = '')
+    {
+        if (array_key_exists($key, $_ENV) && $_ENV[$key] !== '') {
+            return $_ENV[$key];
+        }
+        $value = getenv($key);
+        return ($value !== false && $value !== '') ? $value : $default;
+    }
+}
+//end@kiran@14082026#env_variable_credentials
+
 /**
  * CodeIgniter
  *
