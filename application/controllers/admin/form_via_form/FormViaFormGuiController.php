@@ -427,7 +427,7 @@ class FormViaFormGuiController extends CI_Controller
         // echo '<pre>';print_r($_REQUEST);exit;
         $this->db->trans_start();
         $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
-        $flowdata = $this->input->post("flowdata");
+        $flowdata = $this->input->post("flowdata", FALSE);
         // $module_id_new = $this->input->post("module_id");
         $module_id_new = $this->module_id;
         clearstatcache();
