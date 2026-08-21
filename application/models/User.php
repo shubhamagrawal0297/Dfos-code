@@ -1316,13 +1316,21 @@ class User extends CI_Model
 
         $this->session->set_userdata('user_logs', array('logged_user_id' => $usrid));
 
+        $mandatoryPasswordRedirect = $this->getMandatoryPasswordLoginRedirect($login_data);
+        if ($mandatoryPasswordRedirect === true) {
+            return;
+        }
+        if (is_string($mandatoryPasswordRedirect)) {
+            return $mandatoryPasswordRedirect;
+        }
+
         #Check if referrer_url (Previous url before login page) was set or nor
         $referrer_url = $this->session->userdata('referrer_url');
 
         //@kiran@10022026#impSecurityResetpassword
-        if ($referrer_url && strpos($referrer_url, 'user/resetpassword') !== false) {
-            redirect('admin/dashboard');
-            exit;
+        if ($referrer_url && $this->isPasswordResetReferrer($referrer_url)) {
+            $this->session->unset_userdata('referrer_url');
+            $referrer_url = '';
         }
         //end@kiran
 
@@ -1478,6 +1486,43 @@ class User extends CI_Model
             }
             //@end
         }
+    }
+
+    private function getMandatoryPasswordLoginRedirect($login_data)
+    {
+        if (!empty($this->session->userdata('is_sociallogin'))) {
+            return false;
+        }
+        if (empty($login_data->is_new_password) || $login_data->is_new_password != 1) {
+            return false;
+        }
+        if (isset($login_data->user_role) && (int) $login_data->user_role <= 2) {
+            return false;
+        }
+
+        $this->session->unset_userdata('referrer_url');
+        $this->session->set_flashdata('success', 'Your session has expired. Please change your password for your account security.');
+        if (empty($login_data->type)) {
+            redirect('admin/mandatoryPasswordAlert/');
+            return true;
+        }
+        return site_url('admin/mandatoryPasswordAlert/');
+    }
+
+    private function isPasswordResetReferrer($referrer_url)
+    {
+        $staleParts = array(
+            'user/resetpassword',
+            'user/reset/mandatorypassword',
+            'user/reset/newpassword',
+            'admin/mandatoryPasswordAlert',
+        );
+        foreach ($staleParts as $part) {
+            if (strpos($referrer_url, $part) !== false) {
+                return true;
+            }
+        }
+        return false;
     }
     //@end
 

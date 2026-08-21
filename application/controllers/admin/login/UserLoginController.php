@@ -37,7 +37,11 @@ class UserLoginController extends CI_Controller
         $excludedUrlPatterns = [
             'query/view_file/ems',
             'query/view_file/filter',
-            'query/view_file/iot'
+            'query/view_file/iot',
+            'admin/mandatoryPasswordAlert',
+            'user/reset/mandatorypassword',
+            'user/reset/newpassword',
+            'user/resetpassword'
         ];
         $shouldExclude = false;
         // Check endpoint exclusion
@@ -410,7 +414,8 @@ class UserLoginController extends CI_Controller
 
         //Delete all cookies and session @mitesh@05122024
         delete_cookie('get_ttm_previous_url_cookie');
-        $this->session->set_userdata('referrer_url', '');
+        $this->session->unset_userdata('referrer_url');
+        $this->session->unset_userdata('is_sociallogin');
 
         // Regenerate the session ID
         $this->session->sess_regenerate();
