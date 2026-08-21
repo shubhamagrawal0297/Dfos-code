@@ -58,7 +58,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                   </button>
                 </div>
                 <form method="post" action="<?=site_url();?>admin/ncreport/taskupdate" enctype="multipart/form-data">
-                  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 	<input type="hidden" name="audit_id" value="<?=$value->audit_id;?>">
                 	<input type="hidden" name="task_responsibility_id_old" value="<?=$value->task_responsibility_id;?>">
 	                <div class="modal-body">

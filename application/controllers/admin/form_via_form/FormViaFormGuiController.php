@@ -178,8 +178,12 @@ class FormViaFormGuiController extends CI_Controller
     {
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
-        
+
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id,'create');
+
         $totalCountLists = $this->FormViaFormMainModel->formViaFormMainListCount(array("company_id" => $this->company_id, "module_id" => $this->module_id));
         if (!$fvf_main_form_id) {
 
@@ -436,6 +440,9 @@ class FormViaFormGuiController extends CI_Controller
             exit();
         endif;
         //End@kiran
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess(0,'create');
 
         foreach ($_POST['main_node'] as $key => $value) {
             //checking main form assign user

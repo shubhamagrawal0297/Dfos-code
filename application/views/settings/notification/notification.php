@@ -26,7 +26,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                     <?php $this->load->view("layout/flash_messages"); ?>
                     <form name="form2" id="form2" method="post" id="notificaiton_form" action="<?=site_url();?>admin/custom/notification/sent">
 
-                        <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                         
                         <input type="hidden" name="tablename" parsley-trigger="change" required id="tablename" value="notification" form="form2">
                     </form>

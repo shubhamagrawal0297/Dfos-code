@@ -39,7 +39,7 @@
 </style>
 
 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/digital-twin-new/shift-add-store" id="submit_shift">
-	<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+	<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	<?php if (isset($shift_edit->shift_id)) { ?>
 		<input type="hidden" name="shift_id" value="<?= $shift_edit->shift_id; ?>">
 	<?php } ?>

@@ -129,7 +129,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         <div class="m-portlet__body">
 	        <?php $this->load->view("layout/flash_messages"); ?>
 	        <form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm" action="<?=site_url('admin/audit/resource_audit/ResourceAuditWebController/store_audit')?>" novalidate="novalidate">
-	          	<input type="hidden" id="csrf_token_id" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" id="csrf_token_id" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	          	<input type="hidden" name="location_id" value="<?=!empty($location) ? $location->location_id : 0;?>">
 	          	<input type="hidden" name="id" value="<?=$edit_data->id ?? 0;?>" >
 

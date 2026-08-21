@@ -36,6 +36,14 @@ $hook['post_controller_constructor'][] = array(
     'filepath' => 'hooks'
 );
 
+//@kiran@25022026#newvapt2026 - Sanitize all input data
+$hook['post_controller_constructor'][] = array(
+    'class'    => 'SecurityHook',
+    'function' => 'handleSecurity',
+    'filename' => 'SecurityHook.php',
+    'filepath' => 'hooks'
+);
+
 //@gunjan@08102024 - #vaptreport - Application is Vulnerable to Session Fixation
 // $hook['post_controller_constructor'][] = array(
 //     'class'    => 'SessionFixationHook',
@@ -43,3 +51,12 @@ $hook['post_controller_constructor'][] = array(
 //     'filename' => 'SessionFixationHook.php',
 //     'filepath' => 'hooks',
 // );
+
+
+//@bhavesh@25032026#newvapt2026 - Application is vulnerable to Open Redirection
+$hook['post_controller_constructor'][] = array(
+    'class'    => 'GlobalRedirectSecurity',
+    'function' => 'process',
+    'filename' => 'GlobalRedirectSecurity.php',
+    'filepath' => 'hooks'
+);

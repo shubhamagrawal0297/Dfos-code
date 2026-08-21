@@ -1391,14 +1391,16 @@ class CompanyController extends CI_Controller {
                 "updated_at" => CURRENT_DATETIME
             );
             if(!empty($industry_id)){
-                $this->db->update('industries',$dataArray,array('industry_id' => $industry_id));
+                //$this->db->update('industries',$dataArray,array('industry_id' => $industry_id));
+                $this->Sitefunction->updateData('industries','industry_id',$industry_id,$dataArray);
                 $this->session->set_flashdata('success', 'Updated Successfully.');
             }
             else
             {
                 $dataArray['user_id'] = $this->user_id;
                 $dataArray['created_at'] = CURRENT_DATETIME;
-                $this->db->insert('industries',$dataArray);
+                //$this->db->insert('industries',$dataArray);
+                $this->Sitefunction->insertData('industries',$dataArray);
                 $this->session->set_flashdata('success', 'Added Successfully.');
             }
         }

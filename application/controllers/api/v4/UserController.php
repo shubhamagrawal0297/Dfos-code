@@ -27,7 +27,8 @@ class UserController extends REST_Controller
     {
         $email = $this->input->post('email_encrypted');
 
-        $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e'; // Replace this with the same key used for encryption
+        $key = ''; // Replace this with the same key used for encryption
+        $key = $this->User->getDataEncryptKey();
 
         // Decrypt the email
         list($encryptedEmailData, $emailIv) = explode('::', base64_decode($email), 2);
@@ -72,7 +73,9 @@ class UserController extends REST_Controller
         $dataValue = $this->input->post('dataValue');
 
         //$key = bin2hex(random_bytes(32));
-        $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e'; // Replace this with the same key used for encryption
+        $key = ''; // Replace this with the same key used for encryption
+
+        $key = $this->User->getDataEncryptKey();
 
         // Decrypt the email
         list($encryptedEmailData, $emailIv) = explode('::', base64_decode($email), 2);

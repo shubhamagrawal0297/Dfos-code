@@ -107,6 +107,7 @@
 						2) Use m-form--state class to highlight input control borders on form validation
 					-->
 	            <form class="m-form m-form--label-align-left- m-form--state-" id="m_form">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 	              <!--begin: Form Body -->
 	              <div class="m-portlet__body">
 	                <!--begin: Form Wizard Step 1-->

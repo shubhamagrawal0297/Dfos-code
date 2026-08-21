@@ -279,7 +279,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addKPILabel');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" id="module_id" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" id="resource_id" name="resource_id" value="<?=$resource_id;?>">
@@ -623,7 +623,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addGraphLabel');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -816,7 +816,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/dynamicTagGraphAdd');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -998,7 +998,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addAnkTagLabel');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -1207,7 +1207,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addLimitGraph');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -1275,7 +1275,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addSPC');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -1423,7 +1423,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addSPC');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -1572,7 +1572,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addTopFill');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -1643,7 +1643,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addUnitGraph');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -1825,7 +1825,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addUnitGraph');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -1999,7 +1999,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addNewBooleanKPIReport');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -2190,7 +2190,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addBooleanTagLabel');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -2395,7 +2395,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addBooleanTag');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -2516,7 +2516,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addStatusBlinkTag');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
@@ -2626,7 +2626,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addStatusKPI');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">

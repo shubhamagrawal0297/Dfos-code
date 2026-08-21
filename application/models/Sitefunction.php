@@ -592,7 +592,7 @@ class SiteFunction extends CI_Model
             if ($key == "csrf_token") {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)):
+            if (!in_array($key, $exclude_fields) && is_string($value)):
                 if ($value !== NULL): //@kiran@11082023
                     $value = trim(strip_tags($value));
                 endif;
@@ -612,7 +612,7 @@ class SiteFunction extends CI_Model
         }
         return $this->db->insert_id();
     }
-
+    
     public function updateData($table, $id_field_name, $id, $data1)
     {
         //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
@@ -622,7 +622,7 @@ class SiteFunction extends CI_Model
             if ($key == "csrf_token") {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)):
+            if (!in_array($key, $exclude_fields) && is_string($value)):
                 if ($value !== NULL): //@kiran@11082023
                     $value = trim(strip_tags($value));
                 endif;

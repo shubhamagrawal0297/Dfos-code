@@ -24,7 +24,7 @@ $this->load->view("layout/header");
                 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/facilities/store">
                     
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     
                     <?php if(isset($id)) { ?>
                         <input type="hidden" name="id" value="<?=$id;?>">
