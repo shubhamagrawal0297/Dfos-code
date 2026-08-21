@@ -582,6 +582,7 @@ $this->load->view("layout/header");
     
     <div class="row">
         <div class="col-md-12">
+        <?php $this->load->view("layout/flash_messages"); ?>
             <div class="m-portlet m-portlet--mobile bg-white user-table-portlet" id="user-table-container" style="display: none;">
                 <div class="m-portlet__body">
            <!--  <button type="button" class="btn btn-primary" id="btnAddUser" style="float:right;margin-bottom: 4px;">Add User</button>

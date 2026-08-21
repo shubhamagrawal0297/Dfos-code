@@ -304,6 +304,65 @@ if (!function_exists('validate_password')) {
 }
 //@end
 
+//@kiran@27072026#mobileOtpLogin - Shared mobile validation by country dial code
+if (!function_exists('normalize_mobile_number')) {
+    /**
+     * Strip a mobile number down to digits only.
+     *
+     * @param string $mobile_number
+     * @return string
+     */
+    function normalize_mobile_number($mobile_number)
+    {
+        return preg_replace('/\D/', '', (string) $mobile_number);
+    }
+}
+
+if (!function_exists('validate_mobile_number')) {
+    /**
+     * Validate mobile number length based on country dial code.
+     * - +91 (or empty country code): exactly 10 digits
+     * - Other country codes: 6-15 digits
+     *
+     * @param string $country_code e.g. +91
+     * @param string $mobile_number Raw or digit-only mobile number
+     * @param array  $options {
+     *   @type bool $required Require a non-empty mobile number. Default false.
+     *   @type bool $require_country_code Require country code when mobile is present. Default false.
+     * }
+     * @return true|string Returns true if valid, or an error message if invalid.
+     */
+    function validate_mobile_number($country_code, $mobile_number, array $options = [])
+    {
+        $required = !empty($options['required']);
+        $requireCountryCode = !empty($options['require_country_code']);
+        $country_code = trim((string) $country_code);
+        $digits = normalize_mobile_number($mobile_number);
+
+        if ($digits === '') {
+            return $required ? 'Please enter a valid mobile number.' : true;
+        }
+
+        if ($requireCountryCode && $country_code === '') {
+            return 'Please select a country code for the mobile number.';
+        }
+
+        if ($country_code === '+91' || $country_code === '') {
+            if (strlen($digits) !== 10) {
+                return 'Please enter a valid 10-digit mobile number.';
+            }
+            return true;
+        }
+
+        if (strlen($digits) < 6 || strlen($digits) > 15) {
+            return 'Please enter a valid mobile number.';
+        }
+
+        return true;
+    }
+}
+//@end
+
 if (!function_exists('generate_csrf_token')) {
 
     function generate_csrf_token($name = "custom_csrf_token", $time = 3600)

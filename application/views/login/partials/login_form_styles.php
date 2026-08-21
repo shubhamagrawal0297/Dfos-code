@@ -535,3 +535,63 @@
 				margin-top: 1.25rem;
 			}
 		}
+
+		/* @kiran@23072026 - Fix "Welcome back" heading getting clipped on short viewports
+		   (e.g. 1265x585). Vertical centering pushes overflowing content above the fold with
+		   no way to scroll back up to it, so on short screens we top-align instead and shrink
+		   spacing so the form fits (or scrolls cleanly downward only). */
+		@media (min-width: 1025px) and (max-height: 700px) {
+			.login-form-panel {
+				justify-content: flex-start;
+				padding-top: 1.25rem;
+				padding-bottom: 1.25rem;
+			}
+
+			.login-welcome-title {
+				font-size: 1.5rem;
+				margin-bottom: 0.25rem;
+			}
+
+			.login-welcome-subtitle {
+				margin-bottom: 0.75rem;
+			}
+
+			.login-flash-wrap {
+				margin-bottom: 0.5rem;
+			}
+
+			.login-field-group {
+				margin-bottom: 0.625rem;
+			}
+
+			.login-field-label {
+				margin-bottom: 0.25rem;
+			}
+
+			.login-options-row {
+				margin: 0 0 0.875rem;
+			}
+
+			.login-input-wrap input,
+			.login-field-input,
+			.login-submit-btn,
+			.login-outline-btn {
+				height: 42px;
+			}
+
+			.login-social-btn {
+				height: 38px;
+			}
+
+			.login-or-divider {
+				margin: 0.75rem 0;
+			}
+
+			.login-footer-stack {
+				margin-top: 0.75rem;
+			}
+
+			.login-footer-divider {
+				margin: 0.75rem 0 0.625rem;
+			}
+		}
