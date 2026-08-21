@@ -66,9 +66,23 @@
                     //return ' M '+ line_x +' '+ line_y + ' q ' + (x-line_x)/2 + ' ' + (y-line_y) + ' '   + (x-line_x) +' ' + (y-line_y) ;
             }
         }
-        <?php if(!empty($edit_data)) : ?>
-            editor.drawflow = <?=($edit_data->flowdata);?>
-        <?php endif;?>
+        <?php
+        $flowdataLoaded = false;
+        if (!empty($edit_data) && !empty($edit_data->flowdata)) :
+            $flowdataRaw = $edit_data->flowdata;
+            $flowdataDecoded = json_decode($flowdataRaw);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $flowdataDecoded = json_decode(stripslashes($flowdataRaw));
+            }
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $flowdataDecoded = json_decode(html_entity_decode($flowdataRaw, ENT_QUOTES, 'UTF-8'));
+            }
+            if (json_last_error() === JSON_ERROR_NONE && $flowdataDecoded !== null) :
+                $flowdataLoaded = true;
+            ?>
+            editor.drawflow = <?= json_encode($flowdataDecoded, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); ?>;
+        <?php endif;
+        endif; ?>
        
         //Rules for editor -- defined by Mitesh
         var editorRules = <?=json_encode($editorRules)?>;
@@ -1600,4 +1614,38 @@
             }
         });   
     }
+
+    <?php if (!empty($edit_data)) : ?>
+    (function recoverMissingWorkflowCanvas() {
+        var moduleData = editor.drawflow.drawflow[editor.module].data || {};
+        var hasMainForm = false;
+
+        for (var nodeId in moduleData) {
+            if (moduleData.hasOwnProperty(nodeId) && moduleData[nodeId].class === 'main_form') {
+                hasMainForm = true;
+                break;
+            }
+        }
+
+        if (!hasMainForm) {
+            var parentNodeNo = <?= !empty($edit_data->parent_node_no) ? (int) $edit_data->parent_node_no : 1 ?>;
+            nodeNumber = parentNodeNo > 0 ? parentNodeNo - 1 : 0;
+            totalCut = parentNodeNo > 0 ? parentNodeNo : 1;
+
+            var drawflowEl = document.getElementById('drawflow');
+            if (drawflowEl) {
+                var rect = drawflowEl.getBoundingClientRect();
+                addNodeToDrawFlow('main_form', rect.left + (rect.width / 2), rect.top + 120);
+                console.warn('Workflow canvas was empty or corrupt — main form node recreated. Review the workflow and click Commit to save.');
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Workflow restored',
+                        text: 'Saved workflow data was invalid. A main form node was recreated — please review your workflow and click Commit to save.'
+                    });
+                }
+            }
+        }
+    })();
+    <?php endif; ?>
 </script>

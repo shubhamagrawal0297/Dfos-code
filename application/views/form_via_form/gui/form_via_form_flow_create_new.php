@@ -378,7 +378,7 @@
                 <?php endif;?>
             </div>
             <?php $this->load->view("layout/flash_messages"); ?>
-            <form id="createFlow" action="<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainStoreNew" method="post" />
+            <form id="createFlow" action="<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainStoreNew" method="post">
 
                 <input type="hidden" name="csrf_token"
                                                         value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -2828,7 +2828,7 @@
         $("#error_messages").text("");
          var flowdata = JSON.stringify(editor.export(), null,4);
          $('#flowdata').val(flowdata);
-         var formdata = $('form').serialize();
+         var formdata = $('#createFlow').serialize();
          var url = $("#createFlow").attr("action");
 
          //var csrf_token = '<?=$this->security->get_csrf_hash();?>';
@@ -2902,8 +2902,29 @@
         $is_ncclose_mandatory_value = 0;
         $is_hira_checksheet_value = 0;
 
-        $main_user_node_arr = explode('_', $edit_data->user_node);
-        $main_approver_node_arr = explode('_', $edit_data->approver_node);
+        $main_user_node_arr = explode('_', (string) ($edit_data->user_node ?? ''));
+        $main_approver_node_arr = explode('_', (string) ($edit_data->approver_node ?? ''));
+
+        $main_form_node_number = '';
+        if (!empty($edit_data->flowdata)) {
+            $flowArr = json_decode($edit_data->flowdata, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $flowArr = json_decode(stripslashes($edit_data->flowdata), true);
+            }
+            if (is_array($flowArr) && !empty($flowArr['drawflow'])) {
+                foreach ($flowArr['drawflow'] as $moduleData) {
+                    if (empty($moduleData['data']) || !is_array($moduleData['data'])) {
+                        continue;
+                    }
+                    foreach ($moduleData['data'] as $nodeId => $node) {
+                        if (($node['class'] ?? '') === 'main_form') {
+                            $main_form_node_number = (string) $nodeId;
+                            break 2;
+                        }
+                    }
+                }
+            }
+        }
 
         if($edit_data->is_sequence_wise_audit == 1){
           $is_sequence_wise_audit_value = 1;?>
@@ -2958,8 +2979,17 @@
           }
         <?php }*/ ?>
 
-        var main_form_node_no = $('[name="main_form_name[]"]').parents('.drawflow-node').attr('id');
-        var node_number_main = main_form_node_no.split('-');
+        var main_form_node_no = $('.drawflow-node.main_form').first().attr('id');
+        if (!main_form_node_no) {
+            main_form_node_no = $('[name="main_form_name[]"]').closest('.drawflow-node').attr('id');
+        }
+        if (!main_form_node_no && '<?= $main_form_node_number ?>') {
+            main_form_node_no = 'node-<?= $main_form_node_number ?>';
+        }
+        var node_number_main = main_form_node_no ? main_form_node_no.split('-') : [];
+        if (!node_number_main[1]) {
+            console.warn('Main form node not found in workflow canvas.');
+        } else {
 
         $('[name="main_form_name[]"]').attr('value','<?= $checksheetTitle;?>');
         $('[name="main_form_name[]"]').attr('autocomplete','one-time-code'); /* @maulik@18092024 ##disableautofill */
@@ -3098,6 +3128,7 @@
         //console.log('testing '+node_number_main[1]);
         var questionAddHTML = '<a href="<?=site_url();?>admin/formviaform/main/field/sections/<?=$edit_data->fvf_main_form_id;?>" class="btn btn-success" title="Add Question" style="margin-top: 15px;" >Add Main Form Questions</a>';
           $('#node-'+node_number_main[1]).find('.model-body').append(questionAddHTML);
+        }
 
         <?php
         //echo '<pre>';
