@@ -1935,13 +1935,15 @@ Class ThingsConnectReportModel extends CI_Model
 
         /*
          * Filters only (do not change LEAD / break math):
-         * - CTE: fromdate (lower bound) + line_id
-         *   todate is NOT applied in scan_data so LEAD() can see the next scan
-         * - Candidates: todate + loss_seconds / shift-change (before LATERAL)
+         * - CTE: fromdate/todate + line_id
          * - Outer: search + pagination / count
          */
         $baseWhere = "WHERE 1=1";
-        if (!empty($fromdate)) {
+        if (!empty($fromdate) && !empty($todate)) {
+            $fromdate = $this->db->escape_str($fromdate);
+            $todate = $this->db->escape_str($todate);
+            $baseWhere .= " AND customer_label_created_at BETWEEN '{$fromdate} 00:00:00' AND '{$todate} 23:59:59'";
+        } elseif (!empty($fromdate)) {
             $fromdate = $this->db->escape_str($fromdate);
             $baseWhere .= " AND customer_label_created_at >= '{$fromdate} 00:00:00'";
         }
@@ -1950,36 +1952,14 @@ Class ThingsConnectReportModel extends CI_Model
             $baseWhere .= " AND line_name = '" . $line_id . "'";
         }
 
-        $candidateFilter = "WHERE loss_seconds > 300 AND is_shift_change = 0";
-        if (!empty($todate)) {
-            $todate = $this->db->escape_str($todate);
-            $candidateFilter .= " AND loss_start_time <= '{$todate} 23:59:59'";
-        }
-        if (!empty($fromdate)) {
-            $candidateFilter .= " AND loss_start_time >= '{$fromdate} 00:00:00'";
-        }
-
-        $searchFilter = "";
+        $outerFilter = "";
         if (!empty($searchValue)) {
             $searchValueEscaped = $this->db->escape_like_str($searchValue);
-            $searchFilter .= " AND (
+            $outerFilter .= " AND (
                 ld.line_name LIKE '%{$searchValueEscaped}%'
                 OR ld.model LIKE '%{$searchValueEscaped}%'
                 OR ld.cus_shift LIKE '%{$searchValueEscaped}%'
             )";
-        }
-
-        $shiftDateFilter = "";
-        $shiftLineFilter = "";
-        if (!empty($fromdate)) {
-            $shiftFrom = $this->db->escape_str(date('Y-m-d', strtotime($fromdate . ' -1 day')));
-            $shiftDateFilter .= " AND DATE(shift_date) >= '{$shiftFrom}'";
-        }
-        if (!empty($todate)) {
-            $shiftDateFilter .= " AND DATE(shift_date) <= '{$todate}'";
-        }
-        if (!empty($line_id)) {
-            $shiftLineFilter = " AND line_name = '" . $line_id . "'";
         }
 
         $allowedOrder = [
@@ -2012,31 +1992,34 @@ Class ThingsConnectReportModel extends CI_Model
                     customer_label_created_at AS scan_time,
 
                     CASE
-                        WHEN cus_shift = 'B'
-                             AND HOUR(customer_label_created_at) < 9
-                        THEN DATE_SUB(DATE(customer_label_created_at), INTERVAL 1 DAY)
+                        WHEN cus_shift = 'B' AND HOUR(customer_label_created_at) < 9
+                            THEN DATE_SUB(DATE(customer_label_created_at), INTERVAL 1 DAY)
                         ELSE DATE(customer_label_created_at)
                     END AS shift_instance_date,
 
-                    LEAD(customer_label_created_at) OVER w AS next_scan_time,
+                    LEAD(customer_label_created_at) OVER (
+                        PARTITION BY line
+                        ORDER BY customer_label_created_at, Laser_wip
+                    ) AS next_scan_time,
 
-                    LEAD(cus_shift) OVER w AS next_cus_shift,
+                    LEAD(cus_shift) OVER (
+                        PARTITION BY line
+                        ORDER BY customer_label_created_at, Laser_wip
+                    ) AS next_cus_shift,
 
                     LEAD(
                         CASE
-                            WHEN cus_shift = 'B'
-                                 AND HOUR(customer_label_created_at) < 9
-                            THEN DATE_SUB(DATE(customer_label_created_at), INTERVAL 1 DAY)
+                            WHEN cus_shift = 'B' AND HOUR(customer_label_created_at) < 9
+                                THEN DATE_SUB(DATE(customer_label_created_at), INTERVAL 1 DAY)
                             ELSE DATE(customer_label_created_at)
                         END
-                    ) OVER w AS next_shift_instance_date
+                    ) OVER (
+                        PARTITION BY line
+                        ORDER BY customer_label_created_at, Laser_wip
+                    ) AS next_shift_instance_date
 
                 FROM dfos_picl.winding_line_tracebility
                 {$baseWhere}
-                WINDOW w AS (
-                    PARTITION BY line
-                    ORDER BY customer_label_created_at, Laser_wip
-                )
             ),
 
             shift_bounds AS
@@ -2045,11 +2028,9 @@ Class ThingsConnectReportModel extends CI_Model
                     line_name AS sb_line_name,
                     shift_name AS sb_shift_name,
                     DATE(shift_date) AS sb_shift_date,
-
                     MAX(
                         CASE
-                            WHEN overtime_start_time = '00:00:00'
-                                 OR overtime_end_time = '00:00:00'
+                            WHEN overtime_start_time = '00:00:00' OR overtime_end_time = '00:00:00'
                             THEN
                                 CASE
                                     WHEN working_end_time >= working_start_time
@@ -2065,11 +2046,9 @@ Class ThingsConnectReportModel extends CI_Model
                         END
                     ) AS effective_shift_end_dt
                 FROM dfos_picl.picl_shift_timing_winding
-                WHERE 1=1
-                  {$shiftDateFilter}
-                  {$shiftLineFilter}
                 GROUP BY line_name, shift_name, DATE(shift_date)
             ),
+
             loss_data AS
             (
                 SELECT
@@ -2086,6 +2065,7 @@ Class ThingsConnectReportModel extends CI_Model
                         COALESCE(sd.next_scan_time, DATE_ADD(NOW(), INTERVAL 330 MINUTE)),
                         COALESCE(sb.effective_shift_end_dt, DATE_ADD(NOW(), INTERVAL 330 MINUTE))
                     ) AS effective_loss_end,
+
                     TIMESTAMPDIFF(
                         SECOND,
                         sd.scan_time,
@@ -2094,21 +2074,20 @@ Class ThingsConnectReportModel extends CI_Model
                             COALESCE(sb.effective_shift_end_dt, DATE_ADD(NOW(), INTERVAL 330 MINUTE))
                         )
                     ) AS loss_seconds,
+
                     CASE
                         WHEN sd.next_scan_time IS NOT NULL
-                             AND (
-                                 sd.cus_shift != sd.next_cus_shift
-                                 OR sd.shift_instance_date != sd.next_shift_instance_date
-                             )
-                        THEN 1
-                        ELSE 0
+                             AND (sd.cus_shift != sd.next_cus_shift OR sd.shift_instance_date != sd.next_shift_instance_date)
+                        THEN 1 ELSE 0
                     END AS is_shift_change
+
                 FROM scan_data sd
                 LEFT JOIN shift_bounds sb
                     ON sb.sb_line_name = sd.line_name
                    AND sb.sb_shift_name = CONCAT('Shift-', sd.cus_shift)
                    AND sb.sb_shift_date = sd.shift_instance_date
             ),
+
             break_windows AS
             (
                 SELECT
@@ -2122,13 +2101,11 @@ Class ThingsConnectReportModel extends CI_Model
                         ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), break_end_time)
                     END AS break_end_dt
                 FROM dfos_picl.picl_shift_timing_winding
-                WHERE break_start_time IS NOT NULL
-                  AND break_start_time <> '00:00:00'
-                  AND break_end_time IS NOT NULL
-                  AND break_end_time <> '00:00:00'
-                  {$shiftDateFilter}
-                  {$shiftLineFilter}
+                WHERE break_start_time IS NOT NULL AND break_start_time <> '00:00:00'
+                  AND break_end_time   IS NOT NULL AND break_end_time   <> '00:00:00'
+
                 UNION ALL
+
                 SELECT
                     line_name,
                     shift_name,
@@ -2140,18 +2117,8 @@ Class ThingsConnectReportModel extends CI_Model
                         ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), ot_break_end_time)
                     END
                 FROM dfos_picl.picl_shift_timing_winding
-                WHERE ot_break_start_time IS NOT NULL
-                  AND ot_break_start_time <> '00:00:00'
-                  AND ot_break_end_time IS NOT NULL
-                  AND ot_break_end_time <> '00:00:00'
-                  {$shiftDateFilter}
-                  {$shiftLineFilter}
-            ),
-            loss_candidates AS
-            (
-                SELECT *
-                FROM loss_data
-                {$candidateFilter}
+                WHERE ot_break_start_time IS NOT NULL AND ot_break_start_time <> '00:00:00'
+                  AND ot_break_end_time   IS NOT NULL AND ot_break_end_time   <> '00:00:00'
             )
             SELECT
             " . ($isTotal ? "COUNT(*) AS total" : "
@@ -2162,38 +2129,41 @@ Class ThingsConnectReportModel extends CI_Model
                 ld.model,
                 ld.loss_start_time,
                 ld.loss_end_time,
-                SEC_TO_TIME(GREATEST(0, ld.loss_seconds - COALESCE(bw.overlap_seconds, 0))) AS loss_time,
-                COUNT(*) OVER() AS _dt_total
+                SEC_TO_TIME(GREATEST(0, ld.loss_seconds - COALESCE(bw.overlap_seconds, 0))) AS loss_time
             ") . "
-            FROM loss_candidates ld
+            FROM loss_data ld
+
             LEFT JOIN LATERAL
             (
-                SELECT
-                    SUM(
-                        GREATEST(
-                            0,
-                            TIMESTAMPDIFF(
-                                SECOND,
-                                GREATEST(ld.loss_start_time, bw.break_start_dt),
-                                LEAST(ld.effective_loss_end, bw.break_end_dt)
-                            )
+                SELECT SUM(
+                    GREATEST(0,
+                        TIMESTAMPDIFF(
+                            SECOND,
+                            GREATEST(ld.loss_start_time, bw.break_start_dt),
+                            LEAST(ld.effective_loss_end, bw.break_end_dt)
                         )
-                    ) AS overlap_seconds
+                    )
+                ) AS overlap_seconds
                 FROM break_windows bw
                 WHERE bw.bw_line_name = ld.line_name
                   AND bw.bw_shift_name = CONCAT('Shift-', ld.cus_shift)
                   AND bw.bw_shift_date = ld.Production_date
                   AND bw.break_start_dt < ld.effective_loss_end
-                  AND bw.break_end_dt > ld.loss_start_time
+                  AND bw.break_end_dt   > ld.loss_start_time
             ) bw ON TRUE
-            WHERE (ld.loss_seconds - COALESCE(bw.overlap_seconds, 0)) > 300
-              {$searchFilter}
+            WHERE ld.loss_seconds > 300
+              AND ld.is_shift_change = 0
+              AND (ld.loss_seconds - COALESCE(bw.overlap_seconds, 0)) > 300
+              {$outerFilter}
             " . ($isTotal ? "" : "ORDER BY {$orderColumn} {$orderDir}{$limit}");
+
         $res = $this->db->query($sql);
+
         if ($isTotal) {
             $row = $res->row();
             return $row ? intval($row->total) : 0;
         }
+
         $result = $res->num_rows() > 0 ? $res->result() : [];
 
         $data = [];
