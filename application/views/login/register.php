@@ -41,7 +41,8 @@ $login_logo = $logo_data['login_logo'];
 					<?php $this->load->view("layout/flash_messages"); ?>
 				</div>
 				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/user/register" method="post" id="registerForm" novalidate>
-					<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+					<input type="hidden" name="csrf_token"
+                                                        value="<?= $this->security->get_csrf_hash(); ?>" />
 					<div class="login-field-group">
 						<label class="login-field-label" for="company_name">Company Name</label>
 						<input

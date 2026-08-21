@@ -380,7 +380,8 @@
             <?php $this->load->view("layout/flash_messages"); ?>
             <form id="createFlow" action="<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainStoreNew" method="post" />
 
-                <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                <input type="hidden" name="csrf_token"
+                                                        value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="csrf_time" value="<?= $csrfTime; ?>" />
               
                 <input type="hidden" name="workflow_thumb" id="workflow_thumb" value="">
