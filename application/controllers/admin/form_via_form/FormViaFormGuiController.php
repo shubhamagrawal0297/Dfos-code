@@ -21,7 +21,7 @@ class FormViaFormGuiController extends CI_Controller
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
-        $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+        $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'] ?? null;
     }
 
     public function formViaFormGuiFlow()
@@ -519,7 +519,7 @@ class FormViaFormGuiController extends CI_Controller
             $is_section_wise_audit = $_REQUEST['is_section_wise_audit'];
 
             $is_ncclose_mandatory = $_REQUEST['is_ncclose_mandatory'];
-            $secondary_form = $_REQUEST['secondary_form_name'][$key];
+            $secondary_form = $_REQUEST['secondary_form_name'][$key] ?? null;
             // @maulik@09092024 backscreen navigation issue
             $backScreen = $_REQUEST['backScreen'];
             // end@maulik

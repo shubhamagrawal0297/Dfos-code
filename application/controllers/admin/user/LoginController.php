@@ -52,7 +52,7 @@ class LoginController extends CI_Controller
 
             //$token = generate_csrf_token("custom_csrf_token_login_controller");
             //$data['csrf'] = $token;
-            $this->load->view('user/login/login',$data);
+            $this->load->view('user/login/login');
         }
     }
 
@@ -521,7 +521,7 @@ class LoginController extends CI_Controller
             //Generate Custom Csrf Token
             //$token = generate_csrf_token("custom_csrf_token_login_controller");
             //$data['csrf'] = $token;
-            $this->load->view('user/login/register', $data);
+            $this->load->view('user/login/register');
         }
     }
 
@@ -557,7 +557,7 @@ class LoginController extends CI_Controller
             // Validation failed, show errors
             //$token = generate_csrf_token("custom_csrf_token_login_controller");
             //$data['csrf'] = $token;
-            $this->load->view('user/login/register', $data);
+            $this->load->view('user/login/register');
         } else {
 
             // $company_name = clean_string(trim($this->input->post('company_name')));

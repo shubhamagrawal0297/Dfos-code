@@ -504,7 +504,7 @@ class UserLoginController extends CI_Controller
             //Generate Custom Csrf Token
             //$token = generate_csrf_token("custom_csrf_token_login_controller");
             //$data['csrf'] = $token;
-            $this->load->view('login/register', $data);
+            $this->load->view('login/register');
         }
     }
 
@@ -539,7 +539,7 @@ class UserLoginController extends CI_Controller
             // Validation failed, show errors
             //$token = generate_csrf_token("custom_csrf_token_login_controller");
             //$data['csrf'] = $token;
-            $this->load->view('login/register', $data);
+            $this->load->view('login/register');
         } else {
             $company_name = clean_string(trim($this->input->post('company_name')));
             $company_postal_code = trim($this->input->post('company_postal_code'));
@@ -839,7 +839,7 @@ class UserLoginController extends CI_Controller
             //end
             //$token = generate_csrf_token("custom_csrf_token_forgot_password");
             //$data['csrf'] = $token;
-            $this->load->view('login/forgot_password',$data);
+            $this->load->view('login/forgot_password');
         }
     }
 

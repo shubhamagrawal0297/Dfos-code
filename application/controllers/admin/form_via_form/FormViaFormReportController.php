@@ -66,7 +66,7 @@ class FormViaFormReportController extends CI_Controller
         //$token = generate_csrf_token("custom_csrf_token_fvf_audit_delete");
         //$data['csrf'] = $token;
 
-        $this->load->view('form_via_form/report/report_audit_list', $data);
+        $this->load->view('form_via_form/report/report_audit_list');
     }
     // function to make filter and pagintion of audit report #vipin@14Apr2023
     public function reportAuditListFilter()

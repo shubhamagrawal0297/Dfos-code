@@ -1001,15 +1001,22 @@ class SiteFunction extends CI_Model
         $initialPath = '/';
         foreach ($splitPath as $paths) {
             $initialPath = $initialPath . $paths . '/';
-            if (!file_exists(FCPATH . $initialPath)) {
-
-                mkdir(FCPATH . $initialPath, 0777);
-                chmod(FCPATH . $initialPath, 0777); //Set Permission
+            $fullPath = FCPATH . $initialPath;
+            if (!file_exists($fullPath)) {
+                if (!@mkdir($fullPath, 0777, true) && !is_dir($fullPath)) {
+                    log_message('error', 'createDirectoryMultiple failed to create directory: ' . $fullPath);
+                    return false;
+                }
+                @chmod($fullPath, 0777); //Set Permission
 
                 $content = "<!DOCTYPE html><html><head>
                     <title>403 Forbidden</title></head>
                 <body><p>Directory access is forbidden.</p></body></html>";
-                $fp = fopen(FCPATH . $initialPath . "/index.html", "wb");
+                $fp = @fopen($fullPath . "index.html", "wb");
+                if ($fp === false) {
+                    log_message('error', 'createDirectoryMultiple failed to create index.html in: ' . $fullPath);
+                    return false;
+                }
                 fwrite($fp, $content);
                 fclose($fp);
             }

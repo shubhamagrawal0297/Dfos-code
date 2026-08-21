@@ -206,17 +206,35 @@ class ImageUpload extends CI_Model
 
     public function uploadbase64Image($img, $path, $imagename)
     {
+        if (empty($img) || empty($path) || empty($imagename)) {
+            return "";
+        }
 
         $image_parts = explode(";base64,", $img);
-        $image_type_aux = explode("image/", $image_parts[0]);
-        $image_type = $image_type_aux[1];
+        if (count($image_parts) < 2) {
+            log_message('error', 'uploadbase64Image received invalid base64 image data.');
+            return "";
+        }
+
         $image_base64 = base64_decode($image_parts[1]);
+        if ($image_base64 === false) {
+            log_message('error', 'uploadbase64Image failed to decode base64 image data.');
+            return "";
+        }
+
         $file = $path . $imagename;
 
         $array_cmd = array("pathInfo" => $path);
-        $this->Sitefunction->createDirectoryMultiple($array_cmd);
+        if (!$this->Sitefunction->createDirectoryMultiple($array_cmd)) {
+            log_message('error', 'uploadbase64Image failed to prepare directory for path: ' . $path);
+            return "";
+        }
 
-        file_put_contents($file, $image_base64);
+        if (file_put_contents($file, $image_base64) === false) {
+            log_message('error', 'uploadbase64Image failed to write file: ' . $file);
+            return "";
+        }
+
         return $imagename;
     }
 
@@ -394,7 +412,7 @@ class ImageUpload extends CI_Model
         $date = $arg->date ? $arg->date : date('Y-m-d', strtotime(CURRENT_DATETIME));
         $upload_path = $arg->upload_path;
         $fileName = $arg->fileName;
-        $is_name = $arg->is_name;
+        $is_name = $arg->is_name ?? null;
         $original_name = $_FILES[$fileName]['name'];
         
         if ($is_name) :

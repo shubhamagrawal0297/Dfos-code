@@ -85,7 +85,7 @@ class UrlAccessModel extends CI_Model
         if (empty($adminModules) || (isset($adminModules[0]) && $adminModules[0] == '00000')) {
             return true; // No need to check broken access in case of there are not any modules assigned to IT admin
         }
-        $moduleIDCheck = $arg['module_id'] ? $arg['module_id'] : $this->module_id;
+        $moduleIDCheck = (is_array($arg) && !empty($arg['module_id'])) ? $arg['module_id'] : $this->module_id;
         return in_array($moduleIDCheck, $adminModules);
     }
 
