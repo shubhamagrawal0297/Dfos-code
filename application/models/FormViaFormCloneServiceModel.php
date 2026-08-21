@@ -319,6 +319,352 @@ class FormViaFormCloneServiceModel extends CI_Model
         }
     }
 
+    /**
+     * One-time bulk convert of decimal workflow versions (1, 1.1, 1.2...) to integers (1, 2, 3...).
+     * Families are grouped by clone chain only (clone_reference_id), so versions never mix across forms.
+     * Rejected (workflow_approve_status=2) keeps the same number as the next live version, matching cloneChecksheet.
+     *
+     * @param array $options Keys: dry_run (bool), chunk_size (int), last_id (int), limit (int), form_id (int), company_id (int)
+     * @return array
+     */
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    public function bulkConvertWorkflowVersions(array $options = [])
+    {
+        $dryRun = !empty($options['dry_run']);
+        $chunkSize = max(1, (int) ($options['chunk_size'] ?? 50));
+        $lastId = (int) ($options['last_id'] ?? 0);
+        $limit = (int) ($options['limit'] ?? 0);
+        $formId = (int) ($options['form_id'] ?? 0);
+        $companyId = (int) ($options['company_id'] ?? 0);
+
+        $forms = $this->fetchVersionedMainForms($formId, $companyId);
+        $families = $this->groupFormsIntoVersionFamilies($forms);
+
+        ksort($families, SORT_NUMERIC);
+
+        $summary = [
+            'success' => true,
+            'dry_run' => $dryRun,
+            'families_found' => count($families),
+            'families_total' => 0,
+            'families_processed' => 0,
+            'families_skipped' => 0,
+            'rows_updated' => 0,
+            'last_family_id' => $lastId,
+            'has_more' => false,
+            'changes' => [],
+            'errors' => [],
+        ];
+
+        $processed = 0;
+        $chunkCount = 0;
+        $pendingUpdates = [];
+        $pendingRowCount = 0;
+        $pendingFamilyCount = 0;
+        $lastCommittedFamilyId = $lastId;
+
+        foreach ($families as $familyKey => $familyForms) {
+            $familyKey = (int) $familyKey;
+            if ($familyKey <= $lastId) {
+                continue;
+            }
+            if ($limit > 0 && $processed >= $limit) {
+                $summary['has_more'] = true;
+                break;
+            }
+
+            $summary['families_total']++;
+            usort($familyForms, function ($a, $b) {
+                return (int) $a->fvf_main_form_id <=> (int) $b->fvf_main_form_id;
+            });
+
+            $assignments = $this->assignIntegerVersionsForFamily($familyForms);
+            $familyUpdates = [];
+            foreach ($familyForms as $form) {
+                $formIdRow = (int) $form->fvf_main_form_id;
+                if (!isset($assignments[$formIdRow])) {
+                    continue;
+                }
+                $newVersion = (int) $assignments[$formIdRow];
+                $oldVersion = $form->workflow_version;
+                if ((float) $oldVersion == (float) $newVersion) {
+                    continue;
+                }
+                $familyUpdates[$formIdRow] = $newVersion;
+                if (count($summary['changes']) < 200) {
+                    $summary['changes'][] = [
+                        'family_id' => $familyKey,
+                        'fvf_main_form_id' => $formIdRow,
+                        'workflow_approve_status' => (int) $form->workflow_approve_status,
+                        'old_version' => $oldVersion,
+                        'new_version' => $newVersion,
+                    ];
+                }
+            }
+
+            if (empty($familyUpdates)) {
+                $summary['families_skipped']++;
+                $summary['last_family_id'] = $familyKey;
+                $lastCommittedFamilyId = $familyKey;
+                $processed++;
+                continue;
+            }
+
+            $pendingUpdates[] = $familyUpdates;
+            $pendingRowCount += count($familyUpdates);
+            $pendingFamilyCount++;
+            $chunkCount++;
+            $summary['last_family_id'] = $familyKey;
+            $processed++;
+
+            if ($chunkCount >= $chunkSize) {
+                if (!$dryRun) {
+                    $error = $this->flushWorkflowVersionUpdates($pendingUpdates);
+                    if ($error) {
+                        $summary['success'] = false;
+                        $summary['errors'][] = $error;
+                        $summary['last_family_id'] = $lastCommittedFamilyId;
+                        return $summary;
+                    }
+                }
+                $summary['families_processed'] += $pendingFamilyCount;
+                $summary['rows_updated'] += $pendingRowCount;
+                $lastCommittedFamilyId = $familyKey;
+                $pendingUpdates = [];
+                $pendingRowCount = 0;
+                $pendingFamilyCount = 0;
+                $chunkCount = 0;
+                usleep(20000);
+            }
+        }
+
+        if (!empty($pendingUpdates)) {
+            if (!$dryRun) {
+                $error = $this->flushWorkflowVersionUpdates($pendingUpdates);
+                if ($error) {
+                    $summary['success'] = false;
+                    $summary['errors'][] = $error;
+                    $summary['last_family_id'] = $lastCommittedFamilyId;
+                    return $summary;
+                }
+            }
+            $summary['families_processed'] += $pendingFamilyCount;
+            $summary['rows_updated'] += $pendingRowCount;
+        }
+
+        return $summary;
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function fetchVersionedMainForms($formId = 0, $companyId = 0)
+    {
+        $formId = (int) $formId;
+        if ($formId > 0) {
+            $formId = $this->resolveLiveVersionHeadId($formId);
+        }
+
+        $this->db->select('fvf_main_form_id, clone_reference_id, workflow_version, workflow_approve_status, linked_main_form, company_id, module_id');
+        $this->db->from('form_via_form_main_forms');
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->group_start();
+        $this->db->where('linked_main_form IS NULL', null, false);
+        $this->db->or_where('linked_main_form', 0);
+        $this->db->group_end();
+        if ($companyId > 0) {
+            $this->db->where('company_id', $companyId);
+        }
+        if ($formId > 0) {
+            $this->db->group_start();
+            $this->db->where('fvf_main_form_id', $formId);
+            $this->db->or_where('clone_reference_id', $formId);
+            $this->db->group_end();
+        } else {
+            $this->db->group_start();
+            $this->db->where('workflow_version !=', 0);
+            $this->db->or_where('clone_reference_id !=', 0);
+            $this->db->group_end();
+        }
+
+        $forms = $this->db->get()->result();
+        return $this->appendMissingFamilyHeads($forms);
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function resolveLiveVersionHeadId($formId)
+    {
+        $guard = 0;
+        $currentId = (int) $formId;
+        while ($currentId > 0 && $guard < 100) {
+            $row = $this->db->select('fvf_main_form_id, clone_reference_id')
+                ->from('form_via_form_main_forms')
+                ->where('fvf_main_form_id', $currentId)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->get()
+                ->row();
+            if (!$row) {
+                return $currentId;
+            }
+            $cloneRef = (int) $row->clone_reference_id;
+            if ($cloneRef <= 0 || $cloneRef === (int) $row->fvf_main_form_id) {
+                return (int) $row->fvf_main_form_id;
+            }
+            $currentId = $cloneRef;
+            $guard++;
+        }
+
+        return (int) $formId;
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function appendMissingFamilyHeads(array $forms)
+    {
+        $byId = [];
+        $missingHeadIds = [];
+        foreach ($forms as $form) {
+            $byId[(int) $form->fvf_main_form_id] = true;
+        }
+        foreach ($forms as $form) {
+            $headId = (int) $form->clone_reference_id;
+            if ($headId > 0 && empty($byId[$headId])) {
+                $missingHeadIds[$headId] = $headId;
+            }
+        }
+        if (empty($missingHeadIds)) {
+            return $forms;
+        }
+
+        $heads = $this->db->select('fvf_main_form_id, clone_reference_id, workflow_version, workflow_approve_status, linked_main_form, company_id, module_id')
+            ->from('form_via_form_main_forms')
+            ->where_in('fvf_main_form_id', array_values($missingHeadIds))
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->group_start()
+            ->where('linked_main_form IS NULL', null, false)
+            ->or_where('linked_main_form', 0)
+            ->group_end()
+            ->get()
+            ->result();
+
+        return array_merge($forms, $heads);
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function groupFormsIntoVersionFamilies(array $forms)
+    {
+        $byId = [];
+        foreach ($forms as $form) {
+            $byId[(int) $form->fvf_main_form_id] = $form;
+        }
+
+        $families = [];
+        foreach ($forms as $form) {
+            $headId = $this->resolveVersionFamilyHead($form, $byId);
+            $families[$headId][] = $form;
+        }
+
+        return $families;
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function resolveVersionFamilyHead($form, array $byId)
+    {
+        $seen = [];
+        $current = $form;
+        while ($current && (int) $current->clone_reference_id > 0 && (int) $current->clone_reference_id !== (int) $current->fvf_main_form_id) {
+            $currentId = (int) $current->fvf_main_form_id;
+            if (isset($seen[$currentId])) {
+                break;
+            }
+            $seen[$currentId] = true;
+            $nextId = (int) $current->clone_reference_id;
+            if (!isset($byId[$nextId])) {
+                return $nextId;
+            }
+            $current = $byId[$nextId];
+        }
+
+        return (int) $current->fvf_main_form_id;
+    }
+
+    /**
+     * Same numbering as create_new_type_version:
+     * non-rejected forms become 1,2,3... by fvf_main_form_id ASC.
+     * Rejected forms reuse the next live version number (rejected 3 => next is also 3).
+     */
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function assignIntegerVersionsForFamily(array $familyForms)
+    {
+        $assignments = [];
+        $nonRejectedCount = 0;
+
+        foreach ($familyForms as $form) {
+            if ((int) $form->workflow_approve_status === 2) {
+                continue;
+            }
+            $nonRejectedCount++;
+            $assignments[(int) $form->fvf_main_form_id] = $nonRejectedCount;
+        }
+
+        $total = count($familyForms);
+        for ($i = 0; $i < $total; $i++) {
+            $form = $familyForms[$i];
+            if ((int) $form->workflow_approve_status !== 2) {
+                continue;
+            }
+
+            $sharedVersion = null;
+            for ($j = $i + 1; $j < $total; $j++) {
+                if ((int) $familyForms[$j]->workflow_approve_status !== 2) {
+                    $sharedVersion = $assignments[(int) $familyForms[$j]->fvf_main_form_id];
+                    break;
+                }
+            }
+            if ($sharedVersion === null) {
+                $sharedVersion = $nonRejectedCount + 1;
+            }
+            $assignments[(int) $form->fvf_main_form_id] = $sharedVersion;
+        }
+
+        return $assignments;
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function flushWorkflowVersionUpdates(array $pendingUpdates)
+    {
+        if (empty($pendingUpdates)) {
+            return null;
+        }
+
+        $this->db->trans_begin();
+        try {
+            foreach ($pendingUpdates as $familyUpdates) {
+                $ids = array_map('intval', array_keys($familyUpdates));
+                if (empty($ids)) {
+                    continue;
+                }
+                $cases = '';
+                foreach ($familyUpdates as $id => $version) {
+                    $cases .= ' WHEN ' . (int) $id . ' THEN ' . (int) $version;
+                }
+                $sql = 'UPDATE form_via_form_main_forms
+                    SET workflow_version = CASE fvf_main_form_id ' . $cases . ' END
+                    WHERE fvf_main_form_id IN (' . implode(',', $ids) . ')';
+                $this->db->query($sql);
+            }
+
+            if ($this->db->trans_status() === false) {
+                $this->db->trans_rollback();
+                return 'Transaction failed while updating workflow versions.';
+            }
+            $this->db->trans_commit();
+        } catch (Exception $e) {
+            $this->db->trans_rollback();
+            log_message('error', 'Workflow version bulk convert failed: ' . $e->getMessage());
+            return $e->getMessage();
+        }
+
+        return null;
+    }
+
     private function cloneSecondaryForms($formData, $new_form_id)
     {
         $sndforms = $this->db->from('form_via_form_main_forms')
