@@ -309,14 +309,51 @@ $login_logo = $logo_data['login_logo'];
 			});
 		});
 
+		//@kiran@21082026#mfaRateLimit - The server refuses a resend within 60 seconds of the last
+		//one. Mirror that here so the button reflects the rule instead of failing when pressed.
+		//This is presentation only - the cooldown is enforced in api/v4/send_otp regardless.
+		var RESEND_COOLDOWN_SECONDS = 60;
+		var $resendBtn = $('#resendOtp');
+		var resendLabel = $resendBtn.text();
+		var resendTimer = null;
+
+		function startResendCooldown(seconds) {
+			var remaining = parseInt(seconds, 10);
+			if (isNaN(remaining) || remaining <= 0) {
+				remaining = RESEND_COOLDOWN_SECONDS;
+			}
+
+			if (resendTimer) {
+				clearInterval(resendTimer);
+			}
+
+			$resendBtn.prop('disabled', true).css('opacity', 0.6);
+
+			function tick() {
+				if (remaining <= 0) {
+					clearInterval(resendTimer);
+					resendTimer = null;
+					$resendBtn.prop('disabled', false).css('opacity', '').text(resendLabel);
+					return;
+				}
+				$resendBtn.text(resendLabel + ' (' + remaining + 's)');
+				remaining--;
+			}
+
+			tick();
+			resendTimer = setInterval(tick, 1000);
+		}
+
+		// An OTP was just sent to get here, so the cooldown is already running.
+		startResendCooldown(RESEND_COOLDOWN_SECONDS);
+
 		// Resend OTP logic
 		document.getElementById('resendOtp').addEventListener('click', function() {
+			if ($resendBtn.prop('disabled')) {
+				return;
+			}
+
 			var userEmail = $('#userEmail').val(); // Get user email
-			//var encryptedEmail = $('#userEmail').val(); // Get encrypted email
-			// if (!userEmail) {
-			//     alert('Email is missing.');
-			//     return;
-			// }
 
 			$.ajax({
 				type: 'POST',
@@ -326,21 +363,20 @@ $login_logo = $logo_data['login_logo'];
 					csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
 				},
 				success: function(response) {
-					console.log('Response:', response);
-
 					if (response.status === 'error') {
-						//alert(response.message); // Show error message
 						showOtpBanner('error', response.message);
+						// Server tells us how long is left when it is a cooldown rejection.
+						if (response.retry_after) {
+							startResendCooldown(response.retry_after);
+						}
 					} else {
 						$(".otp-input-container .otp").val(""); //@mitesh@29102024
 						showOtpBanner('success', response.message);
-						//alert(response.message); // Show success message
+						startResendCooldown(RESEND_COOLDOWN_SECONDS);
 					}
 				},
 				error: function(xhr, status, error) {
 					showOtpBanner('error', "An error occurred while verifying the OTP. Please try again.");
-					//console.log('AJAX Error:', status, error);
-					//alert('An error occurred while resending the OTP. Please try again.');
 				}
 			});
 		});

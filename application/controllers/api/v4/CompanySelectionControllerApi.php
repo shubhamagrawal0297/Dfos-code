@@ -169,14 +169,23 @@ class CompanySelectionControllerApi extends REST_Controller
             endif;
 
             //Generate Auth Token
+            //@kiran@21082026#mfaChallenge - When this selection will be gated by an OTP (the same
+            //condition used below to send it), the JWT is minted but not written to
+            //users.Authorization yet, so it stays inert until api/v4/verify_otp succeeds.
+            $mfa_pending_token = null;
             if (!$userData->Authorization):
                 $tokenArg = array(
-                    "user_id" => $userData->user_id, 
-                    "email" => $userData->email, 
-                    "timestamp" => now(), 
+                    "user_id" => $userData->user_id,
+                    "email" => $userData->email,
+                    "timestamp" => now(),
                     "company_id" => $userData->company_id
                 );
-                $token = $this->User->saveGenerateJwtToken($tokenArg);
+                if ($login_type && $login_type == 'email' && $userData->enable_mfa == 1) {
+                    $token = AUTHORIZATION::generateToken($tokenArg);
+                    $mfa_pending_token = $token;
+                } else {
+                    $token = $this->User->saveGenerateJwtToken($tokenArg);
+                }
                 $userData->Authorization = $token;
             endif;
             
@@ -195,7 +204,7 @@ class CompanySelectionControllerApi extends REST_Controller
 
             //@kiran@08052025 - Send OTP to email if MFA enabled #socialloginenable
             if($login_type && $login_type == 'email' && $userData->enable_mfa == 1){
-                $this->sendOTP($userData);
+                $this->sendOTP($userData, $mfa_pending_token);
             }
 
             // @kiran@17102025 - Update device tokens for push notifications
@@ -240,23 +249,23 @@ class CompanySelectionControllerApi extends REST_Controller
     }
     
     //@kiran@08052025 - send OTP to user for selected company #socialloginenable
-    private function sendOTP($userData){
+    //@kiran@21082026#mfaChallenge - This is the second entry point into MFA (the company-select
+    //flow, which api/v1/login deliberately skips). It now uses the same opaque server-side
+    //challenge as api/v1/login instead of an AES blob of the user row, so both paths verify
+    //through the same api/v4/verify_otp contract. The field names are unchanged.
+    private function sendOTP($userData, $pending_token = null){
         try{
             $this->load->model('User');
-            $encryptedEmailPayload = $this->User->encryptEmailsendOtp($userData->email);
-            $userData->email_encrypted = $encryptedEmailPayload;
-            $params = array("user_id" => $userData->user_id, 'email_encrypted' => $encryptedEmailPayload);
-            $url  = site_url() . "api/v4/send_otp";
-            $api_response = $this->Sitefunction->callAPI("POST", $url, $params, $userData->Authorization, 'response');
 
-            // Convert $otp_userData to JSON format
-            $key = $this->User->getDataEncryptKey();
-            $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-            $dataToEncrypt = json_encode($userData);
-            $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-            $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-            $userData->dataValue = $encryptedPayload;
-            
+            $challenge_token = $this->User->createMfaChallenge($userData->user_id, $pending_token, $this->input->ip_address());
+
+            $userData->email_encrypted = $challenge_token;
+            $userData->dataValue       = $challenge_token;
+
+            $params = array('email_encrypted' => $challenge_token);
+            $url  = site_url() . "api/v4/send_otp";
+            $this->Sitefunction->callAPI("POST", $url, $params, $userData->Authorization, 'response');
+
         }catch(Exception $e){
             return false;
         }

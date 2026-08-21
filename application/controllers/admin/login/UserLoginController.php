@@ -289,24 +289,12 @@ class UserLoginController extends CI_Controller
         if ($api_response && $api_response->newstatus == "otp_success") {
             $otp_verification_url = site_url('user/verifyOtp');
 
-            $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-			$iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-
-			// Convert $otp_userData to JSON format
-			$dataToEncrypt = json_encode($api_response->Root);
-            //print_r($api_response->Root->email_encrypted);die;
-			// Encrypt the data
-			$encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-
-			// Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-			$encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-            
-            $api_response->Root->dataValue = $encryptedPayload;
-
+            //@kiran@21082026#mfaChallenge - The user row is no longer encrypted into the page. Both of
+            //these session values now hold the same opaque, single-use challenge handle issued by
+            //api/v1/login, which the OTP screen simply echoes back. The view is unchanged.
             $this->session->set_flashdata('success', $api_response->message);
-            $this->session->set_userdata('otp_userData', $encryptedPayload);
-            $this->session->set_userdata('otp_userEmail', $api_response->Root->email_encrypted); // Store the user email in session
-            //$this->session->set_userdata('otp_userData', $api_response->Root); // Store the user email in session
+            $this->session->set_userdata('otp_userData', $api_response->Root->dataValue);
+            $this->session->set_userdata('otp_userEmail', $api_response->Root->email_encrypted);
             redirect($otp_verification_url);
         }
         //@end
