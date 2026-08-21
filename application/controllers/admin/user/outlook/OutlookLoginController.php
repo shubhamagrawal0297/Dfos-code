@@ -182,7 +182,7 @@ class OutlookLoginController extends CI_Controller {
                 );
                 redirect('user/reset/newpassword/'.$isPassExpiredData);
             }
-
+            
             //@kiran@08052025#socialloginenable - Check MFA and Verify OTP
             if($login_data->enable_mfa == 1){
                 $otp_verification_url = site_url('user/verifyOtp');

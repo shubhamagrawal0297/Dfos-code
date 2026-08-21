@@ -67,7 +67,7 @@ class UserLoginController extends CI_Controller
             die();
         } else {
             //@kiran@23092024#usersessionlogout
-            $returnMsg = strip_tags($this->input->get('returnMsg'));
+            $returnMsg = $this->input->get('returnMsg') ? strip_tags($this->input->get('returnMsg')) : '';
             if ($returnMsg):
                 $this->session->set_flashdata('error', $returnMsg);
             endif;
@@ -288,7 +288,7 @@ class UserLoginController extends CI_Controller
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
         // echo "<pre>";print_r($api_response);exit;
-
+        
         //@gunjan@14102024 - MFA feature
         if ($api_response && $api_response->newstatus == "otp_success") {
             $otp_verification_url = site_url('user/verifyOtp');
@@ -506,16 +506,16 @@ class UserLoginController extends CI_Controller
             redirect("admin/dashboard", 'refresh');
         } else {
             //Generate Custom Csrf Token
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('login/register', $data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('login/register');
         }
     }
 
     public function registerUserStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
         // Load form validation library
         $this->load->library('form_validation');
         // Set validation rules for text input
@@ -541,9 +541,9 @@ class UserLoginController extends CI_Controller
         // Check if validation is successful
         if ($this->form_validation->run() == FALSE) {
             // Validation failed, show errors
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('login/register', $data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('login/register');
         } else {
             $company_name = clean_string(trim($this->input->post('company_name')));
             $company_postal_code = trim($this->input->post('company_postal_code'));
@@ -841,9 +841,9 @@ class UserLoginController extends CI_Controller
                 $this->session->set_flashdata('error', $this->input->get('returnMsg'));
             endif;
             //end
-            $token = generate_csrf_token("custom_csrf_token_forgot_password");
-            $data['csrf'] = $token;
-            $this->load->view('login/forgot_password',$data);
+            //$token = generate_csrf_token("custom_csrf_token_forgot_password");
+            //$data['csrf'] = $token;
+            $this->load->view('login/forgot_password');
         }
     }
 
@@ -897,8 +897,8 @@ class UserLoginController extends CI_Controller
         $data['user_id_new'] = $encrypt_user_id; //@kiran@10022026#impSecurityResetpassword
 
         //Generate Custom Csrf Token
-        $token = generate_csrf_token("custom_csrf_token_login_controller");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_login_controller");
+        //$data['csrf'] = $token;
         // $this->load->view('user/login/mandatory_new_password', $data);
         $this->load->view('login/mandatory_new_password', $data); //@mitesh@19112024 - New page for 90 day password page
     }
@@ -906,7 +906,7 @@ class UserLoginController extends CI_Controller
     public function newPasswordStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
         
         // print_r($this->input->post());
         $user_id = $this->input->post("user_id");
@@ -967,7 +967,7 @@ class UserLoginController extends CI_Controller
     public function forgetPassword()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_forgot_password");
+        //validateCsrf("custom_csrf_token_forgot_password");
         
         // Allow POST only
         if ($this->input->method(TRUE) !== 'POST') {
@@ -1080,10 +1080,10 @@ class UserLoginController extends CI_Controller
             $this->session->set_flashdata('error', $validation);
             redirect($_SERVER['HTTP_REFERER']);
         }
-
+        
         // Fetch valid token user
         $user = $this->db
-            ->select('user_id, password')
+            ->select('user_id, password, email')
             ->where('reset_token', $token)
             ->where('reset_token_expiry >=', date('Y-m-d H:i:s'))
             ->limit(1)
@@ -1120,7 +1120,7 @@ class UserLoginController extends CI_Controller
         //@bhavesh - 26022026 - password history check end
 
         // Update password securely
-        $this->db->where('user_id', $user->user_id)->update('users', [
+        $this->db->where('email', $user->email)->update('users', [
             'password'              => $newPassword,
             'password_updated_at'   => date('Y-m-d H:i:s'),
             'reset_token'           => NULL,

@@ -50,9 +50,9 @@ class LoginController extends CI_Controller
             endif;
             //end
 
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('user/login/login',$data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('user/login/login');
         }
     }
 
@@ -519,16 +519,16 @@ class LoginController extends CI_Controller
             redirect("admin/dashboard", 'refresh');
         } else {
             //Generate Custom Csrf Token
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('user/login/register', $data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('user/login/register');
         }
     }
 
     public function registerUserStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
 
         // Load form validation library
         $this->load->library('form_validation');
@@ -555,9 +555,9 @@ class LoginController extends CI_Controller
         // Check if validation is successful
         if ($this->form_validation->run() == FALSE) {
             // Validation failed, show errors
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('user/login/register', $data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('user/login/register');
         } else {
 
             // $company_name = clean_string(trim($this->input->post('company_name')));
@@ -763,7 +763,7 @@ class LoginController extends CI_Controller
     public function forgetPassword()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
 
         $email = $this->input->post("email");
         $post_data = array("email" => $email);

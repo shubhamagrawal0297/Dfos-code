@@ -380,7 +380,8 @@
             <?php $this->load->view("layout/flash_messages"); ?>
             <form id="createFlow" action="<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainStoreNew" method="post" />
 
-                <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                <input type="hidden" name="csrf_token"
+                                                        value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="csrf_time" value="<?= $csrfTime; ?>" />
               
                 <input type="hidden" name="workflow_thumb" id="workflow_thumb" value="">
@@ -2838,26 +2839,33 @@
              url  :   url,
              data : formdata,
              success : function(data){
-                if ($.trim(data) == 'users') {
+                var response = $.trim(data);
+
+                if (response === 'users' || response.slice(-5) === 'users') {
                   alert('Please assign users to sub form!');
-                } else if ($.trim(data) == 'conflicts') {
+                } else if (response === 'conflicts' || response.slice(-9) === 'conflicts') {
                     alert('You cannot use sub form and secondary form together, either remove anyone!');
                 }
                 
                 //@kiran@03072024 - Bug :- Checksheet data is getting transferred to the different module or server if multiple tabs are open. 
-                else if ($.trim(data) == 'save_error') {
+                else if (response === 'save_error' || (response.indexOf('save_error') !== -1 && response.indexOf('save_error_alreadyname') === -1)) {
                     Swal.fire({ title: 'Something went wrong. Please select a valid workflow to update for the current module.'});
                 } 
                 //End@kiran
 
                 //@kiran@19022025 - BUG - On editing and removing users for existing forms in user node, after committing the form it does not updates the users in user node
-                else if ($.trim(data) == 'save_error_alreadyname') {
+                else if (response === 'save_error_alreadyname' || response.slice(-22) === 'save_error_alreadyname') {
                     Swal.fire({ title: 'The workflow name already exists in the current module.'});
                 }
                 //End@kiran
 
                 else {
-                  window.location.href = data;  
+                  var redirectUrl = response;
+                  var urlMatch = response.match(/https?:\/\/[^\s<>"']+/g);
+                  if (urlMatch && urlMatch.length) {
+                      redirectUrl = urlMatch[urlMatch.length - 1];
+                  }
+                  window.location.href = redirectUrl;
                 }
              },
              error: function(xhr, status, error) { //@mitesh@25102024

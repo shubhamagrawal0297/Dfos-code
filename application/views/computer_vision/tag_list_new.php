@@ -48,7 +48,7 @@ $this->load->view("layout/header");
 		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/tags/inserts_new">
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<?php if(isset($tag_id)) {?>
 					<input type="hidden" name="tag_id" value="<?=$tag_id;?>">
 				<?php }?>
@@ -368,7 +368,7 @@ $this->load->view("layout/header");
 										</div>
 										<form name="limitForm" method="post" action="<?=site_url();?>admin/computervision/ComputerVisionController/tagControlLimitStore">
 
-											<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 											<?php 
 											$tag_limitControl = $this->Sitefunction->getIdWiseData("analog_control_limits","tag_id",$value->tag_id);
@@ -502,7 +502,7 @@ $this->load->view("layout/header");
 										</div>
 										<form name="limitForm" method="post" action="<?=site_url();?>admin/computervision/ComputerVisionController/tagControlLimitStoreNew">
 
-											<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 											<?php 
 											$tag_limitControl = $this->Sitefunction->getIdWiseData("analog_control_limits","tag_id",$value->tag_id);?>
@@ -553,7 +553,7 @@ $this->load->view("layout/header");
 										</div>
 										<form name="limitForm" method="post" action="<?=site_url();?>admin/computervision/ComputerVisionController/tagBooleanControlLimitAdd">
 
-											<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 											<?php 
 											$alias_list = $this->Sitefunction->getIdWiseDataAllData("tbl_boolean_tag_alias","tag_id",$value->tag_id); //echo "<pre>";print_r($alias_list); ?>
@@ -644,7 +644,7 @@ $this->load->view("layout/header");
 										</div>
 										<form name="limitForm" method="post" action="<?=site_url();?>admin/computervision/ComputerVisionController/tagClassificationManualFieldDropdown">
 
-											<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 											<input type="hidden" name="tag_id" value="<?=$value->tag_id;?>">
 											<div class="modal-body">

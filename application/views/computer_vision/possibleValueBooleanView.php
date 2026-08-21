@@ -6,7 +6,7 @@
     .addNewKpiRow { margin-top: 16px; margin-bottom: 13px;}
 </style>
 <form name="limitForm" method="post" action="<?=site_url();?>admin/computervision/ComputerVisionController/tagBooleanControlLimitAdd">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
     <?php 
     $alias_list = $this->Sitefunction->getIdWiseDataAllData("tbl_boolean_tag_alias","tag_id",$tag_id); //echo "<pre>";print_r($alias_list); ?>

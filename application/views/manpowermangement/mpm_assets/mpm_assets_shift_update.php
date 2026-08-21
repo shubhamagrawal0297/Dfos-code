@@ -51,7 +51,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/mpm/shiftUpdate/csv/store" enctype="multipart/form-data">
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <div class="m-portlet__body">
                             
@@ -154,7 +154,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
             <?php $this->load->view("layout/flash_messages"); ?>
             <form name="form2" id="form2" method="post" action="<?=site_url();?>admin/mpm/assets/shift/update/store">
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 
                 <input type="hidden" name="tablename" parsley-trigger="change" required id="tablename" value="mpm_assets" form="form2">
             </form>

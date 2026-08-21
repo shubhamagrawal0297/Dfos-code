@@ -35,7 +35,7 @@
         <?php } ?>
         <div class="m-portlet__body">
             <form class="m-form m-form--fit m-form--label-align-right" id="location_csv_form" method="post" action="<?=site_url();?>admin/subresource/csv/store" enctype="multipart/form-data">
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
                 <div class="m-portlet__body">
                     <div class="row">
@@ -81,7 +81,7 @@
                 <?php if(isset($subresource_id)) { ?>
                     <input type="hidden" name="id" value="<?=$subresource_id;?>">
                 <?php } ?>
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
                 <div class="m-portlet__body">
                     <div class="row">

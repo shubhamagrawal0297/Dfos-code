@@ -61,6 +61,7 @@ $this->load->view("layout/header");
         </div>
         <div class="m-portlet__body">
             <form id="subscription" action="<?= site_url('admin/module/module-subscription/payment/store'); ?>" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="module_id" value="<?= $module_data->module_id ?>">
                 <input type="hidden" name="subscription_id" value="<?= $subscription_id ?>">
                 <div class="m-portlet__body pt-0">

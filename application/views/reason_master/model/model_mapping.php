@@ -33,7 +33,7 @@ $this->load->view("layout/header");
 		<div class="m-portlet__body">
 			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/modelMappingStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-				<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<div class="m-portlet__body table-responsive">
 					<table id="samplenew_1" class="table table-bordered resourceTbl" style="width:100%;">
 						<thead>

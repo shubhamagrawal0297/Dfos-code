@@ -592,7 +592,7 @@ class SiteFunction extends CI_Model
             if ($key == "csrf_token") {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)):
+            if (!in_array($key, $exclude_fields) && is_string($value)):
                 if ($value !== NULL): //@kiran@11082023
                     $value = trim(strip_tags($value));
                 endif;
@@ -612,7 +612,7 @@ class SiteFunction extends CI_Model
         }
         return $this->db->insert_id();
     }
-
+    
     public function updateData($table, $id_field_name, $id, $data1)
     {
         //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
@@ -622,7 +622,7 @@ class SiteFunction extends CI_Model
             if ($key == "csrf_token") {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)):
+            if (!in_array($key, $exclude_fields) && is_string($value)):
                 if ($value !== NULL): //@kiran@11082023
                     $value = trim(strip_tags($value));
                 endif;
@@ -1001,15 +1001,22 @@ class SiteFunction extends CI_Model
         $initialPath = '/';
         foreach ($splitPath as $paths) {
             $initialPath = $initialPath . $paths . '/';
-            if (!file_exists(FCPATH . $initialPath)) {
-
-                mkdir(FCPATH . $initialPath, 0777);
-                chmod(FCPATH . $initialPath, 0777); //Set Permission
+            $fullPath = FCPATH . $initialPath;
+            if (!file_exists($fullPath)) {
+                if (!@mkdir($fullPath, 0777, true) && !is_dir($fullPath)) {
+                    log_message('error', 'createDirectoryMultiple failed to create directory: ' . $fullPath);
+                    return false;
+                }
+                @chmod($fullPath, 0777); //Set Permission
 
                 $content = "<!DOCTYPE html><html><head>
                     <title>403 Forbidden</title></head>
                 <body><p>Directory access is forbidden.</p></body></html>";
-                $fp = fopen(FCPATH . $initialPath . "/index.html", "wb");
+                $fp = @fopen($fullPath . "index.html", "wb");
+                if ($fp === false) {
+                    log_message('error', 'createDirectoryMultiple failed to create index.html in: ' . $fullPath);
+                    return false;
+                }
                 fwrite($fp, $content);
                 fclose($fp);
             }

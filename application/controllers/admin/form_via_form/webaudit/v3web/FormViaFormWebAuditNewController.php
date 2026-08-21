@@ -992,8 +992,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
         //Generate Custom Csrf Token //@mitesh@25102024
-        $token = generate_csrf_token("custom_csrf_token_fvf_web_audit_controller");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_fvf_web_audit_controller");
+        //$data['csrf'] = $token;
         $data['alarm_id'] = $alarm_id;
         $data['token'] = $this->Authorization; 
         

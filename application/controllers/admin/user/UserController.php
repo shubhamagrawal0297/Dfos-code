@@ -537,8 +537,8 @@ class UserController extends CI_Controller
             $data['user_id'] = $user_id;
             $data['edit_data'] = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $user_id);
 
-            $token = generate_csrf_token("custom_csrf_token_user_controller");
-            $data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_user_controller");
+            //$data['csrf'] = $token;
 
             // @maulik@26122024 - ## pass company prefix
             $data['emp_id_prefix'] = $this->Sitefunction->fetchData("companies", array("company_id" => $this->company_id), "emp_id_prefix")[0]->emp_id_prefix ?? "";
@@ -3830,8 +3830,8 @@ class UserController extends CI_Controller
             $data['user_id'] = $user_id;
 
             //Generate Custom Csrf Token
-            $token = generate_csrf_token("custom_csrf_token_user_controller");
-            $data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_user_controller");
+            //$data['csrf'] = $token;
 
             // $this->load->view('user/mandatory_password', $data); //Old UI - @mitesh@12112024
             $this->load->view('login/mandatory_password', $data); //New UI - @mitesh@12112024
@@ -3841,7 +3841,7 @@ class UserController extends CI_Controller
     public function mandatoryNewPasswordStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_user_controller");
+        //validateCsrf("custom_csrf_token_user_controller");
 
         // print_r($this->input->post());
         $user_id = $this->input->post("user_id");
@@ -3931,8 +3931,8 @@ class UserController extends CI_Controller
 
             $data['user_id_new'] = $this->Sitefunction->encrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
-            $token = generate_csrf_token("custom_csrf_token_user_controller");
-            $data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_user_controller");
+            //$data['csrf'] = $token;
 
             $this->load->view("user/change_password", $data);
         }

@@ -259,7 +259,7 @@ $this->load->view("layout/header");
                             <?php //if(!$workflowdata) : onsubmit="return validat();"?>
                             <form class="m-form m-form--fit m-form--label-align-right" id="ifBlockForm" method="post" action="<?=site_url();?>admin/formviaform/workflow/ifblock/store">
 
-                                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 
                                 <input type="hidden" name="id" value="<?=isset($id) ? $id : '';?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id?>">
@@ -457,6 +457,7 @@ $this->load->view("layout/header");
                                             </div>
                                             <div class="select-users" id="select_user_<?=$id;?>" style="display: none;" >
                                                 <form id="form_<?=$id;?>" action="<?=site_url();?>admin/formviaform/workflow/ifblock/save_user" method="post">
+                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                                     <input type="hidden" name="ifb_id" value="<?=$val->id?>">
                                                     <select class="form-control m-select2 select_user" name="if_block_users[]" style="width: 100% !important;" multiple>
                                                         <option value="">---Select Users---</option>

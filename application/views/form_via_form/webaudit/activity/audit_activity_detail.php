@@ -276,7 +276,7 @@ $audit_detail = $activity_details->audit_detail;
 
                                 <?php if ($value->is_qty_apr_btn) : ?>
 									<form method="post" action="<?= site_url(); ?>admin/web/formviaform/material-qty-approve-store" enctype="multipart/form-data">
-										<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 										<input type="hidden" name="fvf_main_ans_id" value="<?= $value->fvf_main_ans_id; ?>">
 										<div class="col-md-12 row">
 											<div class="col-md-6 mb-4 mt-4">

@@ -92,7 +92,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 			<div class="m-portlet__body">
 				<?php $this->load->view("layout/flash_messages"); ?>
 				<!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/store_holidays');?>" id="userInsert1">  -->
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 					<input type="hidden" name="company_id" value="<?=$company_id?>">
 					<div class="tbl-padding">
 						<table id="sample_new_1" class="table table-bordered display resourceTbl dataTable hidden" style="width:100%;">
