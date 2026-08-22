@@ -2427,6 +2427,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
     public function sendSaveAuditAjaxResponse($ajaxResponse)
     {
         $this->output->set_content_type('application/json');
+        if (empty($ajaxResponse['csrf_token'])) {
+            $ajaxResponse['csrf_token'] = $this->security->get_csrf_hash();
+        }
         log_message("info","Audit Final Response = ".json_encode($ajaxResponse));
         if($ajaxResponse['status'] && $ajaxResponse['message'])
         {
