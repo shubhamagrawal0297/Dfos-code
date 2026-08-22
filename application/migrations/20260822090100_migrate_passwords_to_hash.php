@@ -74,7 +74,7 @@ class Migration_Migrate_passwords_to_hash extends CI_Migration {
 
                 try {
                     $plain = $this->legacyDecrypt($row->password);
-                    $hash = password_hash($plain, PASSWORD_DEFAULT);
+                    $hash = password_hash($plain, PASSWORD_BCRYPT);
                     if ($hash === false) {
                         $skippedBad++;
                         continue;

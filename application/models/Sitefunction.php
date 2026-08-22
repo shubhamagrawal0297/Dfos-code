@@ -781,7 +781,7 @@ class SiteFunction extends CI_Model
     //@kiran@22082026#passwordHashMigration
     public function hashPassword($plainPassword)
     {
-        return password_hash($plainPassword, PASSWORD_DEFAULT);
+        return password_hash($plainPassword, PASSWORD_BCRYPT);
     }
 
     public function verifyPassword($plainPassword, $hash)
