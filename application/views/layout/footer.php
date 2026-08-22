@@ -258,29 +258,7 @@
 
 		console.log("[CSRF] Protector Loaded at: " + new Date().toLocaleTimeString());
 
-		// 1. Hook jQuery AJAX (Catches $.ajax, $.post)
-		// We use a helper function to ensure it's hooked as soon as jQuery is available
-		function hookJQuery() {
-			if (typeof jQuery !== 'undefined') {
-				jQuery.ajaxPrefilter(function (options, originalOptions, jqXHR) {
-					var method = (options.type || options.method || '').toLowerCase();
-					if (method === 'post') {
-						var hash = getCsrfHash();
-						if (options.data === undefined || options.data === null) {
-							options.data = encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash);
-						} else {
-							options.data = applyCsrfToPostData(options.data, hash);
-						}
-					}
-				});
-				console.log("[CSRF] jQuery Hooks Injected");
-			} else {
-				setTimeout(hookJQuery, 100);
-			}
-		}
-		hookJQuery();
-
-		// 2. Hook Fetch API (Catches native modern calls)
+		// Hook Fetch API (Catches native modern calls)
 		var originalFetch = window.fetch;
 		window.fetch = function() {
 			var args = Array.from(arguments);
@@ -316,6 +294,24 @@
 <script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
 <!--end::Base Scripts -->
+<script type="text/javascript">
+	// Hook jQuery AJAX after vendors.bundle.js loads jQuery
+	if (typeof jQuery !== 'undefined' && typeof window.applyCsrfToPostData === 'function' && typeof window.getCsrfHash === 'function') {
+		var csrfName = '<?= $this->config->item("csrf_token_name"); ?>';
+		jQuery.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+			var method = (options.type || options.method || '').toLowerCase();
+			if (method === 'post') {
+				var hash = window.getCsrfHash();
+				if (options.data === undefined || options.data === null) {
+					options.data = encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash);
+				} else {
+					options.data = window.applyCsrfToPostData(options.data, hash);
+				}
+			}
+		});
+		console.log("[CSRF] jQuery Hooks Injected");
+	}
+</script>
 <!--begin::Page Snippets -->
 <script src="<?= site_url(); ?>assets/app/js/dashboard.js" type="text/javascript"></script>
 <!--end::Page Snippets -->
