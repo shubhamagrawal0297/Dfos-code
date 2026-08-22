@@ -3607,8 +3607,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             //event.preventDefault();
 
             //Form Submission
-            // Gather form data
-            var formData = $("#fvfAuditForm").serialize();
+            // Gather form data — always send a single CSRF token synced with the cookie
+            var csrfToken = (typeof window.getCsrfHash === 'function')
+                ? window.getCsrfHash()
+                : $("#fvfAuditForm input[name=csrf_token]").first().val();
+            $("#fvfAuditForm input[name=csrf_token]").val(csrfToken);
+            var formDataArray = $("#fvfAuditForm").serializeArray().filter(function(item) {
+                return item.name !== 'csrf_token';
+            });
+            formDataArray.push({name: 'csrf_token', value: csrfToken});
+            var formData = $.param(formDataArray);
             // Get the form action URL dynamically
             var actionUrl = $("#fvfAuditForm").attr('action');
             // Perform the AJAX request

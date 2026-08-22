@@ -219,6 +219,43 @@
 			return match ? decodeURIComponent(match[2]) : '<?= $this->security->get_csrf_hash(); ?>';
 		}
 
+		function applyCsrfToPostData(data, hash) {
+			if (typeof FormData !== 'undefined' && data instanceof FormData) {
+				if (typeof data.delete === 'function') {
+					data.delete(csrfName);
+				}
+				data.append(csrfName, hash);
+				return data;
+			}
+
+			if (Array.isArray(data)) {
+				data = data.filter(function(item) {
+					return item.name !== csrfName;
+				});
+				data.push({name: csrfName, value: hash});
+				return data;
+			}
+
+			if (typeof data === 'string') {
+				var parts = data ? data.split('&') : [];
+				var encodedName = encodeURIComponent(csrfName) + '=';
+				parts = parts.filter(function(part) {
+					return part.indexOf(csrfName + '=') !== 0 && part.indexOf(encodedName) !== 0;
+				});
+				parts.push(encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash));
+				return parts.join('&');
+			}
+
+			if (typeof data === 'object' && data !== null) {
+				data[csrfName] = hash;
+			}
+
+			return data;
+		}
+
+		window.getCsrfHash = getCsrfHash;
+		window.applyCsrfToPostData = applyCsrfToPostData;
+
 		console.log("[CSRF] Protector Loaded at: " + new Date().toLocaleTimeString());
 
 		// 1. Hook jQuery AJAX (Catches $.ajax, $.post)
@@ -229,21 +266,10 @@
 					var method = (options.type || options.method || '').toLowerCase();
 					if (method === 'post') {
 						var hash = getCsrfHash();
-						if (typeof FormData !== 'undefined' && options.data instanceof FormData) {
-							options.data.append(csrfName, hash);
-						} else if (Array.isArray(options.data)) {
-							// Handle data serialized as Array (`.serializeArray()`)
-							var found = false;
-							for (var i = 0; i < options.data.length; i++) {
-								if (options.data[i].name === csrfName) found = true;
-							}
-							if (!found) options.data.push({name: csrfName, value: hash});
-						} else if (typeof options.data === 'string') {
-							if (options.data.indexOf(csrfName + '=') === -1) {
-								options.data += (options.data ? '&' : '') + encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash);
-							}
-						} else if (typeof options.data === 'object' && options.data !== null) {
-							if (typeof options.data[csrfName] === 'undefined') options.data[csrfName] = hash;
+						if (options.data === undefined || options.data === null) {
+							options.data = encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash);
+						} else {
+							options.data = applyCsrfToPostData(options.data, hash);
 						}
 					}
 				});
@@ -262,15 +288,15 @@
 			if (init && init.method && init.method.toUpperCase() === 'POST') {
 				var hash = getCsrfHash();
 				if (init.body instanceof FormData) {
-					init.body.append(csrfName, hash);
+					init.body = applyCsrfToPostData(init.body, hash);
 				} else if (typeof init.body === 'string') {
 					try {
 						var obj = JSON.parse(init.body);
-						if (typeof obj[csrfName] === 'undefined') {
-							obj[csrfName] = hash;
-							init.body = JSON.stringify(obj);
-						}
-					} catch (e) {}
+						obj[csrfName] = hash;
+						init.body = JSON.stringify(obj);
+					} catch (e) {
+						init.body = applyCsrfToPostData(init.body, hash);
+					}
 				}
 			}
 			return originalFetch.apply(this, args);
