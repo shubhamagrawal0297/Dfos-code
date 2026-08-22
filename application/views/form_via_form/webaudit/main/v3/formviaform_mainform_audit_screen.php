@@ -3640,7 +3640,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         // response = JSON.parse(response);
                         //console.log(response);
                         if (response.csrf_token) {
-                            $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
+                            $("#fvfAuditForm input[name=csrf_token]").val(response.csrf_token);
                         }
 
                         if (response.redirection_url) {
@@ -3664,14 +3664,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                     },
                     error: function(xhr, status, error) {
-                        // Handle AJAX errors
-                        // console.log(xhr);
-                        // console.log(status);
-                        // console.log(error);
-
-                        // swal.fire("An error occurred: " + error);
-                        swal.fire("Something went wrong! Please reload the page and try again");
-                        // Re-enable the buttons
+                        if (xhr.status === 403) {
+                            swal.fire("Session expired or access denied. Please reload the page and try again.");
+                        } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                            swal.fire(xhr.responseJSON.message);
+                        } else {
+                            swal.fire("Something went wrong! Please reload the page and try again");
+                        }
                         submitBtn.prop('disabled', false);
                         $("#draftBtn").prop('disabled', false);
                     }
