@@ -57,7 +57,7 @@
 
             <!-- @maulik@25102024 ## password masking -->
             <!-- @kiran@19032025 - Improvement - Password hide for all the users  -->
-            <?php if(!$user_data || $user_role == 2){?>
+            <?php if(!$user_data){?>
             <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Password <span id="alert">*</span>
