@@ -208,7 +208,7 @@ class UserController extends CI_Controller
                     } else {
                         $insertData['user_role'] = isset($_POST['user_role']) ? $_POST['user_role'] : 3;
                         $insertData['company_id'] = $company_id;
-                        $insertData['password'] = $this->Sitefunction->encrypt($_POST['password']);
+                        $insertData['password'] = $this->Sitefunction->hashPassword($_POST['password']);
 
                         if (isset($_POST['user_id'])) {
                             $user_id = $_POST['user_id'];
@@ -452,7 +452,7 @@ class UserController extends CI_Controller
 
                             if ($already == '') {
 
-                                $password = $this->Sitefunction->encrypt(addslashes($data[5]));
+                                $password = $this->Sitefunction->hashPassword(addslashes($data[5]));
 
                                 $insert_user = array(
                                     "firstname" => addslashes($data[0]),
@@ -562,7 +562,7 @@ class UserController extends CI_Controller
                 $array_update = array("firstname" => $firstname, "lastname" => $lastname, "employee_id" => $employee_id, "email" => $email, "updated_at" => CURRENT_DATETIME);
 
                 if ($change_password != '') {
-                    $array_update['password'] = $this->Sitefunction->encrypt($change_password);
+                    $array_update['password'] = $this->Sitefunction->hashPassword($change_password);
                 }
 
                 if (isset($_FILES['user_avatar']) && $_FILES['user_avatar'] != '' && isset($_FILES['user_avatar']['name']) && $_FILES['user_avatar']['name'] != '') {
@@ -701,7 +701,7 @@ class UserController extends CI_Controller
                     $insertData['company_id'] = $company_id;
                     $insertData['site_id'] = $userData->site_id;
                     $insertData['plant_id'] = $userData->plant_id;
-                    $insertData['password'] = $this->Sitefunction->encrypt('12345');
+                    $insertData['password'] = $this->Sitefunction->hashPassword('12345');
 
 
                     $insertData['created_at'] = CURRENT_DATETIME;
@@ -865,14 +865,14 @@ class UserController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
+        $password_en = $this->Sitefunction->hashPassword($password);
 
         if($user_modules){
             $user_modules = implode(',', $user_modules);
         }*/
 
         if ($user_id) {
-            $password_en = $this->Sitefunction->encrypt($_POST['password'][0]);
+            $password_en = $this->Sitefunction->hashPassword($_POST['password'][0]);
 
             $array_arg_check = array("table" => "users", "fieldname" => "email", "id" => $_POST['email'][0], "fieldnotequal" => "user_id", "fieldnotid" => $user_id);
             $already = $this->CommonConnectionModel->checkAlreadyExitsName($array_arg_check);
@@ -919,7 +919,7 @@ class UserController extends CI_Controller
             foreach ($_POST['firstname'] as $key => $value) {
 
                 if ($value) {
-                    $password_en = $this->Sitefunction->encrypt($_POST['password'][$key]);
+                    $password_en = $this->Sitefunction->hashPassword($_POST['password'][$key]);
 
                     $array_arg_check = array("table" => "users", "fieldname" => "email", "id" => $_POST['email'][$key], "fieldnotequal" => "user_id", "fieldnotid" => $user_id);
                     $already = $this->CommonConnectionModel->checkAlreadyExitsName($array_arg_check);
@@ -1749,7 +1749,7 @@ class UserController extends CI_Controller
                     }
                 }
 
-                $password_new = $this->Sitefunction->encrypt($password);
+                $password_new = $this->Sitefunction->hashPassword($password);
                 $plant_id = isset($data[10]) ? addslashes($data[10]) : '';
                 $plantdata = $this->Sitefunction->fetchData("plants", array("plant_id" => $plant_id), "site_id")[0] ?? "";
 
@@ -1931,7 +1931,7 @@ class UserController extends CI_Controller
                 continue;
             }
             // echo '<pre>';print_r($data);exit;
-            $password_new = $this->Sitefunction->encrypt($password);
+            $password_new = $this->Sitefunction->hashPassword($password);
             $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
             $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -2156,7 +2156,7 @@ class UserController extends CI_Controller
                 continue;
             }
             // echo '<pre>';print_r($data);exit;
-            $password_new = $this->Sitefunction->encrypt($password);
+            $password_new = $this->Sitefunction->hashPassword($password);
             $plant_id = !empty($data[9]) ? addslashes($data[9]) : '';
 
             $area_ids_str = !empty($data[10]) ? addslashes($data[10]) : '';
@@ -2416,7 +2416,7 @@ class UserController extends CI_Controller
                 continue;
             }
 
-            $password_new = $this->Sitefunction->encrypt($password);
+            $password_new = $this->Sitefunction->hashPassword($password);
             $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
             $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -2725,7 +2725,7 @@ class UserController extends CI_Controller
                     }
                 }
 
-                $password_new = $this->Sitefunction->encrypt($password);
+                $password_new = $this->Sitefunction->hashPassword($password);
                 $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
                 $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -2919,7 +2919,7 @@ class UserController extends CI_Controller
                     continue;
                 }
 
-                $password_new = $this->Sitefunction->encrypt($password);
+                $password_new = $this->Sitefunction->hashPassword($password);
                 $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
                 $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -3095,7 +3095,7 @@ class UserController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
+        $password_en = $this->Sitefunction->hashPassword($password);
         $user_modules = $user_modules ? implode(',', $user_modules) : "";
 
         $insert_array = array(
@@ -3161,17 +3161,15 @@ class UserController extends CI_Controller
     {
         // echo "<pre>";print_r($this->input->post());exit();
         $company_id = $this->input->post("company_id");
-        $user_id = $this->input->post("user_id");
+        $user_id = $this->input->post("user_id"); // signup_temp.id
         $firstname = $this->input->post("firstname");
         $lastname = $this->input->post("lastname");
-        $password = $this->input->post("password");
         $email = $this->input->post("email");
         $employee_id = $this->input->post("employee_id");
         $user_modules = $this->input->post("user_modules");
         $user_qrcode = $this->input->post("user_qrcode");
         $user_role = $this->input->post("user_role");
         $user_type = $this->input->post("user_type");
-        $password_en = $this->Sitefunction->encrypt($password);
 
         $insert_array = array(
             "company_id" => $company_id,
@@ -3182,8 +3180,10 @@ class UserController extends CI_Controller
             "user_type" => $user_type ?? 'Normal'
         );
 
-        if ($password) {
-            $insert_array['password'] = $password_en;
+        //@kiran@22082026#passwordHashMigration - carry the already-hashed password straight from signup_temp; it can no longer be decrypted/re-entered via the approval form
+        $signupTemp = $this->Sitefunction->fetchData("signup_temp", array("id" => $user_id))[0] ?? null;
+        if ($signupTemp && $signupTemp->password) {
+            $insert_array['password'] = $signupTemp->password;
         }
 
         $insert_array['created_at'] = CURRENT_DATETIME;
@@ -3349,7 +3349,7 @@ class UserController extends CI_Controller
         /*---------@kiran@end@14042025-------*/
 
         if ($password) {
-            $password_en = $this->Sitefunction->encrypt($password);
+            $password_en = $this->Sitefunction->hashPassword($password);
 
         }
         $user_modules = $user_modules ? implode(',', $user_modules) : "";
@@ -3360,10 +3360,11 @@ class UserController extends CI_Controller
         $existing_user = $this->Sitefunction->fetchData("users", array("user_id" => $user_id), "password")[0] ?? "";
 
         //@bhavesh - 26022026 - password history check
-        if($password && $existing_user && ($password != $this->Sitefunction->decrypt($existing_user->password))){
+        //@kiran@22082026#passwordHashMigration - compare via password_verify(), and pass plaintext to verifyPasswordHistory (oldPassword is already a hash)
+        if($password && $existing_user && !$this->Sitefunction->verifyPassword($password, $existing_user->password)){
             $passwordData = [
                 'user_id' => $user_id,
-                'password' => $password_en,
+                'password' => $password,
                 'oldPassword' => $existing_user->password
             ];
             $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
@@ -3861,8 +3862,8 @@ class UserController extends CI_Controller
             $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
             if ($matchdata->num_rows() > 0) {
                 $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                $newPassword = $this->Sitefunction->encrypt($password);
-                if ($currentPassword != $newPassword) //@mitesh@28102024
+                //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
+                if (!$this->Sitefunction->verifyPassword($password, $currentPassword)) //@mitesh@28102024
                 {
                     $this->load->model('AuditDashModel');
                     $this->Authorization = $this->AuditDashModel->getUserAuthToken($user_id);
@@ -3967,17 +3968,18 @@ class UserController extends CI_Controller
         $user_id = $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
         if ($new_password && $old_password && $confirm_password) {
-            $old_password_encrypt = $this->Sitefunction->encrypt($old_password);
-            $matchdata = $this->db->query("SELECT user_id FROM users WHERE user_id = " . $user_id . " AND password = '" . $old_password_encrypt . "'");
-            if ($matchdata->num_rows() > 0) {
-                $newPasswordEncrypt = $this->Sitefunction->encrypt($new_password); //@mitesh@28102024
-                if ($old_password_encrypt != $newPasswordEncrypt) //@mitesh@28102024
+            //@kiran@22082026#passwordHashMigration - fetch by user_id only, verify old password via password_verify() (bcrypt hashes can't be matched in SQL)
+            $matchdata = $this->db->query("SELECT user_id, password FROM users WHERE user_id = " . $user_id);
+            if ($matchdata->num_rows() > 0 && $this->Sitefunction->verifyPassword($old_password, $matchdata->row()->password)) {
+                $currentPasswordHash = $matchdata->row()->password;
+                if (!$this->Sitefunction->verifyPassword($new_password, $currentPasswordHash)) //@mitesh@28102024
                 {
                     //@bhavesh - 26022026 - password history check
+                    //@kiran@22082026#passwordHashMigration - 'password' is plaintext (verified against history hashes), 'oldPassword' is already a hash
                     $passwordData = [
                         'user_id' => $user_id,
-                        'password' => $newPasswordEncrypt,
-                        'oldPassword' => $old_password_encrypt
+                        'password' => $new_password,
+                        'oldPassword' => $currentPasswordHash
                     ];
                     $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
                     if($isPasswordUsed == false){
@@ -3986,7 +3988,7 @@ class UserController extends CI_Controller
                     }
                     //@bhavesh - 26022026 - password history check end
 
-                    $array_update['password'] = $newPasswordEncrypt;
+                    $array_update['password'] = $this->Sitefunction->hashPassword($new_password);
                     $array_update['password_updated_at'] = CURRENT_DATETIME;
                     $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
                     $this->session->set_flashdata('success', 'Password Changed Successfully.');
@@ -4162,7 +4164,7 @@ class UserController extends CI_Controller
             $user_type = ($user_type != 'Approver') ? "Normal" : $user_type;
 
             $password = !empty($data[6]) ? addslashes($data[6]) : 12345;
-            $password_new = $this->Sitefunction->encrypt($password);
+            $password_new = $this->Sitefunction->hashPassword($password);
 
             $mobile1 = isset($data[7]) ? sprintf('%.0F', $data[7]) : '';
             $land_line_no1 = isset($data[8]) ? sprintf('%.0F', $data[8]) : '';

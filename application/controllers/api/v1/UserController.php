@@ -345,8 +345,8 @@ class UserController extends REST_Controller
         //$ip_address = $_SERVER['REMOTE_ADDR'];//die;
 
         if (isset($email) && $email != '' && $password != '') {
-            $password_en = $this->Sitefunction->encrypt($password);
-            $res = $this->User->login_app($email, $password_en, $is_admin);
+            //@kiran@22082026#passwordHashMigration - login_app() now verifies the plaintext password against the stored bcrypt hash itself
+            $res = $this->User->login_app($email, $password, $is_admin);
 
             if ($res) {
                 $res->company_base_url = "";
@@ -1152,7 +1152,7 @@ class UserController extends REST_Controller
         $user_id = trim($this->input->post("user_id"));
         $oldpassword = trim($this->input->post('oldpassword'));
         $password = trim($this->input->post('password'));
-        $password = $this->Sitefunction->encrypt($password);
+        //@kiran@22082026#passwordHashMigration - keep $password plaintext for the reuse-history check; hash only what gets stored
 
         if (isset($user_id) && $user_id != '' && $oldpassword != '' && $password != '') {
             $headers = $this->input->request_headers();
@@ -1170,16 +1170,16 @@ class UserController extends REST_Controller
                 //end@kiran
 
                 if ($decodedToken != false) {
-                    $oldpassword = $this->Sitefunction->encrypt($oldpassword);
-
+                    //@kiran@22082026#passwordHashMigration - oldpasswordcheck() now takes plaintext and verifies against the stored hash itself
                     $oldpasswordcheck = $this->CommonConnectionModel->oldpasswordcheck($user_id, $oldpassword);
 
                     if (isset($oldpasswordcheck) && $oldpasswordcheck != '') {
                         //@bhavesh - 26022026 - password history check
+                        //@kiran@22082026#passwordHashMigration - 'password' is plaintext (verified against history hashes), 'oldPassword' is already a hash (current users.password)
                         $passwordData = [
                             'user_id' => $user_id,
                             'password' => $password,
-                            'oldPassword' => $oldpassword
+                            'oldPassword' => $oldpasswordcheck->password
                         ];
                         $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
                         if($isPasswordUsed == false){
@@ -1189,8 +1189,9 @@ class UserController extends REST_Controller
                             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                         }
                         //@bhavesh - 26022026 - password history check end
+                        $passwordHash = $this->Sitefunction->hashPassword($password);
                         //$update_data = array("updated_at"=>CURRENT_DATETIME,"password"=>$password,'is_new_password'=>0); //add is_new_password for mandatory password change #vipin@24Apr2024
-                        $update_data = array("updated_at" => CURRENT_DATETIME, "password" => $password, 'is_new_password' => 0, 'failed_attempts' => 0); //add is_new_password for mandatory password change #vipin@24Apr2024
+                        $update_data = array("updated_at" => CURRENT_DATETIME, "password" => $passwordHash, 'is_new_password' => 0, 'failed_attempts' => 0); //add is_new_password for mandatory password change #vipin@24Apr2024
                         $update_data['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
                         $up_res = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_data);
 

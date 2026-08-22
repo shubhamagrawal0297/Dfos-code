@@ -167,8 +167,7 @@ class CompanyController extends CI_Controller {
             $data['edit_data'] = $edit_data;
             $data['company_id'] = $company_id;
             $company_admindata = $this->CompanyModel->getCompanyAdminDetail($company_id);
-            $password_de = $this->Sitefunction->decrypt($company_admindata->password);
-            $company_admindata->password = $password_de;
+            //@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash and can't be decrypted; unused by views/company/job/job_list.php anyway
             $data['company_admindata'] = $company_admindata;
         }
         $data['company_list'] = $this->CompanyModel->getCompanyList("companies");
@@ -325,7 +324,7 @@ class CompanyController extends CI_Controller {
 
             if($company_id)
             {
-                $password_en = $this->Sitefunction->encrypt($password);
+                $password_en = $this->Sitefunction->hashPassword($password);
 
                 $insert_admin = array(
                     "company_id"=>$company_id,
@@ -492,7 +491,7 @@ class CompanyController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
+        $password_en = $this->Sitefunction->hashPassword($password);
         $insert_admin = array(
             "company_id"=>$company_id,
             "firstname"=>$firstname,
@@ -1468,8 +1467,8 @@ class CompanyController extends CI_Controller {
             $data['edit_data'] = $edit_data;
             $data['company_id'] = $company_id;
             $company_admindata = $this->CompanyModel->getCompanyAdminDetail($company_id);
-            $password_de = $this->Sitefunction->decrypt($company_admindata->password);
-            $company_admindata->password = $password_de;
+            //@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash; never expose it to the view, admin must re-enter a password on every edit
+            $company_admindata->password = '';
             $data['company_admindata'] = $company_admindata;
              // echo "<pre>";print_r($data['edit_data']);exit();
         }

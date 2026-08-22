@@ -11,19 +11,21 @@ class User extends CI_Model
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'] ?? null;
     }
 
+    //@kiran@22082026#passwordHashMigration - password compared via password_verify() in PHP, not in SQL (bcrypt hashes are salted, never equality-matchable)
     public function login_admin($email, $password)
     {
         $res_login = $this->db
             ->where('email', trim($email))
-            ->where('password', trim($password))
             ->where("deleted_at", "0000-00-00 00:00:00")
             ->get($this->table_users);
 
         if ($res_login->num_rows() > 0) {
-            return $res_login->row();
-        } else {
-            return false;
+            $row = $res_login->row();
+            if ($this->Sitefunction->verifyPassword(trim($password), $row->password)) {
+                return $row;
+            }
         }
+        return false;
     }
 
     public function vendor_login($email, $mom_id)
@@ -41,13 +43,13 @@ class User extends CI_Model
         }
     }
 
+    //@kiran@22082026#passwordHashMigration - password compared via password_verify() in PHP
     public function login_app_28032025($email, $password, $is_admin = null)
     {
         $email = trim($email);
         $password = trim($password);
 
-        $this->db->select("user_id,firstname,lastname,email,user_avatar,user_type,mobile_number,company_id,user_role,selected_module_id,site_id,Authorization,is_new_password,group_id,password_updated_at,created_at,failed_attempts,last_failed_login,enable_mfa,enable_password,enable_sso"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update 
-        $this->db->where("password", $password);
+        $this->db->select("user_id,firstname,lastname,email,user_avatar,user_type,mobile_number,company_id,user_role,selected_module_id,site_id,Authorization,is_new_password,group_id,password_updated_at,created_at,failed_attempts,last_failed_login,enable_mfa,enable_password,enable_sso,password"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update
         $this->db->where("(email = '" . $email . "' OR unique_id = '" . $email . "' OR employee_id = '" . $email . "')");
         $this->db->where("user_status", 0);
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
@@ -60,19 +62,24 @@ class User extends CI_Model
             return;
         }
 
-        return $res->row();
+        $row = $res->row();
+        if (!$this->Sitefunction->verifyPassword($password, $row->password)) {
+            return;
+        }
+        unset($row->password);
+        return $row;
     }
 
     //@kiran@28032025 - Deleted company check added in login screen
+    //@kiran@22082026#passwordHashMigration - password compared via password_verify() in PHP, not in SQL (bcrypt hashes are salted, never equality-matchable)
     public function login_app($email, $password, $is_admin = null)
     {
         $email = trim($email);
         $password = trim($password);
 
-        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.group_id,u.password_updated_at,u.created_at,u.failed_attempts,u.last_failed_login,u.enable_mfa,u.enable_password,u.enable_sso,u.theme_type"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update 
+        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.group_id,u.password_updated_at,u.created_at,u.failed_attempts,u.last_failed_login,u.enable_mfa,u.enable_password,u.enable_sso,u.theme_type,u.password"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update
         $this->db->from("users u");
         $this->db->join("companies c", "u.company_id = c.company_id", "left");
-        $this->db->where("u.password", $password);
         //@kiran@21082026#sqlinjectionlogin - login field was concatenated into a single-string where(), which CI does not escape
         $this->db->group_start()
                  ->where("u.email", $email)
@@ -92,7 +99,12 @@ class User extends CI_Model
             return;
         }
 
-        return $res->row();
+        $row = $res->row();
+        if (!$this->Sitefunction->verifyPassword($password, $row->password)) {
+            return;
+        }
+        unset($row->password);
+        return $row;
     }
 
     //@kiran@21082026#mfaChallenge - MFA login challenge state, kept server-side
@@ -308,18 +320,20 @@ class User extends CI_Model
         }
     }
 
+    //@kiran@22082026#passwordHashMigration - password compared via password_verify() in PHP
     public function oldpasswordcheck($user_id, $password)
     {
         $res_login = $this->db
             ->where('user_id', trim($user_id))
-            ->where('password', trim($password))
             ->get($this->table_users);
 
         if ($res_login->num_rows() > 0) {
-            return $res_login->row();
-        } else {
-            return false;
+            $row = $res_login->row();
+            if ($this->Sitefunction->verifyPassword(trim($password), $row->password)) {
+                return $row;
+            }
         }
+        return false;
     }
 
     public function getUserSelectedDepartmentName($user_id)

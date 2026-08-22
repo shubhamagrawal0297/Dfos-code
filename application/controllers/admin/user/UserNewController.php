@@ -140,14 +140,14 @@ class UserNewController extends CI_Controller
         // Basic validation
         if (empty($old_password) || empty($new_password) || empty($confirm_password)) {
             $this->session->set_flashdata('error', 'Please fill all the fields.');
-            redirect("/admin/user/change-password");
+            redirect("/admin/user/profile");
             exit;
         }
 
         // Confirm password match check
         if ($new_password !== $confirm_password) {
             $this->session->set_flashdata('error', 'New password and confirm password do not match.');
-            redirect("/admin/user/change-password");
+            redirect("/admin/user/profile");
             exit;
         }
 
@@ -155,49 +155,46 @@ class UserNewController extends CI_Controller
         $validation = validate_password($new_password);
         if ($validation !== true) {
             $this->session->set_flashdata('error', $validation);
-            redirect("/admin/user/change-password");
+            redirect("/admin/user/profile");
             exit;
         }
 
-        // Encrypt passwords using your existing method
-        $old_password_encrypt = $this->Sitefunction->encrypt($old_password);
-
-        // Use Query Builder instead of raw SQL (SQL Injection safe)
+        //@kiran@22082026#passwordHashMigration - fetch by user_id only, verify old password via password_verify() (bcrypt hashes can't be matched in SQL)
         $user = $this->db
             ->select("user_id, password")
             ->where("user_id", $user_id)
-            ->where("password", $old_password_encrypt)
             ->get("users")
             ->row();
 
-        if (!$user) {
+        if (!$user || !$this->Sitefunction->verifyPassword($old_password, $user->password)) {
             $this->session->set_flashdata('error', 'Old password does not match.');
-            redirect("/admin/user/change-password");
+            redirect("/admin/user/profile");
             exit;
         }
 
-        $newPasswordEncrypt = $this->Sitefunction->encrypt($new_password);
-
         // Prevent same password reuse
-        if ($old_password_encrypt == $newPasswordEncrypt) {
+        if ($this->Sitefunction->verifyPassword($new_password, $user->password)) {
             $this->session->set_flashdata(
                 'error',
                 'The new password cannot be the same as your old password.'
             );
-            redirect("/admin/user/change-password");
+            redirect("/admin/user/profile");
             exit;
         }
 
+        $newPasswordEncrypt = $this->Sitefunction->hashPassword($new_password);
+
         //@bhavesh - 26022026 - password history check
+        //@kiran@22082026#passwordHashMigration - 'password' is plaintext (verified against history hashes), 'oldPassword' is already a hash
         $passwordData = [
             'user_id' => $user_id,
-            'password' => $newPasswordEncrypt,
-            'oldPassword' => $old_password_encrypt
+            'password' => $new_password,
+            'oldPassword' => $user->password
         ];
         $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
         if($isPasswordUsed == false){
             $this->session->set_flashdata('error', 'You cannot use your previous 5 passwords. Please try a different one.');
-            redirect("/admin/user/change-password");
+            redirect("/admin/user/profile");
             exit;
         }
         //@bhavesh - 26022026 - password history check end
@@ -219,7 +216,7 @@ class UserNewController extends CI_Controller
                 'error',
                 'Something went wrong while updating password.'
             );
-            redirect("/admin/user/change-password");
+            redirect("/admin/user/profile");
             exit;
         }
 
@@ -236,7 +233,7 @@ class UserNewController extends CI_Controller
         $this->ActivityLogModel->log_activity($logData);
 
         $this->session->set_flashdata('success', 'Password changed successfully.');
-        redirect("/admin/user/change-password");
+        redirect("/admin/user/profile");
     }
 
     public function mandatoryNewPassword($encrypt_user_id){
@@ -289,20 +286,15 @@ class UserNewController extends CI_Controller
             return redirect($redirectURL);
         }
 
-        // Encrypt old password using existing method
-        $encryptedOldPassword = $this->Sitefunction->encrypt($old_password);
-
+        //@kiran@22082026#passwordHashMigration - verify via password_verify(), bcrypt hashes are salted and never equality-matchable
         // Verify old password
-        if ($encryptedOldPassword !== $user->password) {
+        if (!$this->Sitefunction->verifyPassword($old_password, $user->password)) {
             $this->session->set_flashdata('error', 'Old password is incorrect.');
             return redirect($redirectURL);
         }
 
-        // Encrypt new password
-        $encryptedNewPassword = $this->Sitefunction->encrypt($password);
-
         // Prevent same password reuse
-        if ($encryptedNewPassword === $user->password) {
+        if ($this->Sitefunction->verifyPassword($password, $user->password)) {
             $this->session->set_flashdata(
                 'error',
                 'The new password cannot be the same as your old password.'

@@ -30,7 +30,7 @@ class SignupController extends REST_Controller {
         //print_r($_POST);die();
         if ($email != '' || $phone !='')
         {
-            $password_en = $this->Sitefunction->encrypt($password);
+            $password_en = $this->Sitefunction->hashPassword($password);
 
             $res = $this->Signup->checkUserCredential($email, $phone);
             if($res)
@@ -98,8 +98,8 @@ class SignupController extends REST_Controller {
             }
 
             $this->check_email_phone_exists($email,$phone);
-            
-            $password_en = $this->Sitefunction->encrypt($password);
+
+            $password_en = $this->Sitefunction->hashPassword($password);
 
             $insert_array = array(
                 'firstname'=> $firstname,

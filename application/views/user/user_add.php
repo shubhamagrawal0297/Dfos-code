@@ -121,9 +121,10 @@ $this->load->view("layout/header");
 	                          </div>
 	                        </div>
 							<div class="col-md-2">
-								<?php if(isset($user_id) && $user_id !=''){
-									$password_de = $this->Sitefunction->decrypt($edit_data->password);
-								}?>
+								<?php
+								//@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash and can't be decrypted for display; admin must re-enter a password on every edit
+								$password_de = '';
+							?>
 								<div class="form-group m-form__group row">
 									<?php if($edit_data): ?>
 										<label class="form-label">Password <span id="alert">*</span></label>

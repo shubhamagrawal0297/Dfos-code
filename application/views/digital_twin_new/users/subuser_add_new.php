@@ -30,12 +30,6 @@
           </div>
       </div>
       
-      <div class="col-md-6 mt-3">
-        <div class="form-group m-form__group row">
-          <label class="form-label">Password </label>
-          <input class="form-control m-input" type="text" value="<?=$user_data->password_de ?? '';?>"  name="password" placeholder="Password" readonly>
-        </div>
-      </div>
       <div class="col-md-6  mt-3">
         <div class="form-group m-form__group row">
           <label>Assign Company  &nbsp;&nbsp;  </label>

@@ -60,7 +60,11 @@
             <?php if(!$user_data || $user_role == 2){?>
             <div class="col-md-4 mt-1">
                 <div class="form-group">
-                    <label class="form-label">Password <span id="alert">*</span></label>
+                    <label class="form-label">Password <span id="alert">*</span>
+                    <?php if($user_data){?>
+                    <small>&nbsp;(Leave blank if you don't want to change password)</small>
+                    <?php } ?>
+                    </label>
                     <!-- @maulik@25102024 ## password masking -->
                     <div class="input-group toggle-password" id="show_hide_password">
                         <input class="form-control m-input" type="password" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" title="Password">

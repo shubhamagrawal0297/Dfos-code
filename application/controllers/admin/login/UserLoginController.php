@@ -87,8 +87,7 @@ class UserLoginController extends CI_Controller
             die();
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
-        $res = $this->CommonConnectionModel->login_admin($email, $password_en);
+        $res = $this->CommonConnectionModel->login_admin($email, $password);
         // echo "<pre>";print_r($res);exit;
         if (!$res) {
             $usrres = $this->CommonConnectionModel->getIdWiseData("users", "email", $email);
@@ -458,18 +457,18 @@ class UserLoginController extends CI_Controller
                     $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
                     if ($matchdata->num_rows() > 0) {
                         $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                        $password = $this->Sitefunction->encrypt($password);
-                        if ($currentPassword != $password) //@mitesh@28102024
+                        //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
+                        if (!$this->Sitefunction->verifyPassword($password, $currentPassword)) //@mitesh@28102024
                         {
                             // @gunjan@20092024 - Call the custom helper function to validate the password
-                            $validation = validate_password($password); 
-                            if ($validation !== true) { 
+                            $validation = validate_password($password);
+                            if ($validation !== true) {
                                 // session_start();
                                 // $this->session->set_flashdata('error', $validation);
                                 redirect($_SERVER['HTTP_REFERER'] . '&errormsg=' . $validation);
                             }
-                            //@end                                                      
-                            $update_pass = array("password" => $password);
+                            //@end
+                            $update_pass = array("password" => $this->Sitefunction->hashPassword($password));
                             $update_pass['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
                             $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_pass);
 
@@ -613,7 +612,7 @@ class UserLoginController extends CI_Controller
                 }
 
                 if ($company_id) {
-                    $password_en = $this->Sitefunction->encrypt($password);
+                    $password_en = $this->Sitefunction->hashPassword($password);
 
                     $insert_admin = array(
                         "company_id" => $company_id,
@@ -927,8 +926,8 @@ class UserLoginController extends CI_Controller
             $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
             if ($matchdata->num_rows() > 0) {
                 $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                $newPassword = $this->Sitefunction->encrypt($password);
-                if ($currentPassword != $newPassword) //@mitesh@28102024
+                //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
+                if (!$this->Sitefunction->verifyPassword($password, $currentPassword)) //@mitesh@28102024
                 {
                     $this->load->model('AuditDashModel');
                     $this->Authorization = $this->AuditDashModel->getUserAuthToken($user_id);
@@ -1095,10 +1094,9 @@ class UserLoginController extends CI_Controller
             redirect('/login');
         }
 
-        $newPassword = $this->Sitefunction->encrypt($password);
-        
+        //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
         // Prevent reuse of old password
-        if ($newPassword == $user->password) {
+        if ($this->Sitefunction->verifyPassword($password, $user->password)) {
             $this->session->set_flashdata(
                 'error',
                 'The new password cannot be the same as your old password.'
@@ -1106,10 +1104,11 @@ class UserLoginController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        //@bhavesh - 26022026 - password history check  
+        //@bhavesh - 26022026 - password history check
+        //@kiran@22082026#passwordHashMigration - 'password' is plaintext (verified against history hashes), 'oldPassword' is already a hash
         $passwordData = [
             'user_id' => $user->user_id,
-            'password' => $newPassword,
+            'password' => $password,
             'oldPassword' => $user->password
         ];
         $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
@@ -1118,6 +1117,8 @@ class UserLoginController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
         //@bhavesh - 26022026 - password history check end
+
+        $newPassword = $this->Sitefunction->hashPassword($password);
 
         // Update password securely
         $this->db->where('email', $user->email)->update('users', [
