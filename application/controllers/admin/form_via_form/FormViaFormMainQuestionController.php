@@ -6390,7 +6390,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                             'is_option_remark_required' => 1,
                             'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                             'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
-                            'nc_form'=>'PQCS_NG_CAPA_FORM'
+                            //'nc_form'=>'PQCS_NG_CAPA_FORM'
                         ],
                         "OK - OPFI" => [
                             'question' => [],
@@ -6398,7 +6398,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                             'is_option_remark_required' => 1,
                             'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                             'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
-                            'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                            //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                         ],
                     ];
 
@@ -6438,7 +6438,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                 'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
-                                'nc_form'=>'PQCS_NG_CAPA_FORM'
+                                //'nc_form'=>'PQCS_NG_CAPA_FORM'
                             ],
                             "OK - OPFI" => [
                                 'question' => [],
@@ -6446,7 +6446,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                 'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
-                                'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                                //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                             ],
                         ];
                         
@@ -6568,7 +6568,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
-                        'nc_form'=>'PQCS_NG_CAPA_FORM'
+                        //'nc_form'=>'PQCS_NG_CAPA_FORM'
                     ],
                     "OK - OPFI" => [
                         'question' => [],
@@ -6576,7 +6576,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
-                        'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                        //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                     ],
                 ];
 
@@ -6760,7 +6760,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
-                        'nc_form'=>'PQCS_NG_CAPA_FORM'
+                        //'nc_form'=>'PQCS_NG_CAPA_FORM'
                     ],
                     "OK - OPFI" => [
                         'question' => [
@@ -6800,7 +6800,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
-                        'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                        //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                     ],
                     /*
                     //@mitesh@17022026-Two more options added (Not Audited, Not Applicable)
@@ -7118,7 +7118,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                 'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
-                                'nc_form'=>'PQCS_NG_CAPA_FORM'
+                                //'nc_form'=>'PQCS_NG_CAPA_FORM'
                             ],
                             "OK - OPFI" => [
                                 'question' => [],
@@ -7126,7 +7126,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                 'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
-                                'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                                //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                             ],
                             // "Not Needed" => [
                             //     'question' => [],
@@ -7156,7 +7156,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                     'is_option_remark_required' => 1,
                                     'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                     'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
-                                    'nc_form'=>'PQCS_NG_CAPA_FORM'
+                                    //'nc_form'=>'PQCS_NG_CAPA_FORM'
                                 ],
                                 "OK - OPFI" => [
                                     'question' => [],
@@ -7164,7 +7164,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                     'is_option_remark_required' => 1,
                                     'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                     'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
-                                    'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                                    //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
                                 ],
                             ];
                         }
