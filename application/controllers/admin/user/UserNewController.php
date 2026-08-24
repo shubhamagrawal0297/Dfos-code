@@ -160,8 +160,9 @@ class UserNewController extends CI_Controller
         }
 
         //@kiran@22082026#passwordHashMigration - fetch by user_id only, verify old password via password_verify() (bcrypt hashes can't be matched in SQL)
+        
         $user = $this->db
-            ->select("user_id, password")
+            ->select("user_id, password , email")
             ->where("user_id", $user_id)
             ->get("users")
             ->row();
@@ -206,8 +207,8 @@ class UserNewController extends CI_Controller
 
         $upd = $this->Sitefunction->updateData(
             "users",
-            "user_id",
-            $user_id,
+            "email",
+            $user->email,
             $array_update
         );
 

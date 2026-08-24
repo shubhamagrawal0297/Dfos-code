@@ -1126,8 +1126,8 @@ class UserLoginController extends CI_Controller
             'password_updated_at'   => date('Y-m-d H:i:s'),
             'reset_token'           => NULL,
             'reset_token_expiry'    => NULL,
-            'is_reset_password'     => 1,
-            'is_new_password'       => 0
+            'is_reset_password'     => 0, //@kiran@24082026
+            'is_new_password'       => 0,
         ]);
 
         // Store log
