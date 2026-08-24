@@ -537,9 +537,12 @@
 				max-height: 100vh;
 				max-height: 100dvh;
 				flex-direction: column;
-				justify-content: center;
+				/* Top-align (not vertical center) so zooming out (e.g. 80%) doesn't
+				   leave the form floating in the middle of a large white panel. */
+				justify-content: flex-start;
 				align-items: center;
-				padding: 2rem 3rem;
+				padding: 3rem 3rem 2rem;
+				overflow-y: auto;
 			}
 
 			.login-form-inner {

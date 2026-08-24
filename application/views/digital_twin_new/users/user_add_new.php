@@ -16,6 +16,32 @@
     .datepicker {
         z-index: 10001 !important; /* Ensure it's above the modal (z-index of Bootstrap modal is 1050) */
     }
+    /* @kiran@24072026#mobileOtpLogin - Country code + mobile on Digital Twin user form */
+    .dt-mobile-input-row {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .dt-country-code-select {
+        flex: 0 0 110px;
+        width: 110px;
+        min-width: 110px;
+        height: 38px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        padding: 0 28px 0 8px;
+        background: #fff;
+        box-sizing: border-box;
+        appearance: auto;
+        -webkit-appearance: menulist;
+        overflow: visible;
+        text-overflow: clip;
+        white-space: nowrap;
+    }
+    .dt-mobile-input-row .form-control {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
 </style>
 
 <div id="validationMessageContainer" class="col-md-12 mt-1"></div>
@@ -83,8 +109,12 @@
             <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Mobile No</label>
-                    <input id="mobile_number" class="form-control m-input" type="number" value="<?= $user_data->mobile_number ?? ''; ?>" name="mobile_number" placeholder="Mobile number" oninput="validateMobileNumber1()" title="Mobile No">
-                    <small><span><strong>&nbsp;(Note : </strong>Please do not enter prefix country code.)</span></small>
+                    <?php $dtCountryCode = !empty($user_data->country_code) ? $user_data->country_code : ''; ?>
+                    <div class="dt-mobile-input-row">
+                        <select class="dt-country-code-select" id="dt-country-code" name="country_code" aria-label="Country code" title="Country code" disabled>
+                        </select>
+                        <input id="mobile_number" class="form-control m-input" type="tel" value="<?= htmlspecialchars($user_data->mobile_number ?? '', ENT_QUOTES, 'UTF-8'); ?>" name="mobile_number" placeholder="Mobile number" inputmode="numeric" maxlength="15" oninput="validateMobileNumber1()" title="Mobile No">
+                    </div>
                     <div id="mobileNumberError1" class="error"></div>
                 </div>
             </div>
@@ -265,7 +295,7 @@
                         $('#sample_1').DataTable().ajax.reload(null, false);
                         $('#userAddEditView').modal('hide');
                     } else {
-                        let errorHtml = `<p class="error">* ${response.error}</p>`;
+                        let errorHtml = `<p class="error">* ${response.error ? response.error : 'Something went wrong'}</p>`;
                         $('#validationMessageContainer').html(errorHtml);
                     }
 
@@ -284,14 +314,26 @@
     function validateMobileNumber1() {
         var mobileNumberInput = document.getElementById('mobile_number');
         var mobileNumberError = document.getElementById('mobileNumberError1');
+        var countryCodeSelect = document.getElementById('dt-country-code');
+        if (!mobileNumberInput || !mobileNumberError) {
+            return;
+        }
 
-        var mobileNumber = mobileNumberInput.value.trim(); // Remove leading/trailing spaces
+        mobileNumberInput.value = mobileNumberInput.value.replace(/\D/g, '');
+        var mobileNumber = mobileNumberInput.value.trim();
+        var countryCode = countryCodeSelect ? countryCodeSelect.value : '+91';
 
-        // checking number length and also checking it should be numeric only
-        if ((mobileNumber.length === 10 && /^\d+$/.test(mobileNumber)) || (mobileNumber.length === 0)) {
+        if (mobileNumber.length === 0) {
             mobileNumberError.textContent = '';
+            return;
+        }
+
+        if (countryCode === '+91') {
+            mobileNumberError.textContent = (mobileNumber.length === 10) ? '' : 'Please enter a valid 10-digit mobile number';
+        } else if (mobileNumber.length < 6 || mobileNumber.length > 15) {
+            mobileNumberError.textContent = 'Please enter a valid mobile number';
         } else {
-            mobileNumberError.textContent = 'Please enter a valid 10-digit mobile number';
+            mobileNumberError.textContent = '';
         }
     }
 
@@ -305,6 +347,67 @@
             mobileNumberError.textContent = 'Please enter a valid 10-digit mobile number';
         }
     }
+
+    //@kiran@24072026#mobileOtpLogin - Load country codes for Digital Twin user mobile field
+    (function () {
+        var selectEl = document.getElementById('dt-country-code');
+        var mobileInput = document.getElementById('mobile_number');
+        if (!selectEl) {
+            return;
+        }
+
+        var selectedValue = <?= json_encode(!empty($user_data->country_code) ? $user_data->country_code : ''); ?>;
+
+        function applyMaxLength(code) {
+            if (!mobileInput) {
+                return;
+            }
+            mobileInput.maxLength = (code === '+91') ? 10 : 15;
+            mobileInput.placeholder = (code === '+91') ? '10-digit mobile number' : 'Mobile number';
+            validateMobileNumber1();
+        }
+
+        applyMaxLength(selectEl.value || selectedValue);
+        selectEl.addEventListener('change', function () {
+            applyMaxLength(selectEl.value);
+        });
+
+        //@kiran@27072026#mobileOtpLogin - Country listing only from country-codes API
+        var siteUrl = <?= json_encode(site_url()); ?>;
+        fetch(siteUrl + 'api/v1/auth/otp/country-codes', {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        })
+            .then(function (res) { return res.json(); })
+            .then(function (payload) {
+                if (!payload || payload.status !== 'success' || !payload.Root || !payload.Root.country_codes) {
+                    selectEl.disabled = true;
+                    return;
+                }
+                var codes = payload.Root.country_codes;
+                var apiDefault = payload.Root.default || '';
+                var keep = selectedValue || apiDefault;
+                var keepExists = codes.some(function (item) { return item.code === keep; });
+                if (!keepExists) {
+                    keep = apiDefault || (codes[0] ? codes[0].code : '');
+                }
+                selectEl.innerHTML = '';
+                codes.forEach(function (item) {
+                    var opt = document.createElement('option');
+                    opt.value = item.code;
+                    opt.textContent = item.label || item.code;
+                    if (item.code === keep) {
+                        opt.selected = true;
+                    }
+                    selectEl.appendChild(opt);
+                });
+                selectEl.disabled = codes.length === 0;
+                applyMaxLength(selectEl.value);
+            })
+            .catch(function () {
+                selectEl.disabled = true;
+            });
+    })();
 </script>
 
 <!-- @maulik@25102024 ## password masking -->
