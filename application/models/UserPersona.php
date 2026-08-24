@@ -136,6 +136,19 @@ Class UserPersona extends CI_Model
             return $returnData;
         }
     }
+
+    // @mitesh@24082026#hideFromSidebar - Hide menu only when the group actually has this access row.
+    // getAccessLevelData() returns true for company admin / missing group_id; those must not hide items.
+    public function isSidebarItemHidden($screen_slug, $access_level_slug)
+    {
+        $loggedIn = $this->session->userdata("is_user_logged_in");
+        $access = $this->getAccessLevelData(array(
+            'group_id' => isset($loggedIn['group_id']) ? $loggedIn['group_id'] : null,
+            'screen_slug' => $screen_slug,
+            'access_level_slug' => $access_level_slug
+        ));
+        return is_object($access);
+    }
 }
 
 ?>
