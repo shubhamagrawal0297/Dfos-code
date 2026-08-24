@@ -155,7 +155,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                         action="<?= site_url(); ?>admin/module/ttm/dynamic-button/store" id="module_url_forms"
                         enctype="multipart/form-data">
 
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                         <div class="m-portlet__body">
                             <input type="hidden" name="module_id" value="<?= $module_id; ?>">

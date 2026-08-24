@@ -25,7 +25,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
             <!--begin: Search Form -->
             <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/material_quantity/store"> -->
 
-            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
             
             
            <!--  <div class="row mb-3">
@@ -95,7 +95,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                     } 
                 ?>
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/material/store/production/upload" id="InsertReport" enctype="multipart/form-data">
-                    <input type="hidden"               name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <div class="m-portlet__body">
                         <div class="col-12 row">
                             <div class="col-md-5"> 

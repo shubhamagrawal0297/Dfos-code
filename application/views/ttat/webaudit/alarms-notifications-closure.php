@@ -23,7 +23,7 @@
 
 <form method="post" action="<?=site_url();?>admin/ttat/web/my-alarm/notifications-close-store" enctype="multipart/form-data">
     <input type="hidden" name="id" value="<?=$id;?>">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <div class="form-group mb-2">
         <label>Action Remark</label>
         <textarea class="form-control" name="action_remark" required></textarea>

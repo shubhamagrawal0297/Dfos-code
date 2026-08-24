@@ -68,7 +68,7 @@ $this->load->view("layout/header");
 		<div class="m-portlet__body">
 			<?php $this->load->view("layout/flash_messages"); ?>
              <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/schedule/store">
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                 <?php if (!$edit_data): ?>
                     <div class="m-portlet__body pb-0 pt-10">
@@ -489,6 +489,7 @@ $this->load->view("layout/header");
                                                 <div class="modal-body pt-0">
                                                     
                                                     <form method="post" action="<?= site_url(); ?>admin/schedule/skip-schedule/store">
+                                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                                         <input type="hidden" name="fvf_schedule_id" value="<?= $value->fvf_schedule_id; ?>">
                                                         <div class="m-portlet__body">
                                                             <div class="row mt-2">

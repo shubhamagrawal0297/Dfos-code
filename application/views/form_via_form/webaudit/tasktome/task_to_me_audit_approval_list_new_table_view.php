@@ -1104,6 +1104,7 @@ if (isset($_GET['filter_status'])) {
   	<div class="modal-dialog" role="document">
     	<div class="modal-content">
 			<form id="bulkAuditApprovalForm" method="POST" action="<?= site_url() ?>admin/form_via_form/webaudit/v3web/FormWebApprovalController/bulkApprovalStore">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 				<div class="modal-header">
 					<div class="ttm-brm-header-left">
 						<div class="ttm-brm-icon" aria-hidden="true">
@@ -1144,6 +1145,7 @@ if (isset($_GET['filter_status'])) {
   	<div class="modal-dialog" role="document">
     	<div class="modal-content">
 			<form id="bulkAuditRejectForm" method="POST" action="<?= site_url() ?>admin/form_via_form/webaudit/v3web/FormWebApprovalController/bulkApprovalStore">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 				<div class="modal-header">
 					<div class="ttm-brm-header-left">
 						<div class="ttm-brm-icon" aria-hidden="true">
@@ -1306,17 +1308,22 @@ if (isset($_GET['filter_status'])) {
 		}
 		document.getElementById('switchToTabularView').href = newUrl.replace('approval/audit-list-table-view', 'approval/audit-list');
 
+		var postData = {
+			offset: offset,
+			filter: formDataObject,
+			general_search: generalSearch,
+			newUrl: newUrl,
+			tableView: true
+		};
+		if (typeof withTtmCsrfToken === 'function') {
+			postData = withTtmCsrfToken(postData);
+		}
+
 		xhr = $.ajax({
 			type: 'POST',
 			global: false,
 			url: site_url + 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/auditApprovalsListFilter',
-			data: {
-				offset: offset,
-				filter: formDataObject,
-				general_search: generalSearch,
-				newUrl: newUrl,
-				tableView: true
-			},
+			data: postData,
 			success: function(data) {
 				removeShimmers();
 				makeFilterBtnActive();

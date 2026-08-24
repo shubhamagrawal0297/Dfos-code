@@ -136,7 +136,7 @@ $this->load->view("layout/header");
         <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/checksheet/main/question/assign">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="checksheet_id" value="<?=$checksheet_id;?>">
                     <div class="m-portlet__body">
                         <div class="col-12 row">
@@ -171,7 +171,7 @@ $this->load->view("layout/header");
         <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/checksheet/infra/store">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="checksheet_id" value="<?=$checksheet_id;?>">
                     <div class="m-portlet__body">
                         <div class="col-12 row">
@@ -236,7 +236,7 @@ $this->load->view("layout/header");
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <!--<?=site_url();?>admin/question/insert-->
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="questionForm" action="<?=site_url();?>admin/question/new/insert" enctype="multipart/form-data" novalidate>
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <?php if(isset($question_id)) { ?>
                         <input type="hidden" name="question_id" value="<?=$question_id;?>">
                     <?php } ?>

@@ -37,7 +37,11 @@ class UserLoginController extends CI_Controller
         $excludedUrlPatterns = [
             'query/view_file/ems',
             'query/view_file/filter',
-            'query/view_file/iot'
+            'query/view_file/iot',
+            'admin/mandatoryPasswordAlert',
+            'user/reset/mandatorypassword',
+            'user/reset/newpassword',
+            'user/resetpassword'
         ];
         $shouldExclude = false;
         // Check endpoint exclusion
@@ -63,7 +67,7 @@ class UserLoginController extends CI_Controller
             die();
         } else {
             //@kiran@23092024#usersessionlogout
-            $returnMsg = strip_tags($this->input->get('returnMsg'));
+            $returnMsg = $this->input->get('returnMsg') ? strip_tags($this->input->get('returnMsg')) : '';
             if ($returnMsg):
                 $this->session->set_flashdata('error', $returnMsg);
             endif;
@@ -83,8 +87,7 @@ class UserLoginController extends CI_Controller
             die();
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
-        $res = $this->CommonConnectionModel->login_admin($email, $password_en);
+        $res = $this->CommonConnectionModel->login_admin($email, $password);
         // echo "<pre>";print_r($res);exit;
         if (!$res) {
             $usrres = $this->CommonConnectionModel->getIdWiseData("users", "email", $email);
@@ -284,29 +287,17 @@ class UserLoginController extends CI_Controller
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
         // echo "<pre>";print_r($api_response);exit;
-
+        
         //@gunjan@14102024 - MFA feature
         if ($api_response && $api_response->newstatus == "otp_success") {
             $otp_verification_url = site_url('user/verifyOtp');
 
-            $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-			$iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-
-			// Convert $otp_userData to JSON format
-			$dataToEncrypt = json_encode($api_response->Root);
-            //print_r($api_response->Root->email_encrypted);die;
-			// Encrypt the data
-			$encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-
-			// Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-			$encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-            
-            $api_response->Root->dataValue = $encryptedPayload;
-
+            //@kiran@21082026#mfaChallenge - The user row is no longer encrypted into the page. Both of
+            //these session values now hold the same opaque, single-use challenge handle issued by
+            //api/v1/login, which the OTP screen simply echoes back. The view is unchanged.
             $this->session->set_flashdata('success', $api_response->message);
-            $this->session->set_userdata('otp_userData', $encryptedPayload);
-            $this->session->set_userdata('otp_userEmail', $api_response->Root->email_encrypted); // Store the user email in session
-            //$this->session->set_userdata('otp_userData', $api_response->Root); // Store the user email in session
+            $this->session->set_userdata('otp_userData', $api_response->Root->dataValue);
+            $this->session->set_userdata('otp_userEmail', $api_response->Root->email_encrypted);
             redirect($otp_verification_url);
         }
         //@end
@@ -410,7 +401,8 @@ class UserLoginController extends CI_Controller
 
         //Delete all cookies and session @mitesh@05122024
         delete_cookie('get_ttm_previous_url_cookie');
-        $this->session->set_userdata('referrer_url', '');
+        $this->session->unset_userdata('referrer_url');
+        $this->session->unset_userdata('is_sociallogin');
 
         // Regenerate the session ID
         $this->session->sess_regenerate();
@@ -465,18 +457,18 @@ class UserLoginController extends CI_Controller
                     $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
                     if ($matchdata->num_rows() > 0) {
                         $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                        $password = $this->Sitefunction->encrypt($password);
-                        if ($currentPassword != $password) //@mitesh@28102024
+                        //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
+                        if (!$this->Sitefunction->verifyPassword($password, $currentPassword)) //@mitesh@28102024
                         {
                             // @gunjan@20092024 - Call the custom helper function to validate the password
-                            $validation = validate_password($password); 
-                            if ($validation !== true) { 
+                            $validation = validate_password($password);
+                            if ($validation !== true) {
                                 // session_start();
                                 // $this->session->set_flashdata('error', $validation);
                                 redirect($_SERVER['HTTP_REFERER'] . '&errormsg=' . $validation);
                             }
-                            //@end                                                      
-                            $update_pass = array("password" => $password);
+                            //@end
+                            $update_pass = array("password" => $this->Sitefunction->hashPassword($password));
                             $update_pass['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
                             $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_pass);
 
@@ -513,16 +505,16 @@ class UserLoginController extends CI_Controller
             redirect("admin/dashboard", 'refresh');
         } else {
             //Generate Custom Csrf Token
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('login/register', $data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('login/register');
         }
     }
 
     public function registerUserStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
         // Load form validation library
         $this->load->library('form_validation');
         // Set validation rules for text input
@@ -548,9 +540,9 @@ class UserLoginController extends CI_Controller
         // Check if validation is successful
         if ($this->form_validation->run() == FALSE) {
             // Validation failed, show errors
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('login/register', $data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('login/register');
         } else {
             $company_name = clean_string(trim($this->input->post('company_name')));
             $company_postal_code = trim($this->input->post('company_postal_code'));
@@ -620,7 +612,7 @@ class UserLoginController extends CI_Controller
                 }
 
                 if ($company_id) {
-                    $password_en = $this->Sitefunction->encrypt($password);
+                    $password_en = $this->Sitefunction->hashPassword($password);
 
                     $insert_admin = array(
                         "company_id" => $company_id,
@@ -848,9 +840,9 @@ class UserLoginController extends CI_Controller
                 $this->session->set_flashdata('error', $this->input->get('returnMsg'));
             endif;
             //end
-            $token = generate_csrf_token("custom_csrf_token_forgot_password");
-            $data['csrf'] = $token;
-            $this->load->view('login/forgot_password',$data);
+            //$token = generate_csrf_token("custom_csrf_token_forgot_password");
+            //$data['csrf'] = $token;
+            $this->load->view('login/forgot_password');
         }
     }
 
@@ -904,8 +896,8 @@ class UserLoginController extends CI_Controller
         $data['user_id_new'] = $encrypt_user_id; //@kiran@10022026#impSecurityResetpassword
 
         //Generate Custom Csrf Token
-        $token = generate_csrf_token("custom_csrf_token_login_controller");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_login_controller");
+        //$data['csrf'] = $token;
         // $this->load->view('user/login/mandatory_new_password', $data);
         $this->load->view('login/mandatory_new_password', $data); //@mitesh@19112024 - New page for 90 day password page
     }
@@ -913,7 +905,7 @@ class UserLoginController extends CI_Controller
     public function newPasswordStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
         
         // print_r($this->input->post());
         $user_id = $this->input->post("user_id");
@@ -934,8 +926,8 @@ class UserLoginController extends CI_Controller
             $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
             if ($matchdata->num_rows() > 0) {
                 $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                $newPassword = $this->Sitefunction->encrypt($password);
-                if ($currentPassword != $newPassword) //@mitesh@28102024
+                //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
+                if (!$this->Sitefunction->verifyPassword($password, $currentPassword)) //@mitesh@28102024
                 {
                     $this->load->model('AuditDashModel');
                     $this->Authorization = $this->AuditDashModel->getUserAuthToken($user_id);
@@ -974,7 +966,7 @@ class UserLoginController extends CI_Controller
     public function forgetPassword()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_forgot_password");
+        //validateCsrf("custom_csrf_token_forgot_password");
         
         // Allow POST only
         if ($this->input->method(TRUE) !== 'POST') {
@@ -1087,10 +1079,10 @@ class UserLoginController extends CI_Controller
             $this->session->set_flashdata('error', $validation);
             redirect($_SERVER['HTTP_REFERER']);
         }
-
+        
         // Fetch valid token user
         $user = $this->db
-            ->select('user_id, password')
+            ->select('user_id, password, email')
             ->where('reset_token', $token)
             ->where('reset_token_expiry >=', date('Y-m-d H:i:s'))
             ->limit(1)
@@ -1102,10 +1094,9 @@ class UserLoginController extends CI_Controller
             redirect('/login');
         }
 
-        $newPassword = $this->Sitefunction->encrypt($password);
-        
+        //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
         // Prevent reuse of old password
-        if ($newPassword == $user->password) {
+        if ($this->Sitefunction->verifyPassword($password, $user->password)) {
             $this->session->set_flashdata(
                 'error',
                 'The new password cannot be the same as your old password.'
@@ -1113,10 +1104,11 @@ class UserLoginController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        //@bhavesh - 26022026 - password history check  
+        //@bhavesh - 26022026 - password history check
+        //@kiran@22082026#passwordHashMigration - 'password' is plaintext (verified against history hashes), 'oldPassword' is already a hash
         $passwordData = [
             'user_id' => $user->user_id,
-            'password' => $newPassword,
+            'password' => $password,
             'oldPassword' => $user->password
         ];
         $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
@@ -1126,14 +1118,17 @@ class UserLoginController extends CI_Controller
         }
         //@bhavesh - 26022026 - password history check end
 
+        $newPassword = $this->Sitefunction->hashPassword($password);
+
         // Update password securely
-        $this->db->where('user_id', $user->user_id)->update('users', [
+        $this->db->where('email', $user->email)->update('users', [
             'password'              => $newPassword,
             'password_updated_at'   => date('Y-m-d H:i:s'),
             'reset_token'           => NULL,
             'reset_token_expiry'    => NULL,
-            'is_reset_password'     => 1,
-            'is_new_password'       => 0
+            'is_reset_password'     => 0, //@kiran@24082026
+            'is_new_password'       => 0,
+            'Authorization'         => NULL, // invalidate any active mobile/API session too
         ]);
 
         // Store log

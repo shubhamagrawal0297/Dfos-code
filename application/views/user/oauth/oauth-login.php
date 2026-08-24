@@ -65,7 +65,7 @@
 									<?php $this->load->view("layout/flash_messages"); ?>
 									<form class="m-login__form m-form" action="<?=site_url();?>oauth/authorize" method="post" id="loginForm" novalidate>
 
-										<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 										<input type="hidden" name="redirect_uri" value="<?=$redirect_uri;?>" />
 										<input type="hidden" name="code" value="<?=$code;?>" />

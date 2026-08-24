@@ -4,7 +4,7 @@
   }
 </style>
 <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/digital-twin-new/machines/machine-add-store" id="machine_insert_form" novalidate>
-  <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
   <input type="hidden" id="machine_id_id" name="machine_id" value="<?= $machine_data->location_id ?? ''; ?>">
   <input type="hidden" name="resource_qrcode" value="<?= $machine_data->resource_qrcode ?? ''; ?>">
   <div class="m-portlet__body">

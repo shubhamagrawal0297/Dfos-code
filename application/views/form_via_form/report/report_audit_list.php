@@ -214,6 +214,7 @@ if(!empty($group_id) )
             </div>
             <div class="modal-body">
                 <form action="<?= site_url(); ?>admin/formviaform/report/edit-audit-date" method="post">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_audit_id" id="edit_audit_audit_id" value="${detail.fvf_main_audit_id}">
                     <div class="m-portlet__body">
                         <div class="row">
@@ -327,7 +328,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
             $('.checkbox:checked').each(function() {
                 checkbox_value.push($(this).val());
             });
-
+            var csrf_token = '<?=$this->security->get_csrf_hash();?>';
             Swal.fire({
                 title: 'Are you sure?',
                 text: "You won't be able to revert this!",
@@ -340,7 +341,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                     $.ajax({
                         url: site_url + 'admin/formviaform/report/audit/multipledelete',
                         method: "POST",
-                        data: { fvf_main_audit_ids: checkbox_value,csrf_token:'<?=$csrf?>' },
+                        data: { fvf_main_audit_ids: checkbox_value,csrf_token:csrf_token },
                         success: function(res) {
                             $("#DelAuditBtn").html("Delete Audits (0)");
                             ajaxTableLoad();
@@ -526,7 +527,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                         // @maulik @20112024 ##userpersona
                         // if (isAuditDeleteAvailable) {
                         //     html_action += `<form id="deleteForm${detail.fvf_main_audit_id}" action="${site_url}admin/formviaform/report/audit/delete" method="POST" style="display: inline;">
-                        //         <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                        //         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         //         <input type="hidden" name="fvf_main_audit_id" value="${detail.fvf_main_audit_id}">
                         //         <a href="javascript:void(0);" onclick="confirmDelete(${detail.fvf_main_audit_id})">
                         //             <i class="fa fa-trash-o deleteIcon"></i>
@@ -589,7 +590,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                         if (isAuditDeleteAvailable) {
 
                             html_action += `<form id="deleteForm${detail.fvf_main_audit_id}" action="${site_url}admin/formviaform/report/audit/delete" method="POST" class="dropdown-item" >
-                                <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                 <input type="hidden" name="fvf_main_audit_id" value="${detail.fvf_main_audit_id}">
                                 <a href="javascript:void(0);" style="color: #575962;text-decoration: none;" onclick="confirmDelete(${detail.fvf_main_audit_id})">
                                     <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete
