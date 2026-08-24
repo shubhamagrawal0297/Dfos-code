@@ -1,4 +1,14 @@
 
+# Deny access to sensitive files exposed at webroot - VAPT
+<FilesMatch "(^error_log$|^php\.ini$|^\.user\.ini$|\.ini$|\.log$)">
+    <IfModule authz_core_module>
+        Require all denied
+    </IfModule>
+    <IfModule !authz_core_module>
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
 <IfModule mod_headers.c>
     Header set Access-Control-Allow-Origin "*"
 </IfModule>
@@ -38,6 +48,9 @@ RewriteRule ^ - [F,L]
 
 # Deny access to vendor directory - bhavesh30032026 - VAPT
 RewriteRule ^vendor/ - [F,L]
+
+# Deny access to .git directory - VAPT
+RewriteRule ^\.git - [F,L]
 </IfModule>
 
 # php -- BEGIN cPanel-generated handler, do not edit

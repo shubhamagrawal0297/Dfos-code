@@ -1332,7 +1332,8 @@ class UserController extends REST_Controller
         //@kiran@01022024
         $logoutclear = array(
             "device_android" => "",
-            "device_iphone" => ""
+            "device_iphone" => "",
+            "Authorization" => ""
         );
         $up_res = $this->Sitefunction->updateData("users", "user_id", $user_id, $logoutclear);
 
