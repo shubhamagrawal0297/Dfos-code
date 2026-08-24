@@ -496,9 +496,11 @@ $this->load->view("layout/header");
                 <?php
                 $uploadExcelTitle = "Upload Excel";
                 $hideColumns = false;
+                $hideSecondaryFormsColumn = false;
                 if($_SERVER['HTTP_HOST'] == HERO_URL && $moduleDepartment == 2){ // PQCS
                     $uploadExcelTitle = "Upload PQCS";
                     $hideColumns = true;
+                    $hideSecondaryFormsColumn = true;
                 }
                 ?>
                 <div class="m-portlet__body sf-flow-table-area sf-flow-table-area--loading" id="sf_flow_table_container">
@@ -1860,6 +1862,7 @@ $this->load->view("layout/header");
                 {
                     data: null,
                     className: 'sf-flow-col-center',
+                    visible: <?php echo !empty($hideSecondaryFormsColumn) ? 'false' : 'true'; ?>,
                     render: function(data, type, row) {
                         let fvf_main_form_id = row.fvf_main_form_id;
                         let html = '';
