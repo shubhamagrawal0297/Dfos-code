@@ -29,6 +29,12 @@ class UserNewController extends CI_Controller
         $firstname = strip_tags(trim($this->input->post("firstname", TRUE)));
         $lastname  = strip_tags(trim($this->input->post("lastname", TRUE)));
 
+        //@kiran@24072026#mobileOtpLogin - Optional mobile + country code on web edit profile
+        $mobile_number = trim((string) $this->input->post('mobile_number'));
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== '' ? preg_replace('/\D/', '', $mobile_number) : '';
+        
+
         if (empty($firstname) || empty($lastname)) {
             $this->session->set_flashdata('error', 'First name and last name are required.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -40,6 +46,45 @@ class UserNewController extends CI_Controller
             "lastname"   => htmlspecialchars($lastname, ENT_QUOTES, 'UTF-8'),
             "updated_at" => CURRENT_DATETIME
         );
+
+        //@kiran@24072026#mobileOtpLogin - Optional: update only when mobile number is entered
+        if ($mobile_number !== '') {
+            $mobileValidation = validate_mobile_number($country_code, $mobile_number, [
+                'require_country_code' => true,
+            ]);
+            if ($mobileValidation !== true) {
+                $this->session->set_flashdata('error', $mobileValidation);
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            //@kiran@28072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
+            $currentUser = $this->db->select('user_role, company_id')
+            ->from('users')
+            ->where('user_id', $user_id)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->limit(1)
+            ->get()
+            ->row();
+
+            //@kiran@28072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
+            if ($this->User->isMobileNumberAlreadyInUse(
+                $mobile_number,
+                $user_id,
+                $currentUser ? $currentUser->user_role : null,
+                $currentUser ? $currentUser->company_id : null
+            )) {
+                $this->session->set_flashdata('error', 'This mobile number is already in use.');
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            $array_update['mobile_number'] = $mobile_number;
+            $array_update['country_code'] = $country_code;
+        }else{
+            $array_update['mobile_number'] = null;
+            $array_update['country_code'] = null;
+        }
 
         // Avatar Upload with Try-Catch
         if (!empty($_FILES['user_avatar']['name'])) {
