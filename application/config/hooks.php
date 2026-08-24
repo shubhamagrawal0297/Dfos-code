@@ -36,6 +36,14 @@ $hook['post_controller_constructor'][] = array(
     'filepath' => 'hooks'
 );
 
+//@mitesh@24082026#hideFromSidebar - Redirect back if hidden sidebar screens are opened via direct URL
+$hook['post_controller_constructor'][] = array(
+    'class'    => 'HideFromSidebarDirectAccess',
+    'function' => 'enforce',
+    'filename' => 'HideFromSidebarDirectAccess.php',
+    'filepath' => 'hooks'
+);
+
 //@gunjan@08102024 - #vaptreport - Application is Vulnerable to Session Fixation
 // $hook['post_controller_constructor'][] = array(
 //     'class'    => 'SessionFixationHook',
