@@ -729,6 +729,7 @@ $this->load->view("layout/header");
 								</th>
 								<th class="text-center">Enable Email</th>
 								<th class="text-center">Enable Schedule</th>
+								<th class="text-center">Enable OTP Login</th>
 								<th class="text-center">Action</th>
 							</tr>
 						</thead>
@@ -823,6 +824,14 @@ $this->load->view("layout/header");
 									<span class="m-switch m-switch--outline m-switch--warning">
 										<label class="mb-0">
 											<input type="checkbox" class="is_schedule_fun" name="is_schedule_fun" rel="<?=$value->company_id;?>" <?=$value->is_schedule_fun == 1 ? 'checked="checked"' : '';?>>
+											<span></span>
+										</label>
+									</span>
+								</td>
+								<td class="text-center">
+									<span class="m-switch m-switch--outline m-switch--warning">
+										<label class="mb-0">
+											<input type="checkbox" class="is_mobile_otp_login" name="is_mobile_otp_login" rel="<?=$value->company_id;?>" <?=(!empty($value->is_mobile_otp_login) && (int) $value->is_mobile_otp_login === 1) ? 'checked="checked"' : '';?>>
 											<span></span>
 										</label>
 									</span>
@@ -1141,6 +1150,50 @@ $this->load->view("layout/header");
 				});
 			} else {
 				// User cancelled the change, revert the checkbox to its previous state
+				$this.prop('checked', !state);
+			}
+		});
+	});
+
+	//@kiran@18082026#mobileOtpLogin - Enable/Disable mobile OTP login per company
+	$('#sample_1').on('change', '.is_mobile_otp_login', function(event) {
+	    var $this = $(event.target);
+		var state = event.target.checked;
+	    var company_id = $this.attr("rel");
+	    var status = state == true ? 1 : 0;
+
+		Swal.fire({
+			title: 'Are you sure?',
+			text: "Do you really want to change mobile OTP login status?",
+			icon: 'warning',
+			showCancelButton: true,
+			confirmButtonColor: '#3085d6',
+			cancelButtonColor: '#d33',
+			cancelButtonText: 'Cancel',
+			confirmButtonText: 'Yes',
+		}).then((result) => {
+			if (result.isConfirmed) {
+				$.ajax({
+					type: 'GET',
+					url: site_url + "admin/company/CompanyController/changeMobileOtpLoginStatus",
+					data: { otp_login_status: status, company_id: company_id },
+					success: function(data) {
+						Swal.fire(
+							'Updated!',
+							'Company mobile OTP login status updated successfully',
+							'success'
+						);
+					},
+					error: function(xhr, status, error) {
+						$this.prop('checked', !state);
+						Swal.fire(
+							'Error!',
+							'An error occurred while updating the company status.',
+							'error'
+						);
+					}
+				});
+			} else {
 				$this.prop('checked', !state);
 			}
 		});
