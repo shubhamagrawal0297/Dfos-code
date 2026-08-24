@@ -1193,6 +1193,7 @@ class UserController extends REST_Controller
                         //$update_data = array("updated_at"=>CURRENT_DATETIME,"password"=>$password,'is_new_password'=>0); //add is_new_password for mandatory password change #vipin@24Apr2024
                         $update_data = array("updated_at" => CURRENT_DATETIME, "password" => $passwordHash, 'is_new_password' => 0, 'failed_attempts' => 0); //add is_new_password for mandatory password change #vipin@24Apr2024
                         $update_data['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
+                        $update_data['Authorization'] = NULL; // force re-login on this and any other device
                         //@kiran@22082026 - change password to all the email ids of this user
                         $up_res = $this->CommonConnectionModel->updateData("users", "email", $decodedToken->email, $update_data);
 

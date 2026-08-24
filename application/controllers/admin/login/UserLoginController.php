@@ -1128,6 +1128,7 @@ class UserLoginController extends CI_Controller
             'reset_token_expiry'    => NULL,
             'is_reset_password'     => 0, //@kiran@24082026
             'is_new_password'       => 0,
+            'Authorization'         => NULL, // invalidate any active mobile/API session too
         ]);
 
         // Store log

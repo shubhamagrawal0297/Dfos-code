@@ -202,7 +202,8 @@ class UserNewController extends CI_Controller
 
         $array_update = [
             'password' => $newPasswordEncrypt,
-            'password_updated_at' => CURRENT_DATETIME
+            'password_updated_at' => CURRENT_DATETIME,
+            'Authorization' => NULL // invalidate any active mobile/API session too
         ];
 
         $upd = $this->Sitefunction->updateData(
@@ -233,8 +234,10 @@ class UserNewController extends CI_Controller
         
         $this->ActivityLogModel->log_activity($logData);
 
-        $this->session->set_flashdata('success', 'Password changed successfully.');
-        redirect("/admin/user/profile");
+        // Log this session out too, along with all other active sessions
+        $this->session->sess_destroy();
+        $message = 'Password changed successfully. Please log in again.';
+        redirect('login?returnMsg=' . $message, 'refresh');
     }
 
     public function mandatoryNewPassword($encrypt_user_id){
