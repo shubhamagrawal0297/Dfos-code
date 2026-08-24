@@ -496,10 +496,7 @@ $this->load->view("layout/header");
                 <?php
                 $uploadExcelTitle = "Upload Excel";
                 $hideColumns = false;
-                if($_SERVER['HTTP_HOST'] == HERO_URL && $module_department == 2){ // PQCS
-                    $uploadExcelTitle = "Upload Excel";
-                    $hideColumns = false;
-                }
+                $hideSecondaryFormsColumn = ($_SERVER['HTTP_HOST'] == HERO_URL && $module_department == 2); // PQCS
                 ?>
                 <div class="m-portlet__body sf-flow-table-area sf-flow-table-area--loading" id="sf_flow_table_container">
                     <div class="sf-flow-sort-host hidden" aria-hidden="true">
@@ -1828,6 +1825,7 @@ $this->load->view("layout/header");
                 {
                     data: null,
                     className: 'sf-flow-col-center',
+                    visible: <?php echo !empty($hideSecondaryFormsColumn) ? 'false' : 'true'; ?>,
                     render: function(data, type, row) {
                         let fvf_main_form_id = row.fvf_main_form_id;
                         let html = '';

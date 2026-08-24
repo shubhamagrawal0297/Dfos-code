@@ -348,6 +348,9 @@ $this->load->view("layout/header");
 
     <div class="m-portlet m-portlet--mobile">
         <?php $this->load->view("layout/flash_messages"); ?>
+        <?php
+        $hideSecondaryFormsColumn = ($_SERVER['HTTP_HOST'] == HERO_URL && isset($module_department) && $module_department == 2); // PQCS
+        ?>
         <div class="m-portlet__body">
             <div class="form-group col-md-3 sort-option" style="display: none;">
                 <label for="sort_order" style="position: relative;top:7px !important;">Sorting : &nbsp;&nbsp;</label>
@@ -1156,6 +1159,7 @@ $this->load->view("layout/header");
                 // Secondary Forms
                 {
                     data: null,
+                    visible: <?php echo !empty($hideSecondaryFormsColumn) ? 'false' : 'true'; ?>,
                     render: function(data, type, row) {
                         let fvf_main_form_id = row.fvf_main_form_id;
                         let html = '';
