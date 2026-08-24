@@ -1,7 +1,7 @@
 <?php
 $flashSuccess = $this->session->flashdata('success');
 $flashError = $this->session->flashdata('error');
-$flashErrorMsg = @$_GET['errormsg'];
+$flashErrorMsg = isset($_GET['errormsg']) ? htmlspecialchars($_GET['errormsg'], ENT_QUOTES, 'UTF-8') : '';
 $hasFlash = $flashSuccess || $flashError || $flashErrorMsg;
 ?>
 <style>
@@ -165,7 +165,7 @@ $hasFlash = $flashSuccess || $flashError || $flashErrorMsg;
                     <path d="M8 1.5L14.5 13.5H1.5L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
                 </svg>
             </span>
-            <p class="sf-flash-banner__message"><?= $_GET['errormsg']; ?></p>
+            <p class="sf-flash-banner__message"><?= $flashErrorMsg; ?></p>
         </div>
         <button type="button" class="sf-flash-banner__close" aria-label="Dismiss">&times;</button>
     </div>
