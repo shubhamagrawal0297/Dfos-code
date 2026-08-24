@@ -9458,6 +9458,39 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $this->Sitefunction->addQueueForDeleteCompany($linkedFormID,'main_form_id');
                 //end@mitesh@16122025#ProcessQueueForFvfCombined
 
+                //@mitesh@24082026#DeletePqcsSentForAcceptanceAudits
+                // Main Form ID -> aa.fvf_main_field_option_id (global_tag_id = 210) -> fvf_main_audit_id
+                $pqcsMainFormId = (int) $formId;
+                if ($pqcsMainFormId > 0) {
+                    $sentForAcceptanceAudits = $this->db->query("
+                        SELECT DISTINCT a.fvf_main_audit_id
+                        FROM form_via_form_main_fields ff
+                        INNER JOIN form_via_form_main_audit_answers aa
+                            ON ff.fvf_main_field_id = aa.fvf_main_field_id
+                        INNER JOIN form_via_form_main_audits a
+                            ON aa.fvf_main_audit_id = a.fvf_main_audit_id
+                        WHERE ff.global_tag_id = 210
+                            AND aa.fvf_main_field_option_id = '" . $pqcsMainFormId . "'
+                            AND ff.deleted_at = '0000-00-00 00:00:00'
+                            AND aa.deleted_at = '0000-00-00 00:00:00'
+                            AND a.deleted_at = '0000-00-00 00:00:00'
+                    ")->result();
+
+                    if (!empty($sentForAcceptanceAudits)) {
+                        foreach ($sentForAcceptanceAudits as $auditRow) {
+                            $acceptanceAuditId = (int) $auditRow->fvf_main_audit_id;
+                            if ($acceptanceAuditId <= 0) {
+                                continue;
+                            }
+
+                            $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_audit_id = '" . $acceptanceAuditId . "'");
+                            $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_audit_id = '" . $acceptanceAuditId . "'");
+                            $this->Sitefunction->addQueueForDeleteCompany($acceptanceAuditId, 'audit_id');
+                        }
+                    }
+                }
+                //end@mitesh@24082026#DeletePqcsSentForAcceptanceAudits
+
                 // -- Step 1: Update form_via_form_main_fields_opt_questions
                 $query = "UPDATE form_via_form_main_fields_opt_questions
                     SET deleted_at = '" . CURRENT_DATETIME . "'
