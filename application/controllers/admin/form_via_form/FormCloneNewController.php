@@ -34,18 +34,21 @@ class FormCloneNewController extends CI_Controller {
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
-        $fvf_main_form_id = $this->input->post('form_id');
-        $selectType = $this->input->post('select_option');
+        $fvf_main_form_id = $this->input->post('form_id') ? strip_tags($this->input->post('form_id')) : '';
+        $selectType = $this->input->post('select_option') ? strip_tags($this->input->post('select_option')) : '';
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
         
         //Clone workflow to diffrent module
-        $clone_destination = $this->input->post('clone_destination');
+        $clone_destination = $this->input->post('clone_destination') ? strip_tags($this->input->post('clone_destination')) : '';
         $moduleID = ( ($this->user_role == 2 || $this->user_role == 7) && $clone_destination ? $clone_destination : $this->module_id);
 
-        $cloneType = $this->input->post('clone_type');
-        $remark = $this->input->post('remark');
+        $cloneType = $this->input->post('clone_type') ? strip_tags($this->input->post('clone_type')) : '';
+        $remark = $this->input->post('remark') ? strip_tags($this->input->post('remark')) : '';
         $selectType = $selectType ? $selectType : 'without_question';
 
-        $clone_assigned_users = $this->input->post('clone_assigned_users');
+        $clone_assigned_users = $this->input->post('clone_assigned_users') ? strip_tags($this->input->post('clone_assigned_users')) : '';
 
         if(!$fvf_main_form_id || !$moduleID || !$cloneType){
             $this->session->set_flashdata('error', 'Invalid request');

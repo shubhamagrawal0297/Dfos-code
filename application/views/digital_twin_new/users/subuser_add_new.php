@@ -12,7 +12,7 @@
 </style>
 <div id="subuserValidationMessage" class="col-md-12 mt-1"></div>
 <form class="m-form m-form--fit" method="post" action="<?=site_url();?>admin/subuser/user/insert" id="userInsert" novalidate>
-  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
   <input type="hidden" id="user_id_id" name="user_id" value="<?=$user_data->id ?? '';?>">
   <input type="hidden" name="user_qrcode" value="<?=$user_data->user_qrcode ?? '';?>">
   <div class="m-portlet__body">
@@ -38,12 +38,7 @@
           </div>
       </div>
       
-      <div class="col-md-6 mt-3">
-        <div class="form-group m-form__group row">
-          <label class="form-label">Password </label>
-          <input class="form-control m-input" type="text" value="<?=$user_data->password_de ?? '';?>"  name="password" placeholder="Password" readonly>
-        </div>
-      </div>
+      <!-- @kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash; no longer shown here -->
       <!-- @kiran@19082026#mobileOtpLogin - Show signup country code and mobile; read-only, still submitted on insert -->
       <div class="col-md-6 mt-3">
         <div class="form-group m-form__group row">

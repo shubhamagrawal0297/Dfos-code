@@ -654,6 +654,7 @@ $this->load->view("layout/header");
 <div class="modal hide fade sf-clone-modal" role="dialog" aria-labelledby="clone_chesheet_modal" aria-hidden="true" id="clone_chesheet_modal" data-backdrop="static" data-keyboard="false" aria-modal="true">
     <div class="modal-dialog modal-md" style="margin-top: 40px;">
         <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy">
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
             <div class="modal-content modal-content-560width sf-clone-modal__content">
                 <div class="modal-header sf-clone-modal__header">
                     <div class="sf-clone-modal__header-inner">

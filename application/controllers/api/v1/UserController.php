@@ -223,22 +223,12 @@ class UserController extends REST_Controller
                     //@end
 
                     //@14112024encrypt email :
-                    $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-                    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-                    $emailToEncrypt = $res->email;
-                    $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-                    $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
+                    $encryptedEmailPayload = $this->User->encryptEmailsendOtp($res->email);
                     $res->email_encrypted = $encryptedEmailPayload;
 
                     // Convert $otp_userData to JSON format
                     $dataToEncrypt = json_encode($res);
-                    //print_r($api_response->Root->email_encrypted);die;
-                    // Encrypt the data
-                    $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-
-                    // Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-                    $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-
+                    $encryptedPayload = $this->User->encryptData($dataToEncrypt);
                     $res->dataValue = $encryptedPayload;
 
                     // Send OTP to user's email and redirect to OTP verification page
@@ -355,8 +345,8 @@ class UserController extends REST_Controller
         //$ip_address = $_SERVER['REMOTE_ADDR'];//die;
 
         if (isset($email) && $email != '' && $password != '') {
-            $password_en = $this->Sitefunction->encrypt($password);
-            $res = $this->User->login_app($email, $password_en, $is_admin);
+            //@kiran@22082026#passwordHashMigration - login_app() now verifies the plaintext password against the stored bcrypt hash itself
+            $res = $this->User->login_app($email, $password, $is_admin);
 
             if ($res) {
                 $res->company_base_url = "";
@@ -447,11 +437,22 @@ class UserController extends REST_Controller
                 // Save Token
                 //@kiran@21-6-2023 User must not log out from the app if they log in to the web
                 $is_updatetoken = ($is_admin == 1 && $res->Authorization) ? false : true;
+                //@kiran@21082026#mfaChallenge - For MFA users the JWT is minted here but deliberately NOT
+                //written to users.Authorization yet. validateHeaderToken() matches against the stored
+                //value, so this token stays inert until the OTP verifies. It is still returned in the
+                //response body, so existing Android/iOS builds keep working unchanged.
+                $mfa_pending_token = null;
                 if ($is_updatetoken):
                     $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
-                    $token = $this->User->saveGenerateJwtToken($tokenArg);
+                    if ($res->enable_mfa == 1) {
+                        $token = AUTHORIZATION::generateToken($tokenArg);
+                        $mfa_pending_token = $token;
+                    } else {
+                        $token = $this->User->saveGenerateJwtToken($tokenArg);
+                    }
                     $res->Authorization = $token;
                 endif;
+                //end@kiran
 
                 $this->save_device_token($res->user_id, $device_type, $device_token);
 
@@ -497,40 +498,21 @@ class UserController extends REST_Controller
                     }
                     //@end
 
-                    //@14112024encrypt email :
-                    $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-                    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-                    $emailToEncrypt = $res->email;
-                    $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-                    $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
-                    $res->email_encrypted = $encryptedEmailPayload;
+                    //@kiran@21082026#mfaChallenge - Replaces the AES-CBC blob that used to carry the whole
+                    //user row to the client and back. `dataValue` and `email_encrypted` are now opaque
+                    //single-use handles to a server-side row, so the wire format is unchanged for the
+                    //Android/iOS apps (they only ever echo these values back) while the identity used to
+                    //build the session is read from the database instead of from the request.
+                    $challenge_token = $this->User->createMfaChallenge($res->user_id, $mfa_pending_token, $ip_address);
 
-                    // Convert $otp_userData to JSON format
-                    $dataToEncrypt = json_encode($res);
-                    //print_r($api_response->Root->email_encrypted);die;
-                    // Encrypt the data
-                    $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-
-                    // Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-                    $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-
-                    $res->dataValue = $encryptedPayload;
+                    $res->email_encrypted = $challenge_token;
+                    $res->dataValue       = $challenge_token;
 
                     // Send OTP to user's email and redirect to OTP verification page
-                    $params = array("user_id" => $res->user_id, 'email' => $encryptedEmailPayload);
-                    //$params = array("user_id" => $res->user_id, 'email' => $res->email, 'password' => $password, 'is_admin' => $is_admin, 'device_type' => $device_type, 'device_token' => $device_token);
                     $url  = site_url() . "api/v4/send_otp";
-                    //@mitesh@23122024 Convert object into string as it creating issue in call api curl function 
-                    $postData = clone $res;
-                    $postData->selected_module_detail = '';
-                    $postData = (array)$postData;
+                    $postData = array('email_encrypted' => $challenge_token);
 
-                    //@mitesh@23122024 Convert object into string as it creating issue in call api curl function 
-                    $postData = $res;
-                    unset($postData->selected_module_detail);
-                    $postData = (array)$postData;
-
-                    $api_response = $this->Sitefunction->callAPI("POST", $url, $postData, $this->Authorization, 'response'); //print_r($res);die;
+                    $api_response = $this->Sitefunction->callAPI("POST", $url, $postData, $this->Authorization, 'response');
 
                     $status = $api_response->status;
                     $message = $api_response->message;
@@ -539,6 +521,10 @@ class UserController extends REST_Controller
                     }
                     $this->response(array('status' => $status, 'newstatus' => $newstatus, 'message' => $message, 'Root' => $res), 200);
                     //$this->response(array('status'=>$status,'message'=>$message,'Root'=>$api_response->Root), 200);
+                } elseif ($mfa_pending_token) {
+                    //@kiran@21082026#mfaChallenge - MFA branch skipped (company-select flow): the deferred
+                    //token has to be activated here or the user would hold an inert one.
+                    $this->User->activatePendingToken($res->user_id, $mfa_pending_token);
                 }
                 //@end
 
@@ -1212,7 +1198,7 @@ class UserController extends REST_Controller
         $user_id = trim($this->input->post("user_id"));
         $oldpassword = trim($this->input->post('oldpassword'));
         $password = trim($this->input->post('password'));
-        $password = $this->Sitefunction->encrypt($password);
+        //@kiran@22082026#passwordHashMigration - keep $password plaintext for the reuse-history check; hash only what gets stored
 
         if (isset($user_id) && $user_id != '' && $oldpassword != '' && $password != '') {
             $headers = $this->input->request_headers();
@@ -1230,16 +1216,16 @@ class UserController extends REST_Controller
                 //end@kiran
 
                 if ($decodedToken != false) {
-                    $oldpassword = $this->Sitefunction->encrypt($oldpassword);
-
+                    //@kiran@22082026#passwordHashMigration - oldpasswordcheck() now takes plaintext and verifies against the stored hash itself
                     $oldpasswordcheck = $this->CommonConnectionModel->oldpasswordcheck($user_id, $oldpassword);
 
                     if (isset($oldpasswordcheck) && $oldpasswordcheck != '') {
                         //@bhavesh - 26022026 - password history check
+                        //@kiran@22082026#passwordHashMigration - 'password' is plaintext (verified against history hashes), 'oldPassword' is already a hash (current users.password)
                         $passwordData = [
                             'user_id' => $user_id,
                             'password' => $password,
-                            'oldPassword' => $oldpassword
+                            'oldPassword' => $oldpasswordcheck->password
                         ];
                         $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
                         if($isPasswordUsed == false){
@@ -1249,10 +1235,13 @@ class UserController extends REST_Controller
                             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                         }
                         //@bhavesh - 26022026 - password history check end
+                        $passwordHash = $this->Sitefunction->hashPassword($password);
                         //$update_data = array("updated_at"=>CURRENT_DATETIME,"password"=>$password,'is_new_password'=>0); //add is_new_password for mandatory password change #vipin@24Apr2024
-                        $update_data = array("updated_at" => CURRENT_DATETIME, "password" => $password, 'is_new_password' => 0, 'failed_attempts' => 0); //add is_new_password for mandatory password change #vipin@24Apr2024
+                        $update_data = array("updated_at" => CURRENT_DATETIME, "password" => $passwordHash, 'is_new_password' => 0, 'failed_attempts' => 0); //add is_new_password for mandatory password change #vipin@24Apr2024
                         $update_data['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
-                        $up_res = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_data);
+                        $update_data['Authorization'] = NULL; // force re-login on this and any other device
+                        //@kiran@22082026 - change password to all the email ids of this user
+                        $up_res = $this->CommonConnectionModel->updateData("users", "email", $decodedToken->email, $update_data);
 
                         if ($up_res) {
 

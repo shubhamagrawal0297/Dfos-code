@@ -78,7 +78,7 @@ $login_logo = $logo_data['login_logo'];print_r($res);
 									<?php
 											// Encryption key and IV (use a secure, random key in production)
 											//$key = bin2hex(random_bytes(32)); // 16, 24, or 32 bytes for AES-128, AES-192, AES-256
-											$key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
+											$key = '';
 											$iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
 
 											// Convert $otp_userData to JSON format
@@ -92,7 +92,7 @@ $login_logo = $logo_data['login_logo'];print_r($res);
 											// Pass $encryptedPayload to your HTML or AJAX request
 									?>
 									<form class="m-login__form m-form" action="<?=site_url();?>admin/loginAction" method="post" id="otp-form" novalidate>
-                                        <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                         <input type="hidden" name="email"  id="userEmail" value="<?=$otp_userData->email?>" />
                                         <!-- <input type="text" name="dataValue"  id="dataValue" value="<?= !empty($otp_userData) ? htmlspecialchars(json_encode($encryptedPayload)) : ''; ?>" /> -->
 										<input type="hidden" name="dataValue"  id="dataValue" value="<?= !empty($otp_userData) ? htmlspecialchars($encryptedPayload) : ''; ?>" />

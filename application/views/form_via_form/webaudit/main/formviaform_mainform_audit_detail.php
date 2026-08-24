@@ -270,7 +270,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 								<?php if ($value->is_qty_apr_btn) : ?>
 									<form method="post" action="<?= site_url(); ?>admin/web/formviaform/material-qty-approve-store" enctype="multipart/form-data">
-										<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 										<input type="hidden" name="fvf_main_ans_id" value="<?= $value->fvf_main_ans_id; ?>">
 										<div class="col-md-12 row">
 											<div class="col-md-6 mb-4 mt-4">
@@ -370,7 +370,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 									<?php if ($value->is_task_release_btn) : ?>
 										<form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/release">
-											<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 											<input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
 											<div class="col-md-12 mb-4 mt-4">
 												<button type="Submit" name="btn_release" class="btn btn-primary col-md-4">NC Release</button>
@@ -381,7 +381,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 									<?php if ($value->is_task_accept_btn) : ?>
 										<form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/accept" enctype="multipart/form-data">
 
-											<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 											<input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
 											<input type="hidden" name="audit_id" value="<?= $other_data->fvf_main_audit_id; ?>">
@@ -396,7 +396,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 										<hr>
 										<form method="post" action="<?= site_url(); ?>admin/web/formviaform/task/insert" enctype="multipart/form-data">
 
-											<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 											<input type="hidden" name="id" value="<?= $value->fvf_main_ans_id; ?>">
 											<input type="hidden" name="audit_id" value="<?= $other_data->fvf_main_audit_id; ?>">
@@ -425,7 +425,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 									<?php if ($value->is_nc_apr_btn) : ?>
 										<hr>
 										<form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/nc-approve">
-											<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 											<input type="hidden" name="fvf_main_ans_id" value="<?= $value->fvf_main_ans_id; ?>">
 											<div class="row">
 												<div class="col-md-12">
@@ -532,7 +532,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 									<div>
 										<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/web/formviaform/main/auditedform/approval/store">
 
-											<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 											<input type="hidden" name="fvf_main_audit_id" value="<?= $fvf_main_audit_id; ?>">
 

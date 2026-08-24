@@ -1,6 +1,6 @@
 <div class="m-portlet__body p-0">
     <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/data/mode/store');?>">
-        <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
         <div class="m-portlet__body">
             <table id="sample_2" class="table table-bordered resourceTbl" style="width:100%;">
                 <thead>

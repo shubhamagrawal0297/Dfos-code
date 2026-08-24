@@ -37,7 +37,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/global/resource/tag/store">
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <?php if(isset($global_tag_id)) { ?>
                         <input type="hidden" name="global_tag_id" value="<?=$global_tag_id;?>">

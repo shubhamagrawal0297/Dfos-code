@@ -94,7 +94,8 @@ class SignupController extends REST_Controller
                 'lastname'   => $lastname,
                 'email'      => $email,
                 'phone'      => $phone,
-                'password'   => $this->Sitefunction->encrypt($password),
+                //@kiran@22082026#passwordHashMigration - store password as a one-way bcrypt hash
+                'password'   => $this->Sitefunction->hashPassword($password),
                 'created_at' => CURRENT_DATETIME,
             ];
 

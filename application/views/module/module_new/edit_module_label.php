@@ -171,7 +171,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div id="questionListFilter">
                 <form method="post" action="<?= site_url('admin/module/ModuleController/updateModuleLabel'); ?>">
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
 
@@ -306,7 +306,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div id="questionListFilter">
                 <form method="post" action="<?= site_url('admin/module/ModuleController/updateModuleLabel'); ?>">
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                     <div class="m-portlet__body pt-0">
                         <div class="table-responsive" id="divFilterTable" style="overflow-x: auto;max-height:550px;">
@@ -449,7 +449,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                     <input type="hidden" name="report_type" value="submitted">
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <div class="m-portlet__body pt-0">
 
                         <table id="sample_2" class="table-bordered display nowrap" style="width:100%">
@@ -542,7 +542,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                 <form method="post" action="<?= site_url('admin/module/ModuleController/updateSubFormModuleLabel'); ?>">
                     <input type="hidden" name="report_type" value="notsubmitted">
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <div class="m-portlet__body pt-0">
                         <table id="sample_3" class="table-bordered display nowrap" style="width:100%">
                             <thead style="  background: white !important;">
@@ -632,7 +632,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div id="questionListFilter">
                 <form method="post" action="<?= site_url('admin/module/ModuleController/updateSubFormModuleLabel'); ?>">
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="report_type" value="form_closure">
                     <div class="m-portlet__body pt-0">
@@ -725,7 +725,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div id="questionListFilter">
                 <form method="post" action="<?= site_url('admin/module/ModuleController/updateSubFormModuleLabel'); ?>">
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="report_type" value="task_closure">
                     <div class="m-portlet__body pt-0">
@@ -818,7 +818,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div id="questionListFilter">
                 <form method="post" action="<?= site_url('admin/module/ModuleController/addDynamicOptionLabel'); ?>">
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                     <input type="hidden" name="report_type" value="mainform">
@@ -981,7 +981,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div id="questionListFilter">
                 <form method="post" action="<?= site_url('admin/module/ModuleController/addDynamicOptionLabel'); ?>">
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                     <input type="hidden" name="report_type" value="subform">
@@ -1171,7 +1171,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div id="questionListFilter">
                 <form method="post" action="<?= site_url('admin/module/ModuleController/addMainFormQueKpi'); ?>">
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                     <input type="hidden" name="report_type" value="mainform">
@@ -1317,7 +1317,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div id="questionListFilter">
                 <form method="post" action="<?= site_url('admin/module/ModuleController/addMainFormQueKpi'); ?>">
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                     <input type="hidden" name="report_type" value="subform">
@@ -1480,7 +1480,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div id="questionListFilter">
                 <form method="post" action="<?= site_url('admin/module/ModuleController/addMainFormQuestionGraph'); ?>">
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                     <!-- <input type="hidden" name="report_type" value="subform" > -->
@@ -1631,7 +1631,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div id="questionListFilter">
                 <form method="post" action="<?= site_url('admin/module/ModuleController/storeTagGraphLabel'); ?>">
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                     <div class="m-portlet__body pt-0">
                         <div class="table-responsive">

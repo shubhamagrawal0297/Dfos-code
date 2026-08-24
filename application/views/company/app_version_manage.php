@@ -18,7 +18,7 @@
                 <?php $this->load->view("layout/flash_messages"); ?>
 				<form class="m-login__form m-form" action="<?=site_url();?>admin/app-version/store" method="post">
 
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 					<input type="hidden" name="industry_id" value="<?=$version_data->id;?>">
 
 					<div class="m-portlet__body">

@@ -217,7 +217,7 @@ $dylabels = $this->Sitefunction->getDynamicLables(); ?>
                       </div>
                       <div class="modal-body">
                         <form action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/shiftDashboardSettingAdd');?>" method="post" >
-                           <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                           <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                            <input type="hidden" name="id" value="<?=(!empty($shift_data) ? $shift_data->id : '');?>">
                           <input type="hidden" name="resource_id" value="<?=$value->location_id;?>">
                           <div class="form-group">

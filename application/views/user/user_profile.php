@@ -1042,7 +1042,7 @@ switch ($edit_data->user_role) {
                 </svg>
             </button>
         </div>
-        <form action="<?=site_url();?>admin/user/change-password-store" method="post" id="modalChangePasswordForm" novalidate>
+        <form action="<?=site_url();?>admin/user-new/change-password-store" method="post" id="modalChangePasswordForm" novalidate>
             <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             <?php if(isset($user_id)) { ?>
                 <input type="hidden" name="user_id" value="<?=$this->Sitefunction->encrypt($user_id);?>">
