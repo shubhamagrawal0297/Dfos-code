@@ -83,26 +83,53 @@ $this->load->view("layout/header");
         margin-top: 0;
     }
 
-    /* Disabled-insights toolbar: keep Search (left) and Add Module (right) at enabled size */
+    /* Disabled-insights toolbar: match enabled module dropdown look */
     .dashboard-module-toolbar .btn-success {
         min-height: 38px;
         min-width: 120px;
         white-space: nowrap;
     }
+    .dashboard-module-toolbar > .form-group {
+        min-width: 0;
+        max-width: 33.333%;
+        flex: 0 1 33.333%;
+    }
     .dashboard-module-toolbar .select2-container {
         width: 100% !important;
+        max-width: 100%;
     }
     .dashboard-module-toolbar .select2-container .select2-selection--single {
-        height: 38px;
-        display: flex;
-        align-items: center;
+        height: auto;
+        display: block;
+        overflow: hidden;
     }
     .dashboard-module-toolbar .select2-container .select2-selection--single .select2-selection__rendered {
-        line-height: 36px;
-        padding-left: 12px;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.25;
+        padding: 0.65rem 3.2rem 0.65rem 1.25rem;
+        position: relative;
     }
     .dashboard-module-toolbar .select2-container .select2-selection--single .select2-selection__arrow {
-        height: 36px;
+        height: auto;
+        top: 50%;
+    }
+    /* @Nilesh@24082026 - Match insights-enabled module search clear (×) icon */
+    .dashboard-module-toolbar .select2-container--default .select2-selection--single .select2-selection__rendered .select2-selection__clear {
+        position: absolute;
+        left: auto;
+        right: 2.1rem;
+        margin-right: 0.4rem;
+        margin-top: -0.7rem;
+        float: none;
+        border: 0;
+        font-family: "LineAwesome";
+        font-size: 1.4rem;
+        line-height: 1.25;
+        display: inline-block;
+        z-index: 2;
     }
 
     /* @Nilesh@22072026 - DFOS home banner full-width background + heading overlay */
