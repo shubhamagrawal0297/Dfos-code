@@ -132,10 +132,10 @@ $login_logo = $logo_data['login_logo'];
 
 					<div class="login-footer-stack" id="loginFooterStack">
 						<?php if (!$isHeroHost): ?>
-							<p class="login-footer-signup">
+							<!-- <p class="login-footer-signup">
 								Don&rsquo;t have an account?
 								<a href="<?= site_url(); ?>user/signup">Sign up</a>
-							</p>
+							</p> -->
 							<span class="login-footer-divider" aria-hidden="true"></span>
 						<?php endif; ?>
 						<p class="login-footer-legal">

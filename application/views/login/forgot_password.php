@@ -361,10 +361,10 @@ $login_logo = $logo_data['login_logo'];
 					$isHeroHost = (strpos($host, HERO_URL) !== false);
 				?>
 				<?php if (!$isHeroHost): ?>
-					<p class="login-footer-signup" id="forgotSignupFooter">
+					<!-- <p class="login-footer-signup" id="forgotSignupFooter">
 						Don&rsquo;t have an account yet?
 						<a href="<?= site_url(); ?>user/signup">Sign up</a>
-					</p>
+					</p> -->
 				<?php endif; ?>
 			</div>
 		</div>
