@@ -40,6 +40,9 @@ class OtpServiceModel extends CI_Model
     const OTP_RESEND_COOLDOWN_SECONDS = 60;
     /** Max resends per MFA session (on top of the initial send). */
     const MFA_MAX_RESENDS = 3;
+    /** Per-IP verify budget, independent of the per-session attempt cap. */
+    const VERIFY_PER_IP_LIMIT = 20;
+    const VERIFY_PER_IP_WINDOW = 300; // 5 minutes
     const PURPOSE_LOGIN = 'login';
     const PURPOSE_MFA   = 'mfa';
     //@kiran@06082026#mobileOtpLogin - After max wrong attempts, block new OTP send/resend
@@ -387,6 +390,13 @@ class OtpServiceModel extends CI_Model
 
         if ($sessionToken === '' || $otp === '') {
             return $this->result(false, 400, 'otp_session_token and otp are required.');
+        }
+
+        //@kiran@25082026#mobileMfaOtp - Per-IP ceiling on verify attempts (same budget as legacy api/v4/verify_otp).
+        $ipAddress = (string) ($params['ip_address'] ?? $this->input->ip_address());
+        $this->load->helper('throttle');
+        if (!strict_ratelimit('otp_verify_ip_' . $ipAddress, self::VERIFY_PER_IP_LIMIT, self::VERIFY_PER_IP_WINDOW)) {
+            return $this->result(false, 429, 'Too many verification attempts. Please try again later.');
         }
 
         $session = $this->getSessionByToken($sessionToken);
