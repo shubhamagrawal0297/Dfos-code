@@ -6581,7 +6581,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 ];
 
                 $sectionName = "Tier-II Supplier Confirmation";
-                $sectionID = $this->getSectionId($sectionName, $fvf_main_form_id,false,"",true,"Mark section as NA");
+                // $sectionID = $this->getSectionId($sectionName, $fvf_main_form_id,false,"",true,"Mark section as NA");
+                $sectionID = $this->getSectionId($sectionName, $fvf_main_form_id,false,"",false,"");
                 //$worksheet = $object->getSheet(0); // Index 1 represents the second sheet
                 $sheet_name = 'PQCS_1';
                 $worksheet = $object->getSheetByName($sheet_name);
@@ -7046,7 +7047,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 */
 
                 $generalSectionName = "General Highlights";
-                $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id,false,"",true,"Mark section as NA");
+                // $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id,false,"",true,"Mark section as NA");
+                $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id,false,"",false,"");
 
                 $generalSectionQuestion = $this->getGeneralHighlightQuestion();
                 foreach ($generalSectionQuestion as $question) {
