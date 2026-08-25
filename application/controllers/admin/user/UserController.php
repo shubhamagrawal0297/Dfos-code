@@ -542,6 +542,16 @@ class UserController extends CI_Controller
 
             // @maulik@26122024 - ## pass company prefix
             $data['emp_id_prefix'] = $this->Sitefunction->fetchData("companies", array("company_id" => $this->company_id), "emp_id_prefix")[0]->emp_id_prefix ?? "";
+
+            $data['is_mobile_verified'] = false;
+            $data['masked_mobile'] = '';
+            $this->load->model('OtpServiceModel');
+            if (!empty($data['edit_data']->mobile_number)
+                && $this->OtpServiceModel->isMobileVerifiedViaOtpLogin($user_id)) {
+                $data['is_mobile_verified'] = true;
+                $data['masked_mobile'] = $this->OtpServiceModel->getMaskedMobileForUser($data['edit_data']);
+            }
+
             $this->load->view('user/user_profile', $data);
         } else {
             redirect("login", 'refresh');
@@ -1216,6 +1226,25 @@ class UserController extends CI_Controller
 
         //@gunjan@10092024 - #vaptreport - Account Takeover via IDOR on Profile Update
         $user_id = $this->Sitefunction->decrypt($user_id);
+
+        //@kiran@25082026#mobileOtpLogin - Verified mobile (OTP login) cannot be changed from profile edit
+        $this->load->model('OtpServiceModel');
+        if ($this->OtpServiceModel->isMobileVerifiedViaOtpLogin((int) $user_id)) {
+            $existingMobile = $this->db
+                ->select('mobile_number, country_code')
+                ->from('users')
+                ->where('user_id', (int) $user_id)
+                ->limit(1)
+                ->get()
+                ->row();
+            if ($existingMobile) {
+                $mobile_number = preg_replace('/\D/', '', (string) ($existingMobile->mobile_number ?? ''));
+                $country_code = trim((string) ($existingMobile->country_code ?? ''));
+                if ($country_code === '') {
+                    $country_code = '+91';
+                }
+            }
+        }
         $logged_in_user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         if ($logged_in_user_id != $user_id) {
             $this->session->set_flashdata('error', 'Unauthorized action detected.');
@@ -3290,6 +3319,28 @@ class UserController extends CI_Controller
         //@kiran@24072026#mobileOtpLogin - Country dial code from Digital Twin user form
         $country_code = trim((string) $this->input->post('country_code'));
         $mobile_number = $mobile_number !== null && $mobile_number !== '' ? preg_replace('/\D/', '', (string) $mobile_number) : '';
+
+        //@kiran@25082026#mobileOtpLogin - Verified mobile (OTP login) cannot be changed from admin edit
+        if ($user_id) {
+            $this->load->model('OtpServiceModel');
+            if ($this->OtpServiceModel->isMobileVerifiedViaOtpLogin((int) $user_id)) {
+                $existingMobile = $this->db
+                    ->select('mobile_number, country_code')
+                    ->from('users')
+                    ->where('user_id', (int) $user_id)
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                if ($existingMobile) {
+                    $mobile_number = preg_replace('/\D/', '', (string) ($existingMobile->mobile_number ?? ''));
+                    $country_code = trim((string) ($existingMobile->country_code ?? ''));
+                    if ($country_code === '') {
+                        $country_code = '+91';
+                    }
+                }
+            }
+        }
+
         // $mobile_number2 = $this->input->post("mobile_number2");
         $land_line_no1 = $this->input->post("land_line_no1");
         // $land_line_no2 = $this->input->post("land_line_no2");

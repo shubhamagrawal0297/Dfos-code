@@ -240,12 +240,22 @@ class DigitalTwinNewUserController extends CI_Controller
         $user_id = $this->input->get('user_id');
         $data['user_id'] = $user_id;
         $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
+        $data['is_mobile_verified'] = false;
+        $data['masked_mobile'] = '';
+
         if ($user_id) {
             $user_data = $this->Sitefunction->fetchData("users", array("user_id" => $user_id))[0] ?? "";
             $user_data->user_modules = $user_data->user_modules ? explode(',', $user_data->user_modules) : array();
             //@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash and can't be decrypted for display; admin must re-enter a password on every edit
             $user_data->password_de = '';
             $data['user_data'] = $user_data;
+
+            $this->load->model('OtpServiceModel');
+            if (!empty($user_data->mobile_number)
+                && $this->OtpServiceModel->isMobileVerifiedViaOtpLogin($user_id)) {
+                $data['is_mobile_verified'] = true;
+                $data['masked_mobile'] = $this->OtpServiceModel->getMaskedMobileForUser($user_data);
+            }
         }
         //#vipin@24Apr2024 
         $data['user_role'] = $this->user_role;

@@ -902,6 +902,39 @@ class OtpServiceModel extends CI_Model
         return $remaining > 0 ? $remaining : 0;
     }
 
+    /**
+     * True when the user has completed at least one successful mobile-OTP login.
+     */
+    public function isMobileVerifiedViaOtpLogin($userId)
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0 || !$this->db->table_exists('mobile_otp_sessions')) {
+            return false;
+        }
+
+        return $this->db
+            ->from('mobile_otp_sessions')
+            ->where('user_id', $userId)
+            ->where('purpose', self::PURPOSE_LOGIN)
+            ->where('is_verified', 1)
+            ->limit(1)
+            ->count_all_results() > 0;
+    }
+
+    public function getMaskedMobileForUser($user)
+    {
+        if (!$user || empty($user->mobile_number)) {
+            return '';
+        }
+
+        $countryCode = trim((string) ($user->country_code ?? ''));
+        if ($countryCode === '') {
+            $countryCode = '+91';
+        }
+
+        return $this->maskMobileForDisplay($countryCode, $user->mobile_number);
+    }
+
     public function maskMobileForDisplay($countryCode, $mobileNumber)
     {
         $digits = preg_replace('/\D/', '', (string) $mobileNumber);

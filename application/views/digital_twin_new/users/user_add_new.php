@@ -42,6 +42,32 @@
         flex: 1 1 auto;
         min-width: 0;
     }
+    .mobile-verified-label-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .mobile-verified-label-icon {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: #16a34a;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+    }
+    .mobile-verified-label-icon svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+    .mobile-verified-input {
+        background-color: #f3f4f6 !important;
+        border-color: #e5e7eb !important;
+        color: #6b7280 !important;
+        cursor: not-allowed;
+        opacity: 1;
+    }
 </style>
 
 <div id="validationMessageContainer" class="col-md-12 mt-1"></div>
@@ -108,14 +134,39 @@
             
             <div class="col-md-4 mt-1">
                 <div class="form-group">
-                    <label class="form-label">Mobile No</label>
-                    <?php $dtCountryCode = !empty($user_data->country_code) ? $user_data->country_code : ''; ?>
-                    <div class="dt-mobile-input-row">
-                        <select class="dt-country-code-select" id="dt-country-code" name="country_code" aria-label="Country code" title="Country code" disabled>
-                        </select>
-                        <input id="mobile_number" class="form-control m-input" type="tel" value="<?= htmlspecialchars($user_data->mobile_number ?? '', ENT_QUOTES, 'UTF-8'); ?>" name="mobile_number" placeholder="Mobile number" inputmode="numeric" maxlength="15" oninput="validateMobileNumber1()" title="Mobile No">
-                    </div>
-                    <div id="mobileNumberError1" class="error"></div>
+                    <label class="form-label mobile-verified-label-wrap">
+                        Mobile No
+                        <?php if (!empty($is_mobile_verified)): ?>
+                            <span class="mobile-verified-label-icon" title="Verified via mobile OTP login">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                </svg>
+                                Verified
+                            </span>
+                        <?php endif; ?>
+                    </label>
+                    <?php
+                        $dtCountryCode = !empty($user_data->country_code) ? $user_data->country_code : '';
+                        $isMobileVerified = !empty($is_mobile_verified);
+                    ?>
+                    <?php if ($isMobileVerified): ?>
+                        <input type="hidden" name="country_code" value="<?= htmlspecialchars($dtCountryCode !== '' ? $dtCountryCode : '+91', ENT_QUOTES, 'UTF-8'); ?>">
+                        <input type="hidden" name="mobile_number" value="<?= htmlspecialchars($user_data->mobile_number ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                        <input
+                            class="form-control m-input mobile-verified-input"
+                            type="text"
+                            value="<?= htmlspecialchars($masked_mobile ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                            readonly
+                            disabled
+                            title="Verified mobile number">
+                    <?php else: ?>
+                        <div class="dt-mobile-input-row">
+                            <select class="dt-country-code-select" id="dt-country-code" name="country_code" aria-label="Country code" title="Country code" disabled>
+                            </select>
+                            <input id="mobile_number" class="form-control m-input" type="tel" value="<?= htmlspecialchars($user_data->mobile_number ?? '', ENT_QUOTES, 'UTF-8'); ?>" name="mobile_number" placeholder="Mobile number" inputmode="numeric" maxlength="15" oninput="validateMobileNumber1()" title="Mobile No">
+                        </div>
+                        <div id="mobileNumberError1" class="error"></div>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="col-md-4 mt-1">
@@ -350,6 +401,11 @@
 
     //@kiran@24072026#mobileOtpLogin - Load country codes for Digital Twin user mobile field
     (function () {
+        var isMobileVerified = <?= !empty($is_mobile_verified) ? 'true' : 'false'; ?>;
+        if (isMobileVerified) {
+            return;
+        }
+
         var selectEl = document.getElementById('dt-country-code');
         var mobileInput = document.getElementById('mobile_number');
         if (!selectEl) {
