@@ -459,6 +459,10 @@ class OtpServiceModel extends CI_Model
             'updated_at'  => date('Y-m-d H:i:s'),
         ]);
 
+        if (!empty($session->user_id)) {
+            $this->markMobileAsVerified((int) $session->user_id);
+        }
+
         if (!$session->user_id) {
             // Ownership of the number is now proven, so it's safe to say no account exists.
             return $this->result(false, 404, 'No account found for this mobile number.');
@@ -882,7 +886,7 @@ class OtpServiceModel extends CI_Model
         $this->db->where('user_id', $user->user_id)->update('users', [
             'reset_token'        => $token,
             'reset_token_expiry' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
-            'is_reset_password'  => 0,
+            'is_reset_password'  => 1,
         ]);
 
         return $this->result(true, 200, 'OTP verified successfully.', [
@@ -903,22 +907,59 @@ class OtpServiceModel extends CI_Model
     }
 
     /**
-     * True when the user has completed at least one successful mobile-OTP login.
+     * True when the user's mobile was verified via OTP (login, MFA, or password reset).
      */
     public function isMobileVerifiedViaOtpLogin($userId)
     {
         $userId = (int) $userId;
-        if ($userId <= 0 || !$this->db->table_exists('mobile_otp_sessions')) {
+        if ($userId <= 0) {
+            return false;
+        }
+
+        if ($this->db->field_exists('is_mobile_verified', 'users')) {
+            $row = $this->db->select('is_mobile_verified')
+                ->from('users')
+                ->where('user_id', $userId)
+                ->limit(1)
+                ->get()
+                ->row();
+
+            if ($row && (int) $row->is_mobile_verified === 1) {
+                return true;
+            }
+        }
+
+        if (!$this->db->table_exists('mobile_otp_sessions')) {
             return false;
         }
 
         return $this->db
             ->from('mobile_otp_sessions')
             ->where('user_id', $userId)
-            ->where('purpose', self::PURPOSE_LOGIN)
             ->where('is_verified', 1)
+            ->where_in('purpose', [
+                self::PURPOSE_LOGIN,
+                self::PURPOSE_MFA,
+                self::PURPOSE_PASSWORD_RESET,
+            ])
             ->limit(1)
             ->count_all_results() > 0;
+    }
+
+    /**
+     * Persist mobile verification on the user row after any successful OTP verify.
+     */
+    private function markMobileAsVerified($userId)
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0 || !$this->db->field_exists('is_mobile_verified', 'users')) {
+            return;
+        }
+
+        $this->db->where('user_id', $userId)->update('users', [
+            'is_mobile_verified' => 1,
+            'updated_at'         => date('Y-m-d H:i:s'),
+        ]);
     }
 
     public function getMaskedMobileForUser($user)

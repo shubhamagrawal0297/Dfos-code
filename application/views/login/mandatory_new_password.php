@@ -70,7 +70,7 @@ $login_logo = $logo_data['login_logo'];
 		<div class="login-form-panel">
 			<div class="login-form-inner">
 				<h2 class="login-welcome-title">Reset Password</h2>
-				<p class="login-welcome-subtitle">Update your password to continue to Df-OS.</p>
+				<p class="login-welcome-subtitle">You need to update your password because this is the first time you're signing in, or because your password has expired.</p>
 
 				<div class="login-flash-wrap">
 					<?php $this->load->view("layout/flash_messages"); ?>

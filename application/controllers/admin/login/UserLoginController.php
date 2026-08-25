@@ -288,6 +288,14 @@ class UserLoginController extends CI_Controller
 
         // echo "<pre>";print_r($api_response);exit;
         
+        //@kiran@25082026#forcedPasswordReset - Admin/forgot flow: show reset screen before MFA or dashboard
+        if ($api_response && $api_response->newstatus == "reset_password_required") {
+            $redirectUrl = $api_response->Root->redirect_url ?? site_url('login');
+            $this->session->set_flashdata('success', $api_response->message ?? 'Please change your password to continue.');
+            redirect($redirectUrl);
+        }
+        //@end
+
         //@gunjan@14102024 - MFA feature
         if ($api_response && $api_response->newstatus == "otp_success") {
             $otp_verification_url = site_url('user/verifyOtp');
@@ -450,8 +458,8 @@ class UserLoginController extends CI_Controller
         if ($user_id && $password) {
             if($password == $confirmpassword)
             {
-                // @gunjan@10092024 - #vaptreport - update is_reset_password to 0 when forgot link is sent - Reset Password link can be used multiple times
-                if($resetPasswordStatus==0)
+                // @gunjan@10092024 - #vaptreport - is_reset_password=1 means reset link is active
+                if($resetPasswordStatus == 1)
                 {
                     $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
                     if ($matchdata->num_rows() > 0) {
@@ -471,7 +479,7 @@ class UserLoginController extends CI_Controller
                             $update_pass['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
                             $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_pass);
 
-                            $updateResetPasswordStatus = array("is_reset_password" => 1,"is_new_password" => 0); //@gunjan@10122024 - Change mandatory password status  is_new_password from enabled to disabled.
+                            $updateResetPasswordStatus = array("is_reset_password" => 0,"is_new_password" => 0); //@gunjan@10122024 - Change mandatory password status  is_new_password from enabled to disabled.
                             $this->Sitefunction->updateData("users","user_id",$user_id,$updateResetPasswordStatus);
 
                             $this->session->set_flashdata('success', 'Password changed Successfully.');
@@ -939,9 +947,10 @@ class UserLoginController extends CI_Controller
                     $url  = site_url() . "api/v1/user/changepass";
                     $api_response = $this->Sitefunction->callAPI("POST", $url, $params, $this->Authorization, 'response');
                     if ($api_response->status == 'success') {
-                        //$this->session->set_flashdata('success', $api_response->message);
-                        $this->session->set_flashdata('success', "Your password has been successfully changed. Please log in again using your new password.");
-                        redirect("/login");
+                        $successMessage = !empty($api_response->message)
+                            ? $api_response->message
+                            : 'Your password has been changed successfully. Please log in with your new password.';
+                        redirect('login?successMsg=' . rawurlencode($successMessage));
                     } else {
                         $this->session->set_flashdata('error', $api_response->message);
                         redirect($_SERVER['HTTP_REFERER']);
@@ -1120,7 +1129,7 @@ class UserLoginController extends CI_Controller
             'password_updated_at'   => date('Y-m-d H:i:s'),
             'reset_token'           => NULL,
             'reset_token_expiry'    => NULL,
-            'is_reset_password'     => 0, //@kiran@24082026
+            'is_reset_password'     => 0,
             'is_new_password'       => 0,
             'Authorization'         => NULL, // invalidate any active mobile/API session too
         ]);
@@ -1137,8 +1146,8 @@ class UserLoginController extends CI_Controller
         ];
         $this->ActivityLogModel->log_activity($logData);
 
-        $this->session->set_flashdata('success', 'Password changed successfully.');
-        redirect('/login');
+        $successMessage = 'Your password has been changed successfully. Please log in with your new password.';
+        redirect('login?successMsg=' . rawurlencode($successMessage));
     }
     //end@kiran
 }

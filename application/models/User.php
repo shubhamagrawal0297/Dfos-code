@@ -77,7 +77,7 @@ class User extends CI_Model
         $email = trim($email);
         $password = trim($password);
 
-        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.group_id,u.password_updated_at,u.created_at,u.failed_attempts,u.last_failed_login,u.enable_mfa,u.enable_password,u.enable_sso,u.theme_type,u.password"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update
+        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.is_reset_password,u.group_id,u.password_updated_at,u.created_at,u.failed_attempts,u.last_failed_login,u.enable_mfa,u.enable_password,u.enable_sso,u.theme_type,u.password"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update
         $this->db->from("users u");
         $this->db->join("companies c", "u.company_id = c.company_id", "left");
         //@kiran@21082026#sqlinjectionlogin - login field was concatenated into a single-string where(), which CI does not escape
@@ -119,7 +119,7 @@ class User extends CI_Model
      */
     public function getLoginDataById($user_id)
     {
-        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.group_id,u.password_updated_at,u.created_at,u.enable_mfa,u.enable_password,u.enable_sso,u.theme_type");
+        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.is_reset_password,u.group_id,u.password_updated_at,u.created_at,u.enable_mfa,u.enable_password,u.enable_sso,u.theme_type");
         $this->db->from("users u");
         $this->db->join("companies c", "u.company_id = c.company_id", "left");
         $this->db->where("u.user_id", $user_id);
@@ -1783,6 +1783,29 @@ class User extends CI_Model
             }
             //@end
         }
+    }
+
+    /**
+     * is_reset_password = 1 means the user must complete a forced reset (admin toggle or forgot-password flow).
+     */
+    public function requiresForcedPasswordReset($user)
+    {
+        return isset($user->is_reset_password) && (int) $user->is_reset_password === 1;
+    }
+
+    /**
+     * Mint a one-time token and return the mandatory password-change URL.
+     */
+    public function issueLoginPasswordResetRedirect($user_id)
+    {
+        $token = bin2hex(random_bytes(32));
+
+        $this->db->where('user_id', (int) $user_id)->update('users', [
+            'reset_token'        => $token,
+            'reset_token_expiry' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
+        ]);
+
+        return site_url('user/reset/mandatorypassword/' . $token);
     }
 
     private function getMandatoryPasswordLoginRedirect($login_data)

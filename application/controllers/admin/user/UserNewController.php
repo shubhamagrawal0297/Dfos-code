@@ -2,8 +2,20 @@
 //@kiran@24022026#newvapt2026 - Created by Kiran-Designx
 class UserNewController extends CI_Controller
 {
+    const MANDATORY_PWD_IP_LIMIT    = 20;
+    const MANDATORY_PWD_IP_WINDOW   = 300;
+    const MANDATORY_PWD_FAIL_LIMIT  = 10;
+    const MANDATORY_PWD_FAIL_WINDOW = 900;
+
     public function __construct(){
         parent::__construct();
+
+        //@kiran@25082026#forcedPasswordReset - Allow mandatory password screen before login completes
+        $openMethods = ['mandatoryNewPassword', 'mandatoryNewPasswordStore'];
+        if (in_array($this->router->fetch_method(), $openMethods, true)) {
+            return;
+        }
+
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
@@ -281,89 +293,137 @@ class UserNewController extends CI_Controller
 
         // Log this session out too, along with all other active sessions
         $this->session->sess_destroy();
-        $message = 'Password changed successfully. Please log in again.';
-        redirect('login?returnMsg=' . $message, 'refresh');
+        $successMessage = 'Your password has been changed successfully. Please log in with your new password.';
+        redirect('login?successMsg=' . rawurlencode($successMessage), 'refresh');
     }
 
-    public function mandatoryNewPassword($encrypt_user_id){
-        //$token = generate_csrf_token("custom_csrf_token_user_controller");
-        //$data['csrf'] = $token;
-        $data['user_id'] = $encrypt_user_id;
-        $this->load->view("login/mandatory_password", $data);
+    public function mandatoryNewPassword($segment)
+    {
+        $context = $this->resolveMandatoryPasswordAccess($segment);
+        if (!$context) {
+            redirect('login');
+            return;
+        }
+
+        $data['reset_token'] = $context['reset_token'];
+        $data['user_id']     = $context['encrypt_user_id'];
+        $this->load->view('login/mandatory_password', $data);
     }
-    
+
     public function mandatoryNewPasswordStore()
     {
-        // CSRF Protection
-        //validateCsrf("custom_csrf_token_user_controller");
+        $this->load->helper('throttle');
 
-        // Get user_id from session (Prevent IDOR)
-        $user_id = $this->session->userdata('user_id');
-        if(!$user_id){
-            $user_id = $this->input->post("user_id", TRUE);
-            $user_id = $this->Sitefunction->decrypt($user_id);
+        if (!strict_ratelimit(
+            'mandatory_pwd_ip_' . $this->input->ip_address(),
+            self::MANDATORY_PWD_IP_LIMIT,
+            self::MANDATORY_PWD_IP_WINDOW
+        )) {
+            $this->session->set_flashdata('error', 'Too many attempts. Please try again later.');
+            redirect('login');
+            return;
         }
 
-        // Fetch POST data with XSS filtering
-        $password     = $this->input->post("password", TRUE);
-        $old_password = $this->input->post("old_password", TRUE);
-
-        $encrypt_user_id = $this->Sitefunction->encrypt($user_id);
-        $redirectURL = 'user/reset/mandatorypassword/'.$encrypt_user_id;
-
-        if (empty($user_id) || empty($password) || empty($old_password)) {
-            $this->session->set_flashdata('error', 'Invalid request.');
-            return redirect($redirectURL);
+        $context = $this->resolveMandatoryPasswordSubmit();
+        if (!$context) {
+            $this->session->set_flashdata('error', 'Invalid or expired password reset request.');
+            redirect('login');
+            return;
         }
 
-        // Validate password policy
+        $user_id          = (int) $context['user_id'];
+        $redirectURL      = $this->mandatoryPasswordRedirect($context);
+        $password         = $this->input->post('password', TRUE);
+        $old_password     = $this->input->post('old_password', TRUE);
+        $confirm_password = $this->input->post('confirm_password', TRUE);
+
+        if (empty($password) || empty($old_password) || empty($confirm_password)) {
+            $this->session->set_flashdata('error', 'All password fields are required.');
+            redirect($redirectURL);
+            return;
+        }
+
+        if ($password !== $confirm_password) {
+            $this->session->set_flashdata('error', 'New password and confirm password do not match.');
+            redirect($redirectURL);
+            return;
+        }
+
         $validation = validate_password($password);
         if ($validation !== true) {
             $this->session->set_flashdata('error', $validation);
-            return redirect($redirectURL);
+            redirect($redirectURL);
+            return;
         }
 
-        // Use Query Builder (Prevents SQL Injection)
-        $user = $this->db->select('password')
-                        ->where('user_id', $user_id)
-                        ->limit(1)
-                        ->get('users')
-                        ->row();
+        $user = $this->db->select('password, is_reset_password, is_new_password')
+            ->where('user_id', $user_id)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->limit(1)
+            ->get('users')
+            ->row();
 
-        if (!$user) {
-            $this->session->set_flashdata('error', 'User not found.');
-            return redirect($redirectURL);
+        if (!$user || !$this->userMayAccessMandatoryPassword($user, $user_id)) {
+            $this->session->set_flashdata('error', 'Invalid or expired password reset request.');
+            redirect('login');
+            return;
         }
 
-        //@kiran@22082026#passwordHashMigration - verify via password_verify(), bcrypt hashes are salted and never equality-matchable
-        // Verify old password
+        if (!empty($context['reset_token'])) {
+            $tokenStillValid = $this->db
+                ->select('user_id')
+                ->from('users')
+                ->where('user_id', $user_id)
+                ->where('reset_token', $context['reset_token'])
+                ->where('reset_token_expiry >=', date('Y-m-d H:i:s'))
+                ->limit(1)
+                ->get()
+                ->row();
+
+            if (!$tokenStillValid) {
+                $this->session->set_flashdata('error', 'This password reset link has expired. Please log in again.');
+                redirect('login');
+                return;
+            }
+        }
+
         if (!$this->Sitefunction->verifyPassword($old_password, $user->password)) {
+            if (!strict_ratelimit(
+                'mandatory_pwd_fail_' . $user_id,
+                self::MANDATORY_PWD_FAIL_LIMIT,
+                self::MANDATORY_PWD_FAIL_WINDOW
+            )) {
+                $this->session->set_flashdata('error', 'Too many failed attempts. Please try again later.');
+                redirect('login');
+                return;
+            }
+
             $this->session->set_flashdata('error', 'Old password is incorrect.');
-            return redirect($redirectURL);
+            redirect($redirectURL);
+            return;
         }
 
-        // Prevent same password reuse
         if ($this->Sitefunction->verifyPassword($password, $user->password)) {
             $this->session->set_flashdata(
                 'error',
                 'The new password cannot be the same as your old password.'
             );
-            return redirect($redirectURL);
+            redirect($redirectURL);
+            return;
         }
 
-        // Call API (as per your existing logic)
         $this->load->model('AuditDashModel');
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($user_id);
 
         $params = [
-            "user_id"     => $user_id,
-            "oldpassword" => $old_password,
-            "password"    => $password
+            'user_id'     => $user_id,
+            'oldpassword' => $old_password,
+            'password'    => $password,
         ];
 
-        $url  = site_url() . "api/v1/user/changepass";
+        $url = site_url() . 'api/v1/user/changepass';
         $api_response = $this->Sitefunction->callAPI(
-            "POST",
+            'POST',
             $url,
             $params,
             $this->Authorization,
@@ -371,16 +431,128 @@ class UserNewController extends CI_Controller
         );
 
         if (!empty($api_response) && $api_response->status === 'success') {
-            $this->session->set_flashdata('success', $api_response->message);
-            $this->session->sess_destroy();
-            return redirect('login');
-        } else {
-            $message = !empty($api_response->message)
+            $successMessage = !empty($api_response->message)
                 ? $api_response->message
-                : 'Unable to change password. Please try again.';
-            $this->session->set_flashdata('error', $message);
-            return redirect($redirectURL);
+                : 'Your password has been changed successfully. Please log in with your new password.';
+            $this->session->sess_destroy();
+            redirect('login?successMsg=' . rawurlencode($successMessage));
+            return;
         }
+
+        $message = !empty($api_response->message)
+            ? $api_response->message
+            : 'Unable to change password. Please try again.';
+        $this->session->set_flashdata('error', $message);
+        redirect($redirectURL);
+    }
+
+    private function resolveMandatoryPasswordAccess($segment)
+    {
+        $segment = trim((string) $segment);
+        if ($segment === '') {
+            return null;
+        }
+
+        if (preg_match('/^[a-f0-9]{64}$/i', $segment)) {
+            $user = $this->db->select('user_id, is_reset_password, is_new_password')
+                ->from('users')
+                ->where('reset_token', $segment)
+                ->where('reset_token_expiry >=', date('Y-m-d H:i:s'))
+                ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                ->limit(1)
+                ->get()
+                ->row();
+
+            if (!$user || !$this->userMayAccessMandatoryPassword($user)) {
+                return null;
+            }
+
+            return [
+                'user_id'         => (int) $user->user_id,
+                'reset_token'     => $segment,
+                'encrypt_user_id' => null,
+            ];
+        }
+
+        $user_id = $this->Sitefunction->decrypt($segment);
+        if (empty($user_id)) {
+            return null;
+        }
+
+        $user = $this->db->select('user_id, is_reset_password, is_new_password')
+            ->from('users')
+            ->where('user_id', (int) $user_id)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if (!$user || !$this->userMayAccessMandatoryPassword($user, (int) $user_id)) {
+            return null;
+        }
+
+        return [
+            'user_id'         => (int) $user_id,
+            'reset_token'     => null,
+            'encrypt_user_id' => $segment,
+        ];
+    }
+
+    private function resolveMandatoryPasswordSubmit()
+    {
+        $reset_token = trim((string) $this->input->post('reset_token', TRUE));
+        if ($reset_token !== '') {
+            return $this->resolveMandatoryPasswordAccess($reset_token);
+        }
+
+        $sessionUserId = $this->session->userdata('is_user_logged_in')['USER_ID'] ?? null;
+        if ($sessionUserId) {
+            $user = $this->db->select('user_id, is_reset_password, is_new_password')
+                ->from('users')
+                ->where('user_id', (int) $sessionUserId)
+                ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                ->limit(1)
+                ->get()
+                ->row();
+
+            if ($user && $this->userMayAccessMandatoryPassword($user, (int) $sessionUserId)) {
+                return [
+                    'user_id'         => (int) $sessionUserId,
+                    'reset_token'     => null,
+                    'encrypt_user_id' => $this->Sitefunction->encrypt($sessionUserId),
+                ];
+            }
+        }
+
+        $encryptedUserId = trim((string) $this->input->post('user_id', TRUE));
+        if ($encryptedUserId !== '') {
+            return $this->resolveMandatoryPasswordAccess($encryptedUserId);
+        }
+
+        return null;
+    }
+
+    private function userMayAccessMandatoryPassword($user, $user_id = null)
+    {
+        $user_id = $user_id ?? (int) $user->user_id;
+        $sessionUserId = $this->session->userdata('is_user_logged_in')['USER_ID'] ?? null;
+
+        return (int) $user->is_reset_password === 1
+            || (int) $user->is_new_password === 1
+            || ((int) $sessionUserId === (int) $user_id);
+    }
+
+    private function mandatoryPasswordRedirect(array $context)
+    {
+        if (!empty($context['reset_token'])) {
+            return site_url('user/reset/mandatorypassword/' . $context['reset_token']);
+        }
+
+        if (!empty($context['encrypt_user_id'])) {
+            return site_url('user/reset/mandatorypassword/' . $context['encrypt_user_id']);
+        }
+
+        return site_url('login');
     }
 
 }

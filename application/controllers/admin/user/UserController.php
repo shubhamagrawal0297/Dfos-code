@@ -3537,6 +3537,7 @@ class UserController extends CI_Controller
         // for mandatory password change #vipin@24Apr2024
         // removed user role 2 condition #maulik@08102024
         $insert_array['is_new_password'] = empty($is_new_password) ? '0' : $is_new_password;
+        $insert_array['is_reset_password'] = empty($is_new_password) ? 0 : 1;
         if (!empty($is_new_password)) {
             $insert_array['Authorization'] = NULL;
         }
@@ -3546,6 +3547,7 @@ class UserController extends CI_Controller
 
             //@kiran@11032025- Improvement - Password to view option to be hidden & Mandatory Change Password Change to be default enabled for new user
             $insert_array['is_new_password'] = 1;
+            $insert_array['is_reset_password'] = 1;
             //End
 
             $insert_array['created_at'] = CURRENT_DATETIME;
@@ -4025,11 +4027,33 @@ class UserController extends CI_Controller
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
-        $mfa_status = $this->input->post("mfa_status");
-        $user_id = $this->input->post("user_id");
+        $mfa_status = (int) $this->input->post("mfa_status");
+        $user_id = (int) $this->input->post("user_id");
+
+        if ($mfa_status === 1 && $user_id) {
+            $user = $this->db->select('mobile_number')
+                ->from('users')
+                ->where('user_id', $user_id)
+                ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                ->limit(1)
+                ->get()
+                ->row();
+
+            $mobileNumber = preg_replace('/\D/', '', (string) ($user->mobile_number ?? ''));
+            if (!$user || $mobileNumber === '') {
+                $this->output
+                    ->set_content_type('application/json')
+                    ->set_output(json_encode([
+                        'status'  => 'error',
+                        'message' => 'Mobile number is not added for this user. Please add a mobile number before enabling MFA.',
+                    ]));
+                return;
+            }
+        }
+
         if ($user_id) {
             $statusData = array("enable_mfa" => $mfa_status);
-            
+
             //@mitesh@02042025#UserLog
             $existingUser = $this->getUserDetails($user_id);
 
@@ -4038,6 +4062,13 @@ class UserController extends CI_Controller
             //@mitesh@02042025#UserLog
             $this->addUserLog('user','update', $user_id, $existingUser);
         }
+
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'status'  => 'success',
+                'message' => 'MFA status has been updated.',
+            ]));
     }
 
     // @maulik@30092024 ##changePasswordNewForm
@@ -4177,7 +4208,11 @@ class UserController extends CI_Controller
         if ($user_id) {
             // Check password status and set dateTime accordingly
             $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
-            $statusData = array("is_new_password" => $password_status);
+            $statusData = array(
+                "is_new_password"   => $password_status,
+                //@kiran@25082026#forcedPasswordReset - 1 = reset required, 0 = cleared
+                "is_reset_password" => ($password_status == 1) ? 1 : 0,
+            );
 
             //@mitesh@02042025#UserLog
             $existingUser = $this->getUserDetails($user_id);

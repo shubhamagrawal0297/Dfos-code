@@ -476,6 +476,19 @@ class UserController extends REST_Controller
                 $this->LoginAttemptModel->reset_failed_attempts($failed_attemptsId);
                 //@end
 
+                //@kiran@25082026#forcedPasswordReset - Must reset before MFA, company select, or dashboard
+                if ($this->User->requiresForcedPasswordReset($res)) {
+                    $resetUrl = $this->User->issueLoginPasswordResetRedirect($res->user_id);
+                    $this->response([
+                        'status'    => 'success',
+                        'newstatus' => 'reset_password_required',
+                        'message'   => 'Please change your password to continue.',
+                        'Root'      => (object) ['redirect_url' => $resetUrl],
+                    ], 200);
+                    return;
+                }
+                //@end
+
                 // @gunjan@12122024 -  to show message for mandatory change password
                 if ($res->is_new_password == 1) {
                     //$res->is_new_password_Msg = 'testing message';
@@ -834,8 +847,8 @@ class UserController extends REST_Controller
                     $arg_lg = array("company_id" => $user_data->company_id, "module_id" => null, "email_id" => $user_data->email, "type" => "forgot_password", "success_flag" => 1);
                     $this->EmailModel->storeEmailLog($arg_lg);
 
-                    // @gunjan@10092024 - #vaptreport - update is_reset_password to 0 when forgot link is sent - Reset Password link can be used multiple times
-                    $updateResetPasswordStatus = array("is_reset_password" => 0);
+                    // @gunjan@10092024 - #vaptreport - update is_reset_password to 1 when forgot link is sent - Reset Password link can be used multiple times
+                    $updateResetPasswordStatus = array("is_reset_password" => 1);
                     $this->Sitefunction->updateData("users", "user_id", $user_data->user_id, $updateResetPasswordStatus);
                     //@end
 
@@ -1242,7 +1255,15 @@ class UserController extends REST_Controller
                         //@bhavesh - 26022026 - password history check end
                         $passwordHash = $this->Sitefunction->hashPassword($password);
                         //$update_data = array("updated_at"=>CURRENT_DATETIME,"password"=>$password,'is_new_password'=>0); //add is_new_password for mandatory password change #vipin@24Apr2024
-                        $update_data = array("updated_at" => CURRENT_DATETIME, "password" => $passwordHash, 'is_new_password' => 0, 'failed_attempts' => 0); //add is_new_password for mandatory password change #vipin@24Apr2024
+                        $update_data = array(
+                            "updated_at"          => CURRENT_DATETIME,
+                            "password"            => $passwordHash,
+                            'is_new_password'     => 0,
+                            'is_reset_password'   => 0,
+                            'failed_attempts'     => 0,
+                            'reset_token'         => NULL,
+                            'reset_token_expiry'  => NULL,
+                        );
                         $update_data['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
                         $update_data['Authorization'] = NULL; // force re-login on this and any other device
                         //@kiran@22082026 - change password to all the email ids of this user
@@ -1885,8 +1906,8 @@ class UserController extends REST_Controller
                 ];
                 $this->EmailModel->storeEmailLog($email_log);
 
-                // Update is_reset_password to 0 when the forgot password link is sent
-                $this->Sitefunction->updateData("users", "user_id", $user_data->user_id, ["is_reset_password" => 0]);
+                // Update is_reset_password to 1 when the forgot password link is sent
+                $this->Sitefunction->updateData("users", "user_id", $user_data->user_id, ["is_reset_password" => 1]);
 
                 return $this->response([
                     'status' => 'success',
@@ -1935,7 +1956,7 @@ class UserController extends REST_Controller
                 $this->db->where('user_id', $user->user_id)->update('users', [
                     'reset_token'        => $token,
                     'reset_token_expiry' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
-                    'is_reset_password'  => 0
+                    'is_reset_password'  => 1
                 ]);
 
                 // Secure reset link

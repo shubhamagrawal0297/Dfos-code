@@ -683,7 +683,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                         //return `<input data-switch="true" class="mfa_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle} style="width:96.5px">`;
                         return `<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
-                                        <input type="checkbox" class="mfa_switch" name="" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
+                                        <input type="checkbox" class="mfa_switch" name="" rel="${detail.user_id}" data-mobile="${detail.mobile_number || ''}" ${is_checkd} ${disabledAttr}>
                                         <span></span>
                                     </label>
                                 </span>`;
@@ -1076,6 +1076,13 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
         var mfa_status = mfa_status_state == true ? 1 : 0;
         var user_id = $this.attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        var mobileNumber = String($this.data('mobile') || '').replace(/\D/g, '');
+
+        if (mfa_status === 1 && !mobileNumber) {
+            $this.prop('checked', false);
+            Swal.fire('Cannot enable MFA', 'Mobile number is not added for this user. Please add a mobile number before enabling MFA.', 'error');
+            return;
+        }
 
         Swal.fire({
             title: 'Are you sure?',
@@ -1092,18 +1099,29 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                 $.ajax({
                     type: 'POST',
                     url: site_url + 'admin/user/UserController/updateUserMFAStatus',
+                    dataType: 'json',
                     data: {
                         mfa_status: mfa_status,
                         user_id: user_id,
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire('Updated!', 'MFA status has been updated.', 'success');
+                        if (data && data.status === 'success') {
+                            Swal.fire('Updated!', data.message || 'MFA status has been updated.', 'success');
+                            return;
+                        }
+
+                        var errorMessage = (data && data.message)
+                            ? data.message
+                            : 'Unable to update MFA status.';
+                        Swal.fire('Cannot enable MFA', errorMessage, 'error');
+                        $this.prop('checked', !mfa_status_state);
                     },
-                    error: function() {
-                        Swal.fire('Error!', 'An unexpected error occurred.', 'error');
-                        //$this.bootstrapSwitch('state', !state, true);
-                        $this.prop('checked', !mfa_status_state); // Revert on error
+                    error: function(xhr) {
+                        var response = xhr.responseJSON || {};
+                        var errorMessage = response.message || 'An unexpected error occurred.';
+                        Swal.fire('Error!', errorMessage, 'error');
+                        $this.prop('checked', !mfa_status_state);
                     }
                 });
             } else {
