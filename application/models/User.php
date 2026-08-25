@@ -1562,6 +1562,25 @@ class User extends CI_Model
     {
         $login_data = (object) $login_data;
 
+        //@kiran@25082026#forcedPasswordReset - Web: no session until password is changed
+        if (!$this->isNativeAppClient($login_data->device_type ?? null)) {
+            $mandatoryRedirect = $this->redirectWebToMandatoryPasswordIfRequired($login_data);
+            if ($mandatoryRedirect === true) {
+                return;
+            }
+            if (is_string($mandatoryRedirect)) {
+                return $mandatoryRedirect;
+            }
+
+            $ninetyDayRedirect = $this->redirectWebTo90DayPasswordIfRequired($login_data);
+            if ($ninetyDayRedirect === true) {
+                return;
+            }
+            if (is_string($ninetyDayRedirect)) {
+                return $ninetyDayRedirect;
+            }
+        }
+
         $session_data = array(
             'USER_ID' => $login_data->user_id,
             'SITE_ID' => $login_data->site_id,
@@ -1606,14 +1625,6 @@ class User extends CI_Model
         $usrid = $this->CommonConnectionModel->insertLogs("login_logs", $logArr);
 
         $this->session->set_userdata('user_logs', array('logged_user_id' => $usrid));
-
-        $mandatoryPasswordRedirect = $this->getMandatoryPasswordLoginRedirect($login_data);
-        if ($mandatoryPasswordRedirect === true) {
-            return;
-        }
-        if (is_string($mandatoryPasswordRedirect)) {
-            return $mandatoryPasswordRedirect;
-        }
 
         #Check if referrer_url (Previous url before login page) was set or nor
         $referrer_url = $this->session->userdata('referrer_url');
@@ -1786,11 +1797,16 @@ class User extends CI_Model
     }
 
     /**
-     * is_reset_password = 1 means the user must complete a forced reset (admin toggle or forgot-password flow).
+     * User must complete a forced password change before continuing (web redirect or app is_new_password flow).
+     * is_reset_password = 1 : admin toggle, forgot-password, etc.
+     * is_new_password   = 1 : mandatory / first-login / expired password flag.
      */
     public function requiresForcedPasswordReset($user)
     {
-        return isset($user->is_reset_password) && (int) $user->is_reset_password === 1;
+        $resetRequired = isset($user->is_reset_password) && (int) $user->is_reset_password === 1;
+        $newPasswordRequired = isset($user->is_new_password) && (int) $user->is_new_password === 1;
+
+        return $resetRequired || $newPasswordRequired;
     }
 
     /**
@@ -1806,6 +1822,168 @@ class User extends CI_Model
         ]);
 
         return site_url('user/reset/mandatorypassword/' . $token);
+    }
+
+    /**
+     * True when the client is a native Android/iOS app (not the web login flow).
+     */
+    public function isNativeAppClient($deviceType)
+    {
+        return in_array(strtolower(trim((string) $deviceType)), ['android', 'iphone'], true);
+    }
+
+    /**
+     * Refresh is_reset_password / is_new_password from the database onto a login payload.
+     */
+    public function refreshPasswordResetFlags($login_data)
+    {
+        $login_data = (object) $login_data;
+        $userId = (int) ($login_data->user_id ?? 0);
+        if ($userId <= 0) {
+            return $login_data;
+        }
+
+        $row = $this->db->select('is_reset_password, is_new_password')
+            ->from('users')
+            ->where('user_id', $userId)
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if ($row) {
+            $login_data->is_reset_password = $row->is_reset_password;
+            $login_data->is_new_password   = $row->is_new_password;
+        }
+
+        return $login_data;
+    }
+
+    /**
+     * Native apps: surface mandatory change via is_new_password + changepass (no web redirect).
+     */
+    public function applyNativePasswordResetFlags($login_data)
+    {
+        $login_data = $this->refreshPasswordResetFlags($login_data);
+
+        if ($this->requiresForcedPasswordReset($login_data)) {
+            $login_data->is_new_password      = '1';
+            $login_data->is_new_password_Msg  = "You need to update your password because this is the first time you're signing in, or because your password has expired.";
+        }
+
+        return $login_data;
+    }
+
+    /**
+     * Clear partial login state so web users are not considered logged in before password reset.
+     */
+    private function clearPreAuthSessionState()
+    {
+        foreach ([
+            'is_user_logged_in',
+            'company_data',
+            'otp_session_token',
+            'otp_masked_mobile',
+            'login_email_id',
+            'login_user_id',
+            'user_logs',
+            'token',
+        ] as $key) {
+            $this->session->unset_userdata($key);
+        }
+    }
+
+    /**
+     * Web only: redirect to mandatory password screen without starting a user session.
+     *
+     * @return false|string|true false = not required; string = URL for MFA/API callers; true = redirect issued
+     */
+    public function redirectWebToMandatoryPasswordIfRequired($login_data)
+    {
+        $login_data = (object) $login_data;
+
+        if (!empty($this->session->userdata('is_sociallogin'))) {
+            return false;
+        }
+
+        if (isset($login_data->user_role) && (int) $login_data->user_role <= 2) {
+            return false;
+        }
+
+        if ($this->isNativeAppClient($login_data->device_type ?? null)) {
+            return false;
+        }
+
+        $login_data = $this->refreshPasswordResetFlags($login_data);
+
+        if (!$this->requiresForcedPasswordReset($login_data)) {
+            return false;
+        }
+
+        $resetUrl = $this->issueLoginPasswordResetRedirect($login_data->user_id);
+        $this->clearPreAuthSessionState();
+        $this->session->unset_userdata('referrer_url');
+        $this->session->set_flashdata(
+            'success',
+            'Please change your password to continue.'
+        );
+
+        if (!empty($login_data->type)) {
+            return $resetUrl;
+        }
+
+        redirect($resetUrl);
+        return true;
+    }
+
+    /**
+     * Web only: 90-day expired password — redirect without starting a session.
+     *
+     * @return false|string|true
+     */
+    public function redirectWebTo90DayPasswordIfRequired($login_data)
+    {
+        $login_data = (object) $login_data;
+
+        if (!empty($this->session->userdata('is_sociallogin'))) {
+            return false;
+        }
+
+        if (isset($login_data->user_role) && (int) $login_data->user_role <= 2) {
+            return false;
+        }
+
+        if ($this->isNativeAppClient($login_data->device_type ?? null)) {
+            return false;
+        }
+
+        if (empty($login_data->enable_password) || (int) $login_data->enable_password !== 1) {
+            return false;
+        }
+
+        $encrypt_user_id = $this->checkPasswordChange($login_data);
+        if (!$encrypt_user_id) {
+            return false;
+        }
+
+        $newPasswordUrl = site_url('user/reset/newpassword/' . $encrypt_user_id);
+        $this->clearPreAuthSessionState();
+        $this->session->set_flashdata(
+            'error',
+            'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.'
+        );
+
+        if (!empty($login_data->type)) {
+            return $newPasswordUrl;
+        }
+
+        redirect($newPasswordUrl);
+        return true;
+    }
+
+    /** @deprecated Use redirectWebToMandatoryPasswordIfRequired */
+    public function resolvePostLoginPasswordReset($login_data)
+    {
+        return $this->redirectWebToMandatoryPasswordIfRequired($login_data);
     }
 
     private function getMandatoryPasswordLoginRedirect($login_data)

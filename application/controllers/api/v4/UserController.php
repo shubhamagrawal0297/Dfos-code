@@ -165,21 +165,48 @@ class UserController extends REST_Controller
             $this->response(array('status' => 'error', 'message' => 'User not found.'), 200);
         }
 
+        $device_type  = trim((string) $this->input->post('device_type'));
+        $device_token = trim((string) $this->input->post('device_token'));
         $pending_token = $challenge->pending_token;
 
         // Single use: consumed before the session is built, so a replay finds nothing.
         $this->User->consumeMfaChallenge($challenge->id);
 
-        //@gunjan@29102024 - check 90 Days Password Update
-        if ($login_data->enable_password == 1) {
-            $encrypt_user_id = $this->User->checkPasswordChange($login_data);
-            if ($encrypt_user_id) {
-                // Password must be changed first, so the token stays inert.
-                $redirect_url = site_url("user/reset/newpassword/" . $encrypt_user_id);
-                $this->response(array('status' => 'success', 'message' => 'OTP verified successfully.', 'redirect_url' => $redirect_url), 200);
+        $login_data->type        = 'otp';
+        $login_data->device_type = $device_type;
+
+        //@kiran@25082026#forcedPasswordReset - Web: password screen before session or active JWT
+        if (!$this->User->isNativeAppClient($device_type)) {
+            $mandatoryUrl = $this->User->redirectWebToMandatoryPasswordIfRequired($login_data);
+            if (is_string($mandatoryUrl)) {
+                $root = $this->buildOtpVerifyRoot($login_data, $mandatoryUrl);
+                $this->response(array(
+                    'status'       => 'success',
+                    'message'      => 'OTP verified successfully.',
+                    'redirect_url' => $mandatoryUrl,
+                    'Root'         => $root,
+                ), 200);
+                return;
+            }
+            if ($mandatoryUrl === true) {
+                return;
+            }
+
+            $ninetyDayUrl = $this->User->redirectWebTo90DayPasswordIfRequired($login_data);
+            if (is_string($ninetyDayUrl)) {
+                $root = $this->buildOtpVerifyRoot($login_data, $ninetyDayUrl);
+                $this->response(array(
+                    'status'       => 'success',
+                    'message'      => 'OTP verified successfully.',
+                    'redirect_url' => $ninetyDayUrl,
+                    'Root'         => $root,
+                ), 200);
+                return;
+            }
+            if ($ninetyDayUrl === true) {
+                return;
             }
         }
-        //@end
 
         // MFA is complete - only now does the JWT minted at login become usable.
         if ($pending_token) {
@@ -187,19 +214,55 @@ class UserController extends REST_Controller
             $login_data->Authorization = $pending_token;
         }
 
-        $login_data->type = 'otp';
+        $this->save_device_token($login_data->user_id, $device_type, $device_token);
+
         $redirect_url = $this->User->process_login($login_data);
         $site_url = site_url();
         // Remove duplicate occurrences of site_url in the URL
         $redirect_url = preg_replace("#^(" . preg_quote($site_url, '#') . ")+#", $site_url, $redirect_url);
 
+        if ($this->User->isNativeAppClient($device_type)) {
+            $login_data = $this->User->applyNativePasswordResetFlags($login_data);
+        } else {
+            $login_data = $this->User->refreshPasswordResetFlags($login_data);
+        }
+
+        $root = $this->buildOtpVerifyRoot($login_data, $redirect_url);
+
         $this->response(array(
-            'status' => 'success',
-            'message' => 'OTP verified successfully.',
-            'redirect_url' => $redirect_url,
+            'status'        => 'success',
+            'message'       => 'OTP verified successfully.',
+            'redirect_url'  => $redirect_url,
             // Additive: lets a future app build take the token from here instead of from login.
-            'Authorization' => $login_data->Authorization,
+            'Authorization' => $login_data->Authorization ?? '',
+            'Root'          => $root,
         ), 200);
+    }
+
+    /**
+     * Same shape as api/v1/login Root: user fields plus optional redirect_url.
+     */
+    private function buildOtpVerifyRoot($login_data, $redirect_url = null)
+    {
+        $login_data = $this->User->refreshPasswordResetFlags($login_data);
+
+        if (!empty($login_data->company_id)) {
+            $company_data = $this->Sitefunction->getIdWiseData('companies', 'company_id', $login_data->company_id);
+            if ($company_data) {
+                $login_data->company_base_url = $company_data->company_base_url ?? '';
+                $login_data->company_name     = $company_data->company_name ?? '';
+                $login_data->company_logo_url = '';
+                if (!empty($company_data->company_logo) && file_exists('uploads/company_logos/' . $company_data->company_logo)) {
+                    $login_data->company_logo_url = site_url() . 'uploads/company_logos/' . $company_data->company_logo;
+                }
+            }
+        }
+
+        if ($redirect_url !== null) {
+            $login_data->redirect_url = $redirect_url;
+        }
+
+        return $login_data;
     }
 
     private function complete_login($user)

@@ -4111,6 +4111,7 @@ $route['api/v1/auth/otp/country-codes'] = "api/v1/auth/OtpAuthController/country
 $route['api/v1/auth/otp/send'] = "api/v1/auth/OtpAuthController/send";
 $route['api/v1/auth/otp/verify'] = "api/v1/auth/OtpAuthController/verify";
 $route['api/v1/auth/otp/resend'] = "api/v1/auth/OtpAuthController/resend";
+$route['api/v1/auth/reset-password'] = "api/v1/auth/OtpAuthController/resetPassword";
 //@end
 
 //@bhavesh@23072026 - Amber API's

@@ -242,6 +242,14 @@ class CompanySelectionControllerApi extends REST_Controller
             }
             // end device token update
 
+            //@kiran@25082026#forcedPasswordReset - Native app after company select when MFA was not triggered
+            $deviceType = strtolower(trim((string) ($input['device_type'] ?? '')));
+            if ($this->User->isNativeAppClient($deviceType)
+                && empty($userData->dataValue)
+                && empty($userData->email_encrypted)) {
+                $userData = $this->User->applyNativePasswordResetFlags($userData);
+            }
+
             $response = [
                 'status' => 'success',
                 'message' => 'User detail listed',

@@ -17,6 +17,7 @@ require APPPATH . '/libraries/REST_Controller.php';
  *   POST /api/v1/auth/otp/send
  *   POST /api/v1/auth/otp/verify
  *   POST /api/v1/auth/otp/resend
+ *   POST /api/v1/auth/reset-password
  *
  * All the security rules (rate limiting, expiry, single-use, attempt lockout)
  * live in application/models/OtpServiceModel.php so this controller only deals
@@ -92,6 +93,26 @@ class OtpAuthController extends REST_Controller
             $this->response($result['body'], $result['http_code']);
         } catch (Throwable $e) {
             log_message('error', 'OTP Resend API Error: ' . $e->getMessage());
+            $this->response(['status' => 'error', 'message' => 'Something went wrong. Please try again later.'], 500);
+        }
+    }
+
+    /**
+     * Token-based password reset after forgot-password (email link or mobile OTP verify).
+     */
+    public function resetPassword_post()
+    {
+        try {
+            $result = $this->OtpServiceModel->resetPasswordWithToken([
+                'token'            => $this->getInput('token'),
+                'password'         => $this->getInput('password'),
+                'confirm_password' => $this->getInput('confirm_password') ?: $this->getInput('confirmpassword'),
+                'ip_address'       => $this->input->ip_address(),
+            ]);
+
+            $this->response($result['body'], $result['http_code']);
+        } catch (Throwable $e) {
+            log_message('error', 'Reset Password API Error: ' . $e->getMessage());
             $this->response(['status' => 'error', 'message' => 'Something went wrong. Please try again later.'], 500);
         }
     }

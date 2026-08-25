@@ -476,19 +476,6 @@ class UserController extends REST_Controller
                 $this->LoginAttemptModel->reset_failed_attempts($failed_attemptsId);
                 //@end
 
-                //@kiran@25082026#forcedPasswordReset - Must reset before MFA, company select, or dashboard
-                if ($this->User->requiresForcedPasswordReset($res)) {
-                    $resetUrl = $this->User->issueLoginPasswordResetRedirect($res->user_id);
-                    $this->response([
-                        'status'    => 'success',
-                        'newstatus' => 'reset_password_required',
-                        'message'   => 'Please change your password to continue.',
-                        'Root'      => (object) ['redirect_url' => $resetUrl],
-                    ], 200);
-                    return;
-                }
-                //@end
-
                 // @gunjan@12122024 -  to show message for mandatory change password
                 if ($res->is_new_password == 1) {
                     //$res->is_new_password_Msg = 'testing message';
@@ -499,17 +486,6 @@ class UserController extends REST_Controller
                 //@gunjan@14102024 - MFA feature
                 //if ($res->enable_mfa == 1 && !$device_type) {
                 if ($res->enable_mfa == 1 && !$res->is_companyselect_screen) { #socialloginenable
-
-                    //@gunjan@29102024 - check 90 Days Password Update
-                    if ($res->enable_password == 1) {
-                        //@gunjan@26092024 - 90 days password Validation
-                        $encrypt_user_id = $this->User->checkPasswordChange($res); //die;
-                        if ($encrypt_user_id) { //echo "hello";die;
-                            $res->is_new_password = "1";
-                            $res->is_new_password_Msg = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
-                        }
-                    }
-                    //@end
 
                     //@kiran@25082026#mobileMfaOtp - SMS MFA via mobile_otp_sessions (purpose=mfa).
                     //dataValue / email_encrypted still carry the opaque otp_session_token so existing
@@ -560,6 +536,11 @@ class UserController extends REST_Controller
                 $status = "success";
                 $message = "Login Successfully.";
                 $techfiles = $res;
+
+                //@kiran@25082026#forcedPasswordReset - Native: flag only after successful login (non-MFA / no company-select)
+                if ($this->User->isNativeAppClient($device_type)) {
+                    $techfiles = $this->User->applyNativePasswordResetFlags($techfiles);
+                }
             } else {
                 $res = $this->Sitefunction->getIdWiseData("users", "email", $email);
 

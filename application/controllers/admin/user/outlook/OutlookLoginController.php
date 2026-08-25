@@ -182,15 +182,7 @@ class OutlookLoginController extends CI_Controller {
         //@kiran@040402025 - Improvement - Implement Outlook login reference URL redirection functionalit
         $is_sociallogin = $this->session->userdata('is_sociallogin');
         if(!$is_sociallogin){
-            $isPassExpiredData = $this->User->checkPasswordExpired($login_data); //Check 90 days password expire policy
-            if($isPassExpiredData && $login_data->enable_password){
-                $this->session->set_flashdata(
-                    'error',
-                    'Your password has expired. Please update it to continue accessing your account.'
-                );
-                redirect('user/reset/newpassword/'.$isPassExpiredData);
-            }
-            
+            //@kiran@25082026#forcedPasswordReset - 90-day policy handled in process_login / resolvePostLoginPasswordReset after auth
             //@kiran@08052025#socialloginenable - Check MFA and Verify OTP
             if($login_data->enable_mfa == 1){
                 if (empty($login_data->dataValue)) {
@@ -216,6 +208,15 @@ class OutlookLoginController extends CI_Controller {
         }
         //End
 
+        //@kiran@25082026#forcedPasswordReset - Web: no session until password is changed
+        $login_data->type = '';
+        if ($this->User->redirectWebToMandatoryPasswordIfRequired($login_data) === true) {
+            return;
+        }
+        if ($this->User->redirectWebTo90DayPasswordIfRequired($login_data) === true) {
+            return;
+        }
+
         $session_data = array(
             'USER_ID' => $login_data->user_id,
             'SITE_ID' => $login_data->site_id,
@@ -240,7 +241,7 @@ class OutlookLoginController extends CI_Controller {
         $company_session = array("company_id"=>$company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color,"font_color"=>$company_data->font_color);
         $this->session->set_userdata('company_data' ,$company_session);
         $this->session->set_flashdata('success', 'Login Successfully.');
-        
+
         if($login_data->user_role == 1){ //Super-admin
             redirect("admin/company/list");
         }

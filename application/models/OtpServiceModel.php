@@ -43,6 +43,9 @@ class OtpServiceModel extends CI_Model
     /** Per-IP verify budget, independent of the per-session attempt cap. */
     const VERIFY_PER_IP_LIMIT = 20;
     const VERIFY_PER_IP_WINDOW = 300; // 5 minutes
+    /** Per-IP budget for token-based password reset submits. */
+    const RESET_PWD_IP_LIMIT = 20;
+    const RESET_PWD_IP_WINDOW = 300;
     const PURPOSE_LOGIN          = 'login';
     const PURPOSE_MFA            = 'mfa';
     const PURPOSE_PASSWORD_RESET = 'password_reset';
@@ -545,17 +548,36 @@ class OtpServiceModel extends CI_Model
 
     /**
      * Finish MFA after a correct OTP: activate the deferred JWT and establish the session.
+     * Root is a post-auth user payload — no MFA or company-select gates.
      */
     private function completeMfaVerification($user, $session, array $params)
     {
         $pendingToken = !empty($session->pending_token) ? $session->pending_token : null;
+        $deviceType   = trim((string) ($params['device_type'] ?? ''));
+        $isNative     = $this->User->isNativeAppClient($deviceType);
+        $loginMessage = 'Login Successfully.';
 
-        if ($user->enable_password == 1) {
-            $encryptUserId = $this->User->checkPasswordChange($user);
-            if ($encryptUserId) {
-                return $this->result(true, 200, 'OTP verified successfully.', [
-                    'redirect_url' => site_url('user/reset/newpassword/' . $encryptUserId),
-                ]);
+        $user->type        = 'otp';
+        $user->device_type = $deviceType;
+
+        //@kiran@25082026#forcedPasswordReset - Web: password screen before session or active JWT
+        if (!$isNative) {
+            $mandatoryUrl = $this->User->redirectWebToMandatoryPasswordIfRequired($user);
+            if (is_string($mandatoryUrl)) {
+                $root = $this->buildLoginSuccessRoot($user, $deviceType, ['redirect_url' => $mandatoryUrl]);
+                return $this->result(true, 200, $loginMessage, $root);
+            }
+            if ($mandatoryUrl === true) {
+                return $this->result(true, 200, $loginMessage, []);
+            }
+
+            $ninetyDayUrl = $this->User->redirectWebTo90DayPasswordIfRequired($user);
+            if (is_string($ninetyDayUrl)) {
+                $root = $this->buildLoginSuccessRoot($user, $deviceType, ['redirect_url' => $ninetyDayUrl]);
+                return $this->result(true, 200, $loginMessage, $root);
+            }
+            if ($ninetyDayUrl === true) {
+                return $this->result(true, 200, $loginMessage, []);
             }
         }
 
@@ -573,19 +595,143 @@ class OtpServiceModel extends CI_Model
         }
 
         $this->saveDeviceToken($user->user_id, $params['device_type'] ?? null, $params['device_token'] ?? null);
+        $this->resetLoginAttemptsAfterSuccess($user, $params);
 
-        $user->type = 'otp';
-        $redirectUrl = $this->User->process_login($user);
-        $redirectUrl = preg_replace(
-            '#^(' . preg_quote(site_url(), '#') . ')+#',
-            site_url(),
-            $redirectUrl
-        );
+        $extras = [];
+        if (!$isNative) {
+            $redirectUrl = $this->User->process_login($user);
+            $extras['redirect_url'] = preg_replace(
+                '#^(' . preg_quote(site_url(), '#') . ')+#',
+                site_url(),
+                $redirectUrl
+            );
+        }
 
-        return $this->result(true, 200, 'OTP verified successfully.', [
-            'redirect_url'  => $redirectUrl,
-            'Authorization' => (string) $user->Authorization,
+        $root = $this->buildLoginSuccessRoot($user, $deviceType, $extras);
+
+        return $this->result(true, 200, $loginMessage, $root);
+    }
+
+    /**
+     * Root payload for POST /api/v1/auth/otp/verify after MFA succeeds.
+     * Omits pre-auth gates (MFA, company-select) that login returns before OTP.
+     */
+    private function buildLoginSuccessRoot($user, $deviceType, array $extras = [])
+    {
+        $user          = (object) $user;
+        $deviceType    = trim((string) $deviceType);
+        $authorization = $user->Authorization ?? null;
+
+        $root = $this->User->getLoginDataById((int) ($user->user_id ?? 0));
+        if (!$root) {
+            $root = $user;
+        }
+
+        if ($authorization) {
+            $root->Authorization = $authorization;
+        }
+
+        $root->company_base_url = '';
+        $root->company_logo_url = '';
+        $root->company_name     = '';
+
+        if (!empty($root->company_id)) {
+            $this->load->model('Sitefunction');
+            $companyData = $this->Sitefunction->getIdWiseData('companies', 'company_id', $root->company_id);
+            if ($companyData) {
+                $root->company_base_url = $companyData->company_base_url ?? '';
+                $root->company_name     = $companyData->company_name ?? '';
+                if (!empty($companyData->company_logo) && file_exists('uploads/company_logos/' . $companyData->company_logo)) {
+                    $root->company_logo_url = site_url() . 'uploads/company_logos/' . $companyData->company_logo;
+                }
+            }
+        }
+
+        unset($root->password);
+
+        $this->load->model('ModuleModel');
+        $root->selected_module_detail = strtolower($deviceType) === 'iphone' ? (object) [] : null;
+        if (!empty($root->selected_module_id)) {
+            $moduleRow = $this->Sitefunction->fetchData(
+                'modules',
+                ['module_id' => $root->selected_module_id, 'deleted_at' => '0000-00-00 00:00:00'],
+                'module_id,module_name,module_type,selected_tab_id,selected_page_id'
+            )[0] ?? (strtolower($deviceType) === 'iphone' ? (object) [] : null);
+
+            if ($moduleRow) {
+                $moduleRow->app_labels = $this->ModuleModel->getModuleLabel($root->selected_module_id);
+                $root->selected_module_detail = $moduleRow;
+            }
+        }
+
+        if (!empty($root->enable_password) && (int) $root->enable_password === 1) {
+            $encryptUserId = $this->User->checkPasswordChange($root);
+            if ($encryptUserId) {
+                $root->is_new_password      = '1';
+                $root->is_new_password_Msg  = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
+            }
+        }
+
+        if ($this->User->isNativeAppClient($deviceType)) {
+            $root = $this->User->applyNativePasswordResetFlags($root);
+        } else {
+            $root = $this->User->refreshPasswordResetFlags($root);
+        }
+
+        if (!empty($root->is_new_password) && (int) $root->is_new_password === 1 && empty($root->is_new_password_Msg)) {
+            $root->is_new_password_Msg = 'Your password has been expired. Kindly change your password to access your acount.';
+        }
+
+        unset($root->type, $root->device_type);
+
+        foreach ($extras as $key => $value) {
+            $root->$key = $value;
+        }
+
+        return $this->stripPostMfaVerifyRoot($root);
+    }
+
+    /**
+     * MFA is complete — do not re-expose login-time gates or OTP handles in verify response.
+     */
+    private function stripPostMfaVerifyRoot($root)
+    {
+        $root = (object) $root;
+
+        $root->enable_mfa              = '0';
+        $root->is_companyselect_screen = 0;
+
+        foreach ([
+            'dataValue',
+            'email_encrypted',
+            'masked_mobile',
+            'otp_session_token',
+            'newstatus',
+            'mfa_otp_error',
+        ] as $field) {
+            unset($root->$field);
+        }
+
+        return $root;
+    }
+
+    private function resetLoginAttemptsAfterSuccess($user, array $params)
+    {
+        $email = trim((string) ($user->email ?? ''));
+        if ($email === '') {
+            return;
+        }
+
+        $this->load->model(['Sitefunction', 'LoginAttemptModel']);
+        $ipAddress = trim((string) ($params['ip_address'] ?? $this->input->ip_address()));
+        $sessions  = $this->Sitefunction->fetchData('failed_login_attempts', [
+            'ip_address' => $ipAddress,
+            'email'      => $email,
         ]);
+
+        if (!empty($sessions[0]->id)) {
+            $this->LoginAttemptModel->reset_failed_attempts($sessions[0]->id);
+        }
     }
 
     /**
@@ -874,6 +1020,92 @@ class OtpServiceModel extends CI_Model
         }
 
         return self::PURPOSE_LOGIN;
+    }
+
+    /**
+     * POST /api/v1/auth/reset-password
+     * Complete forgot-password (email link or mobile OTP) using reset_token.
+     */
+    public function resetPasswordWithToken(array $params)
+    {
+        $this->load->helper('throttle');
+        $this->load->model(['Sitefunction', 'ActivityLogModel']);
+
+        $token           = trim((string) ($params['token'] ?? ''));
+        $password        = (string) ($params['password'] ?? '');
+        $confirmPassword = (string) ($params['confirm_password'] ?? $params['confirmpassword'] ?? '');
+        $ipAddress       = (string) ($params['ip_address'] ?? $this->input->ip_address());
+
+        if ($token === '' || $password === '' || $confirmPassword === '') {
+            return $this->result(false, 400, 'Token, password, and confirm password are required.');
+        }
+
+        if (!strict_ratelimit('reset_pwd_ip_' . $ipAddress, self::RESET_PWD_IP_LIMIT, self::RESET_PWD_IP_WINDOW)) {
+            return $this->result(false, 429, 'Too many attempts. Please try again later.');
+        }
+
+        if ($password !== $confirmPassword) {
+            return $this->result(false, 422, 'New password and confirm password do not match.');
+        }
+
+        $validation = validate_password($password);
+        if ($validation !== true) {
+            return $this->result(false, 422, $validation);
+        }
+
+        $user = $this->db->select('user_id, password, email')
+            ->from('users')
+            ->where('reset_token', $token)
+            ->where('reset_token_expiry >=', date('Y-m-d H:i:s'))
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if (!$user) {
+            return $this->result(false, 410, 'This reset link has expired or already been used.');
+        }
+
+        if ($this->Sitefunction->verifyPassword($password, $user->password)) {
+            return $this->result(false, 422, 'The new password cannot be the same as your old password.');
+        }
+
+        $passwordData = [
+            'user_id'     => $user->user_id,
+            'password'    => $password,
+            'oldPassword' => $user->password,
+        ];
+        if ($this->Sitefunction->verifyPasswordHistory($passwordData) == false) {
+            return $this->result(false, 422, 'You cannot use your previous 5 passwords. Please try a different one.');
+        }
+
+        $newPasswordHash = $this->Sitefunction->hashPassword($password);
+
+        $this->db->where('email', $user->email)->update('users', [
+            'password'            => $newPasswordHash,
+            'password_updated_at' => date('Y-m-d H:i:s'),
+            'reset_token'         => null,
+            'reset_token_expiry'  => null,
+            'is_reset_password'   => 0,
+            'is_new_password'     => 0,
+            'Authorization'       => null,
+        ]);
+
+        $this->ActivityLogModel->log_activity([
+            'action'          => 'Update',
+            'table_name'      => 'users',
+            'table_id'        => $user->user_id,
+            'user_id'         => $user->user_id,
+            'log_type'        => 'user_password_change',
+            'additional_data' => 'Password has been changed, User id is ' . $user->user_id,
+            'existing_entry'  => null,
+        ]);
+
+        return $this->result(
+            true,
+            200,
+            'Your password has been changed successfully. Please log in with your new password.'
+        );
     }
 
     /**
