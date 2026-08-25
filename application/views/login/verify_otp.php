@@ -275,6 +275,25 @@ $login_logo = $logo_data['login_logo'];
 			return otp;
 		}
 
+		function parseAjaxMessage(xhr) {
+			if (xhr.responseJSON && xhr.responseJSON.message) {
+				return xhr.responseJSON.message;
+			}
+
+			try {
+				var parsed = JSON.parse(xhr.responseText || '{}');
+				return parsed.message || '';
+			} catch (e) {
+				return '';
+			}
+		}
+
+		function showVerifyError(message) {
+			var msg = message || 'An error occurred while verifying the OTP. Please try again.';
+			$('.error-msg').text(msg);
+			showOtpBanner('error', msg);
+		}
+
 		function showOtpBanner(type, message) {
 			var isSuccess = type === 'success';
 			var typeClass = isSuccess ? 'sf-flash-banner--success alert-success' : 'sf-flash-banner--error alert-danger';
@@ -296,7 +315,7 @@ $login_logo = $logo_data['login_logo'];
 					'<button type="button" class="sf-flash-banner__close" aria-label="Dismiss">&times;</button>'
 				);
 			$banner.find('.sf-flash-banner__message').text(message);
-			$banner.css({ display: 'flex', opacity: '', transform: '' }).show();
+			$banner.css({ display: 'flex', opacity: '', transform: '' });
 		}
 
 		// Submit OTP on form submit
@@ -327,7 +346,7 @@ $login_logo = $logo_data['login_logo'];
 					var redirectUrl = (response.Root && response.Root.redirect_url) || response.redirect_url;
 
 					if (response.status == 'error') {
-						showOtpBanner('error', response.message);
+						showVerifyError(response.message);
 						$('.otp-input-container .otp').val('');
 					} else if (redirectUrl) {
 						window.location.href = redirectUrl;
@@ -336,8 +355,7 @@ $login_logo = $logo_data['login_logo'];
 					}
 				},
 				error: function(xhr) {
-					var response = xhr.responseJSON || {};
-					showOtpBanner('error', response.message || "An error occurred while verifying the OTP. Please try again.");
+					showVerifyError(parseAjaxMessage(xhr) || 'An error occurred while verifying the OTP. Please try again.');
 					$('.otp-input-container .otp').val('');
 				}
 			});

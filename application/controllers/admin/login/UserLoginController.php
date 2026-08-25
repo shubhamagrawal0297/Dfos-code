@@ -980,14 +980,6 @@ class UserLoginController extends CI_Controller
         // Input sanitization
         $email = trim($this->input->post('email', TRUE));
 
-        $type = trim($this->input->post('type', TRUE));
-        $type = $type ? $type : 'send_reset_link';
-
-        $description = '';
-        if ($type === 'contact_admin') {
-            $description = trim($this->input->post('description', TRUE));
-        }
-
         // Basic validation (no enumeration)
         if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->session->set_flashdata(
@@ -999,9 +991,7 @@ class UserLoginController extends CI_Controller
 
         // Prepare API payload
         $post_data = [
-            'email'       => $email,
-            'type'        => $type,
-            'description' => $description
+            'email' => $email,
         ];
 
         // Call updated API
@@ -1019,7 +1009,7 @@ class UserLoginController extends CI_Controller
             null,
             'Forgot Password Attempt',
             [
-                'Type' => $type
+                'Type' => 'email'
             ]
         );
 

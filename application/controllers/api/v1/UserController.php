@@ -1907,8 +1907,6 @@ class UserController extends REST_Controller
     {
         try {
             $email = trim($this->input->post('email', TRUE));
-            $type  = $this->input->post('type', TRUE) ?: 'send_reset_link';
-            $description = trim($this->input->post('description', TRUE));
 
             if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 return $this->response([
@@ -1924,52 +1922,6 @@ class UserController extends REST_Controller
                 ->limit(1)
                 ->get()
                 ->row();
-
-            /* =====================================================
-            CONTACT ADMIN FLOW (unchanged but secured)
-            ===================================================== */
-            if ($type === 'contact_admin') {
-
-                if ($user) {
-                    // Mail admin
-                    $adminMessage = $this->load->view(
-                        'emailtemplate/forgot_password_admin_template',
-                        [
-                            'customer_name'  => $user->firstname . ' ' . $user->lastname,
-                            'customer_email' => $user->email,
-                            'description'    => $description,
-                            'requested_date' => date('d/M/Y h:i A')
-                        ],
-                        true
-                    );
-
-                    $this->EmailModel->sendMailNew((object)[
-                        'email'   => 'support@designx.in',
-                        'subject' => 'Password Reset Request',
-                        'message' => $adminMessage
-                    ]);
-
-                    // Notify customer
-                    $customerMessage = $this->load->view(
-                        'emailtemplate/forgot_password_customerupdate_template',
-                        [
-                            'customer_name' => $user->firstname . ' ' . $user->lastname
-                        ],
-                        true
-                    );
-
-                    $this->EmailModel->sendMailNew((object)[
-                        'email'   => $user->email,
-                        'subject' => 'Password Reset Request',
-                        'message' => $customerMessage
-                    ]);
-                }
-
-                return $this->response([
-                    'status' => 'success',
-                    'message' => 'Your request has been submitted. Our support team will contact you.'
-                ], 200);
-            }
 
             /* =====================================================
             RESET LINK FLOW (SECURE)

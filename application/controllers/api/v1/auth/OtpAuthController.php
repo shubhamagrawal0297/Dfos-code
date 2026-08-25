@@ -48,6 +48,7 @@ class OtpAuthController extends REST_Controller
             $result = $this->OtpServiceModel->sendOtp([
                 'country_code'  => $this->getInput('country_code'),
                 'mobile_number' => $this->getInput('mobile_number'),
+                'purpose'       => $this->getInput('purpose'),
                 'ip_address'    => $this->input->ip_address(),
                 'device_type'   => $this->getInput('device_type'),
                 'user_agent'    => $this->input->user_agent(),
