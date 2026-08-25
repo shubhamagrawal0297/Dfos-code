@@ -32,7 +32,8 @@ class FormViaFormCloneServiceModel extends CI_Model
      * Clone a complete workflow (main + secondary + information forms).
      *
      * @param array $options Keys: fvf_main_form_id, moduleID, cloneType, selectType, remark,
-     *                       clone_assigned_users, user_id, company_id, user_role, session_module_id
+     *                       clone_assigned_users, user_id, company_id, user_role, session_module_id,
+     *                       form_overrides (optional column => value map applied to the cloned main form)
      * @return array{success:bool, new_form_id?:int, message:string}
      */
     public function cloneWorkflow(array $options)
@@ -239,6 +240,15 @@ class FormViaFormCloneServiceModel extends CI_Model
             if ($currentModuleData && $currentModuleData->module_department == 13) {
                 if ($formData->cloneType === 'create_new_type_version' || $formData->workflow_approve_status == 9) {
                     $formInsert['workflow_approve_status'] = 10;
+                }
+            }
+        }
+
+        //@mitesh@25082026#PqcsVendorMaterialBot - caller supplied column values for the cloned main form
+        if (!$formData->linked_main_form && !empty($this->context->form_overrides) && is_array($this->context->form_overrides)) {
+            foreach ($this->context->form_overrides as $column => $value) {
+                if (array_key_exists($column, $formInsert)) {
+                    $formInsert[$column] = $value;
                 }
             }
         }
