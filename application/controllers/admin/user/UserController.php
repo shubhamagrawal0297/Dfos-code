@@ -3536,10 +3536,12 @@ class UserController extends CI_Controller
         }
         // for mandatory password change #vipin@24Apr2024
         // removed user role 2 condition #maulik@08102024
-        $insert_array['is_new_password'] = empty($is_new_password) ? '0' : $is_new_password;
-        $insert_array['is_reset_password'] = empty($is_new_password) ? 0 : 1;
-        if (!empty($is_new_password)) {
-            $insert_array['Authorization'] = NULL;
+        // Edit form no longer posts is_new_password (managed via list toggle); preserve DB flags on update.
+        if (!$user_id || $this->input->post('is_new_password') !== null) {
+            $insert_array['is_new_password'] = empty($is_new_password) ? '0' : $is_new_password;
+            if (!empty($is_new_password)) {
+                $insert_array['Authorization'] = NULL;
+            }
         }
         //end
 
