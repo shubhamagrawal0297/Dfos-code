@@ -1833,6 +1833,66 @@ class User extends CI_Model
     }
 
     /**
+     * SSO / social sign-in (Outlook, Google, Apple, etc.) — not email/password login.
+     */
+    public function isSocialLoginType($loginType)
+    {
+        return in_array(strtolower(trim((string) $loginType)), ['outlook', 'google', 'apple', 'gmail'], true);
+    }
+
+    /**
+     * True when the current flow is SSO/social (session, API login_type, or payload flag).
+     */
+    public function isSocialLoginContext($login_data = null)
+    {
+        if (!empty($this->session->userdata('is_sociallogin'))) {
+            return true;
+        }
+
+        if ($login_data !== null) {
+            $login_data = (object) $login_data;
+
+            if (!empty($login_data->is_social_login) && (int) $login_data->is_social_login === 1) {
+                return true;
+            }
+
+            if ($this->isSocialLoginType($login_data->login_type ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * SSO users must not be sent through local MFA / password-reset gates.
+     */
+    public function applySocialLoginApiFlags($login_data, $loginType = null)
+    {
+        $login_data = (object) $login_data;
+
+        if ($loginType !== null) {
+            $login_data->login_type = strtolower(trim((string) $loginType));
+        }
+
+        if (!$this->isSocialLoginContext($login_data)) {
+            return $login_data;
+        }
+
+        $login_data->is_social_login   = 1;
+        $login_data->is_new_password   = '0';
+        $login_data->is_reset_password = '0';
+        $login_data->enable_mfa        = '0';
+        $login_data->enable_password   = '0';
+
+        foreach (['dataValue', 'email_encrypted', 'masked_mobile', 'otp_session_token', 'mfa_otp_error'] as $field) {
+            unset($login_data->$field);
+        }
+
+        return $login_data;
+    }
+
+    /**
      * Refresh is_reset_password / is_new_password from the database onto a login payload.
      */
     public function refreshPasswordResetFlags($login_data)
@@ -1863,6 +1923,10 @@ class User extends CI_Model
      */
     public function applyNativePasswordResetFlags($login_data)
     {
+        if ($this->isSocialLoginContext($login_data)) {
+            return $this->applySocialLoginApiFlags($login_data);
+        }
+
         $login_data = $this->refreshPasswordResetFlags($login_data);
 
         if ($this->requiresForcedPasswordReset($login_data)) {
@@ -1901,7 +1965,7 @@ class User extends CI_Model
     {
         $login_data = (object) $login_data;
 
-        if (!empty($this->session->userdata('is_sociallogin'))) {
+        if ($this->isSocialLoginContext($login_data)) {
             return false;
         }
 
@@ -1944,7 +2008,7 @@ class User extends CI_Model
     {
         $login_data = (object) $login_data;
 
-        if (!empty($this->session->userdata('is_sociallogin'))) {
+        if ($this->isSocialLoginContext($login_data)) {
             return false;
         }
 
@@ -1988,7 +2052,7 @@ class User extends CI_Model
 
     private function getMandatoryPasswordLoginRedirect($login_data)
     {
-        if (!empty($this->session->userdata('is_sociallogin'))) {
+        if ($this->isSocialLoginContext($login_data)) {
             return false;
         }
         if (empty($login_data->is_new_password) || $login_data->is_new_password != 1) {

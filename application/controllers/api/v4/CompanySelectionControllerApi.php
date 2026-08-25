@@ -130,7 +130,7 @@ class CompanySelectionControllerApi extends REST_Controller
                 $this->response($response, 403);
             endif;
 
-            $login_type = $input['login_type']; //@kiran@07042025 - Values : (email, apple, google, outlook)
+            $login_type = strtolower(trim((string) ($input['login_type'] ?? 'email'))); //@kiran@07042025 - Values : (email, apple, google, outlook)
 
             $userData = $this->db->from('users u')
                 ->select('u.*,c.company_id,c.company_name,u.user_role,c.company_logo,c.super_dashboard_status,c.theme_color,c.font_color')
@@ -195,15 +195,12 @@ class CompanySelectionControllerApi extends REST_Controller
                 $userData->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $userData->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id,is_plant_asset,is_aggregator,weld_insight_status")[0] ?? (strtolower($userData->device_type) == 'iphone' ? (object)array() : null); //@mitesh@08022025
             }
             
-            //@kiran@07042025 - Reset Password and MFA related functionality disable for social login
-            if($login_type && $login_type !='email'){
-                $userData->is_new_password = '0';
-                $userData->enable_mfa = '0';
-                $userData->enable_password = '0';
-            }
+            //@kiran@07042025 - SSO: no MFA / password gates after company select (web + app)
+            $userData->login_type = $login_type;
+            $userData = $this->User->applySocialLoginApiFlags($userData, $login_type);
 
             //@kiran@08052025 - Send OTP to mobile if MFA enabled #socialloginenable
-            if($login_type && $login_type == 'email' && $userData->enable_mfa == 1){
+            if ($login_type === 'email' && $userData->enable_mfa == 1) {
                 if (!$this->sendOTP($userData, $mfa_pending_token)) {
                     $message = !empty($userData->mfa_otp_error)
                         ? $userData->mfa_otp_error
@@ -245,6 +242,7 @@ class CompanySelectionControllerApi extends REST_Controller
             //@kiran@25082026#forcedPasswordReset - Native app after company select when MFA was not triggered
             $deviceType = strtolower(trim((string) ($input['device_type'] ?? '')));
             if ($this->User->isNativeAppClient($deviceType)
+                && !$this->User->isSocialLoginType($login_type)
                 && empty($userData->dataValue)
                 && empty($userData->email_encrypted)) {
                 $userData = $this->User->applyNativePasswordResetFlags($userData);

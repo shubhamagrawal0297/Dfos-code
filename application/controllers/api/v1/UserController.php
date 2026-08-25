@@ -967,9 +967,7 @@ class UserController extends REST_Controller
                 $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
 
                 //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
-                $res->is_new_password = '0';
-                $res->enable_mfa = '0';
-                $res->enable_password = '0';
+                $res = $this->User->applySocialLoginApiFlags($res, 'google');
                 //end
 
                 $status = "success";
@@ -1484,9 +1482,7 @@ class UserController extends REST_Controller
         $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
 
         //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
-        $res->is_new_password = '0';
-        $res->enable_mfa = '0';
-        $res->enable_password = '0';
+        $res = $this->User->applySocialLoginApiFlags($res, 'apple');
         //end
 
         $status = "success";
@@ -1647,9 +1643,7 @@ class UserController extends REST_Controller
                 $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
 
                 //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
-                $res->is_new_password = '0';
-                $res->enable_mfa = '0';
-                $res->enable_password = '0';
+                $res = $this->User->applySocialLoginApiFlags($res, 'outlook');
                 //end
 
                 $status = "success";

@@ -208,13 +208,16 @@ class OutlookLoginController extends CI_Controller {
         }
         //End
 
-        //@kiran@25082026#forcedPasswordReset - Web: no session until password is changed
-        $login_data->type = '';
-        if ($this->User->redirectWebToMandatoryPasswordIfRequired($login_data) === true) {
-            return;
-        }
-        if ($this->User->redirectWebTo90DayPasswordIfRequired($login_data) === true) {
-            return;
+        //@kiran@25082026#forcedPasswordReset - Web: no session until password is changed (email login only)
+        if (!$this->User->isSocialLoginContext($login_data)) {
+            $login_data->type = '';
+            $login_data->login_type = $login_type;
+            if ($this->User->redirectWebToMandatoryPasswordIfRequired($login_data) === true) {
+                return;
+            }
+            if ($this->User->redirectWebTo90DayPasswordIfRequired($login_data) === true) {
+                return;
+            }
         }
 
         $session_data = array(
