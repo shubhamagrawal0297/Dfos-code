@@ -498,29 +498,34 @@ class UserController extends REST_Controller
                     }
                     //@end
 
-                    //@kiran@21082026#mfaChallenge - Replaces the AES-CBC blob that used to carry the whole
-                    //user row to the client and back. `dataValue` and `email_encrypted` are now opaque
-                    //single-use handles to a server-side row, so the wire format is unchanged for the
-                    //Android/iOS apps (they only ever echo these values back) while the identity used to
-                    //build the session is read from the database instead of from the request.
-                    $challenge_token = $this->User->createMfaChallenge($res->user_id, $mfa_pending_token, $ip_address);
+                    //@kiran@25082026#mobileMfaOtp - SMS MFA via mobile_otp_sessions (purpose=mfa).
+                    //dataValue / email_encrypted still carry the opaque otp_session_token so existing
+                    //app builds can echo it back to api/v1/auth/otp/verify and resend.
+                    $this->load->model('OtpServiceModel');
+                    $otpResult = $this->OtpServiceModel->sendMfaOtp($res->user_id, $mfa_pending_token, [
+                        'ip_address'  => $ip_address,
+                        'user_agent'  => $this->input->user_agent(),
+                        'device_type' => $device_type,
+                    ]);
 
-                    $res->email_encrypted = $challenge_token;
-                    $res->dataValue       = $challenge_token;
+                    $status = $otpResult['body']['status'];
+                    $message = $otpResult['body']['message'];
+                    $newstatus = null;
 
-                    // Send OTP to user's email and redirect to OTP verification page
-                    $url  = site_url() . "api/v4/send_otp";
-                    $postData = array('email_encrypted' => $challenge_token);
-
-                    $api_response = $this->Sitefunction->callAPI("POST", $url, $postData, $this->Authorization, 'response');
-
-                    $status = $api_response->status;
-                    $message = $api_response->message;
-                    if ($status == 'success') {
+                    if ($status === 'success' && !empty($otpResult['body']['Root']['otp_session_token'])) {
+                        $sessionToken = $otpResult['body']['Root']['otp_session_token'];
+                        $res->email_encrypted = $sessionToken;
+                        $res->dataValue       = $sessionToken;
+                        $res->masked_mobile   = $otpResult['body']['Root']['masked_mobile'] ?? null;
                         $newstatus = 'otp_success';
+                    } elseif ($status !== 'success') {
+                        // Do not expose whether MFA was triggered if SMS dispatch fails badly;
+                        // surface the actionable message (missing mobile, rate limit, etc.).
+                        $this->response(array('status' => 'error', 'message' => $message, 'Root' => null), 200);
+                        return;
                     }
+
                     $this->response(array('status' => $status, 'newstatus' => $newstatus, 'message' => $message, 'Root' => $res), 200);
-                    //$this->response(array('status'=>$status,'message'=>$message,'Root'=>$api_response->Root), 200);
                 } elseif ($mfa_pending_token) {
                     //@kiran@21082026#mfaChallenge - MFA branch skipped (company-select flow): the deferred
                     //token has to be activated here or the user would hold an inert one.

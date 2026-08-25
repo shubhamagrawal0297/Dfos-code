@@ -292,12 +292,11 @@ class UserLoginController extends CI_Controller
         if ($api_response && $api_response->newstatus == "otp_success") {
             $otp_verification_url = site_url('user/verifyOtp');
 
-            //@kiran@21082026#mfaChallenge - The user row is no longer encrypted into the page. Both of
-            //these session values now hold the same opaque, single-use challenge handle issued by
-            //api/v1/login, which the OTP screen simply echoes back. The view is unchanged.
+            //@kiran@25082026#mobileMfaOtp - Store the opaque otp_session_token and masked mobile
+            //for the dedicated MFA verification screen (api/v1/auth/otp/*).
             $this->session->set_flashdata('success', $api_response->message);
-            $this->session->set_userdata('otp_userData', $api_response->Root->dataValue);
-            $this->session->set_userdata('otp_userEmail', $api_response->Root->email_encrypted);
+            $this->session->set_userdata('otp_session_token', $api_response->Root->dataValue);
+            $this->session->set_userdata('otp_masked_mobile', $api_response->Root->masked_mobile ?? '');
             redirect($otp_verification_url);
         }
         //@end
@@ -871,19 +870,24 @@ class UserLoginController extends CI_Controller
     //@gunjan@30092024 -  function to load verify otp view
     public function verifyOtp()
     {
-        $otp_userData = $this->session->userdata('otp_userData'); //store userData in session.
-        $otp_userEmail = $this->session->userdata('otp_userEmail');
+        $otp_session_token = $this->session->userdata('otp_session_token');
+        $otp_masked_mobile = $this->session->userdata('otp_masked_mobile');
 
-        if (empty($otp_userData)) {
-            redirect($_SERVER['HTTP_REFERER']);
-            //echo "Session 'otp_root' is empty!";
-        } else {
-            $data['otp_userData'] = $otp_userData;
-            $data['otp_userEmail'] = $otp_userEmail;
-            // $this->load->view('user/login/verify_otp',$data);
-            $this->load->view('login/verify_otp', $data);
-            //print_r($otp_root); // This should display the Root data
+        if (empty($otp_session_token)) {
+            redirect('login');
         }
+
+        $data['otp_session_token'] = $otp_session_token;
+        $data['otp_masked_mobile'] = $otp_masked_mobile;
+        $this->load->view('login/verify_otp', $data);
+    }
+
+    //@kiran@25082026#mobileMfaOtp - Abandon MFA and return to the sign-in screen
+    public function cancelMfaOtp()
+    {
+        $this->session->unset_userdata('otp_session_token');
+        $this->session->unset_userdata('otp_masked_mobile');
+        redirect('login');
     }
     //@end
 

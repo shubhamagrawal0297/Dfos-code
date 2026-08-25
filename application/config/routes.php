@@ -3640,6 +3640,7 @@ $route['admin/wip/traceablility-assembly-line-5/data/transfer'] = 'admin/setting
 //$route['api/v4/verify_otp'] = "api/v4/UserController/verify_otp"; // Api for verify otp 
 //$route['user/verifyOtp'] = "admin/user/LoginController/verifyOtp"; // verify otp view
 $route['user/verifyOtp'] = "admin/login/UserLoginController/verifyOtp"; // verify otp view
+$route['user/cancelOtp'] = "admin/login/UserLoginController/cancelMfaOtp"; // abandon MFA, back to sign in
 //$route['api/v4/send_otp'] = "api/v4/UserController/resend_otp"; // Api for resend otp
 //@end
 

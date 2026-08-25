@@ -202,9 +202,19 @@ class CompanySelectionControllerApi extends REST_Controller
                 $userData->enable_password = '0';
             }
 
-            //@kiran@08052025 - Send OTP to email if MFA enabled #socialloginenable
+            //@kiran@08052025 - Send OTP to mobile if MFA enabled #socialloginenable
             if($login_type && $login_type == 'email' && $userData->enable_mfa == 1){
-                $this->sendOTP($userData, $mfa_pending_token);
+                if (!$this->sendOTP($userData, $mfa_pending_token)) {
+                    $message = !empty($userData->mfa_otp_error)
+                        ? $userData->mfa_otp_error
+                        : 'Unable to send OTP. Please contact your IT Admin.';
+                    $this->response([
+                        'status' => 'error',
+                        'message' => $message,
+                        'Root' => null,
+                    ], 200);
+                    return;
+                }
             }
 
             // @kiran@17102025 - Update device tokens for push notifications
@@ -248,25 +258,31 @@ class CompanySelectionControllerApi extends REST_Controller
         }
     }
     
-    //@kiran@08052025 - send OTP to user for selected company #socialloginenable
-    //@kiran@21082026#mfaChallenge - This is the second entry point into MFA (the company-select
-    //flow, which api/v1/login deliberately skips). It now uses the same opaque server-side
-    //challenge as api/v1/login instead of an AES blob of the user row, so both paths verify
-    //through the same api/v4/verify_otp contract. The field names are unchanged.
+    //@kiran@25082026#mobileMfaOtp - SMS MFA via mobile_otp_sessions; same otp_session_token contract.
     private function sendOTP($userData, $pending_token = null){
         try{
-            $this->load->model('User');
+            $this->load->model('OtpServiceModel');
 
-            $challenge_token = $this->User->createMfaChallenge($userData->user_id, $pending_token, $this->input->ip_address());
+            $otpResult = $this->OtpServiceModel->sendMfaOtp($userData->user_id, $pending_token, [
+                'ip_address'  => $this->input->ip_address(),
+                'user_agent'  => $this->input->user_agent(),
+                'device_type' => $this->input->post('device_type'),
+            ]);
 
-            $userData->email_encrypted = $challenge_token;
-            $userData->dataValue       = $challenge_token;
+            if (($otpResult['body']['status'] ?? '') === 'success'
+                && !empty($otpResult['body']['Root']['otp_session_token'])) {
+                $sessionToken = $otpResult['body']['Root']['otp_session_token'];
+                $userData->email_encrypted = $sessionToken;
+                $userData->dataValue       = $sessionToken;
+                $userData->masked_mobile   = $otpResult['body']['Root']['masked_mobile'] ?? null;
+                return true;
+            }
 
-            $params = array('email_encrypted' => $challenge_token);
-            $url  = site_url() . "api/v4/send_otp";
-            $this->Sitefunction->callAPI("POST", $url, $params, $userData->Authorization, 'response');
+            $userData->mfa_otp_error = $otpResult['body']['message'] ?? 'Unable to send OTP. Please contact your IT Admin.';
+            return false;
 
         }catch(Exception $e){
+            $userData->mfa_otp_error = 'Unable to send OTP. Please contact your IT Admin.';
             return false;
         }
     }

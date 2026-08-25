@@ -165,11 +165,19 @@ class OutlookLoginController extends CI_Controller {
         $login_type = !$is_sociallogin ? 'email' : $is_sociallogin;
 
         $url  = site_url()."api/v4/user/company-user-data?user_id=".$login_user_id."&login_type=".$login_type;
-        $login_data = $this->Sitefunction->callAPI("GET",$url,"",$authorization);
-        if(!$login_data){
-            $this->session->set_flashdata('error', 'Record not found for this user.'); 
+        $api_response = $this->Sitefunction->callAPI("GET",$url,"",$authorization,"return_status");
+        if(!$api_response || $api_response->status != 'success' || empty($api_response->Root)){
+            $message = ($api_response && !empty($api_response->message))
+                ? $api_response->message
+                : 'Record not found for this user.';
+            $this->session->set_flashdata('error', $message);
+            if ($this->session->userdata('login_email_id')) {
+                $this->session->set_flashdata('email', $this->session->userdata('login_email_id'));
+            }
             redirect('login');
         }
+
+        $login_data = $api_response->Root;
 
         //@kiran@040402025 - Improvement - Implement Outlook login reference URL redirection functionalit
         $is_sociallogin = $this->session->userdata('is_sociallogin');
@@ -185,13 +193,23 @@ class OutlookLoginController extends CI_Controller {
             
             //@kiran@08052025#socialloginenable - Check MFA and Verify OTP
             if($login_data->enable_mfa == 1){
+                if (empty($login_data->dataValue)) {
+                    $this->session->set_flashdata(
+                        'error',
+                        !empty($login_data->mfa_otp_error)
+                            ? $login_data->mfa_otp_error
+                            : 'No mobile number is registered on your account. Please contact your admin to update your profile.'
+                    );
+                    if ($this->session->userdata('login_email_id')) {
+                        $this->session->set_flashdata('email', $this->session->userdata('login_email_id'));
+                    }
+                    redirect('login');
+                }
+
                 $otp_verification_url = site_url('user/verifyOtp');
-                //@kiran@21082026#mfaChallenge - The user row is no longer encrypted into the page.
-                //Both session values hold the same opaque challenge handle issued by
-                //CompanySelectionControllerApi::sendOTP(), which the OTP screen echoes back.
-                $this->session->set_flashdata('success', 'An OTP has been sent to your registered email ID');
-                $this->session->set_userdata('otp_userData', $login_data->dataValue);
-                $this->session->set_userdata('otp_userEmail', $login_data->email_encrypted);
+                $this->session->set_flashdata('success', 'An OTP has been sent to your registered mobile number.');
+                $this->session->set_userdata('otp_session_token', $login_data->dataValue);
+                $this->session->set_userdata('otp_masked_mobile', $login_data->masked_mobile ?? '');
                 redirect($otp_verification_url);
             }
             //end@kiran
