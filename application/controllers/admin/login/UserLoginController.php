@@ -858,6 +858,11 @@ class UserLoginController extends CI_Controller
     //@gunjan@30092024 -  function to load verify otp view
     public function verifyOtp()
     {
+        if (isset($this->session->userdata('is_user_logged_in')['USER_ID'])) {
+            redirect('admin/dashboard', 'refresh');
+            return;
+        }
+
         $otp_session_token = $this->session->userdata('otp_session_token');
         $otp_masked_mobile = $this->session->userdata('otp_masked_mobile');
 
