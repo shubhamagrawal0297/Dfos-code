@@ -132,7 +132,7 @@ class OutlookLoginController extends CI_Controller {
         $login_user_id = $this->session->userdata('login_user_id');
 
         if(!$login_email_id || !$login_user_id){
-            $this->session->set_flashdata('error', 'UserId not found'); 
+            //$this->session->set_flashdata('error', 'UserId not found'); 
             redirect('login');
         }
         
