@@ -1110,6 +1110,7 @@ class OtpServiceModel extends CI_Model
 
     /**
      * After OTP proof for forgot-password: mint the same reset token used by the email link flow.
+     * @kiran@26082026#forgotPwdFlag - Do not set is_reset_password here; reset_token + expiry gate the flow.
      */
     private function completePasswordResetVerification($user)
     {
@@ -1118,7 +1119,6 @@ class OtpServiceModel extends CI_Model
         $this->db->where('user_id', $user->user_id)->update('users', [
             'reset_token'        => $token,
             'reset_token_expiry' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
-            'is_reset_password'  => 1,
         ]);
 
         return $this->result(true, 200, 'OTP verified successfully.', [

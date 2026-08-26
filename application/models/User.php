@@ -1798,7 +1798,7 @@ class User extends CI_Model
 
     /**
      * User must complete a forced password change before continuing (web redirect or app is_new_password flow).
-     * is_reset_password = 1 : admin toggle, forgot-password, etc.
+     * is_reset_password = 1 : admin-initiated reset (Digital Twin toggle, etc.)
      * is_new_password   = 1 : mandatory / first-login / expired password flag.
      */
     public function requiresForcedPasswordReset($user)

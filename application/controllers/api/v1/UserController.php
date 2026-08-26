@@ -828,11 +828,6 @@ class UserController extends REST_Controller
                     $arg_lg = array("company_id" => $user_data->company_id, "module_id" => null, "email_id" => $user_data->email, "type" => "forgot_password", "success_flag" => 1);
                     $this->EmailModel->storeEmailLog($arg_lg);
 
-                    // @gunjan@10092024 - #vaptreport - update is_reset_password to 1 when forgot link is sent - Reset Password link can be used multiple times
-                    $updateResetPasswordStatus = array("is_reset_password" => 1);
-                    $this->Sitefunction->updateData("users", "user_id", $user_data->user_id, $updateResetPasswordStatus);
-                    //@end
-
                     $status = "success";
                     //$message = "Please check your email to reset your passwordss.";
                     $message = "If your email address is registered with us, you will receive the password request link."; // @gunjan@30102024 - #vaptreport - Username Enumeration on Forgot Password
@@ -1881,9 +1876,6 @@ class UserController extends REST_Controller
                 ];
                 $this->EmailModel->storeEmailLog($email_log);
 
-                // Update is_reset_password to 1 when the forgot password link is sent
-                $this->Sitefunction->updateData("users", "user_id", $user_data->user_id, ["is_reset_password" => 1]);
-
                 return $this->response([
                     'status' => 'success',
                     'message' => 'If your email address is registered with us, you will receive the password reset link.'
@@ -1927,11 +1919,10 @@ class UserController extends REST_Controller
                 // Generate secure token
                 $token = bin2hex(random_bytes(32));
 
-                // Store token + expiry
-                $this->db->where('email', $user->email)->update('users', [
+                // Store token + expiry (is_reset_password is admin-forced reset only; not set for forgot-password)
+                $this->db->where('user_id', $user->user_id)->update('users', [
                     'reset_token'        => $token,
                     'reset_token_expiry' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
-                    'is_reset_password'  => 1
                 ]);
 
                 // Secure reset link
