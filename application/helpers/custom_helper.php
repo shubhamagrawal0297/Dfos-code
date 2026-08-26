@@ -123,6 +123,9 @@ if (!function_exists('decode_audit_backbtn_value')) { //@mitesh@15072026#LongBac
      */
     function decode_audit_backbtn_value($backbtn) //@mitesh@15072026#LongBackUrlManagement
     {
+        $backbtn = trim((string) $backbtn); //@mitesh@26082026#ScheduleBackBtn - strip stray quotes from legacy schedule links
+        $backbtn = trim($backbtn, "'\""); //@mitesh@26082026#ScheduleBackBtn
+
         $decoded = base64_decode($backbtn, true); //@mitesh@15072026#LongBackUrlManagement
         if ($decoded === false || $decoded === '') { //@mitesh@15072026#LongBackUrlManagement
             return array('url' => $backbtn, 'encoded' => base64_encode($backbtn)); //@mitesh@15072026#LongBackUrlManagement
@@ -218,10 +221,10 @@ if (!function_exists('resolve_audit_backbtn')) { //@mitesh@15072026#LongBackUrlM
             if ($persist) { //@mitesh@15072026#LongBackUrlManagement
                 store_audit_back_url($backbtn); //@mitesh@15072026#LongBackUrlManagement - smart sticky origin (do not force-overwrite with section URLs)
             }
-            $decoded = base64_decode($backbtn, true); //@mitesh@15072026#LongBackUrlManagement
+            $parsed = decode_audit_backbtn_value($backbtn); //@mitesh@26082026#ScheduleBackBtn - same decode path as section list BACK
             return array( //@mitesh@15072026#LongBackUrlManagement
-                'encoded' => $backbtn, //@mitesh@15072026#LongBackUrlManagement
-                'url' => ($decoded !== false && $decoded !== '') ? $decoded : $backbtn, //@mitesh@15072026#LongBackUrlManagement
+                'encoded' => $parsed['encoded'], //@mitesh@15072026#LongBackUrlManagement
+                'url' => $parsed['url'], //@mitesh@15072026#LongBackUrlManagement
             );
         }
 
