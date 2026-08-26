@@ -206,9 +206,6 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                         <?php //endif;
                         ?>
                         <!-- End -->
-                        <?php if (in_array($user_role, [2, 7])) { ?>
-                            <th>Invite</th>
-                        <?php } ?>
                     </tr>
                     </head>
             </table>
@@ -745,14 +742,6 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                     },
                 },
                 //End@kiran
-                {
-                    data: '',
-                    visible: <?= in_array($user_role, [2, 7]) ? 'true' : 'false'; ?>,
-                    class: 'text-center',
-                    render: function(data, type, detail, meta) {
-                        return `<button class="btn btn-sm btn-success sendMailBtn" rel="${detail.user_id}" data-email="${detail.email}">Send Mail</button>`;
-                    }
-                }
             ]
         });
 
@@ -769,28 +758,6 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
 
     });
     
-
-    $(document).on('click', '.sendMailBtn', function() {
-        const userId = $(this).attr('rel');
-        const userEmail = $(this).data('email');
-
-        // Optional: Show modal, open form, or send AJAX
-        if (confirm(`Do you want to send mail to ${userEmail}?`)) {
-            $.ajax({
-                url: site_url + 'admin/digital-twin-new/send-mail', // Update to your actual endpoint
-                type: 'POST',
-                data: {
-                    user_id: userId
-                },
-                success: function(response) {
-                    alert('Mail sent successfully!');
-                },
-                error: function() {
-                    alert('Error sending mail.');
-                }
-            });
-        }
-    });
 
     // }
 
