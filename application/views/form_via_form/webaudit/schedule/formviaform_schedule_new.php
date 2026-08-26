@@ -599,19 +599,12 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     }
 
 
-                    let is_auditbtn = false;
-                    if (value.schedule_audit_status == "Pending" && date == current_date) {
-                        is_auditbtn = true;
-                        if (value.is_section_wise_audit == 1 && value.is_section_show == 1) {
-                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/section/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
-                        } else if (value.is_section_wise_audit == 1 && value.is_section_show == 0) {
-                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id + "&fvf_section_id=" + value.fvf_section_id;
-                        } else {
-                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
+                    //@kiran@26082026 - Use show_start_audit_btn from schedule list API; audit URL is still built on frontend
+                    let is_auditbtn = value.show_start_audit_btn == 1;
+                    if (is_auditbtn) {
+                        if (value.schedule_audit_status == 'Completed' && value.is_daily_frequency == 1) {
+                            status_class = 'schedule-pending-daily';
                         }
-                    } else if (value.schedule_audit_status == 'Completed' && value.is_daily_frequency == 1) {
-                        status_class = 'schedule-pending-daily';
-                        is_auditbtn = true;
                         if (value.is_section_wise_audit == 1 && value.is_section_show == 1) {
                             audit_url = "<?= site_url(); ?>admin/web/formviaform/main/section/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
                         } else if (value.is_section_wise_audit == 1 && value.is_section_show == 0) {
@@ -620,6 +613,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                             audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
                         }
                     }
+                    //end@kiran@26082026
 
                     if (audit_url) {
                         audit_url += "&backbtn='<?= base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']) ?>'";
