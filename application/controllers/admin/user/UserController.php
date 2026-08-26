@@ -4025,52 +4025,118 @@ class UserController extends CI_Controller
 
 
     // @maulik@27092024 - ##MFA
+    //@kiran@26082026#authFlagsEmail - MFA, reset password, SSO, and 90-day password update all active users by email ID
+    private function resolveAuthFlagEmail($email = null, $user_id = null)
+    {
+        $email = trim((string) $email);
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $email;
+        }
+
+        if ($user_id) {
+            $user = $this->db->select('email')
+                ->from('users')
+                ->where('user_id', (int) $user_id)
+                ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                ->limit(1)
+                ->get()
+                ->row();
+
+            $email = trim((string) ($user->email ?? ''));
+            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return $email;
+            }
+        }
+
+        return null;
+    }
+
+    private function respondAuthFlagValidationError($message)
+    {
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'status'  => 'error',
+                'message' => $message,
+            ]));
+    }
+
+    private function respondAuthFlagSuccess($message)
+    {
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'status'  => 'success',
+                'message' => $message,
+            ]));
+    }
+
+    private function getActiveUsersByEmail($email)
+    {
+        return $this->db->select('user_id, mobile_number')
+            ->from('users')
+            ->where('email', $email)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->get()
+            ->result();
+    }
+
+    private function userHasMobileForMfa($users)
+    {
+        foreach ($users as $user) {
+            $mobileNumber = preg_replace('/\D/', '', (string) ($user->mobile_number ?? ''));
+            if ($mobileNumber !== '') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function updateUsersAuthFlagByEmail($email, array $statusData)
+    {
+        $users = $this->getActiveUsersByEmail($email);
+        if (empty($users)) {
+            return 0;
+        }
+
+        foreach ($users as $user) {
+            $existingUser = $this->getUserDetails($user->user_id);
+            $this->Sitefunction->updateData('users', 'user_id', $user->user_id, $statusData);
+            $this->addUserLog('user', 'update', $user->user_id, $existingUser);
+        }
+
+        return count($users);
+    }
+
     public function updateUserMFAStatus()
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         $mfa_status = (int) $this->input->post("mfa_status");
         $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
 
-        if ($mfa_status === 1 && $user_id) {
-            $user = $this->db->select('mobile_number')
-                ->from('users')
-                ->where('user_id', $user_id)
-                ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
-                ->limit(1)
-                ->get()
-                ->row();
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating MFA.');
+            return;
+        }
 
-            $mobileNumber = preg_replace('/\D/', '', (string) ($user->mobile_number ?? ''));
-            if (!$user || $mobileNumber === '') {
-                $this->output
-                    ->set_content_type('application/json')
-                    ->set_output(json_encode([
-                        'status'  => 'error',
-                        'message' => 'Mobile number is not added for this user. Please add a mobile number before enabling MFA.',
-                    ]));
+        if ($mfa_status === 1) {
+            $users = $this->getActiveUsersByEmail($email);
+            if (!$this->userHasMobileForMfa($users)) {
+                $this->respondAuthFlagValidationError('Mobile number is not added for this user. Please add a mobile number before enabling MFA.');
                 return;
             }
         }
 
-        if ($user_id) {
-            $statusData = array("enable_mfa" => $mfa_status);
-
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
-
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, array('enable_mfa' => $mfa_status));
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
         }
 
-        $this->output
-            ->set_content_type('application/json')
-            ->set_output(json_encode([
-                'status'  => 'success',
-                'message' => 'MFA status has been updated.',
-            ]));
+        $this->respondAuthFlagSuccess('MFA status has been updated for all accounts with this email ID.');
     }
 
     // @maulik@30092024 ##changePasswordNewForm
@@ -4182,21 +4248,25 @@ class UserController extends CI_Controller
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
-        $password_status = $this->input->post("password_status");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            // Check password status and set dateTime accordingly
-            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
-            $statusData = array("enable_password" => $password_status, "password_updated_at" => $dateTime);
+        $password_status = (int) $this->input->post("password_status");
+        $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
 
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
-
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating 90 days password.');
+            return;
         }
+
+        $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
+        $statusData = array("enable_password" => $password_status, "password_updated_at" => $dateTime);
+
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, $statusData);
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
+        }
+
+        $this->respondAuthFlagSuccess('90 days password status has been updated for all accounts with this email ID.');
     }
     //@end
 
@@ -4205,25 +4275,28 @@ class UserController extends CI_Controller
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
-        $password_status = $this->input->post("password_status");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            // Check password status and set dateTime accordingly
-            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
-            $statusData = array(
-                "is_new_password"   => $password_status,
-                //@kiran@25082026#forcedPasswordReset - 1 = reset required, 0 = cleared
-                "is_reset_password" => ($password_status == 1) ? 1 : 0,
-            );
+        $password_status = (int) $this->input->post("password_status");
+        $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
 
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
-
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating reset password.');
+            return;
         }
+
+        $statusData = array(
+            "is_new_password"   => $password_status,
+            //@kiran@25082026#forcedPasswordReset - 1 = reset required, 0 = cleared
+            "is_reset_password" => ($password_status == 1) ? 1 : 0,
+        );
+
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, $statusData);
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
+        }
+
+        $this->respondAuthFlagSuccess('Reset password status has been updated for all accounts with this email ID.');
     }
     //@end
 
@@ -4244,12 +4317,22 @@ class UserController extends CI_Controller
     //@kiran@25032025#ssoMultiEmail
     public function updateSSOloginFlag(){
         $this->UrlAccessModel->canAcessDigitalTwin();
-        $enable_sso = $this->input->post("enable_sso");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            $statusData = array("enable_sso" => $enable_sso);
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+        $enable_sso = (int) $this->input->post("enable_sso");
+        $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
+
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating SSO.');
+            return;
         }
+
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, array('enable_sso' => $enable_sso));
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
+        }
+
+        $this->respondAuthFlagSuccess('SSO login status has been updated for all accounts with this email ID.');
     }
     //@end
 

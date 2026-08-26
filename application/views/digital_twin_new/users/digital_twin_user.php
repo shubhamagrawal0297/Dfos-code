@@ -52,7 +52,7 @@ $isAssignPlantAvailable = $this->UserPersona->getAccessLevelData(array(
 ));
 
 // @maulik @05112024 ##userpersona
-$isMFAAvailable = $this->UserPersona->getAccessLevelData(array(
+$isMFAAvailable = in_array($user_role, [2, 5, 7]) || $this->UserPersona->getAccessLevelData(array(
     "group_id" => $group_id,
     "screen_slug" => 'man_digital_twin',
     "access_level_slug" => 'man_digital_mfa'
@@ -377,6 +377,30 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
 <!-- #end -->
 
 <script type="text/javascript">
+    //@kiran@26082026#authFlagsEmail - MFA, reset password, and SSO apply to email-based login only
+    function hasValidUserEmail(email) {
+        email = String(email || '').trim();
+        return email !== '' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function showAuthFlagEnableError(title, message, $toggle, previousState) {
+        $toggle.prop('checked', !previousState);
+        Swal.fire(title, message, 'error');
+    }
+
+    function handleAuthFlagAjaxResponse(data, $toggle, previousState, successMessage, errorTitle, refreshTable) {
+        if (data && data.status === 'success') {
+            if (refreshTable && $.fn.DataTable.isDataTable('#sample_1')) {
+                $('#sample_1').DataTable().draw(false);
+            }
+            Swal.fire('Updated!', data.message || successMessage, 'success');
+            return;
+        }
+
+        var errorMessage = (data && data.message) ? data.message : 'Unable to update status.';
+        showAuthFlagEnableError(errorTitle, errorMessage, $toggle, previousState);
+    }
+
     //@bhavesh@24032025 - no need of this
     $(document).ready(function() {
         //ajaxTableLoad();
@@ -658,13 +682,11 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                     data: '',
                     render: function(data, type, detail, meta) {
                         var is_checkd = detail.is_new_password == 1 ? 'checked' : '';
-                        // var disabledAttr = isMandatoryChangePassword ? '' : 'disabled';
-                        // var greyStyle = isMandatoryChangePassword ? '' : 'style="background-color: lightgrey;"';
-                        // return `<input data-switch="true" class="mandatoryChangePassword_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle}>`;
-                        //return `<input data-switch="true" class="mandatoryChangePassword_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand">`;
+                        var hasEmail = hasValidUserEmail(detail.email);
+                        var disabledAttr = hasEmail ? '' : 'disabled';
                         return `<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
-                                        <input type="checkbox" class="mandatoryChangePassword_switch" name="" rel="${detail.user_id}" ${is_checkd}>
+                                        <input type="checkbox" class="mandatoryChangePassword_switch" name="" rel="${detail.user_id}" data-email="${detail.email || ''}" ${is_checkd} ${disabledAttr}>
                                         <span></span>
                                     </label>
                                 </span>`;
@@ -677,13 +699,12 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                     render: function(data, type, detail, meta) {
                         var is_checkd = detail.enable_mfa == 1 ? 'checked' : '';
                         // @maulik @05112024 ##userpersona
-                        var disabledAttr = isMFAAvailable ? '' : 'disabled';
+                        var hasEmail = hasValidUserEmail(detail.email);
+                        var disabledAttr = (isMFAAvailable && hasEmail) ? '' : 'disabled';
                         var greyStyle = isMFAAvailable ? '' : 'style="background-color: lightgrey;"';
-                        // return `<input data-switch="true" class="mfa_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand">`;
-                        //return `<input data-switch="true" class="mfa_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle} style="width:96.5px">`;
                         return `<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
-                                        <input type="checkbox" class="mfa_switch" name="" rel="${detail.user_id}" data-mobile="${detail.mobile_number || ''}" ${is_checkd} ${disabledAttr}>
+                                        <input type="checkbox" class="mfa_switch" name="" rel="${detail.user_id}" data-mobile="${detail.mobile_number || ''}" data-email="${detail.email || ''}" ${is_checkd} ${disabledAttr}>
                                         <span></span>
                                     </label>
                                 </span>`;
@@ -696,12 +717,11 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                     render: function(data, type, detail, meta) {
                         var is_checkd = detail.enable_password == 1 ? 'checked' : '';
                         // @maulik @05112024 ##userpersona
-                        var disabledAttr = is90DaysPasswordAvailable ? '' : 'disabled';
-                        var greyStyle = is90DaysPasswordAvailable ? '' : 'style="background-color: lightgrey;"';
-                        //return `<input data-switch="true" class="password_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle}>`;
+                        var hasEmail = hasValidUserEmail(detail.email);
+                        var disabledAttr = (is90DaysPasswordAvailable && hasEmail) ? '' : 'disabled';
                         return `<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
-                                        <input type="checkbox" class="password_switch" name="" rel="${detail.user_id}" ${is_checkd} ${disabledAttr}>
+                                        <input type="checkbox" class="password_switch" name="" rel="${detail.user_id}" data-email="${detail.email || ''}" ${is_checkd} ${disabledAttr}>
                                         <span></span>
                                     </label>
                                 </span>`;
@@ -711,25 +731,13 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                 //@kiran@25032025#ssoMultiEmail
                 {
                     data: '',
-                    //visible: <?= $user_role == 2 ? 'true' : 'false'; ?>,
                     render: function(data, type, detail, meta) {
-                        // if(detail.user_role != "7"){//line commented @kiran@28042025-Improvement - Allow normal user SSO option : Admin
-                        //     return '';
-                        // }
                         let is_checked = detail.enable_sso == 1 ? 'checked' : '';
-                        // return `
-                        //     <input data-switch="true" 
-                        //         class="enable_sso_switch make-switch" 
-                        //         type="checkbox" 
-                        //         data-on-text="Enable" 
-                        //         rel="${detail.user_id}" 
-                        //         data-off-text="Disable" 
-                        //         ${is_checked} 
-                        //         data-on-color="brand">
-                        // `;
+                        var hasEmail = hasValidUserEmail(detail.email);
+                        var disabledAttr = hasEmail ? '' : 'disabled';
                         return `<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
-                                        <input type="checkbox" class="enable_sso_switch" name="" rel="${detail.user_id}" ${is_checked} >
+                                        <input type="checkbox" class="enable_sso_switch" name="" rel="${detail.user_id}" data-email="${detail.email || ''}" ${is_checked} ${disabledAttr}>
                                         <span></span>
                                     </label>
                                 </span>`;
@@ -748,8 +756,8 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
             ]
         });
 
-        // Remove sensitive columns based on role
-        <?php if ($user_role != 2): ?>
+        // Remove sensitive columns based on role (MFA: company admin, normal admin, IT admin)
+        <?php if (!in_array($user_role, [2, 5, 7])): ?>
             //unset($columns[3], $columns[4]);
             table.column(16).visible(false);
         <?php endif; ?>
@@ -1077,16 +1085,31 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
         var user_id = $this.attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         var mobileNumber = String($this.data('mobile') || '').replace(/\D/g, '');
+        var emailId = String($this.data('email') || '').trim();
+
+        if (mfa_status === 1 && !hasValidUserEmail(emailId)) {
+            showAuthFlagEnableError(
+                'Cannot enable MFA',
+                'Email ID is not added for this user. Please add a valid email address before enabling MFA.',
+                $this,
+                mfa_status_state
+            );
+            return;
+        }
 
         if (mfa_status === 1 && !mobileNumber) {
-            $this.prop('checked', false);
-            Swal.fire('Cannot enable MFA', 'Mobile number is not added for this user. Please add a mobile number before enabling MFA.', 'error');
+            showAuthFlagEnableError(
+                'Cannot enable MFA',
+                'Mobile number is not added for this user. Please add a mobile number before enabling MFA.',
+                $this,
+                mfa_status_state
+            );
             return;
         }
 
         Swal.fire({
             title: 'Are you sure?',
-            text: "Do you really want to change the user MFA status?",
+            text: "Do you really want to change MFA status for all accounts with this email ID?",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1103,25 +1126,27 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                     data: {
                         mfa_status: mfa_status,
                         user_id: user_id,
+                        email: emailId,
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        if (data && data.status === 'success') {
-                            Swal.fire('Updated!', data.message || 'MFA status has been updated.', 'success');
-                            return;
-                        }
-
-                        var errorMessage = (data && data.message)
-                            ? data.message
-                            : 'Unable to update MFA status.';
-                        Swal.fire('Cannot enable MFA', errorMessage, 'error');
-                        $this.prop('checked', !mfa_status_state);
+                        handleAuthFlagAjaxResponse(
+                            data,
+                            $this,
+                            mfa_status_state,
+                            'MFA status has been updated.',
+                            'Cannot enable MFA',
+                            true
+                        );
                     },
                     error: function(xhr) {
                         var response = xhr.responseJSON || {};
-                        var errorMessage = response.message || 'An unexpected error occurred.';
-                        Swal.fire('Error!', errorMessage, 'error');
-                        $this.prop('checked', !mfa_status_state);
+                        showAuthFlagEnableError(
+                            'Error!',
+                            response.message || 'An unexpected error occurred.',
+                            $this,
+                            mfa_status_state
+                        );
                     }
                 });
             } else {
@@ -1140,10 +1165,21 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
         var password_status = password_status_state == true ? 1 : 0;
         var user_id = $this.attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        var emailId = String($this.data('email') || '').trim();
+
+        if (password_status === 1 && !hasValidUserEmail(emailId)) {
+            showAuthFlagEnableError(
+                'Cannot enable 90 days password',
+                'Email ID is not added for this user. Please add a valid email address before enabling 90 days password.',
+                $this,
+                password_status_state
+            );
+            return;
+        }
 
         Swal.fire({
             title: 'Are you sure?',
-            text: "Do you really want to change the user 90 days password status?",
+            text: "Do you really want to change 90 days password status for all accounts with this email ID?",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1156,18 +1192,31 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                 $.ajax({
                     type: 'POST',
                     url: site_url + 'admin/user/UserController/updateUserPasswordStatus',
+                    dataType: 'json',
                     data: {
                         password_status: password_status,
                         user_id: user_id,
+                        email: emailId,
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire('Updated!', '90 Days Password status has been updated.', 'success');
+                        handleAuthFlagAjaxResponse(
+                            data,
+                            $this,
+                            password_status_state,
+                            '90 Days Password status has been updated.',
+                            'Cannot enable 90 days password',
+                            true
+                        );
                     },
-                    error: function() {
-                        Swal.fire('Error!', 'An unexpected error occurred.', 'error');
-                        //$this.bootstrapSwitch('state', !state, true);
-                        $this.prop('checked', !password_status_state); // Revert on error
+                    error: function(xhr) {
+                        var response = xhr.responseJSON || {};
+                        showAuthFlagEnableError(
+                            'Error!',
+                            response.message || 'An unexpected error occurred.',
+                            $this,
+                            password_status_state
+                        );
                     }
                 });
             } else {
@@ -1187,10 +1236,21 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
         var password_status = password_status_state == true ? 1 : 0;
         var user_id = $this.attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        var emailId = String($this.data('email') || '').trim();
+
+        if (password_status === 1 && !hasValidUserEmail(emailId)) {
+            showAuthFlagEnableError(
+                'Cannot enable reset password',
+                'Email ID is not added for this user. Please add a valid email address before enabling reset password.',
+                $this,
+                password_status_state
+            );
+            return;
+        }
 
         Swal.fire({
             title: 'Are you sure?',
-            text: "Do you really want to change the mandatory password status?",
+            text: "Do you really want to change reset password status for all accounts with this email ID?",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1203,18 +1263,31 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                 $.ajax({
                     type: 'POST',
                     url: site_url + 'admin/user/UserController/updateUserMandatoryChangePasswordStatus',
+                    dataType: 'json',
                     data: {
                         password_status: password_status,
                         user_id: user_id,
+                        email: emailId,
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire('Updated!', 'Mandatory change password status has been updated.', 'success');
+                        handleAuthFlagAjaxResponse(
+                            data,
+                            $this,
+                            password_status_state,
+                            'Mandatory change password status has been updated.',
+                            'Cannot enable reset password',
+                            true
+                        );
                     },
-                    error: function() {
-                        Swal.fire('Error!', 'An unexpected error occurred.', 'error');
-                        //$this.bootstrapSwitch('state', !state, true);
-                        $this.prop('checked', !password_status_state);
+                    error: function(xhr) {
+                        var response = xhr.responseJSON || {};
+                        showAuthFlagEnableError(
+                            'Error!',
+                            response.message || 'An unexpected error occurred.',
+                            $this,
+                            password_status_state
+                        );
                     }
                 });
             } else {
@@ -1233,9 +1306,21 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
         enable_sso = enable_sso_state == true ? 1 : 0;
         var user_id = $this.attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        var emailId = String($this.data('email') || '').trim();
+
+        if (enable_sso === 1 && !hasValidUserEmail(emailId)) {
+            showAuthFlagEnableError(
+                'Cannot enable SSO',
+                'Email ID is not added for this user. Please add a valid email address before enabling SSO.',
+                $this,
+                enable_sso_state
+            );
+            return;
+        }
+
         Swal.fire({
             title: 'Are you sure?',
-            text: "Are you sure you want to change the SSO login status? If enabled, the user will not be able to log in using an ID and password.",
+            text: "Are you sure you want to change SSO login status for all accounts with this email ID? If enabled, the user will not be able to log in using an ID and password.",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
@@ -1248,18 +1333,31 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                 $.ajax({
                     type: 'POST',
                     url: site_url + 'admin/user/UserController/updateSSOloginFlag',
+                    dataType: 'json',
                     data: {
                         enable_sso: enable_sso,
                         user_id: user_id,
+                        email: emailId,
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire('Updated!', 'SSO login status has been changed.', 'success');
+                        handleAuthFlagAjaxResponse(
+                            data,
+                            $this,
+                            enable_sso_state,
+                            'SSO login status has been changed.',
+                            'Cannot enable SSO',
+                            true
+                        );
                     },
-                    error: function() {
-                        Swal.fire('Error!', 'An unexpected error occurred.', 'error');
-                        //$this.bootstrapSwitch('state', !state, true);
-                        $this.prop('checked', !enable_sso_state);
+                    error: function(xhr) {
+                        var response = xhr.responseJSON || {};
+                        showAuthFlagEnableError(
+                            'Error!',
+                            response.message || 'An unexpected error occurred.',
+                            $this,
+                            enable_sso_state
+                        );
                     }
                 });
             } else {
