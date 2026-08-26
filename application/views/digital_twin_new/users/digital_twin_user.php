@@ -67,6 +67,8 @@ $is90DaysPasswordAvailable = $this->UserPersona->getAccessLevelData(array(
 //@mitesh@02042025#UserLog
 $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
 
+$isPasswordResetAvailable = ($user_role == 2); # Company Admin only
+
 // @end@maulik
 
 // $isMandatoryChangePassword = $this->UserPersona->getAccessLevelData(array(
@@ -195,7 +197,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                         <th <?= $isStatusAvailable ? '' : 'style="background-color: lightgrey;"' ?>>Status</th>
                         <th <?= $isNotificationAvailable ? '' : 'style="background-color: lightgrey;"' ?>>Email Notification</th>
                         <th <?= $isNotificationAvailable ? '' : 'style="background-color: lightgrey;"' ?>>Push Notification</th>
-                        <th>Password Reset</th><!--@gunjan@0312024 ##enable Mandatory Change Password -->
+                        <th <?= $isPasswordResetAvailable ? '' : 'style="background-color: lightgrey;"' ?>>Password Reset</th><!--@gunjan@0312024 ##enable Mandatory Change Password -->
                         <!-- // @maulik @05112024 ##userpersona -->
                         <th <?= $isMFAAvailable ? '' : 'style="background-color: lightgrey;"' ?>>MFA</th> <!--@maulik@27092024 ##MFA-->
                         <th <?= $is90DaysPasswordAvailable ? '' : 'style="background-color: lightgrey;"' ?>>90 Days Password</th> <!--@gunjan@29102024 ##enable 90 days password update-->
@@ -419,6 +421,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         let isMFAAvailable = `<?= $isMFAAvailable ? true : false; ?>`;
         let is90DaysPasswordAvailable = `<?= $is90DaysPasswordAvailable ? true : false; ?>`;
+        let isPasswordResetAvailable = `<?= $isPasswordResetAvailable ? true : false; ?>`;
         var isStatusAvailable = `<?= $isStatusAvailable ? true : false; ?>`;
         var isNotificationAvailable = `<?= $isNotificationAvailable ? true : false; ?>`;
 
@@ -680,7 +683,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                     render: function(data, type, detail, meta) {
                         var is_checkd = detail.is_new_password == 1 ? 'checked' : '';
                         var hasEmail = hasValidUserEmail(detail.email);
-                        var disabledAttr = hasEmail ? '' : 'disabled';
+                        var disabledAttr = (isPasswordResetAvailable && hasEmail) ? '' : 'disabled';
                         return `<span class="m-switch m-switch--outline m-switch--warning">
                                     <label>
                                         <input type="checkbox" class="mandatoryChangePassword_switch" name="" rel="${detail.user_id}" data-email="${detail.email || ''}" ${is_checkd} ${disabledAttr}>
@@ -745,10 +748,13 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
             ]
         });
 
-        // Remove sensitive columns based on role (MFA: company admin, normal admin, IT admin)
+        // Remove sensitive columns based on role
+        <?php if ($user_role != 2): ?>
+            table.column(15).visible(false); // Password Reset: company admin only
+        <?php endif; ?>
         <?php if (!in_array($user_role, [2, 5, 7])): ?>
             //unset($columns[3], $columns[4]);
-            table.column(16).visible(false);
+            table.column(16).visible(false); // MFA: company admin, normal admin, IT admin
         <?php endif; ?>
 
         //@bhavesh24032025 - module filter apply button.
