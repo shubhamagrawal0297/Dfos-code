@@ -1159,6 +1159,8 @@ class OtpServiceModel extends CI_Model
 
             if ($row && (int) $row->is_mobile_verified === 1) {
                 return true;
+            }else{
+                return false;
             }
         }
 
