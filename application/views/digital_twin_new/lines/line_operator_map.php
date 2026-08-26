@@ -11,7 +11,7 @@
 </style>
 <form id="submit_map"  action="<?=site_url();?>admin/digital_twin_new/DigitalTwinNewMachineController/updateLineOperator" method="post">
 
-	<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+	<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	
 	<input type="hidden" name="line_id" value="<?=$line_id;?>">
 	<div class="m-portlet__body">

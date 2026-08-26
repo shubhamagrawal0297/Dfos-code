@@ -751,6 +751,7 @@ Class FormViaFormScheduleModel extends CI_Model
             $plant_data = $this->Sitefunction->fetchData("plants",array("plant_id"=>$scheduledata->plant_id ?? 0),"plant_name")[0] ?? "";
             $subresource_data = $this->Sitefunction->fetchData("subresources",array("subresource_id"=>$scheduledata->subresource_id),"subresource_name")[0] ?? "";
 
+
             /*$fvf_section_id = "";
             if($form_data->is_section_wise_audit):
                 $fvf_section_data = $this->FormViaFormMainModel->getMainFormSectionListApi(array("fvf_main_form_id"=>$form_data->fvf_main_form_id,"is_first"=>1));
@@ -816,12 +817,30 @@ Class FormViaFormScheduleModel extends CI_Model
 
             //@kiran@22112024 - Feature - Scheduling cards to display schedule description JSON - API
             $return_response['schedule_json_data'] = ""; // Initialize with an empty string
+            $scheduleJsonArr = array(); //@Nilesh@19082026
             if ($scheduledata->schedule_json_data) {
-                json_decode($scheduledata->schedule_json_data);
+                $decodedScheduleJson = json_decode($scheduledata->schedule_json_data, true); //@Nilesh@19082026
                 if (json_last_error() === JSON_ERROR_NONE) {
                     $return_response['schedule_json_data'] = $scheduledata->schedule_json_data;
+                    // @Nilesh@19082026## decodedScheduleJson is array then assign to scheduleJsonArr
+                    if (is_array($decodedScheduleJson)) {
+                        $scheduleJsonArr = $decodedScheduleJson;
+                    }
+                    // end@Nilesh@
                 }
             }
+
+            // @Nilesh@19082026## shift data for schedule calendar API
+            $shift_data = "";
+            if($scheduledata->shift_id){
+                $shift_data = $this->SitefunctionIot->get_data_by_id("tbl_shift", "shift_id", $scheduledata->shift_id, "*", array("deleted_at" => "0000-00-00 00:00:00"))[0] ?? "";
+            }
+            // @Nilesh@19082026## if shift_data is object then assign shift_name to scheduleJsonArr
+            if (is_object($shift_data)) {
+                $scheduleJsonArr['Shift'] = $shift_data->shift_name ?? "";
+                $return_response['schedule_json_data'] = json_encode($scheduleJsonArr);
+            }
+            // end@Nilesh@19082026
 
             //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
             if($scheduledata->audit_id){
@@ -842,6 +861,16 @@ Class FormViaFormScheduleModel extends CI_Model
                 }
             }
             //end@kiran@19082025
+
+            //@kiran@26082026 - Schedule Calendar: API flag to control Start Audit button visibility (Pending on today OR daily completed with remaining audits)
+            $return_response['show_start_audit_btn'] = 0;
+            if (
+                ($return_response['schedule_audit_status'] == 'Pending' && $date == $todayDate)
+                || ($return_response['schedule_audit_status'] == 'Completed' && $return_response['is_daily_frequency'] == 1)
+            ) {
+                $return_response['show_start_audit_btn'] = 1;
+            }
+            //end@kiran@26082026
             
             //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button ////@kiran@22122025 - Bug :-Once pm (schedule) done reschedule option should not be visible or clickable
             $return_response['reschedule_data'] = null;

@@ -68,7 +68,7 @@ $this->load->view("layout/header");
 										<td>
 											
 											<form action="<?= site_url('admin/company/in-active/delete'); ?>" method="POST" style="display:inline;">
-												<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+												<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 												<input type="hidden" name="company_id" value="<?= $this->Sitefunction->encrypt($value->company_id) ?>" />
 												<button type="submit" class="btn action_btn" onclick="return confirm('Are you sure you want to delete?')">
 													<i class="fa fa-trash-o deleteIcon" title="Delete"></i>

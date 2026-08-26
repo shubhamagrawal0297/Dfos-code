@@ -1,4 +1,18 @@
-		/* Mobile number + OTP verification UI — added for "Login with mobile number" */
+		/* @kiran@20082026 - Mobile OTP screens stay top-aligned; email login stays centered */
+		.login-form-panel--top::before,
+		.login-form-panel--top::after {
+			display: none;
+		}
+
+		.login-form-panel--top {
+			justify-content: flex-start;
+		}
+
+		@media (min-width: 1025px) {
+			.login-form-panel--top {
+				padding-top: 3rem;
+			}
+		}
 		.login-method-tabs {
 			display: flex;
 			align-items: center;

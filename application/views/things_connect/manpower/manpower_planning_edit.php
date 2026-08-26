@@ -34,6 +34,7 @@ $this->load->view("layout/header");
 				<?php $this->load->view("layout/flash_messages"); ?>
 				<div class="m-portlet__body">
                     <form class="m-login__form m-form" action="<?=site_url('admin/things/connect/manpower-planning/update');?>" method="post">
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="manpower_id" id="manpower_id" value="<?=$manpower_id;?>" >
                     <input type="hidden" name="machine_id" id="machine_id" value="<?=$machine_id;?>" >
                     <input type="hidden" name="machine_data_id" id="id" value="<?=$machine_data_id;?>" >

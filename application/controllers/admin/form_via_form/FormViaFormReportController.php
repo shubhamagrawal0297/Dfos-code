@@ -63,10 +63,10 @@ class FormViaFormReportController extends CI_Controller
         // $data['audit_list'] = $this->FormViaFormReportModel->getReportAuditList(array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"plant_id"=>$this->plant_id,"fromdate"=>$fromdate,"todate"=>$todate));
 
         //@mitesh@30102024
-        $token = generate_csrf_token("custom_csrf_token_fvf_audit_delete");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_fvf_audit_delete");
+        //$data['csrf'] = $token;
 
-        $this->load->view('form_via_form/report/report_audit_list', $data);
+        $this->load->view('form_via_form/report/report_audit_list');
     }
     // function to make filter and pagintion of audit report #vipin@14Apr2023
     public function reportAuditListFilter()
@@ -2843,7 +2843,7 @@ class FormViaFormReportController extends CI_Controller
     public function deleteFormAudit()
     {
         //Validate CSRF token //@mitesh@30102024
-        validateCsrf("custom_csrf_token_fvf_audit_delete");
+        //validateCsrf("custom_csrf_token_fvf_audit_delete");
         $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
 
         //@kiran@18032025 - Bug :- Normal adnin is unable to delete audit

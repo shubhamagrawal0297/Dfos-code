@@ -1,5 +1,5 @@
 <form action="<?= site_url(); ?>admin/module/new/assignuser" method="post">
-    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <!-- <input type="hidden" name="module_id" value="<?= $value->module_id; ?>"> -->
     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
     <div class="m-portlet__body">

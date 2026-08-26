@@ -64,6 +64,9 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $data['material_list'] = $this->MaterialModel->getAssignedMaterialDropdown($array_arg);
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($data['fvf_main_form_id']);
+
         //@bhavesh@01092025 - New design for section questions
         if($this->selected_theme == 2){ 
             $this->load->view('form_via_form/question/option/opt_question_list_new',$data);

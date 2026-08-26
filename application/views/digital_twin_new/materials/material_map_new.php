@@ -11,7 +11,7 @@
 </style>
 <form action="<?=site_url();?>admin/mapmaterial/store" method="post" id="submit_map">
 	<input type="hidden" name="material_id" value="<?=$material_data->material_id;?>">
-	<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+	<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	<div class="m-portlet__body">
 		<div class="row">
 			<!-- <p class="mb-3 pl-0">Material Name:&nbsp;<?=$material_data->material_name;?></p> -->

@@ -150,7 +150,7 @@
                             <form action="<?=site_url();?>admin/mom/web/meetings/cancel/store" method="post">
                                 <input type="hidden" name="meeting_id" value="" class="meeting_id_cls">
                                 <input type="hidden" name="date" value="" class="date_cls">
-                                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <div class="form-group">
                                     <label>Cancel Remark</label>
                                     <textarea class="form-control" name="remark" id="remark_id" placeholder="Remark"></textarea>

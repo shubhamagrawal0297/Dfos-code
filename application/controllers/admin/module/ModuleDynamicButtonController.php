@@ -47,6 +47,8 @@ class ModuleDynamicButtonController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         //$this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));//@kiran@31072025 - line commented as this is not required for this screen
 
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));//@kiran@23022026#newvapt2026
+
         //@kiran@11072024#botforbuttonNew - Location Array
         $btnLocationArray = array(
             "1"=>"NC",

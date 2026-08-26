@@ -895,7 +895,8 @@ $this->load->view("layout/header");
                             <div class="sf-vc-control-tile controls_btn">
                                 <form class="sf-vc-delete-form" action="<?= site_url('admin/formviaform/main/delete'); ?>" method="POST"
                                     style="display:inline;">
-                                    <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                                    <input type="hidden" name="csrf_token"
+                                                        value="<?= $this->security->get_csrf_hash(); ?>" />
                                     <input type="hidden" name="fvf_main_form_id"
                                         value="<?= $this->Sitefunction->encrypt($fvf_main_form_id) ?>">
                                     <button type="submit" class="btn sf-vc-delete-btn" title="Delete"

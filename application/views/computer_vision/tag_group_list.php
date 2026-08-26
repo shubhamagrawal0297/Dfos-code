@@ -24,7 +24,7 @@ $this->load->view("layout/header");
                 <?php $this->load->view("layout/flash_messages"); ?>
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/tag_group/insert">
 
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <?php if(isset($tag_group_id)) { ?>
                         <input type="hidden" name="tag_group_id" value="<?=$tag_group_id;?>">
