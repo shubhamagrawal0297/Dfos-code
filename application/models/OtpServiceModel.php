@@ -1122,6 +1122,7 @@ class OtpServiceModel extends CI_Model
         ]);
 
         return $this->result(true, 200, 'OTP verified successfully.', [
+            'token'        => $token,
             'redirect_url' => site_url('user/resetpassword?token=' . $token),
         ]);
     }
