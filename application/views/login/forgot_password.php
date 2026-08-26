@@ -448,7 +448,7 @@ $login_logo = $logo_data['login_logo'];
 
 		function showVerifyError(message) {
 			var msg = message || 'An error occurred while verifying the OTP. Please try again.';
-			$('#forgot-otp-step .error-msg').text(msg);
+			$('#forgot-otp-step .error-msg').text('');
 			showOtpBanner('error', msg);
 		}
 
