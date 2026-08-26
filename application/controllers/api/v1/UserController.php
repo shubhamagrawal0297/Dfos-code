@@ -1928,7 +1928,7 @@ class UserController extends REST_Controller
                 $token = bin2hex(random_bytes(32));
 
                 // Store token + expiry
-                $this->db->where('user_id', $user->user_id)->update('users', [
+                $this->db->where('email', $user->email)->update('users', [
                     'reset_token'        => $token,
                     'reset_token_expiry' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
                     'is_reset_password'  => 1
