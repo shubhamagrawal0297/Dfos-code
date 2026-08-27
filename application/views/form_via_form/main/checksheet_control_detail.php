@@ -134,7 +134,7 @@ if ($mainform_data->is_secondary == '1') {
                 </div>
             </div>
             <div class="m-portlet__body p-4">
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                 <!-- <div class="col-12 row " style="<?= $display; ?>">
                     <div class="form-group m-form__group pt-4 col-md-12">
@@ -869,7 +869,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/question/assign">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <div class="row">
@@ -937,7 +937,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/hidden-question/assign">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <div class="row">
@@ -1003,7 +1003,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url('admin/form_via_form/FormViaFormMainQuestionController/checksheetSubmissionAdd'); ?>">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <!-- <div class="col-md-12"> -->
@@ -1069,7 +1069,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/imagequestion/assign">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body pb-0">
                         <div class="row">
@@ -1124,7 +1124,7 @@ if ($mainform_data->is_secondary == '1') {
 
         <!-- <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <div class="col-12 row">
@@ -1170,7 +1170,7 @@ if ($mainform_data->is_secondary == '1') {
                 <div class="row">
                     <div class="col-md-4 pr-0" style="border-right: 1px solid lightgrey;">
                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncusers/store">
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <div class="m-portlet__body">
                                 <div class="row">
@@ -1213,7 +1213,7 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
                     <div class="col-md-4 pl-0 pr-0" style="border-right: 1px solid lightgrey;">
                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncapprovers/store">
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <div class="m-portlet__body">
                                 <div class="row">
@@ -1266,7 +1266,7 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
                     <div class="col-md-4 pl-0">
                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncform/store">
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <div class="m-portlet__body pb-2">
                                 <div class="row">
@@ -1322,7 +1322,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/global-tag-store">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body" style="padding-left: 30px;padding-right: 30px;padding-top: 22px;padding-bottom: 36px;">
                         <div class="row">

@@ -1,0 +1,34 @@
+---
+description: SonarQube standards, cognitive complexity, and do not change business logic
+alwaysApply: true
+---
+
+# General guidelines (every Cursor change)
+
+Apply these on all edits. Do not wait for the user to repeat them.
+
+## Do not change business logic
+
+- Do not change save/load, AJAX, IDs, class names, field names, routes, or workflow behavior unless the user explicitly asks.
+- Existing workflows and features must keep working as they do today.
+- Prefer CSS/layout/UI-only changes. If code must change, keep the same inputs, outputs, and side effects.
+
+## SonarQube and cognitive complexity
+
+Write code that passes SonarQube quality and vulnerability checks.
+
+- Keep **cognitive complexity** low. Avoid deep nesting, long `if/else`, and functions that mix many concerns. Extract small helpers instead of adding nested branches.
+- Prefer early `return` over nested conditions.
+- Do not duplicate logic; reuse existing functions when the behavior is already there.
+- Avoid unused variables, unused parameters, empty catches, and commented-out dead code you introduce.
+- Do not leave debug `console.log`, `var_dump`, or `print_r` in committed code.
+- Use `===` / `!==` in JavaScript and PHP. Do not use loose equality for new code.
+- Do not concatenate untrusted input into SQL, HTML, or JS. Use existing escaping/query helpers.
+- Do not hardcode secrets, tokens, or credentials.
+- Handle errors explicitly; do not swallow exceptions with empty `catch`.
+- Keep new functions short and single-purpose. If a change would raise complexity of a large existing function, add a new helper rather than nesting more logic inside it.
+
+## Compatibility
+
+- Match existing CodeIgniter / jQuery / PHP style in this repo.
+- Do not refactor unrelated files or rewrite working functions “for cleanliness” unless required for the task.

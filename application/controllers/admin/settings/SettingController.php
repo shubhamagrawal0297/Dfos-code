@@ -58,8 +58,8 @@ class SettingController extends CI_Controller {
         $this->data['module_list'] = $module_list;
         $this->data['module_id'] = $module_id;
 
-        $token = generate_csrf_token("custom_csrf_token_fvf_audit_delete");
-        $this->data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_fvf_audit_delete");
+        //$this->data['csrf'] = $token;
         $this->load->view('settings/auditdeleteoption/auditdeleteoption',$this->data);
     }
     public function auditListDeleteOptionFilter(){

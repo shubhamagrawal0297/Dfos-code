@@ -1,8 +1,12 @@
 <?php
 $flashSuccess = $this->session->flashdata('success');
 $flashError = $this->session->flashdata('error');
-$flashErrorMsg = @$_GET['errormsg'];
-$hasFlash = $flashSuccess || $flashError || $flashErrorMsg;
+$flashErrorMsg = isset($_GET['errormsg']) ? htmlspecialchars($_GET['errormsg'], ENT_QUOTES, 'UTF-8') : '';
+$flashSuccessMsg = '';
+if (!$flashSuccess && !empty($_GET['successMsg'])) {
+    $flashSuccessMsg = htmlspecialchars(strip_tags(rawurldecode((string) $_GET['successMsg'])), ENT_QUOTES, 'UTF-8');
+}
+$hasFlash = $flashSuccess || $flashError || $flashErrorMsg || $flashSuccessMsg;
 ?>
 <style>
     .sf-flash-banner {
@@ -137,6 +141,18 @@ $hasFlash = $flashSuccess || $flashError || $flashErrorMsg;
         </div>
         <button type="button" class="sf-flash-banner__close" aria-label="Dismiss">&times;</button>
     </div>
+<?php elseif ($flashSuccessMsg) : ?>
+    <div class="sf-flash-banner sf-flash-banner--success alert-success" role="alert" aria-live="polite">
+        <div class="sf-flash-banner__body">
+            <span class="sf-flash-banner__icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <p class="sf-flash-banner__message"><?= $flashSuccessMsg; ?></p>
+        </div>
+        <button type="button" class="sf-flash-banner__close" aria-label="Dismiss">&times;</button>
+    </div>
 <?php endif; ?>
 
 <?php if ($flashError) : ?>
@@ -165,7 +181,7 @@ $hasFlash = $flashSuccess || $flashError || $flashErrorMsg;
                     <path d="M8 1.5L14.5 13.5H1.5L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
                 </svg>
             </span>
-            <p class="sf-flash-banner__message"><?= $_GET['errormsg']; ?></p>
+            <p class="sf-flash-banner__message"><?= $flashErrorMsg; ?></p>
         </div>
         <button type="button" class="sf-flash-banner__close" aria-label="Dismiss">&times;</button>
     </div>

@@ -1136,7 +1136,7 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
                             <?php if ($value->is_qty_apr_btn) : ?>
                                 <form method="post" action="<?= site_url(); ?>admin/web/formviaform/material-qty-approve-store"
                                     enctype="multipart/form-data">
-                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                     <input type="hidden" name="fvf_main_ans_id" value="<?= $value->fvf_main_ans_id; ?>">
                                     <div class="col-md-12 row">
                                         <div class="col-md-6 mb-4 mt-4">
@@ -1369,6 +1369,12 @@ $this->load->view("layout/image_preview");
                     placeholder: "Select Here",
                     dropdownParent: $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`)
                 }); //end
+                if (typeof syncEditOptionAttachmentVisibility === 'function') {
+                    syncEditOptionAttachmentVisibility();
+                }
+                if (typeof syncEditOptionRemarkVisibility === 'function') {
+                    syncEditOptionRemarkVisibility();
+                }
             }
         });
     });

@@ -9,9 +9,6 @@ class ThingsConnectController extends REST_Controller {
     public function __construct()
     {  
         parent::__construct();
-        error_reporting(E_ALL);
-        ini_set('display_errors', '1');
-
         $this->load->model("AlarmModel");
         $this->load->model('ImageUpload');
         $this->load->model('IOTModel');
@@ -185,60 +182,65 @@ class ThingsConnectController extends REST_Controller {
 
     // @Nilesh planning list 12/06/2023
     public function iotPlanningList_get(){
-        try {
-            $location_id = trim($this->input->get("location_id") ?? 0);
-            $model_id = trim($this->input->get("model_id") ?? 0);
+       
+        $user_id = $this->input->get("user_id");
+        $location_id = trim($this->input->get("location_id") ?? 0);
+        $model_id = trim($this->input->get("model_id") ?? 0);
+        $fromdate = $this->input->get('fromdate');
+        $todate = $this->input->get('todate');
+        $offset = $this->input->get("offset");
 
-            $param_req = ['location_id'];
-            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
-            if ($param_error) :
-                $this->response($param_error, 403);
-            endif;
-
-            // $decodedToken = $this->authorizationcheck->checkAuthorization();
-            // if (!$decodedToken) :
-            //     $response = [
-            //         'status' => 'invalid',
-            //         'message' => SESSION_EXPIRE_MSG
-            //     ];
-            //     $this->response($response, 403);
-            // endif;
-
-            // $prodTagData = $this->Sitefunction->fetchDataSingleRow('ank_tags', array('deleted_at'=>'0000-00-00 00:00:00', 'resource_id'=>$location_id, 'parameter_datatype'=>"23",'parameter_name'=>'counter')) ?? "";
-            
-            $tag_id = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$location_id,"CONCAT('tag',tag_id) AS tag_id",array("parameter_datatype"=>"23","deleted_at"=>"0000-00-00 00:00:00","parameter_name"=>"counter"),"","","","row")->tag_id ?? ""; // production tag
-
-            // echo $this->db->last_query();exit;
-
-            // $tag_id = !empty($prodTagData) ? 'tag'.$prodTagData->tag_id : '';
-            if (!$tag_id) :
-                $response = [
-                    'status' => 'error',
-                    'message' => 'production tag not found!'
-                ];
-                $this->response($response, 404);
-            endif;
-            
-            $data_array = $this->ThingsConnectModel->get_planning_date($location_id,$model_id,$tag_id);
-            if (!$data_array) :
-                $response = [
-                    'status' => 'error',
-                    'message' => 'No record found'
-                ];
-                $this->response($response, 404);
-            endif;
-
-            $status = "success";
-            $message = "Record found Successfully.";
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$data_array), 200);
-
-        } catch (Exception $e) {
-            $response = [
-                'status' => 'error',
-                'message' => $e->getMessage()
-            ];
-            $this->response($response, 400);
+        if(empty($location_id) || empty($user_id)){
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+
+        // $headers = $this->input->request_headers();
+        // $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        // if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+        //     $status = "header request failed";
+        //     $message = '';
+        //     $techfiles =  array();
+        //     $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        // }
+        // $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+        // if (!$decodedToken) {
+        //     $status = "invalid";
+        //     $message = SESSION_EXPIRE_MSG;
+        //     $techfiles = array();
+        //     $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        // }   
+
+        $fromdate = $fromdate ? date('Y-m-d',strtotime($fromdate)) : date('Y-m-d');
+        $todate = $todate ? date('Y-m-d',strtotime($todate)) : date('Y-m-d');
+        $tag_id = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$location_id,"CONCAT('tag',tag_id) AS tag_id",array("parameter_datatype"=>"23","deleted_at"=>"0000-00-00 00:00:00","parameter_name"=>"counter"),"","","","row")->tag_id ?? ""; // production tag
+
+        if (!$tag_id) :
+            $status = 'error';
+            $message = 'production tag not found!';
+            $techfiles = array(); 
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        endif;
+        
+        $pagelimit = 10;
+        $offset = $offset ?? 0;
+        $data_array = $this->ThingsConnectModel->get_planning_date($location_id,$model_id,$tag_id,$fromdate,$todate,$pagelimit,$offset);
+        if (!$data_array) :
+            $status = 'error';
+            $message = 'No record found';
+            $techfiles = array(); 
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        endif;
+
+        $is_more_data = count($data_array) === $pagelimit;
+        $offset = $is_more_data ? count($data_array) + (int) $offset : $offset;
+
+        $status = "success";
+        $message = "Record found Successfully.";
+        $this->response(array('status'=>$status,'message'=>$message,'is_more_data'=>$is_more_data,'offset'=>$offset,'Root'=>$data_array), 200);
+        
     } 
     // @nilesh model list 12/06/2023
     public function iotModelList_get(){

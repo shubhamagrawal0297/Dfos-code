@@ -32,7 +32,7 @@ $module_id = $this->session->userdata("is_user_logged_in")['module_id'];
 			<div class="m-portlet m-portlet--tab">
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/dash/material/store">
 
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 					<input type="hidden" name="location_id" value="<?=$location_id;?>">
 

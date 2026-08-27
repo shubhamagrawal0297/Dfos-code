@@ -1,5 +1,5 @@
 <form action="<?=site_url();?>admin/user/maparea/store" method="post">
-	<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+	<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	<input type="hidden" name="user_id" value="<?=$user_id;?>">
 	<div class="row">
 		<div class="col-md-6">

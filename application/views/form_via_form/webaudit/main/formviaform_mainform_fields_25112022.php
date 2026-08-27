@@ -168,7 +168,7 @@ $fvf_main_field_id_is_dir = "";
 
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm" action="<?=site_url();?>admin/web/formviaform/main/formaudit/store">
 
-					<input type="hidden" id="csrf_token_id" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" id="csrf_token_id" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?=$this->security->get_csrf_hash();?>" />
 					
 					<input type="hidden" name="fvf_main_form_id" value="<?=$other_data->fvf_main_form_id;?>">
 					<input type="hidden" name="fvf_section_id_audit" value="<?=$fvf_section_id_audit;?>">

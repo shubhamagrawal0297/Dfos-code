@@ -355,7 +355,7 @@ Class FormViaFormMainModel extends CI_Model
     }
     
     public function getMainFieldOptionsApi($fvf_main_field_id){
-        $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,fvf_main_field_option_value,fvfmain_optionworkflow_users,is_notok_flag,fvf_main_field_option_image,is_option_remark_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination");
+        $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,fvf_main_field_option_value,fvfmain_optionworkflow_users,is_notok_flag,fvf_main_field_option_image,is_option_remark_required,IFNULL(is_option_attachment_required,0) as is_option_attachment_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination"); //@mitesh@11082026#AttachmentAtOptionLevel - include option attachment flag for API/mobile consumers
         $this->db->where("fvf_main_field_id",$fvf_main_field_id);
         $this->db->where("deleted_at", '0000-00-00 00:00:00');//@kiran@02052025
         $res = $this->db->get($this->table_form_via_form_main_field_options);
@@ -2900,6 +2900,25 @@ Class FormViaFormMainModel extends CI_Model
         return $res->result(); // Use result_array() for better performance over result()
     }
 
+    //@kiran@24022026#newvapt2026 - Check workflow access
+    public function checkWorkflowAccess($workflow_id, $array_arg, $reference_form_id = 0){
+        $this->db->select('fvf_main_form_id');
+        $this->db->where("fvf_main_form_id", (int)$workflow_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("company_id", $array_arg['company_id']);
+        $this->db->where("module_id", $array_arg['module_id']);
+        $this->db->where("flowdata !=", "");
+        $this->db->where("fvf_main_form_name !=", "");
+        $this->db->where("is_secondary", 0);
+        $this->db->where("clone_reference_id", $reference_form_id);
+        if ($array_arg['user_role'] != 2 && $array_arg['user_role'] != 7) {
+            $this->db->where("workflow_approve_status !=", 8);
+        }
+        return $this->db
+            ->limit(1)
+            ->get($this->table_form_via_form_main_forms)
+            ->row();
+    }
 
     // public function formViaFormNewMainGuiTypeListNew($array_arg, $sort_order, $reference_form_id = 0)
     // {

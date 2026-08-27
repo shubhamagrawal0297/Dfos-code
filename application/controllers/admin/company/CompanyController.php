@@ -167,8 +167,7 @@ class CompanyController extends CI_Controller {
             $data['edit_data'] = $edit_data;
             $data['company_id'] = $company_id;
             $company_admindata = $this->CompanyModel->getCompanyAdminDetail($company_id);
-            $password_de = $this->Sitefunction->decrypt($company_admindata->password);
-            $company_admindata->password = $password_de;
+            //@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash and can't be decrypted; unused by views/company/job/job_list.php anyway
             $data['company_admindata'] = $company_admindata;
         }
         $data['company_list'] = $this->CompanyModel->getCompanyList("companies");
@@ -325,7 +324,7 @@ class CompanyController extends CI_Controller {
 
             if($company_id)
             {
-                $password_en = $this->Sitefunction->encrypt($password);
+                $password_en = $this->Sitefunction->hashPassword($password);
 
                 $insert_admin = array(
                     "company_id"=>$company_id,
@@ -492,7 +491,7 @@ class CompanyController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
+        $password_en = $this->Sitefunction->hashPassword($password);
         $insert_admin = array(
             "company_id"=>$company_id,
             "firstname"=>$firstname,
@@ -677,8 +676,8 @@ class CompanyController extends CI_Controller {
         $data['company_list'] = $this->CompanyModel->getCompanyList("companies","inActive");
         
         //@mitesh@29102024 - CSRF Token Added
-        $token = generate_csrf_token("custom_csrf_token_company_list");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_company_list");
+        //$data['csrf'] = $token;
 
         $this->load->view('company/company_list_inactive',$data);
     }
@@ -697,7 +696,7 @@ class CompanyController extends CI_Controller {
     public function deleteCompanyData(){
 
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_company_list"); //@mitesh@29102024
+        //validateCsrf("custom_csrf_token_company_list"); //@mitesh@29102024
         
         $company_id = $this->Sitefunction->decrypt($this->input->post('company_id'));
         if($company_id){
@@ -1402,14 +1401,16 @@ class CompanyController extends CI_Controller {
                 "updated_at" => CURRENT_DATETIME
             );
             if(!empty($industry_id)){
-                $this->db->update('industries',$dataArray,array('industry_id' => $industry_id));
+                //$this->db->update('industries',$dataArray,array('industry_id' => $industry_id));
+                $this->Sitefunction->updateData('industries','industry_id',$industry_id,$dataArray);
                 $this->session->set_flashdata('success', 'Updated Successfully.');
             }
             else
             {
                 $dataArray['user_id'] = $this->user_id;
                 $dataArray['created_at'] = CURRENT_DATETIME;
-                $this->db->insert('industries',$dataArray);
+                //$this->db->insert('industries',$dataArray);
+                $this->Sitefunction->insertData('industries',$dataArray);
                 $this->session->set_flashdata('success', 'Added Successfully.');
             }
         }
@@ -1477,8 +1478,8 @@ class CompanyController extends CI_Controller {
             $data['edit_data'] = $edit_data;
             $data['company_id'] = $company_id;
             $company_admindata = $this->CompanyModel->getCompanyAdminDetail($company_id);
-            $password_de = $this->Sitefunction->decrypt($company_admindata->password);
-            $company_admindata->password = $password_de;
+            //@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash; never expose it to the view, admin must re-enter a password on every edit
+            $company_admindata->password = '';
             $data['company_admindata'] = $company_admindata;
              // echo "<pre>";print_r($data['edit_data']);exit();
         }

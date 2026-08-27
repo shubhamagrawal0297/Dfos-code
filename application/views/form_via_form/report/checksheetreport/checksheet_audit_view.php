@@ -238,7 +238,7 @@ $show_score_column = (is_object($question_information) && isset($question_inform
 														</div>
 														<div class="modal-body">
 															<form action="<?= site_url(); ?>admin/formviaform/mainaudit/edit/action" method="post">
-																<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+																<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 																<input type="hidden" name="fvf_main_ans_id" value="<?= $value_q->fvf_main_ans_id; ?>">
 																<div class="row">
 																	<div class="col-md-12">
@@ -417,7 +417,7 @@ $show_score_column = (is_object($question_information) && isset($question_inform
 														</div>
 														<div class="modal-body">
 															<form action="<?= site_url(); ?>admin/formviaform/subaudit/edit/action" method="post">
-																<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+																<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 																<input type="hidden" name="fvf_sub_ans_id" value="<?= $value_q->fvf_sub_ans_id; ?>">
 																<div class="row">
 																	<div class="col-md-12">

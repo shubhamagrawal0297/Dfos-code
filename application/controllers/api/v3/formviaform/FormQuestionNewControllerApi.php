@@ -813,7 +813,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                 'show_cancel_button' => $formData->show_cancel_button,//@mitesh@08052026#AuditScreenSettings
                 'is_audit_question_flag_count' => $formData->is_audit_question_flag_count ?? 0, //@Nilesh@29052026##added to show RNC & NA count
                 'submit_button_label' => !empty($formData->submit_button_label)?$formData->submit_button_label:'Submit',//@mitesh@08052026#AuditScreenSettings
-                'save_as_draft_button_label' => !empty($formData->save_as_draft_button_label)?trim($formData->save_as_draft_button_label):'Save as draft'//@mitesh@08052026#AuditScreenSettings
+                'save_as_draft_button_label' => !empty($formData->save_as_draft_button_label)?trim($formData->save_as_draft_button_label):'Save as draft',//@mitesh@08052026#AuditScreenSettings
+                'edit_option_disable' => isset($formData->edit_option_disable) ? (int)$formData->edit_option_disable : 0 //@mitesh@31072026#AuditEditQuestionLevelLock - form-level flag for audit-edit question lock
             );
 
             //@kiran@02082024#saveasdraftapikiran - Show draft alert if draft already exists for this form
@@ -966,7 +967,7 @@ class FormQuestionNewControllerApi extends REST_Controller
 
         $this->db->select('0 as is_parent_question');
         if (in_array($answer_type, ['Dropdown', 'Radio', 'Checkbox'])) {
-            $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,IFNULL(fvf_main_field_option_value,0) as fvf_main_field_option_value,fvfmain_optionworkflow_users,IFNULL(is_notok_flag,0) as is_notok_flag,IFNULL(fvf_main_field_option_image,'') as fvf_main_field_option_image,is_option_remark_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination");
+            $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,IFNULL(fvf_main_field_option_value,0) as fvf_main_field_option_value,fvfmain_optionworkflow_users,IFNULL(is_notok_flag,0) as is_notok_flag,IFNULL(fvf_main_field_option_image,'') as fvf_main_field_option_image,is_option_remark_required,IFNULL(is_option_attachment_required,0) as is_option_attachment_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination"); //@mitesh@11082026#AttachmentAtOptionLevel - expose option attachment required flag to mobile/web audit option payload
             $this->db->where("fvf_main_field_id", $question_id);
             $this->db->where("deleted_at", '0000-00-00 00:00:00');//@kiran@02052025
             $res = $this->db->get("form_via_form_main_field_options");

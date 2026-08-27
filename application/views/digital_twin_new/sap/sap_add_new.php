@@ -4,7 +4,7 @@
   }
 </style>
 <form class="m-form m-form--fit" method="post" action="<?=site_url();?>admin/digital-twin-new/sap-add-store" id="sap_insert_form" novalidate>
-  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
   <input type="hidden" id="sap_id_id" name="sap_id" value="<?=$sap_data->sap_id ?? '';?>">
   <div class="m-portlet__body">
     <div class="row">

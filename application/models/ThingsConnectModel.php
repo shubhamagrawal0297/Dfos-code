@@ -2112,7 +2112,7 @@ Class ThingsConnectModel extends CI_Model
     	}
     }
     /*@Nilesh 12/06/2023*/
-    public function get_planning_date($location_id,$model_id,$ptag){
+    public function get_planning_date($location_id,$model_id,$ptag,$fromdate,$todate,$pagelimit,$offset){
 
 		// echo $ptag;exit;
     	$this->db->select("pt.id,pt.location_id,pt.mould_id AS model_id,mp.mould_name AS model_name,pt.total_plan_production,pt.plan_date AS planning_date,CONCAT(pt.start_date,' ',pt.start_time) AS planning_start_date,CONCAT(pt.end_date,' ',pt.end_time) AS planning_end_date,pt.plan_production_type,(CASE WHEN pt.production_status = 1 THEN 'Plan Active' ELSE 'Plan Stop' END) AS plan_status,(CASE WHEN pt.production_status = 1 THEN( CASE WHEN '".CURRENT_DATETIME."' BETWEEN CONCAT(pt.start_date,' ',pt.start_time) AND CONCAT(pt.end_date,' ',pt.end_time) THEN 2 ELSE 1 END)ELSE 0 END) AS plan_active_status,pt.created_at,pt.updated_at,mp.active_cavities");
@@ -2125,11 +2125,15 @@ Class ThingsConnectModel extends CI_Model
     		$this->db->where("pt.mould_id",$model_id);
     	}
     	$this->db->order_by("pt.id","DESC");
+		if(!empty($fromdate) && !empty($todate)){
+			$this->db->where("(pt.start_date BETWEEN '".$fromdate."' AND '".$todate."' OR pt.end_date BETWEEN '".$fromdate."' AND '".$todate."')");
+		}
+		if(!empty($pagelimit) && $offset >= 0){
+			$this->db->limit($pagelimit,$offset);
+		}
 
-		$this->db->limit(50);
-		
     	$res = $this->db->get();
-    	
+    	// echo $this->db->last_query();exit;
     	$result = $res->num_rows() > 0 ? $res->result() : array();
     	foreach ($result as $key => $value) {
 
