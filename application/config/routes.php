@@ -4020,6 +4020,9 @@ $route['admin/formviaform/qav-checklist/bulk-update-options'] = "admin/form_via_
 //@mitesh@26082026#QavChecklistTraceabilityQuestionBulkUpdate
 $route['admin/formviaform/qav-checklist/bulk-add-traceability-questions'] = "admin/form_via_form/QavChecklistTraceabilityQuestionBulkUpdateController/bulkAddQuestions";
 
+//@mitesh@26082026#PqcsAcceptanceL2ExcelAudit
+$route['admin/formviaform/pqcs-acceptance-l2/submit-from-excel'] = "admin/form_via_form/PqcsAcceptanceL2ExcelAuditController/submitFromExcel";
+
 //@mitesh@24082026#ReasonOfChangeOptionBulkUpdate
 $route['admin/formviaform/reason-of-change/bulk-update-options'] = "admin/form_via_form/ReasonOfChangeOptionBulkUpdateController/bulkUpdateOptions";
 
