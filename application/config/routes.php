@@ -4039,6 +4039,9 @@ $route['admin/formviaform/pqcs-acceptance-l2/submit-from-excel'] = "admin/form_v
 //@mitesh@24082026#ReasonOfChangeOptionBulkUpdate
 $route['admin/formviaform/reason-of-change/bulk-update-options'] = "admin/form_via_form/ReasonOfChangeOptionBulkUpdateController/bulkUpdateOptions";
 
+//@mitesh@27082026#PqcsVendorFieldNaRncBulkUpdate
+$route['admin/formviaform/pqcs-vendor/bulk-update-na-rnc-not-audited'] = "admin/form_via_form/PqcsVendorFieldNaRncBulkUpdateController/bulkUpdate";
+
 //@mitesh@06032026#GenerateMasterForms
 $route['admin/pqcs/generate-master-forms'] = "admin/form_via_form/PqcsController/generateMasterForms";
 $route['admin/pqcs/save-linkage'] = "admin/form_via_form/PqcsController/saveLinkage";
