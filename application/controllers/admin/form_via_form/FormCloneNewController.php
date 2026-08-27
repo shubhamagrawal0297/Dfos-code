@@ -317,6 +317,14 @@ class FormCloneNewController extends CI_Controller {
             $formInsert['openurl_qr_code'] =  "";
             $formInsert['nc_form_open_url'] =  "";
             $formInsert['pqcs_confirmation'] =  0;//@mitesh@18032026#PQCSLinkage - reset pqcs_confirmation to 0 
+            if (!$formData->linked_main_form) {
+                if (array_key_exists('pqcs_linked_with', $formInsert)) {
+                    $formInsert['pqcs_linked_with'] = null;
+                }
+                if (array_key_exists('previous_workflow_status', $formInsert)) {
+                    $formInsert['previous_workflow_status'] = 0;
+                }
+            } 
             if(isset($formData->is_internally_created)){
                 $formInsert['is_internally_created'] = $formData->is_internally_created;
             }

@@ -146,7 +146,7 @@ class FormViaFormCloneServiceModel extends CI_Model
         $formInsert['updated_at'] = CURRENT_DATETIME;
         $formInsert['openurl_qr_code'] = '';
         $formInsert['nc_form_open_url'] = '';
-        $formInsert['pqcs_confirmation'] = 0; //@mitesh@27082026#PqcsCloneResetConfirmation - same reset as FormCloneNewController; copy must re-confirm after upload
+        $formInsert = $this->applyPqcsFreshCloneFlags($formInsert, empty($formData->linked_main_form));
 
         if ($formInsert['nc_form_id']) {
             $checkNCForm = $this->db->select('fvf_main_form_id')
@@ -262,6 +262,14 @@ class FormViaFormCloneServiceModel extends CI_Model
 
         $this->formIdMap[(int) $formData->fvf_main_form_id] = $new_form_id;
 
+        //@mitesh@18032026#PQCSLinkage - same remap as FormCloneNewController
+        if (array_key_exists('pqcs_linked_with', $formInsert)) {
+            $existingFormId = (int) $formData->fvf_main_form_id;
+            $this->db->query(
+                "UPDATE form_via_form_main_forms SET pqcs_linked_with = {$new_form_id} WHERE pqcs_linked_with = {$existingFormId}"
+            );
+        }
+
         //@mitesh@09022026#WorflowVersioning - renumber prior versions as 1,2,3...
         if (!$formData->linked_main_form && $formData->cloneType === 'create_new_type_version') {
             $this->updateWorkflowVersion($formData->fvf_main_form_id);
@@ -308,6 +316,29 @@ class FormViaFormCloneServiceModel extends CI_Model
         }
 
         return $new_form_id;
+    }
+
+    /**
+     * Clone must start PQCS upload at step 1. Do not copy source progress flags.
+     * Same confirmation reset as FormCloneNewController.
+     */
+    //@mitesh@27082026#PqcsCloneResetConfirmation
+    private function applyPqcsFreshCloneFlags(array $formInsert, $isMainForm)
+    {
+        if (array_key_exists('pqcs_confirmation', $formInsert)) {
+            $formInsert['pqcs_confirmation'] = 0;
+        }
+        if (!$isMainForm) {
+            return $formInsert;
+        }
+        if (array_key_exists('pqcs_linked_with', $formInsert)) {
+            $formInsert['pqcs_linked_with'] = null;
+        }
+        if (array_key_exists('previous_workflow_status', $formInsert)) {
+            $formInsert['previous_workflow_status'] = 0;
+        }
+
+        return $formInsert;
     }
 
     //@mitesh@09022026#WorflowVersioning
