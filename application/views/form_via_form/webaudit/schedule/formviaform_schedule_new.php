@@ -622,7 +622,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     }
 
                     if (audit_url) {
-                        audit_url += "&backbtn='<?= base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']) ?>'";
+                        audit_url += "&backbtn=<?= base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']) ?>";
                     }
 
                     if (is_auditbtn) {
