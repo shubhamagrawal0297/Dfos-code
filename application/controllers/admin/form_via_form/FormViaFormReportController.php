@@ -2130,7 +2130,8 @@ class FormViaFormReportController extends CI_Controller
         $data['rp_type'] = $rp_type;
 
         $fvf_main_form_id = $main_audit->fvf_main_form_id;
-        $data['question_information'] = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth")[0] ?? "";
+        $data['question_information'] = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_total_score")[0] ?? "";
+        // @Nilesh@260826##-added[is_total_score] to show score column base on question information
 
         $this->load->view('form_via_form/report/checksheetreport/checksheet_audit_view', $data);
     }
