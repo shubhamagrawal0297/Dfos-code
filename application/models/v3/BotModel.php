@@ -825,7 +825,7 @@ class BotModel extends CI_Model{
 
             //QA and production run on the same host with a different base path, so the DAG is picked from base_url()
             $isQaEnv = strpos(base_url(), '/hero_qa') !== false;
-            $dagName = $isQaEnv ? 'HMCL_PQCS_new_clone_mail_trigger_qa' : 'HMCL_PQCS_new_clone_mail_trigger';
+            $dagName = $isQaEnv ? 'HMCL_PQCS_new_clone_mail_trigger_qa' : 'hmcl_pqcs_new_clone_mail_trigger_v5_1';
             $airflowURL = $this->Sitefunction->getAirflowUrl($isQaEnv ? "qa" : null);
             $botUrl = $airflowURL.'/api/v1/dags/'.$dagName.'/dagRuns';
 

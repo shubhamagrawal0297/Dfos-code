@@ -761,7 +761,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $showConfirmationOnLastSectionSubmit = 0; //@mitesh@28052026#PreviewMandatoryFlag
             $confirmationMessage = "";//@mitesh@28052026#PreviewMandatoryFlag
 
-            if($fvf_main_audit_id && isset($formData->is_preview_mandatory) && $formData->is_preview_mandatory==1 && $formData->show_preview_button)
+            if($fvf_main_audit_id && empty($formData->is_informationform) && isset($formData->is_preview_mandatory) && $formData->is_preview_mandatory==1 && $formData->show_preview_button)
             {
                 $totalSections = $this->Sitefunction->get_total_sections($fvf_main_form_id);
                 $totalAuditedSections = $this->Sitefunction->get_total_audited_sections($fvf_main_audit_id);

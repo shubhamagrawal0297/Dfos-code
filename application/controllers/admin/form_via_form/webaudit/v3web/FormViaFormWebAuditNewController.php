@@ -974,7 +974,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $showPreviewButton = $other_data->show_preview_button;
         $data['submit_button_label'] = $other_data->submit_button_label;
         $data['save_as_draft_button_label'] = $other_data->save_as_draft_button_label;
-        $data['showConfirmationOnLastSectionSubmit'] = !empty($other_data->show_confirmation_on_last_section_submit);//@mitesh@28052026#PreviewMandatoryFlag
+        $isInformationForm = isset($mainFormlist->is_informationform) && (int) $mainFormlist->is_informationform === 1;
+        $data['showConfirmationOnLastSectionSubmit'] = !$isInformationForm && !empty($other_data->show_confirmation_on_last_section_submit);//@mitesh@28052026#PreviewMandatoryFlag
         $data['confirmation_message'] = $other_data->confirmation_message ?? '';//@mitesh@28052026#PreviewMandatoryFlag
 
         if($fvf_main_audit_id)
@@ -983,7 +984,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $data['totalSections'] = $totalSections;
             $totalAuditedSections = $this->Sitefunction->get_total_audited_sections($fvf_main_audit_id);
             $data['totalAuditedSections'] = $totalAuditedSections;
-            if(!$data['showConfirmationOnLastSectionSubmit'] && $totalSections == $totalAuditedSections+1)
+            if(!$isInformationForm && !$data['showConfirmationOnLastSectionSubmit'] && $totalSections == $totalAuditedSections+1)
             {
                 $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . (int) $fvf_main_form_id . "' )")->row();
                 $moduleDepartment = $moduleDepartment ? $moduleDepartment->module_department : null;
