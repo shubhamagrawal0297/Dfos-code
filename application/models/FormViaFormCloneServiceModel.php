@@ -146,6 +146,7 @@ class FormViaFormCloneServiceModel extends CI_Model
         $formInsert['updated_at'] = CURRENT_DATETIME;
         $formInsert['openurl_qr_code'] = '';
         $formInsert['nc_form_open_url'] = '';
+        $formInsert['pqcs_confirmation'] = 0; //@mitesh@27082026#PqcsCloneResetConfirmation - same reset as FormCloneNewController; copy must re-confirm after upload
 
         if ($formInsert['nc_form_id']) {
             $checkNCForm = $this->db->select('fvf_main_form_id')

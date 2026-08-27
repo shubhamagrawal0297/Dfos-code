@@ -1548,12 +1548,14 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         $isDone = $pqcs2Done;
                         $isCurrent = $pqcsStep1Complete && !$pqcs2Done;
                     } elseif ((int) $stepNum === 3) {
-                        $isDone = $pqcsConfirmed;
+                        //@mitesh@27082026#PqcsStepperSequenceUi - display only: Review cannot look done until PQCS 2 exists
+                        $isDone = $pqcs2Done && $pqcsConfirmed;
                         $isCurrent = $pqcs2Done && !$pqcsConfirmed;
                     } else {
                         // Step 4: current while Send for Acceptance button is available; done after sent/accepted
-                        $isCurrent = $pqcsConfirmed && $pqcsHasAcceptanceBtn;
-                        $isDone = $pqcsConfirmed && !$pqcsHasAcceptanceBtn && in_array((int) $workflowApproveStatus, [1, 4], true);
+                        //@mitesh@27082026#PqcsStepperSequenceUi - display only: later steps follow PQCS 2
+                        $isCurrent = $pqcs2Done && $pqcsConfirmed && $pqcsHasAcceptanceBtn;
+                        $isDone = $pqcs2Done && $pqcsConfirmed && !$pqcsHasAcceptanceBtn && in_array((int) $workflowApproveStatus, [1, 4], true);
                     }
                     $itemClass = $isCurrent ? 'is-current' : ($isDone ? 'is-done' : '');
                     $badge = $isCurrent ? 'In progress' : ($isDone ? 'Completed' : 'Upcoming');
@@ -1942,13 +1944,13 @@ if (!function_exists('pqcs_render_upload_zone')) {
             </div><!-- /.pqcs-step-card step 3 review -->
 
             <?php //@mitesh@10082026#PqcsStep4AcceptanceUi - same $sentForAcceptance gate/URL; presentation split only ?>
-            <div class="pqcs-step-card <?= ($pqcsConfirmed && $pqcsHasAcceptanceBtn) ? 'is-current' : (($pqcsConfirmed && in_array((int) $workflowApproveStatus, [1, 4], true)) ? 'is-done' : ''); ?>" style="display:<?php if(!empty($form_data->pqcs_confirmation)){ echo "block";} else{ echo "none"; } ?>">
+            <div class="pqcs-step-card <?= ($pqcs2Done && $pqcsConfirmed && $pqcsHasAcceptanceBtn) ? 'is-current' : (($pqcs2Done && $pqcsConfirmed && in_array((int) $workflowApproveStatus, [1, 4], true)) ? 'is-done' : ''); ?>" style="display:<?php if($pqcs2Done && !empty($form_data->pqcs_confirmation)){ echo "block";} else{ echo "none"; } ?>">
                 <div class="pqcs-step-card__head">
                     <div>
                         <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispAcceptance; ?> · Send for Acceptance</h5>
                         <p class="pqcs-step-card__sub">Submit this PQCS for acceptance when confirmation is complete.</p>
                     </div>
-                    <span class="pqcs-step-card__status"><?= ($pqcsConfirmed && $pqcsHasAcceptanceBtn) ? 'In progress' : (in_array((int) $workflowApproveStatus, [1, 4], true) ? 'Completed' : 'Upcoming'); ?></span>
+                    <span class="pqcs-step-card__status"><?= ($pqcs2Done && $pqcsConfirmed && $pqcsHasAcceptanceBtn) ? 'In progress' : (($pqcs2Done && in_array((int) $workflowApproveStatus, [1, 4], true)) ? 'Completed' : 'Upcoming'); ?></span>
                 </div>
                 <div class="pqcs-step-card__body">
                 <?php if($sentForAcceptance){ ?>
