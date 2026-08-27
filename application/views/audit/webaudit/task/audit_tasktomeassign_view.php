@@ -32,7 +32,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 				<strong style="text-align: center;font-size: 15px;">Task Submit</strong>
 			</div>
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/audit/tasktome/task/insert" enctype="multipart/form-data">
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="audit_id" value="<?=$audit_data->audit_id;?>">
 				<input type="hidden" name="audit_unique_id" value="<?=$audit_data->audit_unique_id;?>">
 				

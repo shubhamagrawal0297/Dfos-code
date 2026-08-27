@@ -70,14 +70,15 @@ $login_logo = $logo_data['login_logo'];
 		<div class="login-form-panel">
 			<div class="login-form-inner">
 				<h2 class="login-welcome-title">Reset Password</h2>
-				<p class="login-welcome-subtitle">Update your password to continue to Df-OS.</p>
+				<p class="login-welcome-subtitle">You need to update your password because this is the first time you're signing in, or because your password has expired.</p>
 
 				<div class="login-flash-wrap">
 					<?php $this->load->view("layout/flash_messages"); ?>
 				</div>
 
 				<form class="m-login__form m-form" action="<?= site_url(); ?>user/reset/newPasswordStore" method="post" id="resetPassform">
-					<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+					<input type="hidden" name="csrf_token"
+                                                        value="<?= $this->security->get_csrf_hash(); ?>" />
 					<input type="hidden" name="user_id" value="<?= $user_id_new; ?>">
 
 					<div class="login-field-group">

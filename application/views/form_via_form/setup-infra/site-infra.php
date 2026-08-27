@@ -78,6 +78,7 @@
             <div class="m-portlet m-portlet--tab">
                 <h4 class="form-heading">Setup Proxy Date and SKU</h4>
                 <form class="" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/setup-infra/store">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body site-form">
                         <div class="row" style="margin-top: 20px;">
@@ -128,7 +129,7 @@
             <div class="m-portlet m-portlet--tab">
                 <h4 class="form-heading">Setup Site Infra</h4>
                 <form class="" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/setup-infra-new/store">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body site-form">
                         <div class="row">

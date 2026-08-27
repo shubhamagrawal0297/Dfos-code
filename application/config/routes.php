@@ -62,7 +62,10 @@ $route['admin/user/insert/csv'] = 'admin/user/UserController/userInsertCSV';
 $route['admin/user/mapping/csv'] = 'admin/user/UserController/userMappingUpdateCSV';
 $route['admin/user/profile'] = 'admin/user/UserController/profile_edit';
 $route['admin/user/inactive-account/(:any)'] = 'admin/user/UserController/inactiveAccount/$1';
-$route['admin/user/profile/store'] = 'admin/user/UserController/profile_store';
+
+//$route['admin/user/profile/store'] = 'admin/user/UserController/profile_store';
+$route['admin/user/profile/store'] = 'admin/user/UserNewController/profile_store';//@kiran@24022026newvapt2026
+
 $route['admin/user/profile/removeImage'] = 'admin/user/UserController/remove_image';
 $route['admin/user/mapuser/store'] = 'admin/user/UserController/mapuserStore';
 
@@ -3324,8 +3327,13 @@ $route['admin/web/formviaform/main/draft/section/list/(:any)/(:any)'] = 'admin/f
 
 
 //for mandatory password change #vipin@24Apr2024
-$route['user/reset/mandatorypassword/(:any)'] =  'admin/user/UserController/mandatoryNewPassword/$1';
-$route['user/reset/mandatorypassword_store'] =  'admin/user/UserController/mandatoryNewPasswordStore';
+//$route['user/reset/mandatorypassword/(:any)'] =  'admin/user/UserController/mandatoryNewPassword/$1';
+//$route['user/reset/mandatorypassword_store'] =  'admin/user/UserController/mandatoryNewPasswordStore';
+
+//@kiran@24022026#newvapt2026
+$route['user/reset/mandatorypassword/(:any)'] =  'admin/user/UserNewController/mandatoryNewPassword/$1';
+$route['user/reset/mandatorypassword_store'] =  'admin/user/UserNewController/mandatoryNewPasswordStore';
+//end@kiran
 
 // end
 // @Nilesh@30042024#iot cron url 
@@ -3615,7 +3623,8 @@ $route['api/v3/question-info-web-view'] = "api/v3/formviaform/FormQuestionNewCon
 $route['api/v3/things-connect/combined/oee/data'] = 'api/v3/things_connect/ThingsConnectReportController/combinedOEEData';
 // @maulik@30092024 ##changePasswordNewForm
 $route['admin/user/change-password'] = "admin/user/UserController/changePassword";
-$route['admin/user/change-password-store'] = "admin/user/UserController/changePasswordStore";
+//$route['admin/user/change-password-store'] = "admin/user/UserController/changePasswordStore";
+$route['admin/user-new/change-password-store'] = "admin/user/UserNewController/changePasswordStore";//@kiran@24022026newvapt2026
 
 //@kiran@01102024
 $route['api/v3/module-list'] = 'api/v3/formviaform/ModuleControllerApi/moduleList';
@@ -3629,11 +3638,15 @@ $route['admin/wip/traceablility-assembly-line-5/data/transfer'] = 'admin/setting
 // end
 
 //@gunjan@30092024 - MFA feature
-$route['api/v4/verify_otp'] = "api/v4/UserController/verify_otp"; // Api for verify otp 
+//$route['api/v4/verify_otp'] = "api/v4/UserController/verify_otp"; // Api for verify otp 
 //$route['user/verifyOtp'] = "admin/user/LoginController/verifyOtp"; // verify otp view
 $route['user/verifyOtp'] = "admin/login/UserLoginController/verifyOtp"; // verify otp view
-$route['api/v4/send_otp'] = "api/v4/UserController/resend_otp"; // Api for resend otp
+$route['user/cancelOtp'] = "admin/login/UserLoginController/cancelMfaOtp"; // abandon MFA, back to sign in
+//$route['api/v4/send_otp'] = "api/v4/UserController/resend_otp"; // Api for resend otp
 //@end
+
+$route['api/v4/verify_otp'] = "api/v4/UserController/verify_otp"; // Api for verify otp 
+$route['api/v4/send_otp'] = "api/v4/UserController/resend_otp"; // Api for resend otp
 
 //@gunjan@16102024 - screen for 90 days password policy
 // $route['user/reset/newpassword/(:any)'] =  'admin/user/LoginController/newPassword/$1';
@@ -4122,6 +4135,7 @@ $route['api/v1/auth/otp/country-codes'] = "api/v1/auth/OtpAuthController/country
 $route['api/v1/auth/otp/send'] = "api/v1/auth/OtpAuthController/send";
 $route['api/v1/auth/otp/verify'] = "api/v1/auth/OtpAuthController/verify";
 $route['api/v1/auth/otp/resend'] = "api/v1/auth/OtpAuthController/resend";
+$route['api/v1/auth/reset-password'] = "api/v1/auth/OtpAuthController/resetPassword";
 //@end
 
 //@bhavesh@23072026 - Amber API's

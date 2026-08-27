@@ -105,7 +105,7 @@ class FormViaFormMainController extends CI_Controller
     public function formViaFormMainDelete_28082025()
     {
         //Validate CSRF token //@mitesh@30102024
-        validateCsrf("custom_csrf_token_view_controls");
+        //validateCsrf("custom_csrf_token_view_controls");
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
@@ -374,8 +374,14 @@ class FormViaFormMainController extends CI_Controller
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
-
+        
         if ($id != '') {
+
+            $qnData = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $id), "fvf_main_form_id,fvf_main_field_name,fvf_main_field_type,fvf_main_field_id")[0] ?? "";
+
+            //@kiran@24022026#newvapt2026 - check workflow access
+            $this->UrlAccessModel->validateFormAccess($qnData->fvf_main_form_id);
+
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $delete_result = $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $id, $deleteUp);
 
@@ -1131,6 +1137,9 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         // add is_fvf_main_sku,fvf_main_skus #vipin@27june2023
         // add fvf_main_lines,is_fvf_main_line #vipin@08Aug2023
         $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,fvf_main_lines,is_fvf_main_line,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_sku_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,is_fvf_main_sku,fvf_main_skus,is_sku_planning")[0] ?? "";
@@ -1332,7 +1341,7 @@ class FormViaFormMainController extends CI_Controller
     public function formViaFormMainDelete()
     {
         // Validate CSRF token
-        validateCsrf("custom_csrf_token_view_controls");
+        //validateCsrf("custom_csrf_token_view_controls");
 
         // Validate module access
         $this->UrlAccessModel->validateModuleAccess();

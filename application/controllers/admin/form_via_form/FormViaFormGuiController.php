@@ -21,7 +21,7 @@ class FormViaFormGuiController extends CI_Controller
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
-        $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+        $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'] ?? null;
     }
 
     public function formViaFormGuiFlow()
@@ -178,8 +178,12 @@ class FormViaFormGuiController extends CI_Controller
     {
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
-        
+
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id,'create');
+
         $totalCountLists = $this->FormViaFormMainModel->formViaFormMainListCount(array("company_id" => $this->company_id, "module_id" => $this->module_id));
         if (!$fvf_main_form_id) {
 
@@ -423,7 +427,7 @@ class FormViaFormGuiController extends CI_Controller
         // echo '<pre>';print_r($_REQUEST);exit;
         $this->db->trans_start();
         $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
-        $flowdata = $this->input->post("flowdata");
+        $flowdata = $this->input->post("flowdata", FALSE);
         // $module_id_new = $this->input->post("module_id");
         $module_id_new = $this->module_id;
         clearstatcache();
@@ -436,6 +440,9 @@ class FormViaFormGuiController extends CI_Controller
             exit();
         endif;
         //End@kiran
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess(0,'create');
 
         foreach ($_POST['main_node'] as $key => $value) {
             //checking main form assign user
@@ -512,7 +519,7 @@ class FormViaFormGuiController extends CI_Controller
             $is_section_wise_audit = $_REQUEST['is_section_wise_audit'];
 
             $is_ncclose_mandatory = $_REQUEST['is_ncclose_mandatory'];
-            $secondary_form = $_REQUEST['secondary_form_name'][$key];
+            $secondary_form = $_REQUEST['secondary_form_name'][$key] ?? null;
             // @maulik@09092024 backscreen navigation issue
             $backScreen = $_REQUEST['backScreen'];
             // end@maulik

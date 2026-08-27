@@ -123,7 +123,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm"
                     action="<?= site_url(); ?>admin/web/formviaform/store-audit">
                     <input type="hidden" name="audit_view_type" value="<?=isset($_GET['view'])?$_GET['view']:''?>">
-                    <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                    <input type="hidden" name="csrf_token"
+                                                        value="<?= $this->security->get_csrf_hash(); ?>" />
                     <?php //@mitesh@15072026#LongBackUrlManagement - session fallback for hidden backbtn when query param omitted ?>
                     <input type="hidden" name="backbtn"
                         value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : (get_stored_audit_backbtn_encoded() ? get_stored_audit_backbtn_encoded() : '') ?>">
@@ -3608,8 +3609,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             //event.preventDefault();
 
             //Form Submission
-            // Gather form data
-            var formData = $("#fvfAuditForm").serialize();
+            // Gather form data — always send a single CSRF token synced with the cookie
+            var csrfToken = (typeof window.getCsrfHash === 'function')
+                ? window.getCsrfHash()
+                : $("#fvfAuditForm input[name=csrf_token]").first().val();
+            $("#fvfAuditForm input[name=csrf_token]").val(csrfToken);
+            var formDataArray = $("#fvfAuditForm").serializeArray().filter(function(item) {
+                return item.name !== 'csrf_token';
+            });
+            formDataArray.push({name: 'csrf_token', value: csrfToken});
+            var formData = $.param(formDataArray);
             // Get the form action URL dynamically
             var actionUrl = $("#fvfAuditForm").attr('action');
             // Perform the AJAX request
@@ -3641,7 +3650,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         // response = JSON.parse(response);
                         //console.log(response);
                         if (response.csrf_token) {
-                            $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
+                            $("#fvfAuditForm input[name=csrf_token]").val(response.csrf_token);
                         }
 
                         if (response.redirection_url) {
@@ -3665,14 +3674,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                     },
                     error: function(xhr, status, error) {
-                        // Handle AJAX errors
-                        // console.log(xhr);
-                        // console.log(status);
-                        // console.log(error);
-
-                        // swal.fire("An error occurred: " + error);
-                        swal.fire("Something went wrong! Please reload the page and try again");
-                        // Re-enable the buttons
+                        if (xhr.status === 403) {
+                            swal.fire("Session expired or access denied. Please reload the page and try again.");
+                        } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                            swal.fire(xhr.responseJSON.message);
+                        } else {
+                            swal.fire("Something went wrong! Please reload the page and try again");
+                        }
                         submitBtn.prop('disabled', false);
                         $("#draftBtn").prop('disabled', false);
                     }

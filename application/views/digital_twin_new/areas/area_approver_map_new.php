@@ -10,7 +10,7 @@
   }
 </style>
 <form method="post" action="<?=site_url();?>admin/digitaltwin/area_approver/store" enctype="multipart/form-data" id="submit_map">
-  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
   <input type="hidden" name="area_id" value="<?=$area_id;?>">
   <div class="modal-body">
       <div class="row">

@@ -394,6 +394,9 @@ class FormViaFormGuiNewController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         $this->data['fvf_main_form_id'] = $fvf_main_form_id;
         $this->data['module_id'] = $this->module_id;
         $this->data['reference_form_id'] = $this->input->get('reference_form_id');//@kiran@19062024
@@ -438,8 +441,8 @@ class FormViaFormGuiNewController extends CI_Controller
         }
 
         //@mitesh@30102024
-        $token = generate_csrf_token("custom_csrf_token_view_controls");
-        $this->data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_view_controls");
+        //$this->data['csrf'] = $token;
         $user_data = $this->session->userdata("is_user_logged_in");
         $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
         if (isset($selected_theme) && $selected_theme == 2) {
