@@ -90,11 +90,11 @@ $login_logo = $logo_data['login_logo'];
 
 				<div class="login-flash-wrap">
 					<?php $this->load->view("layout/flash_messages"); ?>
+					<div id="resetResponseDiv" style="display: none;"></div>
 				</div>
 
-				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/resetpassword_action" method="post" id="resetPassform">
-					<input type="hidden" name="token" value="<?= $token; ?>">
-					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
+				<form class="m-login__form m-form" action="#" method="post" id="resetPassform">
+					<input type="hidden" name="token" id="resetToken" value="<?= $token; ?>">
 					<div class="login-field-group">
 						<label class="login-field-label" for="password">New Password</label>
 						<div class="login-input-wrap">
@@ -134,7 +134,7 @@ $login_logo = $logo_data['login_logo'];
 					</div>
 
 					<div class="forgot-actions-row">
-						<button type="submit" class="login-submit-btn">Reset</button>
+						<button type="submit" class="login-submit-btn" id="resetSubmitBtn">Reset</button>
 						<a href="<?= site_url() ?>login" class="login-outline-btn">Cancel</a>
 					</div>
 				</form>
@@ -185,7 +185,7 @@ $login_logo = $logo_data['login_logo'];
 		var newPassword = $('#password').val();
 		var confirmPassword = $('#confirmpassword').val();
 		var passwordError = $('#confirm_password-error-container');
-		var submitButton = $('#resetPassform button[type="submit"]');
+		var submitButton = $('#resetSubmitBtn');
 
 		if (!confirmPassword) {
 			passwordError.text('').removeClass('password-match-error password-match-success').hide();
@@ -209,6 +209,82 @@ $login_logo = $logo_data['login_logo'];
 			submitButton.prop('disabled', false);
 		}
 	}
+
+	function showResetError(message) {
+		var iconSvg = '<path d="M8 5.5V8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11" r="0.75" fill="currentColor"/><path d="M8 1.5L14.5 13.5H1.5L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>';
+		var $banner = $('#resetResponseDiv');
+		$banner
+			.attr('class', 'sf-flash-banner sf-flash-banner--error')
+			.attr('role', 'alert')
+			.html(
+				'<div class="sf-flash-banner__body">' +
+					'<span class="sf-flash-banner__icon" aria-hidden="true">' +
+						'<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' + iconSvg + '</svg>' +
+					'</span>' +
+					'<p class="sf-flash-banner__message"></p>' +
+				'</div>' +
+				'<button type="button" class="sf-flash-banner__close" aria-label="Dismiss">&times;</button>'
+			);
+		$banner.find('.sf-flash-banner__message').text(message);
+		$banner.css({ display: 'flex', opacity: '', transform: '' });
+	}
+
+	$(document).ready(function () {
+		$('#resetPassform').on('submit', function (e) {
+			e.preventDefault();
+
+			var token = $('#resetToken').val();
+			var password = $('#password').val();
+			var confirmPassword = $('#confirmpassword').val();
+
+			if (!token || !password || !confirmPassword) {
+				showResetError('Please complete all fields.');
+				return;
+			}
+
+			if (password !== confirmPassword) {
+				showResetError('New password and confirm password do not match.');
+				return;
+			}
+
+			$('#resetSubmitBtn').prop('disabled', true);
+
+			$.ajax({
+				type: 'POST',
+				url: site_url + 'api/v1/auth/reset-password',
+				dataType: 'json',
+				data: {
+					token: token,
+					password: password,
+					confirm_password: confirmPassword
+				},
+				success: function (response) {
+					if (response.status === 'success') {
+						window.location.href = site_url + 'login?successMsg=' + encodeURIComponent(response.message);
+						return;
+					}
+
+					showResetError(response.message || 'Unable to reset password. Please try again.');
+					$('#resetSubmitBtn').prop('disabled', false);
+
+					if (response.message && response.message.indexOf('expired') !== -1) {
+						setTimeout(function () {
+							window.location.href = site_url + 'login';
+						}, 2500);
+					}
+				},
+				error: function (xhr) {
+					var response = xhr.responseJSON || {};
+					showResetError(response.message || 'An error occurred while resetting your password. Please try again.');
+					$('#resetSubmitBtn').prop('disabled', false);
+				}
+			});
+		});
+
+		$(document).on('click', '#resetResponseDiv .sf-flash-banner__close', function () {
+			$('#resetResponseDiv').hide();
+		});
+	});
 </script>
 <script type="text/javascript">
 	function checkIEbrowser() {

@@ -40,6 +40,7 @@
 						</style>
 						<!-- Add filter on date #vipin@05Apr2023 -->
 						<form action="">
+							<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" id="csrf_token_id">
 							<div class="datefilter row mb-3">
 								
 									<div class="col-md-2">

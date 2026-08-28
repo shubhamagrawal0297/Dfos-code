@@ -635,6 +635,7 @@ $font_color = "#45464E";
 									<?php if(isset($search_option) && $search_option == true) : ?>
 									<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel" data-menu-submenu-toggle="click" data-redirect="true" aria-haspopup="true">
 										<form action="javascript:void(0);">
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 											<button type="submit" class="sub_btn"><i class="fa fa-search"></i></button>
 									      <input type="text" class="search_txt" placeholder="Search.." name="search">
 									      

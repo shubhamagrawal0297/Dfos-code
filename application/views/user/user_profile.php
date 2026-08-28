@@ -505,6 +505,28 @@ switch ($edit_data->user_role) {
         justify-content: center;
     }
 
+    .mobile-verified-label-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .mobile-verified-label-icon {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: #16a34a;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    .mobile-verified-label-icon svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+
     .email-helper-text {
         font-size: 12px;
         color: #7e8299;
@@ -977,12 +999,38 @@ switch ($edit_data->user_role) {
 
                     <!-- //@kiran@24072026#mobileOtpLogin - Optional mobile number + country code -->
                     <div class="form-group mb-2 mt-4">
-                        <label class="profile-form-label" for="profile-mobile-number">Mobile number <span style="font-weight:400;color:#98a2b3;">(optional)</span></label>
+                        <label class="profile-form-label mobile-verified-label-wrap" for="profile-mobile-number">
+                            Mobile number
+                            <?php if (!empty($is_mobile_verified)): ?>
+                                <span class="mobile-verified-label-icon" title="Verified via mobile OTP login">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                    </svg>
+                                    Verified
+                                </span>
+                            <?php else: ?>
+                                <span style="font-weight:400;color:#98a2b3;">(optional)</span>
+                            <?php endif; ?>
+                        </label>
+                        <?php
+                            $profileCountryCode = !empty($edit_data->country_code) ? $edit_data->country_code : '';
+                            $profileMobileNumber = !empty($edit_data->mobile_number) ? $edit_data->mobile_number : '';
+                            $profileMobileVerified = !empty($is_mobile_verified);
+                        ?>
+                        <?php if ($profileMobileVerified): ?>
+                            <input type="hidden" name="country_code" value="<?= htmlspecialchars($profileCountryCode !== '' ? $profileCountryCode : '+91', ENT_QUOTES, 'UTF-8'); ?>">
+                            <input type="hidden" name="mobile_number" value="<?= htmlspecialchars($profileMobileNumber, ENT_QUOTES, 'UTF-8'); ?>">
+                            <input
+                                class="profile-form-input profile-form-input-disabled"
+                                type="text"
+                                id="profile-mobile-number"
+                                value="<?= htmlspecialchars($masked_mobile ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                readonly
+                                disabled
+                                title="Verified mobile number" />
+                            <p class="email-helper-text">Verified via mobile OTP login and cannot be changed.</p>
+                        <?php else: ?>
                         <div class="profile-mobile-input-row">
-                            <?php
-                                $profileCountryCode = !empty($edit_data->country_code) ? $edit_data->country_code : '';
-                                $profileMobileNumber = !empty($edit_data->mobile_number) ? $edit_data->mobile_number : '';
-                            ?>
                             <div class="country-code-picker profile-country-code-control" id="profile-country-picker">
                                 <input type="hidden" name="country_code" id="profile-country-code" value="<?= htmlspecialchars($profileCountryCode, ENT_QUOTES, 'UTF-8'); ?>" />
                                 <button type="button" class="country-code-trigger profile-country-code-trigger" aria-label="Country code" aria-haspopup="listbox" aria-expanded="false" disabled>
@@ -1010,6 +1058,7 @@ switch ($edit_data->user_role) {
                                 maxlength="15" />
                         </div>
                         <p class="email-helper-text">Used for mobile OTP login.</p>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -1042,7 +1091,7 @@ switch ($edit_data->user_role) {
                 </svg>
             </button>
         </div>
-        <form action="<?=site_url();?>admin/user/change-password-store" method="post" id="modalChangePasswordForm" novalidate>
+        <form action="<?=site_url();?>admin/user-new/change-password-store" method="post" id="modalChangePasswordForm" novalidate>
             <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             <?php if(isset($user_id)) { ?>
                 <input type="hidden" name="user_id" value="<?=$this->Sitefunction->encrypt($user_id);?>">

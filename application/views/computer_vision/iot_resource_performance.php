@@ -149,7 +149,7 @@ $this->load->view("layout/header"); ?>
 			<div class="modal-content">
 				<form name="limitForm" method="post" action="<?= site_url(); ?>admin/computervision/ComputerVisionController/manualHourDataStore">
 
-					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 					<div class="modal-header">
 						<h5 class="modal-title">

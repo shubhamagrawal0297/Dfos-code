@@ -525,12 +525,14 @@ $this->load->view("layout/header");
                             <tr>
                                 <th>
                                     <div class="sf-id-cell sf-id-cell--head">
+                                        <?php if ($isEditIconAvailable) { ?>
                                         <div class="m-checkbox-list">
                                             <label class="m-checkbox m-checkbox--brand">    
                                                 <input type="checkbox" class="checkAll rowCheckbox" id="checkAll" rel="" />
                                                 <span></span>
                                             </label>
                                         </div>
+                                        <?php } ?>
                                         <span class="sf-id-cell__label">ID</span>
                                     </div>
                                 </th>
@@ -654,6 +656,7 @@ $this->load->view("layout/header");
 <div class="modal hide fade sf-clone-modal" role="dialog" aria-labelledby="clone_chesheet_modal" aria-hidden="true" id="clone_chesheet_modal" data-backdrop="static" data-keyboard="false" aria-modal="true">
     <div class="modal-dialog modal-md" style="margin-top: 40px;">
         <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy">
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
             <div class="modal-content modal-content-560width sf-clone-modal__content">
                 <div class="modal-header sf-clone-modal__header">
                     <div class="sf-clone-modal__header-inner">
@@ -1388,12 +1391,12 @@ $this->load->view("layout/header");
                             <span>Remove Users</span>
                         </button>
                     `);
-                <?php } ?>
 
-                $btnContainer.append(
-                    '<a href="javascript:void(0)" class="sf-action-btn sf-action-btn--qr" rel="0" data-id="10" id="qrcode-btn">' +
-                    '<img src="' + site_url + 'assets/image_used/Group 1181.svg" alt=""> QR Code PDF</a>'
-                );
+                    $btnContainer.append(
+                        '<a href="javascript:void(0)" class="sf-action-btn sf-action-btn--qr" rel="0" data-id="10" id="qrcode-btn">' +
+                        '<img src="' + site_url + 'assets/image_used/Group 1181.svg" alt=""> QR Code PDF</a>'
+                    );
+                <?php } ?>
                 //end@mitesh@04052026#BulkAddRemoveMainFormUsers
 
                 wrapSfDataTableFooter('#sample_1');
@@ -1469,6 +1472,7 @@ $this->load->view("layout/header");
                     render: function(data, type, detail, meta) {
                         var html_action = '<div class="sf-id-cell">';
                         if (detail.fvf_main_form_id) {
+                                <?php if ($isEditIconAvailable) { ?>
                                 html_action += `
                                 <div class="m-checkbox-list">
                                     <label class="m-checkbox m-checkbox--brand">
@@ -1476,6 +1480,7 @@ $this->load->view("layout/header");
                                         <span></span>
                                     </label>
                                 </div>`; //@mitesh@04052026#BulkAddRemoveMainFormUsers - value attribute added
+                                <?php } ?>
                         }
                         html_action += `<span class="sf-id-cell__id">${detail.fvf_main_form_id}</span>`;
 

@@ -719,6 +719,17 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 
 <!-- // start@mitesh@28042025#filter_btn_ttm -->
 <script>
+	function withTtmCsrfToken(postData) {
+		var hash = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : '';
+		if (typeof window.applyCsrfToPostData === 'function') {
+			return window.applyCsrfToPostData(postData, hash);
+		}
+		postData = postData || {};
+		postData.csrf_token = hash;
+		return postData;
+	}
+	window.withTtmCsrfToken = withTtmCsrfToken;
+
 	function parseAuditFilterDate(str) {
 		if (!str) return null;
 		var parts = String(str).split('-');

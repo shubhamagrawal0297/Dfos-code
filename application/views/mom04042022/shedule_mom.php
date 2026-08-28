@@ -88,7 +88,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/mom/insert" id="momInsert" novalidate>
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <?php if(isset($mom_id)) { ?>
                         <input type="hidden" name="mom_id" value="<?=$mom_id;?>">

@@ -861,6 +861,16 @@ Class FormViaFormScheduleModel extends CI_Model
                 }
             }
             //end@kiran@19082025
+
+            //@kiran@26082026 - Schedule Calendar: API flag to control Start Audit button visibility (Pending on today OR daily completed with remaining audits)
+            $return_response['show_start_audit_btn'] = 0;
+            if (
+                ($return_response['schedule_audit_status'] == 'Pending' && $date == $todayDate)
+                || ($return_response['schedule_audit_status'] == 'Completed' && $return_response['is_daily_frequency'] == 1)
+            ) {
+                $return_response['show_start_audit_btn'] = 1;
+            }
+            //end@kiran@26082026
             
             //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button ////@kiran@22122025 - Bug :-Once pm (schedule) done reschedule option should not be visible or clickable
             $return_response['reschedule_data'] = null;
