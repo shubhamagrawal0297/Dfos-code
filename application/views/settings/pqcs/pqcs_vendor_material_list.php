@@ -57,6 +57,26 @@ $this->load->view('layout/header');
         background: #fee2e2;
         color: #991b1b;
     }
+    .sf-workflow-create-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 14px;
+        border: 1px solid #2563eb;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .sf-workflow-create-btn:hover:not(:disabled) {
+        background: #2563eb;
+        color: #ffffff;
+    }
+    .sf-workflow-create-btn:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
     .sf-vc-switch {
         position: relative;
         display: inline-block;
@@ -232,6 +252,7 @@ $this->load->view('layout/header');
                                 <th>Plant</th>
                                 <th>Material Name</th>
                                 <th>Part Name</th>
+                                <th>Workflow</th>
                                 <th>Status</th>
                                 <th class="pqcs-toggle-head">Active / InActive</th>
                                 <th>Created At</th>
@@ -521,6 +542,71 @@ $this->load->view('layout/header');
         });
     });
 
+    $(document).on('click', '.pqcs-create-workflow-btn', function() {
+        var $btn = $(this);
+        var recordId = $btn.data('id');
+
+        var popupHtml = ''
+            + '<div class="sf-status-popup">'
+            + '  <div class="sf-status-popup__icon is-enable">&#43;</div>'
+            + '  <span class="sf-status-popup__badge is-enable">PQCS Workflow</span>'
+            + '  <h3 class="sf-status-popup__title">Create workflow?</h3>'
+            + '  <p class="sf-status-popup__text">A PQCS workflow will be created for this record and the bot will be triggered.</p>'
+            + '</div>';
+
+        Swal.fire({
+            html: popupHtml,
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Create',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#10b981',
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: { popup: 'sf-status-swal sf-status-swal-confirm' }
+        }).then(function(result) {
+            if (!result.isConfirmed) {
+                return;
+            }
+
+            $btn.prop('disabled', true).text('Creating...');
+
+            $.ajax({
+                type: 'POST',
+                url: site_url + 'admin/pqcs/vendor-material/create-workflow',
+                data: {
+                    id: recordId,
+                    csrf_token: csrf_token
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Workflow Created',
+                            text: response.message,
+                            customClass: { popup: 'sf-status-swal sf-status-swal-result' }
+                        }).then(function() {
+                            $('#sample_1').DataTable().ajax.reload(null, false);
+                        });
+                    } else {
+                        $btn.prop('disabled', false).text('Create Workflow');
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Unable to Create',
+                            text: response.message,
+                            customClass: { popup: 'sf-status-swal sf-status-swal-result' }
+                        });
+                    }
+                },
+                error: function() {
+                    $btn.prop('disabled', false).text('Create Workflow');
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'Unable to create the workflow.' });
+                }
+            });
+        });
+    });
+
     $(document).on('change', '.pqcs-material-status-toggle', function() {
         var $toggle = $(this);
         var previousChecked = !$toggle.prop('checked');
@@ -602,13 +688,14 @@ $this->load->view('layout/header');
             wrapSfDataTableFooter('#sample_1');
         },
         columnDefs: [
-            { targets: 5, className: 'pqcs-toggle-cell' }
+            { targets: 6, className: 'pqcs-toggle-cell' }
         ],
         columns: [
             { data: 'scp_vendor' },
             { data: 'plant' },
             { data: 'material' },
             { data: 'part_name' },
+            { data: 'workflow_html' },
             { data: 'status_html' },
             { data: 'status_toggle' },
             { data: 'created_at' },

@@ -210,7 +210,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                                 'main_form' => $main_form->main_form,
                                                 'secondary_forms' => $main_form->secondary_forms,
                                                 'dynamic_labels' => $dynamic_labels,
-                                                'call_from' => 'audit_screen'
+                                                'call_from' => 'audit_screen',
+                                                'linkedPQCSForms' => $linkedPQCSForms //@mitesh17032026#PQCSLinkage
                                             ]); ?>
                                             <!-- /.@mitesh@21062024-ttm_secondary_form_view-bind common view for main form details -->
                                         </div>
@@ -3651,7 +3652,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             ?>
                             if(!isPreviewButtonClicked)
                             {
-                            swal.fire("Please click on the 'Preview' button to view all section answers.");
+                            swal.fire("<?= $confirmation_message ?>");
                             return false;
                             }
                             else
@@ -4767,6 +4768,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 </script>
+<!-- //@mitesh@09042026#preview-all-sections -->
 <!-- @Nilesh@15052026## marked as N/A if section is fully marked -->
 <script>
     var is_mark_na_clicked = "<?= $is_mark_na ?? 0 ?>";
@@ -4782,6 +4784,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     });
 </script>
+<!-- //end@mitesh@09042026#preview-all-sections -->
+
 <!-- @end@Nilesh -->
 <?php
 //JS code for setup infra

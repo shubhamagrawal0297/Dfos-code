@@ -689,7 +689,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         ** @mitesh@10092025#PassAlarmIdInQuestionListAPI - Added alarm_id in question list api
         */
 
-        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit_api&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn&is_audit_edit=$is_audit_edit"; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: pass is_draft_audit_api and is_audit_edit to questions API for loading saved answers on edit
+        $pqcs_id = $this->input->get("pqcs_id");//@mitesh@30052026#PassPQCSIDINAPI
+        $schedule_id = $this->input->get("schedule_id");//@mitesh@30052026#PassScheduleIDINAPI
+        $audit_id = $this->input->get("audit_id");//@mitesh@30052026#PassScheduleIDINAPI
+        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit_api&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn&is_audit_edit=$is_audit_edit&pqcs_id=$pqcs_id&schedule_id=$schedule_id&audit_id=$audit_id"; //@mitesh@17062026#AuditEditLoadPreviousAnswers - pass edit draft flag + edit marker and keep pqcs/schedule/audit ids
+
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         if (empty($apidata) || !is_object($apidata) || empty($apidata->section_data) || empty($apidata->other_data)) {
@@ -970,26 +974,31 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $showPreviewButton = $other_data->show_preview_button;
         $data['submit_button_label'] = $other_data->submit_button_label;
         $data['save_as_draft_button_label'] = $other_data->save_as_draft_button_label;
-        
+        $isInformationForm = isset($mainFormlist->is_informationform) && (int) $mainFormlist->is_informationform === 1;
+        $data['showConfirmationOnLastSectionSubmit'] = !$isInformationForm && !empty($other_data->show_confirmation_on_last_section_submit);//@mitesh@28052026#PreviewMandatoryFlag
+        $data['confirmation_message'] = $other_data->confirmation_message ?? '';//@mitesh@28052026#PreviewMandatoryFlag
+
         if($fvf_main_audit_id)
         {
-            $showConfirmationOnLastSectionSubmit = false;
-
             $totalSections = $this->Sitefunction->get_total_sections($fvf_main_form_id);
             $data['totalSections'] = $totalSections;
             $totalAuditedSections = $this->Sitefunction->get_total_audited_sections($fvf_main_audit_id);
             $data['totalAuditedSections'] = $totalAuditedSections;
-            if($totalSections == $totalAuditedSections+1)
+            if(!$isInformationForm && !$data['showConfirmationOnLastSectionSubmit'] && $totalSections == $totalAuditedSections+1)
             {
                 $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . (int) $fvf_main_form_id . "' )")->row();
                 $moduleDepartment = $moduleDepartment ? $moduleDepartment->module_department : null;
                 if($_SERVER['HTTP_HOST'] == HERO_URL && in_array($moduleDepartment, [2]))#2=PQCS Vendor in Hero
                 {
-                    $showConfirmationOnLastSectionSubmit = true;
+                    $data['showConfirmationOnLastSectionSubmit'] = true;
+                    if(empty($data['confirmation_message']))
+                    {
+                        $data['confirmation_message'] = "Please click on the 'Preview' button to view all section answers.";
+                    }
                 }
             }
-            $data['showConfirmationOnLastSectionSubmit'] = $showConfirmationOnLastSectionSubmit;
         }
+
         $data['showPreviewButton'] = $showPreviewButton;
 
         //end@mitesh@10042026#preview-all-sections

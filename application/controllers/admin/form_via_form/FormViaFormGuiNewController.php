@@ -3,7 +3,6 @@
 
 class FormViaFormGuiNewController extends CI_Controller
 {
-
     public function __construct()
     {
         parent::__construct();
@@ -71,9 +70,11 @@ class FormViaFormGuiNewController extends CI_Controller
             );
         }
 
-        $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = '" . $this->module_id . "'")->row();
-        $this->data['module_department'] = $moduleDepartment->module_department;
+        $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = ".$this->module_id)->row();
+        $moduleDepartment = $moduleDepartment->module_department;
 
+        $this->data['moduleDepartment'] = $moduleDepartment;
+       
         if (isset($selected_theme) && $selected_theme == 2) {
             $this->load->view('form_via_form/gui/form_via_form_flow_new', $this->data);
         } else {
@@ -180,6 +181,9 @@ class FormViaFormGuiNewController extends CI_Controller
         $module_flow_id = $this->input->get('module_flow_id');
         $reference_form_id = $this->input->post('reference_form_id');
 
+        $department = "Select department from users where user_id=".$this->user_id;
+        $department = $this->db->query($department)->row();
+        $department = isset($department->department)?$department->department:"";
 
         // Get total records
         $arg_total = [
@@ -188,6 +192,7 @@ class FormViaFormGuiNewController extends CI_Controller
             "user_id" => $this->user_id,
             "is_total" => 1,
             "user_role" => $this->user_role,
+            "department" => $department
         ];
         $totalRecords = $this->FormViaFormMainModel->formViaFormNewMainGuiTypeListNew($arg_total, $sort_order, $reference_form_id);
 
@@ -201,6 +206,7 @@ class FormViaFormGuiNewController extends CI_Controller
             "start" => $start,
             "user_id" => $this->user_id,
             "user_role" => $this->user_role,
+            "department" => $department
         ];
         $formList = $this->FormViaFormMainModel->formViaFormNewMainGuiTypeListNew($arg_main, $sort_order, $reference_form_id);
         // Get filtered data
@@ -263,7 +269,8 @@ class FormViaFormGuiNewController extends CI_Controller
                 "clone_remark" => $value->clone_remark, //@pravesh@29052024 - For clone remark
                 "upload_excel" => true, //@pravesh@12062024 - Upload excel
                 "is_schedule_node_connected" => $isScheduleNodeConnected ? true : false, // // @Maulik@17062024 - check if schedule node is connected
-                "is_sendtomaster" => $value->is_sendtomaster // @Maulik@18122024 -##issendtomaster
+                "is_sendtomaster" => $value->is_sendtomaster, // @Maulik@18122024 -##issendtomaster
+                "pqcs_linked_with" => $value->pqcs_linked_with //@mitesh@16032026#PQCSLinkage
             );
 
             //@kiran@23052024#informationForm
@@ -623,6 +630,15 @@ class FormViaFormGuiNewController extends CI_Controller
         // $this->load->view("reason_master/model/model_qr_code_pdf",$this->data);
     }
     /*end*/
+
+    //@mitesh@09022026#WorflowVersioning
+    public function isPreviousVesrionRejected()
+    {
+        $form_id = $this->input->get('formId');
+        $previous_version_status = $this->FormViaFormMainModel->isPreviousVesrionRejected($form_id);
+        echo json_encode(['status'=>$previous_version_status]);
+
+    }
 
     // @Nilesh@20032026##-secondary-form list view
     public function secondaryFormList($fvf_main_form_id){
