@@ -5808,7 +5808,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $arg['fvf_main_form_id'];
         $heroUrl = HERO_URL; // Assuming HERO_URL is defined as a constant
         $boldReportSite1URL = "https://xreport.dfos.co/reporting/site/site1";
-        $heroUrl.=strpos($_SERVER['REQUEST_URI'], 'hero_qa')?'/hero_qa':'dfos';
+        $heroUrl.=strpos($_SERVER['REQUEST_URI'], 'hero_qa')?'/hero_qa':'/dfos';
         // echo current_url();
         // die;
         if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')

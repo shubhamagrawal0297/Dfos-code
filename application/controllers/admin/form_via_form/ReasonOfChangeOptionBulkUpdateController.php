@@ -752,8 +752,6 @@ class ReasonOfChangeOptionBulkUpdateController extends CI_Controller
                             'scoring_step_range' => 0,
                             'image_attachment_mandatory' => 0,
                             'remark_label' => '',
-                            'past_days' => 0,
-                            'future_days' => 0,
                             'created_at' => $now,
                             'updated_at' => self::NOT_DELETED,
                             'deleted_at' => self::NOT_DELETED,
