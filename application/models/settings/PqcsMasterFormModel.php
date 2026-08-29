@@ -447,6 +447,9 @@ class PqcsMasterFormModel extends CI_Model {
     private function cloneMasterForm($masterFormId, $moduleId, $checkSheetName, $rowId) {
         $session = $this->session->userdata('is_user_logged_in');
         $companyData = $this->session->userdata('company_data');
+        $prevDebug = $this->db->db_debug;
+        // Deadlock on pqcs_linked_with remap must fail this row only, not abort the whole HTTP run
+        $this->db->db_debug = false;
 
         $this->db->trans_start();
 
@@ -475,9 +478,11 @@ class PqcsMasterFormModel extends CI_Model {
                 throw new Exception($cloned['message'] ?? 'Transaction failed. Changes rolled back.');
             }
 
+            $this->db->db_debug = $prevDebug;
             return (int) $cloned['new_form_id'];
         } catch (Exception $e) {
             $this->db->trans_rollback();
+            $this->db->db_debug = $prevDebug;
             log_message('error', 'PQCS master form clone failed for ID#' . $rowId . ' - ' . $e->getMessage());
             return 0;
         }

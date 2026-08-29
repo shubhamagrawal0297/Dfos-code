@@ -36,6 +36,8 @@ class PqcsController extends CI_Controller
     //vendor material listing can reuse it, and the clone mail bot is triggered for the created forms
     public function generateMasterForms()
     {
+        set_time_limit(0);
+        ini_set('memory_limit', '512M');
         $this->load->model('settings/PqcsMasterFormModel');
 
         $ids = $_GET['ids'] ?? '';
