@@ -48,12 +48,23 @@ class PqcsMasterFormModel extends CI_Model {
      * @return array<int,object>
      */
     public function getPendingRowsByIdRange($from, $to) {
-        return $this->db->from(self::TABLE)
+        $this->db->from(self::TABLE)
             ->where('deleted_at IS NULL', null, false)
-            ->where('is_workflow_created', 0)
             ->where('id >=', (int) $from)
-            ->where('id <=', (int) $to)
-            ->order_by('id', 'ASC')
+            ->where('id <=', (int) $to);
+
+        // Only rows that generate-master-forms has not attempted yet.
+        // is_workflow_created is not used here: older created rows still have run_status = 0.
+        if ($this->hasRunStatusColumn()) {
+            $this->db->group_start()
+                ->where('run_status', 0)
+                ->or_where('run_status IS NULL', null, false)
+                ->group_end();
+        } else {
+            $this->db->where('is_workflow_created', 0);
+        }
+
+        return $this->db->order_by('id', 'ASC')
             ->get()
             ->result();
     }
@@ -79,6 +90,7 @@ class PqcsMasterFormModel extends CI_Model {
 
         foreach ((array) $rows as $row) {
             $rowResult = $this->generateForRow($row);
+            $this->markRowRun((int) $row->id, $rowResult['message']);
             $result['messages'][] = $rowResult['message'];
 
             if ($rowResult['status'] === 'created') {
@@ -495,5 +507,28 @@ class PqcsMasterFormModel extends CI_Model {
             'status' => 'failed',
             'message' => 'ID#' . $rowId . ' #' . $reason,
         );
+    }
+
+    /**
+     * Records that generate-master-forms attempted this row. Does not change clone/skip/fail rules.
+     */
+    private function markRowRun($rowId, $message) {
+        if (!$rowId || !$this->hasRunStatusColumn()) {
+            return;
+        }
+
+        $this->db->where('id', (int) $rowId)->update(self::TABLE, array(
+            'run_status' => 1,
+            'run_log' => (string) $message,
+        ));
+    }
+
+    private function hasRunStatusColumn() {
+        static $exists = null;
+        if ($exists === null) {
+            $exists = $this->db->field_exists('run_status', self::TABLE);
+        }
+
+        return $exists;
     }
 }
