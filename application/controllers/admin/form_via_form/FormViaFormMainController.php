@@ -584,6 +584,9 @@ class FormViaFormMainController extends CI_Controller
 
         //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
         $allow_main_auditor_secondary_edit = $this->input->post("allow_main_auditor_secondary_edit");
+        
+        //@mitesh@05052026#PreviewMandatoryFlag
+        $is_preview_mandatory = $this->input->post("is_preview_mandatory");
 
         // @Nilesh@01062026## - watermark for date time and location
         $is_watermark_datetime = $this->input->post("is_watermark_datetime");
@@ -670,6 +673,9 @@ class FormViaFormMainController extends CI_Controller
 
             //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
             $array_up['allow_main_auditor_secondary_edit'] = $allow_main_auditor_secondary_edit ? 1 : 0;
+            
+            //@mitesh@05052026#PreviewMandatoryFlag
+            $array_up['is_preview_mandatory'] = $is_preview_mandatory ? 1 : 0;
 
             $array_up['is_watermark_datetime'] = $is_watermark_datetime ? 1 : 0;
             $array_up['is_watermark_location'] = $is_watermark_location ? 1 : 0;
@@ -1357,6 +1363,24 @@ class FormViaFormMainController extends CI_Controller
         }
 
         $this->db->trans_start(); # Start Transaction
+
+        //@mitesh@20032026#When Delete Verison its linked PQCS should be revert to the previous one
+        if($_SERVER['HTTP_HOST'] == HERO_URL)
+        {
+            $this->db->query("UPDATE form_via_form_main_forms 
+                SET pqcs_linked_with = (
+                    SELECT t.fvf_main_form_id 
+                    FROM (
+                        SELECT fvf_main_form_id 
+                        FROM form_via_form_main_forms 
+                        WHERE clone_reference_id = {$id} 
+                        ORDER BY fvf_main_form_id DESC 
+                        LIMIT 1
+                    ) AS t
+                ) 
+                WHERE pqcs_linked_with = {$id}
+            ");
+        }
 
         # Activity Log
         $logData = [

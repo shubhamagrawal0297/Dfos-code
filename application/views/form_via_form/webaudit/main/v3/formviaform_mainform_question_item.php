@@ -904,6 +904,13 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         data-sectionkey = section repeat number
                         data-question-id = question id added                        
                     */
+
+                    //@mitesh17032026#PQCSLinkage
+                    $selectedOptionId = "";    
+                    if($_SERVER['HTTP_HOST'] == HERO_URL && isset($_GET['acceptance_form_id']))
+                    {
+                        $selectedOptionId = $_GET['acceptance_form_id'];
+                    }
                     
                     $allowApiMultipleSelect = isset($value->allow_multiple_select)? $value->allow_multiple_select: 0; //@mitesh@03022026#ApiMultipleSelect
                     $allowMultiple = $allowApiMultipleSelect ? 'multiple' : ''; //@mitesh@03022026#ApiMultipleSelect
@@ -992,6 +999,12 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 $apiDefaultOptionAssigned = true;
                             }
                             $selected = ($queAnswer && in_array($value_op->fvf_main_field_option_name, $queAnswerArr)) ? 'selected' : '';
+                            
+                            //@mitesh@17032026#ForSendForAcceptanceInHero-Via PQCS
+                            if($selectedOptionId && $value_op->fvf_main_field_option_id == $selectedOptionId)
+                            {
+                                $selected = 'selected';
+                            }
                         ?>
                             <option
                                 data-optionid='<?= $value_op->fvf_main_field_option_id ?>'
@@ -2194,7 +2207,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
             if ($value->fvf_main_field_image) { //Image Reference 
             ?>
                 <div class="ques-img mt-3 ml-3">
-                    <img title="Question Image" src="<?= $value->fvf_main_field_image; ?>" style="max-width: 90%;" class="mb-3">
+                    <img title="Click here to preview Question Image" onclick="showDetails('<?= $value->fvf_main_field_image; ?>')" src="<?= $value->fvf_main_field_image; ?>" style="max-width: 90%;" class="mb-3 cursor-pointer">
                 </div>
             <?php } ?>
 

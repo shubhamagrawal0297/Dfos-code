@@ -2064,6 +2064,7 @@ $route['admin/formviaform/form/clone/(:num)'] = 'admin/form_via_form/FormViaForm
 //$route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormCloneNewController/cloneFormNew'; //@kiran@20072026 - Line commented to use new workflow clone controller
 $route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormWorkflowCloneController/cloneChecksheet'; //@kiran@20072026 - Line added to use new workflow clone controller
 $route['admin/formviaform/form/clone-users'] = 'admin/form_via_form/FormWorkflowCloneController/getUsersList'; //@kiran@20072026 - Line added to use new workflow clone controller
+$route['admin/formviaform/form/bulk-convert-workflow-versions'] = 'admin/form_via_form/FormWorkflowCloneController/bulkConvertWorkflowVersions'; //@mitesh@21082026#WorkflowIntegerVersionBulk
 //end
 
 /* Form via form Advanced MTBF report */
@@ -3956,6 +3957,9 @@ $route['admin/formviaform/report/bot-retrigger/(:num)/(:num)/(:num)'] = "admin/f
 #@Nilesh@11112025#parameter sorting - re-order set
 $route['admin/machine/parameter/order/(:num)'] = "admin/computervision/ComputerVisionController/sortParameter/$1";
 
+#@mitesh@25082026#PqcsVendorMaterialBot
+$route['api/v3/pqcs/generate-master-forms/(:num)'] = "api/v3/pqcs/GenerateMasterForms/run/$1";
+
 #@mitesh@20112025#QueueJobWorkerAPI
 $route['api/v3/queue-job-worker/(:num)'] = "api/v3/job-worker/ManageFvfCombined/run/$1";
 $route['api/v3/queue-job-worker/process-missed-audits'] = "api/v3/job-worker/ManageFvfCombined/processMissedAudits"; //@mitesh@13022026
@@ -4020,6 +4024,28 @@ $route['api/v3/formviaform/task-to-me/get-area-list'] = 'api/v3/formviaform/Form
 // @Nilesh@19022026## access file if user login 
 $route['query/view_file/(:any)'] = "admin/DataApiController/view_file/$1";
 
+//@mitesh@19022026#PQCSConfirmation
+$route['admin/form_via_form/main/pqcs/confirmation'] = "admin/form_via_form/FormViaFormMainQuestionController/pqcsConfirmation";
+
+//@mitesh@22082026#QavChecklistOptionBulkUpdate
+$route['admin/formviaform/qav-checklist/bulk-update-options'] = "admin/form_via_form/QavChecklistOptionBulkUpdateController/bulkUpdateOptions";
+
+//@mitesh@26082026#QavChecklistTraceabilityQuestionBulkUpdate
+$route['admin/formviaform/qav-checklist/bulk-add-traceability-questions'] = "admin/form_via_form/QavChecklistTraceabilityQuestionBulkUpdateController/bulkAddQuestions";
+
+//@mitesh@26082026#PqcsAcceptanceL2ExcelAudit
+$route['admin/formviaform/pqcs-acceptance-l2/submit-from-excel'] = "admin/form_via_form/PqcsAcceptanceL2ExcelAuditController/submitFromExcel";
+
+//@mitesh@24082026#ReasonOfChangeOptionBulkUpdate
+$route['admin/formviaform/reason-of-change/bulk-update-options'] = "admin/form_via_form/ReasonOfChangeOptionBulkUpdateController/bulkUpdateOptions";
+
+//@mitesh@27082026#PqcsVendorFieldNaRncBulkUpdate
+$route['admin/formviaform/pqcs-vendor/bulk-update-na-rnc-not-audited'] = "admin/form_via_form/PqcsVendorFieldNaRncBulkUpdateController/bulkUpdate";
+
+//@mitesh@06032026#GenerateMasterForms
+$route['admin/pqcs/generate-master-forms'] = "admin/form_via_form/PqcsController/generateMasterForms";
+$route['admin/pqcs/save-linkage'] = "admin/form_via_form/PqcsController/saveLinkage";
+$route['api/v3/pqcs/get-linked-forms'] = "admin/form_via_form/PqcsController/getLinkedForms";
 //@mitesh@12022026
 $route['api/v3/schedule-job-worker/process-missed-schedule'] = "api/v3/job-worker/ManageScheduleJobWorker/processMissedSchedules"; //@mitesh@13022026
 
@@ -4101,6 +4127,7 @@ $route['admin/pqcs/vendor-material/list'] = 'admin/settings/pqcs/PqcsVendorMater
 $route['admin/pqcs/vendor-material/list-filter'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/listFilter';
 $route['admin/pqcs/vendor-material/store'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/store';
 $route['admin/pqcs/vendor-material/update-status'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/updateStatus';
+$route['admin/pqcs/vendor-material/create-workflow'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/createWorkflow'; //@mitesh@25082026#PqcsVendorMaterialBot
 $route['admin/pqcs/vendor-material/export'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/exportExcel';
 $route['admin/pqcs/vendor-material/import'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/importExcel';
 $route['admin/pqcs/vendor-material/template'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/downloadTemplate';

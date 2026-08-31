@@ -561,7 +561,7 @@ $this->load->view("layout/header");
                                         <label class="m-radio d-block mb-1">
                                             <input type="radio" name="workflow_status" value="5"
                                                 <?= $workflow_approve_status == 5 ? 'checked' : '' ?>>
-                                            Pending at Approver 1
+                                            <?=($_SERVER['HTTP_HOST'] == HERO_URL) ? 'Pending at HMCL Approver' : 'Pending at Approver 1'?>
                                             <span></span>
                                         </label>
                                         <label class="m-radio d-block mb-1">
@@ -612,6 +612,12 @@ $this->load->view("layout/header");
                                             <input type="radio" name="workflow_status" value="11"
                                                 <?= $workflow_approve_status == 11 ? 'checked' : '' ?>>
                                             NPD QAV
+                                            <span></span>
+                                        </label>
+                                        <label class="m-radio d-block mb-1">
+                                            <input type="radio" name="workflow_status" value="14"
+                                                <?= $workflow_approve_status == 14 ? 'checked' : '' ?>>
+                                            Hold
                                             <span></span>
                                         </label>
                                     </div>

@@ -545,6 +545,13 @@ $this->load->view("layout/header");
                                         NPD QAV
                                     </label>
                                 </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="workflow_status" id="hold"
+                                        value="14" <?= $workflow_approve_status == 14 ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="hold">
+                                        Hold
+                                    </label>
+                                </div>
 
                                 <!-- end -->
                             </div>
