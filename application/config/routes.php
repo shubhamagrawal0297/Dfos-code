@@ -1820,7 +1820,7 @@ $route['admin/company/job/add'] = 'admin/company/CompanyController/addJobs';
 $route['admin/company/job/view'] = 'admin/company/CompanyController/jobView';
 $route['admin/company/job/type/add'] = 'admin/company/CompanyController/addJobType';
 $route['admin/company/user/list'] = 'admin/company/CompanyController/companyUserList';
-$route['admin/company/in-active/delete'] = 'admin/company/CompanyController/deleteCompanyData'; //@mitesh@29102024 - Delete inactive company
+//$route['admin/company/in-active/delete'] = 'admin/company/CompanyController/deleteCompanyData'; //@mitesh@29102024 - Delete inactive company //@kiran@31082026#deleteCompanyData - Disable delete company data functionality
 
 //route for industries
 $route['admin/industry/list'] = 'admin/company/CompanyController/industryList';
