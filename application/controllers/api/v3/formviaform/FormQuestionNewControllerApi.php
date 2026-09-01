@@ -220,7 +220,10 @@ class FormQuestionNewControllerApi extends REST_Controller
             //@kiran@02092025#isrepeatquestion - Repeat Question Button
             $fvf_main_field_id = trim($this->input->get("fvf_main_field_id"));
             $fvf_main_field_id_repeatqn = $fvf_main_field_id;
-
+            $pqcs_id = trim($this->input->get("pqcs_id"));//@mitesh@30052026#PassPQCSIDINAPI
+            $schedule_id = trim($this->input->get("schedule_id"));//@mitesh@30052026#PassScheduleIDINAPI
+            $audit_id = trim($this->input->get("audit_id"));//@mitesh@30052026#PassScheduleIDINAPI
+            
             $param_req = ['user_id', 'fvf_main_form_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'get');
             if ($param_error):
@@ -595,8 +598,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                             $api_url .= '&fvf_form_id=' . ($fvf_main_form_id); // @mitesh@18092025#PassAlarmIdInQuestionListAP
                             $api_url .= '&alarm_id=' . ($alarm_id); // @mitesh@10092025#PassAlarmIdInQuestionListAP
                             $api_url .= '&fvf_main_audit_id=' . $fvf_main_audit_id; // @maulik@15042025 - ##linked_mainaudit_id
+                            $api_url .= '&pqcs_id=' . $pqcs_id; // @mitesh@30052026#PassPQCSIDINAPI
+                            $api_url .= '&schedule_id=' . $schedule_id; // @mitesh@30052026#PassScheduleIDINAPI
+                            $api_url .= '&audit_id=' . $audit_id; // @mitesh@30052026#PassScheduleIDINAPI
                             $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
                         // end
+
+                        log_message('error', 'api_url == : ' . $api_url);
                         // $apiArg = array("api_url" => $question->api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
                         $apitype_data = $this->FormViaFormMainModel->getAnswerApiTypeQuestionDataApi($apiArg);
                         $field_options = $apitype_data;
@@ -750,6 +758,23 @@ class FormQuestionNewControllerApi extends REST_Controller
             $infra_label = $this->Sitefunction->infraLabels(array("company_id" => $formData->company_id, "label_type" => "infra"));
 
             // @maulik@18072024 - show default text based on is_fvf_main_proxydate value in other_data
+            $showConfirmationOnLastSectionSubmit = 0; //@mitesh@28052026#PreviewMandatoryFlag
+            $confirmationMessage = "";//@mitesh@28052026#PreviewMandatoryFlag
+
+            if($fvf_main_audit_id && empty($formData->is_informationform) && isset($formData->is_preview_mandatory) && $formData->is_preview_mandatory==1 && $formData->show_preview_button)
+            {
+                $totalSections = $this->Sitefunction->get_total_sections($fvf_main_form_id);
+                $totalAuditedSections = $this->Sitefunction->get_total_audited_sections($fvf_main_audit_id);
+                if($totalSections == $totalAuditedSections+1)
+                {   
+                    //@mitesh@05052026#PreviewMandatoryFlag
+                    if($formData && isset($formData->is_preview_mandatory) && $formData->is_preview_mandatory==1)
+                    {
+                        $showConfirmationOnLastSectionSubmit = 1;
+                        $confirmationMessage = "Please click on the 'Preview' button to view all section answers.";
+                    }
+                }
+            }
 
             $other_data = (object) array(
                 "fvf_main_form_id" => $fvf_main_form_id,
@@ -814,6 +839,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                 'is_audit_question_flag_count' => $formData->is_audit_question_flag_count ?? 0, //@Nilesh@29052026##added to show RNC & NA count
                 'submit_button_label' => !empty($formData->submit_button_label)?$formData->submit_button_label:'Submit',//@mitesh@08052026#AuditScreenSettings
                 'save_as_draft_button_label' => !empty($formData->save_as_draft_button_label)?trim($formData->save_as_draft_button_label):'Save as draft',//@mitesh@08052026#AuditScreenSettings
+                'is_preview_mandatory' => isset($formData->is_preview_mandatory) ? $formData->is_preview_mandatory : 0,
+                'show_confirmation_on_last_section_submit' => $showConfirmationOnLastSectionSubmit,//@mitesh@28052026#PreviewMandatoryFlag
+                'confirmation_message' => $confirmationMessage,//@mitesh@28052026#PreviewMandatoryFlag
                 'edit_option_disable' => isset($formData->edit_option_disable) ? (int)$formData->edit_option_disable : 0 //@mitesh@31072026#AuditEditQuestionLevelLock - form-level flag for audit-edit question lock
             );
 

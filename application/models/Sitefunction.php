@@ -449,6 +449,7 @@ class SiteFunction extends CI_Model
 
     protected $table_form_via_form_audit_required_sections = "form_via_form_audit_required_sections"; //@kiran@22012026##conditionalsectionopen
     protected $table_custom_query = "custom_query"; //@mitesh@17022026#CustomQueryTable
+    protected $table_pqcs_vendor_material_validation = "pqcs_vendor_material_validation"; //@mitesh@06032026#PQCSConfirmation
     
     public function __construct()
     {
@@ -588,8 +589,9 @@ class SiteFunction extends CI_Model
         //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
         $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
+        $csrf_fields = array('csrf_token', 'ci_csrf_token');
         foreach ($data1 as $key => $value):
-            if ($key == "csrf_token") {
+            if (in_array($key, $csrf_fields, true)) {
                 continue;
             }
             if (!in_array($key, $exclude_fields) && is_string($value)):
@@ -618,8 +620,9 @@ class SiteFunction extends CI_Model
         //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
         $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
+        $csrf_fields = array('csrf_token', 'ci_csrf_token');
         foreach ($data1 as $key => $value):
-            if ($key == "csrf_token") {
+            if (in_array($key, $csrf_fields, true)) {
                 continue;
             }
             if (!in_array($key, $exclude_fields) && is_string($value)):

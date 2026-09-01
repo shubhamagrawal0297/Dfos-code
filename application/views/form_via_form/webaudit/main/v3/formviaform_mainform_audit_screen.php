@@ -210,7 +210,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                                 'main_form' => $main_form->main_form,
                                                 'secondary_forms' => $main_form->secondary_forms,
                                                 'dynamic_labels' => $dynamic_labels,
-                                                'call_from' => 'audit_screen'
+                                                'call_from' => 'audit_screen',
+                                                'linkedPQCSForms' => $linkedPQCSForms //@mitesh17032026#PQCSLinkage
                                             ]); ?>
                                             <!-- /.@mitesh@21062024-ttm_secondary_form_view-bind common view for main form details -->
                                         </div>
@@ -2419,6 +2420,71 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         return $('#is_na_id_' + questionSelector).val() == '1';
     }
 
+    //@mitesh@31082026#DrillDownRequiredValidation - Select2 hides the native select so jquery.validate ignore:":hidden" skips it
+    function isDrillDownRequiredExempt($select) {
+        if (isDraftClicked || !$select.is('[required]') || $select.prop('disabled')) {
+            return true;
+        }
+        var $questionDiv = $select.closest('.question-div');
+        if (!$questionDiv.length || $questionDiv.is(':hidden') || $questionDiv.hasClass('question-div-disable') || $questionDiv.hasClass('disableAllInputs')) {
+            return true;
+        }
+        if ($select.closest('.disabledbutton').length) {
+            return true;
+        }
+        if ($questionDiv.find('input[id^="is_na_id_"]').val() === '1') {
+            return true;
+        }
+        if ($questionDiv.find('input[id^="is_not_audited_id_"]').val() === '1') {
+            return true;
+        }
+        return false;
+    }
+
+    function toggleDrillDownRequiredError($select, showError) {
+        var errorId = $select.attr('id') + '-error';
+        var $error = $('#' + errorId);
+        if (!showError) {
+            $error.hide();
+            return $error;
+        }
+        if (!$error.length) {
+            $error = $('<label class="error"></label>').attr({
+                id: errorId,
+                for: $select.attr('id')
+            });
+            var $select2 = $select.next('.select2-container');
+            ($select2.length ? $select2 : $select).after($error);
+        }
+        $error.text('This field is required.').show();
+        return $error;
+    }
+
+    function validateRequiredDrillDownFields() {
+        if (isDraftClicked) {
+            return true;
+        }
+        var $firstError = null;
+        $('select.drillDown-select').each(function() {
+            var $select = $(this);
+            if (isDrillDownRequiredExempt($select) || $select.val()) {
+                toggleDrillDownRequiredError($select, false);
+                return;
+            }
+            var $error = toggleDrillDownRequiredError($select, true);
+            if (!$firstError) {
+                $firstError = $error;
+            }
+        });
+        if (!$firstError) {
+            return true;
+        }
+        $('html, body').animate({
+            scrollTop: $firstError.offset().top - 200
+        }, 500);
+        return false;
+    }
+
     function clearQuestionScoreFromTotal(questionSelector) {
         if (!questionSelector) {
             return;
@@ -3640,6 +3706,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                     //end@mitesh@25052026#DateTimeManualChangesAndValidation
 
+                    //@mitesh@31082026#DrillDownRequiredValidation
+                    if (!validateRequiredDrillDownFields()) {
+                        is_error = 1;
+                        event.preventDefault();
+                        return false;
+                    }
+
                     if ($("#fvfAuditForm").valid() && is_error == 0) {
                         // Disable the submit button
                         var submitBtn = $('#submitBtn');
@@ -3651,7 +3724,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             ?>
                             if(!isPreviewButtonClicked)
                             {
-                            swal.fire("Please click on the 'Preview' button to view all section answers.");
+                            swal.fire("<?= $confirmation_message ?>");
                             return false;
                             }
                             else
@@ -4767,6 +4840,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 </script>
+<!-- //@mitesh@09042026#preview-all-sections -->
 <!-- @Nilesh@15052026## marked as N/A if section is fully marked -->
 <script>
     var is_mark_na_clicked = "<?= $is_mark_na ?? 0 ?>";
@@ -4782,6 +4856,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     });
 </script>
+<!-- //end@mitesh@09042026#preview-all-sections -->
+
 <!-- @end@Nilesh -->
 <?php
 //JS code for setup infra

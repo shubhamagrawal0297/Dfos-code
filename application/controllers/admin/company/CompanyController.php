@@ -694,7 +694,9 @@ class CompanyController extends CI_Controller {
     }
     // delete company wise all data 
     public function deleteCompanyData(){
-
+        
+        return false; //@kiran@31082026#deleteCompanyData - Disable delete company data functionality
+        
         //Validate CSRF token
         //validateCsrf("custom_csrf_token_company_list"); //@mitesh@29102024
         

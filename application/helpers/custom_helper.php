@@ -534,6 +534,10 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
                 $flag = true;
             }
         }
+        else if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com' && strpos($_SERVER['REQUEST_URI'], 'hero_qa'))
+        {
+            $flag = true;
+        }
         else if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
         {
             if($requestFrom != 'dashboard')

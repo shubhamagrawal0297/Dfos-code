@@ -1702,7 +1702,8 @@ Class ModuleModel extends CI_Model
     public function checkSelectedTabPage($module_data){
 
         $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
-        
+        $userDepartment = $this->session->userdata("is_user_logged_in")['department'];
+
         if($module_data->selected_tabweb_id == 1){//Activity
             $url = site_url().'admin/web/formviaform/main/auditedforms';
         }else if($module_data->selected_tabweb_id == 2){//Insights
@@ -1729,6 +1730,29 @@ Class ModuleModel extends CI_Model
                 $url = site_url()."admin/facilities/web/reservations/calendar-view";
             endif;
         }
+
+        //@mitesh@13032026
+        if($_SERVER['HTTP_HOST'] == HERO_URL)
+        {
+            if($userDepartment == "HMCL")
+            {
+                $url = site_url().'admin/dashboard/form_via_form?module_id='.$module_data->module_id;
+            }
+            else if($userDepartment == "SCP")
+            {
+                //@mitesh@06062026#WorkflowURL - Workflow URL for SCP department - Code commented on 06062026
+                // $isModuleAdmin = $this->UrlAccessModel->isModuleAssigned(["module_id" => $module_data->module_id]);
+                // if ($isModuleAdmin) {
+                //     $url = site_url() . "admin/formviaform/gui/flow";
+                // } else {
+                //     $url = site_url() . "admin/web/formviaform/main/formlist";
+                // }
+
+                //@mitesh@06062026#WorkflowURL - Workflow URL for SCP department
+                $url = site_url().'admin/dashboard/form_via_form?module_id='.$module_data->module_id;
+            }
+        }
+
         return $url;
     }
     public function counter_analog_list($location_id){

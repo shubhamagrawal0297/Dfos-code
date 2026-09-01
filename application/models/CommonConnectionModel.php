@@ -96,8 +96,9 @@ Class CommonConnectionModel extends CI_Model
         //remove html js tags
         $data = array();
         $exclude_fields = array("flowdata","trigger_condition");
+        $csrf_fields = array('csrf_token', 'ci_csrf_token');
         foreach ($data1 as $key => $value):
-            if($key == "csrf_token"){
+            if (in_array($key, $csrf_fields, true)) {
                 continue;
             }
             if(!in_array($key, $exclude_fields)):
@@ -116,8 +117,9 @@ Class CommonConnectionModel extends CI_Model
         //remove html js tags
         $data = array();
         $exclude_fields = array("flowdata","trigger_condition");
+        $csrf_fields = array('csrf_token', 'ci_csrf_token');
         foreach ($data1 as $key => $value):
-            if($key == "csrf_token"){
+            if (in_array($key, $csrf_fields, true)) {
                 continue;
             }
             if(!in_array($key, $exclude_fields)):
