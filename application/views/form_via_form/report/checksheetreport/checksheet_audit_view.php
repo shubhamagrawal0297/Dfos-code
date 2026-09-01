@@ -486,63 +486,11 @@ $show_score_column = (is_object($question_information) && isset($question_inform
 			],
 			paging: false,
 			// scrollX: true,
+			// @Nilesh@010926##-omit aTargets 15 when Score column is hidden so DataTable init (and export buttons) still run
 			aoColumnDefs: [{
-					bSortable: false,
-					aTargets: [0]
-				},
-				{
-					bSortable: false,
-					aTargets: [1]
-				},
-				{
-					bSortable: false,
-					aTargets: [2]
-				},
-				{
-					bSortable: false,
-					aTargets: [3]
-				},
-				{
-					bSortable: false,
-					aTargets: [4]
-				},
-				{
-					bSortable: false,
-					aTargets: [5]
-				},
-				{
-					bSortable: false,
-					aTargets: [6]
-				},
-				{
-					bSortable: false,
-					aTargets: [7]
-				},
-				{
-					bSortable: false,
-					aTargets: [8]
-				},
-				{
-					bSortable: false,
-					aTargets: [9]
-				},
-				{
-					bSortable: false,
-					aTargets: [10]
-				},
-				{
-					bSortable: false,
-					aTargets: [11]
-				},
-				{
-					bSortable: false,
-					aTargets: [12]
-				},
-				{
-					bSortable: false,
-					aTargets: [15]
-				}
-			]
+				bSortable: false,
+				aTargets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12<?php if ($show_score_column) : ?>, 15<?php endif; ?>]
+			}]
 		});
 	});
 </script>
