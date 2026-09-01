@@ -10550,37 +10550,26 @@ ORDER BY f1.module_id ASC";
         $confirmation = $this->input->post('pqcs_confirmation');
 
         //Call Generate Name API here - //@mitesh17032026#PQCSLinkage
-        $generateNameUrl = $this->Sitefunction->fetchDataSingleRow(
-                "modules_url",
-                "module_id = " . $this->module_id . " AND FIND_IN_SET(4, is_button_location) > 0 AND title='Generate Name'"
-            );
-        
-        if($generateNameUrl && $generateNameUrl->url)
-        {
-            // ini_set('display_errors', 1);
-            $url = $generateNameUrl->url;
-            $url = str_replace('{module_id}', $this->module_id, $url);
-            $url .= (strpos($url, '?') !== false ? '&' : '?') . 'form_id=' . $formId;
+        $url = site_url() . 'api/v3/formNameAppend?module_id=' . $this->module_id . '&form_id=' . $formId;
 
-            $ch = curl_init();
+        $ch = curl_init();
 
-            curl_setopt($ch, CURLOPT_URL, $url);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_VERBOSE, true);
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_VERBOSE, true);
 
-            $response = curl_exec($ch);
-           
-            $curl_error = curl_error($ch);
-            curl_close($ch);
-            if ($curl_error) {
-                $message = "There is issue with Generate name (".$curl_error.")";
-            } else {
-                $status = true;
-                $this->db->where('fvf_main_form_id',$formId);
-                $this->db->update('form_via_form_main_forms',['pqcs_confirmation'=>$confirmation]);
-                
-                $message = "PQCS confirmation has been completed successfull along with generate name.";
-            }
+        $response = curl_exec($ch);
+
+        $curl_error = curl_error($ch);
+        curl_close($ch);
+        if ($curl_error) {
+            $message = "There is issue with Generate name (".$curl_error.")";
+        } else {
+            $status = true;
+            $this->db->where('fvf_main_form_id',$formId);
+            $this->db->update('form_via_form_main_forms',['pqcs_confirmation'=>$confirmation]);
+
+            $message = "PQCS confirmation has been completed successfull along with generate name.";
         }
 
         $this->session->set_flashdata($status?'success':'error', $message);
