@@ -5757,7 +5757,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 {
                     $data['sentForAcceptance'] = $this->Sitefunction->fetchDataSingleRow(
                         "modules_url",
-                        "module_id = " . $this->module_id . " AND FIND_IN_SET(4, is_button_location) > 0 AND title='Send for Acceptance'"
+                        "module_id = " . $this->module_id . " AND FIND_IN_SET(99, is_button_location) > 0 AND title='Send for Acceptance'"
                     );
                 }
             }
