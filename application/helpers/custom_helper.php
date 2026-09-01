@@ -752,3 +752,51 @@ if (!function_exists('activity_audit_edit_url')) {
     }
 }
 //end@mitesh@17062026#AuditEditLoadPreviousAnswers
+
+//@mitesh@31082026#Announcements
+if (!function_exists('enable_announcement_popup')) {
+    function enable_announcement_popup()
+    {
+        $CI = &get_instance();
+        $CI->session->set_userdata('announcement_popup_pending', 1);
+        $CI->session->unset_userdata('announcement_popup_fetch');
+    }
+}
+
+if (!function_exists('announcement_popup_is_pending')) {
+    function announcement_popup_is_pending()
+    {
+        $CI = &get_instance();
+        if ((int) $CI->session->userdata('announcement_popup_pending') !== 1) {
+            return false;
+        }
+        $CI->session->unset_userdata('announcement_popup_pending');
+        $CI->session->set_userdata('announcement_popup_fetch', 1);
+        return true;
+    }
+}
+
+if (!function_exists('consume_announcement_popup')) {
+    function consume_announcement_popup()
+    {
+        $CI = &get_instance();
+        if ((int) $CI->session->userdata('announcement_popup_fetch') === 1) {
+            $CI->session->unset_userdata('announcement_popup_fetch');
+            return true;
+        }
+        if ((int) $CI->session->userdata('announcement_popup_pending') === 1) {
+            $CI->session->unset_userdata('announcement_popup_pending');
+            return true;
+        }
+        return false;
+    }
+}
+
+if (!function_exists('clear_announcement_popup')) {
+    function clear_announcement_popup()
+    {
+        $CI = &get_instance();
+        $CI->session->unset_userdata('announcement_popup_pending');
+        $CI->session->unset_userdata('announcement_popup_fetch');
+    }
+}

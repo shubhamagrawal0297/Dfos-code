@@ -539,6 +539,18 @@ if($module_id){
                                 <!-- @bhavesh11012026 End  -->
                             <?php endif; ?>
 
+                            <?php if ($user_role == 2) : ?>
+                            <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                <a href="<?= site_url('admin/settings/announcements'); ?>" class="m-menu__link ">
+                                    <i class="m-menu__link-bullet">
+                                        <img class="" src="<?= site_url()?>assets/image_used/announcement.svg" />
+                                        <span></span>
+                                    </i>
+                                    <span class="m-menu__link-text">Announcement</span>
+                                </a>
+                            </li>
+                            <?php endif; ?>
+
                             <?php if ($user_role == 7 && $_SERVER['HTTP_HOST'] == HERO_URL) : ?>
                             <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                 <a href="<?= site_url('admin/pqcs/vendor-material/list'); ?>" class="m-menu__link ">
@@ -554,6 +566,9 @@ if($module_id){
                             <?php endif; ?>
 
                             <?php
+                            if (!isset($can_access_highlights)) {
+                                $can_access_highlights = false;
+                            }
                             if($can_access_highlights)
                             {
                             ?>

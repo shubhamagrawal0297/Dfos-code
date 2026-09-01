@@ -818,3 +818,12 @@
 	})();
 </script>
 <!-- end -->
+<?php
+//@mitesh@31082026#Announcements
+$sessionUser = $this->session->userdata("is_user_logged_in");
+$isLoggedIn = is_array($sessionUser) && !empty($sessionUser['USER_ID']);
+$isAnnouncementAdminPage = strpos((string) uri_string(), 'admin/settings/announcements') !== false;
+if ($isLoggedIn && !$isAnnouncementAdminPage && announcement_popup_is_pending()) {
+    $this->load->view('layout/announcement_popup');
+}
+?>

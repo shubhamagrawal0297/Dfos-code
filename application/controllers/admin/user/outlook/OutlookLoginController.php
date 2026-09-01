@@ -108,6 +108,7 @@ class OutlookLoginController extends CI_Controller {
          $company_session = array("company_id"=>$login_data->company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color,
          "font_color"=>$company_data->font_color);
          $this->session->set_userdata('company_data' ,$company_session);
+         enable_announcement_popup();
          $this->session->set_flashdata('success', 'Login Successfully.'); 
 
         //  if($login_data->user_role == 1){
@@ -243,6 +244,7 @@ class OutlookLoginController extends CI_Controller {
         //@kiran@23042025-Improvement - Welcome text color set option for either white or black
         $company_session = array("company_id"=>$company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color,"font_color"=>$company_data->font_color);
         $this->session->set_userdata('company_data' ,$company_session);
+        enable_announcement_popup();
         $this->session->set_flashdata('success', 'Login Successfully.');
 
         if($login_data->user_role == 1){ //Super-admin

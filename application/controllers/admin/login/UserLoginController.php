@@ -381,6 +381,7 @@ class UserLoginController extends CI_Controller
         $this->session->unset_userdata('is_user_logged_in');
         $this->session->unset_userdata('company_data');
         $this->session->unset_userdata('token');
+        clear_announcement_popup();
 
         //Delete-cookie
         $this->load->helper('cookie');
