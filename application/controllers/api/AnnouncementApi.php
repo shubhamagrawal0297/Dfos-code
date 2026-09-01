@@ -17,33 +17,55 @@ class AnnouncementApi extends CI_Controller
             return;
         }
 
-        if (!consume_announcement_popup()) {
-            $this->jsonOut([]);
+        $resolved = $this->resolveScope();
+        $rows = $this->announcement->get_active_for_user(
+            $user['user_id'],
+            $user['user_role'],
+            $user['company_id'],
+            [
+                'scope' => $resolved['scope'],
+                'module_id' => $resolved['module_id'],
+                'exclude_ids' => announcement_auto_shown_ids(),
+            ]
+        );
+
+        $this->jsonOut($this->formatRows($rows));
+    }
+
+    public function list_items()
+    {
+        $user = $this->currentUser();
+        if (!$user) {
+            $this->jsonOut(['error' => 'Unauthorized'], 401);
             return;
         }
 
-        $announcements = $this->announcement->get_active_for_user(
+        $resolved = $this->resolveScope();
+        $rows = $this->announcement->get_active_for_user(
             $user['user_id'],
             $user['user_role'],
-            $user['company_id']
+            $user['company_id'],
+            [
+                'scope' => $resolved['scope'],
+                'module_id' => $resolved['module_id'],
+            ]
         );
 
-        foreach ($announcements as &$ann) {
-            $ann['image_url'] = '';
-            if (!empty($ann['image'])) {
-                $ann['image_url'] = site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . $ann['image']);
-            }
-            $ann['content_type_arr'] = array_values(array_filter(array_map('trim', explode(',', (string) $ann['content_type']))));
-            if (!empty($ann['video_url']) && strpos($ann['video_url'], 'http://') !== 0 && strpos($ann['video_url'], 'https://') !== 0) {
-                $ann['video_url'] = site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . basename($ann['video_url']));
-            }
-            unset($ann['type']);
-            $ann['autoplay'] = (int) ($ann['autoplay'] ?? 0);
-            $this->announcement->mark_viewed($ann['id'], $user['user_id'], 'seen');
-        }
-        unset($ann);
+        $this->jsonOut($this->formatRows($rows));
+    }
 
-        $this->jsonOut($announcements);
+    public function remember()
+    {
+        $user = $this->currentUser();
+        $payload = $this->readJsonPayload();
+        $announcementId = $this->input->post('announcement_id') ?: ($payload['announcement_id'] ?? null);
+        if (!$user || !$announcementId) {
+            $this->jsonOut(['success' => false, 'error' => 'Missing data']);
+            return;
+        }
+
+        announcement_remember_shown($announcementId);
+        $this->jsonOut(['success' => true]);
     }
 
     public function mark_viewed()
@@ -64,7 +86,53 @@ class AnnouncementApi extends CI_Controller
         }
 
         $this->announcement->mark_viewed($announcementId, $user['user_id'], $action);
+        announcement_remember_shown($announcementId);
         $this->jsonOut(['success' => true]);
+    }
+
+    private function formatRows($announcements)
+    {
+        foreach ($announcements as &$ann) {
+            $ann['image_url'] = '';
+            if (!empty($ann['image'])) {
+                $ann['image_url'] = site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . $ann['image']);
+            }
+            $ann['content_type_arr'] = array_values(array_filter(array_map('trim', explode(',', (string) $ann['content_type']))));
+            if (!empty($ann['video_url']) && strpos($ann['video_url'], 'http://') !== 0 && strpos($ann['video_url'], 'https://') !== 0) {
+                $ann['video_url'] = site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . basename($ann['video_url']));
+            }
+            unset($ann['type']);
+            $ann['autoplay'] = (int) ($ann['autoplay'] ?? 0);
+            $ann['is_module'] = !empty($ann['module_ids']);
+        }
+        unset($ann);
+
+        return $announcements;
+    }
+
+    private function resolveScope()
+    {
+        $scope = $this->input->get('scope');
+        $moduleId = (int) $this->input->get('module_id');
+        if ($scope === 'home') {
+            return ['scope' => 'home', 'module_id' => 0];
+        }
+        if ($moduleId < 1) {
+            $moduleId = $this->sessionModuleId();
+        }
+        if ($moduleId > 0) {
+            return ['scope' => 'current', 'module_id' => $moduleId];
+        }
+        return ['scope' => 'home', 'module_id' => 0];
+    }
+
+    private function sessionModuleId()
+    {
+        $session = $this->session->userdata('is_user_logged_in');
+        if (!is_array($session)) {
+            return 0;
+        }
+        return (int) ($session['module_id'] ?? 0);
     }
 
     private function currentUser()

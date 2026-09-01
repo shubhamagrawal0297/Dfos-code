@@ -3997,7 +3997,10 @@ $route['admin/settings/announcements/update/(:num)'] = 'admin/settings/Announcem
 $route['admin/settings/announcements/delete/(:num)'] = 'admin/settings/AnnouncementController/delete/$1';
 $route['admin/settings/announcements/toggle-status'] = 'admin/settings/AnnouncementController/toggle_status';
 $route['admin/settings/announcements/stats/(:num)'] = 'admin/settings/AnnouncementController/stats/$1';
+$route['admin/settings/announcements/users'] = 'admin/settings/AnnouncementController/users';
 $route['api/announcement/pending'] = 'api/AnnouncementApi/pending';
+$route['api/announcement/list'] = 'api/AnnouncementApi/list_items';
+$route['api/announcement/remember'] = 'api/AnnouncementApi/remember';
 $route['api/announcement/mark-viewed'] = 'api/AnnouncementApi/mark_viewed';
 #end@mitesh@31082026#Announcements
 

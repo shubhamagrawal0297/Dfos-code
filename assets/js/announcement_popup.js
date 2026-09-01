@@ -5,6 +5,9 @@
 
     var queue = [];
     var overlay = null;
+    var listById = {};
+    var dropdown = null;
+    var cfg = window.DFOS_ANN || {};
 
     function popupSizeClass(size) {
         if (size === 'small' || size === 'large' || size === 'fullscreen') {
@@ -84,15 +87,25 @@
         });
     }
 
-    function markViewed(id, action) {
+    function postAnnouncement(path, data) {
         $.ajax({
             type: 'POST',
-            url: site_url + 'api/announcement/mark-viewed',
+            url: site_url + path,
             dataType: 'json',
-            data: {
-                announcement_id: id,
-                action: action
-            }
+            data: data
+        });
+    }
+
+    function markViewed(id, action) {
+        postAnnouncement('api/announcement/mark-viewed', {
+            announcement_id: id,
+            action: action
+        });
+    }
+
+    function rememberShown(id) {
+        postAnnouncement('api/announcement/remember', {
+            announcement_id: id
         });
     }
 
@@ -102,6 +115,18 @@
             overlay = null;
         }
         document.body.classList.remove('ann-popup-open');
+    }
+
+    function removeFromHeaderIfOnce(item) {
+        if (!item || item.show_frequency !== 'once') {
+            return;
+        }
+        delete listById[String(item.id)];
+        var items = [];
+        Object.keys(listById).forEach(function (id) {
+            items.push(listById[id]);
+        });
+        renderHeaderList(items);
     }
 
     function showNext() {
@@ -120,6 +145,7 @@
             : '';
         var closeLabel = item.button_label || 'Got it';
 
+        rememberShown(item.id);
         overlay = $('<div class="ann-popup-overlay"></div>');
         overlay.html(
             '<div class="ann-popup ' + popupSizeClass(item.popup_size) + '">' +
@@ -140,6 +166,7 @@
 
         overlay.on('click', '.ann-popup__close-btn', function () {
             markViewed(item.id, 'seen');
+            removeFromHeaderIfOnce(item);
             showNext();
         });
         overlay.on('click', '.ann-popup__cta', function () {
@@ -150,18 +177,198 @@
         document.body.classList.add('ann-popup-open');
     }
 
-    $(function () {
+    function showInstant(item) {
+        if (!item) {
+            return;
+        }
+        queue = queue.filter(function (queued) {
+            return Number(queued.id) !== Number(item.id);
+        });
+        closeOverlay();
+        renderPopup(item);
+    }
+
+    function currentModuleId() {
+        try {
+            var params = new URLSearchParams(window.location.search);
+            return params.get('module_id') || '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function isHomeDashboard() {
+        var path = (window.location.pathname || '').replace(/\/+/g, '/');
+        return /\/admin\/dashboard(\/new)?\/?$/.test(path);
+    }
+
+    function selectedModuleId() {
+        var fromUrl = currentModuleId();
+        if (fromUrl && Number(fromUrl) > 0) {
+            return fromUrl;
+        }
+        if (cfg.modulePopupId && Number(cfg.modulePopupId) > 0) {
+            return String(cfg.modulePopupId);
+        }
+        if (cfg.sessionModuleId && Number(cfg.sessionModuleId) > 0) {
+            return String(cfg.sessionModuleId);
+        }
+        return '';
+    }
+
+    function contextQuery() {
+        if (isHomeDashboard()) {
+            return 'scope=home';
+        }
+        var moduleId = selectedModuleId();
+        if (moduleId) {
+            return 'scope=current&module_id=' + encodeURIComponent(moduleId);
+        }
+        return 'scope=home';
+    }
+
+    function pendingQuery() {
+        if (isHomeDashboard()) {
+            return 'scope=home';
+        }
+        var moduleId = selectedModuleId();
+        if (moduleId) {
+            return 'scope=current&module_id=' + encodeURIComponent(moduleId);
+        }
+        return '';
+    }
+
+    function ensureDropdown() {
+        if (dropdown && dropdown.length) {
+            return dropdown;
+        }
+        dropdown = $('<div class="ann-header-dropdown" id="annHeaderDropdown"></div>');
+        $('body').append(dropdown);
+        return dropdown;
+    }
+
+    function positionDropdown() {
+        var $btn = $('#annHeaderToggle');
+        var $dd = ensureDropdown();
+        if (!$btn.length || !$dd.length) {
+            return;
+        }
+        var offset = $btn.offset() || { top: 0, left: 0 };
+        var top = offset.top + $btn.outerHeight() + 10;
+        var left = offset.left + $btn.outerWidth() - $dd.outerWidth();
+        if (left < 12) {
+            left = 12;
+        }
+        $dd.css({
+            position: 'absolute',
+            top: top + 'px',
+            left: left + 'px',
+            right: 'auto'
+        });
+    }
+
+    function renderHeaderList(items) {
+        var $item = $('#annHeaderItem');
+        var $dd = ensureDropdown();
+        if (!$item.length) {
+            return;
+        }
+        $item.show();
+        $dd.empty();
+        $dd.append('<div class="ann-header-dropdown__title">Announcements</div>');
+        if (!items.length) {
+            $dd.append(
+                '<div class="ann-header-dropdown__empty">' +
+                    '<span class="ann-header-dropdown__empty-title">No Announcement</span>' +
+                    '<span class="ann-header-dropdown__empty-text">There are no announcements for you right now.</span>' +
+                '</div>'
+            );
+            return;
+        }
+        items.forEach(function (ann) {
+            var $btn = $('<button type="button" class="ann-header-dropdown__item"></button>');
+            $btn.attr('data-id', ann.id);
+            $btn.append($('<span class="ann-header-dropdown__name"></span>').text(ann.title || 'Announcement'));
+            $btn.append($('<span class="ann-header-dropdown__meta"></span>').text(ann.is_module ? 'Module announcement' : 'Home announcement'));
+            $dd.append($btn);
+        });
+    }
+
+    function closeDropdown() {
+        if (dropdown) {
+            dropdown.removeClass('is-open');
+        }
+    }
+
+    function fetchList() {
         $.ajax({
             type: 'GET',
-            url: site_url + 'api/announcement/pending',
+            url: site_url + 'api/announcement/list?' + contextQuery(),
+            dataType: 'json',
+            success: function (data) {
+                var items = $.isArray(data) ? data : [];
+                listById = {};
+                items.forEach(function (ann) {
+                    listById[String(ann.id)] = ann;
+                });
+                renderHeaderList(items);
+            },
+            error: function () {
+                listById = {};
+                renderHeaderList([]);
+            }
+        });
+    }
+
+    function fetchPending() {
+        if (cfg.autoPopup === false) {
+            return;
+        }
+        var query = pendingQuery();
+        if (!query) {
+            return;
+        }
+        $.ajax({
+            type: 'GET',
+            url: site_url + 'api/announcement/pending?' + query,
             dataType: 'json',
             success: function (data) {
                 if (!$.isArray(data) || !data.length) {
                     return;
                 }
                 queue = data;
-                showNext();
+                if (!overlay) {
+                    showNext();
+                }
             }
+        });
+    }
+
+    $(function () {
+        renderHeaderList([]);
+        fetchList();
+        fetchPending();
+
+        $(document).on('click', '#annHeaderToggle', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var $dd = ensureDropdown();
+            $dd.toggleClass('is-open');
+            if ($dd.hasClass('is-open')) {
+                positionDropdown();
+            }
+        });
+        $(document).on('click', '#annHeaderDropdown .ann-header-dropdown__item', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeDropdown();
+            showInstant(listById[String($(this).attr('data-id'))]);
+        });
+        $(document).on('click', function (e) {
+            if ($(e.target).closest('#annHeaderItem, #annHeaderDropdown').length) {
+                return;
+            }
+            closeDropdown();
         });
     });
 })();

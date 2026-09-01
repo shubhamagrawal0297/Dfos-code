@@ -101,12 +101,14 @@ class AnnouncementModel extends CI_Model
             ->result_array();
     }
 
-    public function get_active_for_user($user_id, $user_role, $company_id)
+    public function get_active_for_user($user_id, $user_role, $company_id, $options = [])
     {
         $now = date('Y-m-d H:i:s');
         $role = (string) $user_role;
+        $scope = isset($options['scope']) ? $options['scope'] : 'all';
+        $moduleId = isset($options['module_id']) ? (int) $options['module_id'] : 0;
 
-        $announcements = $this->db
+        $this->db
             ->select('*')
             ->from($this->table)
             ->where('company_id', (int) $company_id)
@@ -125,12 +127,61 @@ class AnnouncementModel extends CI_Model
             ->group_start()
                 ->where('target_role', 'all')
                 ->or_where('FIND_IN_SET(' . $this->db->escape($role) . ', target_role) > 0', null, false)
-            ->group_end()
+            ->group_end();
+
+        $this->applyModuleScope($scope, $moduleId);
+
+        $announcements = $this->db
             ->order_by('sort_order', 'ASC')
             ->get()
             ->result_array();
 
-        return $this->filterByUserAndFrequency($announcements, (int) $user_id);
+        $filtered = $this->filterByUserAndFrequency($announcements, (int) $user_id);
+        $excludeIds = isset($options['exclude_ids']) && is_array($options['exclude_ids'])
+            ? array_map('intval', $options['exclude_ids'])
+            : [];
+        if (empty($excludeIds)) {
+            return $filtered;
+        }
+
+        return array_values(array_filter($filtered, function ($ann) use ($excludeIds) {
+            return !in_array((int) $ann['id'], $excludeIds, true);
+        }));
+    }
+
+    private function applyModuleScope($scope, $moduleId)
+    {
+        if ($scope === 'home') {
+            $this->applyHomeModuleFilter();
+            return;
+        }
+        if ($scope === 'current') {
+            if ($moduleId < 1) {
+                $this->applyHomeModuleFilter();
+                return;
+            }
+            $this->db->group_start()
+                ->where('module_ids IS NULL', null, false)
+                ->or_where('module_ids', '')
+                ->or_where('FIND_IN_SET(' . $moduleId . ', module_ids) > 0', null, false)
+            ->group_end();
+            return;
+        }
+        if ($scope === 'module') {
+            if ($moduleId < 1) {
+                $this->db->where('id', 0);
+                return;
+            }
+            $this->db->where('FIND_IN_SET(' . $moduleId . ', module_ids) > 0', null, false);
+        }
+    }
+
+    private function applyHomeModuleFilter()
+    {
+        $this->db->group_start()
+            ->where('module_ids IS NULL', null, false)
+            ->or_where('module_ids', '')
+        ->group_end();
     }
 
     public function get_user_view($announcement_id, $user_id)

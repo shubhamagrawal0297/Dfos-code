@@ -3,8 +3,12 @@ $ann = !empty($announcement) ? $announcement : [];
 $contentTypes = !empty($ann['content_type']) ? array_map('trim', explode(',', $ann['content_type'])) : ['text'];
 $targetRoles = !empty($ann['target_role']) ? array_map('trim', explode(',', $ann['target_role'])) : ['all'];
 $targetUserIds = !empty($ann['target_user_ids']) ? array_map('trim', explode(',', $ann['target_user_ids'])) : [];
+$moduleIds = !empty($ann['module_ids']) ? array_map('trim', explode(',', $ann['module_ids'])) : [];
 $users = !empty($users) ? $users : [];
 $roles = !empty($roles) ? $roles : [];
+$modules = !empty($modules) ? $modules : [];
+$designations = !empty($designations) ? $designations : [];
+$departments = !empty($departments) ? $departments : [];
 $isEdit = !empty($ann['id']);
 $videoUrl = (string) ($ann['video_url'] ?? '');
 $isLocalVideo = $videoUrl !== '' && strpos($videoUrl, 'http://') !== 0 && strpos($videoUrl, 'https://') !== 0;
@@ -67,6 +71,183 @@ if (!function_exists('announcement_dt_value')) {
         top: 0;
     }
     .ann-video-panel { margin-top: 12px; }
+    .ann-target-users-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .ann-target-users-row__select {
+        flex: 1 1 72%;
+        min-width: 0;
+    }
+    .ann-target-users-row__btn {
+        flex: 0 0 28%;
+        max-width: 180px;
+    }
+    .ann-bulk-users-btn {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 38px !important;
+        padding: 8px 10px !important;
+        font-size: 12px !important;
+        text-transform: none;
+        letter-spacing: 0;
+        white-space: nowrap;
+    }
+    .ann-bulk-select-all {
+        margin: 0;
+    }
+    .ann-bulk-modal .m-checkbox.ann-bulk-check {
+        display: inline-flex;
+        align-items: center;
+        position: relative;
+        padding-left: 32px;
+        margin: 0;
+        min-height: 22px;
+        line-height: 22px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #334155;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .ann-bulk-modal .m-checkbox.ann-bulk-check > span {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: 1.5px solid #CFD3D4;
+        background: #fff;
+        top: 0;
+        left: 0;
+    }
+    .ann-bulk-modal .m-checkbox.ann-bulk-check > input:checked ~ span {
+        border-color: #5570F1;
+        background-color: #5570F1;
+    }
+    .ann-bulk-modal .m-checkbox.ann-bulk-check > input:checked ~ span:after {
+        border-color: #fff;
+    }
+    .ann-bulk-table td .ann-bulk-check {
+        padding-left: 22px;
+        font-size: 0;
+    }
+    .ann-bulk-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 10060;
+        background: rgba(15, 23, 42, 0.55);
+        padding: 12px;
+    }
+    .ann-bulk-modal.is-open { display: flex; align-items: stretch; justify-content: center; }
+    .ann-bulk-modal__dialog {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        background: #fff;
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    }
+    .ann-bulk-modal__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 24px 12px;
+        border-bottom: 1px solid #EEF2F6;
+    }
+    .ann-bulk-modal__title { font-size: 20px; font-weight: 700; color: #111827; margin: 0; }
+    .ann-bulk-modal__subtitle { font-size: 13px; color: #6C7D91; margin: 4px 0 0; }
+    .ann-bulk-modal__close {
+        border: 0;
+        background: #F8FAFC;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        font-size: 22px;
+        line-height: 1;
+        color: #475569;
+        cursor: pointer;
+    }
+    .ann-bulk-modal__body { padding: 16px 24px; overflow: auto; flex: 1; min-height: 0; }
+    .ann-bulk-filter {
+        background: #F8FAFC;
+        border: 1px solid #EEF2F6;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+    .ann-bulk-filter__actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 12px;
+    }
+    .ann-bulk-filter .select2-container {
+        width: 100% !important;
+    }
+    .ann-bulk-filter .select2-container--default .select2-selection--multiple {
+        min-height: 38px;
+        overflow: hidden;
+    }
+    .ann-bulk-filter .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        display: block;
+        padding-right: 8px;
+    }
+    .ann-bulk-filter .select2-container--default .select2-selection--multiple .select2-selection__placeholder {
+        overflow: visible;
+        text-overflow: clip;
+        white-space: nowrap;
+        color: #6C7D91;
+    }
+    .ann-bulk-note {
+        background: #EEF2FF;
+        color: #3D56D6;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12px;
+        margin-top: 12px;
+    }
+    .ann-bulk-users__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    .ann-bulk-search { margin-bottom: 12px; }
+    .ann-bulk-table-wrap {
+        flex: 1;
+        min-height: 240px;
+        height: calc(100vh - 340px);
+        overflow: auto;
+        border: 1px solid #EEF2F6;
+        border-radius: 12px;
+    }
+    .ann-bulk-table { width: 100%; margin: 0; }
+    .ann-bulk-table th {
+        background: #F8FAFC;
+        font-size: 12px;
+        font-weight: 700;
+        color: #6C7D91;
+        padding: 10px 12px;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        vertical-align: middle;
+    }
+    .ann-bulk-table td { font-size: 13px; padding: 10px 12px; color: #1F2937; vertical-align: middle; }
+    .ann-bulk-table tbody tr:hover { background: #F8FAFC; }
+    .ann-bulk-empty { text-align: center; color: #6C7D91; padding: 28px 12px; }
+    .ann-bulk-modal__footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 14px 24px;
+        border-top: 1px solid #EEF2F6;
+        background: #fff;
+    }
 </style>
 <div class="m-content ann-form-page">
     <div class="m-portlet m-portlet--mobile bg-white rounded-12">
@@ -220,7 +401,7 @@ if (!function_exists('announcement_dt_value')) {
                                 <input class="form-control m-input" type="number" name="sort_order" value="<?= (int) ($ann['sort_order'] ?? 0); ?>">
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-5">
                             <div class="form-group">
                                 <label class="form-label">Target Role</label>
                                 <select class="form-control m-input m-select2 ann-select2" name="target_role[]" multiple data-placeholder="Select roles">
@@ -234,21 +415,42 @@ if (!function_exists('announcement_dt_value')) {
                                 <small class="text-muted">Leave "All roles" selected to show to everyone.</small>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-7">
                             <div class="form-group">
                                 <label class="form-label">Target Users</label>
-                                <select class="form-control m-input m-select2 ann-select2" id="target_user_ids" name="target_user_ids[]" multiple data-placeholder="Search by name, email or ID">
-                                    <?php foreach ($users as $user): ?>
-                                        <?php
-                                            $userId = (string) $user->user_id;
-                                            $userLabel = trim($user->firstname . ' ' . $user->lastname) . ' | ' . $user->email . ' | ID: ' . $userId;
-                                        ?>
-                                        <option value="<?= (int) $user->user_id; ?>" <?= in_array($userId, $targetUserIds, true) ? 'selected' : ''; ?>>
-                                            <?= htmlspecialchars($userLabel, ENT_QUOTES, 'UTF-8'); ?>
+                                <div class="ann-target-users-row">
+                                    <div class="ann-target-users-row__select">
+                                        <select class="form-control m-input m-select2 ann-select2" id="target_user_ids" name="target_user_ids[]" multiple data-placeholder="Search by name, email or ID">
+                                            <?php foreach ($users as $user): ?>
+                                                <?php
+                                                    $userId = (string) $user->user_id;
+                                                    $userLabel = trim($user->firstname . ' ' . $user->lastname) . ' | ' . $user->email . ' | ID: ' . $userId;
+                                                ?>
+                                                <option value="<?= (int) $user->user_id; ?>" <?= in_array($userId, $targetUserIds, true) ? 'selected' : ''; ?>>
+                                                    <?= htmlspecialchars($userLabel, ENT_QUOTES, 'UTF-8'); ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="ann-target-users-row__btn">
+                                        <button type="button" class="btn ann-btn ann-bulk-users-btn" id="ann_bulk_users_btn">Bulk Selection</button>
+                                    </div>
+                                </div>
+                                <small class="text-muted">Leave empty to show to all users in the selected roles.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="form-label">Module Selection</label>
+                                <select class="form-control m-input m-select2 ann-select2" id="module_ids" name="module_ids[]" multiple data-placeholder="Select modules">
+                                    <?php foreach ($modules as $module): ?>
+                                        <?php $modId = (string) $module->module_id; ?>
+                                        <option value="<?= (int) $module->module_id; ?>" <?= in_array($modId, $moduleIds, true) ? 'selected' : ''; ?>>
+                                            <?= htmlspecialchars($module->module_name . ' | ID: ' . $modId, ENT_QUOTES, 'UTF-8'); ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
-                                <small class="text-muted">Leave empty to show to all users in the selected roles.</small>
+                                <small class="text-muted">Leave empty to show after login / on the home dashboard. If modules are selected, the popup appears after that module is chosen.</small>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -276,6 +478,89 @@ if (!function_exists('announcement_dt_value')) {
                     </div>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
+<div class="ann-bulk-modal" id="ann_bulk_modal" aria-hidden="true">
+    <div class="ann-bulk-modal__dialog">
+        <div class="ann-bulk-modal__header">
+            <div>
+                <h3 class="ann-bulk-modal__title">Bulk User Selection</h3>
+                <p class="ann-bulk-modal__subtitle">Filter and select users. Selected users are added to Target Users.</p>
+            </div>
+            <button type="button" class="ann-bulk-modal__close" id="ann_bulk_close" aria-label="Close">&times;</button>
+        </div>
+        <div class="ann-bulk-modal__body">
+            <div class="ann-bulk-filter">
+                <div class="ann-bulk-filter__title">Filter Users</div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group mb-0">
+                            <label class="form-label">Role</label>
+                            <select class="form-control" id="ann_bulk_role" multiple data-placeholder="Select role">
+                                <?php foreach ($roles as $role): ?>
+                                    <option value="<?= (int) $role->role_id; ?>"><?= htmlspecialchars($role->role_name, ENT_QUOTES, 'UTF-8'); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-0">
+                            <label class="form-label">Designation</label>
+                            <select class="form-control" id="ann_bulk_designation" multiple data-placeholder="Select designation">
+                                <?php foreach ($designations as $row): ?>
+                                    <option value="<?= htmlspecialchars($row->user_designation, ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars($row->user_designation, ENT_QUOTES, 'UTF-8'); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-0">
+                            <label class="form-label">Department</label>
+                            <select class="form-control" id="ann_bulk_department" multiple data-placeholder="Select department">
+                                <?php foreach ($departments as $row): ?>
+                                    <option value="<?= htmlspecialchars($row->department, ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars($row->department, ENT_QUOTES, 'UTF-8'); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="ann-bulk-filter__actions">
+                    <button type="button" class="btn ann-btn" id="ann_bulk_apply_filter" style="min-width:auto;text-transform:none;letter-spacing:0;">Apply Filter</button>
+                </div>
+                <div class="ann-bulk-note">Role, designation and department only filter this list. They are not saved on the announcement.</div>
+            </div>
+            <div class="ann-bulk-users__head">
+                <strong>Users</strong>
+            </div>
+            <input class="form-control m-input ann-bulk-search" type="text" id="ann_bulk_search" placeholder="Search by name, email or ID">
+            <div class="ann-bulk-table-wrap">
+                <table class="table table-hover ann-bulk-table">
+                    <thead>
+                        <tr>
+                            <th style="width:140px;">
+                                <label class="m-checkbox m-checkbox--brand ann-bulk-check ann-bulk-select-all">
+                                    <input type="checkbox" id="ann_bulk_select_all">
+                                    Select All
+                                    <span></span>
+                                </label>
+                            </th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Designation</th>
+                            <th>Department</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ann_bulk_user_rows">
+                        <tr><td colspan="6" class="ann-bulk-empty">Loading users...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="ann-bulk-modal__footer">
+            <button type="button" class="btn ann-btn" id="ann_bulk_cancel">Cancel</button>
+            <button type="button" class="btn ann-btn" id="ann_bulk_confirm">Add Selected</button>
         </div>
     </div>
 </div>
@@ -437,6 +722,161 @@ if (!function_exists('announcement_dt_value')) {
             } else {
                 $('#ann_video_url').val('');
             }
+        });
+
+        var bulkSelected = {};
+        var bulkTimer = null;
+        var usersUrl = <?= json_encode(site_url('admin/settings/announcements/users')); ?>;
+
+        function initBulkSelect2() {
+            if (!$.fn.select2) {
+                return;
+            }
+            $('#ann_bulk_role, #ann_bulk_designation, #ann_bulk_department').each(function () {
+                var $el = $(this);
+                if ($el.hasClass('select2-hidden-accessible')) {
+                    return;
+                }
+                $el.select2({
+                    width: '100%',
+                    placeholder: $el.data('placeholder') || 'Select',
+                    allowClear: true,
+                    dropdownParent: $('#ann_bulk_modal .ann-bulk-modal__dialog')
+                });
+            });
+        }
+
+        function userLabel(user) {
+            return (user.name || '') + ' | ' + (user.email || '') + ' | ID: ' + user.user_id;
+        }
+
+        function syncSelectedFromDropdown() {
+            bulkSelected = {};
+            $('#target_user_ids option:selected').each(function () {
+                bulkSelected[String(this.value)] = $(this).text();
+            });
+        }
+
+        function renderBulkRows(users) {
+            var $body = $('#ann_bulk_user_rows');
+            $body.empty();
+            if (!users.length) {
+                $body.append('<tr><td colspan="6" class="ann-bulk-empty">No users found.</td></tr>');
+                $('#ann_bulk_select_all').prop('checked', false);
+                return;
+            }
+            var allChecked = true;
+            users.forEach(function (user) {
+                var id = String(user.user_id);
+                var checked = Object.prototype.hasOwnProperty.call(bulkSelected, id);
+                if (!checked) {
+                    allChecked = false;
+                }
+                var $tr = $('<tr></tr>');
+                var $cb = $('<input type="checkbox" class="ann-bulk-user-cb">').val(id).prop('checked', checked);
+                $cb.data('label', userLabel(user));
+                var $check = $('<label class="m-checkbox m-checkbox--brand ann-bulk-check"></label>');
+                $check.append($cb).append('<span></span>');
+                $tr.append($('<td></td>').append($check));
+                $tr.append($('<td></td>').text(user.name || ''));
+                $tr.append($('<td></td>').text(user.email || ''));
+                $tr.append($('<td></td>').text(user.role_name || ''));
+                $tr.append($('<td></td>').text(user.designation || ''));
+                $tr.append($('<td></td>').text(user.department || ''));
+                $body.append($tr);
+            });
+            $('#ann_bulk_select_all').prop('checked', allChecked);
+        }
+
+        function syncSelectAllState() {
+            var $boxes = $('#ann_bulk_user_rows .ann-bulk-user-cb');
+            if (!$boxes.length) {
+                $('#ann_bulk_select_all').prop('checked', false);
+                return;
+            }
+            $('#ann_bulk_select_all').prop('checked', $boxes.length === $boxes.filter(':checked').length);
+        }
+
+        function loadBulkUsers() {
+            $('#ann_bulk_user_rows').html('<tr><td colspan="6" class="ann-bulk-empty">Loading users...</td></tr>');
+            $.ajax({
+                type: 'GET',
+                url: usersUrl,
+                dataType: 'json',
+                traditional: true,
+                data: {
+                    role: $('#ann_bulk_role').val() || [],
+                    designation: $('#ann_bulk_designation').val() || [],
+                    department: $('#ann_bulk_department').val() || [],
+                    search: $.trim($('#ann_bulk_search').val() || '')
+                },
+                success: function (res) {
+                    renderBulkRows((res && res.users) ? res.users : []);
+                },
+                error: function () {
+                    $('#ann_bulk_user_rows').html('<tr><td colspan="6" class="ann-bulk-empty">Unable to load users.</td></tr>');
+                }
+            });
+        }
+
+        function openBulkModal() {
+            syncSelectedFromDropdown();
+            initBulkSelect2();
+            $('#ann_bulk_modal').addClass('is-open').attr('aria-hidden', 'false');
+            $('body').addClass('ann-popup-open');
+            loadBulkUsers();
+        }
+
+        function closeBulkModal() {
+            $('#ann_bulk_modal').removeClass('is-open').attr('aria-hidden', 'true');
+            $('body').removeClass('ann-popup-open');
+        }
+
+        function applyBulkSelection() {
+            var $select = $('#target_user_ids');
+            Object.keys(bulkSelected).forEach(function (id) {
+                if (!$select.find('option[value="' + id + '"]').length) {
+                    $select.append($('<option></option>').val(id).text(bulkSelected[id]));
+                }
+            });
+            $select.val(Object.keys(bulkSelected)).trigger('change');
+            closeBulkModal();
+        }
+
+        $('#ann_bulk_users_btn').on('click', openBulkModal);
+        $('#ann_bulk_close, #ann_bulk_cancel').on('click', closeBulkModal);
+        $('#ann_bulk_confirm').on('click', applyBulkSelection);
+        $('#ann_bulk_apply_filter').on('click', loadBulkUsers);
+        $('#ann_bulk_search').on('keyup', function () {
+            clearTimeout(bulkTimer);
+            bulkTimer = setTimeout(loadBulkUsers, 300);
+        });
+        $('#ann_bulk_user_rows').on('change', '.ann-bulk-user-cb', function () {
+            var id = String(this.value);
+            if (this.checked) {
+                bulkSelected[id] = $(this).data('label');
+            } else {
+                delete bulkSelected[id];
+            }
+            syncSelectAllState();
+        });
+        $('#ann_bulk_select_all').on('change', function () {
+            var checked = this.checked;
+            $('#ann_bulk_user_rows .ann-bulk-user-cb').each(function () {
+                this.checked = checked;
+                var id = String(this.value);
+                if (checked) {
+                    bulkSelected[id] = $(this).data('label');
+                } else {
+                    delete bulkSelected[id];
+                }
+            });
+        });
+        $('#target_user_ids').on('change', function () {
+            if ($('#ann_bulk_modal').hasClass('is-open')) {
+                return;
+            }
+            syncSelectedFromDropdown();
         });
     });
 </script>

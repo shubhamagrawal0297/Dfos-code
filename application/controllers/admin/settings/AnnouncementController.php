@@ -166,6 +166,92 @@ class AnnouncementController extends CI_Controller
         $this->load->view('admin/settings/announcements/stats', $data);
     }
 
+    public function users()
+    {
+        $roles = $this->normalizeFilterList($this->input->get('role'));
+        $designations = $this->normalizeFilterList($this->input->get('designation'));
+        $departments = $this->normalizeFilterList($this->input->get('department'));
+        $search = trim((string) $this->input->get('search'));
+
+        $this->db
+            ->select('u.user_id, u.firstname, u.lastname, u.email, u.user_role, u.user_designation, u.department, ur.role_name')
+            ->from('users u')
+            ->join('user_role ur', 'ur.role_id = u.user_role', 'left')
+            ->where('u.company_id', (int) $this->company_id)
+            ->where('u.deleted_at', '0000-00-00 00:00:00')
+            ->where('u.user_status', 0);
+
+        if (!empty($roles)) {
+            $this->db->where_in('u.user_role', $roles);
+        }
+        if (!empty($designations)) {
+            $this->db->where_in('u.user_designation', $designations);
+        }
+        if (!empty($departments)) {
+            $this->db->where_in('u.department', $departments);
+        }
+        if ($search !== '') {
+            $this->db->group_start()
+                ->like('u.firstname', $search)
+                ->or_like('u.lastname', $search)
+                ->or_like('u.email', $search)
+                ->or_like('u.user_id', $search)
+            ->group_end();
+        }
+
+        $rows = $this->db->order_by('u.firstname', 'ASC')->get()->result();
+        $users = [];
+        foreach ($rows as $row) {
+            $users[] = [
+                'user_id' => (int) $row->user_id,
+                'name' => trim($row->firstname . ' ' . $row->lastname),
+                'email' => $row->email,
+                'role_id' => (int) $row->user_role,
+                'role_name' => $row->role_name ?: '',
+                'designation' => $row->user_designation ?: '',
+                'department' => $row->department ?: '',
+            ];
+        }
+
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode(['users' => $users]));
+    }
+
+    private function distinctUserField($field)
+    {
+        return $this->db
+            ->select($field)
+            ->distinct()
+            ->from('users')
+            ->where('company_id', (int) $this->company_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->where('user_status', 0)
+            ->where($field . ' IS NOT NULL', null, false)
+            ->where($field . ' !=', '')
+            ->order_by($field, 'ASC')
+            ->get()
+            ->result();
+    }
+
+    private function normalizeFilterList($value)
+    {
+        if ($value === null || $value === '') {
+            return [];
+        }
+        if (!is_array($value)) {
+            $value = explode(',', (string) $value);
+        }
+        $items = [];
+        foreach ($value as $item) {
+            $item = trim((string) $item);
+            if ($item !== '') {
+                $items[] = $item;
+            }
+        }
+        return $items;
+    }
+
     private function loadFormView($title, $announcement, $action)
     {
         $data['title'] = $title;
@@ -179,7 +265,7 @@ class AnnouncementController extends CI_Controller
             ->get()
             ->result();
         $data['users'] = $this->db
-            ->select('user_id, firstname, lastname, email')
+            ->select('user_id, firstname, lastname, email, user_role, user_designation, department')
             ->from('users')
             ->where('company_id', (int) $this->company_id)
             ->where('deleted_at', '0000-00-00 00:00:00')
@@ -187,6 +273,16 @@ class AnnouncementController extends CI_Controller
             ->order_by('firstname', 'ASC')
             ->get()
             ->result();
+        $data['modules'] = $this->db
+            ->select('module_id, module_name')
+            ->from('modules')
+            ->where('company_id', (int) $this->company_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by('module_name', 'ASC')
+            ->get()
+            ->result();
+        $data['designations'] = $this->distinctUserField('user_designation');
+        $data['departments'] = $this->distinctUserField('department');
         $this->load->view('admin/settings/announcements/form', $data);
     }
 
@@ -215,13 +311,8 @@ class AnnouncementController extends CI_Controller
         }
 
         $targetUsers = $this->input->post('target_user_ids');
-        $targetUserIds = null;
-        if (is_array($targetUsers) && !empty($targetUsers)) {
-            $targetUserIds = implode(',', array_filter(array_map('intval', $targetUsers)));
-            if ($targetUserIds === '') {
-                $targetUserIds = null;
-            }
-        }
+        $targetUserIds = $this->csvIds($targetUsers);
+        $moduleIds = $this->csvIds($this->input->post('module_ids'));
 
         return [
             'title' => $this->input->post('title'),
@@ -233,12 +324,22 @@ class AnnouncementController extends CI_Controller
             'cta_url' => $this->input->post('cta_url'),
             'target_role' => $targetRoleStr,
             'target_user_ids' => $targetUserIds,
+            'module_ids' => $moduleIds,
             'start_date' => $this->normalizeDateTime($this->input->post('start_date')),
             'end_date' => $this->normalizeDateTime($this->input->post('end_date')),
             'show_frequency' => $this->input->post('show_frequency') ?: 'once',
             'autoplay' => $this->input->post('autoplay') ? 1 : 0,
             'sort_order' => (int) $this->input->post('sort_order'),
         ];
+    }
+
+    private function csvIds($values)
+    {
+        if (!is_array($values) || empty($values)) {
+            return null;
+        }
+        $ids = implode(',', array_filter(array_map('intval', $values)));
+        return $ids === '' ? null : $ids;
     }
 
     private function handleImageUpload($existingImage)
