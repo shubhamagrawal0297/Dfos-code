@@ -206,6 +206,10 @@ $this->load->view("layout/header");
                 			if($energy_multipler > 0){
                 				$production_energy = round($row->total_plan_production * $energy_multipler,3);
                 			}
+                			$production_weight_per_min = 0;
+                			if (!empty($production_weight) && $minutesDiff > 0) {
+                				$production_weight_per_min = round($production_weight / $minutesDiff, 7);
+                			}
                 			$check_plan_exteded = $this->SitefunctionIot->get_data_by_id("tbl_production_planning_log","planning_id",$row->id);
 							// echo $this->db->last_query().'<br>';
 							// echo "<pre>"; print_r($check_plan_exteded);
@@ -219,7 +223,7 @@ $this->load->view("layout/header");
 								<!-- <td><?=$row->total_plan_production;?></td>
 								<td><?=$tt_prod;?></td>
 								<td><?=!empty($production_weight) ? $production_weight : 0;?></td>
-								<td><?=!empty($production_weight) ? round($production_weight / $minutesDiff ,7) : 0;?></td>
+								<td><?=$production_weight_per_min;?></td>
 								<td><?=!empty($production_energy) ? $production_energy : 0;?></td>
 								<td><?=$total_available_min;?></td>
 								<td><?=$row->plan_npa;?></td> -->
@@ -235,7 +239,7 @@ $this->load->view("layout/header");
 									rel_tpp="<?=$row->total_plan_production;?>"
 									rel_pps="<?=$tt_prod;?>"
 									rel_ppw="<?=!empty($production_weight) ? $production_weight : 0;?>"
-									rel_pwm="<?=!empty($production_weight) ? round($production_weight / $minutesDiff ,7) : 0;?>"
+									rel_pwm="<?=$production_weight_per_min;?>"
 									rel_pe="<?=!empty($production_energy) ? $production_energy : 0;?>"
 									rel_tam="<?=$total_available_min;?>"
 									rel_pn="<?=$row->plan_npa;?>" >
