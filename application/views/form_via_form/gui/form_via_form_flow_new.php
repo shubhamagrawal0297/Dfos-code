@@ -496,9 +496,11 @@ $this->load->view("layout/header");
                 <?php
                 $uploadExcelTitle = "Upload Excel";
                 $hideColumns = false;
-                if($_SERVER['HTTP_HOST'] == HERO_URL && $module_department == 2){ // PQCS
-                    $uploadExcelTitle = "Upload Excel";
-                    $hideColumns = false;
+                $hideSecondaryFormsColumn = false;
+                if($_SERVER['HTTP_HOST'] == HERO_URL && $moduleDepartment == 2){ // PQCS
+                    $uploadExcelTitle = "Upload PQCS";
+                    $hideColumns = true;
+                    $hideSecondaryFormsColumn = true;
                 }
                 ?>
                 <div class="m-portlet__body sf-flow-table-area sf-flow-table-area--loading" id="sf_flow_table_container">
@@ -525,12 +527,14 @@ $this->load->view("layout/header");
                             <tr>
                                 <th>
                                     <div class="sf-id-cell sf-id-cell--head">
+                                        <?php if ($isEditIconAvailable) { ?>
                                         <div class="m-checkbox-list">
                                             <label class="m-checkbox m-checkbox--brand">    
                                                 <input type="checkbox" class="checkAll rowCheckbox" id="checkAll" rel="" />
                                                 <span></span>
                                             </label>
                                         </div>
+                                        <?php } ?>
                                         <span class="sf-id-cell__label">ID</span>
                                     </div>
                                 </th>
@@ -654,6 +658,7 @@ $this->load->view("layout/header");
 <div class="modal hide fade sf-clone-modal" role="dialog" aria-labelledby="clone_chesheet_modal" aria-hidden="true" id="clone_chesheet_modal" data-backdrop="static" data-keyboard="false" aria-modal="true">
     <div class="modal-dialog modal-md" style="margin-top: 40px;">
         <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy">
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
             <div class="modal-content modal-content-560width sf-clone-modal__content">
                 <div class="modal-header sf-clone-modal__header">
                     <div class="sf-clone-modal__header-inner">
@@ -679,8 +684,11 @@ $this->load->view("layout/header");
                             <div class="mt-4">
                                 <div class="container form-check create_new_version">
                                     <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked>
-                                    <label class="form-check-label" for="create_new_type_version">
+                                    <label class="form-check-label normal_status_label" for="create_new_type_version">
                                         Create a new version
+                                    </label>
+                                    <label class="form-check-label rejected_status_label" for="create_new_type_version" style="display:none">
+                                        Create a new version <small class="text-danger">(Previous version is Rejected so you cannot create new version)</small>
                                     </label>
                                 </div>
                                 <div class="container form-check create_copy">
@@ -1388,12 +1396,12 @@ $this->load->view("layout/header");
                             <span>Remove Users</span>
                         </button>
                     `);
-                <?php } ?>
 
-                $btnContainer.append(
-                    '<a href="javascript:void(0)" class="sf-action-btn sf-action-btn--qr" rel="0" data-id="10" id="qrcode-btn">' +
-                    '<img src="' + site_url + 'assets/image_used/Group 1181.svg" alt=""> QR Code PDF</a>'
-                );
+                    $btnContainer.append(
+                        '<a href="javascript:void(0)" class="sf-action-btn sf-action-btn--qr" rel="0" data-id="10" id="qrcode-btn">' +
+                        '<img src="' + site_url + 'assets/image_used/Group 1181.svg" alt=""> QR Code PDF</a>'
+                    );
+                <?php } ?>
                 //end@mitesh@04052026#BulkAddRemoveMainFormUsers
 
                 wrapSfDataTableFooter('#sample_1');
@@ -1469,6 +1477,7 @@ $this->load->view("layout/header");
                     render: function(data, type, detail, meta) {
                         var html_action = '<div class="sf-id-cell">';
                         if (detail.fvf_main_form_id) {
+                                <?php if ($isEditIconAvailable) { ?>
                                 html_action += `
                                 <div class="m-checkbox-list">
                                     <label class="m-checkbox m-checkbox--brand">
@@ -1476,6 +1485,7 @@ $this->load->view("layout/header");
                                         <span></span>
                                     </label>
                                 </div>`; //@mitesh@04052026#BulkAddRemoveMainFormUsers - value attribute added
+                                <?php } ?>
                         }
                         html_action += `<span class="sf-id-cell__id">${detail.fvf_main_form_id}</span>`;
 
@@ -1566,6 +1576,22 @@ $this->load->view("layout/header");
                         //end@kiran
                         // @maulik@30082024 ##userpersona
                         var isCloneAvailable = `<?= $isCloneAvailable ? true : false; ?>`;
+                        <?php
+                        //@mitesh@25022026
+                        if($_SERVER['HTTP_HOST'] == HERO_URL && $moduleDepartment == 2 && $this->user_role == 5 || $this->user_role == 3) #Here 2=PQCS Module department
+                        {
+                            ?>
+                            if(row.workflow_approve_status == 1 || row.workflow_approve_status == 2 || row.workflow_approve_status == 7)
+                            {
+                                isCloneAvailable = true;
+                            }
+                            else
+                            {
+                                isCloneAvailable = false;
+                            }
+                            <?php
+                        }
+                        ?>
                         var isViewIconAvailable = `<?= $isViewIconAvailable ? true : false; ?>`;
                         var isScheduleIconAvailable = `<?= $isScheduleIconAvailable ? true : false; ?>`;
                         var isViewControlsAvailable = `<?= $isViewControlsAvailable ? true : false; ?>`
@@ -1646,6 +1672,9 @@ $this->load->view("layout/header");
                         let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, \`${datanew}\`)" class="form-rename-icon" title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg" alt=""></a>`;
 
                         // Decide the display content based on the edit icon availability
+                        // @mitesh@24072026#FormNameOverflowFix - Non-edit users must use same sf-form-name-cell layout
+                        // (without edit icon) so long names ellipsis correctly and do not overwrite QR column.
+                        // Previously wrapped in <a class="btn"> inside .d-flex1 which caused overflow for Normal Admin.
                         if (isEditIconAvailable) {
                             return `
                                 <div class="sf-form-name-cell">
@@ -1659,14 +1688,13 @@ $this->load->view("layout/header");
                             `;
                         } else {
                             return `
-                                <div class="d-flex1">
-                                    <a href="javascript:void(0)" style="color: #1B7EBC; margin-left: 10px;  margin-right: 10px;" 
-                                        class="btn btn-light-primary font-weight-bold form_name form_name_edit_disabled${fvf_main_form_id}">
+                                <div class="sf-form-name-cell">
+                                    <div class="sf-form-name-cell__text form_name form_name_edit_disabled${fvf_main_form_id}">
                                         ${isLongName ? viewMoreHtml : data}
-                                    </a>
-                                    <span class="form_name_input${fvf_main_form_id}"></span>
+                                        <span class="form_name_input${fvf_main_form_id}"></span>
+                                    </div>
+                                    <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                                 </div>
-                                <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                             `;
                         }
                     }
@@ -1717,8 +1745,11 @@ $this->load->view("layout/header");
 
                         } else if (data == 5) { // maulik@20062024 - add 'Pending at Approver 1' status type
                             // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: cadetblue;color: white;">Pending at Approver 1</a>';
-
-                            return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending at Approver 1</button>';
+                            <?php if($_SERVER['HTTP_HOST'] == HERO_URL) { ?>
+                                return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending at HMCL Approver</button>';
+                            <?php } else { ?>
+                                return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending at Approver 1</button>';
+                            <?php } ?>
 
                         } else if (data == 6) { // maulik@20062024 - add 'Pending at Approver 2' status type
                             // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #bc7d24;color: white;">Pending at Approver 2</a>';
@@ -1746,7 +1777,11 @@ $this->load->view("layout/header");
                         } else if (data == 12) { // maulik@27122024 - add 'Cloned From Library' status type showing for company admin only
                             // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color:rgb(240, 11, 68);color: white;">Cloned From Library </a>';
 
-                            return '<button type="button" id="" rel="" class="btn btn-status cloned-color">Cloned From Library</button>';
+                            return '<button type="button" id="" rel="" class="btn btn-status cloned-color">Cloned From Library</button>'; 
+                        } else if (data == 13) { //@mitesh@16032026#PQCSLinkage
+                            return '<button type="button" id="" rel="" class="btn btn-status linked-color">Linked</button>';
+                        } else if (data == 14) { //@mitesh@29052026#WorkflowHoldStatus - company/IT admin only (same as Hidden)
+                            return '<button type="button" id="" rel="" class="btn btn-status hold-color">Hold</button>';
                         } 
                         else {
                             
@@ -1762,10 +1797,14 @@ $this->load->view("layout/header");
                         var refvar = '<?= $refvar; ?>';
                         let fvf_main_form_id = row.fvf_main_form_id;
                         let reference_id = row.clone_reference_id;
+
+                        var version = parseFloat(data);
+                        version = (version % 1 === 0) ? version : version;
+
                         if (data > 0 && refvar == 0) {
-                            return '<a href="<?= site_url(); ?>admin/formviaform/gui/flow?reference_form_id=' + fvf_main_form_id + '" class="display_version">Version ' + parseFloat(data).toFixed(1) + '</a>';
+                            return '<a href="<?= site_url(); ?>admin/formviaform/gui/flow?reference_form_id=' + fvf_main_form_id + '" class="display_version">Version ' + version + '</a>';
                         } else if (data > 0 && refvar == 1) {
-                            return '<span class="display_version">Version ' + parseFloat(data).toFixed(1) + '</span>';
+                            return '<span class="display_version">Version ' + version + '</span>';
                         } else {
                             return '<a href="javascript:void(0)"></a>';
                         }
@@ -1824,6 +1863,7 @@ $this->load->view("layout/header");
                 {
                     data: null,
                     className: 'sf-flow-col-center',
+                    visible: <?php echo !empty($hideSecondaryFormsColumn) ? 'false' : 'true'; ?>,
                     render: function(data, type, row) {
                         let fvf_main_form_id = row.fvf_main_form_id;
                         let html = '';
@@ -1839,7 +1879,7 @@ $this->load->view("layout/header");
                 {
                     data: 'information_form_name',
                     render: function(data, type, row) {
-                        if (data) {
+                        if (data && row.workflow_approve_status != 13) {
                             let btnClass = row.information_audit_status == 1 ? 'sf-table-action-btn--success' : 'sf-table-action-btn--orange';
                             let icon = row.information_audit_status == 1 ? 'document-cloud.svg' : 'document-icon.svg';
                             return `<a href="${row.info_audit_url}" class="sf-table-action-btn ${btnClass}"><img src="<?= site_url(); ?>/assets/image_used/${icon}" alt="">${data}</a>`;
@@ -1865,10 +1905,15 @@ $this->load->view("layout/header");
                     data: 'upload_excel',
                     className: 'sf-flow-col-center',
                     render: function(data, type, row) {
-                        fvf_main_form_id = row.fvf_main_form_id;
-                        workflow_approve_status = row.workflow_approve_status;
+                        //@mitesh@16032026#PQCSLinkage
+                        if (row.workflow_approve_status != 13) {
+                            fvf_main_form_id = row.fvf_main_form_id;
+                            workflow_approve_status = row.workflow_approve_status;
 
-                        return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" class="sf-table-action-btn sf-table-action-btn--info" title="<?= $uploadExcelTitle ?>"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg" alt=""><?= $uploadExcelTitle ?></a>' : '';
+                            return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" class="sf-table-action-btn sf-table-action-btn--info" title="<?= $uploadExcelTitle ?>"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg" alt=""><?= $uploadExcelTitle ?></a>' : '';
+                        }
+
+                        return '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + row.pqcs_linked_with + '?redirect=<?= urlencode($current_url); ?>" class="sf-table-action-btn sf-table-action-btn--success" title="Linked With PQCS ID - ' + row.pqcs_linked_with + '">Linked With PQCS ID - ' + row.pqcs_linked_with + '</a>';
                     }
                 },
                 // {
@@ -2542,7 +2587,7 @@ $this->load->view("layout/header");
 <script type="text/javascript">
     $(document).on('keypress', '[name="formName"]', function(e) {
         //var regex = new RegExp("^[a-zA-Z0-9- ]+$");//@kiran@17032025-line commented
-        var regex = new RegExp("^[a-zA-Z0-9- ,.!?();:#@^&*$]+$");//@kiran@17032025-Improvement - Full Stop ,Invert comma and other punctuation marks are not updated
+        var regex = new RegExp("^[a-zA-Z0-9_\\- ,.!?();:#@^&*$]+$");//@kiran@17032025-Improvement - Full Stop ,Invert comma and other punctuation marks are not updated
         var key = String.fromCharCode(e.which);
 
         if (!regex.test(key)) {
@@ -2810,6 +2855,25 @@ $(document).on("click", '.users_mainform_model', function(){
         const heroUrl = '<?=HERO_URL;?>';
         let userRole = `<?=$user_role;?>`;
         
+        //@mitesh@09022026#WorflowVersioning
+        $.ajax({
+            url: '<?= site_url('admin/form_via_form/FormViaFormGuiNewController/isPreviousVesrionRejected'); ?>',
+            type: 'GET',
+            data: { formId: formId },
+            dataType: 'json',
+            success: function(response) {
+                if (response.status == 1) {
+                    modal.find("input#create_new_type_version").attr('disabled',true).prop('checked',false);
+                    $(".normal_status_label").hide();
+                    $(".rejected_status_label").show();
+                }
+                else{
+                    modal.find("input#create_new_type_version").attr('disabled',false).prop('checked',true);
+                    $(".normal_status_label").show();
+                    $(".rejected_status_label").hide();
+                }
+            }
+        });
         /*
             Pending = 0
             Accepted = 1
@@ -2822,6 +2886,7 @@ $(document).on("click", '.users_mainform_model', function(){
             NPD Master = 9
             NPD Draft = 10
             NPD QAV = 11
+            Hold = 14
         */
 
         // Initialize modal with default state

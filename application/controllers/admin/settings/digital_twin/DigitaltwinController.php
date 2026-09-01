@@ -885,7 +885,7 @@ class DigitaltwinController extends CI_Controller {
                 );
                 if(!empty($plan_production_type) && ($plan_production_type == 'quantity' || $plan_production_type == 'shift')){
                     // $plan_npa = $this->DigitalTwinModel->get_npa_diff($mouldId,$dataArray['start_time'],$dataArray['start_date'],$dataArray['end_time'],$dataArray['end_date'],$this->company_id);
-                    $dataArray['plan_npa'] = $total_npa ?? 0; 
+                    $dataArray['plan_npa'] = $this->getPlanNpaValue($total_npa, $key); 
                     // if(!empty($total_npa) && $total_npa > 0){
                     //     $dataArray['plan_npa'] = $total_npa; 
                     // }else{
@@ -1245,6 +1245,7 @@ class DigitaltwinController extends CI_Controller {
         /* End*/
     }
     public function deletemould($id){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         if(!empty($id) && $id > 0){
             // @Nilesh@14082024##- check model plan active or not 
             $checkPlanCurrent = $this->SitefunctionIot->checkModelPlanExits($id);
@@ -1381,7 +1382,7 @@ class DigitaltwinController extends CI_Controller {
                     // $this->sitefunctionIot->updateData("tbl_mould_planning","mould_id",$mouldId,$insert_array);
                 }
                 if(!empty($prodType) && ($prodType == 'quantity' || $prodType == 'shift')){
-                    $dataArray['plan_npa'] = $total_npa; 
+                    $dataArray['plan_npa'] = $this->getPlanNpaValue($total_npa, $key);
                 }else{
                     $plan_npa = $this->DigitalTwinModel->get_npa_diff($mouldId,$start_time[$key],$start_date[$key],$end_time[$key],$end_date[$key],$this->company_id);
                     $dataArray['plan_npa'] = !empty($plan_npa) ? $plan_npa : 0;
@@ -2934,6 +2935,15 @@ class DigitaltwinController extends CI_Controller {
         $model_name = $this->input->get("selectedValue");
         $result = $this->db->query("SELECT * FROM tbl_mould_planning WHERE company_id = ".$this->company_id." AND mould_name = '".$model_name."' AND deleted_at = '0000-00-00 00:00:00'")->row() ?? "";
         echo json_encode($result);
+    }
+
+    // @Nilesh@28082026##-get plan npa value
+    private function getPlanNpaValue($total_npa, $key)
+    {
+        if (is_array($total_npa)) {
+            return $total_npa[$key] ?? 0;
+        }
+        return $total_npa ?? 0;
     }
 
     public function get_plan_extended_data(){

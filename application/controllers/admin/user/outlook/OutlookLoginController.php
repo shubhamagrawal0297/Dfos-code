@@ -132,7 +132,7 @@ class OutlookLoginController extends CI_Controller {
         $login_user_id = $this->session->userdata('login_user_id');
 
         if(!$login_email_id || !$login_user_id){
-            $this->session->set_flashdata('error', 'UserId not found'); 
+            //$this->session->set_flashdata('error', 'UserId not found'); 
             redirect('login');
         }
         
@@ -165,40 +165,60 @@ class OutlookLoginController extends CI_Controller {
         $login_type = !$is_sociallogin ? 'email' : $is_sociallogin;
 
         $url  = site_url()."api/v4/user/company-user-data?user_id=".$login_user_id."&login_type=".$login_type;
-        $login_data = $this->Sitefunction->callAPI("GET",$url,"",$authorization);
-        if(!$login_data){
-            $this->session->set_flashdata('error', 'Record not found for this user.'); 
+        $api_response = $this->Sitefunction->callAPI("GET",$url,"",$authorization,"return_status");
+        if(!$api_response || $api_response->status != 'success' || empty($api_response->Root)){
+            $message = ($api_response && !empty($api_response->message))
+                ? $api_response->message
+                : 'Record not found for this user.';
+            $this->session->set_flashdata('error', $message);
+            if ($this->session->userdata('login_email_id')) {
+                $this->session->set_flashdata('email', $this->session->userdata('login_email_id'));
+            }
             redirect('login');
         }
+
+        $login_data = $api_response->Root;
 
         //@kiran@040402025 - Improvement - Implement Outlook login reference URL redirection functionalit
         $is_sociallogin = $this->session->userdata('is_sociallogin');
         if(!$is_sociallogin){
-            $isPassExpiredData = $this->User->checkPasswordExpired($login_data); //Check 90 days password expire policy
-            if($isPassExpiredData && $login_data->enable_password){
-                $this->session->set_flashdata(
-                    'error',
-                    'Your password has expired. Please update it to continue accessing your account.'
-                );
-                redirect('user/reset/newpassword/'.$isPassExpiredData);
-            }
-
+            //@kiran@25082026#forcedPasswordReset - 90-day policy handled in process_login / resolvePostLoginPasswordReset after auth
             //@kiran@08052025#socialloginenable - Check MFA and Verify OTP
             if($login_data->enable_mfa == 1){
+                if (empty($login_data->dataValue)) {
+                    $this->session->set_flashdata(
+                        'error',
+                        !empty($login_data->mfa_otp_error)
+                            ? $login_data->mfa_otp_error
+                            : 'No mobile number is registered on your account. Please contact your admin to update your profile.'
+                    );
+                    if ($this->session->userdata('login_email_id')) {
+                        $this->session->set_flashdata('email', $this->session->userdata('login_email_id'));
+                    }
+                    redirect('login');
+                }
+
                 $otp_verification_url = site_url('user/verifyOtp');
-                $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-			    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-                $dataToEncrypt = json_encode($login_data);
-                $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-                $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-                $this->session->set_flashdata('success', 'An OTP has been sent to your registered email ID');
-                $this->session->set_userdata('otp_userData', $encryptedPayload);
-                $this->session->set_userdata('otp_userEmail', $login_data->email_encrypted);
+                $this->session->set_flashdata('success', 'An OTP has been sent to your registered mobile number.');
+                $this->session->set_userdata('otp_session_token', $login_data->dataValue);
+                $this->session->set_userdata('otp_masked_mobile', $login_data->masked_mobile ?? '');
                 redirect($otp_verification_url);
             }
             //end@kiran
         }
         //End
+
+        //@kiran@25082026#forcedPasswordReset - Web: no session until password is changed (email login only)
+        if (!$this->User->isSocialLoginContext($login_data)) {
+            $login_data->type = '';
+            $login_data->login_type = $login_type;
+            if ($this->User->redirectWebToMandatoryPasswordIfRequired($login_data) === true) {
+                return;
+            }
+            if ($this->User->redirectWebTo90DayPasswordIfRequired($login_data) === true) {
+                return;
+            }
+        }
 
         $session_data = array(
             'USER_ID' => $login_data->user_id,
@@ -224,7 +244,7 @@ class OutlookLoginController extends CI_Controller {
         $company_session = array("company_id"=>$company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color,"font_color"=>$company_data->font_color);
         $this->session->set_userdata('company_data' ,$company_session);
         $this->session->set_flashdata('success', 'Login Successfully.');
-        
+
         if($login_data->user_role == 1){ //Super-admin
             redirect("admin/company/list");
         }

@@ -19,7 +19,13 @@ class FormCloneNewController extends CI_Controller {
 
     public function __construct(){
         parent::__construct();
-        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])){
+
+        //@mitesh@09032026#GenerateMasterForms
+        $internalRequest = false;
+        if(isset($_POST['request_from']) && $_POST['request_from'] == 'internal'){
+            $internalRequest = true;
+        }
+        if (!$internalRequest && !isset($this->session->userdata("is_user_logged_in")['USER_ID'])){
             redirect("login",'refresh');
             die();
         }
@@ -27,26 +33,44 @@ class FormCloneNewController extends CI_Controller {
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+
+        //@mitesh@09032026#GenerateMasterForms
+        if($internalRequest)
+        {
+            $this->module_id = $this->input->post('module_id');
+            $this->company_id = $this->input->post('company_id');
+        }
     }
 
     public function cloneFormNew(){
+        //@mitesh@09032026#GenerateMasterForms
+        $internalRequest = $this->input->post('request_from');
+        $cloneStatus = false;
+        if($internalRequest!='internal')
+        {
+            //@kiran@26112024#brokenaccesscontrol
+            $this->UrlAccessModel->validateModuleAccess();
+        }
 
-        //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess();
+        $fvf_main_form_id = $this->input->post('form_id') ? strip_tags($this->input->post('form_id')) : '';
+        $selectType = $this->input->post('select_option') ? strip_tags($this->input->post('select_option')) : '';
 
-        $fvf_main_form_id = $this->input->post('form_id');
-        $selectType = $this->input->post('select_option');
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
         
         //Clone workflow to diffrent module
-        $clone_destination = $this->input->post('clone_destination');
+        $clone_destination = $this->input->post('clone_destination') ? strip_tags($this->input->post('clone_destination')) : '';
         $moduleID = ( ($this->user_role == 2 || $this->user_role == 7) && $clone_destination ? $clone_destination : $this->module_id);
 
-        $cloneType = $this->input->post('clone_type');
-        $remark = $this->input->post('remark');
+        $cloneType = $this->input->post('clone_type') ? strip_tags($this->input->post('clone_type')) : '';
+        $remark = $this->input->post('remark') ? strip_tags($this->input->post('remark')) : '';
         $selectType = $selectType ? $selectType : 'without_question';
 
-        $clone_assigned_users = $this->input->post('clone_assigned_users');
+        $clone_assigned_users = $this->input->post('clone_assigned_users') ? strip_tags($this->input->post('clone_assigned_users')) : '';
 
+        //@mitesh@09032026#GenerateMasterForms
+        $checksheet_name = $this->input->post('checksheet_name');
+        
         if(!$fvf_main_form_id || !$moduleID || !$cloneType){
             $this->session->set_flashdata('error', 'Invalid request');
             redirect($_SERVER['HTTP_REFERER'],'refresh');  
@@ -62,7 +86,7 @@ class FormCloneNewController extends CI_Controller {
             ->where('f.deleted_at', '0000-00-00 00:00:00')
             ->get()
             ->row();
-        if($totalForms->total_workflow > 0 && ($totalForms->total_workflow >= $totalForms->workflow_limit_flag)) {
+        if($internalRequest != 'internal' && $totalForms->total_workflow > 0 && ($totalForms->total_workflow >= $totalForms->workflow_limit_flag)) {
             $this->session->set_flashdata('error', 'Maximum workflow creation limit exceeded.');
             redirect($_SERVER['HTTP_REFERER'],'refresh');  
         }
@@ -75,6 +99,15 @@ class FormCloneNewController extends CI_Controller {
             ->get()
             ->row();
         if(!$formData){
+            if($internalRequest == 'internal')
+            {
+                $response = [
+                    'status'=>false,
+                    'message'=>'Record not found.'
+                ];
+                echo json_encode($response);
+                die;
+            }
             $this->session->set_flashdata('error', 'Record not found.');
             redirect($_SERVER['HTTP_REFERER'],'refresh');     
         }
@@ -89,25 +122,73 @@ class FormCloneNewController extends CI_Controller {
             $formData->cloneType = $cloneType;
             $formData->selectType = $selectType;
             $formData->clone_assigned_users = $clone_assigned_users;
+
+            //@mitesh@10032026#GenerateMasterForms
+            if($internalRequest == 'internal')
+            {
+                $formData->is_internally_created = 1;
+            }
+
+            //@mitesh@09032026#GenerateMasterForms
+            if($checksheet_name)
+            {
+                $formData->checksheet_name = $checksheet_name;
+            }
             
             //Clone main-form-data
             $mainFormID = $this->CloneFormData($formData,null); 
             if (!$mainFormID) {
+                if($internalRequest == 'internal')
+                {
+                    $response = [
+                        'status'=>false,
+                        'message'=>'Failed to clone main form data.'
+                    ];
+                    echo json_encode($response);
+                    die;
+                }
                 throw new Exception("Failed to clone main form data.");
             }
             
             // Clone node connectors flowy
             if (!$this->cloneConnectorData($formData, $mainFormID)) {
+                if($internalRequest == 'internal')
+                {
+                    $response = [
+                        'status'=>false,
+                        'message'=>'Failed to clone connector data.'
+                    ];
+                    echo json_encode($response);
+                    die;
+                }
                 throw new Exception("Failed to clone connector data.");
             }
 
             // Clone secondary form data
             if (!$this->cloneSecondaryForms($formData, $mainFormID)) {
+                if($internalRequest == 'internal')
+                {
+                    $response = [
+                        'status'=>false,
+                        'message'=>'Failed to clone secondary form data.'
+                    ];
+                    echo json_encode($response);
+                    die;
+                }
                 throw new Exception("Failed to clone secondary form data.");
             }
 
             /// Clone information form data
             if (!$this->cloneInformationForm($formData, $mainFormID)) {
+                if($internalRequest == 'internal')
+                {
+                    $response = [
+                        'status'=>false,
+                        'message'=>'Failed to clone information form data.'
+                    ];
+                    echo json_encode($response);
+                    die;
+                }
                 throw new Exception("Failed to clone information form data.");
             }
             
@@ -124,18 +205,52 @@ class FormCloneNewController extends CI_Controller {
 
             // Check if transaction succeeded
             if ($this->db->trans_status() === FALSE) {
+                if($internalRequest == 'internal')
+                {
+                    $response = [
+                        'status'=>false,
+                        'message'=>'Transaction failed. Changes rolled back.'
+                    ];
+                    echo json_encode($response);
+                    die;
+                }
                 throw new Exception("Transaction failed. Changes rolled back.");
             }
 
             $this->session->set_flashdata('success', 'Cloned successfully.');
 
+            //@mitesh@09032026#GenerateMasterForms
+            $cloneStatus = true;
+
         } catch (Exception $e) {
             $this->db->trans_rollback();
             log_message('error', "Clone Transaction Failed: " . $e->getMessage());
+            if($internalRequest == 'internal')
+            {
+                $response = [
+                    'status'=>false,
+                    'message'=>'Cloning failed. Error - '.$e->getMessage()
+                ];
+                echo json_encode($response);
+                die;
+            }
             $this->session->set_flashdata('error', 'Cloning failed. Error - '.$e->getMessage());
         }
 
-        redirect($_SERVER['HTTP_REFERER'],'refresh');
+        //@mitesh@09032026#GenerateMasterForms
+        if($internalRequest == 'internal')
+        {
+            $response = [
+                'status'=>$cloneStatus
+            ];
+
+            echo json_encode($response);
+            die;
+        }
+        else
+        {
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+        }
     }
 
     public function getUsersList() {
@@ -177,7 +292,10 @@ class FormCloneNewController extends CI_Controller {
             $query = $this->db->get_where("form_via_form_main_forms", [
                 "fvf_main_form_id" => $formData->fvf_main_form_id
             ]);
+            $existingFormId = $formData->fvf_main_form_id;//@mitesh@18032026#PQCSLinkage
+
             $formInsert = $query->row_array(); // Get the form data as an associative array
+
             unset($formInsert['fvf_main_form_id']);
             
             if($formData->linked_main_form){
@@ -186,12 +304,30 @@ class FormCloneNewController extends CI_Controller {
                 $formInsert['workflow_approve_status'] = 3;//Cloned From library
             }
 
-            $formInsert['fvf_main_form_name'] =  $formData->linked_main_form ? $formInsert['fvf_main_form_name'] : $formInsert['fvf_main_form_name'] .'-Copy';
+            //@mitesh@09032026#GenerateMasterForms
+            $mainFormName = $formData->linked_main_form ? $formInsert['fvf_main_form_name'] : $formInsert['fvf_main_form_name'] .'-Copy';
+            if($formData->checksheet_name)
+            {
+                $mainFormName = $formData->checksheet_name;
+            }
+            $formInsert['fvf_main_form_name'] =  $mainFormName;
             $formInsert['module_id'] = $formData->moduleID;
             $formInsert['created_at'] =  CURRENT_DATETIME;
             $formInsert['updated_at'] =  CURRENT_DATETIME;
             $formInsert['openurl_qr_code'] =  "";
             $formInsert['nc_form_open_url'] =  "";
+            $formInsert['pqcs_confirmation'] =  0;//@mitesh@18032026#PQCSLinkage - reset pqcs_confirmation to 0 
+            if (!$formData->linked_main_form) {
+                if (array_key_exists('pqcs_linked_with', $formInsert)) {
+                    $formInsert['pqcs_linked_with'] = null;
+                }
+                if (array_key_exists('previous_workflow_status', $formInsert)) {
+                    $formInsert['previous_workflow_status'] = 0;
+                }
+            } 
+            if(isset($formData->is_internally_created)){
+                $formInsert['is_internally_created'] = $formData->is_internally_created;
+            }
             
             /**
              * @kiran@24092025 - Requirement for Hero
@@ -270,16 +406,43 @@ class FormCloneNewController extends CI_Controller {
             $versionData = null;
             if(!$formData->linked_main_form && $formData->cloneType == 'create_new_type_version'){
                 //Last clonned version
-                $versionData = $this->db->select('workflow_version')
+                $versionData = $this->db->select('count(workflow_version) as workflow_version')
                     ->from('form_via_form_main_forms')
                     ->where('clone_reference_id', $formData->fvf_main_form_id)
+                    ->where('workflow_approve_status !=', '2') //2 = Rejected
                     ->where('deleted_at', '0000-00-00 00:00:00')
-                    ->order_by('fvf_main_form_id', 'DESC')
-                    ->limit(1)
+                    ->order_by('fvf_main_form_id', 'desc')
                     ->get()
                     ->row();
-                $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.2 : 1.1;
+                
+                $rejectedVersionData = $this->db->select('workflow_version as rejected_workflow_version')
+                    ->from('form_via_form_main_forms')
+                    ->where('fvf_main_form_id', $formData->fvf_main_form_id)
+                    ->where('workflow_approve_status', '2') //2 = Rejected
+                    ->where('deleted_at', '0000-00-00 00:00:00')
+                    ->order_by('fvf_main_form_id', 'asc')
+                    ->get()
+                    ->row();
+
+                // echo "<pre>";
+                // print_r($versionData);
+                // print_r($rejectedVersionData);
+                $newVersion = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version + 2 : 2;
+                if($rejectedVersionData)
+                {
+                    $newVersion = $rejectedVersionData->rejected_workflow_version == 0 ? 1 : $rejectedVersionData->rejected_workflow_version;
+                }
+
+                // echo "New Version = ".$newVersion;
+                // die;
+                //$formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.2 : 1.1;
+                // $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? ($formData->workflow_approve_status==2 ? ($versionData->workflow_version + 1) : ($versionData->workflow_version+2)) : 2;//@mitesh@09022026#WorflowVersioning 
+                // $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? ($formData->workflow_approve_status==2 ? ($versionData->workflow_version + 1) : ($versionData->workflow_version+2)) : 1;//@mitesh@09022026#WorflowVersioning 
+                $formInsert['workflow_version'] = $newVersion;//@mitesh@13042026#WorflowVersioning 
                 $formInsert['clone_reference_id'] = 0;
+
+                // print_r($formInsert);
+                // die;
             }
 
             //@maulik@23012025 - on clonning NPD master (9) status workflow set new form workflow status as NPD draft hero
@@ -316,6 +479,15 @@ class FormCloneNewController extends CI_Controller {
                 redirect($_SERVER['HTTP_REFERER'],'refresh');
             }
 
+            //@mitesh@18032026#PQCSLinkage - reset pqcs_confirmation to 0 
+            $this->db->query("UPDATE form_via_form_main_forms SET pqcs_linked_with = $new_form_id WHERE pqcs_linked_with = $existingFormId");
+
+            //@mitesh@09022026#WorflowVersioning 
+            if($formData->cloneType == 'create_new_type_version'){
+                // Update the current versioning with 1,2,3 ...
+                $this->updateWorkflowVersion($formData->fvf_main_form_id);
+            }
+
             //@kiran@23012025 - copy ifblock conditions
             if(!$linkedMainForm){
                 if($formData->selectType == 'with_question'){
@@ -333,7 +505,8 @@ class FormCloneNewController extends CI_Controller {
             //Update clone version to all clone reference forms
             if(!$formData->linked_main_form && $formData->cloneType == 'create_new_type_version'){
                 //Update lastest version in main form formData form
-                $versionNew = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.1 : 1.0;
+                // $versionNew = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.1 : 1.0;
+                $versionNew = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+1 : 1;//@mitesh@09022026#WorflowVersioning 
                 $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$formData->fvf_main_form_id,array('workflow_version'=>$versionNew,'clone_reference_id'=>$formData->fvf_main_form_id));
                 //Update clone reference ID
                 $this->db->where('clone_reference_id',$formData->fvf_main_form_id);
@@ -367,6 +540,24 @@ class FormCloneNewController extends CI_Controller {
             $this->db->trans_rollback();
             $this->session->set_flashdata('error', 'Something went wrong with clonning of forms.');
             redirect($_SERVER['HTTP_REFERER'],'refresh');
+        }
+    }
+
+    //@mitesh@09022026#WorflowVersioning
+    private function updateWorkflowVersion($fvf_main_form_id){
+        $query = "SELECT f.fvf_main_form_id,f.clone_reference_id,f.workflow_version 
+            FROM form_via_form_main_forms f 
+            WHERE f.clone_reference_id=$fvf_main_form_id 
+            AND f.workflow_approve_status!='2'
+            AND f.deleted_at='0000-00-00 00:00:00' 
+            ORDER BY f.fvf_main_form_id ASC";
+            
+        $result = $this->db->query($query)->result();
+        $version = 1;
+        foreach($result as $row){
+            $this->db->where('fvf_main_form_id',$row->fvf_main_form_id);
+            $this->db->update('form_via_form_main_forms',array('workflow_version'=>$version));
+            $version++;
         }
     }
 

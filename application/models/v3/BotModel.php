@@ -451,7 +451,7 @@ class BotModel extends CI_Model{
                 'curl_for_postman' => $curlCommand,
             ];
 
-            log_message('error', "BOT REQUEST: " . print_r($logData, true));
+            //log_message('error', "BOT REQUEST: " . print_r($logData, true));
             //end@mitesh
 
             $ch = curl_init($botUrl);
@@ -809,6 +809,91 @@ class BotModel extends CI_Model{
         }
     }
     // EndNilesh
+
+    //@mitesh@25082026#PqcsVendorMaterialBot - Bot call after PQCS master forms are generated for vendor material entries
+    public function pqcsVendorMaterialFormBot($arg){
+        try{
+            $module_id = $arg['module_id'] ?? null;
+            $form_id_list = $arg['form_id_list'] ?? '';
+            if(!$module_id || !$form_id_list){
+                return false;
+            }
+
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+
+            //QA and production run on the same host with a different base path, so the DAG is picked from base_url()
+            $isQaEnv = strpos(base_url(), '/hero_qa') !== false;
+            $dagName = $isQaEnv ? 'HMCL_PQCS_new_clone_mail_trigger_qa' : 'hmcl_pqcs_new_clone_mail_trigger_v5_1';
+            $airflowURL = $this->Sitefunction->getAirflowUrl($isQaEnv ? "qa" : null);
+            $botUrl = $airflowURL.'/api/v1/dags/'.$dagName.'/dagRuns';
+
+            if(!$this->isBotUrlWhitelisted($botUrl)):
+                log_message('error', 'PQCS vendor material bot skipped, host not whitelisted - '.$botUrl);
+                return false;
+            endif;
+
+            $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
+
+            $param_conf = (object) array(
+                "url" => site_url(),
+                "module_id" => (int) $module_id,
+                "form_id_list" => (string) $form_id_list
+            );
+
+            $data = (object) array(
+                "dag_run_id" => $dag_run_id,
+                "note" => 'This bot is called after PQCS master forms are generated for vendor material entries'
+            );
+            $data->conf = $param_conf;
+            $dataJson = json_encode($data);
+
+            $ch = curl_init($botUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $dataJson);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            $response = curl_exec($ch);
+
+            //@kiran@18092024 - BOT Log to be stored in DB
+            $responseData = $response ? json_decode($response) : null;
+            $logArg = array(
+                'bot_name' => 'PQCS Vendor Material Clone Bot',
+                'bot_url' => $botUrl,
+                'bot_data' => $dataJson,
+                "dag_run_id" => $data->dag_run_id,
+                "response_status" => $responseData->status ?? 'ERROR',
+                "response_data" => $response ?? ''
+            );
+            $this->storeAirflowLog($logArg);
+
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErrNo = curl_errno($ch);
+            $curlErrMsg = $curlErrNo ? curl_error($ch) : '';
+            curl_close($ch);
+
+            $botErrorReason = $this->getBotTriggerErrorReason($curlErrNo, $curlErrMsg, $httpCode, $response, $responseData);
+            if($botErrorReason !== null){
+                log_message('error', 'PQCS vendor material bot failed - '.$botErrorReason);
+                return false;
+            }
+
+            return true;
+        } catch(Exception $e){
+            log_message('error', 'PQCS vendor material bot exception - '.$e->getMessage());
+            return false;
+        }
+    }
 
     //@kiran@25092025 - Added two new url in bot whitelisted urls
     function botWhitelistedURLs(){

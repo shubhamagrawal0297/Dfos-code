@@ -11,19 +11,21 @@ class User extends CI_Model
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'] ?? null;
     }
 
+    //@kiran@22082026#passwordHashMigration - password compared via password_verify() in PHP, not in SQL (bcrypt hashes are salted, never equality-matchable)
     public function login_admin($email, $password)
     {
         $res_login = $this->db
             ->where('email', trim($email))
-            ->where('password', trim($password))
             ->where("deleted_at", "0000-00-00 00:00:00")
             ->get($this->table_users);
 
         if ($res_login->num_rows() > 0) {
-            return $res_login->row();
-        } else {
-            return false;
+            $row = $res_login->row();
+            if ($this->Sitefunction->verifyPassword(trim($password), $row->password)) {
+                return $row;
+            }
         }
+        return false;
     }
 
     public function vendor_login($email, $mom_id)
@@ -41,13 +43,13 @@ class User extends CI_Model
         }
     }
 
+    //@kiran@22082026#passwordHashMigration - password compared via password_verify() in PHP
     public function login_app_28032025($email, $password, $is_admin = null)
     {
         $email = trim($email);
         $password = trim($password);
 
-        $this->db->select("user_id,firstname,lastname,email,user_avatar,user_type,mobile_number,company_id,user_role,selected_module_id,site_id,Authorization,is_new_password,group_id,password_updated_at,created_at,failed_attempts,last_failed_login,enable_mfa,enable_password,enable_sso"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update 
-        $this->db->where("password", $password);
+        $this->db->select("user_id,firstname,lastname,email,user_avatar,user_type,mobile_number,company_id,user_role,selected_module_id,site_id,Authorization,is_new_password,group_id,password_updated_at,created_at,failed_attempts,last_failed_login,enable_mfa,enable_password,enable_sso,password"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update
         $this->db->where("(email = '" . $email . "' OR unique_id = '" . $email . "' OR employee_id = '" . $email . "')");
         $this->db->where("user_status", 0);
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
@@ -60,20 +62,32 @@ class User extends CI_Model
             return;
         }
 
-        return $res->row();
+        $row = $res->row();
+        if (!$this->Sitefunction->verifyPassword($password, $row->password)) {
+            return;
+        }
+        unset($row->password);
+        return $row;
     }
 
     //@kiran@28032025 - Deleted company check added in login screen
+    //@kiran@22082026#passwordHashMigration - password compared via password_verify() in PHP, not in SQL (bcrypt hashes are salted, never equality-matchable)
     public function login_app($email, $password, $is_admin = null)
     {
         $email = trim($email);
         $password = trim($password);
 
-        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.group_id,u.password_updated_at,u.created_at,u.failed_attempts,u.last_failed_login,u.enable_mfa,u.enable_password,u.enable_sso,u.theme_type"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update 
+        //@mitesh@12022026#For-HeroHMCLUser-added department column
+        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.is_reset_password,u.group_id,u.password_updated_at,u.created_at,u.failed_attempts,u.last_failed_login,u.enable_mfa,u.enable_password,u.enable_sso,u.theme_type,u.department,u.password"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update
         $this->db->from("users u");
         $this->db->join("companies c", "u.company_id = c.company_id", "left");
-        $this->db->where("u.password", $password);
-        $this->db->where("(u.email = '" . $email . "' OR u.unique_id = '" . $email . "' OR u.employee_id = '" . $email . "')");
+        //@kiran@21082026#sqlinjectionlogin - login field was concatenated into a single-string where(), which CI does not escape
+        $this->db->group_start()
+                 ->where("u.email", $email)
+                 ->or_where("u.unique_id", $email)
+                 ->or_where("u.employee_id", $email)
+            ->group_end();
+        //end@kiran
         $this->db->where("u.user_status", 0);
         $this->db->where("u.deleted_at", "0000-00-00 00:00:00");
         $this->db->where("c.deleted_at", "0000-00-00 00:00:00"); // Added company deleted_at check
@@ -86,8 +100,149 @@ class User extends CI_Model
             return;
         }
 
-        return $res->row();
+        $row = $res->row();
+        if (!$this->Sitefunction->verifyPassword($password, $row->password)) {
+            return;
+        }
+        unset($row->password);
+        return $row;
     }
+
+    //@kiran@21082026#mfaChallenge - MFA login challenge state, kept server-side
+    //
+    // The OTP screen used to post back an AES-CBC blob holding the whole user
+    // row, and process_login() trusted it. These helpers replace that blob with
+    // an opaque handle so the identity is only ever read from the database.
+
+    /**
+     * Rebuild the login payload process_login() expects, from the database.
+     * Mirrors login_app()'s select list and its status guards, keyed on user_id.
+     */
+    public function getLoginDataById($user_id)
+    {
+        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.is_reset_password,u.group_id,u.password_updated_at,u.created_at,u.enable_mfa,u.enable_password,u.enable_sso,u.theme_type,u.department");
+        $this->db->from("users u");
+        $this->db->join("companies c", "u.company_id = c.company_id", "left");
+        $this->db->where("u.user_id", $user_id);
+        $this->db->where("u.user_status", 0);
+        $this->db->where("u.deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("c.deleted_at", "0000-00-00 00:00:00");
+        $res = $this->db->get();
+
+        if (!$res->num_rows() > 0) {
+            return false;
+        }
+
+        $login_data = $res->row();
+
+        // Same enrichment login_post() applies, since process_login() writes
+        // user_avatar straight into the session.
+        $login_data->user_avatar = $login_data->user_avatar != ''
+            ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $login_data->user_avatar
+            : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
+
+        return $login_data;
+    }
+
+    /**
+     * Open a challenge for a user who has passed the password check.
+     * Returns the opaque token handed to the client.
+     */
+    public function createMfaChallenge($user_id, $pending_token = null, $client_ip = null)
+    {
+        $challenge_token = bin2hex(random_bytes(32));
+
+        // login_post() runs behind an internal cURL call, so ip_address() here is
+        // the server itself. The caller passes the real client IP for the audit trail.
+        $ip = $client_ip ? $client_ip : $this->input->ip_address();
+
+        $this->db->insert('user_otps', array(
+            'user_id'         => $user_id,
+            'challenge_token' => $challenge_token,
+            'pending_token'   => $pending_token,
+            'otp'             => '',
+            'otp_hash'        => null,
+            'expires_at'      => date('Y-m-d H:i:s'), // replaced when the OTP is issued
+            'used'            => 0,
+            'attempts'        => 0,
+            'resend_count'    => 0,
+            'otp_sent_at'     => null,
+            'ip_address'      => substr((string) $ip, 0, 45),
+            'user_agent'      => substr((string) $this->input->user_agent(), 0, 255),
+        ));
+
+        return $challenge_token;
+    }
+
+    /**
+     * Look up an open challenge. Returns FALSE for unknown, consumed or
+     * malformed tokens, so a caller can treat all of them as "sign in again".
+     */
+    public function getMfaChallenge($challenge_token)
+    {
+        if (!is_string($challenge_token) || !preg_match('/^[a-f0-9]{64}$/', $challenge_token)) {
+            return false;
+        }
+
+        $res = $this->db->where('challenge_token', $challenge_token)
+                        ->where('used', 0)
+                        ->limit(1)
+                        ->get('user_otps');
+
+        return $res->num_rows() > 0 ? $res->row() : false;
+    }
+
+    /**
+     * Attach a freshly generated OTP to an open challenge (also used on resend).
+     * Deliberately does NOT reset `attempts`: otherwise resending would reset the
+     * guess counter and the attempt cap could be sidestepped indefinitely.
+     */
+    public function attachOtpToChallenge($id, $otp, $expires_at, $is_resend = false)
+    {
+        if ($is_resend) {
+            $this->db->set('resend_count', 'resend_count + 1', false);
+        }
+
+        $this->db->where('id', $id)->update('user_otps', array(
+            'otp'         => '',
+            'otp_hash'    => hash('sha256', $otp),
+            'expires_at'  => $expires_at,
+            'otp_sent_at' => date('Y-m-d H:i:s'),
+        ));
+    }
+
+    public function incrementMfaAttempts($id)
+    {
+        $this->db->set('attempts', 'attempts + 1', false)
+                 ->where('id', $id)
+                 ->update('user_otps');
+    }
+
+    /** Burn the challenge so it can never be replayed. */
+    public function consumeMfaChallenge($id)
+    {
+        $this->db->where('id', $id)->update('user_otps', array(
+            'used'          => 1,
+            'used_at'       => date('Y-m-d H:i:s'),
+            'otp_hash'      => null,
+            'pending_token' => null,
+        ));
+    }
+
+    /**
+     * Activate the JWT that was minted at password-check time. Until this runs,
+     * the token is not in users.Authorization and validateHeaderToken() rejects it.
+     */
+    public function activatePendingToken($user_id, $token)
+    {
+        if (!$token) {
+            return;
+        }
+
+        $this->db->where('user_id', $user_id)
+                 ->update('users', array('Authorization' => $token));
+    }
+    //end@kiran@21082026#mfaChallenge
 
     public function checkEmailRegistered($email) //Gmail Login
     {
@@ -301,18 +456,20 @@ class User extends CI_Model
         }
     }
 
+    //@kiran@22082026#passwordHashMigration - password compared via password_verify() in PHP
     public function oldpasswordcheck($user_id, $password)
     {
         $res_login = $this->db
             ->where('user_id', trim($user_id))
-            ->where('password', trim($password))
             ->get($this->table_users);
 
         if ($res_login->num_rows() > 0) {
-            return $res_login->row();
-        } else {
-            return false;
+            $row = $res_login->row();
+            if ($this->Sitefunction->verifyPassword(trim($password), $row->password)) {
+                return $row;
+            }
         }
+        return false;
     }
 
     public function getUserSelectedDepartmentName($user_id)
@@ -1406,6 +1563,25 @@ class User extends CI_Model
     {
         $login_data = (object) $login_data;
 
+        //@kiran@25082026#forcedPasswordReset - Web: no session until password is changed
+        if (!$this->isNativeAppClient($login_data->device_type ?? null)) {
+            $mandatoryRedirect = $this->redirectWebToMandatoryPasswordIfRequired($login_data);
+            if ($mandatoryRedirect === true) {
+                return;
+            }
+            if (is_string($mandatoryRedirect)) {
+                return $mandatoryRedirect;
+            }
+
+            $ninetyDayRedirect = $this->redirectWebTo90DayPasswordIfRequired($login_data);
+            if ($ninetyDayRedirect === true) {
+                return;
+            }
+            if (is_string($ninetyDayRedirect)) {
+                return $ninetyDayRedirect;
+            }
+        }
+
         $session_data = array(
             'USER_ID' => $login_data->user_id,
             'SITE_ID' => $login_data->site_id,
@@ -1421,7 +1597,8 @@ class User extends CI_Model
             'selected_theme' => $login_data->theme_type, //@bhavesh@15072025- Add selected theme in session data
             // @gunjan@10092024 - #vaptreport - Application is Vulnerable to Session Fixation
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
-            'useragent' => $_SERVER['HTTP_USER_AGENT']
+            'useragent' => $_SERVER['HTTP_USER_AGENT'],
+            'department' => $login_data->department //@mitesh@12022026#For-HeroHMCLUser
             //@end
         );
 
@@ -1454,10 +1631,16 @@ class User extends CI_Model
         #Check if referrer_url (Previous url before login page) was set or nor
         $referrer_url = $this->session->userdata('referrer_url');
 
+        //@kiran@27022026#newvapt2026 - OTP send & verify (VAPT Hardened)
+        if($login_data->is_mfa_login == 1){
+            return true;
+        }
+        //end@kiran
+
         //@kiran@10022026#impSecurityResetpassword
-        if ($referrer_url && strpos($referrer_url, 'user/resetpassword') !== false) {
-            redirect('admin/dashboard');
-            exit;
+        if ($referrer_url && $this->isPasswordResetReferrer($referrer_url)) {
+            $this->session->unset_userdata('referrer_url');
+            $referrer_url = '';
         }
         //end@kiran
 
@@ -1613,6 +1796,297 @@ class User extends CI_Model
             }
             //@end
         }
+    }
+
+    /**
+     * User must complete a forced password change before continuing (web redirect or app is_new_password flow).
+     * is_reset_password = 1 : admin-initiated reset (Digital Twin toggle, etc.)
+     * is_new_password   = 1 : mandatory / first-login / expired password flag.
+     */
+    public function requiresForcedPasswordReset($user)
+    {
+        $resetRequired = isset($user->is_reset_password) && (int) $user->is_reset_password === 1;
+        $newPasswordRequired = isset($user->is_new_password) && (int) $user->is_new_password === 1;
+
+        return $resetRequired || $newPasswordRequired;
+    }
+
+    /**
+     * Mint a one-time token and return the mandatory password-change URL.
+     */
+    public function issueLoginPasswordResetRedirect($user_id)
+    {
+        $token = bin2hex(random_bytes(32));
+
+        $this->db->where('user_id', (int) $user_id)->update('users', [
+            'reset_token'        => $token,
+            'reset_token_expiry' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
+        ]);
+
+        return site_url('user/reset/mandatorypassword/' . $token);
+    }
+
+    /**
+     * True when the client is a native Android/iOS app (not the web login flow).
+     */
+    public function isNativeAppClient($deviceType)
+    {
+        return in_array(strtolower(trim((string) $deviceType)), ['android', 'iphone'], true);
+    }
+
+    /**
+     * SSO / social sign-in (Outlook, Google, Apple, etc.) — not email/password login.
+     */
+    public function isSocialLoginType($loginType)
+    {
+        return in_array(strtolower(trim((string) $loginType)), ['outlook', 'google', 'apple', 'gmail'], true);
+    }
+
+    /**
+     * True when the current flow is SSO/social (session, API login_type, or payload flag).
+     */
+    public function isSocialLoginContext($login_data = null)
+    {
+        if (!empty($this->session->userdata('is_sociallogin'))) {
+            return true;
+        }
+
+        if ($login_data !== null) {
+            $login_data = (object) $login_data;
+
+            if (!empty($login_data->is_social_login) && (int) $login_data->is_social_login === 1) {
+                return true;
+            }
+
+            if ($this->isSocialLoginType($login_data->login_type ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * SSO users must not be sent through local MFA / password-reset gates.
+     */
+    public function applySocialLoginApiFlags($login_data, $loginType = null)
+    {
+        $login_data = (object) $login_data;
+
+        if ($loginType !== null) {
+            $login_data->login_type = strtolower(trim((string) $loginType));
+        }
+
+        if (!$this->isSocialLoginContext($login_data)) {
+            return $login_data;
+        }
+
+        $login_data->is_social_login   = 1;
+        $login_data->is_new_password   = '0';
+        $login_data->is_reset_password = '0';
+        $login_data->enable_mfa        = '0';
+        $login_data->enable_password   = '0';
+
+        foreach (['dataValue', 'email_encrypted', 'masked_mobile', 'otp_session_token', 'mfa_otp_error'] as $field) {
+            unset($login_data->$field);
+        }
+
+        return $login_data;
+    }
+
+    /**
+     * Refresh is_reset_password / is_new_password from the database onto a login payload.
+     */
+    public function refreshPasswordResetFlags($login_data)
+    {
+        $login_data = (object) $login_data;
+        $userId = (int) ($login_data->user_id ?? 0);
+        if ($userId <= 0) {
+            return $login_data;
+        }
+
+        $row = $this->db->select('is_reset_password, is_new_password')
+            ->from('users')
+            ->where('user_id', $userId)
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if ($row) {
+            $login_data->is_reset_password = $row->is_reset_password;
+            $login_data->is_new_password   = $row->is_new_password;
+        }
+
+        return $login_data;
+    }
+
+    /**
+     * Native apps: surface mandatory change via is_new_password + changepass (no web redirect).
+     */
+    public function applyNativePasswordResetFlags($login_data)
+    {
+        if ($this->isSocialLoginContext($login_data)) {
+            return $this->applySocialLoginApiFlags($login_data);
+        }
+
+        $login_data = $this->refreshPasswordResetFlags($login_data);
+
+        if ($this->requiresForcedPasswordReset($login_data)) {
+            $login_data->is_new_password      = '1';
+            $login_data->is_new_password_Msg  = "You need to update your password because this is the first time you're signing in, or because your password has expired.";
+        }
+
+        return $login_data;
+    }
+
+    /**
+     * Clear partial login state so web users are not considered logged in before password reset.
+     */
+    private function clearPreAuthSessionState()
+    {
+        foreach ([
+            'is_user_logged_in',
+            'company_data',
+            'otp_session_token',
+            'otp_masked_mobile',
+            'login_email_id',
+            'login_user_id',
+            'user_logs',
+            'token',
+        ] as $key) {
+            $this->session->unset_userdata($key);
+        }
+    }
+
+    /**
+     * Web only: redirect to mandatory password screen without starting a user session.
+     *
+     * @return false|string|true false = not required; string = URL for MFA/API callers; true = redirect issued
+     */
+    public function redirectWebToMandatoryPasswordIfRequired($login_data)
+    {
+        $login_data = (object) $login_data;
+
+        if ($this->isSocialLoginContext($login_data)) {
+            return false;
+        }
+
+        if (isset($login_data->user_role) && (int) $login_data->user_role <= 2) {
+            return false;
+        }
+
+        if ($this->isNativeAppClient($login_data->device_type ?? null)) {
+            return false;
+        }
+
+        $login_data = $this->refreshPasswordResetFlags($login_data);
+
+        if (!$this->requiresForcedPasswordReset($login_data)) {
+            return false;
+        }
+
+        $resetUrl = $this->issueLoginPasswordResetRedirect($login_data->user_id);
+        $this->clearPreAuthSessionState();
+        $this->session->unset_userdata('referrer_url');
+        $this->session->set_flashdata(
+            'success',
+            'Please change your password to continue.'
+        );
+
+        if (!empty($login_data->type)) {
+            return $resetUrl;
+        }
+
+        redirect($resetUrl);
+        return true;
+    }
+
+    /**
+     * Web only: 90-day expired password — redirect without starting a session.
+     *
+     * @return false|string|true
+     */
+    public function redirectWebTo90DayPasswordIfRequired($login_data)
+    {
+        $login_data = (object) $login_data;
+
+        if ($this->isSocialLoginContext($login_data)) {
+            return false;
+        }
+
+        if (isset($login_data->user_role) && (int) $login_data->user_role <= 2) {
+            return false;
+        }
+
+        if ($this->isNativeAppClient($login_data->device_type ?? null)) {
+            return false;
+        }
+
+        if (empty($login_data->enable_password) || (int) $login_data->enable_password !== 1) {
+            return false;
+        }
+
+        $encrypt_user_id = $this->checkPasswordChange($login_data);
+        if (!$encrypt_user_id) {
+            return false;
+        }
+
+        $newPasswordUrl = site_url('user/reset/newpassword/' . $encrypt_user_id);
+        $this->clearPreAuthSessionState();
+        $this->session->set_flashdata(
+            'error',
+            'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.'
+        );
+
+        if (!empty($login_data->type)) {
+            return $newPasswordUrl;
+        }
+
+        redirect($newPasswordUrl);
+        return true;
+    }
+
+    /** @deprecated Use redirectWebToMandatoryPasswordIfRequired */
+    public function resolvePostLoginPasswordReset($login_data)
+    {
+        return $this->redirectWebToMandatoryPasswordIfRequired($login_data);
+    }
+
+    private function getMandatoryPasswordLoginRedirect($login_data)
+    {
+        if ($this->isSocialLoginContext($login_data)) {
+            return false;
+        }
+        if (empty($login_data->is_new_password) || $login_data->is_new_password != 1) {
+            return false;
+        }
+        if (isset($login_data->user_role) && (int) $login_data->user_role <= 2) {
+            return false;
+        }
+
+        $this->session->unset_userdata('referrer_url');
+        $this->session->set_flashdata('success', 'Your session has expired. Please change your password for your account security.');
+        if (empty($login_data->type)) {
+            redirect('admin/mandatoryPasswordAlert/');
+            return true;
+        }
+        return site_url('admin/mandatoryPasswordAlert/');
+    }
+
+    private function isPasswordResetReferrer($referrer_url)
+    {
+        $staleParts = array(
+            'user/resetpassword',
+            'user/reset/mandatorypassword',
+            'user/reset/newpassword',
+            'admin/mandatoryPasswordAlert',
+        );
+        foreach ($staleParts as $part) {
+            if (strpos($referrer_url, $part) !== false) {
+                return true;
+            }
+        }
+        return false;
     }
     //@end
 
@@ -1800,16 +2274,9 @@ class User extends CI_Model
     }
 
     //@kiran@27112025 - Encrypt email function for OTP resend API
-    function encryptEmailsendOtp($email){
-        $key = $this->getDataEncryptKey();
-        $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-        $emailToEncrypt = $email;
-        $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-        $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
-        return $encryptedEmailPayload;
-    }
-    function getDataEncryptKey(){
-        return '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-    }
-    //end@kiran@27112025
+    //@kiran@21082026#mfaChallenge - Removed encryptEmailsendOtp() and getDataEncryptKey().
+    //Their only caller was CompanySelectionControllerApi::sendOTP(), which now uses
+    //createMfaChallenge(). getDataEncryptKey() returned a hardcoded AES key, so deleting
+    //it takes that key out of live code. Treat the old key as compromised and rotate
+    //anything else that ever used it - it remains in git history.
 }

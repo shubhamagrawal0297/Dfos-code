@@ -106,6 +106,7 @@ $this->load->view("layout/header");
                 <input type="hidden" name="module_id" id="module_id" value="<?=$module_id ?? 0;?>" >
                     <?php if(empty($active_shift_data)) : ?>
                         <form class="m-login__form m-form" action="<?=site_url('admin/things/connect/manpower-planning/store');?>" method="post">
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <!-- <input type="hidden" name="shift_date" id="shift_date" value="<?=$fromdate ?? '';?>" > -->
                             <input type="hidden" name="shift_id" id="shift_id" value="<?=$current_shift->shift_id ?? 0;?>" >
                             <input type="hidden" name="module_id" id="module_id" value="<?=$module_id ?? 0;?>" >

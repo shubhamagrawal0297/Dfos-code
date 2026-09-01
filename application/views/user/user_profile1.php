@@ -34,7 +34,7 @@ $this->load->view("layout/header");
 				<!--begin::Form-->
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/user/profile/store" id="profileEditForm" novalidate enctype="multipart/form-data">
 
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 					<?php if(isset($user_id)) { ?>
 						<input type="hidden" name="user_id" id="user_id_id" value="<?=$user_id;?>">

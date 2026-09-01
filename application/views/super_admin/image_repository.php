@@ -187,6 +187,7 @@ $this->load->view("layout/header");
             <div class="m-portlet m-portlet--tab image-repo-card">
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <form id="image-repo-form" class="m-login__form m-form" action="<?= site_url(); ?>admin/download-image-zip" method="post">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <div class="m-portlet__body">
                         <div class="row">
                             <?php

@@ -27,7 +27,7 @@
     }
 </style>
 <form action="<?=site_url('admin/form_via_form/FormViaFormGuiController/updateNotificationUser');?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id;?>">
     <label>
         <strong>Form :</strong> <?=$form_data->fvf_main_form_name ?? '';?>

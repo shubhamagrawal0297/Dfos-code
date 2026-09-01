@@ -101,7 +101,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 						<?php if($auditordata->approve_status == 0) { ?>
 						<div>
 							<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/web/formviaform/main/auditedform/approval/store">
-								<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+								<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 								<input type="hidden" name="fvf_main_audit_id" value="<?=$fvf_main_audit_id;?>">
 								<?php if($approve_status==0) { ?>
 								<div class="col-12" style="margin-top: 20px;">

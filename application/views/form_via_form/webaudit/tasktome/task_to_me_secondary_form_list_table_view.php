@@ -869,11 +869,22 @@ if (isset($_GET['filter_status']) && (string) $_GET['filter_status'] === '2') {
 			syncActivityQuickSearchActions();
 		}
 
+		var postData = {
+			offset: offset,
+			filter: formDataObject,
+			general_search: generalSearch,
+			newUrl: newUrl,
+			tableView: 1
+		};
+		if (typeof withTtmCsrfToken === 'function') {
+			postData = withTtmCsrfToken(postData);
+		}
+
 		xhr =  $.ajax({
 			type: 'POST',
 			global: false,
 			url: site_url+'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/secondaryFormTaskListFilter',
-			data:{offset:offset,filter:formDataObject,general_search:generalSearch,newUrl:newUrl,tableView:1},
+			data: postData,
 			success:function(data){
 				removeShimmers();
 				data = JSON.parse(data);

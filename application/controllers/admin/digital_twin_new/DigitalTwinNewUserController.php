@@ -68,15 +68,14 @@ class DigitalTwinNewUserController extends CI_Controller
             $user_id = $this->input->post("user_id");
 
             $user_data = $this->Sitefunction->fetchData("users", array("user_id" => $user_id))[0] ?? "";
-            $user_data->password_de = $this->Sitefunction->decrypt($user_data->password);
             if (!$user_data) :
                 return false;
             endif;
 
+            //@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash and can no longer be included in the welcome email; user must use "Forgot password" to set one
             $this->load->model('v3/BotModel');
             $botdataarg = array(
                 "user_id" => $user_id,
-                "password" => $user_data->password_de,
                 "url" => site_url()
             );
             $result = $this->BotModel->sendMailUserBotStatic($botdataarg);
@@ -241,11 +240,22 @@ class DigitalTwinNewUserController extends CI_Controller
         $user_id = $this->input->get('user_id');
         $data['user_id'] = $user_id;
         $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
+        $data['is_mobile_verified'] = false;
+        $data['masked_mobile'] = '';
+
         if ($user_id) {
             $user_data = $this->Sitefunction->fetchData("users", array("user_id" => $user_id))[0] ?? "";
             $user_data->user_modules = $user_data->user_modules ? explode(',', $user_data->user_modules) : array();
-            $user_data->password_de = $this->Sitefunction->decrypt($user_data->password);
+            //@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash and can't be decrypted for display; admin must re-enter a password on every edit
+            $user_data->password_de = '';
             $data['user_data'] = $user_data;
+
+            $this->load->model('OtpServiceModel');
+            if (!empty($user_data->mobile_number)
+                && $this->OtpServiceModel->isMobileVerifiedViaOtpLogin($user_id)) {
+                $data['is_mobile_verified'] = true;
+                $data['masked_mobile'] = $this->OtpServiceModel->getMaskedMobileForUser($user_data);
+            }
         }
         //#vipin@24Apr2024 
         $data['user_role'] = $this->user_role;
@@ -299,8 +309,8 @@ class DigitalTwinNewUserController extends CI_Controller
         if ($user_id) {
             $data['user_id'] = $user_id;
             $data['company_list'] = $this->ModuleModel->getCompanyListFromUsersRole();
+            //@kiran@22082026#passwordHashMigration - signup_temp.password is now a one-way bcrypt hash and can no longer be decrypted for display; userInsertFromTemporary() carries it straight through to users.password instead
             $user_data = $this->Sitefunction->fetchData("signup_temp", array("id" => $user_id))[0] ?? "";
-            $user_data->password_de = $this->Sitefunction->decrypt($user_data->password);
             $data['user_data'] = $user_data;
         }
         $this->load->view("digital_twin_new/users/subuser_add_new", $data);

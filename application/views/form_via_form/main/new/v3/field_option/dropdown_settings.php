@@ -44,6 +44,17 @@ ob_start();
             </div>
         </div>
     </td>
+    <?php //@mitesh@11082026#AttachmentAtOptionLevel - New option-level checkbox so attachment can be required for a specific dropdown option on audit ?>
+    <td>
+        <div class="form-group mb-0">
+            <div class="m-checkbox-inline">
+                <label class="m-checkbox m-checkbox--brand">
+                    <input type="checkbox" value="1" name="is_option_attachment_required[<?=$new_random_id;?>]" class="dataFlag" />
+                    <span></span>
+                </label>
+            </div>
+        </div>
+    </td>
     <td>
         <div class="form-group mb-0">
             <div class="m-checkbox-inline">
@@ -113,6 +124,8 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                     <th style="min-width: 200px;word-break: break-word;">Image</th>
                     <th style="min-width: 100px;word-break: break-word;">Is NotOk</th>
                     <th style="min-width: 100px;word-break: break-word;">Is Remark Req</th>
+                    <?php //@mitesh@11082026#AttachmentAtOptionLevel - Column header beside Is Remark Req for option-level attachment requirement ?>
+                    <th style="min-width: 120px;word-break: break-word;">Is Attachment Req</th>
                     <th style="min-width: 100px;word-break: break-word;">Enable Color Code</th>
                     <th style="min-width: 100px;word-break: break-word;">Select Color</th>
                     <!-- @kiran@07042026#ncformoptionwise -->
@@ -178,6 +191,18 @@ $empty_row_js = str_replace(["\n", "\r", "'"], ['', '', "\\'"], $empty_row_html)
                                         <label class="m-checkbox m-checkbox--brand">
                                             <input type="checkbox" value="1" name="is_option_remark_required[<?= $ovalue->ans_option_id ?>]" 
                                                    class="dataFlag" <?= (isset($ovalue->is_option_remark_required) && $ovalue->is_option_remark_required) ? "checked" : ''; ?> />
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </td>
+                            <?php //@mitesh@11082026#AttachmentAtOptionLevel - Bind saved is_option_attachment_required value for existing dropdown options ?>
+                            <td>
+                                <div class="form-group mb-0">
+                                    <div class="m-checkbox-inline">
+                                        <label class="m-checkbox m-checkbox--brand">
+                                            <input type="checkbox" value="1" name="is_option_attachment_required[<?= $ovalue->ans_option_id ?>]" 
+                                                   class="dataFlag" <?= (isset($ovalue->is_option_attachment_required) && $ovalue->is_option_attachment_required) ? "checked" : ''; ?> />
                                             <span></span>
                                         </label>
                                     </div>
@@ -280,6 +305,8 @@ function addDropdownOption(fieldId) {
         .replace(new RegExp('name="ans_option_image\\[' + phpRandomId + '\\]"', 'g'), 'name="ans_option_image[' + randomId + ']"')
         .replace(new RegExp('name="is_notok_flag\\[' + phpRandomId + '\\]"', 'g'), 'name="is_notok_flag[' + randomId + ']"')
         .replace(new RegExp('name="is_option_remark_required\\[' + phpRandomId + '\\]"', 'g'), 'name="is_option_remark_required[' + randomId + ']"')
+        //@mitesh@11082026#AttachmentAtOptionLevel - Replace random id for new attachment required checkbox when adding dropdown option row
+        .replace(new RegExp('name="is_option_attachment_required\\[' + phpRandomId + '\\]"', 'g'), 'name="is_option_attachment_required[' + randomId + ']"')
         .replace(new RegExp('name="enable_color_code_flag\\[' + phpRandomId + '\\]"', 'g'), 'name="enable_color_code_flag[' + randomId + ']"')
         .replace(new RegExp('name="is_color_flag\\[' + phpRandomId + '\\]"', 'g'), 'name="is_color_flag[' + randomId + ']"')
         .replace(new RegExp('name="option_nc_form_id\\[' + phpRandomId + '\\]"', 'g'), 'name="option_nc_form_id[' + randomId + ']"');

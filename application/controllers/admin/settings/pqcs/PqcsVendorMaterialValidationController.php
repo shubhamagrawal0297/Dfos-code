@@ -23,6 +23,51 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
         $this->user_id = $this->session->userdata('is_user_logged_in')['USER_ID'];
         $this->user_role = $this->session->userdata('is_user_logged_in')['USER_ROLE'];
         $this->load->model('settings/PqcsVendorMaterialValidationModel', 'PqcsVendorMaterialModel');
+        $this->load->model('settings/PqcsMasterFormModel'); //@mitesh@25082026#PqcsVendorMaterialBot
+    }
+
+    /**
+     * Generate the PQCS master forms for the affected rows and trigger the clone mail bot
+     * with the form ids that were created. Used for a single manual add or edit.
+     *
+     * @param array<int> $ids
+     * @return string Suffix appended to the response message, empty when nothing was generated
+     */
+    //@mitesh@25082026#PqcsVendorMaterialBot
+    private function generateMasterFormsForIds($ids) {
+        $ids = array_values(array_filter(array_map('intval', (array) $ids)));
+        if (!$ids) {
+            return '';
+        }
+
+        $result = $this->PqcsMasterFormModel->generateAndNotifyForIds($ids);
+        if (empty($result['created'])) {
+            return '';
+        }
+
+        return ' ' . $this->describeCreatedForms($result['created_forms']);
+    }
+
+    /**
+     * Bulk imports can hold thousands of rows, so generation and the bot call are handed to the
+     * background worker and the import response returns straight away.
+     *
+     * @param array<int> $ids
+     * @return string Suffix appended to the response message, empty when nothing was queued
+     */
+    //@mitesh@25082026#PqcsVendorMaterialBot
+    private function queueMasterFormsForIds($ids) {
+        $ids = array_values(array_filter(array_map('intval', (array) $ids)));
+        if (!$ids) {
+            return '';
+        }
+
+        $queued = $this->PqcsMasterFormModel->queueGenerationForIds($ids);
+        if (!$queued) {
+            return '';
+        }
+
+        return ' PQCS form generation is running in the background for ' . count($ids) . ' record(s).';
     }
 
     private function validateHeroItAdminAccess() {
@@ -57,6 +102,7 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
         $this->validateHeroItAdminAccess();
         $post = $this->input->post();
         $rows = $this->PqcsVendorMaterialModel->getDatatableRows($post);
+        $workflowStatus = $this->PqcsMasterFormModel->getWorkflowStatusMap($rows); //@mitesh@25082026#PqcsVendorMaterialBot
         $data = array();
 
         foreach ($rows as $row) {
@@ -70,6 +116,7 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
                 'material' => htmlspecialchars($row['material'], ENT_QUOTES, 'UTF-8'),
                 'part_name' => htmlspecialchars($row['part_name'], ENT_QUOTES, 'UTF-8'),
                 'status_html' => '<span class="sf-status-badge ' . $statusClass . '">' . $statusLabel . '</span>',
+                'workflow_html' => $this->buildWorkflowCell($row, $workflowStatus[(int) $row['id']] ?? null), //@mitesh@25082026#PqcsVendorMaterialBot
                 'status_toggle' => '<label class="sf-vc-switch">'
                     . '<input type="checkbox" class="pqcs-material-status-toggle" data-id="' . (int) $row['id'] . '" ' . $checked . '>'
                     . '<span class="sf-vc-switch__slider"></span>'
@@ -93,6 +140,86 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
             'recordsTotal' => $this->PqcsVendorMaterialModel->countAll(),
             'recordsFiltered' => $this->PqcsVendorMaterialModel->countFiltered(isset($post['search']['value']) ? trim($post['search']['value']) : ''),
             'data' => $data,
+        ));
+    }
+
+    /**
+     * Shows whether the row's workflow exists, and lets the user create it when it does not,
+     * so a record skipped during import or generation can still be recovered from the listing.
+     */
+    //@mitesh@25082026#PqcsVendorMaterialBot
+    private function buildWorkflowCell($row, $status) {
+        if (!empty($status['created'])) {
+            return '<span class="sf-status-badge sf-status-badge--active" title="Form ID ' . (int) $status['form_id'] . '">Created</span>';
+        }
+
+        return '<button type="button" class="btn sf-workflow-create-btn pqcs-create-workflow-btn" data-id="' . (int) $row['id'] . '">'
+            . 'Create Workflow</button>';
+    }
+
+    /**
+     * Human readable summary of what was generated, naming the form and the module it landed in.
+     *
+     * @param array<int,array{form_id:int, module_id:int, module_name:string}> $createdForms
+     */
+    //@mitesh@25082026#PqcsVendorMaterialBot
+    private function describeCreatedForms($createdForms) {
+        $createdForms = (array) $createdForms;
+        if (!$createdForms) {
+            return '';
+        }
+
+        if (count($createdForms) === 1) {
+            $form = $createdForms[0];
+            return 'Form ID #' . (int) $form['form_id'] . ' created in module ' . $form['module_name'] . '.';
+        }
+
+        $formsByModule = array();
+        foreach ($createdForms as $form) {
+            $formsByModule[$form['module_name']][] = '#' . (int) $form['form_id'];
+        }
+
+        $parts = array();
+        foreach ($formsByModule as $moduleName => $formIds) {
+            $parts[] = 'Form ID ' . implode(', ', $formIds) . ' created in module ' . $moduleName;
+        }
+
+        return implode('. ', $parts) . '.';
+    }
+
+    /**
+     * Creates the workflow for a single record on demand. Runs the same generation and bot call
+     * used by add, edit and import.
+     */
+    //@mitesh@25082026#PqcsVendorMaterialBot
+    public function createWorkflow() {
+        $this->validateHeroItAdminAccess();
+        $id = (int) $this->input->post('id');
+
+        if (!$id) {
+            echo json_encode(array('success' => false, 'message' => 'Invalid request.'));
+            return;
+        }
+
+        $existing = $this->PqcsVendorMaterialModel->getById($id);
+        if (!$existing) {
+            echo json_encode(array('success' => false, 'message' => 'Record not found.'));
+            return;
+        }
+
+        $result = $this->PqcsMasterFormModel->generateAndNotifyForIds(array($id));
+
+        if (empty($result['created'])) {
+            echo json_encode(array(
+                'success' => false,
+                'message' => $result['messages'][0] ?? 'Unable to create the workflow for this record.',
+            ));
+            return;
+        }
+
+        echo json_encode(array(
+            'success' => true,
+            'message' => 'Workflow created successfully. ' . $this->describeCreatedForms($result['created_forms']),
         ));
     }
 
@@ -123,12 +250,14 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
                 return;
             }
             $this->PqcsVendorMaterialModel->updateRow((int) $id, $row);
-            echo json_encode(array('success' => true, 'message' => 'Record updated successfully.'));
+            $formInfo = $this->generateMasterFormsForIds(array($id)); //@mitesh@25082026#PqcsVendorMaterialBot
+            echo json_encode(array('success' => true, 'message' => 'Record updated successfully.' . $formInfo));
             return;
         }
 
-        $this->PqcsVendorMaterialModel->insertRow($row);
-        echo json_encode(array('success' => true, 'message' => 'Record added successfully.'));
+        $insertedId = $this->PqcsVendorMaterialModel->insertRow($row);
+        $formInfo = $this->generateMasterFormsForIds(array($insertedId)); //@mitesh@25082026#PqcsVendorMaterialBot
+        echo json_encode(array('success' => true, 'message' => 'Record added successfully.' . $formInfo));
     }
 
     public function updateStatus() {
@@ -252,6 +381,7 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
             $skipped = 0;
             $errors = array();
             $seenInFile = array();
+            $insertedIds = array(); //@mitesh@25082026#PqcsVendorMaterialBot
 
             for ($rowNum = 2; $rowNum <= $highestRow; $rowNum++) {
                 $row = $this->PqcsVendorMaterialModel->normalizeRow(
@@ -285,7 +415,7 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
                     continue;
                 }
 
-                $this->PqcsVendorMaterialModel->insertRow($row);
+                $insertedIds[] = $this->PqcsVendorMaterialModel->insertRow($row);
                 $inserted++;
             }
 
@@ -293,6 +423,7 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
             if ($skipped > 0) {
                 $message .= ' ' . $skipped . ' row(s) skipped.';
             }
+            $message .= $this->queueMasterFormsForIds($insertedIds); //@mitesh@25082026#PqcsVendorMaterialBot
 
             echo json_encode(array(
                 'success' => true,

@@ -6,7 +6,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  *
  * @kiran@23072026#mobileOtpLogin
  *
- * Business logic for the "Login with mobile number" OTP flow.
+ * Business logic for mobile OTP flows:
+ *   - purpose=login  : primary sign-in with mobile number (API only; not on web login screen)
+ *   - purpose=mfa    : second factor after email/password when users.enable_mfa = 1
  * Kept separate from the controller (application/controllers/api/v1/auth/OtpAuthController.php)
  * so the security rules below are easy to unit test / re-use (e.g. from other channels later).
  *
@@ -36,6 +38,17 @@ class OtpServiceModel extends CI_Model
     const OTP_MAX_PER_MOBILE_PER_HOUR = 30; // for devn server for testing purpose else make it 10
     const OTP_MAX_PER_IP_PER_HOUR = 30; // for devn server for testing purpose else make it 10
     const OTP_RESEND_COOLDOWN_SECONDS = 60;
+    /** Max resends per MFA session (on top of the initial send). */
+    const MFA_MAX_RESENDS = 3;
+    /** Per-IP verify budget, independent of the per-session attempt cap. */
+    const VERIFY_PER_IP_LIMIT = 20;
+    const VERIFY_PER_IP_WINDOW = 300; // 5 minutes
+    /** Per-IP budget for token-based password reset submits. */
+    const RESET_PWD_IP_LIMIT = 20;
+    const RESET_PWD_IP_WINDOW = 300;
+    const PURPOSE_LOGIN          = 'login';
+    const PURPOSE_MFA            = 'mfa';
+    const PURPOSE_PASSWORD_RESET = 'password_reset';
     //@kiran@06082026#mobileOtpLogin - After max wrong attempts, block new OTP send/resend
     const OTP_LOCKOUT_MINUTES = 5;
     //@kiran@27072026#mobileOtpLogin - Allowed dial codes for OTP login (India, UAE, Japan, USA)
@@ -111,6 +124,95 @@ class OtpServiceModel extends CI_Model
     }
 
     /**
+     * Issue an MFA OTP to the user's registered mobile after password verification.
+     * Called server-side from api/v1/login and company-select — never from raw user_id
+     * supplied by the client.
+     *
+     * @return array Same shape as other service methods: ['http_code' => int, 'body' => array]
+     */
+    public function sendMfaOtp($userId, $pendingToken = null, array $params = [])
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return $this->result(false, 400, 'Invalid user.');
+        }
+
+        $user = $this->getMfaEligibleUser($userId);
+        if (!$user) {
+            return $this->result(false, 404, 'User not found or inactive.');
+        }
+
+        if (empty($user->mobile_number)) {
+            return $this->result(false, 422, 'No mobile number is registered on your account. Please contact your admin to update your profile.');
+        }
+
+        $countryCode  = $this->resolveUserCountryCode($user);
+        $mobileNumber = $this->normalizeMobile($user->mobile_number);
+        $ipAddress    = (string) ($params['ip_address'] ?? '');
+
+        $validationError = $this->validateMobileInput($countryCode, $mobileNumber);
+        if ($validationError) {
+            return $this->result(false, 422, 'Your registered mobile number is invalid. Please contact your IT Admin.');
+        }
+
+        if ($this->isMobileRateLimited($mobileNumber)) {
+            return $this->result(false, 429, 'Too many OTP requests for this mobile number. Please try again after some time.');
+        }
+
+        if ($this->isIpRateLimited($ipAddress)) {
+            return $this->result(false, 429, 'Too many OTP requests from this network. Please try again after some time.');
+        }
+
+        $lockoutRemaining = $this->getAttemptLockoutRemainingSecondsForMobile($mobileNumber, self::PURPOSE_MFA);
+        if ($lockoutRemaining > 0) {
+            return $this->lockoutResult($lockoutRemaining);
+        }
+
+        $this->invalidateActiveSessions($mobileNumber, self::PURPOSE_MFA);
+        $this->invalidateActiveMfaSessionsForUser($userId);
+
+        $otp          = $this->generateOtpCode();
+        $sessionToken = $this->generateSessionToken();
+        $expiresAt    = date('Y-m-d H:i:s', strtotime('+' . self::OTP_EXPIRY_MINUTES . ' minutes'));
+
+        $insertData = [
+            'session_token' => $sessionToken,
+            'user_id'       => $userId,
+            'country_code'  => $countryCode,
+            'mobile_number' => $mobileNumber,
+            'otp_hash'      => password_hash($otp, PASSWORD_BCRYPT),
+            'purpose'       => self::PURPOSE_MFA,
+            'max_attempts'  => self::OTP_MAX_ATTEMPTS,
+            'ip_address'    => $ipAddress,
+            'user_agent'    => substr((string) ($params['user_agent'] ?? ''), 0, 255),
+            'device_type'   => $this->normalizeDeviceType($params['device_type'] ?? null),
+            'expires_at'    => $expiresAt,
+            'created_at'    => date('Y-m-d H:i:s'),
+        ];
+
+        if ($this->db->field_exists('pending_token', 'mobile_otp_sessions') && $pendingToken) {
+            $insertData['pending_token'] = $pendingToken;
+        }
+
+        $this->db->insert('mobile_otp_sessions', $insertData);
+        $this->logDispatchEvent($mobileNumber, $countryCode, $ipAddress, 'send', $sessionToken);
+
+        if (!$this->dispatchOtpSms($countryCode, $mobileNumber, $otp)) {
+            $this->db->where('session_token', $sessionToken)->update('mobile_otp_sessions', [
+                'is_locked'      => 1,
+                'invalidated_at' => date('Y-m-d H:i:s'),
+                'updated_at'     => date('Y-m-d H:i:s'),
+            ]);
+            return $this->result(false, 502, 'Unable to send OTP SMS right now. Please try again.');
+        }
+
+        $payload = $this->buildDispatchResponse($sessionToken, $otp);
+        $payload['masked_mobile'] = $this->maskMobileForDisplay($countryCode, $mobileNumber);
+
+        return $this->result(true, 200, 'OTP has been sent to your registered mobile number.', $payload);
+    }
+
+    /**
      * POST /api/v1/auth/otp/send
      */
     public function sendOtp(array $params)
@@ -118,6 +220,7 @@ class OtpServiceModel extends CI_Model
         $countryCode  = trim((string) ($params['country_code'] ?? ''));
         $mobileNumber = trim((string) ($params['mobile_number'] ?? ''));
         $ipAddress    = (string) ($params['ip_address'] ?? '');
+        $purpose      = $this->normalizeSendPurpose($params['purpose'] ?? null);
 
         $validationError = $this->validateMobileInput($countryCode, $mobileNumber);
         if ($validationError) {
@@ -130,12 +233,12 @@ class OtpServiceModel extends CI_Model
         $user = $this->findActiveUserByMobile($mobileNumber, $countryCode);
         if (!$user) {
             // No DB writes and no rate limiting for unregistered numbers.
-            return $this->result(false, 404, 'This mobile number is not registered with us.');
+            return $this->result(false, 404, 'Your mobile number is not registered with us. Please log in using your email ID and password to update your mobile number from the Profile section, or contact your IT Admin or Df-OS Support team for assistance.');
         }
 
-        //@kiran@18082026#mobileOtpLogin - Company must have mobile OTP login enabled
-        if (!$this->isCompanyMobileOtpLoginEnabled($user->company_id)) {
-            return $this->result(false, 403, 'Mobile OTP login is not enabled for your company. Please connect with Df-OS Support to activate it.');
+        //@kiran@18082026#mobileOtpLogin - Company must have mobile OTP login enabled (login purpose only)
+        if ($purpose === self::PURPOSE_LOGIN && !$this->isCompanyMobileOtpLoginEnabled($user->company_id)) {
+            return $this->result(false, 403, 'Login with mobile number is not enabled for your account. Please contact your IT Support team for assistance.');
         }
 
         if ($this->isMobileRateLimited($mobileNumber)) {
@@ -147,13 +250,13 @@ class OtpServiceModel extends CI_Model
         }
 
         //@kiran@06082026#mobileOtpLogin - Block new OTP while attempt-lockout is active
-        $lockoutRemaining = $this->getAttemptLockoutRemainingSecondsForMobile($mobileNumber);
+        $lockoutRemaining = $this->getAttemptLockoutRemainingSecondsForMobile($mobileNumber, $purpose);
         if ($lockoutRemaining > 0) {
             return $this->lockoutResult($lockoutRemaining);
         }
 
-        // A fresh OTP supersedes any earlier, still-pending OTP for this number.
-        $this->invalidateActiveSessions($mobileNumber);
+        // A fresh OTP supersedes any earlier, still-pending OTP for this number/purpose.
+        $this->invalidateActiveSessions($mobileNumber, $purpose);
 
         $otp          = $this->generateOtpCode();
         $sessionToken = $this->generateSessionToken();
@@ -165,7 +268,7 @@ class OtpServiceModel extends CI_Model
             'country_code'  => $countryCode,
             'mobile_number' => $mobileNumber,
             'otp_hash'      => password_hash($otp, PASSWORD_BCRYPT),
-            'purpose'       => 'login',
+            'purpose'       => $purpose,
             'max_attempts'  => self::OTP_MAX_ATTEMPTS,
             'ip_address'    => $ipAddress,
             'user_agent'    => substr((string) ($params['user_agent'] ?? ''), 0, 255),
@@ -185,7 +288,14 @@ class OtpServiceModel extends CI_Model
             return $this->result(false, 502, 'Unable to send OTP SMS right now. Please try again.');
         }
 
-        return $this->result(true, 200, 'OTP has been sent to your mobile number.', $this->buildDispatchResponse($sessionToken, $otp));
+        $payload = $this->buildDispatchResponse($sessionToken, $otp);
+        $payload['masked_mobile'] = $this->maskMobileForDisplay($countryCode, $mobileNumber);
+
+        $message = $purpose === self::PURPOSE_PASSWORD_RESET
+            ? 'OTP has been sent to your registered mobile number.'
+            : 'OTP has been sent to your mobile number.';
+
+        return $this->result(true, 200, $message, $payload);
     }
 
     /**
@@ -209,8 +319,12 @@ class OtpServiceModel extends CI_Model
             return $this->result(false, 401, 'This OTP session has already been used. Please request a new OTP.');
         }
 
-        //@kiran@18082026#mobileOtpLogin - Block resend if company disabled OTP login
-        if (!empty($session->user_id)) {
+        $isMfaSession = $this->isMfaPurpose($session->purpose);
+
+        //@kiran@18082026#mobileOtpLogin - Block resend if company disabled OTP login (login purpose only)
+        if (!$isMfaSession
+            && !$this->isPasswordResetPurpose($session->purpose)
+            && !empty($session->user_id)) {
             $sessionUser = $this->db->select('company_id')
                 ->from('users')
                 ->where('user_id', $session->user_id)
@@ -218,7 +332,20 @@ class OtpServiceModel extends CI_Model
                 ->get()
                 ->row();
             if (!$sessionUser || !$this->isCompanyMobileOtpLoginEnabled($sessionUser->company_id)) {
-                return $this->result(false, 403, 'Mobile OTP login is not enabled for your company. Please connect with Df-OS Support to activate it.');
+                return $this->result(false, 403, 'Login with mobile number is not enabled for your account. Please contact your IT Support team for assistance.');
+            }
+        }
+
+        if ($isMfaSession) {
+            if ($session->resend_count >= self::MFA_MAX_RESENDS) {
+                return $this->result(false, 429, 'You have reached the maximum number of OTP requests. Please sign in again.');
+            }
+
+            $cooldownRemaining = $this->getResendCooldownRemainingSeconds($session);
+            if ($cooldownRemaining > 0) {
+                return $this->result(false, 429, 'Please wait ' . $cooldownRemaining . ' second' . ($cooldownRemaining === 1 ? '' : 's') . ' before requesting another OTP.', [
+                    'retry_after' => $cooldownRemaining,
+                ]);
             }
         }
 
@@ -279,6 +406,13 @@ class OtpServiceModel extends CI_Model
             return $this->result(false, 400, 'otp_session_token and otp are required.');
         }
 
+        //@kiran@25082026#mobileMfaOtp - Per-IP ceiling on verify attempts (same budget as legacy api/v4/verify_otp).
+        $ipAddress = (string) ($params['ip_address'] ?? $this->input->ip_address());
+        $this->load->helper('throttle');
+        if (!strict_ratelimit('otp_verify_ip_' . $ipAddress, self::VERIFY_PER_IP_LIMIT, self::VERIFY_PER_IP_WINDOW)) {
+            return $this->result(false, 429, 'Too many verification attempts. Please try again later.');
+        }
+
         $session = $this->getSessionByToken($sessionToken);
         if (!$session || $session->invalidated_at) {
             return $this->result(false, 401, 'Invalid or expired OTP session. Please request a new OTP.');
@@ -328,6 +462,10 @@ class OtpServiceModel extends CI_Model
             'updated_at'  => date('Y-m-d H:i:s'),
         ]);
 
+        if (!empty($session->user_id)) {
+            $this->markMobileAsVerified((int) $session->user_id);
+        }
+
         if (!$session->user_id) {
             // Ownership of the number is now proven, so it's safe to say no account exists.
             return $this->result(false, 404, 'No account found for this mobile number.');
@@ -346,9 +484,17 @@ class OtpServiceModel extends CI_Model
             return $this->result(false, 404, 'No active account found for this mobile number.');
         }
 
+        if ($this->isMfaPurpose($session->purpose)) {
+            return $this->completeMfaVerification($user, $session, $params);
+        }
+
+        if ($this->isPasswordResetPurpose($session->purpose)) {
+            return $this->completePasswordResetVerification($user);
+        }
+
         //@kiran@18082026#mobileOtpLogin - Re-check company flag in case it was disabled mid-session
         if (!$this->isCompanyMobileOtpLoginEnabled($user->company_id)) {
-            return $this->result(false, 403, 'Mobile OTP login is not enabled for your company. Please connect with Df-OS Support to activate it.');
+            return $this->result(false, 403, 'Login with mobile number is not enabled for your account. Please contact your IT Support team for assistance.');
         }
 
         // Issue the same stateless auth token used across the rest of the platform's APIs
@@ -398,6 +544,194 @@ class OtpServiceModel extends CI_Model
         $loginPayload['redirect_url'] = $redirectUrl;
 
         return $this->result(true, 200, 'OTP verified successfully.', $loginPayload);
+    }
+
+    /**
+     * Finish MFA after a correct OTP: activate the deferred JWT and establish the session.
+     * Root is a post-auth user payload — no MFA or company-select gates.
+     */
+    private function completeMfaVerification($user, $session, array $params)
+    {
+        $pendingToken = !empty($session->pending_token) ? $session->pending_token : null;
+        $deviceType   = trim((string) ($params['device_type'] ?? ''));
+        $isNative     = $this->User->isNativeAppClient($deviceType);
+        $loginMessage = 'Login Successfully.';
+
+        $user->type        = 'otp';
+        $user->device_type = $deviceType;
+
+        //@kiran@25082026#forcedPasswordReset - Web: password screen before session or active JWT
+        if (!$isNative) {
+            $mandatoryUrl = $this->User->redirectWebToMandatoryPasswordIfRequired($user);
+            if (is_string($mandatoryUrl)) {
+                $root = $this->buildLoginSuccessRoot($user, $deviceType, ['redirect_url' => $mandatoryUrl]);
+                return $this->result(true, 200, $loginMessage, $root);
+            }
+            if ($mandatoryUrl === true) {
+                return $this->result(true, 200, $loginMessage, []);
+            }
+
+            $ninetyDayUrl = $this->User->redirectWebTo90DayPasswordIfRequired($user);
+            if (is_string($ninetyDayUrl)) {
+                $root = $this->buildLoginSuccessRoot($user, $deviceType, ['redirect_url' => $ninetyDayUrl]);
+                return $this->result(true, 200, $loginMessage, $root);
+            }
+            if ($ninetyDayUrl === true) {
+                return $this->result(true, 200, $loginMessage, []);
+            }
+        }
+
+        if ($pendingToken) {
+            $this->User->activatePendingToken($user->user_id, $pendingToken);
+            $user->Authorization = $pendingToken;
+        } else {
+            $token = $this->User->saveGenerateJwtToken([
+                'user_id'    => $user->user_id,
+                'email'      => $user->email,
+                'timestamp'  => now(),
+                'company_id' => $user->company_id,
+            ]);
+            $user->Authorization = $token;
+        }
+
+        $this->saveDeviceToken($user->user_id, $params['device_type'] ?? null, $params['device_token'] ?? null);
+        $this->resetLoginAttemptsAfterSuccess($user, $params);
+
+        $extras = [];
+        if (!$isNative) {
+            $redirectUrl = $this->User->process_login($user);
+            $extras['redirect_url'] = preg_replace(
+                '#^(' . preg_quote(site_url(), '#') . ')+#',
+                site_url(),
+                $redirectUrl
+            );
+        }
+
+        $root = $this->buildLoginSuccessRoot($user, $deviceType, $extras);
+
+        return $this->result(true, 200, $loginMessage, $root);
+    }
+
+    /**
+     * Root payload for POST /api/v1/auth/otp/verify after MFA succeeds.
+     * Omits pre-auth gates (MFA, company-select) that login returns before OTP.
+     */
+    private function buildLoginSuccessRoot($user, $deviceType, array $extras = [])
+    {
+        $user          = (object) $user;
+        $deviceType    = trim((string) $deviceType);
+        $authorization = $user->Authorization ?? null;
+
+        $root = $this->User->getLoginDataById((int) ($user->user_id ?? 0));
+        if (!$root) {
+            $root = $user;
+        }
+
+        if ($authorization) {
+            $root->Authorization = $authorization;
+        }
+
+        $root->company_base_url = '';
+        $root->company_logo_url = '';
+        $root->company_name     = '';
+
+        if (!empty($root->company_id)) {
+            $this->load->model('Sitefunction');
+            $companyData = $this->Sitefunction->getIdWiseData('companies', 'company_id', $root->company_id);
+            if ($companyData) {
+                $root->company_base_url = $companyData->company_base_url ?? '';
+                $root->company_name     = $companyData->company_name ?? '';
+                if (!empty($companyData->company_logo) && file_exists('uploads/company_logos/' . $companyData->company_logo)) {
+                    $root->company_logo_url = site_url() . 'uploads/company_logos/' . $companyData->company_logo;
+                }
+            }
+        }
+
+        unset($root->password);
+
+        $this->load->model('ModuleModel');
+        $root->selected_module_detail = strtolower($deviceType) === 'iphone' ? (object) [] : null;
+        if (!empty($root->selected_module_id)) {
+            $moduleRow = $this->Sitefunction->fetchData(
+                'modules',
+                ['module_id' => $root->selected_module_id, 'deleted_at' => '0000-00-00 00:00:00'],
+                'module_id,module_name,module_type,selected_tab_id,selected_page_id'
+            )[0] ?? (strtolower($deviceType) === 'iphone' ? (object) [] : null);
+
+            if ($moduleRow) {
+                $moduleRow->app_labels = $this->ModuleModel->getModuleLabel($root->selected_module_id);
+                $root->selected_module_detail = $moduleRow;
+            }
+        }
+
+        if (!empty($root->enable_password) && (int) $root->enable_password === 1) {
+            $encryptUserId = $this->User->checkPasswordChange($root);
+            if ($encryptUserId) {
+                $root->is_new_password      = '1';
+                $root->is_new_password_Msg  = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
+            }
+        }
+
+        if ($this->User->isNativeAppClient($deviceType)) {
+            $root = $this->User->applyNativePasswordResetFlags($root);
+        } else {
+            $root = $this->User->refreshPasswordResetFlags($root);
+        }
+
+        if (!empty($root->is_new_password) && (int) $root->is_new_password === 1 && empty($root->is_new_password_Msg)) {
+            $root->is_new_password_Msg = 'Your password has been expired. Kindly change your password to access your acount.';
+        }
+
+        unset($root->type, $root->device_type);
+
+        foreach ($extras as $key => $value) {
+            $root->$key = $value;
+        }
+
+        return $this->stripPostMfaVerifyRoot($root);
+    }
+
+    /**
+     * MFA is complete — do not re-expose login-time gates or OTP handles in verify response.
+     */
+    private function stripPostMfaVerifyRoot($root)
+    {
+        $root = (object) $root;
+
+        $root->enable_mfa              = '0';
+        $root->is_companyselect_screen = 0;
+
+        foreach ([
+            'dataValue',
+            'email_encrypted',
+            'masked_mobile',
+            'otp_session_token',
+            'newstatus',
+            'mfa_otp_error',
+        ] as $field) {
+            unset($root->$field);
+        }
+
+        return $root;
+    }
+
+    private function resetLoginAttemptsAfterSuccess($user, array $params)
+    {
+        $email = trim((string) ($user->email ?? ''));
+        if ($email === '') {
+            return;
+        }
+
+        $this->load->model(['Sitefunction', 'LoginAttemptModel']);
+        $ipAddress = trim((string) ($params['ip_address'] ?? $this->input->ip_address()));
+        $sessions  = $this->Sitefunction->fetchData('failed_login_attempts', [
+            'ip_address' => $ipAddress,
+            'email'      => $email,
+        ]);
+
+        if (!empty($sessions[0]->id)) {
+            $this->LoginAttemptModel->reset_failed_attempts($sessions[0]->id);
+        }
     }
 
     /**
@@ -582,15 +916,20 @@ class OtpServiceModel extends CI_Model
         return $remaining > 0 ? $remaining : 0;
     }
 
-    private function getAttemptLockoutRemainingSecondsForMobile($mobileNumber)
+    private function getAttemptLockoutRemainingSecondsForMobile($mobileNumber, $purpose = null)
     {
-        $session = $this->db->select('id, attempts, max_attempts, is_locked, invalidated_at, updated_at, created_at')
+        $this->db->select('id, attempts, max_attempts, is_locked, invalidated_at, updated_at, created_at, purpose')
             ->from('mobile_otp_sessions')
             ->where('mobile_number', $mobileNumber)
             ->where('is_verified', 0)
             ->where('invalidated_at IS NULL', null, false)
-            ->where('is_locked', 1)
-            ->order_by('updated_at', 'DESC')
+            ->where('is_locked', 1);
+
+        if ($purpose !== null) {
+            $this->db->where('purpose', $purpose);
+        }
+
+        $session = $this->db->order_by('updated_at', 'DESC')
             ->limit(1)
             ->get()
             ->row();
@@ -612,17 +951,278 @@ class OtpServiceModel extends CI_Model
         ]);
     }
 
-    private function invalidateActiveSessions($mobileNumber)
+    private function invalidateActiveSessions($mobileNumber, $purpose = null)
     {
         $this->db->where('mobile_number', $mobileNumber)
             ->where('is_verified', 0)
             ->where('is_locked', 0)
-            ->where('expires_at >', date('Y-m-d H:i:s'))
-            ->update('mobile_otp_sessions', [
+            ->where('expires_at >', date('Y-m-d H:i:s'));
+
+        if ($purpose !== null) {
+            $this->db->where('purpose', $purpose);
+        }
+
+        $this->db->update('mobile_otp_sessions', [
                 'is_locked'       => 1,
                 'invalidated_at'  => date('Y-m-d H:i:s'),
                 'updated_at'      => date('Y-m-d H:i:s'),
             ]);
+    }
+
+    private function invalidateActiveMfaSessionsForUser($userId)
+    {
+        $this->db->where('user_id', (int) $userId)
+            ->where('purpose', self::PURPOSE_MFA)
+            ->where('is_verified', 0)
+            ->where('is_locked', 0)
+            ->where('expires_at >', date('Y-m-d H:i:s'))
+            ->update('mobile_otp_sessions', [
+                'is_locked'      => 1,
+                'invalidated_at' => date('Y-m-d H:i:s'),
+                'updated_at'     => date('Y-m-d H:i:s'),
+            ]);
+    }
+
+    private function getMfaEligibleUser($userId)
+    {
+        return $this->db->select('user_id, firstname, lastname, email, mobile_number, country_code, company_id, enable_mfa, enable_password, password_updated_at, created_at')
+            ->from('users')
+            ->where('user_id', (int) $userId)
+            ->where('user_status', 0)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->where('enable_mfa', 1)
+            ->limit(1)
+            ->get()
+            ->row();
+    }
+
+    private function resolveUserCountryCode($user)
+    {
+        $countryCode = trim((string) ($user->country_code ?? ''));
+        return $countryCode !== '' ? $countryCode : '+91';
+    }
+
+    private function isMfaPurpose($purpose)
+    {
+        return trim((string) $purpose) === self::PURPOSE_MFA;
+    }
+
+    private function isPasswordResetPurpose($purpose)
+    {
+        return trim((string) $purpose) === self::PURPOSE_PASSWORD_RESET;
+    }
+
+    private function normalizeSendPurpose($purpose)
+    {
+        $purpose = trim((string) $purpose);
+        if ($purpose === self::PURPOSE_PASSWORD_RESET) {
+            return self::PURPOSE_PASSWORD_RESET;
+        }
+
+        return self::PURPOSE_LOGIN;
+    }
+
+    /**
+     * POST /api/v1/auth/reset-password
+     * Complete forgot-password (email link or mobile OTP) using reset_token.
+     */
+    public function resetPasswordWithToken(array $params)
+    {
+        $this->load->helper('throttle');
+        $this->load->model(['Sitefunction', 'ActivityLogModel']);
+
+        $token           = trim((string) ($params['token'] ?? ''));
+        $password        = (string) ($params['password'] ?? '');
+        $confirmPassword = (string) ($params['confirm_password'] ?? $params['confirmpassword'] ?? '');
+        $ipAddress       = (string) ($params['ip_address'] ?? $this->input->ip_address());
+
+        if ($token === '' || $password === '' || $confirmPassword === '') {
+            return $this->result(false, 400, 'Token, password, and confirm password are required.');
+        }
+
+        if (!strict_ratelimit('reset_pwd_ip_' . $ipAddress, self::RESET_PWD_IP_LIMIT, self::RESET_PWD_IP_WINDOW)) {
+            return $this->result(false, 429, 'Too many attempts. Please try again later.');
+        }
+
+        if ($password !== $confirmPassword) {
+            return $this->result(false, 422, 'New password and confirm password do not match.');
+        }
+
+        $validation = validate_password($password);
+        if ($validation !== true) {
+            return $this->result(false, 422, $validation);
+        }
+
+        $user = $this->db->select('user_id, password, email')
+            ->from('users')
+            ->where('reset_token', $token)
+            ->where('reset_token_expiry >=', date('Y-m-d H:i:s'))
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if (!$user) {
+            return $this->result(false, 410, 'This reset link has expired or already been used.');
+        }
+
+        if ($this->Sitefunction->verifyPassword($password, $user->password)) {
+            return $this->result(false, 422, 'The new password cannot be the same as your old password.');
+        }
+
+        $passwordData = [
+            'user_id'     => $user->user_id,
+            'password'    => $password,
+            'oldPassword' => $user->password,
+        ];
+        if ($this->Sitefunction->verifyPasswordHistory($passwordData) == false) {
+            return $this->result(false, 422, 'You cannot use your previous 5 passwords. Please try a different one.');
+        }
+
+        $newPasswordHash = $this->Sitefunction->hashPassword($password);
+
+        $this->db->where('email', $user->email)->update('users', [
+            'password'            => $newPasswordHash,
+            'password_updated_at' => date('Y-m-d H:i:s'),
+            'reset_token'         => null,
+            'reset_token_expiry'  => null,
+            'is_reset_password'   => 0,
+            'is_new_password'     => 0,
+            'Authorization'       => null,
+        ]);
+
+        $this->ActivityLogModel->log_activity([
+            'action'          => 'Update',
+            'table_name'      => 'users',
+            'table_id'        => $user->user_id,
+            'user_id'         => $user->user_id,
+            'log_type'        => 'user_password_change',
+            'additional_data' => 'Password has been changed, User id is ' . $user->user_id,
+            'existing_entry'  => null,
+        ]);
+
+        return $this->result(
+            true,
+            200,
+            'Your password has been changed successfully. Please log in with your new password.'
+        );
+    }
+
+    /**
+     * After OTP proof for forgot-password: mint the same reset token used by the email link flow.
+     * @kiran@26082026#forgotPwdFlag - Do not set is_reset_password here; reset_token + expiry gate the flow.
+     */
+    private function completePasswordResetVerification($user)
+    {
+        $token = bin2hex(random_bytes(32));
+
+        $this->db->where('user_id', $user->user_id)->update('users', [
+            'reset_token'        => $token,
+            'reset_token_expiry' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
+        ]);
+
+        return $this->result(true, 200, 'OTP verified successfully.', [
+            'token'        => $token,
+            'redirect_url' => site_url('user/resetpassword?token=' . $token),
+        ]);
+    }
+
+    private function getResendCooldownRemainingSeconds($session)
+    {
+        if (!$session || empty($session->updated_at)) {
+            return 0;
+        }
+
+        $elapsed = time() - strtotime($session->updated_at);
+        $remaining = self::OTP_RESEND_COOLDOWN_SECONDS - $elapsed;
+
+        return $remaining > 0 ? $remaining : 0;
+    }
+
+    /**
+     * True when the user's mobile was verified via OTP (login, MFA, or password reset).
+     */
+    public function isMobileVerifiedViaOtpLogin($userId)
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return false;
+        }
+
+        if ($this->db->field_exists('is_mobile_verified', 'users')) {
+            $row = $this->db->select('is_mobile_verified')
+                ->from('users')
+                ->where('user_id', $userId)
+                ->limit(1)
+                ->get()
+                ->row();
+
+            if ($row && (int) $row->is_mobile_verified === 1) {
+                return true;
+            }else{
+                return false;
+            }
+        }
+
+        if (!$this->db->table_exists('mobile_otp_sessions')) {
+            return false;
+        }
+
+        return $this->db
+            ->from('mobile_otp_sessions')
+            ->where('user_id', $userId)
+            ->where('is_verified', 1)
+            ->where_in('purpose', [
+                self::PURPOSE_LOGIN,
+                self::PURPOSE_MFA,
+                self::PURPOSE_PASSWORD_RESET,
+            ])
+            ->limit(1)
+            ->count_all_results() > 0;
+    }
+
+    /**
+     * Persist mobile verification on the user row after any successful OTP verify.
+     */
+    private function markMobileAsVerified($userId)
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0 || !$this->db->field_exists('is_mobile_verified', 'users')) {
+            return;
+        }
+
+        $this->db->where('user_id', $userId)->update('users', [
+            'is_mobile_verified' => 1,
+            'updated_at'         => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    public function getMaskedMobileForUser($user)
+    {
+        if (!$user || empty($user->mobile_number)) {
+            return '';
+        }
+
+        $countryCode = trim((string) ($user->country_code ?? ''));
+        if ($countryCode === '') {
+            $countryCode = '+91';
+        }
+
+        return $this->maskMobileForDisplay($countryCode, $user->mobile_number);
+    }
+
+    public function maskMobileForDisplay($countryCode, $mobileNumber)
+    {
+        $digits = preg_replace('/\D/', '', (string) $mobileNumber);
+        if (strlen($digits) <= 4) {
+            return trim($countryCode . ' ' . $digits);
+        }
+
+        $first = substr($digits, 0, 2);
+        $last  = substr($digits, -2);
+        $masked = $first . str_repeat('•', max(strlen($digits) - 4, 0)) . $last;
+
+        return trim($countryCode . ' ' . (strlen($masked) > 5 ? substr($masked, 0, 5) . ' ' . substr($masked, 5) : $masked));
     }
 
     /**

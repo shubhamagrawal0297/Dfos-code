@@ -115,6 +115,7 @@ $color_array = array("#75CB80","#F7A667","#53A5D3","#C369B1","#75CB80","#F7A667"
 						<!--begin: Form Wizard Form-->
 						<div class="m-wizard__form">
 							<form class="m-form m-form--label-align-left- m-form--state-" id="m_form">
+								<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 								<!--begin: Form Body -->
 								<div class="m-portlet__body m-portlet__body--no-padding">
 									<?php if(!empty($form_list)) : $i_counter = 1; ?>

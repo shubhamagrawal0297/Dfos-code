@@ -62,7 +62,10 @@ $route['admin/user/insert/csv'] = 'admin/user/UserController/userInsertCSV';
 $route['admin/user/mapping/csv'] = 'admin/user/UserController/userMappingUpdateCSV';
 $route['admin/user/profile'] = 'admin/user/UserController/profile_edit';
 $route['admin/user/inactive-account/(:any)'] = 'admin/user/UserController/inactiveAccount/$1';
-$route['admin/user/profile/store'] = 'admin/user/UserController/profile_store';
+
+//$route['admin/user/profile/store'] = 'admin/user/UserController/profile_store';
+$route['admin/user/profile/store'] = 'admin/user/UserNewController/profile_store';//@kiran@24022026newvapt2026
+
 $route['admin/user/profile/removeImage'] = 'admin/user/UserController/remove_image';
 $route['admin/user/mapuser/store'] = 'admin/user/UserController/mapuserStore';
 
@@ -1817,7 +1820,7 @@ $route['admin/company/job/add'] = 'admin/company/CompanyController/addJobs';
 $route['admin/company/job/view'] = 'admin/company/CompanyController/jobView';
 $route['admin/company/job/type/add'] = 'admin/company/CompanyController/addJobType';
 $route['admin/company/user/list'] = 'admin/company/CompanyController/companyUserList';
-$route['admin/company/in-active/delete'] = 'admin/company/CompanyController/deleteCompanyData'; //@mitesh@29102024 - Delete inactive company
+//$route['admin/company/in-active/delete'] = 'admin/company/CompanyController/deleteCompanyData'; //@mitesh@29102024 - Delete inactive company //@kiran@31082026#deleteCompanyData - Disable delete company data functionality
 
 //route for industries
 $route['admin/industry/list'] = 'admin/company/CompanyController/industryList';
@@ -2061,6 +2064,7 @@ $route['admin/formviaform/form/clone/(:num)'] = 'admin/form_via_form/FormViaForm
 //$route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormCloneNewController/cloneFormNew'; //@kiran@20072026 - Line commented to use new workflow clone controller
 $route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormWorkflowCloneController/cloneChecksheet'; //@kiran@20072026 - Line added to use new workflow clone controller
 $route['admin/formviaform/form/clone-users'] = 'admin/form_via_form/FormWorkflowCloneController/getUsersList'; //@kiran@20072026 - Line added to use new workflow clone controller
+$route['admin/formviaform/form/bulk-convert-workflow-versions'] = 'admin/form_via_form/FormWorkflowCloneController/bulkConvertWorkflowVersions'; //@mitesh@21082026#WorkflowIntegerVersionBulk
 //end
 
 /* Form via form Advanced MTBF report */
@@ -3323,8 +3327,13 @@ $route['admin/web/formviaform/main/draft/section/list/(:any)/(:any)'] = 'admin/f
 
 
 //for mandatory password change #vipin@24Apr2024
-$route['user/reset/mandatorypassword/(:any)'] =  'admin/user/UserController/mandatoryNewPassword/$1';
-$route['user/reset/mandatorypassword_store'] =  'admin/user/UserController/mandatoryNewPasswordStore';
+//$route['user/reset/mandatorypassword/(:any)'] =  'admin/user/UserController/mandatoryNewPassword/$1';
+//$route['user/reset/mandatorypassword_store'] =  'admin/user/UserController/mandatoryNewPasswordStore';
+
+//@kiran@24022026#newvapt2026
+$route['user/reset/mandatorypassword/(:any)'] =  'admin/user/UserNewController/mandatoryNewPassword/$1';
+$route['user/reset/mandatorypassword_store'] =  'admin/user/UserNewController/mandatoryNewPasswordStore';
+//end@kiran
 
 // end
 // @Nilesh@30042024#iot cron url 
@@ -3614,7 +3623,8 @@ $route['api/v3/question-info-web-view'] = "api/v3/formviaform/FormQuestionNewCon
 $route['api/v3/things-connect/combined/oee/data'] = 'api/v3/things_connect/ThingsConnectReportController/combinedOEEData';
 // @maulik@30092024 ##changePasswordNewForm
 $route['admin/user/change-password'] = "admin/user/UserController/changePassword";
-$route['admin/user/change-password-store'] = "admin/user/UserController/changePasswordStore";
+//$route['admin/user/change-password-store'] = "admin/user/UserController/changePasswordStore";
+$route['admin/user-new/change-password-store'] = "admin/user/UserNewController/changePasswordStore";//@kiran@24022026newvapt2026
 
 //@kiran@01102024
 $route['api/v3/module-list'] = 'api/v3/formviaform/ModuleControllerApi/moduleList';
@@ -3628,11 +3638,15 @@ $route['admin/wip/traceablility-assembly-line-5/data/transfer'] = 'admin/setting
 // end
 
 //@gunjan@30092024 - MFA feature
-$route['api/v4/verify_otp'] = "api/v4/UserController/verify_otp"; // Api for verify otp 
+//$route['api/v4/verify_otp'] = "api/v4/UserController/verify_otp"; // Api for verify otp 
 //$route['user/verifyOtp'] = "admin/user/LoginController/verifyOtp"; // verify otp view
 $route['user/verifyOtp'] = "admin/login/UserLoginController/verifyOtp"; // verify otp view
-$route['api/v4/send_otp'] = "api/v4/UserController/resend_otp"; // Api for resend otp
+$route['user/cancelOtp'] = "admin/login/UserLoginController/cancelMfaOtp"; // abandon MFA, back to sign in
+//$route['api/v4/send_otp'] = "api/v4/UserController/resend_otp"; // Api for resend otp
 //@end
+
+$route['api/v4/verify_otp'] = "api/v4/UserController/verify_otp"; // Api for verify otp 
+$route['api/v4/send_otp'] = "api/v4/UserController/resend_otp"; // Api for resend otp
 
 //@gunjan@16102024 - screen for 90 days password policy
 // $route['user/reset/newpassword/(:any)'] =  'admin/user/LoginController/newPassword/$1';
@@ -3943,6 +3957,9 @@ $route['admin/formviaform/report/bot-retrigger/(:num)/(:num)/(:num)'] = "admin/f
 #@Nilesh@11112025#parameter sorting - re-order set
 $route['admin/machine/parameter/order/(:num)'] = "admin/computervision/ComputerVisionController/sortParameter/$1";
 
+#@mitesh@25082026#PqcsVendorMaterialBot
+$route['api/v3/pqcs/generate-master-forms/(:num)'] = "api/v3/pqcs/GenerateMasterForms/run/$1";
+
 #@mitesh@20112025#QueueJobWorkerAPI
 $route['api/v3/queue-job-worker/(:num)'] = "api/v3/job-worker/ManageFvfCombined/run/$1";
 $route['api/v3/queue-job-worker/process-missed-audits'] = "api/v3/job-worker/ManageFvfCombined/processMissedAudits"; //@mitesh@13022026
@@ -4007,6 +4024,28 @@ $route['api/v3/formviaform/task-to-me/get-area-list'] = 'api/v3/formviaform/Form
 // @Nilesh@19022026## access file if user login 
 $route['query/view_file/(:any)'] = "admin/DataApiController/view_file/$1";
 
+//@mitesh@19022026#PQCSConfirmation
+$route['admin/form_via_form/main/pqcs/confirmation'] = "admin/form_via_form/FormViaFormMainQuestionController/pqcsConfirmation";
+
+//@mitesh@22082026#QavChecklistOptionBulkUpdate
+$route['admin/formviaform/qav-checklist/bulk-update-options'] = "admin/form_via_form/QavChecklistOptionBulkUpdateController/bulkUpdateOptions";
+
+//@mitesh@26082026#QavChecklistTraceabilityQuestionBulkUpdate
+$route['admin/formviaform/qav-checklist/bulk-add-traceability-questions'] = "admin/form_via_form/QavChecklistTraceabilityQuestionBulkUpdateController/bulkAddQuestions";
+
+//@mitesh@26082026#PqcsAcceptanceL2ExcelAudit
+$route['admin/formviaform/pqcs-acceptance-l2/submit-from-excel'] = "admin/form_via_form/PqcsAcceptanceL2ExcelAuditController/submitFromExcel";
+
+//@mitesh@24082026#ReasonOfChangeOptionBulkUpdate
+$route['admin/formviaform/reason-of-change/bulk-update-options'] = "admin/form_via_form/ReasonOfChangeOptionBulkUpdateController/bulkUpdateOptions";
+
+//@mitesh@27082026#PqcsVendorFieldNaRncBulkUpdate
+$route['admin/formviaform/pqcs-vendor/bulk-update-na-rnc-not-audited'] = "admin/form_via_form/PqcsVendorFieldNaRncBulkUpdateController/bulkUpdate";
+
+//@mitesh@06032026#GenerateMasterForms
+$route['admin/pqcs/generate-master-forms'] = "admin/form_via_form/PqcsController/generateMasterForms";
+$route['admin/pqcs/save-linkage'] = "admin/form_via_form/PqcsController/saveLinkage";
+$route['api/v3/pqcs/get-linked-forms'] = "admin/form_via_form/PqcsController/getLinkedForms";
 //@mitesh@12022026
 $route['api/v3/schedule-job-worker/process-missed-schedule'] = "api/v3/job-worker/ManageScheduleJobWorker/processMissedSchedules"; //@mitesh@13022026
 
@@ -4088,6 +4127,7 @@ $route['admin/pqcs/vendor-material/list'] = 'admin/settings/pqcs/PqcsVendorMater
 $route['admin/pqcs/vendor-material/list-filter'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/listFilter';
 $route['admin/pqcs/vendor-material/store'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/store';
 $route['admin/pqcs/vendor-material/update-status'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/updateStatus';
+$route['admin/pqcs/vendor-material/create-workflow'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/createWorkflow'; //@mitesh@25082026#PqcsVendorMaterialBot
 $route['admin/pqcs/vendor-material/export'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/exportExcel';
 $route['admin/pqcs/vendor-material/import'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/importExcel';
 $route['admin/pqcs/vendor-material/template'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/downloadTemplate';
@@ -4098,6 +4138,7 @@ $route['api/v1/auth/otp/country-codes'] = "api/v1/auth/OtpAuthController/country
 $route['api/v1/auth/otp/send'] = "api/v1/auth/OtpAuthController/send";
 $route['api/v1/auth/otp/verify'] = "api/v1/auth/OtpAuthController/verify";
 $route['api/v1/auth/otp/resend'] = "api/v1/auth/OtpAuthController/resend";
+$route['api/v1/auth/reset-password'] = "api/v1/auth/OtpAuthController/resetPassword";
 //@end
 
 //@bhavesh@23072026 - Amber API's

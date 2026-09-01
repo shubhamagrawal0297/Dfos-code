@@ -608,6 +608,7 @@ Class FormViaFormScheduleModel extends CI_Model
         $today = date('N', strtotime($date));
         //end@kiran
 
+        //@mitesh@24032026#ShowPQCSLinkedDetailsInSchedule - mf.pqcs_linked_with, mf.workflow_approve_status, linked.fvf_main_form_name as linked_form_name added to select list
         $this->db->select("
             sd.*,
             sdinter.id,
@@ -620,6 +621,9 @@ Class FormViaFormScheduleModel extends CI_Model
             mf.is_section_shift_audit,
             mf.is_section_show,
             mf.is_checksheet_offline,
+            mf.pqcs_linked_with,
+            mf.workflow_approve_status,
+            linked.fvf_main_form_name as linked_form_name,
             (SELECT department_name FROM departments WHERE department_id = sd.area_id) as area_name,
             (SELECT location_name FROM locations WHERE location_id = sd.resource_id) as resource_name
         ");
@@ -627,6 +631,7 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->join("form_via_form_schedules sd","sdinter.fvf_schedule_id = sd.fvf_schedule_id");
         $this->db->join("form_via_form_main_forms mf","sd.fvf_main_form_id = mf.fvf_main_form_id"); //@kiran@02122024
         $this->db->join("tbl_shift sh", "sd.shift_id = sh.shift_id", "LEFT"); //@kiran@01072025 - 389042 - Show schedule on basis of shift timing in Calendar - API // Join shifts table
+        $this->db->join("form_via_form_main_forms linked", "linked.fvf_main_form_id = mf.pqcs_linked_with", "LEFT"); //@mitesh@24032026#ShowPQCSLinkedDetailsInSchedule
 
         $this->db->where("sd.module_id",$module_id);
         $this->db->where("fvf_schedule_status",0);//@kiran@15092023
@@ -786,6 +791,9 @@ Class FormViaFormScheduleModel extends CI_Model
                 "fvf_main_audit_id"=>$scheduledata->audit_id,
                 "is_not_planned" => $scheduledata->is_not_planned ?? 0,
                 "is_notplanned_marked"=>$scheduledata->is_notplanned_marked ?? 0,
+                "pqcs_linked_with"=>$scheduledata->pqcs_linked_with ?? "",//@mitesh@24032026#ShowPQCSLinkedDetailsInSchedule
+                "workflow_approve_status"=>$scheduledata->workflow_approve_status ?? "",//@mitesh@24032026#ShowPQCSLinkedDetailsInSchedule
+                "linked_form_name"=>$scheduledata->linked_form_name ?? "",//@mitesh@24032026#ShowPQCSLinkedDetailsInSchedule
                 "audit_done_today"=>"0",
                 "plant_name"=>$plant_data->plant_name ?? "",
                 "area_name"=>$scheduledata->area_name ?? "",
@@ -861,6 +869,16 @@ Class FormViaFormScheduleModel extends CI_Model
                 }
             }
             //end@kiran@19082025
+
+            //@kiran@26082026 - Schedule Calendar: API flag to control Start Audit button visibility (Pending on today OR daily completed with remaining audits)
+            $return_response['show_start_audit_btn'] = 0;
+            if (
+                ($return_response['schedule_audit_status'] == 'Pending' && $date == $todayDate)
+                || ($return_response['schedule_audit_status'] == 'Completed' && $return_response['is_daily_frequency'] == 1)
+            ) {
+                $return_response['show_start_audit_btn'] = 1;
+            }
+            //end@kiran@26082026
             
             //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button ////@kiran@22122025 - Bug :-Once pm (schedule) done reschedule option should not be visible or clickable
             $return_response['reschedule_data'] = null;

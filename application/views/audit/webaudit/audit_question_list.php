@@ -122,7 +122,7 @@ $is_signature = $this->input->get("is_signature");
 				<div class="m-content">
 					<?php $this->load->view("layout/flash_messages"); ?>
 					<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/audit/insert" id="auditInsert" enctype="multipart/form-data" novalidate>
-						<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+						<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 						<input type="hidden" name="checksheet_id" value="<?=$checksheet_id;?>">
 						<input type="hidden" name="department_id" value="<?=$department_id;?>">
 						<input type="hidden" name="location_id" value="<?=$location_id;?>">

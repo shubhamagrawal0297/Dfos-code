@@ -536,13 +536,9 @@
 			}
 		}
 
-		/* @kiran@23072026 - Fix "Welcome back" heading getting clipped on short viewports
-		   (e.g. 1265x585). Vertical centering pushes overflowing content above the fold with
-		   no way to scroll back up to it, so on short screens we top-align instead and shrink
-		   spacing so the form fits (or scrolls cleanly downward only). */
+		/* @kiran@23072026 - Tighten spacing on short viewports; spacers still center the form. */
 		@media (min-width: 1025px) and (max-height: 700px) {
 			.login-form-panel {
-				justify-content: flex-start;
 				padding-top: 1.25rem;
 				padding-bottom: 1.25rem;
 			}

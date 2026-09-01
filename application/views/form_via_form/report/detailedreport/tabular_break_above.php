@@ -86,7 +86,7 @@
                         <div class="row col-md-12" style="margin: auto;">
                             <div class="col-md-3" style="margin-bottom: 10px;">
                                <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/tabular/breakdownabove/<?=$form_id; ?>"  novalidate>
-                                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <?php if(!empty($date_formula) && $date_formula == 'range')
                                     { ?>
                                 <span style="color: #000;">Range: <?php echo $str_date; ?>/ <?php echo $end_date; ?>  <span><br>
