@@ -137,6 +137,11 @@ class AnnouncementApi extends CI_Controller
 
     private function currentUser()
     {
+        $tokenUser = $this->userFromBearerToken();
+        if ($tokenUser) {
+            return $tokenUser;
+        }
+
         $session = $this->session->userdata('is_user_logged_in');
         $company = $this->session->userdata('company_data');
         if (empty($session['USER_ID'])) {
@@ -148,6 +153,61 @@ class AnnouncementApi extends CI_Controller
             'user_role' => $session['USER_ROLE'],
             'company_id' => $company['company_id'] ?? 0,
         ];
+    }
+
+    private function userFromBearerToken()
+    {
+        $header = $this->authorizationHeader();
+        if ($header === '') {
+            return null;
+        }
+
+        $row = $this->findUserByAuthorization($header);
+        if (!$row) {
+            return null;
+        }
+
+        return [
+            'user_id' => $row->user_id,
+            'user_role' => $row->user_role,
+            'company_id' => $row->company_id,
+        ];
+    }
+
+    private function authorizationHeader()
+    {
+        $headers = $this->input->request_headers();
+        if (!is_array($headers)) {
+            return '';
+        }
+        foreach ($headers as $key => $value) {
+            if (strtolower((string) $key) === 'authorization') {
+                return trim((string) $value);
+            }
+        }
+        return '';
+    }
+
+    private function findUserByAuthorization($header)
+    {
+        $tokens = [$header];
+        if (stripos($header, 'Bearer ') === 0) {
+            $stripped = trim(substr($header, 7));
+            if ($stripped !== '' && $stripped !== $header) {
+                $tokens[] = $stripped;
+            }
+        }
+
+        $row = $this->db
+            ->select('user_id, user_role, company_id')
+            ->from('users')
+            ->where_in('Authorization', $tokens)
+            ->where('user_status', 0)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+
+        return $row ?: null;
     }
 
     private function readJsonPayload()
