@@ -32,7 +32,10 @@ class AnnouncementController extends CI_Controller
             'end_date' => $this->input->get('end_date'),
         ];
 
-        $data['announcements'] = $this->announcement->get_all($this->company_id, $filters);
+        $rows = $this->announcement->get_all($this->company_id, $filters);
+        $rows = $this->attachModuleLabels($rows);
+        $rows = $this->attachRoleLabels($rows);
+        $data['announcements'] = $rows;
         $data['filters'] = $filters;
         $data['title'] = 'Announcements';
         $this->load->view('admin/settings/announcements/index', $data);
@@ -164,6 +167,121 @@ class AnnouncementController extends CI_Controller
         $data['views'] = $this->announcement->get_view_stats($id);
         $data['title'] = 'Announcement Stats - ' . $announcement['title'];
         $this->load->view('admin/settings/announcements/stats', $data);
+    }
+
+    private function attachModuleLabels($announcements)
+    {
+        $moduleIds = $this->collectModuleIds($announcements);
+        $names = $this->moduleNamesById($moduleIds);
+
+        foreach ($announcements as &$row) {
+            $row['module_names'] = $this->labelsForModuleIds($row['module_ids'] ?? '', $names);
+        }
+        unset($row);
+
+        return $announcements;
+    }
+
+    private function attachRoleLabels($announcements)
+    {
+        $roleIds = [];
+        foreach ($announcements as $row) {
+            foreach ($this->parseIdList($row['target_role'] ?? '') as $id) {
+                $roleIds[$id] = $id;
+            }
+        }
+        $names = $this->roleNamesById(array_values($roleIds));
+
+        foreach ($announcements as &$row) {
+            $row['target_role_label'] = $this->labelForTargetRole($row['target_role'] ?? '', $names);
+        }
+        unset($row);
+
+        return $announcements;
+    }
+
+    private function roleNamesById($roleIds)
+    {
+        if (empty($roleIds)) {
+            return [];
+        }
+        $rows = $this->db
+            ->select('role_id, role_name')
+            ->from('user_role')
+            ->where_in('role_id', $roleIds)
+            ->get()
+            ->result();
+        $names = [];
+        foreach ($rows as $row) {
+            $names[(int) $row->role_id] = $row->role_name;
+        }
+        return $names;
+    }
+
+    private function labelForTargetRole($targetRole, $names)
+    {
+        $value = strtolower(trim((string) $targetRole));
+        if ($value === '' || $value === 'all') {
+            return 'All Roles';
+        }
+        $labels = [];
+        foreach ($this->parseIdList($targetRole) as $id) {
+            $labels[] = isset($names[$id]) ? $names[$id] : ('Role ' . $id);
+        }
+        return empty($labels) ? 'All Roles' : implode(', ', $labels);
+    }
+
+    private function collectModuleIds($announcements)
+    {
+        $ids = [];
+        foreach ($announcements as $row) {
+            foreach ($this->parseIdList($row['module_ids'] ?? '') as $id) {
+                $ids[$id] = $id;
+            }
+        }
+        return array_values($ids);
+    }
+
+    private function moduleNamesById($moduleIds)
+    {
+        if (empty($moduleIds)) {
+            return [];
+        }
+        $rows = $this->db
+            ->select('module_id, module_name')
+            ->from('modules')
+            ->where_in('module_id', $moduleIds)
+            ->get()
+            ->result();
+        $names = [];
+        foreach ($rows as $row) {
+            $names[(int) $row->module_id] = $row->module_name;
+        }
+        return $names;
+    }
+
+    private function labelsForModuleIds($moduleIds, $names)
+    {
+        $labels = [];
+        foreach ($this->parseIdList($moduleIds) as $id) {
+            $labels[] = isset($names[$id]) ? $names[$id] : ('ID: ' . $id);
+        }
+        return $labels;
+    }
+
+    private function parseIdList($value)
+    {
+        if ($value === null || $value === '') {
+            return [];
+        }
+        $ids = [];
+        foreach (explode(',', (string) $value) as $item) {
+            $id = (int) trim($item);
+            if ($id > 0) {
+                $ids[] = $id;
+            }
+        }
+        return $ids;
     }
 
     public function users()

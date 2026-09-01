@@ -1,6 +1,31 @@
 <?php $this->load->view("layout/header"); ?>
 <style>
     .ann-content-icons { display: flex; gap: 8px; color: #6C7D91; align-items: center; }
+    .ann-scope-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+    .ann-scope-badge--home {
+        background: #EEF2FF;
+        color: #4338CA;
+    }
+    .ann-scope-badge--module {
+        background: #ECFDF5;
+        color: #047857;
+    }
+    .ann-scope-modules {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #475569;
+        line-height: 1.4;
+        max-width: 260px;
+    }
     .ann-filter-row .form-group { margin-bottom: 12px; }
     .ann-filter-row .btn { min-width: 110px; height: 38px; border: none; border-radius: 4px; font-size: 14px; }
     .ann-filter-row .btn-success { background-color: #5570F1; color: #fff; }
@@ -73,8 +98,9 @@
                     <tr>
                         <th>Sr.No</th>
                         <th>Title</th>
+                        <th>Shown On</th>
                         <th>Content</th>
-                        <th>Target</th>
+                        <th>Target Role</th>
                         <th>Frequency</th>
                         <th>Schedule</th>
                         <th>Views</th>
@@ -101,13 +127,21 @@
                                 <td><?= (int) $srNo; ?></td>
                                 <td><?= htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td>
+                                    <?php if (empty($row['module_names'])): ?>
+                                        <span class="ann-scope-badge ann-scope-badge--home">Home</span>
+                                    <?php else: ?>
+                                        <span class="ann-scope-badge ann-scope-badge--module">Module</span>
+                                        <div class="ann-scope-modules"><?= htmlspecialchars(implode(', ', $row['module_names']), ENT_QUOTES, 'UTF-8'); ?></div>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
                                     <div class="ann-content-icons">
                                         <?php if (in_array('text', $contentBits, true)): ?><i class="fa fa-font" title="Text"></i><?php endif; ?>
                                         <?php if (in_array('image', $contentBits, true)): ?><i class="fa fa-image" title="Image"></i><?php endif; ?>
                                         <?php if (in_array('video', $contentBits, true)): ?><i class="fa fa-play-circle" title="Video"></i><?php endif; ?>
                                     </div>
                                 </td>
-                                <td><?= htmlspecialchars($row['target_role'] ?: 'all', ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td><?= htmlspecialchars($row['target_role_label'] ?? 'All Roles', ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td><?= htmlspecialchars(ucfirst((string) $row['show_frequency']), ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td><?= !empty($schedule) ? htmlspecialchars(implode(' - ', $schedule), ENT_QUOTES, 'UTF-8') : 'Always'; ?></td>
                                 <td><?= (int) $row['view_count']; ?></td>
