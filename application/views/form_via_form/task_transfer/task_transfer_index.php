@@ -298,6 +298,73 @@ if (!function_exists('ttTransferUserLabel')) {
         .tt-preview__grid { grid-template-columns: 1fr; }
         .tt-field--modules { grid-column: auto; }
     }
+    .sf-status-swal.swal2-popup {
+        width: 420px;
+        padding: 28px 28px 22px;
+        border-radius: 16px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+    }
+    .sf-status-swal-confirm .swal2-title { display: none; }
+    .sf-status-swal-confirm .swal2-header { padding: 0; }
+    .sf-status-swal .swal2-content { margin: 0; padding: 0; }
+    .sf-status-swal .swal2-actions { margin: 22px 0 0; gap: 10px; }
+    .sf-status-swal .swal2-styled {
+        min-width: 110px;
+        padding: 10px 22px;
+        border-radius: 999px !important;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: none !important;
+    }
+    .sf-status-swal .swal2-confirm {
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28) !important;
+    }
+    .sf-status-swal .swal2-cancel {
+        background: #f1f5f9 !important;
+        color: #475569 !important;
+    }
+    .sf-status-swal .swal2-cancel:hover { background: #e2e8f0 !important; }
+    .sf-status-popup { text-align: center; }
+    .sf-status-popup__icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        color: #b45309;
+    }
+    .sf-status-popup__badge {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        background: #fffbeb;
+        color: #b45309;
+    }
+    .sf-status-popup__title {
+        margin: 0 0 8px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #1f2937;
+        line-height: 1.3;
+    }
+    .sf-status-popup__text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #64748b;
+    }
+    .sf-status-popup__text p { margin: 0; }
+    .sf-status-popup__text p + p { margin-top: 10px; }
 </style>
 <div class="m-content activity-page-content tt-page">
     <?php $this->load->view('layout/flash_messages'); ?>
@@ -518,11 +585,10 @@ if (!function_exists('ttTransferUserLabel')) {
             if (!res || !res.ok) {
                 resetUserSelects();
                 if (window.Swal) {
-                    Swal.fire({
-                        icon: 'error',
+                    fireStatusSwal({
+                        badge: 'Warning',
                         title: 'Module filter',
-                        text: (res && res.message) ? res.message : 'Unable to load users for the selected module.',
-                        confirmButtonColor: '#2563eb'
+                        text: (res && res.message) ? res.message : 'Unable to load users for the selected module.'
                     });
                 }
                 return;
@@ -532,20 +598,51 @@ if (!function_exists('ttTransferUserLabel')) {
         }).fail(function () {
             resetUserSelects();
             if (window.Swal) {
-                Swal.fire({
-                    icon: 'error',
+                fireStatusSwal({
+                    badge: 'Warning',
                     title: 'Module filter',
-                    text: 'Unable to load users for the selected module.',
-                    confirmButtonColor: '#2563eb'
+                    text: 'Unable to load users for the selected module.'
                 });
             }
         });
     }
 
-    function warn(title, text) {
-        if (window.Swal) {
-            Swal.fire({ icon: 'warning', title: title, text: text, confirmButtonColor: '#2563eb' });
+    function statusPopupHtml(options) {
+        var badge = options.badge || 'Warning';
+        var title = options.title || '';
+        var body = options.html
+            ? '<div class="sf-status-popup__text">' + options.html + '</div>'
+            : '<p class="sf-status-popup__text">' + escapeText(options.text || '') + '</p>';
+        return ''
+            + '<div class="sf-status-popup">'
+            + '  <div class="sf-status-popup__icon">&#9888;</div>'
+            + '  <span class="sf-status-popup__badge">' + escapeText(badge) + '</span>'
+            + '  <h3 class="sf-status-popup__title">' + escapeText(title) + '</h3>'
+            + body
+            + '</div>';
+    }
+
+    function fireStatusSwal(options) {
+        if (!window.Swal) {
+            return null;
         }
+        return Swal.fire({
+            html: statusPopupHtml(options),
+            showCancelButton: !!options.showCancelButton,
+            confirmButtonText: options.confirmButtonText || 'OK',
+            cancelButtonText: options.cancelButtonText || 'Cancel',
+            confirmButtonColor: options.confirmButtonColor || '#2563eb',
+            cancelButtonColor: options.cancelButtonColor || '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: {
+                popup: 'sf-status-swal sf-status-swal-confirm'
+            }
+        });
+    }
+
+    function warn(title, text) {
+        fireStatusSwal({ badge: 'Warning', title: title, text: text });
     }
 
     $('#filter_module_id').select2({
@@ -713,8 +810,8 @@ if (!function_exists('ttTransferUserLabel')) {
             }
             return;
         }
-        Swal.fire({
-            icon: 'warning',
+        fireStatusSwal({
+            badge: 'Confirm',
             title: 'Confirm transfer',
             html: confirmHtml,
             showCancelButton: true,
