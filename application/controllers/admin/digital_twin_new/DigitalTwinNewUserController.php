@@ -15,6 +15,7 @@ class DigitalTwinNewUserController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $this->site_id = $this->session->userdata("is_user_logged_in")['SITE_ID'];
+        $this->UserPersona->blockDirectAccessIfHidden('man_digital_twin', 'man_digital_twin_hide_from_sidebar'); //@mitesh@24082026#hideFromSidebar
     }
 
     public function digitalTwinUsers()
