@@ -4289,7 +4289,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         if (src && !src.includes('default')) { // Avoid showing default placeholders
                             attachmentHtml += `
                                 <div class="d-inline-block m-1 text-center">
-                                    <img src="${src}" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
+                                    <img src="${src}" class="img-thumbnail" title="Click here to preview" onclick="showDetails(this.src)" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;cursor:pointer;">
                                 </div>`;
                         }
                     });

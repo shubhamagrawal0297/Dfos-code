@@ -119,6 +119,7 @@ class UrlAccessModel extends CI_Model
             // $this->redirectToDashboard();
         }
         $this->checkRoleBasedAccess($allowed_roles);
+        $this->UserPersona->blockDirectAccessIfHidden('settings', 'settings_hide_from_sidebar'); //@mitesh@24082026#hideFromSidebar
     }
 
     //@mitesh@25112024#brokenaccesscontrol
@@ -141,6 +142,7 @@ class UrlAccessModel extends CI_Model
             $this->redirectToDashboard();
         }
         $this->checkRoleBasedAccess($allowed_roles);
+        $this->UserPersona->blockDirectAccessIfHidden('setup_infra', 'setup_infra_hide_from_sidebar'); //@mitesh@24082026#hideFromSidebar
     }
     //@mitesh@26112024#brokenaccesscontrol
     public function canAcessDashboard($allowed_roles = array(2, 3, 5, 7))
