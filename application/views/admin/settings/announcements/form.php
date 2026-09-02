@@ -343,7 +343,7 @@ if (!function_exists('announcement_dt_value')) {
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-4">
                             <div class="form-group">
                                 <label class="form-label">Image</label>
                                 <div class="m-dropzone ann-dropzone" data-input="#ann_image_input" data-preview="#ann_image_preview" data-kind="image">
@@ -361,7 +361,7 @@ if (!function_exists('announcement_dt_value')) {
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-4">
                             <div class="form-group">
                                 <label class="form-label">Video source</label>
                                 <div class="m-radio-inline mt-1">
@@ -406,7 +406,7 @@ if (!function_exists('announcement_dt_value')) {
                                 <small class="text-muted d-block">When enabled, the video plays automatically in the announcement popup.</small>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-4">
                             <div class="form-group">
                                 <label class="form-label">PDF</label>
                                 <div class="m-dropzone ann-dropzone" data-input="#ann_pdf_input" data-preview="#ann_pdf_preview" data-kind="pdf">
@@ -464,7 +464,7 @@ if (!function_exists('announcement_dt_value')) {
                         <div class="col-md-5">
                             <div class="form-group">
                                 <label class="form-label">Target Role</label>
-                                <select class="form-control m-input m-select2 ann-select2" name="target_role[]" multiple data-placeholder="Select roles">
+                                <select class="form-control m-input m-select2 ann-select2" id="ann_target_role" name="target_role[]" multiple data-placeholder="Select roles">
                                     <option value="all" <?= in_array('all', $targetRoles, true) ? 'selected' : ''; ?>>All roles</option>
                                     <?php foreach ($roles as $role): ?>
                                         <option value="<?= (int) $role->role_id; ?>" <?= in_array((string) $role->role_id, $targetRoles, true) ? 'selected' : ''; ?>>
@@ -472,7 +472,7 @@ if (!function_exists('announcement_dt_value')) {
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
-                                <small class="text-muted">Leave "All roles" selected to show to everyone.</small>
+                                <small class="text-muted">If nothing is selected it is treated as all roles. Choose specific roles to limit who sees it.</small>
                             </div>
                         </div>
                         <div class="col-md-7">
@@ -516,13 +516,13 @@ if (!function_exists('announcement_dt_value')) {
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label class="form-label">Start Date</label>
-                                <input class="form-control m-input ann-datetimepicker" type="text" name="start_date" value="<?= htmlspecialchars(announcement_dt_value($ann['start_date'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" placeholder="yyyy-mm-dd hh:ii" autocomplete="off">
+                                <input class="form-control m-input ann-datetimepicker" type="text" name="start_date" value="<?= htmlspecialchars(announcement_dt_value($ann['start_date'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" placeholder="yyyy-mm-dd hh:ii" autocomplete="off" readonly>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label class="form-label">End Date</label>
-                                <input class="form-control m-input ann-datetimepicker" type="text" name="end_date" value="<?= htmlspecialchars(announcement_dt_value($ann['end_date'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" placeholder="yyyy-mm-dd hh:ii" autocomplete="off">
+                                <input class="form-control m-input ann-datetimepicker" type="text" name="end_date" value="<?= htmlspecialchars(announcement_dt_value($ann['end_date'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" placeholder="yyyy-mm-dd hh:ii" autocomplete="off" readonly>
                             </div>
                         </div>
                     </div>
@@ -705,7 +705,7 @@ if (!function_exists('announcement_dt_value')) {
     .datetimepicker.dropdown-menu {
         position: absolute !important;
         float: none;
-        margin: 2px 0 0;
+        margin: 0 0 2px;
         z-index: 1060 !important;
     }
 </style>
@@ -727,30 +727,113 @@ if (!function_exists('announcement_dt_value')) {
                 }
                 $el.select2(options);
             });
+            bindTargetRoleExclusive($('#ann_target_role'));
         }
 
-        if ($.fn.datetimepicker) {
-            $('.ann-datetimepicker').each(function () {
-                var $input = $(this);
-                if ($input.data('datetimepicker')) {
+        bindAnnDatetimePickers();
+
+        function bindTargetRoleExclusive($el) {
+            if (!$el.length) {
+                return;
+            }
+            var syncing = false;
+            $el.on('change', function () {
+                if (syncing) {
                     return;
                 }
-                $input.datetimepicker({
-                    todayHighlight: true,
-                    autoclose: true,
-                    todayBtn: true,
-                    clearBtn: true,
-                    pickerPosition: 'bottom-right',
-                    format: 'yyyy-mm-dd hh:ii',
-                    container: 'body',
-                    zIndex: 1060
+                var values = $el.val() || [];
+                if (values.length === 0) {
+                    syncing = true;
+                    $el.val(['all']).trigger('change');
+                    syncing = false;
+                    return;
+                }
+                if (values.indexOf('all') === -1 || values.length === 1) {
+                    return;
+                }
+                syncing = true;
+                $el.val(values.filter(function (value) {
+                    return value !== 'all';
+                })).trigger('change');
+                syncing = false;
+            });
+            $el.on('select2:select', function (e) {
+                if (!e.params || !e.params.data || e.params.data.id !== 'all') {
+                    return;
+                }
+                syncing = true;
+                $el.val(['all']).trigger('change');
+                syncing = false;
+            });
+        }
+
+        function hideOtherAnnPickers($keep) {
+            $('.ann-datetimepicker').each(function () {
+                if ($keep && this === $keep[0]) {
+                    return;
+                }
+                var other = $(this).data('datetimepicker');
+                if (other) {
+                    other.hide();
+                }
+            });
+        }
+
+        function protectPickerFromInstantClose(picker) {
+            if (!picker || picker._annOutsideUnbound) {
+                return;
+            }
+            picker._annOutsideUnbound = true;
+            if (picker.clickedOutside) {
+                $(document).off('mousedown touchend', picker.clickedOutside);
+            }
+        }
+
+        function openAnnPicker($input) {
+            var picker = $input.data('datetimepicker');
+            if (!picker) {
+                return;
+            }
+            hideOtherAnnPickers($input);
+            picker.show();
+        }
+
+        function bindAnnDatetimePickers() {
+            if (!$.fn.datetimepicker) {
+                return;
+            }
+            $('.ann-datetimepicker').each(function () {
+                var $input = $(this);
+                if (!$input.data('datetimepicker')) {
+                    $input.datetimepicker({
+                        todayHighlight: true,
+                        autoclose: true,
+                        todayBtn: true,
+                        clearBtn: true,
+                        pickerPosition: 'top-right',
+                        format: 'yyyy-mm-dd hh:ii',
+                        container: 'body',
+                        zIndex: 1060
+                    });
+                }
+                protectPickerFromInstantClose($input.data('datetimepicker'));
+            });
+            $('.ann-datetimepicker').off('.annDt').on('mousedown.annDt touchstart.annDt touchend.annDt click.annDt', function (e) {
+                e.stopPropagation();
+                if (e.type === 'mousedown' || e.type === 'click') {
+                    openAnnPicker($(this));
+                }
+            });
+            $(document).off('.annDtPicker').on('mousedown.annDtPicker touchend.annDtPicker', function (e) {
+                if ($(e.target).closest('.datetimepicker, .ann-datetimepicker').length) {
+                    return;
+                }
+                $('.ann-datetimepicker').each(function () {
+                    var picker = $(this).data('datetimepicker');
+                    if (picker) {
+                        picker.hide();
+                    }
                 });
-            });
-            $('.ann-datetimepicker').on('mousedown click', function (e) {
-                e.stopPropagation();
-            });
-            $(document).on('mousedown', '.datetimepicker', function (e) {
-                e.stopPropagation();
             });
         }
 
