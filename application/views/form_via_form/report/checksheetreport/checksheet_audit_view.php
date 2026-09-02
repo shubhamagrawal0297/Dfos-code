@@ -3,6 +3,9 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
 $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 $is_screen = $this->input->get("is_screen");
+// @Nilesh@260826##-added to show score column base on question information
+$show_score_column = (is_object($question_information) && isset($question_information->is_total_score) && $question_information->is_total_score == 1);
+// @Nilesh@260826##-end
 ?>
 <?php $this->load->view("layout/header"); ?>
 
@@ -61,7 +64,11 @@ $is_screen = $this->input->get("is_screen");
 								<tr>
 									<th class="borderremove"><?= $main_audit->fvf_main_form_name; ?>&nbsp;<?= $main_audit->control_number ? " (" . $main_audit->control_number . ")" : ""; ?></th>
 									<?php if (empty($rp_type) && $rp_type != 'qa_report') : ?>
+										<!-- @Nilesh@260826##-show score column base on checksheet control Total Score flag  -->
+										<?php if ($show_score_column) : ?>
 										<th class="borderremove"></th>
+										<?php endif; ?>
+										<!-- @Nilesh@260826##-end -->
 										<td class="borderremove"></td>
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
@@ -87,7 +94,11 @@ $is_screen = $this->input->get("is_screen");
 									<th class="questiontd">Answer Image</th>
 
 									<?php if (empty($rp_type) && $rp_type != 'qa_report') : ?>
+										<!-- @Nilesh@260826##-show score column base on checksheet control Total Score flag  -->
+										<?php if ($show_score_column) : ?>
 										<th class="questiontd">Score</th>
+										<?php endif; ?>
+										<!-- @Nilesh@260826##-end -->
 										<th class="questiontd">Remark</th>
 										<th class="questiontd"><?= $question_information->fvf_main_question_specification_first ? $question_information->fvf_main_question_specification_first : "Specification 1" ?></th>
 										<th class="questiontd"><?= $question_information->fvf_main_question_specification_second ? $question_information->fvf_main_question_specification_second : "Specification 2" ?></th>
@@ -192,7 +203,11 @@ $is_screen = $this->input->get("is_screen");
 											</td>
 
 											<?php if (empty($rp_type) && $rp_type != 'qa_report') : ?>
+												<!-- @Nilesh@260826##-show score column base on checksheet control Total Score flag  -->
+												<?php if ($show_score_column) : ?>
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $score; ?></td>
+												<?php endif; ?>
+												<!-- @Nilesh@260826##-end -->
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $value_q->answer_remark; ?></td>
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $question_data->fvf_main_field_info; ?></td>
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $question_data->fvf_main_field_info2; ?></td>
@@ -257,7 +272,7 @@ $is_screen = $this->input->get("is_screen");
 									<?php
 									endforeach;
 									?>
-									<?php if ($main_audit->view_score_form == 0 && $is_screen != 'audit') {
+									<?php if ($main_audit->view_score_form == 0 && $is_screen != 'audit' && $show_score_column) {
 										$total_score += $sum;
 
 										if ($rp_type != 'qa_report') {
@@ -267,7 +282,11 @@ $is_screen = $this->input->get("is_screen");
 												<td class="borderremove"></td>
 												<td class="borderremove"></td>
 												<td class="borderremove"><strong>Total Score : </strong></td>
+												<!-- @Nilesh@260826##-show score column base on checksheet control Total Score flag  -->
+												<?php if ($show_score_column) : ?>
 												<td class="borderremove"><strong><?= $sum; ?></strong></td>
+												<?php endif; ?>
+												<!-- @Nilesh@260826##-end -->
 												<td class="borderremove"></td>
 												<td class="borderremove"></td>
 												<td class="borderremove"></td>
@@ -295,7 +314,11 @@ $is_screen = $this->input->get("is_screen");
 										<td class="borderremove"></td>
 										<td class="borderremove"><strong>Overall Score : </strong></strong></td>
 										<!-- <td class="borderremove">Average Score : <strong><?= number_format($average, 2); ?></strong></td> -->
+										 <!-- @Nilesh@260826##-show score column base on checksheet control Total Score flag  -->
+										<?php if ($show_score_column) : ?>
 										<td class="borderremove"><strong><?= $total_score; ?></td>
+										<?php endif; ?>
+										<!-- @Nilesh@260826##-end -->
 										<td class="borderremove"></td>
 										<td class="borderremove"></td>
 										<td class="borderremove"></td>
@@ -463,63 +486,11 @@ $is_screen = $this->input->get("is_screen");
 			],
 			paging: false,
 			// scrollX: true,
+			// @Nilesh@010926##-omit aTargets 15 when Score column is hidden so DataTable init (and export buttons) still run
 			aoColumnDefs: [{
-					bSortable: false,
-					aTargets: [0]
-				},
-				{
-					bSortable: false,
-					aTargets: [1]
-				},
-				{
-					bSortable: false,
-					aTargets: [2]
-				},
-				{
-					bSortable: false,
-					aTargets: [3]
-				},
-				{
-					bSortable: false,
-					aTargets: [4]
-				},
-				{
-					bSortable: false,
-					aTargets: [5]
-				},
-				{
-					bSortable: false,
-					aTargets: [6]
-				},
-				{
-					bSortable: false,
-					aTargets: [7]
-				},
-				{
-					bSortable: false,
-					aTargets: [8]
-				},
-				{
-					bSortable: false,
-					aTargets: [9]
-				},
-				{
-					bSortable: false,
-					aTargets: [10]
-				},
-				{
-					bSortable: false,
-					aTargets: [11]
-				},
-				{
-					bSortable: false,
-					aTargets: [12]
-				},
-				{
-					bSortable: false,
-					aTargets: [15]
-				}
-			]
+				bSortable: false,
+				aTargets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12<?php if ($show_score_column) : ?>, 15<?php endif; ?>]
+			}]
 		});
 	});
 </script>

@@ -23,6 +23,7 @@ class ModuleDynamicButtonController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     }
 
     public function dynamiButtonScreen()
