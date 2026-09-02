@@ -1442,6 +1442,13 @@ class Form_audit_model extends CI_Model
         if (!$auditData->area_id && !$auditData->approver_users && $auditData->approval_type != 3) :
             $approve_status_name = ""; //@kiran@090124-No approval flow
         endif;
+
+        //@kiran@02092026 - 416258 - Approval status showing as pending even there is not any approval type
+        if(!$auditData->approve_status && !$auditData->approval_type){
+            $approve_status_name = "";
+        }
+        //end@kiran@02092026
+
         if ($auditData->approver_id) :
             $approved_by_name = $this->Sitefunction->fetchData('users', array('user_id' => $auditData->approver_id), 'CONCAT(firstname," ",lastname) as name')[0]->name ?? "";
         endif;
