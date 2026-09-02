@@ -55,14 +55,16 @@ class PqcsMasterFormModel extends CI_Model {
 
         // Only rows that generate-master-forms has not attempted yet.
         // is_workflow_created is not used here: older created rows still have run_status = 0.
-        if ($this->hasRunStatusColumn()) {
-            $this->db->group_start()
-                ->where('run_status', 0)
-                ->or_where('run_status IS NULL', null, false)
-                ->group_end();
-        } else {
-            $this->db->where('is_workflow_created', 0);
-        }
+        // if ($this->hasRunStatusColumn()) {
+        //     $this->db->group_start()
+        //         ->where('run_status', 0)
+        //         ->or_where('run_status IS NULL', null, false)
+        //         ->group_end();
+        // } else {
+        //     $this->db->where('is_workflow_created', 0);
+        // }
+
+        $this->db->where('is_workflow_created', 0);
 
         return $this->db->order_by('id', 'ASC')
             ->get()
@@ -396,6 +398,30 @@ class PqcsMasterFormModel extends CI_Model {
         return $map;
     }
 
+    /**
+     * Prefer workflow status 7. If that master is missing, use status 8 with global_tag_id 330.
+     */
+    private function findMasterForm($moduleId) {
+        $masterForm = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_forms', array(
+            'module_id' => $moduleId,
+            'workflow_approve_status' => self::MASTER_WORKFLOW_STATUS,
+            'deleted_at' => '0000-00-00 00:00:00',
+        ));
+
+        if ($masterForm) {
+            return $masterForm;
+        }
+
+        return $this->db->from('form_via_form_main_forms')
+            ->where('module_id', (int) $moduleId)
+            ->where('workflow_approve_status', 8)
+            ->where('global_tag_id', 330)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+    }
+
     private function generateForRow($row) {
         $rowId = (int) $row->id;
         $vendorCode = $row->scp_vendor;
@@ -412,12 +438,7 @@ class PqcsMasterFormModel extends CI_Model {
             return $this->rowFailure($rowId, 'Vendor code not exists for module id = ' . $moduleId);
         }
 
-        $masterForm = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_forms', array(
-            'module_id' => $moduleId,
-            'workflow_approve_status' => self::MASTER_WORKFLOW_STATUS,
-            'deleted_at' => '0000-00-00 00:00:00',
-        ));
-
+        $masterForm = $this->findMasterForm($moduleId);
         if (!$masterForm) {
             return $this->rowFailure($rowId, 'Master file not found for module id = ' . $moduleId);
         }

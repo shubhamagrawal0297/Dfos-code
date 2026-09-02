@@ -451,7 +451,7 @@ class BotModel extends CI_Model{
                 'curl_for_postman' => $curlCommand,
             ];
 
-            log_message('error', "BOT REQUEST: " . print_r($logData, true));
+            //log_message('error', "BOT REQUEST: " . print_r($logData, true));
             //end@mitesh
 
             $ch = curl_init($botUrl);

@@ -24,6 +24,7 @@ $super_dashboard_status = $company_data['super_dashboard_status'];
 //$report_list = $this->Sitefunction->getIdWiseDataAllData("tbl_module_report_list", "module_id", $module_id);//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
 
 $query_string_status = false;
+$this->db->where("deleted_at", "0000-00-00 00:00:00"); //@mitesh@01092026#HideSoftDeletedExternalReports
 if (empty($module_id)) {
     $query_string_status = true;
     $this->db->where("company_id", $company_id);
