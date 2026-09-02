@@ -1,0 +1,732 @@
+<?php
+$this->load->view('layout/header');
+$this->load->view('form_via_form/webaudit/activity/activity_list_shared_styles');
+
+$fromUsers = isset($from_users) ? $from_users : array();
+$toUsers = isset($to_users) ? $to_users : array();
+$modules = isset($modules) ? $modules : array();
+$transferTypes = isset($transfer_types) ? $transfer_types : array();
+$logs = isset($logs) ? $logs : array();
+$previewUrl = isset($preview_url) ? $preview_url : '';
+$storeUrl = isset($store_url) ? $store_url : '';
+$usersUrl = isset($users_url) ? $users_url : '';
+$detailsUrl = isset($details_url) ? $details_url : '';
+
+if (!function_exists('ttTransferUserLabel')) {
+    function ttTransferUserLabel($user, $includeInactive)
+    {
+        $name = trim(isset($user->name) ? $user->name : '');
+        $label = $name . ' (ID: ' . (int) $user->user_id . ')';
+        $isInactive = ((int) $user->user_status !== 0 || (string) $user->deleted_at !== '0000-00-00 00:00:00');
+        if ($includeInactive && $isInactive) {
+            $label .= ' (Inactive)';
+        }
+        if (!empty($user->employee_id)) {
+            $label .= ' - ' . $user->employee_id;
+        }
+        return $label;
+    }
+}
+?>
+<script>document.body.classList.add('activity-page-ui');</script>
+<style>
+    .tt-page .m-content.activity-page-content { padding-top: 18px; }
+    .tt-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 22px 24px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .tt-card + .tt-card { margin-top: 20px; }
+    .tt-form-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .tt-field--modules { grid-column: 1 / -1; }
+    .tt-field-hint {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+    .tt-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #64748b;
+        margin-bottom: 8px;
+    }
+    .tt-field select {
+        width: 100%;
+        height: 42px;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 0 12px;
+        background: #fff;
+        color: #1f2937;
+        font-size: 14px;
+    }
+    .tt-field .select2-container { width: 100% !important; }
+    .tt-field .select2-container--default .select2-selection--single,
+    .tt-field .select2-container--default .select2-selection--multiple {
+        min-height: 42px;
+        height: auto;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 10px;
+    }
+    .tt-field .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 40px;
+        padding-left: 12px;
+        color: #1f2937;
+    }
+    .tt-field .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px;
+    }
+    .tt-field .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        padding: 4px 8px;
+    }
+    .tt-field .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        margin-top: 4px;
+        border-radius: 8px;
+    }
+    .select2-dropdown { z-index: 1050 !important; }
+    .tt-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 18px;
+    }
+    .tt-btn {
+        height: 42px;
+        border-radius: 10px;
+        padding: 0 18px;
+        font-size: 14px;
+        font-weight: 600;
+        border: 1.5px solid #e5e7eb;
+        background: #fff;
+        color: #334155;
+        cursor: pointer;
+    }
+    .tt-btn-primary {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #fff;
+    }
+    .tt-btn-primary:disabled {
+        background: #93c5fd;
+        border-color: #93c5fd;
+        cursor: not-allowed;
+    }
+    .tt-preview {
+        display: none;
+        margin-top: 18px;
+        padding: 16px 18px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+    }
+    .tt-preview.is-visible { display: block; }
+    .tt-preview__title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 10px;
+    }
+    .tt-preview__grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .tt-preview__item {
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px 12px;
+        text-align: left;
+        width: 100%;
+        font-family: inherit;
+    }
+    .tt-preview__item.is-clickable {
+        cursor: pointer;
+    }
+    .tt-preview__item.is-clickable:hover,
+    .tt-preview__item.is-active {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .tt-preview__item.is-empty {
+        cursor: default;
+        opacity: 0.72;
+    }
+    .tt-preview__view {
+        display: block;
+        margin-top: 6px;
+        font-size: 11px;
+        font-style: normal;
+        font-weight: 600;
+        color: #2563eb;
+    }
+    .tt-preview__hint {
+        margin: 0 0 12px;
+        font-size: 12px;
+        color: #64748b;
+    }
+    .tt-details__search {
+        width: 100%;
+        max-width: 420px;
+        height: 38px;
+        margin-bottom: 10px;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 0 12px;
+        font-size: 13px;
+    }
+    .tt-details {
+        display: none;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid #e2e8f0;
+    }
+    .tt-details.is-visible { display: block; }
+    .tt-details__title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 10px;
+    }
+    .tt-details__table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 920px;
+    }
+    .tt-details__table th,
+    .tt-details__table td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 12px;
+        color: #334155;
+        text-align: left;
+        vertical-align: top;
+    }
+    .tt-details__table th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b;
+        background: #fff;
+        position: sticky;
+        top: 0;
+    }
+    .tt-details__wrap {
+        max-height: 420px;
+        overflow: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #fff;
+    }
+    .tt-preview__item span {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #64748b;
+        margin-bottom: 4px;
+    }
+    .tt-preview__item strong {
+        font-size: 18px;
+        color: #0f172a;
+    }
+    .tt-preview__total {
+        margin-top: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #1e40af;
+    }
+    .tt-preview__modules {
+        margin: 0 0 12px;
+        color: #475569;
+        font-size: 13px;
+    }
+    .tt-log-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .tt-log-table th,
+    .tt-log-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 13px;
+        color: #334155;
+        text-align: left;
+    }
+    .tt-log-table th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b;
+        background: #f8fafc;
+    }
+    .tt-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .tt-status--success { background: #d1fae5; color: #047857; }
+    .tt-status--failed { background: #fee2e2; color: #b91c1c; }
+    .tt-empty {
+        padding: 24px 8px;
+        text-align: center;
+        color: #64748b;
+        font-size: 14px;
+    }
+    @media (max-width: 1199px) {
+        .tt-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 991px) {
+        .tt-form-grid,
+        .tt-preview__grid { grid-template-columns: 1fr; }
+        .tt-field--modules { grid-column: auto; }
+    }
+</style>
+<div class="m-content activity-page-content tt-page">
+    <?php $this->load->view('layout/flash_messages'); ?>
+    <div class="m-portlet m-portlet--mobile activity-portlet">
+        <div class="m-portlet__head activity-page-head">
+            <div class="m-portlet__head-caption">
+                <div class="activity-page-header">
+                    <div class="activity-page-header__top">
+                        <div class="activity-page-header__intro">
+                            <h1 class="activity-page-header__title">Task Transfer</h1>
+                            <p class="activity-page-header__subtitle">Transfer pending Task To Me work from a leaving user to an existing user. Select one or more modules.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="m-portlet__body">
+            <div class="tt-card">
+                <form id="taskTransferForm" method="post" action="<?= htmlspecialchars($storeUrl, ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                    <div class="tt-form-grid">
+                        <div class="tt-field tt-field--modules">
+                            <label for="filter_module_id">Module</label>
+                            <select name="filter_module_id[]" id="filter_module_id" multiple="multiple" data-placeholder="Select one or more modules">
+                                <?php foreach ($modules as $module) :
+                                    $moduleLabel = $module->module_name . ' (ID: ' . (int) $module->module_id . ')';
+                                ?>
+                                    <option value="<?= (int) $module->module_id ?>"><?= htmlspecialchars($moduleLabel, ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <span class="tt-field-hint">Search and select one or more Form Via Form modules. Each selected module is transferred with the same assignment rules.</span>
+                        </div>
+                        <div class="tt-field">
+                            <label for="from_user_id">From User</label>
+                            <select name="from_user_id" id="from_user_id" required data-placeholder="Search by name or user ID">
+                                <option value=""></option>
+                                <?php foreach ($fromUsers as $user) : ?>
+                                    <option value="<?= (int) $user->user_id ?>"><?= htmlspecialchars(ttTransferUserLabel($user, true), ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="tt-field">
+                            <label for="to_user_id">To User</label>
+                            <select name="to_user_id" id="to_user_id" required data-placeholder="Search by name or user ID">
+                                <option value=""></option>
+                                <?php foreach ($toUsers as $user) : ?>
+                                    <option value="<?= (int) $user->user_id ?>"><?= htmlspecialchars(ttTransferUserLabel($user, false), ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="tt-field">
+                            <label for="transfer_type">Transfer option</label>
+                            <select name="transfer_type" id="transfer_type" required>
+                                <?php foreach ($transferTypes as $typeKey => $typeLabel) : ?>
+                                    <option value="<?= htmlspecialchars($typeKey, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($typeLabel, ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="transferPreview" class="tt-preview" aria-live="polite"></div>
+
+                    <div class="tt-actions">
+                        <button type="button" class="tt-btn" id="previewTransferBtn">Show records to transfer</button>
+                        <button type="submit" class="tt-btn tt-btn-primary" id="confirmTransferBtn" disabled>Transfer records</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="tt-card">
+                <h3 class="activity-page-header__title" style="font-size:18px;margin-bottom:14px;">Transfer log</h3>
+                <?php if (empty($logs)) : ?>
+                    <div class="tt-empty">No transfers have been completed yet.</div>
+                <?php else : ?>
+                    <div style="overflow-x:auto;">
+                        <table class="tt-log-table">
+                            <thead>
+                                <tr>
+                                    <th>Module</th>
+                                    <th>From User</th>
+                                    <th>To User</th>
+                                    <th>Transfer type</th>
+                                    <th>TTM records</th>
+                                    <th>Activities</th>
+                                    <th>Transferred by</th>
+                                    <th>Date &amp; time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($logs as $log) :
+                                    $typeLabel = ($log->transfer_type === 'ttm_and_activities') ? 'TTM + Activities' : 'TTM Tasks Only';
+                                    $statusClass = ($log->status === 'success') ? 'tt-status--success' : 'tt-status--failed';
+                                    $transferredAt = !empty($log->transferred_at) ? date('d M Y, h:i a', strtotime($log->transferred_at)) : '-';
+                                ?>
+                                    <tr>
+                                        <td><?= htmlspecialchars($log->module_name ? $log->module_name : '-', ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td><?= htmlspecialchars($log->from_user_name, ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td><?= htmlspecialchars($log->to_user_name, ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td><?= htmlspecialchars($typeLabel, ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td><?= (int) $log->ttm_count ?></td>
+                                        <td><?= (int) $log->activity_count ?></td>
+                                        <td><?= htmlspecialchars($log->transferred_by_name, ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td><?= htmlspecialchars($transferredAt, ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td><span class="tt-status <?= $statusClass ?>"><?= htmlspecialchars(ucfirst($log->status), ENT_QUOTES, 'UTF-8') ?></span></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</div>
+<?php $this->load->view('layout/footer'); ?>
+<script>
+(function ($) {
+    var previewUrl = <?= json_encode($previewUrl) ?>;
+    var usersUrl = <?= json_encode($usersUrl) ?>;
+    var detailsUrl = <?= json_encode($detailsUrl) ?>;
+    var $preview = $('#transferPreview');
+    var $submit = $('#confirmTransferBtn');
+    var previewReady = false;
+    var userSelect2Options = {
+        placeholder: 'Search by name or user ID',
+        allowClear: true,
+        width: '100%'
+    };
+
+    function selectedText($el) {
+        return $.trim($el.find('option:selected').text());
+    }
+
+    function selectedModuleIds() {
+        var vals = $('#filter_module_id').val();
+        if (!vals) {
+            return [];
+        }
+        return $.isArray(vals) ? vals : [vals];
+    }
+
+    function selectedModuleLabel() {
+        var labels = [];
+        $('#filter_module_id option:selected').each(function () {
+            labels.push($.trim($(this).text()).replace(/ \(ID: \d+\)$/, ''));
+        });
+        return labels.join(', ') || 'selected module(s)';
+    }
+
+    function resetPreview() {
+        previewReady = false;
+        $submit.prop('disabled', true);
+        $preview.removeClass('is-visible').empty();
+    }
+
+    function breakdownItem(label, count, groupKey) {
+        var extra = parseInt(count, 10) > 0 ? ' is-clickable' : ' is-empty';
+        var viewHtml = parseInt(count, 10) > 0 ? '<em class="tt-preview__view">View records</em>' : '';
+        var disabled = parseInt(count, 10) > 0 ? '' : ' disabled="disabled"';
+        return '<button type="button" class="tt-preview__item' + extra + '" data-group="' + groupKey + '"' + disabled + '><span>' + label + '</span><strong>' + count + '</strong>' + viewHtml + '</button>';
+    }
+
+    function escapeText(value) {
+        return $('<div>').text(value || '').html();
+    }
+
+    function userLabel(user, isFrom) {
+        var name = $.trim(user.name || ((user.firstname || '') + ' ' + (user.lastname || '')));
+        name += ' (ID: ' + user.user_id + ')';
+        var isInactive = parseInt(user.user_status, 10) !== 0 || String(user.deleted_at || '') !== '0000-00-00 00:00:00';
+        if (isFrom && isInactive) {
+            name += ' (Inactive)';
+        }
+        if (user.employee_id) {
+            name += ' - ' + user.employee_id;
+        }
+        return name;
+    }
+
+    function initUserSelect2($el) {
+        if ($el.hasClass('select2-hidden-accessible')) {
+            $el.select2('destroy');
+        }
+        $el.select2(userSelect2Options);
+    }
+
+    function fillUserSelect($el, users, isFrom) {
+        $el.empty().append($('<option>', { value: '' }));
+        $.each(users || [], function (_, user) {
+            $el.append($('<option>', {
+                value: user.user_id,
+                text: userLabel(user, isFrom)
+            }));
+        });
+        initUserSelect2($el);
+    }
+
+    function resetUserSelects() {
+        fillUserSelect($('#from_user_id'), [], true);
+        fillUserSelect($('#to_user_id'), [], false);
+    }
+
+    function reloadUsersForModule() {
+        resetPreview();
+        var moduleIds = selectedModuleIds();
+        if (!moduleIds.length) {
+            resetUserSelects();
+            return;
+        }
+
+        fillUserSelect($('#from_user_id'), [], true);
+        fillUserSelect($('#to_user_id'), [], false);
+
+        $.post(usersUrl, {
+            filter_module_id: moduleIds
+        }, null, 'json').done(function (res) {
+            if (!res || !res.ok) {
+                resetUserSelects();
+                if (window.Swal) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Module filter',
+                        text: (res && res.message) ? res.message : 'Unable to load users for the selected module.',
+                        confirmButtonColor: '#2563eb'
+                    });
+                }
+                return;
+            }
+            fillUserSelect($('#from_user_id'), res.from_users, true);
+            fillUserSelect($('#to_user_id'), res.to_users, false);
+        }).fail(function () {
+            resetUserSelects();
+            if (window.Swal) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Module filter',
+                    text: 'Unable to load users for the selected module.',
+                    confirmButtonColor: '#2563eb'
+                });
+            }
+        });
+    }
+
+    function warn(title, text) {
+        if (window.Swal) {
+            Swal.fire({ icon: 'warning', title: title, text: text, confirmButtonColor: '#2563eb' });
+        }
+    }
+
+    $('#filter_module_id').select2({
+        placeholder: 'Select one or more modules',
+        allowClear: true,
+        width: '100%',
+        closeOnSelect: false
+    });
+    initUserSelect2($('#from_user_id'));
+    initUserSelect2($('#to_user_id'));
+
+    $('#from_user_id, #to_user_id, #transfer_type').on('change', resetPreview);
+    $('#filter_module_id').on('change', reloadUsersForModule);
+
+    $('#previewTransferBtn').on('click', function () {
+        var fromUserId = $('#from_user_id').val();
+        var toUserId = $('#to_user_id').val();
+        var transferType = $('#transfer_type').val();
+        var moduleIds = selectedModuleIds();
+
+        if (!moduleIds.length) {
+            warn('Select module', 'Please select at least one module.');
+            return;
+        }
+        if (!fromUserId || !toUserId) {
+            warn('Select users', 'Please select both From User and To User.');
+            return;
+        }
+        if (fromUserId === toUserId) {
+            warn('Same user', 'From User and To User must be different.');
+            return;
+        }
+
+        $preview.addClass('is-visible').html('<div class="tt-preview__title">Counting records...</div>');
+        $submit.prop('disabled', true);
+
+        $.post(previewUrl, {
+            from_user_id: fromUserId,
+            to_user_id: toUserId,
+            transfer_type: transferType,
+            filter_module_id: moduleIds
+        }, null, 'json').done(function (res) {
+            if (!res || !res.ok) {
+                previewReady = false;
+                $preview.html('<div class="tt-preview__title">' + (res && res.message ? res.message : 'Unable to count records.') + '</div>');
+                return;
+            }
+
+            var b = res.breakdown || {};
+            var html = '';
+            html += '<div class="tt-preview__title">Records that will be transferred</div>';
+            html += '<p class="tt-preview__modules">Module <strong>' + escapeText(res.module_name || selectedModuleLabel()) + '</strong>. From <strong>' + escapeText(res.from_user_name || selectedText($('#from_user_id'))) + '</strong> to <strong>' + escapeText(res.to_user_name || selectedText($('#to_user_id'))) + '</strong></p>';
+            html += '<p class="tt-preview__hint">Click a card with records to see form ID, form name, section, assigned date, and status.</p>';
+            html += '<div class="tt-preview__grid">';
+            html += breakdownItem('NC tasks', b.nc || 0, 'nc');
+            html += breakdownItem('Sub-form NC', b.sub_nc || 0, 'sub_nc');
+            html += breakdownItem('Secondary / if-block', b.secondary_ifblock || 0, 'secondary_ifblock');
+            html += breakdownItem('Form / section assignments', (b.form_assigned_users || 0) + (b.sub_form_assigned_users || 0) + (b.section_users || 0), 'form_section_assignments');
+            html += breakdownItem('Audit / NC approvers', (b.form_approver_users || 0) + (b.form_nc_approvers || 0) + (b.nc_approval_answers || 0) + (b.sequence_approvers || 0) + (b.audit_approvers || 0) + (b.audit_approver_list || 0), 'audit_nc_approvers');
+            html += breakdownItem('NC Assign areas', b.nc_assign_areas || 0, 'nc_assign_areas');
+            if (res.include_activities) {
+                html += breakdownItem('Activities', b.activities || 0, 'activities');
+            }
+            html += '</div>';
+            if (res.modules && res.modules.length > 1) {
+                html += '<p class="tt-preview__modules" style="margin-top:12px;">';
+                $.each(res.modules, function (_, row) {
+                    html += escapeText(row.module_name) + ': ' + (row.total_count || 0) + ' record(s). ';
+                });
+                html += '</p>';
+            }
+            html += '<div class="tt-preview__total">Total records: ' + (res.total_count || 0) + '</div>';
+            html += '<div id="transferRecordDetails" class="tt-details" aria-live="polite"></div>';
+            $preview.html(html);
+            previewReady = true;
+            $submit.prop('disabled', false);
+        }).fail(function () {
+            previewReady = false;
+            $preview.html('<div class="tt-preview__title">Unable to count records. Please try again.</div>');
+        });
+    });
+
+    function cellValue(value) {
+        return escapeText(value ? value : '-');
+    }
+
+    function renderRecordDetails(res) {
+        var $box = $('#transferRecordDetails');
+        if (!$box.length) {
+            return;
+        }
+        if (!res || !res.ok) {
+            $box.addClass('is-visible').html('<div class="tt-details__title">' + escapeText((res && res.message) ? res.message : 'Unable to load records.') + '</div>');
+            return;
+        }
+
+        var columns = res.columns || {};
+        var rows = res.rows || [];
+        var html = '<div class="tt-details__title">' + escapeText(res.title || 'Records') + ' (' + (res.count || rows.length) + ')</div>';
+        if (res.hint) {
+            html += '<p class="tt-preview__hint">' + escapeText(res.hint) + '</p>';
+        }
+        if (!rows.length) {
+            $box.addClass('is-visible').html(html + '<p class="tt-preview__hint">No records found for this card.</p>');
+            return;
+        }
+        if (res.truncated) {
+            html += '<p class="tt-preview__hint">Showing the first ' + rows.length + ' records.</p>';
+        }
+        html += '<input type="text" class="tt-details__search" placeholder="Search form name, form ID, or Audit ID (TTM #)..." />';
+        html += '<div class="tt-details__wrap"><table class="tt-details__table"><thead><tr>';
+        $.each(columns, function (key, label) {
+            html += '<th>' + escapeText(label) + '</th>';
+        });
+        html += '</tr></thead><tbody>';
+        $.each(rows, function (_, row) {
+            html += '<tr>';
+            $.each(columns, function (key) {
+                html += '<td>' + cellValue(row[key]) + '</td>';
+            });
+            html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+        $box.addClass('is-visible').html(html);
+        $box.find('.tt-details__search').on('keyup', function () {
+            var q = $.trim($(this).val()).toLowerCase();
+            $box.find('.tt-details__table tbody tr').each(function () {
+                var text = $(this).text().toLowerCase();
+                $(this).toggle(q === '' || text.indexOf(q) !== -1);
+            });
+        });
+    }
+
+    $preview.on('click', '.tt-preview__item.is-clickable', function () {
+        var groupKey = $(this).data('group');
+        var $box = $('#transferRecordDetails');
+        $preview.find('.tt-preview__item').removeClass('is-active');
+        $(this).addClass('is-active');
+        $box.addClass('is-visible').html('<div class="tt-details__title">Loading records...</div>');
+
+        $.post(detailsUrl, {
+            from_user_id: $('#from_user_id').val(),
+            transfer_type: $('#transfer_type').val(),
+            filter_module_id: selectedModuleIds(),
+            record_group: groupKey
+        }, null, 'json').done(renderRecordDetails).fail(function () {
+            renderRecordDetails({ ok: false, message: 'Unable to load records. Please try again.' });
+        });
+    });
+
+    $('#taskTransferForm').on('submit', function (e) {
+        if (!previewReady) {
+            e.preventDefault();
+            return;
+        }
+        e.preventDefault();
+        var form = this;
+        var totalText = $.trim($preview.find('.tt-preview__total').text()) || 'the selected records';
+        var moduleLabel = selectedModuleLabel();
+        var confirmHtml = '<p>This will move pending TTM assignments in <strong>' + escapeText(moduleLabel) + '</strong> from the selected From User to the To User. Each module uses the same assignment rules.</p><p style="margin-top:10px;font-weight:700;">' + escapeText(totalText) + '</p>';
+        if (!window.Swal) {
+            if (window.confirm('Transfer ' + totalText + ' in ' + moduleLabel + '?')) {
+                previewReady = false;
+                form.submit();
+            }
+            return;
+        }
+        Swal.fire({
+            icon: 'warning',
+            title: 'Confirm transfer',
+            html: confirmHtml,
+            showCancelButton: true,
+            confirmButtonText: 'Transfer now',
+            confirmButtonColor: '#2563eb',
+            cancelButtonColor: '#64748b'
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                previewReady = false;
+                form.submit();
+            }
+        });
+    });
+})(jQuery);
+</script>

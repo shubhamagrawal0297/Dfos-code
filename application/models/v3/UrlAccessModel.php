@@ -132,6 +132,15 @@ class UrlAccessModel extends CI_Model
         $this->checkRoleBasedAccess($allowed_roles);
     }
 
+    //@mitesh@02092026#UserTaskActivityTransfer - home sidebar, no module selection required
+    public function canAccessTaskTransfer($allowed_roles = array(2))
+    {
+        if ($this->module_id) {
+            $this->User->setSessionModuleId($this->user_id, null);
+        }
+        $this->checkRoleBasedAccess($allowed_roles);
+    }
+
     //@mitesh@26112024#brokenaccesscontrol
     public function canAcessSetupInfra($allowed_roles = array(2, 5, 7))
     {
