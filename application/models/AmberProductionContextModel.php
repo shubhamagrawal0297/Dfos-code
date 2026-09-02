@@ -443,8 +443,8 @@ class AmberProductionContextModel extends CI_Model
                 $this->db->where('starttime_working <', $endLocal);
                 $this->db->group_end();
                 $this->db->or_group_start();
-                $this->db->where('DATE(shift_date) >=', $startDate);
-                $this->db->where('DATE(shift_date) <=', $endDate);
+                $this->db->where('shift_date >=', $startDate);
+                $this->db->where('shift_date <=', $endDate);
                 $this->db->group_end();
                 $this->db->group_end();
                 if ($statusFilter === 'completed') {
@@ -754,7 +754,8 @@ class AmberProductionContextModel extends CI_Model
             }
         }
 
-        return $this->formatShiftId($shifts[0]->shift_id, $shifts[0]->shift_name);
+        // return $this->formatShiftId($shifts[0]->shift_id, $shifts[0]->shift_name);
+        return $shifts[0]->shift_name;
     }
 
     private function sumActualProductionForMachineModel(array $scope, $machineId, $modelId, $shiftDate)
