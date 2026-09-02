@@ -97,6 +97,10 @@ class AnnouncementApi extends CI_Controller
             if (!empty($ann['image'])) {
                 $ann['image_url'] = site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . $ann['image']);
             }
+            $ann['pdf_url'] = '';
+            if (!empty($ann['pdf'])) {
+                $ann['pdf_url'] = site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . basename($ann['pdf']));
+            }
             $ann['content_type_arr'] = array_values(array_filter(array_map('trim', explode(',', (string) $ann['content_type']))));
             if (!empty($ann['video_url']) && strpos($ann['video_url'], 'http://') !== 0 && strpos($ann['video_url'], 'https://') !== 0) {
                 $ann['video_url'] = site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . basename($ann['video_url']));

@@ -58,17 +58,14 @@ class AnnouncementController extends CI_Controller
         $data['created_by'] = $this->user_id;
         $data['is_active'] = 0;
         $data['image'] = $this->handleImageUpload(null);
+        $data['pdf'] = $this->handlePdfUpload(null);
         $video = $this->resolveVideo(null);
         $data['video_url'] = $video['video_url'];
         $data['video_type'] = $video['video_type'];
 
-        if ($this->needsImage($data) && empty($data['image'])) {
-            $this->session->set_flashdata('error', 'Please upload an image for this announcement.');
-            redirect('admin/settings/announcements/create');
-            return;
-        }
-        if ($this->needsVideo($data) && empty($data['video_url'])) {
-            $this->session->set_flashdata('error', 'Please upload a video or enter a video URL.');
+        $mediaError = $this->missingMediaMessage($data);
+        if ($mediaError !== null) {
+            $this->session->set_flashdata('error', $mediaError);
             redirect('admin/settings/announcements/create');
             return;
         }
@@ -108,17 +105,15 @@ class AnnouncementController extends CI_Controller
         $data['updated_by'] = $this->user_id;
         $uploaded = $this->handleImageUpload($announcement['image']);
         $data['image'] = $uploaded !== null ? $uploaded : $announcement['image'];
+        $uploadedPdf = $this->handlePdfUpload($announcement['pdf'] ?? null);
+        $data['pdf'] = $uploadedPdf !== null ? $uploadedPdf : ($announcement['pdf'] ?? null);
         $video = $this->resolveVideo($announcement['video_url']);
         $data['video_url'] = $video['video_url'];
         $data['video_type'] = $video['video_type'];
 
-        if ($this->needsImage($data) && empty($data['image'])) {
-            $this->session->set_flashdata('error', 'Please upload an image for this announcement.');
-            redirect('admin/settings/announcements/edit/' . (int) $id);
-            return;
-        }
-        if ($this->needsVideo($data) && empty($data['video_url'])) {
-            $this->session->set_flashdata('error', 'Please upload a video or enter a video URL.');
+        $mediaError = $this->missingMediaMessage($data);
+        if ($mediaError !== null) {
+            $this->session->set_flashdata('error', $mediaError);
             redirect('admin/settings/announcements/edit/' . (int) $id);
             return;
         }
@@ -462,18 +457,28 @@ class AnnouncementController extends CI_Controller
 
     private function handleImageUpload($existingImage)
     {
-        if (empty($_FILES['image']['name'])) {
-            return $existingImage;
+        return $this->handleNamedFileUpload('image', $existingImage);
+    }
+
+    private function handlePdfUpload($existingPdf)
+    {
+        return $this->handleNamedFileUpload('pdf', $existingPdf);
+    }
+
+    private function handleNamedFileUpload($field, $existingFile)
+    {
+        if (empty($_FILES[$field]['name'])) {
+            return $existingFile;
         }
 
         $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/';
-        $filename = $this->ImageUpload->file_upload($upload_path, 'image');
+        $filename = $this->ImageUpload->file_upload($upload_path, $field);
         if ($filename === '') {
-            return $existingImage;
+            return $existingFile;
         }
 
-        if (!empty($existingImage) && file_exists($upload_path . $existingImage)) {
-            unlink($upload_path . $existingImage);
+        if (!empty($existingFile) && file_exists($upload_path . $existingFile)) {
+            unlink($upload_path . $existingFile);
         }
 
         return $filename;
@@ -619,9 +624,28 @@ class AnnouncementController extends CI_Controller
         return $this->hasContentType($data, 'image');
     }
 
+    private function needsPdf($data)
+    {
+        return $this->hasContentType($data, 'pdf');
+    }
+
     private function needsVideo($data)
     {
         return $this->hasContentType($data, 'video');
+    }
+
+    private function missingMediaMessage($data)
+    {
+        if ($this->needsImage($data) && empty($data['image'])) {
+            return 'Please upload an image for this announcement.';
+        }
+        if ($this->needsPdf($data) && empty($data['pdf'])) {
+            return 'Please upload a PDF for this announcement.';
+        }
+        if ($this->needsVideo($data) && empty($data['video_url'])) {
+            return 'Please upload a video or enter a video URL.';
+        }
+        return null;
     }
 
     private function hasContentType($data, $type)

@@ -44,6 +44,7 @@ if (!function_exists('announcement_dt_value')) {
     .ann-dropzone__preview img,
     .ann-dropzone__preview video { max-width: 100%; max-height: 160px; border-radius: 8px; border: 1px solid #E1E2E9; }
     .ann-dropzone__filename { font-size: 12px; color: #6C7D91; margin-top: 6px; }
+    .ann-dropzone__filename a { color: #5570F1; font-weight: 600; }
     .select2-container { width: 100% !important; }
     .ann-form .m-checkbox-inline .m-checkbox {
         display: inline-block;
@@ -294,7 +295,7 @@ if (!function_exists('announcement_dt_value')) {
                             <div class="form-group">
                                 <label class="form-label">Content Type <span id="alert">*</span></label>
                                 <div class="m-checkbox-inline mt-1">
-                                    <?php foreach (['text' => 'Text', 'image' => 'Image', 'video' => 'Video'] as $val => $label): ?>
+                                    <?php foreach (['text' => 'Text', 'image' => 'Image', 'video' => 'Video', 'pdf' => 'PDF'] as $val => $label): ?>
                                         <label class="m-checkbox m-checkbox--brand">
                                             <input type="checkbox" name="content_type[]" value="<?= $val; ?>" <?= in_array($val, $contentTypes, true) ? 'checked' : ''; ?>>
                                             <?= $label; ?>
@@ -365,6 +366,27 @@ if (!function_exists('announcement_dt_value')) {
                                     </label>
                                 </div>
                                 <small class="text-muted d-block">When enabled, the video plays automatically in the announcement popup.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">PDF</label>
+                                <div class="m-dropzone ann-dropzone" data-input="#ann_pdf_input" data-preview="#ann_pdf_preview" data-kind="pdf">
+                                    <input type="file" name="pdf" id="ann_pdf_input" accept="application/pdf" hidden>
+                                    <svg class="ann-dropzone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M14 2v6h6M8 13h8M8 17h8M8 9h2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <h3 class="m-dropzone__msg-title">Drop PDF here or <span>browse</span></h3>
+                                    <span class="m-dropzone__msg-desc">Supports pdf</span>
+                                    <div class="ann-dropzone__preview" id="ann_pdf_preview">
+                                        <?php if (!empty($ann['pdf'])): ?>
+                                            <div class="ann-dropzone__filename">
+                                                <a href="<?= htmlspecialchars(site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . $ann['pdf']), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?= htmlspecialchars($ann['pdf'], ENT_QUOTES, 'UTF-8'); ?></a>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -635,7 +657,13 @@ if (!function_exists('announcement_dt_value')) {
         }
 
         function isAcceptedFile(file, kind) {
-            if (!file || !file.type) {
+            if (!file) {
+                return false;
+            }
+            if (kind === 'pdf') {
+                return file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+            }
+            if (!file.type) {
                 return false;
             }
             return kind === 'image' ? file.type.indexOf('image/') === 0 : file.type.indexOf('video/') === 0;
@@ -655,11 +683,13 @@ if (!function_exists('announcement_dt_value')) {
             if (!file) {
                 return;
             }
-            var url = URL.createObjectURL(file);
-            if (kind === 'image') {
-                $preview.append($('<img>', { src: url, alt: file.name }));
-            } else {
-                $preview.append($('<video>', { src: url, controls: true }));
+            if (kind === 'image' || kind === 'video') {
+                var url = URL.createObjectURL(file);
+                if (kind === 'image') {
+                    $preview.append($('<img>', { src: url, alt: file.name }));
+                } else {
+                    $preview.append($('<video>', { src: url, controls: true }));
+                }
             }
             $preview.append($('<div class="ann-dropzone__filename"></div>').text(file.name));
         }
@@ -671,7 +701,7 @@ if (!function_exists('announcement_dt_value')) {
             var $input = $(inputSel);
 
             $zone.on('click', function (e) {
-                if ($(e.target).is('input, video, img')) {
+                if ($(e.target).is('input, video, img, a')) {
                     return;
                 }
                 $input.trigger('click');

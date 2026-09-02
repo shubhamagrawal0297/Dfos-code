@@ -139,6 +139,7 @@
                                         <?php if (in_array('text', $contentBits, true)): ?><i class="fa fa-font" title="Text"></i><?php endif; ?>
                                         <?php if (in_array('image', $contentBits, true)): ?><i class="fa fa-image" title="Image"></i><?php endif; ?>
                                         <?php if (in_array('video', $contentBits, true)): ?><i class="fa fa-play-circle" title="Video"></i><?php endif; ?>
+                                        <?php if (in_array('pdf', $contentBits, true)): ?><i class="fa fa-file-pdf-o" title="PDF"></i><?php endif; ?>
                                     </div>
                                 </td>
                                 <td><?= htmlspecialchars($row['target_role_label'] ?? 'All Roles', ENT_QUOTES, 'UTF-8'); ?></td>

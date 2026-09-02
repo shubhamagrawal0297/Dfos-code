@@ -34,6 +34,21 @@ $annSessionModuleId = (is_array($annSessionUser) && !empty($annSessionUser['modu
     .ann-popup__video { position: relative; padding-bottom: 56.25%; height: 0; margin-bottom: 16px; border-radius: 12px; overflow: hidden; }
     .ann-popup__video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .ann-popup__video-el { width: 100%; border-radius: 12px; margin-bottom: 16px; }
+    .ann-popup__pdf {
+        height: 420px;
+        margin-bottom: 8px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #E8ECF5;
+    }
+    .ann-popup__pdf iframe { width: 100%; height: 100%; border: 0; }
+    .ann-popup__pdf-link {
+        display: inline-block;
+        margin-bottom: 16px;
+        font-weight: 600;
+        color: #5570F1;
+        text-decoration: none;
+    }
     .ann-popup__title { font-size: 22px; font-weight: 700; color: #111827; margin: 0 0 10px; }
     .ann-popup__desc { font-size: 14px; line-height: 1.6; color: #4B5563; margin: 0 0 20px; white-space: pre-wrap; }
     .ann-popup__actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }

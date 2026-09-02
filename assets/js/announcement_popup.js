@@ -67,6 +67,10 @@
                 html += '<video class="ann-popup__video-el" src="' + item.video_url + '" controls' + (autoplay ? ' autoplay muted playsinline' : '') + '></video>';
             }
         }
+        if (types.indexOf('pdf') !== -1 && item.pdf_url) {
+            html += '<div class="ann-popup__pdf"><iframe src="' + item.pdf_url + '" title="PDF"></iframe></div>';
+            html += '<a class="ann-popup__pdf-link" href="' + item.pdf_url + '" target="_blank" rel="noopener">Open PDF</a>';
+        }
         return html;
     }
 
