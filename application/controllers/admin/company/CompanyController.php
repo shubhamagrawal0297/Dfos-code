@@ -1565,6 +1565,15 @@ class CompanyController extends CI_Controller {
     }
     // end@kiran
 
+    public function changeInsightStatus(){
+        $company_id = $this->input->get("company_id");
+        $insight_status = $this->input->get("insight_status");  
+        $data = array("updated_at"=>CURRENT_DATETIME,"dashboard_insight_status"=>$insight_status);
+        $this->Sitefunction->updateData("companies","company_id",$company_id,$data);
+        $this->session->set_flashdata('success', 'Company Updated.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
 }
 
 ?>
