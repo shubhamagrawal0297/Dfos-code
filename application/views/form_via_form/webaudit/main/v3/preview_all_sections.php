@@ -325,7 +325,7 @@
                                 foreach($answer as $ans)
                                 {
                                     ?>
-                                    <img src="<?=$ans?>" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
+                                    <img src="<?=$ans?>" class="img-thumbnail" title="Click here to preview" onclick="showDetails(this.src)" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;cursor:pointer;">
                                     <?php
                                 }
                                 ?>
@@ -427,7 +427,7 @@
                 <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
                     <span class="text-muted">        
                         <div class="d-inline-block m-1 text-center">
-                            <img src="<?=$question->answer_object->answer_image_url?>" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
+                            <img src="<?=$question->answer_object->answer_image_url?>" class="img-thumbnail" title="Click here to preview" onclick="showDetails(this.src)" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;cursor:pointer;">
                             <div style="font-size:10px;color:#007bff;">Image Attachment</div>
                         </div>
                     </span>
