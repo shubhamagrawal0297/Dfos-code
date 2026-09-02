@@ -21,7 +21,7 @@ if (!function_exists('announcement_dt_value')) {
         if (empty($value) || $value === '0000-00-00 00:00:00') {
             return '';
         }
-        return date('Y-m-d\TH:i', strtotime($value));
+        return date('Y-m-d H:i', strtotime($value));
     }
 }
 ?>
@@ -46,6 +46,44 @@ if (!function_exists('announcement_dt_value')) {
     .ann-dropzone__filename { font-size: 12px; color: #6C7D91; margin-top: 6px; }
     .ann-dropzone__filename a { color: #5570F1; font-weight: 600; }
     .select2-container { width: 100% !important; }
+    .ann-form .select2-container--default .select2-selection--multiple {
+        min-height: 38px;
+    }
+    .ann-form .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center;
+        overflow: visible !important;
+        white-space: normal !important;
+        text-overflow: clip !important;
+        padding: 4px 8px !important;
+    }
+    .ann-form .select2-container--default .select2-selection--multiple .select2-selection__placeholder {
+        float: none !important;
+        margin-top: 0 !important;
+        position: static !important;
+        left: auto !important;
+        padding-left: 4px;
+        line-height: 28px;
+        color: #6C7D91;
+    }
+    .ann-form .select2-container--default .select2-selection--multiple .select2-search--inline {
+        float: none !important;
+        flex: 1 1 12rem;
+        margin: 0;
+    }
+    .ann-form .select2-container--default .select2-selection--multiple .select2-search--inline .select2-search__field {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 4px !important;
+        height: 28px;
+        line-height: 28px;
+    }
+    .ann-form .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        float: none;
+        margin-top: 2px;
+        margin-bottom: 2px;
+    }
     .ann-form .m-checkbox-inline .m-checkbox {
         display: inline-block;
         padding-left: 36px;
@@ -478,13 +516,13 @@ if (!function_exists('announcement_dt_value')) {
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label class="form-label">Start Date</label>
-                                <input class="form-control m-input" type="datetime-local" name="start_date" value="<?= announcement_dt_value($ann['start_date'] ?? ''); ?>">
+                                <input class="form-control m-input ann-datetimepicker" type="text" name="start_date" value="<?= htmlspecialchars(announcement_dt_value($ann['start_date'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" placeholder="yyyy-mm-dd hh:ii" autocomplete="off">
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label class="form-label">End Date</label>
-                                <input class="form-control m-input" type="datetime-local" name="end_date" value="<?= announcement_dt_value($ann['end_date'] ?? ''); ?>">
+                                <input class="form-control m-input ann-datetimepicker" type="text" name="end_date" value="<?= htmlspecialchars(announcement_dt_value($ann['end_date'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" placeholder="yyyy-mm-dd hh:ii" autocomplete="off">
                             </div>
                         </div>
                     </div>
@@ -635,6 +673,41 @@ if (!function_exists('announcement_dt_value')) {
         color: #3d56d6 !important;
         text-decoration: none;
     }
+    .ann-form .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center;
+        overflow: visible !important;
+        white-space: normal !important;
+        text-overflow: clip !important;
+        padding: 4px 8px !important;
+    }
+    .ann-form .select2-container--default .select2-selection--multiple .select2-selection__placeholder {
+        float: none !important;
+        margin-top: 0 !important;
+        position: static !important;
+        left: auto !important;
+        padding-left: 4px;
+        line-height: 28px;
+    }
+    .ann-form .select2-container--default .select2-selection--multiple .select2-search--inline {
+        float: none !important;
+        flex: 1 1 12rem;
+        margin: 0;
+    }
+    .ann-form .select2-container--default .select2-selection--multiple .select2-search--inline .select2-search__field {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 4px !important;
+        height: 28px;
+        line-height: 28px;
+    }
+    .datetimepicker.dropdown-menu {
+        position: absolute !important;
+        float: none;
+        margin: 2px 0 0;
+        z-index: 1060 !important;
+    }
 </style>
 <script>
     $(function () {
@@ -653,6 +726,31 @@ if (!function_exists('announcement_dt_value')) {
                     options.closeOnSelect = false;
                 }
                 $el.select2(options);
+            });
+        }
+
+        if ($.fn.datetimepicker) {
+            $('.ann-datetimepicker').each(function () {
+                var $input = $(this);
+                if ($input.data('datetimepicker')) {
+                    return;
+                }
+                $input.datetimepicker({
+                    todayHighlight: true,
+                    autoclose: true,
+                    todayBtn: true,
+                    clearBtn: true,
+                    pickerPosition: 'bottom-right',
+                    format: 'yyyy-mm-dd hh:ii',
+                    container: 'body',
+                    zIndex: 1060
+                });
+            });
+            $('.ann-datetimepicker').on('mousedown click', function (e) {
+                e.stopPropagation();
+            });
+            $(document).on('mousedown', '.datetimepicker', function (e) {
+                e.stopPropagation();
             });
         }
 
