@@ -491,16 +491,21 @@ class CompanyController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $password_en = $this->Sitefunction->hashPassword($password);
         $insert_admin = array(
             "company_id"=>$company_id,
             "firstname"=>$firstname,
             "lastname"=>$lastname,
             "email"=>$email,
-            "password"=>$password_en,
             "user_role"=>2,
             "user_status"=>0,
         );
+        if ($password) {
+            $insert_admin["password"] = $this->Sitefunction->hashPassword($password);
+        } elseif (!$id) {
+            $this->session->set_flashdata('error', 'Please fill all field.');
+            redirect($_SERVER['HTTP_REFERER']);
+            return;
+        }
         if($id){
             $insert_company['updated_at'] = CURRENT_DATETIME;
             $user_id = $this->Sitefunction->updateData("users","user_id",$company_admin_id,$insert_admin);

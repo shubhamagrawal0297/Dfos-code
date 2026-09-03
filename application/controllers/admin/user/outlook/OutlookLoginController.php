@@ -100,8 +100,8 @@ class OutlookLoginController extends CI_Controller {
         
         //@kiran@25112024 - VAPT Session fixation issue resolved
         $this->session->sess_regenerate(TRUE);
-
-         $this->session->set_userdata('is_user_logged_in', $session_data);
+        $this->session->set_userdata('is_user_logged_in', $session_data);
+        $this->session->set_userdata('is_sociallogin', 'outlook');
 
          $company_data = $this->CommonConnectionModel->getIdWiseData("companies","company_id",$login_data->company_id);
          //@kiran@23042025-Improvement - Welcome text color set option for either white or black
@@ -239,6 +239,9 @@ class OutlookLoginController extends CI_Controller {
         //@kiran@25112024 - VAPT Session fixation issue resolved
         $this->session->sess_regenerate(TRUE);
         $this->session->set_userdata('is_user_logged_in', $session_data);
+        if ($is_sociallogin) {
+            $this->session->set_userdata('is_sociallogin', $is_sociallogin);
+        }
 
         $company_data = $login_data;
         //@kiran@23042025-Improvement - Welcome text color set option for either white or black

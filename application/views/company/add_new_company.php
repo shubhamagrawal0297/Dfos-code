@@ -550,8 +550,8 @@ $this->load->view("layout/header");
                     
                     <div class="row">
                         <div class="col-md-6 form-group">
-                            <label>Initial Password <span class="required-star">*</span></label>
-                            <input class="form-control" type="password" placeholder="••••••••" id="password" name="password" value="<?=isset($company_id) ? $company_admindata->password : "";?>" required autocomplete="new-password">
+                            <label>Initial Password<?php if (empty($company_id)): ?> <span class="required-star">*</span><?php endif; ?></label>
+                            <input class="form-control" type="password" placeholder="<?= empty($company_id) ? '••••••••' : 'Leave blank to keep current password'; ?>" id="password" name="password" value="" <?= empty($company_id) ? 'required' : ''; ?> autocomplete="new-password">
                         </div>
                         <div class="col-md-6 form-group">
                             <label>Employee-Id Prefix</label>
@@ -784,7 +784,7 @@ $this->load->view("layout/header");
                     }
                 },
                 password: {
-                    required: true,
+                    required: <?= empty($company_id) ? 'true' : 'false'; ?>,
                     minlength: 6
                 }
             },
