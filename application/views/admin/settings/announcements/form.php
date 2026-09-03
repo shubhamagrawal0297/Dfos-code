@@ -415,12 +415,6 @@ if (!function_exists('announcement_dt_value')) {
                             </div>
                         </div>
                         <div class="col-md-12">
-                            <div class="form-group">
-                                <label class="form-label">Description</label>
-                                <textarea class="form-control m-input" name="description" rows="4" placeholder="Enter description"><?= htmlspecialchars($ann['description'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
-                            </div>
-                        </div>
-                        <div class="col-md-12">
                             <div class="ann-content-box">
                                 <div class="form-group mb-0">
                                     <label class="form-label">Content Type <span id="alert">*</span></label>
@@ -435,6 +429,10 @@ if (!function_exists('announcement_dt_value')) {
                                         <?php endforeach; ?>
                                     </div>
                                     <small class="ann-content-box__hint">Select Image, PDF, or Video above, then add the matching file or link in the box below.</small>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Text</label>
+                                    <textarea class="form-control m-input" name="description" rows="4" placeholder="Enter text"><?= htmlspecialchars($ann['description'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
                                 </div>
                                 <div class="ann-media-grid">
                                     <div class="ann-media-head"></div>
