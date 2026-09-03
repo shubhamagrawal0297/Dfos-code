@@ -6316,9 +6316,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $data->is_info_display_view = 1;
                 #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
                 $data->is_question_json = '{"info1": {"flag": 1, "color": "#f72222"}, "info2": {"flag": 1, "color": "#ff0000"}, "info3": {"flag": 0, "color": "#000000"}, "info4": {"flag": 0, "color": "#000000"}, "info5": {"flag": 0, "color": "#000000"}, "speci1": {"flag": 0, "color": "#000000"}, "speci2": {"flag": 0, "color": "#000000"}, "speci3": {"flag": 0, "color": "#000000"}, "speci4": {"flag": 0, "color": "#000000"}, "speci5": {"flag": 0, "color": "#000000"}}';
-                $data->api_url = site_url('api/v6/custom/data/Pqcs_linked_with_form_20260902_174454').'?form_id='.$fvf_main_form_id;
-                $data->api_param_name = 'form';
-                $data->api_view_type = 1;
+                $data->api_url = null;
+                $data->api_param_name = null;
+                $data->api_view_type = null;
                 $this->insertQuestion($data);
                 //end api answer type question
 
