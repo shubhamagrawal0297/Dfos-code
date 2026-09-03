@@ -313,6 +313,19 @@ if ($mainform_data->is_secondary == 1) {
         font-weight: 700;
         font-style: normal;
     }
+    /* //@mitesh@03092026#PqcsViewerWizardUi - SCP L1 notice (presentation only) */
+    .pqcs-hint.is-warn {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #991b1b;
+    }
+    .pqcs-hint.is-warn .pqcs-hint__icon {
+        background: #dc2626;
+    }
+    .pqcs-hint.is-warn strong {
+        font-weight: 700;
+        color: #991b1b;
+    }
     @media (max-width: 767px) {
         .pqcs-stepper {
             flex-wrap: wrap;
@@ -1428,13 +1441,14 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         </div>
                     </form>
                     
-                    <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
-                    <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="NDP PQCS Excel Upload">NPD PQCS1</label><br>
-                                <a href="<?=$staticReports['npd_pqcs1'];?>" target="_blank" class="btn btn-success" >
+                    <div class="m-portlet__body" style="padding: 24px 18px;display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>">
+                        <div class="pqcs-done-row">
+                            <p class="pqcs-done-row__label">NPD PQCS1</p>
+                            <div class="pqcs-done-row__actions">
+                                <a href="<?=$staticReports['npd_pqcs1'];?>" target="_blank" class="btn btn-success">
+                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                                     Report
-                                </a> 
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -1474,15 +1488,14 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         </div>
                     </form>
                     
-                    <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
-                    <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                            <div class="form-group m-form__group col-md-7">
-                                <label for="PQCS2 Excel Upload">NPD PQCS2</label><br>
-                                <!-- <a href="https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?showmyreports=1&detail=<?=$fvf_main_form_id;  ?>" class="btn btn-success" download> -->
-                                <!-- <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail=<?=$fvf_main_form_id;  ?>" target="_blank" class="btn btn-success" > -->
-                                <a href="<?=$staticReports['npd_pqcs2'];?>" target="_blank" class="btn btn-success" >
+                    <div class="m-portlet__body" style="padding: 24px 18px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
+                        <div class="pqcs-done-row">
+                            <p class="pqcs-done-row__label">NPD PQCS2</p>
+                            <div class="pqcs-done-row__actions">
+                                <a href="<?=$staticReports['npd_pqcs2'];?>" target="_blank" class="btn btn-success">
+                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                                     Report
-                                </a> 
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -1975,58 +1988,85 @@ if (!function_exists('pqcs_render_upload_zone')) {
         }
         else
         {
+            //@mitesh@03092026#PqcsViewerWizardUi - report links only (no stepper/status); same gates/URLs
             ?>
-            <h5 style="text-align: center;font-weight: bold;color: #c91919ff;">Kindly upload PQCS by <?=$scp_user_data->scp1_email?> (SCP L1)</h5>
+            <p class="pqcs-hint is-warn">
+                <span class="pqcs-hint__icon" aria-hidden="true">!</span>
+                <span><strong>Kindly upload PQCS by <?=$scp_user_data->scp1_email?> (SCP L1)</strong></span>
+            </p>
 
-            <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
-                <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                    <div class="form-group m-form__group col-md-7">
-                        <label for="PQCS2 Excel Upload">PQCS1</label><br>
-                        <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success" >
-                            Report
-                        </a>
-                        <?php
-                            $file_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx";
-                            if (file_exists($file_path)) {
-                                $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
-                                ?>
-                                <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">Download</a>
-                                <?php
-                            }
-                        ?>
-                    </div> 
-                    <div class="form-group m-form__group col-md-7 mt-4">
-                        <label for="PQCS2 Excel Upload">PQCS2</label><br>
-                        <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" class="btn btn-success" >
-                            Report
-                        </a>
-                        <?php 
-                            $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
-                            if (file_exists($file2_path)) {
-                                $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
-                                echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '">Download</a>';
-                            }
-                        ?>
+            <div class="pqcs-step-card" style="display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
+                <div class="pqcs-step-card__head">
+                    <div>
+                        <h5 class="pqcs-step-card__title">PQCS 1</h5>
+                        <p class="pqcs-step-card__sub">View or download the PQCS 1 file.</p>
+                    </div>
+                </div>
+                <div class="pqcs-step-card__body">
+                    <div class="pqcs-done-row">
+                        <p class="pqcs-done-row__label">PQCS1</p>
+                        <div class="pqcs-done-row__actions">
+                            <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                                Report
+                            </a>
+                            <?php
+                                $file_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx";
+                                if (file_exists($file_path)) {
+                                    $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
+                                    ?>
+                                    <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">
+                                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                                        Download
+                                    </a>
+                                    <?php
+                                }
+                            ?>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <?php 
-            if(isset($staticReports['pqcs_combined_report']) && $department == "HMCL") { ?>
-            <div class="row" style="padding-top: 0px;display:block">
-                <div class="col-md-12">
-                    <div class="m-portlet m-portlet--tab bg-white">
-                        <div class="m-portlet__body row" style="padding: 0px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
-                            <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
-                                <div class="form-group m-form__group col-md-7 p-0">
-                                    <!-- <label for="">Combined Report</label><br> -->
-                                    <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" class="btn btn-success" >
-                                    Combined Report
-                                    </a>
-                                </div>
-                            </div>
+            <div class="pqcs-step-card" style="display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
+                <div class="pqcs-step-card__head">
+                    <div>
+                        <h5 class="pqcs-step-card__title">PQCS 2</h5>
+                        <p class="pqcs-step-card__sub">View or download the PQCS 2 file.</p>
+                    </div>
+                </div>
+                <div class="pqcs-step-card__body">
+                    <div class="pqcs-done-row">
+                        <p class="pqcs-done-row__label">PQCS2</p>
+                        <div class="pqcs-done-row__actions">
+                            <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" class="btn btn-success">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                                Report
+                            </a>
+                            <?php
+                                $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
+                                if (file_exists($file2_path)) {
+                                    $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
+                                    echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Download</a>';
+                                }
+                            ?>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <?php
+            if(isset($staticReports['pqcs_combined_report']) && $department == "HMCL") { ?>
+            <div class="pqcs-step-card" style="display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
+                <div class="pqcs-step-card__head">
+                    <div>
+                        <h5 class="pqcs-step-card__title">Combined Report</h5>
+                        <p class="pqcs-step-card__sub">Open the combined PQCS report.</p>
+                    </div>
+                </div>
+                <div class="pqcs-step-card__body">
+                    <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" class="btn btn-success pqcs-combined-report">
+                        Combined Report
+                    </a>
                 </div>
             </div>
             <?php } ?>
