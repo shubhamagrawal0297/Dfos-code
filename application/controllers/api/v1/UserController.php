@@ -354,7 +354,7 @@ class UserController extends REST_Controller
                 //@kiran@25032025#ssoMultiEmail
                 //if (in_array($res->user_role, [2, 7]) && (($res->user_role == 7 && $res->enable_sso == 1) || $res->user_role == 2)) {
                 //@kiran@28042025-Improvement - Allow normal user SSO option : Admin
-                if (($res->user_role == 2) || ($res->user_role != 1 && $res->enable_sso == 1)) {
+                if (in_array((int) $res->user_role, [1, 2], true) || ($res->user_role != 1 && $res->enable_sso == 1)) {
                     $message = "Sign in securely using your Outlook account.";
                     $status = "invalid";
                     $techfiles = (object)$email;
