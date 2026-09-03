@@ -1537,6 +1537,8 @@ if (!function_exists('pqcs_render_upload_zone')) {
             $pqcsDispAcceptance = 4;
             $pqcsConfirmed = !empty($form_data->pqcs_confirmation);
             $pqcsHasAcceptanceBtn = !empty($sentForAcceptance);
+            //@mitesh@03092026#PqcsStep4Status5Ui - display only: status 5 treated as completed like 1 and 4
+            $pqcsAcceptanceDoneStatuses = [1, 4, 5];
             $pqcsWizardSteps = [
                 1 => [
                     'title' => 'Upload PQCS 1',
@@ -1568,7 +1570,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         // Step 4: current while Send for Acceptance button is available; done after sent/accepted
                         //@mitesh@27082026#PqcsStepperSequenceUi - display only: later steps follow PQCS 2
                         $isCurrent = $pqcs2Done && $pqcsConfirmed && $pqcsHasAcceptanceBtn;
-                        $isDone = $pqcs2Done && $pqcsConfirmed && !$pqcsHasAcceptanceBtn && in_array((int) $workflowApproveStatus, [1, 4], true);
+                        $isDone = $pqcs2Done && $pqcsConfirmed && !$pqcsHasAcceptanceBtn && in_array((int) $workflowApproveStatus, $pqcsAcceptanceDoneStatuses, true);
                     }
                     $itemClass = $isCurrent ? 'is-current' : ($isDone ? 'is-done' : '');
                     $badge = $isCurrent ? 'In progress' : ($isDone ? 'Completed' : 'Upcoming');
@@ -1957,13 +1959,13 @@ if (!function_exists('pqcs_render_upload_zone')) {
             </div><!-- /.pqcs-step-card step 3 review -->
 
             <?php //@mitesh@10082026#PqcsStep4AcceptanceUi - same $sentForAcceptance gate/URL; presentation split only ?>
-            <div class="pqcs-step-card <?= ($pqcs2Done && $pqcsConfirmed && $pqcsHasAcceptanceBtn) ? 'is-current' : (($pqcs2Done && $pqcsConfirmed && in_array((int) $workflowApproveStatus, [1, 4], true)) ? 'is-done' : ''); ?>" style="display:<?php if($pqcs2Done && !empty($form_data->pqcs_confirmation)){ echo "block";} else{ echo "none"; } ?>">
+            <div class="pqcs-step-card <?= ($pqcs2Done && $pqcsConfirmed && $pqcsHasAcceptanceBtn) ? 'is-current' : (($pqcs2Done && $pqcsConfirmed && in_array((int) $workflowApproveStatus, $pqcsAcceptanceDoneStatuses, true)) ? 'is-done' : ''); ?>" style="display:<?php if($pqcs2Done && !empty($form_data->pqcs_confirmation)){ echo "block";} else{ echo "none"; } ?>">
                 <div class="pqcs-step-card__head">
                     <div>
                         <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispAcceptance; ?> · Send for Acceptance</h5>
                         <p class="pqcs-step-card__sub">Submit this PQCS for acceptance when confirmation is complete.</p>
                     </div>
-                    <span class="pqcs-step-card__status"><?= ($pqcs2Done && $pqcsConfirmed && $pqcsHasAcceptanceBtn) ? 'In progress' : (($pqcs2Done && in_array((int) $workflowApproveStatus, [1, 4], true)) ? 'Completed' : 'Upcoming'); ?></span>
+                    <span class="pqcs-step-card__status"><?= ($pqcs2Done && $pqcsConfirmed && $pqcsHasAcceptanceBtn) ? 'In progress' : (($pqcs2Done && in_array((int) $workflowApproveStatus, $pqcsAcceptanceDoneStatuses, true)) ? 'Completed' : 'Upcoming'); ?></span>
                 </div>
                 <div class="pqcs-step-card__body">
                 <?php if($sentForAcceptance){ ?>
@@ -1971,7 +1973,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <p class="pqcs-acceptance-row__note">Ready for the next workflow action.</p>
                     <a href="<?= $sentForAcceptance->url .= (strpos($sentForAcceptance->url, '?') !== false ? '&' : '?') . 'acceptance_form_id=' . $fvf_main_form_id; ?>" class="pqcs-accept-cta"><?=$sentForAcceptance->title?></a>
                 </div>
-                <?php } else if ((int) $workflowApproveStatus === 4) { ?>
+                <?php } else if ((int) $workflowApproveStatus === 4 || (int) $workflowApproveStatus === 5) { ?>
                 <div class="pqcs-review-success mb-0">
                     <span class="pqcs-review-success__icon" aria-hidden="true"><i class="fa fa-check"></i></span>
                     <p class="pqcs-review-success__text">Already sent for acceptance</p>

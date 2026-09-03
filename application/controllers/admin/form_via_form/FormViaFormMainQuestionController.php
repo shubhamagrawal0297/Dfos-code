@@ -5753,7 +5753,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 // print_r($linkedPqcs);
                 // die;
 
-                if($workflowApproveStatus->workflow_approve_status != 4 && $workflowApproveStatus->workflow_approve_status != 1) //1=Accepted, 4=Sent for acceptance
+                if($workflowApproveStatus->workflow_approve_status != 4 && $workflowApproveStatus->workflow_approve_status != 1 && $workflowApproveStatus->workflow_approve_status != 5) //1=Accepted, 4=Sent for acceptance, 5=Pending at Approver 1
                 {
                     $data['sentForAcceptance'] = $this->Sitefunction->fetchDataSingleRow(
                         "modules_url",
