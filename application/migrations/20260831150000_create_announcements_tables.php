@@ -62,6 +62,9 @@ class Migration_Create_announcements_tables extends CI_Migration {
         } else {
             echo "Table 'announcement_views' already exists. Skipping.\n";
         }
+
+        // CI3 caches SHOW TABLES; raw CREATE TABLE does not refresh it.
+        unset($this->db->data_cache['table_names']);
     }
 
     public function down()

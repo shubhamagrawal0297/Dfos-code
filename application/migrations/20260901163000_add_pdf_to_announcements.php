@@ -6,6 +6,7 @@ class Migration_Add_pdf_to_announcements extends CI_Migration
 {
     public function up()
     {
+        unset($this->db->data_cache['table_names']);
         if (!$this->db->table_exists('announcements')) {
             echo "Table 'announcements' does not exist.\n";
             return;
