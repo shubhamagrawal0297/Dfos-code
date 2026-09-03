@@ -331,6 +331,89 @@ class AnnouncementController extends CI_Controller
             ->set_output(json_encode(['users' => $users]));
     }
 
+    public function modules()
+    {
+        $types = $this->normalizeFilterList($this->input->get('module_type'));
+        $statuses = $this->normalizeFilterList($this->input->get('status'));
+        $search = trim((string) $this->input->get('search'));
+        $typeLabels = $this->moduleTypeLabelMap();
+
+        $this->db
+            ->select('module_id, module_name, module_type, module_status')
+            ->from('modules')
+            ->where('company_id', (int) $this->company_id)
+            ->where('deleted_at', '0000-00-00 00:00:00');
+
+        if (!empty($types)) {
+            $this->db->where_in('module_type', $types);
+        }
+        if (!empty($statuses)) {
+            $this->db->where_in('module_status', array_map('intval', $statuses));
+        }
+        if ($search !== '') {
+            $this->db->group_start()
+                ->like('module_name', $search)
+                ->or_like('module_id', $search)
+                ->or_like('module_type', $search)
+            ->group_end();
+        }
+
+        $rows = $this->db->order_by('module_name', 'ASC')->get()->result();
+        $modules = [];
+        foreach ($rows as $row) {
+            $type = (string) $row->module_type;
+            $status = (int) $row->module_status;
+            $modules[] = [
+                'module_id' => (int) $row->module_id,
+                'module_name' => $row->module_name,
+                'module_type' => $type,
+                'module_type_label' => isset($typeLabels[$type]) ? $typeLabels[$type] : $type,
+                'status' => $status,
+                'status_label' => $status === 0 ? 'Active' : 'Inactive',
+            ];
+        }
+
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode(['modules' => $modules]));
+    }
+
+    private function moduleTypeLabelMap()
+    {
+        $labels = [];
+        $rows = $this->db
+            ->select('module_name, display_module_name')
+            ->from('module_static')
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by('ms_id', 'DESC')
+            ->get()
+            ->result();
+        foreach ($rows as $row) {
+            if (isset($labels[$row->module_name])) {
+                continue;
+            }
+            $labels[$row->module_name] = $row->display_module_name !== '' && $row->display_module_name !== null
+                ? $row->display_module_name
+                : $row->module_name;
+        }
+        return $labels;
+    }
+
+    private function moduleTypesForFilter()
+    {
+        $types = [];
+        foreach ($this->moduleTypeLabelMap() as $name => $label) {
+            $types[] = (object) [
+                'module_name' => $name,
+                'display_module_name' => $label,
+            ];
+        }
+        usort($types, function ($a, $b) {
+            return strcasecmp($a->display_module_name, $b->display_module_name);
+        });
+        return $types;
+    }
+
     private function distinctUserField($field)
     {
         return $this->db
@@ -396,6 +479,7 @@ class AnnouncementController extends CI_Controller
             ->result();
         $data['designations'] = $this->distinctUserField('user_designation');
         $data['departments'] = $this->distinctUserField('department');
+        $data['moduleTypes'] = $this->moduleTypesForFilter();
         $this->load->view('admin/settings/announcements/form', $data);
     }
 

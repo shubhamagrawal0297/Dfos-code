@@ -7,6 +7,7 @@ $moduleIds = !empty($ann['module_ids']) ? array_map('trim', explode(',', $ann['m
 $users = !empty($users) ? $users : [];
 $roles = !empty($roles) ? $roles : [];
 $modules = !empty($modules) ? $modules : [];
+$moduleTypes = !empty($moduleTypes) ? $moduleTypes : [];
 $designations = !empty($designations) ? $designations : [];
 $departments = !empty($departments) ? $departments : [];
 $isEdit = !empty($ann['id']);
@@ -14,7 +15,7 @@ $videoUrl = (string) ($ann['video_url'] ?? '');
 $isLocalVideo = $videoUrl !== '' && strpos($videoUrl, 'http://') !== 0 && strpos($videoUrl, 'https://') !== 0;
 $localVideoSrc = $isLocalVideo ? site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . $videoUrl) : '';
 $remoteVideoUrl = $isLocalVideo ? '' : $videoUrl;
-$videoSource = $isLocalVideo || $remoteVideoUrl === '' ? 'file' : 'url';
+$videoSource = $isLocalVideo ? 'file' : 'url';
 
 if (!function_exists('announcement_dt_value')) {
     function announcement_dt_value($value) {
@@ -28,16 +29,35 @@ if (!function_exists('announcement_dt_value')) {
 <?php $this->load->view("layout/header"); ?>
 <style>
     .ann-dropzone {
+        position: relative;
         min-height: 168px;
+        padding: 36px 12px 16px;
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         background: #F8FAFC;
         transition: border-color .15s ease, background .15s ease;
     }
     .ann-dropzone.is-dragover { border-color: #5570F1; background: #EEF2FF; }
-    .ann-dropzone__icon { width: 36px; height: 36px; margin-bottom: 8px; color: #5570F1; }
+    .ann-dropzone__label {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: #1F2937;
+        pointer-events: none;
+    }
+    .ann-dropzone__icon {
+        width: 36px;
+        height: 36px;
+        margin: 0 0 8px;
+        flex-shrink: 0;
+        color: #5570F1;
+    }
     .ann-dropzone .m-dropzone__msg-title { font-size: 14px; }
     .ann-dropzone .m-dropzone__msg-title span { color: #5570F1; font-weight: 600; }
     .ann-dropzone__preview { margin-top: 12px; width: 100%; }
@@ -109,7 +129,78 @@ if (!function_exists('announcement_dt_value')) {
         height: 24px;
         top: 0;
     }
-    .ann-video-panel { margin-top: 12px; }
+    .ann-content-box {
+        border: 1px solid #E8ECF5;
+        border-radius: 12px;
+        background: #F8FAFC;
+        padding: 16px 18px 10px;
+        margin-bottom: 8px;
+    }
+    .ann-content-box__note,
+    .ann-content-box__hint {
+        display: block;
+        font-size: 12px;
+        color: #6C7D91;
+    }
+    .ann-content-box__note {
+        margin: 4px 0 10px;
+    }
+    .ann-content-box__hint {
+        margin: 6px 0 14px;
+    }
+    .ann-media-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: auto 1fr auto;
+        column-gap: 16px;
+        row-gap: 10px;
+        align-items: stretch;
+    }
+    .ann-media-head,
+    .ann-media-foot {
+        min-width: 0;
+    }
+    .ann-media-head .form-label { margin-bottom: 6px; }
+    .ann-media-grid > .ann-dropzone,
+    .ann-media-grid > .ann-video-panels {
+        width: 100%;
+        min-height: 168px;
+        align-self: stretch;
+    }
+    .ann-video-panels {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    .ann-video-panels .ann-video-panel,
+    .ann-video-panels .ann-dropzone,
+    .ann-video-panels .ann-url-box {
+        flex: 1 1 auto;
+        width: 100%;
+        height: 100%;
+        min-height: 168px;
+    }
+    .ann-url-box {
+        position: relative;
+        min-height: 168px;
+        padding: 36px 12px 16px;
+        border: 1px dashed #CFD3D4;
+        border-radius: 8px;
+        background: #F8FAFC;
+    }
+    .ann-media-foot { margin-top: 0; }
+    .ann-content-box .m-radio-inline .m-radio {
+        margin-right: 16px;
+        font-size: 13px;
+    }
+    @media (max-width: 767px) {
+        .ann-media-grid {
+            grid-template-columns: 1fr;
+            grid-template-rows: none;
+        }
+        .ann-media-head:empty,
+        .ann-media-foot:empty { display: none; }
+    }
     .ann-target-users-row {
         display: flex;
         align-items: flex-start;
@@ -330,99 +421,106 @@ if (!function_exists('announcement_dt_value')) {
                             </div>
                         </div>
                         <div class="col-md-12">
-                            <div class="form-group">
-                                <label class="form-label">Content Type <span id="alert">*</span></label>
-                                <div class="m-checkbox-inline mt-1">
-                                    <?php foreach (['text' => 'Text', 'image' => 'Image', 'video' => 'Video', 'pdf' => 'PDF'] as $val => $label): ?>
-                                        <label class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" name="content_type[]" value="<?= $val; ?>" <?= in_array($val, $contentTypes, true) ? 'checked' : ''; ?>>
-                                            <?= $label; ?>
-                                            <span></span>
-                                        </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-4">
-                            <div class="form-group">
-                                <label class="form-label">Image</label>
-                                <div class="m-dropzone ann-dropzone" data-input="#ann_image_input" data-preview="#ann_image_preview" data-kind="image">
-                                    <input type="file" name="image" id="ann_image_input" accept="image/*" hidden>
-                                    <svg class="ann-dropzone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                        <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M16 8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round"/>
-                                    </svg>
-                                    <h3 class="m-dropzone__msg-title">Drop image here or <span>browse</span></h3>
-                                    <span class="m-dropzone__msg-desc">Supports jpg, jpeg, png, gif, webp</span>
-                                    <div class="ann-dropzone__preview" id="ann_image_preview">
-                                        <?php if (!empty($ann['image'])): ?>
-                                            <img src="<?= site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . $ann['image']); ?>" alt="Current image">
-                                        <?php endif; ?>
+                            <div class="ann-content-box">
+                                <div class="form-group mb-0">
+                                    <label class="form-label">Content Type <span id="alert">*</span></label>
+                                    <small class="ann-content-box__note">The content types selected here will be displayed to users in the announcement popup.</small>
+                                    <div class="m-checkbox-inline mt-1">
+                                        <?php foreach (['text' => 'Text', 'image' => 'Image', 'pdf' => 'PDF', 'video' => 'Video'] as $val => $label): ?>
+                                            <label class="m-checkbox m-checkbox--brand">
+                                                <input type="checkbox" name="content_type[]" value="<?= $val; ?>" <?= in_array($val, $contentTypes, true) ? 'checked' : ''; ?>>
+                                                <?= $label; ?>
+                                                <span></span>
+                                            </label>
+                                        <?php endforeach; ?>
                                     </div>
+                                    <small class="ann-content-box__hint">Select Image, PDF, or Video above, then add the matching file or link in the box below.</small>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-4">
-                            <div class="form-group">
-                                <label class="form-label">Video source</label>
-                                <div class="m-radio-inline mt-1">
-                                    <label class="m-radio m-radio--brand">
-                                        <input type="radio" name="video_source" value="file" <?= $videoSource === 'file' ? 'checked' : ''; ?>>
-                                        Upload video file
-                                        <span></span>
-                                    </label>
-                                    <label class="m-radio m-radio--brand">
-                                        <input type="radio" name="video_source" value="url" <?= $videoSource === 'url' ? 'checked' : ''; ?>>
-                                        Video link
-                                        <span></span>
-                                    </label>
-                                </div>
-                                <small class="text-muted d-block mt-1">Only one source is used. Choose a file upload or a video link.</small>
-                                <div class="ann-video-panel" id="ann_video_file_panel" <?= $videoSource === 'url' ? 'style="display:none;"' : ''; ?>>
-                                    <div class="m-dropzone ann-dropzone" data-input="#ann_video_input" data-preview="#ann_video_preview" data-kind="video">
-                                        <input type="file" name="video_file" id="ann_video_input" accept="video/mp4,video/webm,video/ogg,video/quicktime" hidden>
+                                <div class="ann-media-grid">
+                                    <div class="ann-media-head"></div>
+                                    <div class="ann-media-head"></div>
+                                    <div class="ann-media-head">
+                                        <label class="form-label">Video source</label>
+                                        <div class="m-radio-inline mt-1">
+                                            <label class="m-radio m-radio--brand">
+                                                <input type="radio" name="video_source" value="url" <?= $videoSource === 'url' ? 'checked' : ''; ?>>
+                                                Video link
+                                                <span></span>
+                                            </label>
+                                            <label class="m-radio m-radio--brand">
+                                                <input type="radio" name="video_source" value="file" <?= $videoSource === 'file' ? 'checked' : ''; ?>>
+                                                Upload video file
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                        <small class="text-muted d-block mt-1">Only one source is used. Choose a video link or a file upload.</small>
+                                    </div>
+                                    <div class="m-dropzone ann-dropzone" data-input="#ann_image_input" data-preview="#ann_image_preview" data-kind="image">
+                                        <span class="ann-dropzone__label">Image</span>
+                                        <input type="file" name="image" id="ann_image_input" accept="image/*" hidden>
                                         <svg class="ann-dropzone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                             <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M16 8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round"/>
                                         </svg>
-                                        <h3 class="m-dropzone__msg-title">Drop video here or <span>browse</span></h3>
-                                        <span class="m-dropzone__msg-desc">Supports mp4, webm, ogg, mov</span>
-                                        <div class="ann-dropzone__preview" id="ann_video_preview">
-                                            <?php if ($isLocalVideo): ?>
-                                                <video src="<?= htmlspecialchars($localVideoSrc, ENT_QUOTES, 'UTF-8'); ?>" controls></video>
-                                                <div class="ann-dropzone__filename"><?= htmlspecialchars($videoUrl, ENT_QUOTES, 'UTF-8'); ?></div>
+                                        <h3 class="m-dropzone__msg-title">Drop image here or <span>browse</span></h3>
+                                        <span class="m-dropzone__msg-desc">Supports jpg, jpeg, png, gif, webp</span>
+                                        <div class="ann-dropzone__preview" id="ann_image_preview">
+                                            <?php if (!empty($ann['image'])): ?>
+                                                <img src="<?= site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . $ann['image']); ?>" alt="Current image">
                                             <?php endif; ?>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="ann-video-panel" id="ann_video_url_panel" <?= $videoSource === 'file' ? 'style="display:none;"' : ''; ?>>
-                                    <input class="form-control m-input" type="text" name="video_url" id="ann_video_url" value="<?= htmlspecialchars($remoteVideoUrl, ENT_QUOTES, 'UTF-8'); ?>" placeholder="YouTube, Vimeo or MP4 URL">
-                                </div>
-                                <div class="m-checkbox-inline mt-3">
-                                    <label class="m-checkbox m-checkbox--brand">
-                                        <input type="checkbox" name="autoplay" value="1" <?= ((int) ($ann['autoplay'] ?? 0) === 1) ? 'checked' : ''; ?>>
-                                        Autoplay
-                                        <span></span>
-                                    </label>
-                                </div>
-                                <small class="text-muted d-block">When enabled, the video plays automatically in the announcement popup.</small>
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-4">
-                            <div class="form-group">
-                                <label class="form-label">PDF</label>
-                                <div class="m-dropzone ann-dropzone" data-input="#ann_pdf_input" data-preview="#ann_pdf_preview" data-kind="pdf">
-                                    <input type="file" name="pdf" id="ann_pdf_input" accept="application/pdf" hidden>
-                                    <svg class="ann-dropzone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke-linecap="round" stroke-linejoin="round"/>
-                                        <path d="M14 2v6h6M8 13h8M8 17h8M8 9h2" stroke-linecap="round" stroke-linejoin="round"/>
-                                    </svg>
-                                    <h3 class="m-dropzone__msg-title">Drop PDF here or <span>browse</span></h3>
-                                    <span class="m-dropzone__msg-desc">Supports pdf</span>
-                                    <div class="ann-dropzone__preview" id="ann_pdf_preview">
-                                        <?php if (!empty($ann['pdf'])): ?>
-                                            <div class="ann-dropzone__filename">
-                                                <a href="<?= htmlspecialchars(site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . $ann['pdf']), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?= htmlspecialchars($ann['pdf'], ENT_QUOTES, 'UTF-8'); ?></a>
+                                    <div class="m-dropzone ann-dropzone" data-input="#ann_pdf_input" data-preview="#ann_pdf_preview" data-kind="pdf">
+                                        <span class="ann-dropzone__label">PDF</span>
+                                        <input type="file" name="pdf" id="ann_pdf_input" accept="application/pdf" hidden>
+                                        <svg class="ann-dropzone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M16 8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                        <h3 class="m-dropzone__msg-title">Drop PDF here or <span>browse</span></h3>
+                                        <span class="m-dropzone__msg-desc">Supports pdf</span>
+                                        <div class="ann-dropzone__preview" id="ann_pdf_preview">
+                                            <?php if (!empty($ann['pdf'])): ?>
+                                                <div class="ann-dropzone__filename">
+                                                    <a href="<?= htmlspecialchars(site_url(IMAGES_UPLOAD_DISPLAY_PATH . 'announcements/' . $ann['pdf']), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?= htmlspecialchars($ann['pdf'], ENT_QUOTES, 'UTF-8'); ?></a>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                    <div class="ann-video-panels">
+                                        <div class="ann-video-panel" id="ann_video_file_panel" <?= $videoSource === 'url' ? 'style="display:none;"' : ''; ?>>
+                                            <div class="m-dropzone ann-dropzone" data-input="#ann_video_input" data-preview="#ann_video_preview" data-kind="video">
+                                                <span class="ann-dropzone__label">Video</span>
+                                                <input type="file" name="video_file" id="ann_video_input" accept="video/mp4,video/webm,video/ogg,video/quicktime" hidden>
+                                                <svg class="ann-dropzone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                    <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M16 8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                                <h3 class="m-dropzone__msg-title">Drop video here or <span>browse</span></h3>
+                                                <span class="m-dropzone__msg-desc">Supports mp4, webm, ogg, mov</span>
+                                                <div class="ann-dropzone__preview" id="ann_video_preview">
+                                                    <?php if ($isLocalVideo): ?>
+                                                        <video src="<?= htmlspecialchars($localVideoSrc, ENT_QUOTES, 'UTF-8'); ?>" controls></video>
+                                                        <div class="ann-dropzone__filename"><?= htmlspecialchars($videoUrl, ENT_QUOTES, 'UTF-8'); ?></div>
+                                                    <?php endif; ?>
+                                                </div>
                                             </div>
-                                        <?php endif; ?>
+                                        </div>
+                                        <div class="ann-video-panel" id="ann_video_url_panel" <?= $videoSource === 'file' ? 'style="display:none;"' : ''; ?>>
+                                            <div class="ann-url-box">
+                                                <span class="ann-dropzone__label">Video</span>
+                                                <input class="form-control m-input" type="text" name="video_url" id="ann_video_url" value="<?= htmlspecialchars($remoteVideoUrl, ENT_QUOTES, 'UTF-8'); ?>" placeholder="YouTube, Vimeo or MP4 URL">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="ann-media-foot"></div>
+                                    <div class="ann-media-foot"></div>
+                                    <div class="ann-media-foot">
+                                        <div class="m-checkbox-inline">
+                                            <label class="m-checkbox m-checkbox--brand">
+                                                <input type="checkbox" name="autoplay" value="1" <?= ((int) ($ann['autoplay'] ?? 0) === 1) ? 'checked' : ''; ?>>
+                                                Autoplay
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                        <small class="text-muted d-block">When enabled, the video plays automatically in the announcement popup.</small>
                                     </div>
                                 </div>
                             </div>
@@ -502,14 +600,21 @@ if (!function_exists('announcement_dt_value')) {
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label class="form-label">Module Selection</label>
-                                <select class="form-control m-input m-select2 ann-select2" id="module_ids" name="module_ids[]" multiple data-placeholder="Select modules">
-                                    <?php foreach ($modules as $module): ?>
-                                        <?php $modId = (string) $module->module_id; ?>
-                                        <option value="<?= (int) $module->module_id; ?>" <?= in_array($modId, $moduleIds, true) ? 'selected' : ''; ?>>
-                                            <?= htmlspecialchars($module->module_name . ' | ID: ' . $modId, ENT_QUOTES, 'UTF-8'); ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
+                                <div class="ann-target-users-row">
+                                    <div class="ann-target-users-row__select">
+                                        <select class="form-control m-input m-select2 ann-select2" id="module_ids" name="module_ids[]" multiple data-placeholder="Select modules">
+                                            <?php foreach ($modules as $module): ?>
+                                                <?php $modId = (string) $module->module_id; ?>
+                                                <option value="<?= (int) $module->module_id; ?>" <?= in_array($modId, $moduleIds, true) ? 'selected' : ''; ?>>
+                                                    <?= htmlspecialchars($module->module_name . ' | ID: ' . $modId, ENT_QUOTES, 'UTF-8'); ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="ann-target-users-row__btn">
+                                        <button type="button" class="btn ann-btn ann-bulk-users-btn" id="ann_bulk_modules_btn">Bulk Selection</button>
+                                    </div>
+                                </div>
                                 <small class="text-muted">Leave empty to show after login / on the home dashboard. If modules are selected, the popup appears after that module is chosen.</small>
                             </div>
                         </div>
@@ -621,6 +726,79 @@ if (!function_exists('announcement_dt_value')) {
         <div class="ann-bulk-modal__footer">
             <button type="button" class="btn ann-btn" id="ann_bulk_cancel">Cancel</button>
             <button type="button" class="btn ann-btn" id="ann_bulk_confirm">Add Selected</button>
+        </div>
+    </div>
+</div>
+<div class="ann-bulk-modal" id="ann_bulk_module_modal" aria-hidden="true">
+    <div class="ann-bulk-modal__dialog">
+        <div class="ann-bulk-modal__header">
+            <div>
+                <h3 class="ann-bulk-modal__title">Bulk Module Selection</h3>
+                <p class="ann-bulk-modal__subtitle">Filter and select modules. Selected modules are added to Module Selection.</p>
+            </div>
+            <button type="button" class="ann-bulk-modal__close" id="ann_bulk_module_close" aria-label="Close">&times;</button>
+        </div>
+        <div class="ann-bulk-modal__body">
+            <div class="ann-bulk-filter">
+                <div class="ann-bulk-filter__title">Filter Modules</div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group mb-0">
+                            <label class="form-label">Module Type</label>
+                            <select class="form-control" id="ann_bulk_module_type" multiple data-placeholder="Select module type">
+                                <?php foreach ($moduleTypes as $type): ?>
+                                    <option value="<?= htmlspecialchars($type->module_name, ENT_QUOTES, 'UTF-8'); ?>">
+                                        <?= htmlspecialchars($type->display_module_name, ENT_QUOTES, 'UTF-8'); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-0">
+                            <label class="form-label">Status</label>
+                            <select class="form-control" id="ann_bulk_module_status" multiple data-placeholder="Select status">
+                                <option value="0">Active</option>
+                                <option value="1">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="ann-bulk-filter__actions">
+                    <button type="button" class="btn ann-btn" id="ann_bulk_module_apply_filter" style="min-width:auto;text-transform:none;letter-spacing:0;">Apply Filter</button>
+                </div>
+                <div class="ann-bulk-note">Module type and status only filter this list. They are not saved on the announcement.</div>
+            </div>
+            <div class="ann-bulk-users__head">
+                <strong>Modules</strong>
+            </div>
+            <input class="form-control m-input ann-bulk-search" type="text" id="ann_bulk_module_search" placeholder="Search by name, type or ID">
+            <div class="ann-bulk-table-wrap">
+                <table class="table table-hover ann-bulk-table">
+                    <thead>
+                        <tr>
+                            <th style="width:140px;">
+                                <label class="m-checkbox m-checkbox--brand ann-bulk-check ann-bulk-select-all">
+                                    <input type="checkbox" id="ann_bulk_module_select_all">
+                                    Select All
+                                    <span></span>
+                                </label>
+                            </th>
+                            <th>Module Name</th>
+                            <th>ID</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ann_bulk_module_rows">
+                        <tr><td colspan="5" class="ann-bulk-empty">Loading modules...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="ann-bulk-modal__footer">
+            <button type="button" class="btn ann-btn" id="ann_bulk_module_cancel">Cancel</button>
+            <button type="button" class="btn ann-btn" id="ann_bulk_module_confirm">Add Selected</button>
         </div>
     </div>
 </div>
@@ -1088,6 +1266,159 @@ if (!function_exists('announcement_dt_value')) {
                 return;
             }
             syncSelectedFromDropdown();
+        });
+
+        var moduleBulkSelected = {};
+        var moduleBulkTimer = null;
+        var modulesUrl = <?= json_encode(site_url('admin/settings/announcements/modules')); ?>;
+
+        function initModuleBulkSelect2() {
+            if (!$.fn.select2) {
+                return;
+            }
+            $('#ann_bulk_module_type, #ann_bulk_module_status').each(function () {
+                var $el = $(this);
+                if ($el.hasClass('select2-hidden-accessible')) {
+                    return;
+                }
+                $el.select2({
+                    width: '100%',
+                    placeholder: $el.data('placeholder') || 'Select',
+                    allowClear: true,
+                    dropdownParent: $('#ann_bulk_module_modal .ann-bulk-modal__dialog')
+                });
+            });
+        }
+
+        function moduleBulkLabel(mod) {
+            return (mod.module_name || '') + ' | ID: ' + mod.module_id;
+        }
+
+        function syncModuleSelectedFromDropdown() {
+            moduleBulkSelected = {};
+            $('#module_ids option:selected').each(function () {
+                moduleBulkSelected[String(this.value)] = $(this).text();
+            });
+        }
+
+        function renderModuleBulkRows(modules) {
+            var $body = $('#ann_bulk_module_rows');
+            $body.empty();
+            if (!modules.length) {
+                $body.append('<tr><td colspan="5" class="ann-bulk-empty">No modules found.</td></tr>');
+                $('#ann_bulk_module_select_all').prop('checked', false);
+                return;
+            }
+            var allChecked = true;
+            modules.forEach(function (mod) {
+                var id = String(mod.module_id);
+                var checked = Object.prototype.hasOwnProperty.call(moduleBulkSelected, id);
+                if (!checked) {
+                    allChecked = false;
+                }
+                var $tr = $('<tr></tr>');
+                var $cb = $('<input type="checkbox" class="ann-bulk-module-cb">').val(id).prop('checked', checked);
+                $cb.data('label', moduleBulkLabel(mod));
+                var $check = $('<label class="m-checkbox m-checkbox--brand ann-bulk-check"></label>');
+                $check.append($cb).append('<span></span>');
+                $tr.append($('<td></td>').append($check));
+                $tr.append($('<td></td>').text(mod.module_name || ''));
+                $tr.append($('<td></td>').text(id));
+                $tr.append($('<td></td>').text(mod.module_type_label || mod.module_type || ''));
+                $tr.append($('<td></td>').text(mod.status_label || ''));
+                $body.append($tr);
+            });
+            $('#ann_bulk_module_select_all').prop('checked', allChecked);
+        }
+
+        function syncModuleSelectAllState() {
+            var $boxes = $('#ann_bulk_module_rows .ann-bulk-module-cb');
+            if (!$boxes.length) {
+                $('#ann_bulk_module_select_all').prop('checked', false);
+                return;
+            }
+            $('#ann_bulk_module_select_all').prop('checked', $boxes.length === $boxes.filter(':checked').length);
+        }
+
+        function loadBulkModules() {
+            $('#ann_bulk_module_rows').html('<tr><td colspan="5" class="ann-bulk-empty">Loading modules...</td></tr>');
+            $.ajax({
+                type: 'GET',
+                url: modulesUrl,
+                dataType: 'json',
+                traditional: true,
+                data: {
+                    module_type: $('#ann_bulk_module_type').val() || [],
+                    status: $('#ann_bulk_module_status').val() || [],
+                    search: $.trim($('#ann_bulk_module_search').val() || '')
+                },
+                success: function (res) {
+                    renderModuleBulkRows((res && res.modules) ? res.modules : []);
+                },
+                error: function () {
+                    $('#ann_bulk_module_rows').html('<tr><td colspan="5" class="ann-bulk-empty">Unable to load modules.</td></tr>');
+                }
+            });
+        }
+
+        function openModuleBulkModal() {
+            syncModuleSelectedFromDropdown();
+            initModuleBulkSelect2();
+            $('#ann_bulk_module_modal').addClass('is-open').attr('aria-hidden', 'false');
+            $('body').addClass('ann-popup-open');
+            loadBulkModules();
+        }
+
+        function closeModuleBulkModal() {
+            $('#ann_bulk_module_modal').removeClass('is-open').attr('aria-hidden', 'true');
+            $('body').removeClass('ann-popup-open');
+        }
+
+        function applyModuleBulkSelection() {
+            var $select = $('#module_ids');
+            Object.keys(moduleBulkSelected).forEach(function (id) {
+                if (!$select.find('option[value="' + id + '"]').length) {
+                    $select.append($('<option></option>').val(id).text(moduleBulkSelected[id]));
+                }
+            });
+            $select.val(Object.keys(moduleBulkSelected)).trigger('change');
+            closeModuleBulkModal();
+        }
+
+        $('#ann_bulk_modules_btn').on('click', openModuleBulkModal);
+        $('#ann_bulk_module_close, #ann_bulk_module_cancel').on('click', closeModuleBulkModal);
+        $('#ann_bulk_module_confirm').on('click', applyModuleBulkSelection);
+        $('#ann_bulk_module_apply_filter').on('click', loadBulkModules);
+        $('#ann_bulk_module_search').on('keyup', function () {
+            clearTimeout(moduleBulkTimer);
+            moduleBulkTimer = setTimeout(loadBulkModules, 300);
+        });
+        $('#ann_bulk_module_rows').on('change', '.ann-bulk-module-cb', function () {
+            var id = String(this.value);
+            if (this.checked) {
+                moduleBulkSelected[id] = $(this).data('label');
+            } else {
+                delete moduleBulkSelected[id];
+            }
+            syncModuleSelectAllState();
+        });
+        $('#ann_bulk_module_select_all').on('change', function () {
+            var checked = this.checked;
+            $('#ann_bulk_module_rows .ann-bulk-module-cb').each(function () {
+                this.checked = checked;
+                var id = String(this.value);
+                if (checked) {
+                    moduleBulkSelected[id] = $(this).data('label');
+                } else {
+                    delete moduleBulkSelected[id];
+                }
+            });
+        });
+        $('#module_ids').on('change', function () {
+            if ($('#ann_bulk_module_modal').hasClass('is-open')) {
+                return;
+            }
+            syncModuleSelectedFromDropdown();
         });
     });
 </script>
