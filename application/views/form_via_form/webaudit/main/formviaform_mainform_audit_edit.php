@@ -264,6 +264,7 @@
         border: 1px solid #E5E7EB;
         background: #F9FAFB;
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        cursor: pointer;
     }
     .submission-edit-modal .submission-edit-image-item > .col-md-8,
     .submission-edit-modal .submission-edit-image-item > .float-left.max-w-100,
@@ -1083,7 +1084,10 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                                         src="<?= $image ? $image : site_url('assets/app/media/img/no_image1.png') ?>"
                                         alt="<?= $image ? 'Image' : 'No Image Attached' ?>"
                                         width="100"
-                                        id="imagepreview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>">
+                                        id="imagepreview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>"
+                                        title="Click here to preview"
+                                        onclick="showDetails(this.src)"
+                                        style="cursor:pointer;">
                                 </div>
                                 <div class="col-md-8 mt-4 float-left max-w-100 submission-edit-image-controls">
                                     <div class="submission-edit-image-actions">
@@ -1825,7 +1829,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         <?php
                                 }
                         ?>
-                        <img src="<?= $image_url_multi ?>" width="100">
+                        <img src="<?= $image_url_multi ?>" width="100" title="Click here to preview" onclick="showDetails(this.src)" style="cursor:pointer;">
                     </div>
             <?php }
                         } ?>
@@ -2458,7 +2462,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                 onclick='deleteCaptureImage(this,${question_id})' 
                 rel="${data_return.audit_temp_image}"></i>
                 <img src="${data_base64}" rel="${data_return.audit_temp_image}"
-                style="margin-right:2px;border:1px solid grey;padding:3px;width:150px;">
+                title="Click here to preview" onclick="showDetails(this.src)"
+                style="margin-right:2px;border:1px solid grey;padding:3px;width:150px;cursor:pointer;">
                 </div>`;
                 this_preview.append(image_html);
                 $("#answer_file" + question_id).removeAttr('required');

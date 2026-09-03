@@ -673,6 +673,11 @@ Class FormViaFormScheduleModel extends CI_Model
         $currentTime = date('H:i:s');
         $currentDate = $date;
         $todayDate = date('Y-m-d');
+        
+        //@kiran@27082026#schedulecalendar - 450392 - Show schedule on basis of shift timing in Calendar - API Add shift time logic
+        $yesterdayDate = date('Y-m-d', strtotime('-1 day')); 
+        $isThewholetruthSite = strpos(base_url(), '/thewholetruth/') !== false;
+        //end@kiran@27082026#schedulecalendar
 
         //@kiran@01072025 - 389042 - Show schedule on basis of shift timing in Calendar - API Add shift time logic
         // Also match working_days column of tbl_shift table
@@ -870,10 +875,14 @@ Class FormViaFormScheduleModel extends CI_Model
             }
             //end@kiran@19082025
 
-            //@kiran@26082026 - Schedule Calendar: API flag to control Start Audit button visibility (Pending on today OR daily completed with remaining audits)
+            //@kiran@26082026 - Schedule Calendar: API flag to control Start Audit button visibility (Pending on today OR daily completed with remaining audits) - special logic for TheWholeTruth site
+            $isPendingAllowedDate = ($date == $todayDate);
+            if ($isThewholetruthSite) {
+                $isPendingAllowedDate = ($date == $todayDate || $date == $yesterdayDate);
+            }
             $return_response['show_start_audit_btn'] = 0;
             if (
-                ($return_response['schedule_audit_status'] == 'Pending' && $date == $todayDate)
+                ($return_response['schedule_audit_status'] == 'Pending' && $isPendingAllowedDate)
                 || ($return_response['schedule_audit_status'] == 'Completed' && $return_response['is_daily_frequency'] == 1)
             ) {
                 $return_response['show_start_audit_btn'] = 1;

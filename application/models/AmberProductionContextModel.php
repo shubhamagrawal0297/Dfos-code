@@ -84,7 +84,6 @@ class AmberProductionContextModel extends CI_Model
 
         if ($isActive) {
             $runs = array_merge($runs, $this->fetchActivePlanningRuns($plantScopes, $machineGroupFilter));
-
             if ($statusFilter !== '') {
                 $runs = array_values(array_filter($runs, function ($run) use ($statusFilter) {
                     return ($run['status'] ?? '') === $statusFilter;
@@ -444,8 +443,8 @@ class AmberProductionContextModel extends CI_Model
                 $this->db->where('starttime_working <', $endLocal);
                 $this->db->group_end();
                 $this->db->or_group_start();
-                $this->db->where('DATE(shift_date) >=', $startDate);
-                $this->db->where('DATE(shift_date) <=', $endDate);
+                $this->db->where('shift_date >=', $startDate);
+                $this->db->where('shift_date <=', $endDate);
                 $this->db->group_end();
                 $this->db->group_end();
                 if ($statusFilter === 'completed') {
@@ -643,6 +642,7 @@ class AmberProductionContextModel extends CI_Model
             'production_run_id' => $runId,
             'plant_id'          => $data['plant_id'],
             'machine_group_id'  => $machineGroupId,
+            'machine_id'        => $data['machine_id'],
             'product_code'      => (string) ($data['product_code'] ?: ($data['mould_id'] ?: 'UNKNOWN')),
             'product_name'      => $data['product_name'] ?: null,
             'batch_number'      => $data['batch_number'],
@@ -715,7 +715,9 @@ class AmberProductionContextModel extends CI_Model
     {
         $name = strtoupper(preg_replace('/[^A-Z0-9]+/i', '_', trim((string) $shiftName)));
 
-        return 'SHIFT_' . ($name !== '' ? $name : (int) $shiftId);
+        // return 'SHIFT_' . ($name !== '' ? $name : (int) $shiftId);
+
+        return  $shiftName;
     }
 
     private function formatShiftIdFromLetter($shiftLetter)
@@ -752,7 +754,8 @@ class AmberProductionContextModel extends CI_Model
             }
         }
 
-        return $this->formatShiftId($shifts[0]->shift_id, $shifts[0]->shift_name);
+        // return $this->formatShiftId($shifts[0]->shift_id, $shifts[0]->shift_name);
+        return $shifts[0]->shift_name;
     }
 
     private function sumActualProductionForMachineModel(array $scope, $machineId, $modelId, $shiftDate)
@@ -768,10 +771,10 @@ class AmberProductionContextModel extends CI_Model
             $this->db->where('company_id', (int) $scope['company_id']);
             $this->db->where('machine_id', (int) $machineId);
             $this->db->where('model_id', (int) $modelId);
-            $this->db->where('DATE(shift_date)', $shiftDate);
+            $this->db->where('shift_date', $shiftDate);
             $row = $this->db->get()->row();
             if (!empty($row->qty)) {
-                $total += (float) $row->qty;
+                $total += (int) $row->qty;
             }
         }
 
