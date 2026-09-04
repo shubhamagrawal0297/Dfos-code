@@ -1673,6 +1673,25 @@ Class ThingsConnectReportModel extends CI_Model
         }
         return $data;
     }
+    /**
+     * Split data_model_1.line_name into section + display line name.
+     * Underscore format (existing): PSC_Assembly_Line_7 → PSC | Assembly Line 7
+     * Space format (same mapping):  PSC Assembly Line 9 → PSC | Assembly Line 9
+     */
+    private function getPiclSectionLineNameSelect(){
+        return "CASE
+                    WHEN LOCATE('_', line_name) > 0 THEN SUBSTRING_INDEX(line_name, '_', 1)
+                    ELSE SUBSTRING_INDEX(TRIM(line_name), ' ', 1)
+                END AS section,
+                CASE
+                    WHEN LOCATE('_', line_name) > 0 THEN REPLACE(
+                        SUBSTRING(line_name, LENGTH(SUBSTRING_INDEX(line_name, '_', 1)) + 2),
+                        '_', ' '
+                    )
+                    ELSE TRIM(SUBSTRING(TRIM(line_name), LENGTH(SUBSTRING_INDEX(TRIM(line_name), ' ', 1)) + 2))
+                END AS line_name";
+    }
+
     public function productionDataReportData($arg){
         $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
         $todate = !empty($arg['todate']) ? $arg['todate'] : '';
@@ -1739,6 +1758,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $idSelect = $isTotal ? "" : "id,";
         $idLossSelect = $isTotal ? "" : "id,";
+        $sectionLineSelect = $this->getPiclSectionLineNameSelect();
 
         $sql = "
             WITH scan_data AS
@@ -1747,11 +1767,7 @@ Class ThingsConnectReportModel extends CI_Model
                     {$idSelect}
                     cus_shift,
                     line_id,
-                    SUBSTRING_INDEX(line_name, '_', 1) AS section,
-                    REPLACE(
-                        SUBSTRING(line_name, LENGTH(SUBSTRING_INDEX(line_name, '_', 1)) + 2),
-                        '_', ' '
-                    ) AS line_name,
+                    {$sectionLineSelect},
                     wip_label_mould_name AS model,
                     customer_label_customer_label AS customer_label,
                     customer_label_created_at AS scan_time,
