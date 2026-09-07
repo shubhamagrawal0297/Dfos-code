@@ -599,6 +599,7 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/module-images/store" method="post" enctype="multipart/form-data" id="ModuleImageForm">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <div class="m-portlet__body">
                         <div class="row col-md-12">
                             <?php

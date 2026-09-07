@@ -49,6 +49,7 @@ $this->load->view("layout/header");
         <!-- @maulik@22012025 ## module details changes  -->
         <div class="m-portlet__body">
             <form id="module_details_form" action="<?= site_url('admin/module/details/storeDetails'); ?>" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="module_id" value="<?= $module_id ?>">
                 <input type="hidden" name="module_details_id" value="<?= $module_data->id ?>">
                 <div class="m-portlet__body">
@@ -191,7 +192,7 @@ $this->load->view("layout/header");
                             <?php
                             if ($module_data && $module_data->attachment_file):
                                 $filePath = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $module_data->attachment_file_path;
-                                echo "<a href='{$filePath}' target='_blank' rel='noopener noreferrer'>View file</a>";
+                                echo "<a href='{$filePath}' target='_blank'>View file</a>";
                             endif;
                             ?>
                         </div>
@@ -202,7 +203,7 @@ $this->load->view("layout/header");
                             <?php
                             if ($module_data && $module_data->attachment_file2):
                                 $filePath = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $module_data->attachment_file2_path;
-                                echo "<a href='{$filePath}' target='_blank' rel='noopener noreferrer'>View file</a>";
+                                echo "<a href='{$filePath}' target='_blank'>View file</a>";
                             endif;
                             ?>
                         </div>
@@ -315,8 +316,8 @@ $this->load->view("layout/header");
                             <td><?= $row->company_spoc2; ?></td>
                             <td><?= $row->amc_module_type; ?></td>
                             <td><?= $row->last_amc_date; ?></td>
-                            <td><?= $row->attachment_file ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->attachment_file_path . '" target="_blank" rel="noopener noreferrer">View File</a>' : '' ?></td>
-                            <td><?= $row->attachment_file2 ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->attachment_file2_path . '" target="_blank" rel="noopener noreferrer">View File</a>' : '' ?></td>
+                            <td><?= $row->attachment_file ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->attachment_file_path . '" target="_blank">View File</a>' : '' ?></td>
+                            <td><?= $row->attachment_file2 ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->attachment_file2_path . '" target="_blank">View File</a>' : '' ?></td>
                             <td><?= $row->financial_year; ?></td>
                         </tr>
                     <?php endforeach; ?>

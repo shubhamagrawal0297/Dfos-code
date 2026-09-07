@@ -298,7 +298,7 @@ $this->load->view("layout/header");
                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/momtask/insert" id="momInsert" enctype="multipart/form-data" novalidate>
 
 
-                        <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                             <input type="hidden" name="mom_id" value="<?=$mom_data->mom_id;?>">
                         <table class="table table-bordered" id="TaskTableMOM">
@@ -399,7 +399,7 @@ $this->load->view("layout/header");
             </style>
             <form action="<?=site_url();?>admin/mom/email/report/<?=$mom_data->mom_id;?>" method="post">
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <div class="modal-body">
                     <div class="form-group m-form__group row">
@@ -455,7 +455,7 @@ $this->load->view("layout/header");
             </div>
             <form action="<?=site_url();?>admin/mom/public/url/<?=$mom_data->mom_id;?>" method="post">
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <div class="modal-body">
                     <div class="form-group m-form__group row">

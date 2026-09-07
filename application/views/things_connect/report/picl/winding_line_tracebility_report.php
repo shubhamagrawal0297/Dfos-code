@@ -955,14 +955,14 @@ $this->load->view("layout/header");
 
 	var fromDateVal = $('#fromdate').val();
 	var toDateVal = $('#todate').val();
-	var start = fromDateVal ? (fromDateVal.includes('-') ? moment(fromDateVal, 'DD-MM-YYYY') : moment(fromDateVal, 'MM/DD/YYYY')) : moment().set('hour', 0).set('minute', 0).set('second', 0);
-	var end = toDateVal ? (toDateVal.includes('-') ? moment(toDateVal, 'DD-MM-YYYY') : moment(toDateVal, 'MM/DD/YYYY')) : moment().set('hour', 23).set('minute', 59).set('second', 59);
+	var start = fromDateVal ? (fromDateVal.includes('-') ? moment(fromDateVal, 'DD-MM-YYYY') : moment(fromDateVal, 'MM/DD/YYYY')) : moment().subtract('days');
+	var end = toDateVal ? (toDateVal.includes('-') ? moment(toDateVal, 'DD-MM-YYYY') : moment(toDateVal, 'MM/DD/YYYY')) : moment().set('hour', 23);
 	var windingTable;
 
 	function cb(start, end) {
 		$('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
-		$('#fromdate').val(start.format('MM/DD/YYYY'));
-		$('#todate').val(end.format('MM/DD/YYYY'));
+		$('#fromdate').attr('value', start.format('MM/DD/YYYY'));
+		$('#todate').attr('value', end.format('MM/DD/YYYY'));
 	}
 
 	$('#datepicker_todate').daterangepicker({
@@ -978,8 +978,8 @@ $this->load->view("layout/header");
 	cb(start, end);
 
 	$('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
-	$('#fromdate').val(start.format('MM/DD/YYYY'));
-	$('#todate').val(end.format('MM/DD/YYYY'));
+	$('#fromdate').attr('value', start.format('MM/DD/YYYY'));
+	$('#todate').attr('value', end.format('MM/DD/YYYY'));
 
 	$(document).on('click', '.applydatefilter', function(e) {
 		e.preventDefault();

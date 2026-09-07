@@ -1,4 +1,6 @@
 <?php
+	// ini_set('display_errors',1); 
+	// error_reporting(E_ALL);
 	include('includes/config.php'); 
 	include('writehtaccess.php'); 
 	if(isset($_POST["submit"]))
@@ -69,6 +71,7 @@
 			<div style="color:red;text-align:center;"><?php echo $msg;?></div>
 			<h3 style="text-align:center;">Add CIDR/IP to the Banlist</h3>
 			<form class="form-horizontal" action="" method="post">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 				<div class="control-group">
 				<label class="control-label" for="ip">CIDR/IP to disallow</label>
 				<div class="controls">

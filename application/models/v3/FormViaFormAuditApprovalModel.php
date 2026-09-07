@@ -26,6 +26,7 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
 
         $arg->offset = $arg->offset !== '' ? $arg->offset : 0;
 
+        //@mitesh@11022026#AnswerRemarkColumn - Added section join to get section name to get process name infront of section name. ex. 10.1 - Incoming Material
         $sql = "(SELECT
                 ans.user_id,
                 ans.fvf_main_audit_id AS audit_id,
@@ -56,11 +57,16 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
                 f.is_self_nc_approve,
                 a.user_id as auditor_id,
                 ans.workflow_ncform_id,
-                ans.answer
+                ans.answer,
+                ans.answer_remark,
+                s.fvf_section_name,
+                ans.option_nc_form_id
             FROM
                 form_via_form_main_audit_answers ans
             JOIN
                 form_via_form_main_audits a ON a.fvf_main_audit_id = ans.fvf_main_audit_id
+            JOIN
+                form_via_form_main_sections s ON s.fvf_section_id = ans.fvf_section_id
             JOIN
                 form_via_form_main_forms f ON f.fvf_main_form_id = ans.fvf_main_form_id
             LEFT JOIN
@@ -452,13 +458,13 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
             f.checksheet_masking_name,
             f.is_checksheet_display_type,
             f.is_checksheet_question,
-            //@mitesh@20072026#TTM_Search - Alias users as `ur` so shared applyTtmGeneralSearchCI auditor-name match works
             CONCAT(ur.firstname, ' ', ur.lastname) AS audited_by,
             '1' AS type_flag ");
             
         $this->db->from('form_via_form_main_audits AS a');
         
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
+        //@mitesh@20072026#TTM_Search - Alias users as `ur` so shared applyTtmGeneralSearchCI auditor-name match works
         $this->db->join('users ur','ur.user_id = a.user_id','LEFT'); //@mitesh@20072026#TTM_Search - ur alias for TTM quick search
         $this->db->join('form_via_form_main_audit_answers ans', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
 

@@ -142,7 +142,7 @@ $this->load->view("layout/header");
                                 <a href="<?= site_url(); ?>admin/formviaform/qrcode/list/<?= $value->fvf_main_form_id; ?>?form_type=main" class="btn action_btn" title="Resource Material Mapping"><i class="fa fa-sitemap"></i></a>
 
                                 <?php if ($value->fvf_main_qrcode) : ?>
-                                    <a href="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $value->fvf_main_qrcode; ?>" class="btn action_btn" target="_blank" rel="noopener noreferrer" title="QR code"><img src="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $value->fvf_main_qrcode; ?>" width="20"></a>
+                                    <a href="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $value->fvf_main_qrcode; ?>" class="btn action_btn" target="_blank" title="QR code"><img src="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $value->fvf_main_qrcode; ?>" width="20"></a>
                                 <?php endif; ?>
 
                                 <?php if ($user_role == 2) : ?>
@@ -181,7 +181,7 @@ $this->load->view("layout/header");
                                             </div>
                                             <div class="modal-body">
                                                 <form method="post" action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
-                                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                     <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id" value="<?= $value->fvf_main_form_id; ?>">
 
                                                     <input type="hidden" name="userid" value="<?php echo $this->session->userdata("is_user_logged_in")['USER_ID']; ?>" id="userid">
@@ -203,7 +203,7 @@ $this->load->view("layout/header");
                                                             <div class="form-group m-form__group ">
                                                                 <div class="custom-control custom-checkbox pl-0">
 
-                                                                    <a id="hrefdata_<?= $value->fvf_main_form_id; ?>" target="_blank" rel="noopener noreferrer" <?php
+                                                                    <a id="hrefdata_<?= $value->fvf_main_form_id; ?>" target="_blank" <?php
                                                                                                                                     if ($value->open_url_status == '1') { ?> style="display: block;" <?php } else { ?> style="display: none;" <?php } ?>>
                                                                         <span style="margin-left: 67px;"><img style="height: 68px;width: 68px;" <?php
                                                                                                                                                 if ($value->open_url_status == '1') { ?> src="<?php echo $src; ?>" onclick="window.open(this.src, '_blank');" style="cursor: pointer !important;" <?php } else { ?> <?php } ?> id="datasrc_<?= $value->fvf_main_form_id; ?>"></span>
@@ -253,7 +253,7 @@ $this->load->view("layout/header");
                                             </div>
                                             <div class="modal-body">
                                                 <form method="post" action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
-                                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                     <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id" value="<?= $value->fvf_main_form_id; ?>">
                                                     <div class="row">
                                                         <div class="col-md-12">
@@ -345,7 +345,7 @@ $this->load->view("layout/header");
                                             </div>
                                             <div class="modal-body pb-0">
                                                 <form method="post" action="<?= site_url('admin/form_via_form/FormViaFormGuiController/addUniqueNumber'); ?>">
-                                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                     <input type="hidden" name="fvf_main_form_id" value="<?= $value->fvf_main_form_id; ?>">
                                                     <div class="row">
                                                         <div class="col-md-12">
@@ -394,7 +394,7 @@ $this->load->view("layout/header");
                             <td><?= !empty($schedule) ? 'Yes' : ''; ?></td>
                             <!-- <td>
                           <?php if ($value->workflow_thumb) : ?>
-                            <a href="<?= site_url(); ?>uploads/checksheet/<?= $value->workflow_thumb; ?>" target="_blank" rel="noopener noreferrer"><img src="<?= site_url(); ?>uploads/checksheet/<?= $value->workflow_thumb; ?>" style="width: 80px;height: 80px;border: 1px solid black;"></a>
+                            <a href="<?= site_url(); ?>uploads/checksheet/<?= $value->workflow_thumb; ?>" target="_blank"><img src="<?= site_url(); ?>uploads/checksheet/<?= $value->workflow_thumb; ?>" style="width: 80px;height: 80px;border: 1px solid black;"></a>
                             <?php endif; ?>
                         </td> -->
                             <td><?= $assigned_users; ?></td>
@@ -438,7 +438,7 @@ $this->load->view("layout/header");
                                             <div class="modal-body">
                                                 <form action="<?= site_url(); ?>admin/formviaform/cronsetting/store" method="post">
 
-                                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                                                     <input type="hidden" name="fvf_main_form_id" value="<?= $value->fvf_main_form_id; ?>">
                                                     <div class="row">
@@ -544,7 +544,10 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 
-<?php $this->load->view('layout/cdn/toastr'); ?>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
 <script type="text/javascript">
     $('#sample_1').dataTable({
         dom: 'Bfrtip',

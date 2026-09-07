@@ -76,7 +76,7 @@ $this->load->view("layout/header");
 		<div class="m-portlet__body">
 			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStoreLineWise');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="line_id" value="<?=$line_id;?>">
 				<input type="hidden" name="total_npa" id="total_npa" value="0">
 				<input type="hidden" name="plan_production_type" value="quantity" >
@@ -353,6 +353,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body">
                 <form method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/extend_plan');?>">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 	<input type="hidden" name="planning_id" id="planning_id" value="">
 					<div class="m-portlet__body">
 						<div class="row">
@@ -406,6 +407,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body">
 				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
 					<input type="hidden" id="status_input" name="status" value="" >
 					<div class="m-portlet__body">
@@ -497,6 +499,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body">
                 <form method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/extend_plan');?>">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 	<!-- <input type="hidden" name="planning_id" id="planning_id" value=""> -->
 					<div class="m-portlet__body">
 						<div class="row">
@@ -582,7 +585,7 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-<?php $this->load->view('layout/cdn/moment'); ?>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" integrity="sha512-CryKbMe7sjSCDPl18jtJI5DR5jtkUWxPXWaLCst6QjH8wxDexfRJic2WRmRXmstr2Y8SxDDWuBO6CQC6IE4KTA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
 	#sample_2 > thead{
 		background-color: #FFF!important;

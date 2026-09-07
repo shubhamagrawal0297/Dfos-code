@@ -889,7 +889,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //end
             
             $auditor_signature = '';
-            if($_FILES['auditor_signature'] && $_FILES['auditor_signature']['tmp_name']){
+            if (!empty($_FILES['auditor_signature']['tmp_name'])) {
                 $pathext = $_FILES['auditor_signature']['name'];
                 $ext = pathinfo($pathext, PATHINFO_EXTENSION);
                 $signature_image_name = strtotime(CURRENT_DATETIME).".".$ext;

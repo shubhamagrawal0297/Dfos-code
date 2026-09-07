@@ -1,6 +1,6 @@
 <?php $this->load->view("layout/flash_messages"); ?>
 <form method="post" action="<?= site_url(); ?>admin/settings/dynamiclabel/store">
-    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
 
@@ -71,7 +71,7 @@ if ($labeladd):
         </div>
     <?php } ?>
     <form method="post" action="<?= site_url(); ?>admin/settings/dynamiclabel/labeldefault/store">
-        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
         <input type="hidden" name="module_id" value="<?= $module_id; ?>">
         <div class="row">
             <div class="col-md-2">

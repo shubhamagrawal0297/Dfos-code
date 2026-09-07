@@ -24,6 +24,7 @@ $super_dashboard_status = $company_data['super_dashboard_status'];
 //$report_list = $this->Sitefunction->getIdWiseDataAllData("tbl_module_report_list", "module_id", $module_id);//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
 
 $query_string_status = false;
+$this->db->where("deleted_at", "0000-00-00 00:00:00"); //@mitesh@01092026#HideSoftDeletedExternalReports
 if (empty($module_id)) {
     $query_string_status = true;
     $this->db->where("company_id", $company_id);
@@ -238,6 +239,10 @@ if($module_id){
                     'company_id' => $company_id
                 )
             );
+            //@mitesh@24082026#hideFromSidebar
+            $hideSetupInfraSidebar = $this->UserPersona->isSidebarItemHidden('setup_infra', 'setup_infra_hide_from_sidebar');
+            $hideDigitalTwinSidebar = $this->UserPersona->isSidebarItemHidden('man_digital_twin', 'man_digital_twin_hide_from_sidebar');
+            $hideSettingsSidebar = $this->UserPersona->isSidebarItemHidden('settings', 'settings_hide_from_sidebar');
             ?>
             <?php if (in_array($user_role, array(2,3,4,5,6,7,8))) : ?>
                 <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true" style="display: flex; align-items: center;">
@@ -261,7 +266,7 @@ if($module_id){
                 </li>
                 <!-- end@kiran -->
             <?php endif; ?>
-            <?php if (in_array($user_role, array(5, 7))) : ?>
+            <?php if (in_array($user_role, array(5, 7)) && !$hideSetupInfraSidebar) : ?>
                 <!-- @Maulik@24122024 - ## change setup infra icon -->
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/infra/view/new" class="m-menu__link">
@@ -274,6 +279,7 @@ if($module_id){
             <?php endif; ?>
 
             <?php if (in_array($user_role, array(2, 5, 7))) : ?>
+                <?php if (!$hideDigitalTwinSidebar) : ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/digital-twin-new/users" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/digital-twin.svg" alt="<?= isset($dynamicLabelsData['digital_twin']) ? $dynamicLabelsData['digital_twin'] : 'Digital Twin' ?>" class="m-menu__link-icon m-menu__link-icon-img">
@@ -282,7 +288,8 @@ if($module_id){
                         </span>
                     </a>
                 </li>
-                <?php if (in_array($user_role, array(2))) : ?>
+                <?php endif; ?>
+                <?php if (in_array($user_role, array(2)) && !$hideSetupInfraSidebar) : ?>
                     <!-- @Maulik@21082024 - setup infra new ui changes -->
                     <!-- @Maulik@24122024 - ## change setup infra icon -->
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
@@ -295,6 +302,7 @@ if($module_id){
                     </li>
                     <!-- end@Maulik -->
                 <?php endif; ?>
+                <?php if (!$hideSettingsSidebar) : ?>
                 <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
                     <a href="#" class="m-menu__link m-menu__toggle">
                         <span class="m-menu__item-here"></span>
@@ -539,6 +547,18 @@ if($module_id){
                                 <!-- @bhavesh11012026 End  -->
                             <?php endif; ?>
 
+                            <?php if ($user_role == 2) : ?>
+                            <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                <a href="<?= site_url('admin/settings/announcements'); ?>" class="m-menu__link ">
+                                    <i class="m-menu__link-bullet">
+                                        <img class="" src="<?= site_url()?>assets/image_used/announcement.svg" />
+                                        <span></span>
+                                    </i>
+                                    <span class="m-menu__link-text">Announcement</span>
+                                </a>
+                            </li>
+                            <?php endif; ?>
+
                             <?php if ($user_role == 7 && $_SERVER['HTTP_HOST'] == HERO_URL) : ?>
                             <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                 <a href="<?= site_url('admin/pqcs/vendor-material/list'); ?>" class="m-menu__link ">
@@ -554,6 +574,9 @@ if($module_id){
                             <?php endif; ?>
 
                             <?php
+                            if (!isset($can_access_highlights)) {
+                                $can_access_highlights = false;
+                            }
                             if($can_access_highlights)
                             {
                             ?>
@@ -703,6 +726,7 @@ if($module_id){
                     </div>
                     <?php endif; */?>
                 </li>
+                <?php endif; ?>
                 <!-- @bhavesh01122025 - Chat bot -->
                 <?php if (in_array($user_role, array(2))) : ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true" style="display: none;">
@@ -716,6 +740,7 @@ if($module_id){
                     </a>
                 </li>
                 <form id="clientRedirectPredcoForm" method="POST" target="_blank" rel="noopener noreferrer" action="https://app.predco.ai/reasoning/context-ai" style="display: none;">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
                 </form>
@@ -737,6 +762,7 @@ if($module_id){
                     </a>
                 </li>
                 <form id="clientRedirectDfosChat" method="get" target="_blank" rel="noopener noreferrer" action="<?=$chatUrl;?>" style="display: none;">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
                 </form>

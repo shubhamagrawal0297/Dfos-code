@@ -599,19 +599,12 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     }
 
 
-                    let is_auditbtn = false;
-                    if (value.schedule_audit_status == "Pending" && date == current_date) {
-                        is_auditbtn = true;
-                        if (value.is_section_wise_audit == 1 && value.is_section_show == 1) {
-                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/section/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
-                        } else if (value.is_section_wise_audit == 1 && value.is_section_show == 0) {
-                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id + "&fvf_section_id=" + value.fvf_section_id;
-                        } else {
-                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
+                    //@kiran@26082026 - Use show_start_audit_btn from schedule list API; audit URL is still built on frontend
+                    let is_auditbtn = value.show_start_audit_btn == 1;
+                    if (is_auditbtn) {
+                        if (value.schedule_audit_status == 'Completed' && value.is_daily_frequency == 1) {
+                            status_class = 'schedule-pending-daily';
                         }
-                    } else if (value.schedule_audit_status == 'Completed' && value.is_daily_frequency == 1) {
-                        status_class = 'schedule-pending-daily';
-                        is_auditbtn = true;
                         if (value.is_section_wise_audit == 1 && value.is_section_show == 1) {
                             audit_url = "<?= site_url(); ?>admin/web/formviaform/main/section/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
                         } else if (value.is_section_wise_audit == 1 && value.is_section_show == 0) {
@@ -620,9 +613,10 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                             audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
                         }
                     }
+                    //end@kiran@26082026
 
                     if (audit_url) {
-                        audit_url += "&backbtn='<?= base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']) ?>'";
+                        audit_url += "&backbtn=<?= base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']) ?>";
                     }
 
                     if (is_auditbtn) {
@@ -691,7 +685,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         let backBtnParam = urlObj.search ? `&backBtn=${base64Encode(current_url)}` : `?backBtn=${base64Encode(current_url)}`;
                         let target="";
                         if(value.reschedule_data.disp_new_tab == 1){
-                            target = 'target="_blank" rel="noopener noreferrer"';
+                            target = 'target="_blank"';
                         }
                         let reschedule_form_url = `${value.reschedule_data.reschedule_button_url}${backBtnParam}&botref_schedule_id=${value.fvf_schedule_id}`;
                         let reschedulestatus_bg = '#2C88D9'; //Default Blue(Pending)
@@ -705,11 +699,14 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     }
                     //end@kiran@03092025
 
+                    //@mitesh@24032026#ShowPQCSLinkedDetailsInSchedule - Added checksheet name with linked details
                     let schedule_row = `
                     <div class="row schedule-row scheduleData ${status_class}">
                         <span class="schedule-status-badge">${status_label}</span>
                         <div class="col-md-6 schedule-field schedule-header">
-                            <span class="schedule-label">Checksheet Name</span> : <span class="schedule-value">${value.form_name}</span>
+                            <span class="schedule-label">Checksheet Name</span> : <span class="schedule-value">${value.form_name}
+                            ${(value.pqcs_linked_with && value.workflow_approve_status == 13) ? `<br><span class="badge badge-pill badge-warning">Linked With #${value.pqcs_linked_with} - ${value.linked_form_name}</span>` : ''}
+                            </span>
                         </div>
                         <div class="col-md-6 schedule-field schedule-header">
                             <span class="schedule-label">ReferenceID</span> : <span class="schedule-value">#${value.fvf_schedule_id}</span>

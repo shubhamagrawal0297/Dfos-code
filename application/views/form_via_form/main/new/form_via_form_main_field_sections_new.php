@@ -254,7 +254,7 @@ if ($mainform_data->is_informationform == 1) {
         <div class="m-portlet__body">
             <!--begin::Form-->
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/sections-store">
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
 
                 <div class="m-portlet__body">
@@ -335,7 +335,7 @@ if ($mainform_data->is_informationform == 1) {
             <!-- <?php $this->load->view("layout/flash_messages"); ?> -->
             <div class="m-portlet m-portlet--tab section-add-div">
                 <form class="" method="post" action="<?= site_url(); ?>admin/formviaform/main/sections-store">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <div class="row">
@@ -626,7 +626,7 @@ if ($mainform_data->is_informationform == 1) {
 
                                     <div class="modal-body">
                                         <form method="post" action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
-                                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                             <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id" value="<?= $mainform_data->fvf_main_form_id; ?>">
                                             <input type="hidden" name="fvf_section_id_<?= $section->fvf_section_id; ?>" id="fvf_section_id_<?= $section->fvf_section_id; ?>" value="<?= $section->fvf_section_id; ?>">
 
@@ -649,7 +649,7 @@ if ($mainform_data->is_informationform == 1) {
                                                     <div class="form-group m-form__group ">
                                                         <div class="custom-control custom-checkbox pl-0">
 
-                                                            <a id="hrefdata_<?= $section->fvf_section_id; ?>" target="_blank" rel="noopener noreferrer" <?php
+                                                            <a id="hrefdata_<?= $section->fvf_section_id; ?>" target="_blank" <?php
                                                                                                                                 if ($section->open_url_status == '1') { ?> style="display: block;" <?php } else { ?> style="display: none;" <?php } ?>>
                                                                 <span style="margin-left: 67px;"><img style="height: 68px;width: 68px;" <?php
                                                                                                                                         if ($section->open_url_status == '1') { ?> src="<?php echo $src; ?>" onclick="window.open(this.src, '_blank');" style="cursor: pointer !important;" <?php } else { ?> <?php } ?> id="datasrc_<?= $section->fvf_section_id; ?>"></span>
@@ -758,7 +758,9 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
 ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
-<?php $this->load->view('layout/cdn/toastr'); ?>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <style>
     @media screen and (min-width: 320px) and (max-width: 750px) {

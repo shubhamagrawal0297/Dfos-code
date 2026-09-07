@@ -33,7 +33,7 @@
     }
 </style>
 <form id="downtimeForm" action="<?=site_url('admin/things_connect/ThingsConnectReportController/downtimeStore');?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="default_date" value="<?=$default_date;?>">
     <input type="hidden" name="hours_start" value="<?=$hours_start;?>">
     <input type="hidden" name="hours_end" value="<?=$hours_end;?>">

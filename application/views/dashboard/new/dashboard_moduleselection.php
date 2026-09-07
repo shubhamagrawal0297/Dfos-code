@@ -177,7 +177,7 @@ $this->load->view("layout/header");
                                             <!-- Modal content -->
                                             <div class="modal-body">
                                                 <form class="m-form m-form--fit m-form--label-align-right module-add-form" id="datanew" method="post" action="<?= site_url(); ?>admin/dashboard/module_add" enctype="multipart/form-data">
-                                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                     <input type="hidden" name="company_id" value="<?= $company_id; ?>">
 
                                                     <div class="m-portlet__body">

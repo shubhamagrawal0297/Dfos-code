@@ -233,6 +233,7 @@ if(!empty($mainFormList) && count($mainFormList) == 1){
                                                 <div class="col-md-12 row">
                                                     <div class="col-md-6">
                                                         <form style="display: inline-flex;" method="get">
+                                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                             <input type="hidden" name="view_type" value="iframeview">
                                                             <input type="hidden" name="module_id" value="<?=$module_id;?>">
                                                             <input type='text' class="form-control" id="m_daterangepicker_1" name="daterange" value="<?=(isset($daterange) ? $daterange : '');?>" readonly placeholder="Select date range" style="background-color: #D3D3D3;color: #000;" />
@@ -247,6 +248,7 @@ if(!empty($mainFormList) && count($mainFormList) == 1){
                                                     </div>
                                                     <div class="col-md-6" style="text-align:right;">
                                                         <form style="display: inline-flex;" method="get">
+                                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                             <input type="hidden" name="view_type" value="iframeview">
                                                             <input type="hidden" name="module_id" value="<?=$module_id;?>">
                                                        
@@ -394,7 +396,7 @@ if(!empty($mainFormList) && count($mainFormList) == 1){
                                                                             $tot_count = 0;
                                                                         }
                                                                         $link_report = !empty($row->link_report) ? $row->link_report : 'javascript:void(0)';
-                                                                        $url_target = !empty($row->link_report) ? 'target="_blank" rel="noopener noreferrer"' : '';
+                                                                        $url_target = !empty($row->link_report) ? 'target="_blank"' : '';
                                                                         ?>
 
                                                                     <?php if($row->div_id == 29 && !empty($data_list) && !empty($data_list->openSubFormList) ) : ?>
@@ -580,7 +582,7 @@ if(!empty($mainFormList) && count($mainFormList) == 1){
                                                                     <?php if($row->div_id == 1 && !empty($data_list->subAuditList)) {
                                                                         foreach ($data_list->subAuditList as $key => $s_row) { 
                                                                             $sub_link_report = !empty($s_row->link_report) ? $s_row->link_report : 'javascript:void(0)';
-                                                                            $sub_url_target = !empty($s_row->link_report) ? 'target="_blank" rel="noopener noreferrer"' : '';
+                                                                            $sub_url_target = !empty($s_row->link_report) ? 'target="_blank"' : '';
                                                                         ?>
 
                                                                     <div class="col-md-12 col-lg-6 col-xl-4" style="border-bottom: 2px solid #e7ecea;background-color: <?=$background_code;?> !important;">

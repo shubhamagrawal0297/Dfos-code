@@ -32,7 +32,6 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 $connection_url = $protocol . "://" . $_SERVER['HTTP_HOST'];*/
 
 //$config['base_url'] = "http://ec2-52-90-64-170.compute-1.amazonaws.com/techfiles_products_qa/TechFiles/";
-//$config['base_url'] = "https://qa.techfiles.ai/techfiles_products_qa/nrvdesignxnew/";
 
 if(isset($_SERVER['HTTPS'])){
     $protocol = ($_SERVER['HTTPS'] && $_SERVER['HTTPS'] != "off") ? "https" : "http";

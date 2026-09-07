@@ -1832,16 +1832,9 @@ if (!defined('BASEPATH')) {
             $row_id = $this->input->get('row_id');
             // loss_type: 0 = Assembly, 1 = Winding
             $loss_type = intval($this->input->get('loss_type') ?? 0);
-            if($loss_type == 1){
-                $this->data['loss_category'] = $this->getLossCategoryGrouped("data_model_11");
-
-                $this->data['loss_reason'] = $this->SitefunctionIot->get_data_by_id("data_model_11","deleted_at","0000-00-00 00:00:00","id,Loss_Reason,Loss_Category");
-            }else{
-                $this->data['loss_category'] = $this->getLossCategoryGrouped("data_model_10");
-
-                $this->data['loss_reason'] = $this->SitefunctionIot->get_data_by_id("data_model_10","deleted_at","0000-00-00 00:00:00","id,Loss_Reason,Loss_Category");
-               
-            }
+            $table = $this->getLossDataModelTable($loss_type);
+            $this->data['loss_category'] = $this->getLossCategoryGrouped($table);
+            $this->data['loss_reason'] = $this->SitefunctionIot->get_data_by_id($table,"deleted_at","0000-00-00 00:00:00","id,Loss_Reason,Loss_Category");
 
             $this->data['department'] = $this->DepartmentModel->getAllDepartmentList($this->company_id);
 
@@ -1850,7 +1843,6 @@ if (!defined('BASEPATH')) {
             $this->data['loss_type'] = $loss_type;
             // echo "<pre>";print_r($this->data);exit;
             $this->load->view('things_connect/report/picl/production_loss_data_model', $this->data);
-           
         }
 
         public function getLossReasonsByCategory(){
@@ -1862,7 +1854,7 @@ if (!defined('BASEPATH')) {
                 return;
             }
 
-            $table = ($loss_type == 1) ? 'data_model_11' : 'data_model_10';
+            $table = $this->getLossDataModelTable($loss_type);
             $reasons = $this->SitefunctionIot->get_data_by_id(
                 $table,
                 "Loss_Category",
@@ -1872,6 +1864,10 @@ if (!defined('BASEPATH')) {
             );
 
             echo json_encode(['status' => 'success', 'data' => $this->uniqueLossReasonList($reasons)]);
+        }
+
+        private function getLossDataModelTable($loss_type){
+            return ($loss_type == 1) ? 'data_model_11' : 'data_model_10';
         }
 
         private function getLossCategoryGrouped($table){
@@ -1892,17 +1888,19 @@ if (!defined('BASEPATH')) {
         private function uniqueLossReasonList($reasons){
             $unique = [];
             $list = [];
-            if(!empty($reasons)){
-                foreach($reasons as $reason){
-                    $name = trim($reason->Loss_Reason ?? '');
-                    if($name !== '' && !isset($unique[$name])){
-                        $unique[$name] = true;
-                        $list[] = [
-                            'id' => $reason->id,
-                            'Loss_Reason' => $name
-                        ];
-                    }
+            if(empty($reasons)){
+                return $list;
+            }
+            foreach($reasons as $reason){
+                $name = trim($reason->Loss_Reason ?? '');
+                if($name === '' || isset($unique[$name])){
+                    continue;
                 }
+                $unique[$name] = true;
+                $list[] = [
+                    'id' => $reason->id,
+                    'Loss_Reason' => $name
+                ];
             }
             return $list;
         }
@@ -1986,7 +1984,7 @@ if (!defined('BASEPATH')) {
                 'todate' => $todate,
                 'line_id' => $line_id
             ];
-            $this->data['search_data']->line_id = !empty($line_id) ? $line_id : '';
+            $this->data['search_data']->line_id = !empty($line_id) ? $line_id : 'Winding Line 1';
 
             $this->load->view('things_connect/report/picl/winding_line_tracebility_report', $this->data);
         }
@@ -2015,6 +2013,16 @@ if (!defined('BASEPATH')) {
             ];
             $orderColumn = $columnMap[$orderColumnIndex] ?? 'loss_start_time';
 
+            $arg_total = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'is_total' => 1,
+                'is_limit' => 0,
+                'searchValue' => ''
+            ];
+            $totalRecords = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg_total);
+
             $arg = [
                 'fromdate' => $fromdate,
                 'todate' => $todate,
@@ -2028,26 +2036,9 @@ if (!defined('BASEPATH')) {
             ];
             $records = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg);
 
-            $totalRecordsWithFilter = 0;
-            if (!empty($records)) {
-                $totalRecordsWithFilter = intval($records[0]->_dt_total ?? 0);
-                foreach ($records as $row) {
-                    unset($row->_dt_total);
-                }
-            }
-
-            if ($searchValue === '') {
-                $totalRecords = $totalRecordsWithFilter;
-            } else {
-                $totalRecords = $this->ThingsConnectReportModel->windingLineTracebilityReportData([
-                    'fromdate' => $fromdate,
-                    'todate' => $todate,
-                    'line_id' => $line_id,
-                    'is_total' => 1,
-                    'is_limit' => 0,
-                    'searchValue' => ''
-                ]);
-            }
+            $arg['is_limit'] = 0;
+            $arg['is_total'] = 1;
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg);
 
             $response = [
                 'draw' => $draw,

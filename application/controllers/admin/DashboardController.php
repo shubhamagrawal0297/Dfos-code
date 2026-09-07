@@ -6788,10 +6788,14 @@ class DashboardController extends CI_Controller
 
             //@mitesh@01122025#DepartmentSorting
             $data['all_data'] = $module_list; // @bhavesh@11072025 - pass module list to view
+            //@Nilesh@20082026 - Get dashboard insight status
+            $data['dashboard_insight_status'] = $this->SitefunctionIot->get_data_by_id("companies", "company_id", $this->company_id, "dashboard_insight_status")[0]->dashboard_insight_status ?? 0;
 
-            $url  = site_url()."api/v3/dashboard/data/api?company_id=".$this->company_id;
-            $data['dashboard_data'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
-            
+            if($data['dashboard_insight_status'] == 1){
+                $url  = site_url()."api/v3/dashboard/data/api?company_id=".$this->company_id;
+                $data['dashboard_data'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
+            }
+            //end@Nilesh@20082026
 
             $data['search_option'] = false;
             $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
@@ -6799,7 +6803,7 @@ class DashboardController extends CI_Controller
 
             //@kiran@08122025 - Import new icons in static icons directory
             $data['static_icons'] = $this->ModuleModel->getModuleStaticIcons();
-
+           
             //@mitesh@08122025#AddModule-ShowModuleDepartmentInPopup
             $data['departments'] = $this->SitefunctionIot->get_data_by_id("tbl_department_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),'order_sequence','asc');
             

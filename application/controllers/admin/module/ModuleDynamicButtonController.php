@@ -23,6 +23,7 @@ class ModuleDynamicButtonController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     }
 
     public function dynamiButtonScreen()
@@ -46,6 +47,8 @@ class ModuleDynamicButtonController extends CI_Controller
 
         //@kiran@26112024#brokenaccesscontrol
         //$this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));//@kiran@31072025 - line commented as this is not required for this screen
+
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));//@kiran@23022026#newvapt2026
 
         //@kiran@11072024#botforbuttonNew - Location Array
         $btnLocationArray = array(

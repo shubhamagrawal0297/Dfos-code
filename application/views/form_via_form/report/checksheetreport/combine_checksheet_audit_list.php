@@ -5,6 +5,7 @@
 	$report_columns = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$module_id,"report_type"=>"combine_checksheetaudit_report"));
 	$id = array_search('resource', array_column($report_columns, 'report_column_type'));
     $value1 = $report_columns[$id];
+	$resource_clm = new stdClass();
     $resource_clm->columnName = $value1->report_column_name;
     $resource_clm->is_display = $value1->is_display;
 	$id_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"id");
@@ -84,7 +85,7 @@
 				</div>
 			</div>
 			<div id="filter_div">
-				<?=$this->load->view('layout/flash_messages.php');?>
+				<?php $this->load->view('layout/flash_messages.php'); ?>
 				<table class="table-bordered display nowrap" id="sample_1" style="width:100%;">
 					<thead>
 						<tr>
@@ -144,7 +145,7 @@ function ajaxTableLoad(is_filter=null){
         'ajax': {
             'url':site_url+'admin/form_via_form/FormViaFormReportController/combineChecksheetAuditListFilter',
             'data': function(data){
-            	var fromdate = $('input[name=fromdate').val();
+            	var fromdate = $('input[name=fromdate]').val();
 				var todate = $('input[name=todate]').val();
 				data.fromdate = fromdate;
 	            data.todate = todate;
@@ -255,7 +256,7 @@ function ajaxTableLoad(is_filter=null){
 <script type="text/javascript">
 	$('.applydatefilter').on('click',function(e){
 		e.preventDefault();
-		var fromdate = $('input[name=fromdate').val();
+		var fromdate = $('input[name=fromdate]').val();
 		var todate = $('input[name=todate]').val();
 		if(!fromdate || !todate){
 			alert("Please Select Date");

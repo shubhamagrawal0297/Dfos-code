@@ -1,4 +1,5 @@
 <?php 
+// error_reporting(1); ini_set('display_errors',1); 
 ?>
 <style type="text/css">
   .select2-dropdown{
@@ -6,7 +7,7 @@
   }
 </style>
 <form class="m-form m-form--fit" method="post" action="<?=site_url();?>admin/user/insert" id="userInsert" novalidate>
-  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
   <input type="hidden" id="user_id_id" name="user_id" value="<?=$user_data->user_id ?? '';?>">
   <input type="hidden" name="user_qrcode" value="<?=$user_data->user_qrcode ?? '';?>">
   <!-- #vipin@12Apr2023 -->

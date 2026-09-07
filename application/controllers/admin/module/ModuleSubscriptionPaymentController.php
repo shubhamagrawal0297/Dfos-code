@@ -25,10 +25,16 @@ class ModuleSubscriptionPaymentController extends CI_Controller
     }
 
     // @maulik@12April2024-#module subscription payment form
+    // #vaptreport - IDOR on Getting Plan Details of Other User's Tenant - tenant ownership enforced below
     public function moduleSubscriptionPayment($subscriptionId)
     {
         $subscriptionData = $this->Sitefunction->fetchData("module_subscriptions", array("id" => $subscriptionId))[0] ?? '';
-        $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $subscriptionData->module_id))[0] ?? '';
+        $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $subscriptionData->module_id ?? 0, "company_id" => $this->company_id))[0] ?? '';
+
+        if (empty($subscriptionData) || empty($moduleData)) {
+            show_404();
+            return;
+        }
 
         $this->data['subscription_id'] = $subscriptionId;
         $this->data['module_data'] = $moduleData;
@@ -38,6 +44,7 @@ class ModuleSubscriptionPaymentController extends CI_Controller
         $this->load->view('module/module_new/module_subscription_payment', $this->data);
     }
 
+    // #vaptreport - IDOR on Getting Plan Details of Other User's Tenant - tenant ownership enforced below
     public function getModuleSubscriptionsPaymentData()
     {
         $draw = $_POST['draw'];
@@ -48,6 +55,32 @@ class ModuleSubscriptionPaymentController extends CI_Controller
         $searchValue = $_POST['search']['value']; // Search value
         $module_id = $_POST['module_id'];
         $subscription_id = $_POST['subscription_id'];
+
+        // Reject if the requested module does not belong to the logged-in user's company/tenant
+        $ownedModule = $this->Sitefunction->fetchData("modules", array("module_id" => $module_id, "company_id" => $this->company_id))[0] ?? '';
+        if (empty($ownedModule)) {
+            echo json_encode(array(
+                "draw" => intval($draw),
+                "iTotalRecords" => 0,
+                "iTotalDisplayRecords" => 0,
+                "data" => array(),
+            ));
+            return;
+        }
+
+        // If a subscription_id is supplied, make sure it belongs to this same module
+        if (!empty($subscription_id)) {
+            $ownedSubscription = $this->Sitefunction->fetchData("module_subscriptions", array("id" => $subscription_id, "module_id" => $module_id))[0] ?? '';
+            if (empty($ownedSubscription)) {
+                echo json_encode(array(
+                    "draw" => intval($draw),
+                    "iTotalRecords" => 0,
+                    "iTotalDisplayRecords" => 0,
+                    "data" => array(),
+                ));
+                return;
+            }
+        }
         // Get total records
         $arg_total = [
             "module_id" => $module_id,
@@ -106,6 +139,7 @@ class ModuleSubscriptionPaymentController extends CI_Controller
         }
         return $result;
     }
+    // #vaptreport - IDOR on Getting Plan Details of Other User's Tenant - tenant ownership enforced below
     public function moduleSubscriptionPaymentStore()
     {
         $module_subscription_id = $this->input->post('subscription_id');
@@ -113,6 +147,21 @@ class ModuleSubscriptionPaymentController extends CI_Controller
         $utr_number = $this->input->post('utr_number');
         $payment_amount = $this->input->post('payment_amount');
         $payment_date = $this->input->post('payment_date');
+
+        // Reject if the posted module does not belong to the logged-in user's company/tenant
+        $ownedModule = $this->Sitefunction->fetchData("modules", array("module_id" => $module_id, "company_id" => $this->company_id))[0] ?? '';
+        if (empty($ownedModule)) {
+            show_404();
+            return;
+        }
+        // Reject if the posted subscription does not belong to that module
+        if (!empty($module_subscription_id)) {
+            $ownedSubscription = $this->Sitefunction->fetchData("module_subscriptions", array("id" => $module_subscription_id, "module_id" => $module_id))[0] ?? '';
+            if (empty($ownedSubscription)) {
+                show_404();
+                return;
+            }
+        }
 
         if(!empty($utr_number) && !empty($payment_amount) && !empty($payment_date)){
             $insert_module_payment_data = array(

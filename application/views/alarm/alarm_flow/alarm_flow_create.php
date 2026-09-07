@@ -62,7 +62,7 @@
             
             <?php $this->load->view("layout/flash_messages"); ?>
             <form id="createFlow" action="<?= site_url()?>admin/alarm/flow/store" method="post" />
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="alarm_workflow_thumb" id="alarm_workflow_thumb" value="">
                 <input type="hidden" name="flowdata" id="flowdata" value="">
                 <input type="hidden" name="alarm_id" value="<?=isset($alarm_id) ? $alarm_id : '';?>">

@@ -39,7 +39,7 @@ $this->load->view("layout/header");
 		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
 			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/mouldStore');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="location_id" value="<?=$location_id;?>">
 				<div class="m-portlet__body">
 					<table id="sample_2" class="table table-bordered resourceTbl">
@@ -88,7 +88,7 @@ $this->load->view("layout/header");
 								</td> -->
 								<td>
 									<?php if(!empty($edit_data->model_image)) : ?>
-										<a href="<?=site_url();?>/uploads/model_image/<?=$edit_data->model_image;?>" target="_blank" rel="noopener noreferrer" >
+										<a href="<?=site_url();?>/uploads/model_image/<?=$edit_data->model_image;?>" target="_blank" >
 											<img src="<?=site_url();?>/uploads/model_image/<?=$edit_data->model_image;?>" width="100px" >
 										</a>
 									<?php endif; ?>
@@ -161,7 +161,7 @@ $this->load->view("layout/header");
 								<td><?=$row->mould_name;?></td>
 								<td>
 								<?php if($qr_code != "") : ?>
-									<a href="<?=$qr_code;?>" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="<?=$qr_code;?>" width="30"></a>
+									<a href="<?=$qr_code;?>" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="<?=$qr_code;?>" width="30"></a>
 								<?php endif; ?>
 								</td>
 								<td><?=$row->sap_code ?? '';?></td>

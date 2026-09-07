@@ -69,7 +69,7 @@
 									<?php $this->load->view("layout/flash_messages"); ?>
 									<form class="m-login__form m-form" action="<?=site_url();?>admin/vendorloginAction" method="post" id="vendorloginForm" novalidate>
 
-										<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 										<div class="form-group"><!-- m-form__group -->
 											<input class="form-control m-input" type="text" placeholder="Enter Vendor Email" name="email" value="" autocomplete="off" required="">
@@ -109,6 +109,7 @@
 										</div>
 									</div>
 									<form class="m-login__form m-form" action="" id="forgotpassForm">
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 										<div class="form-group">
 											<input class="form-control m-input" type="text" placeholder="Email" name="email" id="m_email" autocomplete="off" required="">
 										</div>

@@ -37,7 +37,7 @@
 
 </style>
 <form id="rejectionForm"  action="<?=site_url('admin/things_connect/ThingsConnectReportController/rejectionStore');?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
     <input type="hidden" name="reason_date" value="<?=$reason_date;?>">
     <input type="hidden" name="hours_start" value="<?=$hours_start;?>">

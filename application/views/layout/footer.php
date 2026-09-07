@@ -204,12 +204,114 @@
 
 <script type="text/javascript">
 	var site_url = "<?= site_url(); ?>";
+
+	//@bhavesh@19032026#newvapt2026 - CSRF token for ajax requests
+	// Robust Universal CSRF Token Injection
+	(function() {
+		// var csrfName = '<?= $this->security->get_csrf_token_name(); ?>';
+		// var csrfCookieName = '<?= $this->config->item("csrf_cookie_name"); ?>';
+
+		var csrfName = '<?= $this->config->item("csrf_token_name"); ?>';
+		var csrfCookieName = '<?= $this->config->item("csrf_cookie_name"); ?>';
+		
+		function getCsrfHash() {
+			var match = document.cookie.match(new RegExp('(^|;\\s*)' + csrfCookieName + '=([^;]+)'));
+			return match ? decodeURIComponent(match[2]) : '<?= $this->security->get_csrf_hash(); ?>';
+		}
+
+		function applyCsrfToPostData(data, hash) {
+			if (typeof FormData !== 'undefined' && data instanceof FormData) {
+				if (typeof data.delete === 'function') {
+					data.delete(csrfName);
+				}
+				data.append(csrfName, hash);
+				return data;
+			}
+
+			if (Array.isArray(data)) {
+				data = data.filter(function(item) {
+					return item.name !== csrfName;
+				});
+				data.push({name: csrfName, value: hash});
+				return data;
+			}
+
+			if (typeof data === 'string') {
+				var parts = data ? data.split('&') : [];
+				var encodedName = encodeURIComponent(csrfName) + '=';
+				parts = parts.filter(function(part) {
+					return part.indexOf(csrfName + '=') !== 0 && part.indexOf(encodedName) !== 0;
+				});
+				parts.push(encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash));
+				return parts.join('&');
+			}
+
+			if (typeof data === 'object' && data !== null) {
+				data[csrfName] = hash;
+			}
+
+			return data;
+		}
+
+		window.getCsrfHash = getCsrfHash;
+		window.applyCsrfToPostData = applyCsrfToPostData;
+
+		console.log("[CSRF] Protector Loaded at: " + new Date().toLocaleTimeString());
+
+		// Hook Fetch API (Catches native modern calls)
+		var originalFetch = window.fetch;
+		window.fetch = function() {
+			var args = Array.from(arguments);
+			var init = args[1];
+			if (init && init.method && init.method.toUpperCase() === 'POST') {
+				var hash = getCsrfHash();
+				if (init.body instanceof FormData) {
+					init.body = applyCsrfToPostData(init.body, hash);
+				} else if (typeof init.body === 'string') {
+					try {
+						var obj = JSON.parse(init.body);
+						obj[csrfName] = hash;
+						init.body = JSON.stringify(obj);
+					} catch (e) {
+						init.body = applyCsrfToPostData(init.body, hash);
+					}
+				}
+			}
+			return originalFetch.apply(this, args);
+		};
+
+		// 3. Hook XMLHttpRequest (Direct XHR)
+		var originalSend = XMLHttpRequest.prototype.send;
+		XMLHttpRequest.prototype.send = function(body) {
+			// This is just a placeholder to ensure XHR starts being tracked
+			return originalSend.apply(this, arguments);
+		};
+	})();
+	//@bhavesh@19032026#newvapt2026 - End
 </script>
 
 <!--begin::Base Scripts -->
 <script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
 <!--end::Base Scripts -->
+<script type="text/javascript">
+	// Hook jQuery AJAX after vendors.bundle.js loads jQuery
+	if (typeof jQuery !== 'undefined' && typeof window.applyCsrfToPostData === 'function' && typeof window.getCsrfHash === 'function') {
+		var csrfName = '<?= $this->config->item("csrf_token_name"); ?>';
+		jQuery.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+			var method = (options.type || options.method || '').toLowerCase();
+			if (method === 'post') {
+				var hash = window.getCsrfHash();
+				if (options.data === undefined || options.data === null) {
+					options.data = encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash);
+				} else {
+					options.data = window.applyCsrfToPostData(options.data, hash);
+				}
+			}
+		});
+		console.log("[CSRF] jQuery Hooks Injected");
+	}
+</script>
 <!--begin::Page Snippets -->
 <script src="<?= site_url(); ?>assets/app/js/dashboard.js" type="text/javascript"></script>
 <!--end::Page Snippets -->
@@ -716,3 +818,15 @@
 	})();
 </script>
 <!-- end -->
+<?php
+//@mitesh@31082026#Announcements
+$sessionUser = $this->session->userdata("is_user_logged_in");
+$isLoggedIn = is_array($sessionUser) && !empty($sessionUser['USER_ID']);
+$isAnnouncementAdminPage = strpos((string) uri_string(), 'admin/settings/announcements') !== false;
+if ($isLoggedIn) {
+    $this->load->view('layout/announcement_popup', [
+        'ann_auto_popup' => !$isAnnouncementAdminPage,
+        'ann_module_popup_id' => function_exists('consume_module_announcement_popup') ? consume_module_announcement_popup() : 0,
+    ]);
+}
+?>
