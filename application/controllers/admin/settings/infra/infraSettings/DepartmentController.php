@@ -84,6 +84,9 @@ class DepartmentController extends CI_Controller {
         
         $insertData = $_POST;
 
+        unset($insertData['csrf_token']);
+        unset($insertData['ci_csrf_token']);
+
 // echo "<pre>";print_r($insertData);exit();
 
         if(isset($_POST['area_owner'])){

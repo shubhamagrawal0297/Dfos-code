@@ -167,8 +167,7 @@ class CompanyController extends CI_Controller {
             $data['edit_data'] = $edit_data;
             $data['company_id'] = $company_id;
             $company_admindata = $this->CompanyModel->getCompanyAdminDetail($company_id);
-            $password_de = $this->Sitefunction->decrypt($company_admindata->password);
-            $company_admindata->password = $password_de;
+            //@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash and can't be decrypted; unused by views/company/job/job_list.php anyway
             $data['company_admindata'] = $company_admindata;
         }
         $data['company_list'] = $this->CompanyModel->getCompanyList("companies");
@@ -325,7 +324,7 @@ class CompanyController extends CI_Controller {
 
             if($company_id)
             {
-                $password_en = $this->Sitefunction->encrypt($password);
+                $password_en = $this->Sitefunction->hashPassword($password);
 
                 $insert_admin = array(
                     "company_id"=>$company_id,
@@ -492,16 +491,21 @@ class CompanyController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
         $insert_admin = array(
             "company_id"=>$company_id,
             "firstname"=>$firstname,
             "lastname"=>$lastname,
             "email"=>$email,
-            "password"=>$password_en,
             "user_role"=>2,
             "user_status"=>0,
         );
+        if ($password) {
+            $insert_admin["password"] = $this->Sitefunction->hashPassword($password);
+        } elseif (!$id) {
+            $this->session->set_flashdata('error', 'Please fill all field.');
+            redirect($_SERVER['HTTP_REFERER']);
+            return;
+        }
         if($id){
             $insert_company['updated_at'] = CURRENT_DATETIME;
             $user_id = $this->Sitefunction->updateData("users","user_id",$company_admin_id,$insert_admin);
@@ -549,6 +553,17 @@ class CompanyController extends CI_Controller {
         $schedule_fun_status = $this->input->get("schedule_fun_status");  
         $data = array("updated_at"=>CURRENT_DATETIME,"is_schedule_fun"=>$schedule_fun_status);
         $this->Sitefunction->updateData("companies","company_id",$company_id,$data);
+        $this->session->set_flashdata('success', 'Company Updated.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    //@kiran@18082026#mobileOtpLogin - Enable/Disable mobile OTP login (1 = enable, default 0)
+    public function changeMobileOtpLoginStatus(){
+        $company_id = $this->input->get("company_id");
+        $otp_login_status = (int) $this->input->get("otp_login_status");
+        $otp_login_status = $otp_login_status === 1 ? 1 : 0;
+        $data = array("updated_at" => CURRENT_DATETIME, "is_mobile_otp_login" => $otp_login_status);
+        $this->Sitefunction->updateData("companies", "company_id", $company_id, $data);
         $this->session->set_flashdata('success', 'Company Updated.');
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -684,7 +699,9 @@ class CompanyController extends CI_Controller {
     }
     // delete company wise all data 
     public function deleteCompanyData(){
-
+        
+        return false; //@kiran@31082026#deleteCompanyData - Disable delete company data functionality
+        
         //Validate CSRF token
         //validateCsrf("custom_csrf_token_company_list"); //@mitesh@29102024
         
@@ -1468,8 +1485,8 @@ class CompanyController extends CI_Controller {
             $data['edit_data'] = $edit_data;
             $data['company_id'] = $company_id;
             $company_admindata = $this->CompanyModel->getCompanyAdminDetail($company_id);
-            $password_de = $this->Sitefunction->decrypt($company_admindata->password);
-            $company_admindata->password = $password_de;
+            //@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash; never expose it to the view, admin must re-enter a password on every edit
+            $company_admindata->password = '';
             $data['company_admindata'] = $company_admindata;
              // echo "<pre>";print_r($data['edit_data']);exit();
         }
@@ -1552,6 +1569,15 @@ class CompanyController extends CI_Controller {
         redirect($_SERVER['HTTP_REFERER']);
     }
     // end@kiran
+
+    public function changeInsightStatus(){
+        $company_id = $this->input->get("company_id");
+        $insight_status = $this->input->get("insight_status");  
+        $data = array("updated_at"=>CURRENT_DATETIME,"dashboard_insight_status"=>$insight_status);
+        $this->Sitefunction->updateData("companies","company_id",$company_id,$data);
+        $this->session->set_flashdata('success', 'Company Updated.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
 
 }
 

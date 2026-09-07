@@ -355,7 +355,7 @@ Class FormViaFormMainModel extends CI_Model
     }
     
     public function getMainFieldOptionsApi($fvf_main_field_id){
-        $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,fvf_main_field_option_value,fvfmain_optionworkflow_users,is_notok_flag,fvf_main_field_option_image,is_option_remark_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination");
+        $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,fvf_main_field_option_value,fvfmain_optionworkflow_users,is_notok_flag,fvf_main_field_option_image,is_option_remark_required,IFNULL(is_option_attachment_required,0) as is_option_attachment_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination"); //@mitesh@11082026#AttachmentAtOptionLevel - include option attachment flag for API/mobile consumers
         $this->db->where("fvf_main_field_id",$fvf_main_field_id);
         $this->db->where("deleted_at", '0000-00-00 00:00:00');//@kiran@02052025
         $res = $this->db->get($this->table_form_via_form_main_field_options);
@@ -2851,14 +2851,24 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->where("flowdata !=", "");
         $this->db->where("fvf_main_form_name !=", "");
         $this->db->where("is_secondary", 0);
+
+        //@mitesh@12022026#For-HeroHMCLUser
+        if(isset($array_arg['department']) && $array_arg['department'] == "HMCL"){
+            $this->db->where_not_in("workflow_approve_status ", [2,3]); //2=Draft,3=Reject
+        }
+
+        if($this->user_role == 3 || $this->user_role == 5){ #3=Normal User, 5=Normal Admin
+            $this->db->where("workflow_approve_status !=", 12);#12 = Clonned from library
+        }
         
         // Use a direct condition for the clone reference ID
         $this->db->where("clone_reference_id", $reference_form_id);
 
         // Filter by user role, restrict if not company admin
         //@kiran@22112024-Hidden workflow display for IT admin
+        //@mitesh@29052026#WorkflowHoldStatus - Hold (14) works like Hidden (8) in workflow listing
         if ($array_arg['user_role'] != 2 && $array_arg['user_role'] !=7) {
-            $this->db->where("workflow_approve_status !=", 8);
+            $this->db->where_not_in("workflow_approve_status", [8, 14]); // 8=Hidden, 14=Hold
         }
 
         // Apply sorting based on 'created_at' if sort order is specified
@@ -3535,6 +3545,23 @@ Class FormViaFormMainModel extends CI_Model
     }
     //end@kiran@05022026
 
+    //@mitesh@09022026#WorflowVersioning
+    public function isPreviousVesrionRejected($form_id)
+    {
+        $this->db->select('workflow_approve_status');
+        $this->db->from($this->table_form_via_form_main_forms);
+        $this->db->where('clone_reference_id', $form_id);
+        $this->db->order_by('fvf_main_form_id', 'DESC');
+        $this->db->limit(1);
+        $query = $this->db->get();
+        $data = $query->row();
+
+        if($data && $data->workflow_approve_status == 2){
+            return 1;
+        }else{
+            return 0;
+        }
+    }
     //@kiran@07042026#ncformoptionwise - Get all sections of a form
     public function get_nc_forms($array_arg)
     {

@@ -437,6 +437,16 @@ if (!empty($main_form)) {
                     ]);
                 }
                 ?>
+                <?php
+                //@mitesh17032026#PQCSLinkage
+                if (!empty($main_form->lastAuditData->linked_pqcs_forms)) {
+                    $forms = explode(',', $main_form->lastAuditData->linked_pqcs_forms);
+
+                    foreach ($forms as $form) {
+                        echo '<strong>Linked PQCS </strong>' . trim($form) . '<br>';
+                    }
+                }
+                ?>
             </span>
             <?php
             if ($main_form->activity_tabstatus_code) {

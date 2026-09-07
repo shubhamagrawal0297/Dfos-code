@@ -621,6 +621,11 @@ class ModuleController extends CI_Controller
             )
         );
 
+        //@mitesh@01092026#Announcements - show module-scoped popup after module selection
+        if (function_exists('enable_module_announcement_popup')) {
+            enable_module_announcement_popup($module_id);
+        }
+
         redirect($url);
     }
     public function moduleAggregatorDashboard()

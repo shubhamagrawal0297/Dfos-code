@@ -148,7 +148,8 @@ $font_color = "#45464E";
 				border-radius: 50% !important;
 				overflow: visible;
 			}
-			.header-home-btn__wrap .la-home {
+			.header-home-btn__wrap .la-home,
+			.header-home-btn__wrap .la-bullhorn {
 				font-size: 22px !important;
 				color: #6366F1 !important;
 				line-height: 1 !important;
@@ -319,7 +320,8 @@ $font_color = "#45464E";
 					max-height: 40px !important;
 					border-radius: 50% !important;
 				}
-				.header-home-btn__wrap .la-home {
+				.header-home-btn__wrap .la-home,
+				.header-home-btn__wrap .la-bullhorn {
 					font-size: 22px !important;
 				}
 				.raise_ticket {
@@ -669,6 +671,13 @@ $font_color = "#45464E";
 											</a>
 										</li>
 										<?php endif; ?>
+										<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" id="annHeaderItem">
+											<a href="javascript:void(0)" class="m-nav__link header-ann-btn" id="annHeaderToggle" title="Announcements">
+												<span class="header-home-btn__wrap">
+													<i class="la la-bullhorn"></i>
+												</span>
+											</a>
+										</li>
 										<!-- end -->
 										 
 										<!-- @maulik@09102024 - ##hide icons: cart,setting,modules icon -->

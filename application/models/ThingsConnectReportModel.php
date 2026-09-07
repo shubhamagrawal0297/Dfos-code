@@ -75,17 +75,11 @@ Class ThingsConnectReportModel extends CI_Model
         // echo "<pre>";print_r($arg);exit;
         $this->db->select("p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working),' - ',TIME(p.endtime_working)) AS hours,CONCAT(DATE(p.report_date), ' - ', TIME(p.report_time)) AS report_date_time,p.machine_id,p.machine_name,ROUND(SUM(p.uptime)) AS uptime,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN ROUND(SUM(p.available_minutes)) ELSE 0 end) AS available_minutes,ROUND(SUM(p.available_minutes)) AS hour_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,ROUND(SUM(p.downtime) - SUM(p.npa)) AS downtime,p.starttime_working,p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan (',ROUND(SUM(p.available_minutes)),' mins)') end) AS model_name");
         $this->db->from($arg['tablename']." AS p");
-        // $this->db->where("p.shift_date", $arg['fromdate']);
 
         $this->db->where("(p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."')");
 
-        // $this->db->having("available_minutes > ",0);
-        // $this->db->where("p.machine_id",explode(",",$arg['resource_id']));
-        // print_r(implode(",", $arg['resource_id']));
         $resource_ids = implode(",", $arg['resource_id']);
         $this->db->where('(p.machine_id IN('.$resource_ids.'))');  // This is the WHERE clause
-
-        // $this->db->where_in('p.machine_id', $arg['resource_id']);  // This is the WHERE clause
 
         $this->db->having("(hour_minutes > 0)");
 
@@ -1679,6 +1673,25 @@ Class ThingsConnectReportModel extends CI_Model
         }
         return $data;
     }
+    /**
+     * Split data_model_1.line_name into section + display line name.
+     * Underscore format (existing): PSC_Assembly_Line_7 → PSC | Assembly Line 7
+     * Space format (same mapping):  PSC Assembly Line 9 → PSC | Assembly Line 9
+     */
+    private function getPiclSectionLineNameSelect(){
+        return "CASE
+                    WHEN LOCATE('_', line_name) > 0 THEN SUBSTRING_INDEX(line_name, '_', 1)
+                    ELSE SUBSTRING_INDEX(TRIM(line_name), ' ', 1)
+                END AS section,
+                CASE
+                    WHEN LOCATE('_', line_name) > 0 THEN REPLACE(
+                        SUBSTRING(line_name, LENGTH(SUBSTRING_INDEX(line_name, '_', 1)) + 2),
+                        '_', ' '
+                    )
+                    ELSE TRIM(SUBSTRING(TRIM(line_name), LENGTH(SUBSTRING_INDEX(TRIM(line_name), ' ', 1)) + 2))
+                END AS line_name";
+    }
+
     public function productionDataReportData($arg){
         $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
         $todate = !empty($arg['todate']) ? $arg['todate'] : '';
@@ -1745,6 +1758,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $idSelect = $isTotal ? "" : "id,";
         $idLossSelect = $isTotal ? "" : "id,";
+        $sectionLineSelect = $this->getPiclSectionLineNameSelect();
 
         $sql = "
             WITH scan_data AS
@@ -1753,11 +1767,7 @@ Class ThingsConnectReportModel extends CI_Model
                     {$idSelect}
                     cus_shift,
                     line_id,
-                    SUBSTRING_INDEX(line_name, '_', 1) AS section,
-                    REPLACE(
-                        SUBSTRING(line_name, LENGTH(SUBSTRING_INDEX(line_name, '_', 1)) + 2),
-                        '_', ' '
-                    ) AS line_name,
+                    {$sectionLineSelect},
                     wip_label_mould_name AS model,
                     customer_label_customer_label AS customer_label,
                     customer_label_created_at AS scan_time,

@@ -1373,7 +1373,7 @@ $this->load->view("layout/header");
                             <div class="row col-md-12">
                                 <div class="col-md-12">
                                     <label class="form-label">Api URL<span id="alert">*</span></label>
-                                    <input class="form-control m-input" type="text" placeholder="" name="api_url[]" value="https://www.nrvdesignx.com/polistapi/polistapi.php" required="">
+                                    <input class="form-control m-input" type="text" placeholder="" name="api_url[]" value=" required="">
                                     <button type="button" class="btn btn-success mt-2 mb-3" onclick="return fetchApiData(this)">Fetch Data</button>
                                 </div>
                                 <div class="col-md-12 mt-2"> 

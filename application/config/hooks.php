@@ -12,7 +12,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 |
 */
 // for mandatory password change #vipin@24Apr2024
-$hook['post_controller'] = array(
+// Run before the page renders so the alert still shows in the same browser window
+$hook['post_controller_constructor'][] = array(
     'class'    => 'Post_controller_check_password',
     'function' => 'check_password_compulsion',
     'filename' => 'post_controller_check_password.php',
@@ -41,6 +42,14 @@ $hook['post_controller_constructor'][] = array(
     'class'    => 'SecurityHook',
     'function' => 'handleSecurity',
     'filename' => 'SecurityHook.php',
+    'filepath' => 'hooks'
+);
+
+//@mitesh@24082026#hideFromSidebar - Redirect back if hidden sidebar screens are opened via direct URL
+$hook['post_controller_constructor'][] = array(
+    'class'    => 'HideFromSidebarDirectAccess',
+    'function' => 'enforce',
+    'filename' => 'HideFromSidebarDirectAccess.php',
     'filepath' => 'hooks'
 );
 

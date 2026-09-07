@@ -67,8 +67,7 @@ class LoginController extends CI_Controller
             die();
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
-        $res = $this->CommonConnectionModel->login_admin($email, $password_en);
+        $res = $this->CommonConnectionModel->login_admin($email, $password);
         // echo "<pre>";print_r($res);exit;
 
 
@@ -485,10 +484,10 @@ class LoginController extends CI_Controller
             if ($matchdata->num_rows() > 0) {
 
                 $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                $password = $this->Sitefunction->encrypt($password);
-                if($currentPassword != $password) //@mitesh@28102024
+                //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
+                if(!$this->Sitefunction->verifyPassword($password, $currentPassword)) //@mitesh@28102024
                 {
-                    $update_pass = array("password" => $password);
+                    $update_pass = array("password" => $this->Sitefunction->hashPassword($password));
                     $update_pass['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
                     $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_pass);
                     $this->session->set_flashdata('success', 'Password changed Successfully.');
@@ -630,7 +629,7 @@ class LoginController extends CI_Controller
                 }
 
                 if ($company_id) {
-                    $password_en = $this->Sitefunction->encrypt($password);
+                    $password_en = $this->Sitefunction->hashPassword($password);
 
                     $insert_admin = array(
                         "company_id" => $company_id,
