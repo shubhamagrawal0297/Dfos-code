@@ -1,4 +1,7 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 //@kiran@24022026#newvapt2026 - Created by Kiran-Designx
 class UserNewController extends CI_Controller
 {

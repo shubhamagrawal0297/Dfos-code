@@ -1,6 +1,8 @@
 <?php
 //@kiran@25042025 - Feature - 382122 - Route card view button in DFOS phone app - API
-if (! defined('BASEPATH')) exit('No direct script access allowed');
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 

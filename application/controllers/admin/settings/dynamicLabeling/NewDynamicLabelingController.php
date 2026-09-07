@@ -1,4 +1,7 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 /* This controller is used for dynamic labelling for website level and module label 
 *    Created By: Vipin
 *    Created On: 19oct2023
