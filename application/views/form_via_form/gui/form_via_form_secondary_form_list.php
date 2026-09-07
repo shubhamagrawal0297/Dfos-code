@@ -297,6 +297,7 @@
             </div>
             <div class="modal-body sf-formname-modal__body">
                 <form method="post" id="form_name_edit">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="form_id">
                     <div class="sf-formname-modal__field">
                         <label class="clone-text" for="formName">Form Name</label>
@@ -306,7 +307,7 @@
                     </div>
                     <div class="sf-formname-modal__footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="Submit" class="btn btn-success continue1">Submit</button>
+                        <button type="button" class="btn btn-success continue1">Submit</button>
                     </div>
                 </form>
             </div>
@@ -680,6 +681,9 @@
     }
 
     //@gunjan@09072024- Update form name with model
+    $(document).on('submit', '#form_name_edit', function(e) {
+        e.preventDefault();
+    });
     $(document).on('click', '.continue1', function(e) {
         e.preventDefault();
         var fvf_main_form_id = $('#formId').val();
