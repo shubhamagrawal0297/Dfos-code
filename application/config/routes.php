@@ -4047,6 +4047,9 @@ $route['admin/form_via_form/main/pqcs/confirmation'] = "admin/form_via_form/Form
 //@mitesh@22082026#QavChecklistOptionBulkUpdate
 $route['admin/formviaform/qav-checklist/bulk-update-options'] = "admin/form_via_form/QavChecklistOptionBulkUpdateController/bulkUpdateOptions";
 
+//@mitesh@07092026#GeneralHighlightsOptionBulkUpdate
+$route['admin/formviaform/general-highlights/bulk-update-options'] = "admin/form_via_form/GeneralHighlightsOptionBulkUpdateController/bulkUpdateOptions";
+
 //@mitesh@26082026#QavChecklistTraceabilityQuestionBulkUpdate
 $route['admin/formviaform/qav-checklist/bulk-add-traceability-questions'] = "admin/form_via_form/QavChecklistTraceabilityQuestionBulkUpdateController/bulkAddQuestions";
 
