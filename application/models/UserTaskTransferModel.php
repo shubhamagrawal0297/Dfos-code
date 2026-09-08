@@ -13,6 +13,8 @@ class UserTaskTransferModel extends CI_Model
     const DELETED_AT_ACTIVE = '0000-00-00 00:00:00';
     const COMPANY_ADMIN_ROLE = 2;
 
+    private $scopedFormIds = null;
+
     public function __construct()
     {
         parent::__construct();
@@ -162,17 +164,82 @@ class UserTaskTransferModel extends CI_Model
         return $this->db->get()->result();
     }
 
-    public function previewTransfer($fromUserId, $toUserId, $transferType, $moduleId)
+    public function getMainFormsForModules($moduleIds)
     {
-        return $this->runTransfer($fromUserId, $toUserId, $transferType, $moduleId, true);
+        $moduleIds = $this->normalizeModuleIds($moduleIds);
+        if (empty($moduleIds)) {
+            return array();
+        }
+
+        $this->db->select('fvf_main_form_id, fvf_main_form_name, module_id');
+        $this->db->from('form_via_form_main_forms');
+        $this->db->where_in('module_id', $moduleIds);
+        $this->db->where('deleted_at', self::DELETED_AT_ACTIVE);
+        $this->applyMainFormOnlyFilter();
+        $this->db->order_by('created_at', 'DESC');
+
+        return $this->db->get()->result();
     }
 
-    public function executeTransfer($fromUserId, $toUserId, $transferType, $moduleId, $companyId, $transferredBy)
+    public function getValidTransferForms($moduleIds, $formIds)
+    {
+        $requestedIds = $this->normalizeFormIds($formIds);
+        if (empty($requestedIds)) {
+            return array();
+        }
+
+        $rows = $this->getMainFormsForModules($moduleIds);
+        $byId = array();
+        foreach ($rows as $row) {
+            $byId[(int) $row->fvf_main_form_id] = $row;
+        }
+
+        $ordered = array();
+        foreach ($requestedIds as $formId) {
+            if (!isset($byId[$formId])) {
+                return array();
+            }
+            $ordered[] = $byId[$formId];
+        }
+
+        return $ordered;
+    }
+
+    public function expandFormIdsForModule($moduleId, $selectedFormIds)
+    {
+        $selectedIds = $this->normalizeFormIds($selectedFormIds);
+        if (empty($selectedIds)) {
+            return array();
+        }
+
+        $this->db->select('fvf_main_form_id');
+        $this->db->from('form_via_form_main_forms');
+        $this->db->where('module_id', (int) $moduleId);
+        $this->db->where('deleted_at', self::DELETED_AT_ACTIVE);
+        $this->db->group_start();
+        $this->db->where_in('fvf_main_form_id', $selectedIds);
+        $this->db->or_where_in('linked_main_form', $selectedIds);
+        $this->db->group_end();
+
+        $ids = array();
+        foreach ($this->db->get()->result() as $row) {
+            $ids[(int) $row->fvf_main_form_id] = (int) $row->fvf_main_form_id;
+        }
+
+        return array_values($ids);
+    }
+
+    public function previewTransfer($fromUserId, $toUserId, $transferType, $moduleId, $formIds = array())
+    {
+        return $this->runTransfer($fromUserId, $toUserId, $transferType, $moduleId, true, $formIds);
+    }
+
+    public function executeTransfer($fromUserId, $toUserId, $transferType, $moduleId, $companyId, $transferredBy, $formIds = array())
     {
         $this->db->trans_begin();
 
         try {
-            $result = $this->runTransfer($fromUserId, $toUserId, $transferType, $moduleId, false);
+            $result = $this->runTransfer($fromUserId, $toUserId, $transferType, $moduleId, false, $formIds);
             if (empty($result['ok'])) {
                 $this->db->trans_rollback();
                 $this->insertLog($fromUserId, $toUserId, $transferType, $moduleId, $companyId, $transferredBy, $result, self::STATUS_FAILED, $result['message']);
@@ -204,12 +271,13 @@ class UserTaskTransferModel extends CI_Model
         }
     }
 
-    private function runTransfer($fromUserId, $toUserId, $transferType, $moduleId, $dryRun)
+    private function runTransfer($fromUserId, $toUserId, $transferType, $moduleId, $dryRun, $formIds = array())
     {
         $fromUserId = (int) $fromUserId;
         $toUserId = (int) $toUserId;
         $moduleId = (int) $moduleId;
         $includeActivities = ($transferType === self::TYPE_TTM_AND_ACTIVITIES);
+        $this->setFormScope($moduleId, $formIds);
 
         $validationError = $this->validateTransferUsers($fromUserId, $toUserId, $moduleId);
         if ($validationError !== '') {
@@ -359,6 +427,65 @@ class UserTaskTransferModel extends CI_Model
         return array_values($ids);
     }
 
+    private function normalizeFormIds($formIds)
+    {
+        $ids = array();
+        foreach ((array) $formIds as $formId) {
+            $formId = (int) $formId;
+            if ($formId > 0) {
+                $ids[$formId] = $formId;
+            }
+        }
+
+        return array_values($ids);
+    }
+
+    private function applyMainFormOnlyFilter()
+    {
+        $this->db->group_start();
+        $this->db->where('linked_main_form IS NULL', null, false);
+        $this->db->or_where('linked_main_form', 0);
+        $this->db->or_where('linked_main_form', '');
+        $this->db->group_end();
+    }
+
+    private function setFormScope($moduleId, $formIds)
+    {
+        $formIds = $this->normalizeFormIds($formIds);
+        if (empty($formIds)) {
+            $this->scopedFormIds = null;
+            return;
+        }
+
+        $this->scopedFormIds = $this->expandFormIdsForModule($moduleId, $formIds);
+    }
+
+    private function formInScopeSql($column)
+    {
+        if ($this->scopedFormIds === null) {
+            return '';
+        }
+        if (empty($this->scopedFormIds)) {
+            return ' AND 1 = 0';
+        }
+
+        $ids = implode(',', array_map('intval', $this->scopedFormIds));
+        return ' AND ' . $column . ' IN (' . $ids . ')';
+    }
+
+    private function subFormParentScopeSql($subFormIdColumn)
+    {
+        if ($this->scopedFormIds === null) {
+            return '';
+        }
+        if (empty($this->scopedFormIds)) {
+            return ' AND 1 = 0';
+        }
+
+        $ids = implode(',', array_map('intval', $this->scopedFormIds));
+        return ' AND ' . $subFormIdColumn . ' IN (SELECT sf.fvf_sub_form_id FROM form_via_form_sub_forms sf WHERE sf.fvf_main_form_id IN (' . $ids . '))';
+    }
+
     private function transferPendingNcAnswers($fromUserId, $toUserId, $moduleId, $dryRun)
     {
         $hasAnswerNcApprovers = $this->db->field_exists('answer_nc_approvers', 'form_via_form_main_audit_answers');
@@ -375,6 +502,7 @@ class UserTaskTransferModel extends CI_Model
             AND ans.deleted_at = ?
             AND ans.is_nc_marked = 1
             AND ans.task_status != 2
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             AND (
                 ans.task_responsibility_id = ?
                 OR FIND_IN_SET(?, REPLACE(IFNULL(ans.workflow_userids, ''), ' ', '')) != 0
@@ -424,7 +552,8 @@ class UserTaskTransferModel extends CI_Model
             AND sa.deleted_at = ?
             AND sans.is_nc_marked = 1
             AND sans.task_status != 2
-            AND sans.task_responsibility_id = ?";
+            AND sans.task_responsibility_id = ?
+            {$this->subFormParentScopeSql('sa.fvf_sub_form_id')}";
 
         $rows = $this->db->query($sql, array($moduleId, self::DELETED_AT_ACTIVE, $fromUserId))->result();
         if ($dryRun || empty($rows)) {
@@ -451,6 +580,7 @@ class UserTaskTransferModel extends CI_Model
             INNER JOIN form_via_form_main_forms f ON f.fvf_main_form_id = st.form_id
             WHERE f.module_id = ?
             AND f.deleted_at = ?
+            {$this->formInScopeSql('st.form_id')}
             AND st.ifblock_users IS NOT NULL
             AND st.ifblock_users != ''
             AND FIND_IN_SET(?, REPLACE(st.ifblock_users, ' ', '')) != 0";
@@ -483,6 +613,7 @@ class UserTaskTransferModel extends CI_Model
             FROM form_via_form_main_forms
             WHERE module_id = ?
             AND deleted_at = ?
+            {$this->formInScopeSql('fvf_main_form_id')}
             AND {$column} IS NOT NULL
             AND {$column} != ''
             AND FIND_IN_SET(?, REPLACE({$column}, ' ', '')) != 0";
@@ -514,6 +645,7 @@ class UserTaskTransferModel extends CI_Model
             FROM form_via_form_sub_forms
             WHERE module_id = ?
             AND deleted_at = ?
+            {$this->formInScopeSql('fvf_main_form_id')}
             AND assigned_users IS NOT NULL
             AND assigned_users != ''
             AND FIND_IN_SET(?, REPLACE(assigned_users, ' ', '')) != 0";
@@ -562,6 +694,7 @@ class UserTaskTransferModel extends CI_Model
             AND ans.deleted_at = ?
             AND ans.is_nc_marked = 1
             AND ans.task_status = 2
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             {$remarkFilter}
             {$ncApproverWhere}
             AND FIND_IN_SET(?, REPLACE(IFNULL(ans.answer_nc_approvers, ''), ' ', '')) != 0";
@@ -594,6 +727,7 @@ class UserTaskTransferModel extends CI_Model
             INNER JOIN form_via_form_main_forms f ON f.fvf_main_form_id = s.fvf_main_form_id
             WHERE f.module_id = ?
             AND f.deleted_at = ?
+            {$this->formInScopeSql('s.fvf_main_form_id')}
             AND s.fvf_section_users IS NOT NULL
             AND s.fvf_section_users != ''
             AND FIND_IN_SET(?, REPLACE(s.fvf_section_users, ' ', '')) != 0";
@@ -627,6 +761,7 @@ class UserTaskTransferModel extends CI_Model
             WHERE f.module_id = ?
             AND f.deleted_at = ?
             AND p.deleted_at = ?
+            {$this->formInScopeSql('p.form_id')}
             AND p.approver_id = ?";
 
         $rows = $this->db->query($sql, array($moduleId, self::DELETED_AT_ACTIVE, self::DELETED_AT_ACTIVE, $fromUserId))->result();
@@ -652,6 +787,7 @@ class UserTaskTransferModel extends CI_Model
             WHERE a.module_id = ?
             AND a.deleted_at = ?
             AND a.approve_status = 0
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             AND a.approver_id = ?";
         $auditRows = $this->db->query($auditSql, array($moduleId, self::DELETED_AT_ACTIVE, $fromUserId))->result();
         $count += count($auditRows);
@@ -674,6 +810,7 @@ class UserTaskTransferModel extends CI_Model
             WHERE a.module_id = ?
             AND a.deleted_at = ?
             AND a.approve_status = 0
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             AND ap.approver_id = ?
             AND (ap.approve_status = 0 OR ap.approve_status IS NULL)";
         $seqRows = $this->db->query($seqSql, array($moduleId, self::DELETED_AT_ACTIVE, $fromUserId))->result();
@@ -702,6 +839,7 @@ class UserTaskTransferModel extends CI_Model
             WHERE a.module_id = ?
             AND a.deleted_at = ?
             AND a.approve_status = 0
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             AND a.audit_approvers IS NOT NULL
             AND a.audit_approvers != ''
             AND FIND_IN_SET(?, REPLACE(a.audit_approvers, ' ', '')) != 0";
@@ -738,6 +876,7 @@ class UserTaskTransferModel extends CI_Model
                 FROM form_via_form_main_audits a
                 WHERE a.module_id = ?
                 AND a.deleted_at = ?
+                {$this->formInScopeSql('a.fvf_main_form_id')}
                 AND a.area_id > 0
             )";
 
@@ -781,6 +920,7 @@ class UserTaskTransferModel extends CI_Model
             FROM form_via_form_main_audits a
             WHERE a.module_id = ?
             AND a.deleted_at = ?
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             AND a.user_id = ?";
 
         $rows = $this->db->query($sql, array($moduleId, self::DELETED_AT_ACTIVE, $fromUserId))->result();

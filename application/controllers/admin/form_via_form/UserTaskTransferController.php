@@ -33,7 +33,6 @@ class UserTaskTransferController extends CI_Controller
             'from_users' => array(),
             'to_users' => array(),
             'modules' => $this->UserTaskTransferModel->getFormViaFormModules($this->company_id),
-            'transfer_types' => $this->UserTaskTransferModel->getTransferTypes(),
             'logs' => $this->UserTaskTransferModel->getLogs($this->company_id),
             'preview_url' => site_url('admin/formviaform/task-transfer/preview'),
             'store_url' => site_url('admin/formviaform/task-transfer/store'),
@@ -54,10 +53,22 @@ class UserTaskTransferController extends CI_Controller
             return;
         }
 
+        $targetForms = $this->resolveTargetForms($targetModules['module_ids']);
+        if ($targetForms['error'] !== '') {
+            $this->jsonError($targetForms['error']);
+            return;
+        }
+
         $fromUserId = (int) $this->input->post('from_user_id');
         $toUserId = (int) $this->input->post('to_user_id');
-        $transferType = $this->sanitizeTransferType($this->input->post('transfer_type'));
-        $result = $this->previewAcrossModules($fromUserId, $toUserId, $transferType, $targetModules['modules']);
+        $transferType = UserTaskTransferModel::TYPE_TTM_ONLY;
+        $result = $this->previewAcrossModules(
+            $fromUserId,
+            $toUserId,
+            $transferType,
+            $targetModules['modules'],
+            $targetForms['form_ids']
+        );
 
         $this->output
             ->set_content_type('application/json')
@@ -77,6 +88,7 @@ class UserTaskTransferController extends CI_Controller
                     'message' => $targetModules['error'],
                     'from_users' => array(),
                     'to_users' => array(),
+                    'forms' => array(),
                 )));
             return;
         }
@@ -90,6 +102,7 @@ class UserTaskTransferController extends CI_Controller
                 'module_names' => $this->moduleNames($targetModules['modules']),
                 'from_users' => $this->UserTaskTransferModel->getFromUsersForModules($this->company_id, $moduleIds),
                 'to_users' => $this->UserTaskTransferModel->getToUsersForModules($this->company_id, $moduleIds),
+                'forms' => $this->UserTaskTransferModel->getMainFormsForModules($moduleIds),
             )));
     }
 
@@ -103,16 +116,21 @@ class UserTaskTransferController extends CI_Controller
             return;
         }
 
+        $targetForms = $this->resolveTargetForms($targetModules['module_ids']);
+        if ($targetForms['error'] !== '') {
+            $this->jsonError($targetForms['error']);
+            return;
+        }
+
         $fromUserId = (int) $this->input->post('from_user_id');
-        $transferType = $this->sanitizeTransferType($this->input->post('transfer_type'));
         $groupKey = (string) $this->input->post('record_group');
-        $includeActivities = ($transferType === UserTaskTransferModel::TYPE_TTM_AND_ACTIVITIES);
 
         $result = $this->UserTaskTransferPreviewModel->listGroupRecords(
             $fromUserId,
             $targetModules['module_ids'],
             $groupKey,
-            $includeActivities
+            false,
+            $targetForms['form_ids']
         );
 
         $this->output
@@ -131,14 +149,22 @@ class UserTaskTransferController extends CI_Controller
             return;
         }
 
+        $targetForms = $this->resolveTargetForms($targetModules['module_ids']);
+        if ($targetForms['error'] !== '') {
+            $this->session->set_flashdata('error', $targetForms['error']);
+            redirect('admin/formviaform/task-transfer');
+            return;
+        }
+
         $fromUserId = (int) $this->input->post('from_user_id');
         $toUserId = (int) $this->input->post('to_user_id');
-        $transferType = $this->sanitizeTransferType($this->input->post('transfer_type'));
+        $transferType = UserTaskTransferModel::TYPE_TTM_ONLY;
         $summary = $this->executeAcrossModules(
             $fromUserId,
             $toUserId,
             $transferType,
-            $targetModules['modules']
+            $targetModules['modules'],
+            $targetForms['form_ids']
         );
 
         if ($summary['ok']) {
@@ -205,14 +231,64 @@ class UserTaskTransferController extends CI_Controller
         return array_values($ids);
     }
 
-    private function previewAcrossModules($fromUserId, $toUserId, $transferType, $modules)
+    private function resolveTargetForms($moduleIds)
+    {
+        $postedIds = $this->postedFormIds();
+        if (empty($postedIds)) {
+            return array(
+                'form_ids' => array(),
+                'forms' => array(),
+                'error' => '',
+            );
+        }
+
+        $forms = $this->UserTaskTransferModel->getValidTransferForms($moduleIds, $postedIds);
+        if (count($forms) !== count($postedIds)) {
+            return array(
+                'form_ids' => array(),
+                'forms' => array(),
+                'error' => 'Selected form is not valid for transfer.',
+            );
+        }
+
+        $formIds = array();
+        foreach ($forms as $form) {
+            $formIds[] = (int) $form->fvf_main_form_id;
+        }
+
+        return array(
+            'form_ids' => $formIds,
+            'forms' => $forms,
+            'error' => '',
+        );
+    }
+
+    private function postedFormIds()
+    {
+        $posted = $this->input->post('filter_form_id');
+        if (!is_array($posted)) {
+            $posted = ($posted === null || $posted === '' || $posted === false) ? array() : array($posted);
+        }
+
+        $ids = array();
+        foreach ($posted as $formId) {
+            $formId = (int) $formId;
+            if ($formId > 0) {
+                $ids[$formId] = $formId;
+            }
+        }
+
+        return array_values($ids);
+    }
+
+    private function previewAcrossModules($fromUserId, $toUserId, $transferType, $modules, $formIds = array())
     {
         $combined = null;
         $perModule = array();
 
         foreach ($modules as $module) {
             $moduleId = (int) $module->module_id;
-            $result = $this->UserTaskTransferModel->previewTransfer($fromUserId, $toUserId, $transferType, $moduleId);
+            $result = $this->UserTaskTransferModel->previewTransfer($fromUserId, $toUserId, $transferType, $moduleId, $formIds);
             if (empty($result['ok'])) {
                 $result['module_name'] = $module->module_name;
                 $result['module_id'] = $moduleId;
@@ -234,6 +310,8 @@ class UserTaskTransferController extends CI_Controller
         $combined['transfer_type_label'] = $this->transferTypeLabel($transferType);
         $combined['module_name'] = implode(', ', $this->moduleNames($modules));
         $combined['module_ids'] = $this->moduleIdList($modules);
+        $combined['form_ids'] = $formIds;
+        $combined['form_name'] = $this->selectedFormLabel($this->moduleIdList($modules), $formIds);
         $combined['modules'] = $perModule;
 
         return $combined;
@@ -266,12 +344,11 @@ class UserTaskTransferController extends CI_Controller
         return $left;
     }
 
-    private function executeAcrossModules($fromUserId, $toUserId, $transferType, $modules)
+    private function executeAcrossModules($fromUserId, $toUserId, $transferType, $modules, $formIds = array())
     {
         $successNames = array();
         $errorParts = array();
         $ttmCount = 0;
-        $activityCount = 0;
 
         foreach ($modules as $module) {
             $result = $this->UserTaskTransferModel->executeTransfer(
@@ -280,13 +357,13 @@ class UserTaskTransferController extends CI_Controller
                 $transferType,
                 (int) $module->module_id,
                 $this->company_id,
-                $this->user_id
+                $this->user_id,
+                $formIds
             );
 
             if (!empty($result['ok'])) {
                 $successNames[] = $module->module_name;
                 $ttmCount += (int) $result['ttm_count'];
-                $activityCount += (int) $result['activity_count'];
                 continue;
             }
 
@@ -302,7 +379,7 @@ class UserTaskTransferController extends CI_Controller
         }
 
         $message = 'Transfer completed in ' . implode(', ', $successNames) . '. '
-            . $ttmCount . ' TTM record(s) and ' . $activityCount . ' activity record(s) were transferred.';
+            . $ttmCount . ' TTM record(s) were transferred.';
         if (!empty($errorParts)) {
             $message .= ' Failed in ' . implode(' ', $errorParts);
         }
@@ -333,6 +410,20 @@ class UserTaskTransferController extends CI_Controller
         return $ids;
     }
 
+    private function selectedFormLabel($moduleIds, $formIds)
+    {
+        if (empty($formIds)) {
+            return '';
+        }
+
+        $names = array();
+        foreach ($this->UserTaskTransferModel->getValidTransferForms($moduleIds, $formIds) as $form) {
+            $names[] = $form->fvf_main_form_name . ' (ID: ' . (int) $form->fvf_main_form_id . ')';
+        }
+
+        return implode(', ', $names);
+    }
+
     private function jsonError($message)
     {
         $this->output
@@ -341,16 +432,6 @@ class UserTaskTransferController extends CI_Controller
                 'ok' => false,
                 'message' => $message,
             )));
-    }
-
-    private function sanitizeTransferType($transferType)
-    {
-        $types = $this->UserTaskTransferModel->getTransferTypes();
-        if (isset($types[$transferType])) {
-            return $transferType;
-        }
-
-        return UserTaskTransferModel::TYPE_TTM_ONLY;
     }
 
     private function transferTypeLabel($transferType)

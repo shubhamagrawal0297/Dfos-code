@@ -10,8 +10,9 @@ class UserTaskTransferPreviewModel extends CI_Model
     const MAX_ROWS = 1000;
 
     private $fieldCache = array();
+    private $scopedFormIds = null;
 
-    public function listGroupRecords($fromUserId, $moduleIds, $groupKey, $includeActivities)
+    public function listGroupRecords($fromUserId, $moduleIds, $groupKey, $includeActivities, $formIds = array())
     {
         $fromUserId = (int) $fromUserId;
         $groupKey = (string) $groupKey;
@@ -40,6 +41,7 @@ class UserTaskTransferPreviewModel extends CI_Model
 
         $rows = array();
         foreach ($ids as $moduleId) {
+            $this->setFormScope($moduleId, $formIds);
             $rows = array_merge($rows, $this->listGroupForModule($fromUserId, $moduleId, $groupKey));
             if (count($rows) >= self::MAX_ROWS) {
                 $rows = array_slice($rows, 0, self::MAX_ROWS);
@@ -99,6 +101,50 @@ class UserTaskTransferPreviewModel extends CI_Model
             'columns' => $this->columns(),
             'rows' => array(),
         );
+    }
+
+    private function setFormScope($moduleId, $formIds)
+    {
+        $ids = array();
+        foreach ((array) $formIds as $formId) {
+            $formId = (int) $formId;
+            if ($formId > 0) {
+                $ids[$formId] = $formId;
+            }
+        }
+        if (empty($ids)) {
+            $this->scopedFormIds = null;
+            return;
+        }
+
+        $this->load->model('UserTaskTransferModel');
+        $this->scopedFormIds = $this->UserTaskTransferModel->expandFormIdsForModule($moduleId, array_values($ids));
+    }
+
+    private function formInScopeSql($column)
+    {
+        if ($this->scopedFormIds === null) {
+            return '';
+        }
+        if (empty($this->scopedFormIds)) {
+            return ' AND 1 = 0';
+        }
+
+        $ids = implode(',', array_map('intval', $this->scopedFormIds));
+        return ' AND ' . $column . ' IN (' . $ids . ')';
+    }
+
+    private function subFormParentScopeSql($subFormIdColumn)
+    {
+        if ($this->scopedFormIds === null) {
+            return '';
+        }
+        if (empty($this->scopedFormIds)) {
+            return ' AND 1 = 0';
+        }
+
+        $ids = implode(',', array_map('intval', $this->scopedFormIds));
+        return ' AND ' . $subFormIdColumn . ' IN (SELECT sf.fvf_sub_form_id FROM form_via_form_sub_forms sf WHERE sf.fvf_main_form_id IN (' . $ids . '))';
     }
 
     private function groupHint($groupKey)
@@ -175,6 +221,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             AND ans.deleted_at = ?
             AND ans.is_nc_marked = 1
             AND ans.task_status != 2
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             AND (
                 ans.task_responsibility_id = ?
                 OR FIND_IN_SET(?, REPLACE(IFNULL(ans.workflow_userids, ''), ' ', '')) != 0
@@ -249,6 +296,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             AND sans.is_nc_marked = 1
             AND sans.task_status != 2
             AND sans.task_responsibility_id = ?
+            {$this->subFormParentScopeSql('sa.fvf_sub_form_id')}
             LIMIT " . (int) self::MAX_ROWS;
 
         $out = array();
@@ -294,6 +342,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             AND st.ifblock_users IS NOT NULL
             AND st.ifblock_users != ''
             AND FIND_IN_SET(?, REPLACE(st.ifblock_users, ' ', '')) != 0
+            {$this->formInScopeSql('st.form_id')}
             LIMIT " . (int) self::MAX_ROWS;
 
         $out = array();
@@ -333,6 +382,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             AND f.{$column} IS NOT NULL
             AND f.{$column} != ''
             AND FIND_IN_SET(?, REPLACE(f.{$column}, ' ', '')) != 0
+            {$this->formInScopeSql('f.fvf_main_form_id')}
             LIMIT " . (int) self::MAX_ROWS;
 
         $out = array();
@@ -369,6 +419,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             AND sf.assigned_users IS NOT NULL
             AND sf.assigned_users != ''
             AND FIND_IN_SET(?, REPLACE(sf.assigned_users, ' ', '')) != 0
+            {$this->formInScopeSql('sf.fvf_main_form_id')}
             LIMIT " . (int) self::MAX_ROWS;
 
         $out = array();
@@ -422,6 +473,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             {$remarkFilter}
             {$ncApproverWhere}
             AND FIND_IN_SET(?, REPLACE(IFNULL(ans.answer_nc_approvers, ''), ' ', '')) != 0
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             LIMIT " . (int) self::MAX_ROWS;
 
         $out = array();
@@ -457,6 +509,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             AND s.fvf_section_users IS NOT NULL
             AND s.fvf_section_users != ''
             AND FIND_IN_SET(?, REPLACE(s.fvf_section_users, ' ', '')) != 0
+            {$this->formInScopeSql('s.fvf_main_form_id')}
             LIMIT " . (int) self::MAX_ROWS;
 
         $out = array();
@@ -488,6 +541,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             AND f.deleted_at = ?
             AND p.deleted_at = ?
             AND p.approver_id = ?
+            {$this->formInScopeSql('p.form_id')}
             LIMIT " . (int) self::MAX_ROWS;
 
         $out = array();
@@ -517,6 +571,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             AND a.deleted_at = ?
             AND a.approve_status = 0
             AND a.approver_id = ?
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             LIMIT " . (int) self::MAX_ROWS;
 
         $out = array();
@@ -549,6 +604,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             AND a.approve_status = 0
             AND ap.approver_id = ?
             AND (ap.approve_status = 0 OR ap.approve_status IS NULL)
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             LIMIT " . (int) self::MAX_ROWS;
 
         foreach ($this->db->query($seqSql, array($moduleId, self::DELETED_AT_ACTIVE, $fromUserId))->result() as $row) {
@@ -586,6 +642,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             AND a.audit_approvers IS NOT NULL
             AND a.audit_approvers != ''
             AND FIND_IN_SET(?, REPLACE(a.audit_approvers, ' ', '')) != 0
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             LIMIT " . (int) self::MAX_ROWS;
 
         $out = array();
@@ -624,6 +681,7 @@ class UserTaskTransferPreviewModel extends CI_Model
                 WHERE a.module_id = ?
                 AND a.deleted_at = ?
                 AND a.area_id > 0
+                {$this->formInScopeSql('a.fvf_main_form_id')}
             )
             LIMIT " . (int) self::MAX_ROWS;
 
@@ -653,6 +711,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             WHERE a.module_id = ?
             AND a.deleted_at = ?
             AND a.user_id = ?
+            {$this->formInScopeSql('a.fvf_main_form_id')}
             LIMIT " . (int) self::MAX_ROWS;
 
         $out = array();

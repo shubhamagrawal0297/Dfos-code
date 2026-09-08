@@ -5,7 +5,6 @@ $this->load->view('form_via_form/webaudit/activity/activity_list_shared_styles')
 $fromUsers = isset($from_users) ? $from_users : array();
 $toUsers = isset($to_users) ? $to_users : array();
 $modules = isset($modules) ? $modules : array();
-$transferTypes = isset($transfer_types) ? $transfer_types : array();
 $logs = isset($logs) ? $logs : array();
 $previewUrl = isset($preview_url) ? $preview_url : '';
 $storeUrl = isset($store_url) ? $store_url : '';
@@ -41,10 +40,11 @@ if (!function_exists('ttTransferUserLabel')) {
     .tt-card + .tt-card { margin-top: 20px; }
     .tt-form-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px;
     }
-    .tt-field--modules { grid-column: 1 / -1; }
+    .tt-field--modules,
+    .tt-field--forms { grid-column: 1 / -1; }
     .tt-field-hint {
         display: block;
         margin-top: 6px;
@@ -80,21 +80,67 @@ if (!function_exists('ttTransferUserLabel')) {
         height: auto;
         border: 1.5px solid #e5e7eb;
         border-radius: 10px;
+        position: relative;
+        line-height: 1.4;
     }
     .tt-field .select2-container--default .select2-selection--single .select2-selection__rendered {
         line-height: 40px;
-        padding-left: 12px;
+        padding: 0 52px 0 12px;
         color: #1f2937;
     }
-    .tt-field .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 40px;
+    .tt-field .select2-container--default .select2-selection--single .select2-selection__arrow,
+    .tt-field .select2-container--default .select2-selection--multiple .select2-selection__arrow {
+        top: 50%;
+        right: 4px;
+        left: auto;
+        width: 24px;
+        height: 24px;
+        margin: 0;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+    .tt-field .select2-container--default .select2-selection--single .select2-selection__clear,
+    .tt-field .select2-container--default .select2-selection--single .select2-selection__rendered .select2-selection__clear,
+    .tt-field .select2-container--default .select2-selection--multiple .select2-selection__clear {
+        position: absolute;
+        top: 50%;
+        right: 28px;
+        left: auto;
+        float: none;
+        margin: 0;
+        transform: translateY(-50%);
+        line-height: 1;
+        height: 20px;
+        width: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        z-index: 2;
     }
     .tt-field .select2-container--default .select2-selection--multiple .select2-selection__rendered {
-        padding: 4px 8px;
+        display: block;
+        padding: 4px 52px 4px 8px;
+        overflow: hidden;
     }
     .tt-field .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        display: inline-flex;
+        align-items: center;
         margin-top: 4px;
+        margin-bottom: 4px;
         border-radius: 8px;
+        line-height: 1.4;
+    }
+    .tt-field .select2-container--default .select2-selection--multiple .select2-selection__choice .select2-selection__choice__remove {
+        position: static;
+        top: 0;
+        float: none;
+        line-height: 1;
+        margin-right: 6px;
+        font-size: 16px;
     }
     .select2-dropdown { z-index: 1050 !important; }
     .tt-actions {
@@ -296,7 +342,8 @@ if (!function_exists('ttTransferUserLabel')) {
     @media (max-width: 991px) {
         .tt-form-grid,
         .tt-preview__grid { grid-template-columns: 1fr; }
-        .tt-field--modules { grid-column: auto; }
+        .tt-field--modules,
+        .tt-field--forms { grid-column: auto; }
     }
     .sf-status-swal.swal2-popup {
         width: 420px;
@@ -397,6 +444,12 @@ if (!function_exists('ttTransferUserLabel')) {
                             </select>
                             <span class="tt-field-hint">Search and select one or more Form Via Form modules. Each selected module is transferred with the same assignment rules.</span>
                         </div>
+                        <div class="tt-field tt-field--forms">
+                            <label for="filter_form_id">Forms</label>
+                            <select name="filter_form_id[]" id="filter_form_id" multiple="multiple" data-placeholder="Select forms (optional)">
+                            </select>
+                            <span class="tt-field-hint">Optional. Leave blank to transfer all forms in the selected module(s). Only active main forms are listed. Linked secondary forms for a selected main form are included automatically.</span>
+                        </div>
                         <div class="tt-field">
                             <label for="from_user_id">From User</label>
                             <select name="from_user_id" id="from_user_id" required data-placeholder="Search by name or user ID">
@@ -415,15 +468,8 @@ if (!function_exists('ttTransferUserLabel')) {
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="tt-field">
-                            <label for="transfer_type">Transfer option</label>
-                            <select name="transfer_type" id="transfer_type" required>
-                                <?php foreach ($transferTypes as $typeKey => $typeLabel) : ?>
-                                    <option value="<?= htmlspecialchars($typeKey, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($typeLabel, ENT_QUOTES, 'UTF-8') ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
                     </div>
+                    <input type="hidden" name="transfer_type" id="transfer_type" value="ttm_only">
 
                     <div id="transferPreview" class="tt-preview" aria-live="polite"></div>
 
@@ -515,6 +561,51 @@ if (!function_exists('ttTransferUserLabel')) {
         return labels.join(', ') || 'selected module(s)';
     }
 
+    function selectedFormIds() {
+        var vals = $('#filter_form_id').val();
+        if (!vals) {
+            return [];
+        }
+        return $.isArray(vals) ? vals : [vals];
+    }
+
+    function selectedFormLabel() {
+        var labels = [];
+        $('#filter_form_id option:selected').each(function () {
+            labels.push($.trim($(this).text()));
+        });
+        return labels.join(', ');
+    }
+
+    function formLabel(form) {
+        return $.trim(form.fvf_main_form_name || '') + ' (ID: ' + form.fvf_main_form_id + ')';
+    }
+
+    function initFormSelect2() {
+        var $el = $('#filter_form_id');
+        if ($el.hasClass('select2-hidden-accessible')) {
+            $el.select2('destroy');
+        }
+        $el.select2({
+            placeholder: 'Select forms (optional)',
+            allowClear: true,
+            width: '100%',
+            closeOnSelect: true
+        });
+    }
+
+    function fillFormSelect(forms) {
+        var $el = $('#filter_form_id');
+        $el.empty();
+        $.each(forms || [], function (_, form) {
+            $el.append($('<option>', {
+                value: form.fvf_main_form_id,
+                text: formLabel(form)
+            }));
+        });
+        initFormSelect2();
+    }
+
     function resetPreview() {
         previewReady = false;
         $submit.prop('disabled', true);
@@ -573,17 +664,20 @@ if (!function_exists('ttTransferUserLabel')) {
         var moduleIds = selectedModuleIds();
         if (!moduleIds.length) {
             resetUserSelects();
+            fillFormSelect([]);
             return;
         }
 
         fillUserSelect($('#from_user_id'), [], true);
         fillUserSelect($('#to_user_id'), [], false);
+        fillFormSelect([]);
 
         $.post(usersUrl, {
             filter_module_id: moduleIds
         }, null, 'json').done(function (res) {
             if (!res || !res.ok) {
                 resetUserSelects();
+                fillFormSelect([]);
                 if (window.Swal) {
                     fireStatusSwal({
                         badge: 'Warning',
@@ -595,8 +689,10 @@ if (!function_exists('ttTransferUserLabel')) {
             }
             fillUserSelect($('#from_user_id'), res.from_users, true);
             fillUserSelect($('#to_user_id'), res.to_users, false);
+            fillFormSelect(res.forms);
         }).fail(function () {
             resetUserSelects();
+            fillFormSelect([]);
             if (window.Swal) {
                 fireStatusSwal({
                     badge: 'Warning',
@@ -649,19 +745,20 @@ if (!function_exists('ttTransferUserLabel')) {
         placeholder: 'Select one or more modules',
         allowClear: true,
         width: '100%',
-        closeOnSelect: false
+        closeOnSelect: true
     });
+    initFormSelect2();
     initUserSelect2($('#from_user_id'));
     initUserSelect2($('#to_user_id'));
 
-    $('#from_user_id, #to_user_id, #transfer_type').on('change', resetPreview);
+    $('#from_user_id, #to_user_id, #filter_form_id').on('change', resetPreview);
     $('#filter_module_id').on('change', reloadUsersForModule);
 
     $('#previewTransferBtn').on('click', function () {
         var fromUserId = $('#from_user_id').val();
         var toUserId = $('#to_user_id').val();
-        var transferType = $('#transfer_type').val();
         var moduleIds = selectedModuleIds();
+        var formIds = selectedFormIds();
 
         if (!moduleIds.length) {
             warn('Select module', 'Please select at least one module.');
@@ -682,8 +779,9 @@ if (!function_exists('ttTransferUserLabel')) {
         $.post(previewUrl, {
             from_user_id: fromUserId,
             to_user_id: toUserId,
-            transfer_type: transferType,
-            filter_module_id: moduleIds
+            transfer_type: 'ttm_only',
+            filter_module_id: moduleIds,
+            filter_form_id: formIds
         }, null, 'json').done(function (res) {
             if (!res || !res.ok) {
                 previewReady = false;
@@ -694,7 +792,7 @@ if (!function_exists('ttTransferUserLabel')) {
             var b = res.breakdown || {};
             var html = '';
             html += '<div class="tt-preview__title">Records that will be transferred</div>';
-            html += '<p class="tt-preview__modules">Module <strong>' + escapeText(res.module_name || selectedModuleLabel()) + '</strong>. From <strong>' + escapeText(res.from_user_name || selectedText($('#from_user_id'))) + '</strong> to <strong>' + escapeText(res.to_user_name || selectedText($('#to_user_id'))) + '</strong></p>';
+            html += '<p class="tt-preview__modules">Module <strong>' + escapeText(res.module_name || selectedModuleLabel()) + '</strong>. From <strong>' + escapeText(res.from_user_name || selectedText($('#from_user_id'))) + '</strong> to <strong>' + escapeText(res.to_user_name || selectedText($('#to_user_id'))) + '</strong>' + (res.form_name ? '. Forms <strong>' + escapeText(res.form_name) + '</strong>' : '') + '</p>';
             html += '<p class="tt-preview__hint">Click a card with records to see form ID, form name, section, assigned date, and status.</p>';
             html += '<div class="tt-preview__grid">';
             html += breakdownItem('NC tasks', b.nc || 0, 'nc');
@@ -785,8 +883,9 @@ if (!function_exists('ttTransferUserLabel')) {
 
         $.post(detailsUrl, {
             from_user_id: $('#from_user_id').val(),
-            transfer_type: $('#transfer_type').val(),
+            transfer_type: 'ttm_only',
             filter_module_id: selectedModuleIds(),
+            filter_form_id: selectedFormIds(),
             record_group: groupKey
         }, null, 'json').done(renderRecordDetails).fail(function () {
             renderRecordDetails({ ok: false, message: 'Unable to load records. Please try again.' });
@@ -802,9 +901,10 @@ if (!function_exists('ttTransferUserLabel')) {
         var form = this;
         var totalText = $.trim($preview.find('.tt-preview__total').text()) || 'the selected records';
         var moduleLabel = selectedModuleLabel();
-        var confirmHtml = '<p>This will move pending TTM assignments in <strong>' + escapeText(moduleLabel) + '</strong> from the selected From User to the To User. Each module uses the same assignment rules.</p><p style="margin-top:10px;font-weight:700;">' + escapeText(totalText) + '</p>';
+        var formLabelText = selectedFormLabel();
+        var confirmHtml = '<p>This will move pending TTM assignments in <strong>' + escapeText(moduleLabel) + '</strong>' + (formLabelText ? ' for <strong>' + escapeText(formLabelText) + '</strong>' : '') + ' from the selected From User to the To User. Each module uses the same assignment rules.</p><p style="margin-top:10px;font-weight:700;">' + escapeText(totalText) + '</p>';
         if (!window.Swal) {
-            if (window.confirm('Transfer ' + totalText + ' in ' + moduleLabel + '?')) {
+            if (window.confirm('Transfer ' + totalText + ' in ' + moduleLabel + (formLabelText ? ' for ' + formLabelText : '') + '?')) {
                 previewReady = false;
                 form.submit();
             }
