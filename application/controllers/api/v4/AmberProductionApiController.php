@@ -309,7 +309,7 @@ class AmberProductionApiController extends REST_Controller
             if (!$isActive && ($start === '' || $end === '')) {
                 return $this->response([
                     'status'  => 'error',
-                    'message' => 'Historical runs require start and end (ISO 8601), or use scope=active',
+                    'message' => 'Historical runs require start and end (Asia/Kolkata Y-m-d H:i:s or ISO 8601), or use scope=active',
                     'Root'    => [],
                 ], 400);
             }

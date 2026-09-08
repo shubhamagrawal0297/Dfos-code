@@ -117,9 +117,20 @@ class AmberIotProductionModel extends CI_Model
             return false;
         }
 
+        $tz = new DateTimeZone($this->productionConfig['timezone'] ?? 'Asia/Kolkata');
+
+        $local = DateTime::createFromFormat('Y-m-d H:i:s', $value, $tz);
+        if ($local instanceof DateTime && $local->format('Y-m-d H:i:s') === $value) {
+            return $value;
+        }
+
+        $localNoSeconds = DateTime::createFromFormat('Y-m-d H:i', $value, $tz);
+        if ($localNoSeconds instanceof DateTime && $localNoSeconds->format('Y-m-d H:i') === $value) {
+            return $localNoSeconds->format('Y-m-d H:i:s');
+        }
+
         try {
             $dt = new DateTime($value);
-            $tz = new DateTimeZone($this->productionConfig['timezone'] ?? 'Asia/Kolkata');
             $dt->setTimezone($tz);
 
             return $dt->format('Y-m-d H:i:s');
@@ -261,6 +272,9 @@ class AmberIotProductionModel extends CI_Model
             $this->db->where("{$planStartExpr} < '{$endLocal}'", null, false);
 
             $rows = $this->db->get()->result();
+
+            // echo $this->db->last_query();
+            // exit;
 
             foreach ($rows as $row) {
                 $machineGroupId = $this->formatMachineGroupId((int) $row->module_id, $row->module_name);
@@ -515,10 +529,12 @@ class AmberIotProductionModel extends CI_Model
             'batch_number'      => $data['batch_number'],
             'work_order_id'     => $data['work_order_id'],
             'shift_id'          => $data['shift_id'],
-            'planned_start'     => $this->toUtcIso8601($data['planned_start']),
-            'actual_start'      => $this->toUtcIso8601($data['actual_start']),
-            'planned_end'       => $data['planned_end'] ? $this->toUtcIso8601($data['planned_end']) : null,
-            'actual_end'        => $data['actual_end'] ? $this->toUtcIso8601($data['actual_end']) : null,
+            // 'planned_start'     => $this->toUtcIso8601($data['planned_start']),
+            // 'actual_start'      => $this->toUtcIso8601($data['actual_start']),
+            'planned_start'     => $data['planned_start'],
+            'actual_start'      => $data['actual_start'],
+            'planned_end'       => $data['planned_end'], //? $this->toUtcIso8601($data['planned_end']) : null,
+            'actual_end'        => $data['actual_end'], //? $this->toUtcIso8601($data['actual_end']) : null,
             'status'            => $data['status'],
             'planned_quantity'  => $this->toIntegerQuantity($data['planned_quantity'] ?? null),
             'actual_quantity'   => $data['actual_quantity'] !== null ? (int) $data['actual_quantity'] : null,
