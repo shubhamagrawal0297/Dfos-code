@@ -4179,4 +4179,6 @@ $route['admin/winding/line/tracebility/report/filter'] = 'admin/things_connect/T
 $route['api/v4/module/submission/data/get'] = 'api/v4/OpenApiController/moduleSubmissionData';
 $route['api/v4/module/user/submission/data/get'] = 'api/v4/OpenApiController/moduleUserSubmissionData';
 // end
+// @Nilesh@08092026## - api for amber production runs
+$route['api/v4/amber/production/runs/new'] = 'api/v4/AmberProductionApiController/productionRunsNew';
 ?>
