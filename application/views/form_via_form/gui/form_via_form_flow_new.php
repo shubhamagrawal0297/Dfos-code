@@ -803,6 +803,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body sf-formname-modal__body">
                 <form method="post" id="form_name_edit">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="form_id">
                     <div class="sf-formname-modal__field">
                         <label class="clone-text" for="formName">Form Name</label>
@@ -812,7 +813,7 @@ $this->load->view("layout/header");
                     </div>
                     <div class="sf-formname-modal__footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="Submit" class="btn btn-success continue1">Submit</button>
+                        <button type="button" class="btn btn-success continue1">Submit</button>
                     </div>
                 </form>
             </div>
@@ -843,6 +844,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body sf-formname-modal__body">
                 <form method="post" id="form_remark_edit">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <div class="sf-formname-modal__field">
                         <label class="clone-text" for="formRemark">Form Clone Remark</label>
                         <textarea class="form-control m-input" name="formRemark" id="formRemark" rows="3" placeholder="Enter clone remark"></textarea>
@@ -851,7 +853,7 @@ $this->load->view("layout/header");
                     </div>
                     <div class="sf-formname-modal__footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="Submit" class="btn btn-success remarkSubmissionbtn">Submit</button>
+                        <button type="button" class="btn btn-success remarkSubmissionbtn">Submit</button>
                     </div>
                 </form>
             </div>
@@ -2094,7 +2096,11 @@ $this->load->view("layout/header");
     });
 
     //@gunjan@09072024- Update form name with model
-    $(document).on('click', '.continue1', function() {
+    $(document).on('submit', '#form_name_edit', function(e) {
+        e.preventDefault();
+    });
+    $(document).on('click', '.continue1', function(e) {
+        e.preventDefault();
         var fvf_main_form_id = $('#formId').val();
         var newfname = $('#formName').val();
         if (newfname !== '') {
@@ -2108,7 +2114,7 @@ $this->load->view("layout/header");
                 success: function(response) {
                     // $('#formName' + fvf_main_form_id).html(newfname);
                     // $('.editIconval' + fvf_main_form_id).data('name', newfname);
-                    // location.reload();
+                    location.reload();
 
                 },
             });
@@ -2119,7 +2125,11 @@ $this->load->view("layout/header");
     });
     //@end
 
-    $(document).on('click', '.remarkSubmissionbtn', function() {
+    $(document).on('submit', '#form_remark_edit', function(e) {
+        e.preventDefault();
+    });
+    $(document).on('click', '.remarkSubmissionbtn', function(e) {
+        e.preventDefault();
         var fvf_main_form_id = $('#formRemarkId').val();
         var formRemark = $("#formRemark").val();
         if (formRemark !== '') {

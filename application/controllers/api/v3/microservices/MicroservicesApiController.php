@@ -1128,7 +1128,7 @@ class MicroservicesApiController extends REST_Controller
                 if ($decodedToken) {
 
                     $update_data = array(
-                        $field => $value,
+                        $field => $this->blankToNullIfAllowed($table, $field, $value),
                     );
                     $this->Sitefunction->updateData($table, $condField, $condValue, $update_data);
                     // echo  $this->db->last_query();
@@ -1362,5 +1362,30 @@ class MicroservicesApiController extends REST_Controller
             ]);
         }
         
+    }
+
+    private function blankToNullIfAllowed($table, $field, $value)
+    {
+        if (!is_string($value) || trim($value) !== '') {
+            return $value;
+        }
+        if ($this->columnAllowsNull($table, $field)) {
+            return null;
+        }
+        return '';
+    }
+
+    private function columnAllowsNull($table, $field)
+    {
+        if ($table === '' || $field === '') {
+            return false;
+        }
+        $sql = 'SHOW COLUMNS FROM ' . $this->db->protect_identifiers($table, true, null, false)
+            . ' LIKE ' . $this->db->escape($field);
+        $query = $this->db->query($sql);
+        if (!$query || $query->num_rows() === 0) {
+            return false;
+        }
+        return strtoupper((string) $query->row()->Null) === 'YES';
     }
 }

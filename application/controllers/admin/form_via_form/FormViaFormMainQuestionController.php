@@ -5753,7 +5753,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 // print_r($linkedPqcs);
                 // die;
 
-                if($workflowApproveStatus->workflow_approve_status != 4 && $workflowApproveStatus->workflow_approve_status != 1) //1=Accepted, 4=Sent for acceptance
+                if($workflowApproveStatus->workflow_approve_status != 4 && $workflowApproveStatus->workflow_approve_status != 1 && $workflowApproveStatus->workflow_approve_status != 5) //1=Accepted, 4=Sent for acceptance, 5=Pending at Approver 1
                 {
                     $data['sentForAcceptance'] = $this->Sitefunction->fetchDataSingleRow(
                         "modules_url",
@@ -5820,7 +5820,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/f363e469-ae77-4bfb-b4d5-a0fd19d8db21/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
                 "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/052d12fb-52e5-4b9f-9344-447f0984e069/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
                 "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/e9724f89-7d43-4b18-bb0f-5b5307542b37/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
-                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/6a68bf90-33e1-4521-a203-a15e2ad3095c/Hero_moto_corp/hero_pqcs1_sample%20_combined?audit_id_pcqs_1={$auditId}"
+                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/142581cb-683a-44ba-b785-ca700e486618/Hero_moto_corp/pqcs_combined_live?detail={$fvf_main_form_id}"                
             ];
         }
         else
@@ -5830,7 +5830,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
                 "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
                 "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
-                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/6a68bf90-33e1-4521-a203-a15e2ad3095c/Hero_moto_corp/hero_pqcs1_sample%20_combined?audit_id_pcqs_1={$auditId}"
+                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/142581cb-683a-44ba-b785-ca700e486618/Hero_moto_corp/pqcs_combined_live?detail={$fvf_main_form_id}"
             ];
         }
 
@@ -6284,7 +6284,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $data->is_info_display_view = '';
                 #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
                 $data->is_question_json = $this->getQuestionJson($data);
-                $data->api_url = site_url('api/v6/custom/data/Pqcs_linked_with_form_20260319_115147').'?form_id='.$fvf_main_form_id;
+                $data->api_url = site_url('api/v6/custom/data/Pqcs_linked_with_form_20260902_174454').'?form_id='.$fvf_main_form_id;
                 $data->api_param_name = 'form';
                 $data->api_view_type = 1;
                 $this->insertQuestion($data);
@@ -6316,9 +6316,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $data->is_info_display_view = 1;
                 #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
                 $data->is_question_json = '{"info1": {"flag": 1, "color": "#f72222"}, "info2": {"flag": 1, "color": "#ff0000"}, "info3": {"flag": 0, "color": "#000000"}, "info4": {"flag": 0, "color": "#000000"}, "info5": {"flag": 0, "color": "#000000"}, "speci1": {"flag": 0, "color": "#000000"}, "speci2": {"flag": 0, "color": "#000000"}, "speci3": {"flag": 0, "color": "#000000"}, "speci4": {"flag": 0, "color": "#000000"}, "speci5": {"flag": 0, "color": "#000000"}}';
-                $data->api_url = site_url('api/v6/custom/data/Pqcs_linked_with_form_20260319_115147').'?form_id='.$fvf_main_form_id;
-                $data->api_param_name = 'form';
-                $data->api_view_type = 1;
+                $data->api_url = null;
+                $data->api_param_name = null;
+                $data->api_view_type = null;
                 $this->insertQuestion($data);
                 //end api answer type question
 

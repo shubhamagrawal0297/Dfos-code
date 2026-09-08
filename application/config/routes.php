@@ -3988,6 +3988,23 @@ $route['admin/settings/highlights/delete/(:num)'] = 'admin/settings/HighlightCon
 $route['admin/settings/highlights/toggle-status'] = 'admin/settings/HighlightController/toggle_status';
 #end@mitesh@11122025#DashboardHighlights
 
+#@mitesh@31082026#Announcements
+$route['admin/settings/announcements'] = 'admin/settings/AnnouncementController/index';
+$route['admin/settings/announcements/create'] = 'admin/settings/AnnouncementController/create';
+$route['admin/settings/announcements/store'] = 'admin/settings/AnnouncementController/store';
+$route['admin/settings/announcements/edit/(:num)'] = 'admin/settings/AnnouncementController/edit/$1';
+$route['admin/settings/announcements/update/(:num)'] = 'admin/settings/AnnouncementController/update/$1';
+$route['admin/settings/announcements/delete/(:num)'] = 'admin/settings/AnnouncementController/delete/$1';
+$route['admin/settings/announcements/toggle-status'] = 'admin/settings/AnnouncementController/toggle_status';
+$route['admin/settings/announcements/stats/(:num)'] = 'admin/settings/AnnouncementController/stats/$1';
+$route['admin/settings/announcements/users'] = 'admin/settings/AnnouncementController/users';
+$route['admin/settings/announcements/modules'] = 'admin/settings/AnnouncementController/modules';
+$route['api/announcement/pending'] = 'api/AnnouncementApi/pending';
+$route['api/announcement/list'] = 'api/AnnouncementApi/list_items';
+$route['api/announcement/remember'] = 'api/AnnouncementApi/remember';
+$route['api/announcement/mark-viewed'] = 'api/AnnouncementApi/mark_viewed';
+#end@mitesh@31082026#Announcements
+
 //@bhavesh@01122025 - Predco API
 $route['api/v1/predco'] = "api/v1/UserController/predcoApi"; // Api for Predco integration
 
