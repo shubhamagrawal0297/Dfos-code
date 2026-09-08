@@ -13,9 +13,12 @@
  *   NG               -> already NG (left as-is)
  *   +                -> OK - OPFI if that option is missing
  *
+ * Display order (by fvf_main_field_option_id ASC) is corrected to:
+ *   OK, NG, OK - OPFI
+ * Flags, color, and relational questions (e.g. IPPT Conditions) stay on the
+ * same logical option. Historic answers are remapped to that option.
+ *
  * Target names match processExcel() -> getGeneralHighlightQuestion().
- * Existing relational questions (e.g. IPPT Conditions on NG) stay on the same
- * option rows. This script only renames/inserts field options.
  *
  * Runs in DRY RUN mode by default. Nothing is written until execute + confirm.
  *
@@ -120,6 +123,7 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
             'renamed_to_ok' => 0,
             'renamed_to_ng' => 0,
             'inserted_opfi' => 0,
+            'reordered_fields' => 0,
             'last_form_id' => $options['last_form_id'],
             'has_more' => false,
             'samples' => [],
@@ -137,7 +141,7 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
         $scanLimit = max(0, $options['limit']);
 
         // Pending writes, flushed once they reach write_batch size.
-        $pending = ['ok_ids' => [], 'ng_ids' => [], 'inserts' => []];
+        $pending = ['ok_ids' => [], 'ng_ids' => [], 'inserts' => [], 'reorders' => []];
 
         while (true) {
             if ($scanLimit > 0 && $report['forms_scanned'] >= $scanLimit) {
@@ -182,6 +186,9 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
                 if ($plan['insert_opfi']) {
                     $report['inserted_opfi']++;
                 }
+                if (!empty($plan['reorder'])) {
+                    $report['reordered_fields']++;
+                }
 
                 if (count($report['samples']) < 50) {
                     $report['samples'][] = [
@@ -201,15 +208,19 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
                         'field_type' => $field['field_type'],
                     ];
                 }
+                if (!empty($plan['reorder'])) {
+                    $pending['reorders'][] = $plan['reorder'];
+                }
 
-                $pendingSize = count($pending['ok_ids']) + count($pending['ng_ids']) + count($pending['inserts']);
+                $pendingSize = count($pending['ok_ids']) + count($pending['ng_ids'])
+                    + count($pending['inserts']) + count($pending['reorders']);
                 if ($pendingSize >= max(1, $options['write_batch'])) {
                     $error = $this->flushPending($pending, $options['dry_run']);
                     if ($error) {
                         $report['errors'][] = $error;
                         return $report;
                     }
-                    $pending = ['ok_ids' => [], 'ng_ids' => [], 'inserts' => []];
+                    $pending = ['ok_ids' => [], 'ng_ids' => [], 'inserts' => [], 'reorders' => []];
                     usleep(20000); // brief pause so the table is not held under constant write load
                 }
             }
@@ -219,7 +230,7 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
             }
         }
 
-        if (!empty($pending['inserts']) || !empty($pending['ok_ids']) || !empty($pending['ng_ids'])) {
+        if (!empty($pending['inserts']) || !empty($pending['ok_ids']) || !empty($pending['ng_ids']) || !empty($pending['reorders'])) {
             $error = $this->flushPending($pending, $options['dry_run']);
             if ($error) {
                 $report['errors'][] = $error;
@@ -329,8 +340,8 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
     }
 
     /**
-     * Skip a field when it is already converted, otherwise collect the option ids to change.
-     * Existing "NG" is already the target name, so it must not mark the field done.
+     * Skip a field when it is already converted and already in OK / NG / OK-OPFI
+     * order. Otherwise collect renames, OPFI insert, and any sequence remap.
      */
     private function buildFieldPlan(array $field)
     {
@@ -338,6 +349,7 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
             'ok_ids' => [],
             'ng_ids' => [],
             'insert_opfi' => false,
+            'reorder' => [],
             'skip_reason' => null,
         ];
 
@@ -370,14 +382,80 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
             }
         }
 
+        $plan['reorder'] = $this->buildSequenceRemap($field);
+
         if (empty($plan['ok_ids']) && empty($plan['ng_ids'])) {
-            $plan['skip_reason'] = ($hasOk && $hasNg && $hasOpfi) ? 'already_done' : 'no_legacy';
+            if (empty($plan['reorder'])) {
+                $plan['skip_reason'] = ($hasOk && $hasNg && $hasOpfi) ? 'already_done' : 'no_legacy';
+            }
             return $plan;
         }
 
         $plan['insert_opfi'] = !$hasOpfi;
 
         return $plan;
+    }
+
+    /**
+     * Maps a live option label to the name it will have after this script runs.
+     */
+    private function targetOptionName($name)
+    {
+        $name = strtolower(trim((string) $name));
+        if (in_array($name, self::OPT_OLD_OK_NAMES, true) || $name === strtolower(self::OPT_NEW_OK)) {
+            return self::OPT_NEW_OK;
+        }
+        if (in_array($name, self::OPT_OLD_NG_NAMES, true) || $name === strtolower(self::OPT_NEW_NG)) {
+            return self::OPT_NEW_NG;
+        }
+        if ($name === strtolower(self::OPT_NEW_OPFI)) {
+            return self::OPT_NEW_OPFI;
+        }
+
+        return null;
+    }
+
+    /**
+     * Returns slot_id => source_id copies needed so IDs ascending are
+     * OK, then NG, then OK - OPFI. Empty when already in that order.
+     */
+    private function buildSequenceRemap(array $field)
+    {
+        $byTarget = [];
+        foreach ($field['options'] as $option) {
+            $target = $this->targetOptionName($option->fvf_main_field_option_name);
+            if ($target === null || isset($byTarget[$target])) {
+                continue;
+            }
+            $byTarget[$target] = (int) $option->fvf_main_field_option_id;
+        }
+
+        $desired = [];
+        foreach ([self::OPT_NEW_OK, self::OPT_NEW_NG, self::OPT_NEW_OPFI] as $name) {
+            if (isset($byTarget[$name])) {
+                $desired[] = $name;
+            }
+        }
+        if (count($desired) < 2) {
+            return [];
+        }
+
+        $slotIds = array_values($byTarget);
+        sort($slotIds, SORT_NUMERIC);
+        if (count($slotIds) !== count($desired)) {
+            return [];
+        }
+
+        $remap = [];
+        foreach ($desired as $index => $name) {
+            $slotId = $slotIds[$index];
+            $sourceId = $byTarget[$name];
+            if ($slotId !== $sourceId) {
+                $remap[$slotId] = $sourceId;
+            }
+        }
+
+        return $remap;
     }
 
     private function describePlan(array $plan)
@@ -391,6 +469,9 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
         }
         if (!empty($plan['insert_opfi'])) {
             $parts[] = 'INSERT ' . self::OPT_NEW_OPFI;
+        }
+        if (!empty($plan['reorder'])) {
+            $parts[] = 'Reorder to OK, NG, OK - OPFI';
         }
 
         return implode(', ', $parts);
@@ -457,6 +538,8 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
                 }
             }
 
+            $this->applySequenceReorders(isset($pending['reorders']) ? $pending['reorders'] : [], $now);
+
             if ($this->db->trans_status() === false) {
                 $this->db->trans_rollback();
                 return 'Transaction failed while updating General Highlights options.';
@@ -470,6 +553,98 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
         }
 
         return null;
+    }
+
+    /**
+     * Copies option payloads so IDs ascending read OK, NG, OK - OPFI.
+     * Relational questions and historic answers follow the logical option.
+     */
+    private function applySequenceReorders(array $reorders, $now)
+    {
+        if (empty($reorders)) {
+            return;
+        }
+
+        $ids = [];
+        $oldToNew = [];
+        foreach ($reorders as $remap) {
+            foreach ($remap as $slotId => $sourceId) {
+                $slotId = (int) $slotId;
+                $sourceId = (int) $sourceId;
+                $ids[$slotId] = true;
+                $ids[$sourceId] = true;
+                $oldToNew[$sourceId] = $slotId;
+            }
+        }
+
+        $idList = array_keys($ids);
+        $rowsById = [];
+        foreach (array_chunk($idList, 500) as $chunk) {
+            $query = $this->db->from('form_via_form_main_field_options')
+                ->where_in('fvf_main_field_option_id', $chunk)
+                ->get();
+            foreach ($query->result() as $row) {
+                $rowsById[(int) $row->fvf_main_field_option_id] = $row;
+            }
+        }
+
+        foreach ($reorders as $remap) {
+            foreach ($remap as $slotId => $sourceId) {
+                $slotId = (int) $slotId;
+                $sourceId = (int) $sourceId;
+                if (!isset($rowsById[$sourceId])) {
+                    continue;
+                }
+                $payload = $this->optionRowPayload($rowsById[$sourceId]);
+                $payload['updated_at'] = $now;
+                $this->db->where('fvf_main_field_option_id', $slotId);
+                $this->db->update('form_via_form_main_field_options', $payload);
+            }
+        }
+
+        $this->remapOptionForeignKeys($oldToNew);
+    }
+
+    private function optionRowPayload($row)
+    {
+        $data = (array) $row;
+        unset(
+            $data['fvf_main_field_option_id'],
+            $data['fvf_main_field_id'],
+            $data['created_at'],
+            $data['updated_at'],
+            $data['deleted_at']
+        );
+
+        return $data;
+    }
+
+    private function remapOptionForeignKeys(array $oldToNew)
+    {
+        if (empty($oldToNew)) {
+            return;
+        }
+
+        $cases = [];
+        $ids = [];
+        foreach ($oldToNew as $oldId => $newId) {
+            $oldId = (int) $oldId;
+            $newId = (int) $newId;
+            $cases[] = 'WHEN ' . $oldId . ' THEN ' . $newId;
+            $ids[] = $oldId;
+        }
+
+        $caseSql = 'CASE ' . implode(' ', $cases) . ' END';
+        $inList = implode(',', $ids);
+
+        $this->db->query(
+            'UPDATE form_via_form_main_fields_opt_questions SET option_id = ' . $caseSql
+            . ' WHERE option_id IN (' . $inList . ')'
+        );
+        $this->db->query(
+            'UPDATE form_via_form_main_audit_answers SET fvf_main_field_option_id = ' . $caseSql
+            . ' WHERE fvf_main_field_option_id IN (' . $inList . ')'
+        );
     }
 
     /**
@@ -521,6 +696,7 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
         echo '<li>Not Needed/No &rarr; OK renames: <b>' . (int) $report['renamed_to_ok'] . '</b></li>';
         echo '<li>Yes &rarr; NG renames: <b>' . (int) $report['renamed_to_ng'] . '</b></li>';
         echo '<li>OK - OPFI inserts: <b>' . (int) $report['inserted_opfi'] . '</b></li>';
+        echo '<li>Fields reordered to OK, NG, OK - OPFI: <b>' . (int) $report['reordered_fields'] . '</b></li>';
         echo '</ul>';
         echo '<p><a href="' . htmlspecialchars($confirmUrl, ENT_QUOTES, 'UTF-8') . '" '
             . 'style="display:inline-block;padding:10px 18px;background:#c0392b;color:#fff;text-decoration:none;border-radius:4px;">'
@@ -552,6 +728,7 @@ class GeneralHighlightsOptionBulkUpdateController extends CI_Controller
             'Not Needed/No -> OK renames' => $report['renamed_to_ok'],
             'Yes -> NG renames' => $report['renamed_to_ng'],
             'OK - OPFI inserts' => $report['inserted_opfi'],
+            'Fields reordered to OK, NG, OK - OPFI' => $report['reordered_fields'],
             'Last form id processed' => $report['last_form_id'],
         ] as $label => $value) {
             echo '<tr><td>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</td><td><b>' . (int) $value . '</b></td></tr>';
