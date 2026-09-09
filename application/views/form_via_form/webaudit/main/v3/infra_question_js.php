@@ -57,6 +57,62 @@
         refreshInfraSelect2($select);
     }
 
+    function resetInfraSelectPlaceholder($select, placeholderText) {
+        if (!$select.length) {
+            return;
+        }
+        $select.empty();
+        $select.append($("<option></option>").attr("value", "").text(placeholderText));
+        $select.val("");
+        refreshInfraSelect2($select);
+    }
+
+    function resetDependentInfraSelects(selectConfigs) {
+        $.each(selectConfigs, function (_, config) {
+            resetInfraSelectPlaceholder($(config.id), config.placeholder);
+        });
+    }
+
+    function getInfraSelectsAfterSite() {
+        return [
+            { id: "#infra_plantid", placeholder: "Select Plant" },
+            { id: "#infra_areaid", placeholder: "Select Area" },
+            { id: "#infra_lineid", placeholder: "Select Line" },
+            { id: "#infra_resourceid", placeholder: "Select Resource" },
+            { id: "#infra_subresourceid", placeholder: "Select Sub Resource" }
+        ];
+    }
+
+    function getInfraSelectsAfterPlant() {
+        return [
+            { id: "#infra_areaid", placeholder: "Select Area" },
+            { id: "#infra_lineid", placeholder: "Select Line" },
+            { id: "#infra_resourceid", placeholder: "Select Resource" },
+            { id: "#infra_subresourceid", placeholder: "Select Sub Resource" }
+        ];
+    }
+
+    function getInfraSelectsAfterArea() {
+        return [
+            { id: "#infra_lineid", placeholder: "Select Line" },
+            { id: "#infra_resourceid", placeholder: "Select Resource" },
+            { id: "#infra_subresourceid", placeholder: "Select Sub Resource" }
+        ];
+    }
+
+    function getInfraSelectsAfterLine() {
+        return [
+            { id: "#infra_resourceid", placeholder: "Select Resource" },
+            { id: "#infra_subresourceid", placeholder: "Select Sub Resource" }
+        ];
+    }
+
+    function getInfraSelectsAfterResource() {
+        return [
+            { id: "#infra_subresourceid", placeholder: "Select Sub Resource" }
+        ];
+    }
+
     function initInfraSearchableSelects() {
         var selectors = [
             '#infra_siteid',
@@ -85,12 +141,17 @@
         }
         $("#infra_siteid").on("change", function (e) {
             var site_id = $(this).val();
-            emptyInfraSelect($("#infra_plantid"));
-            emptyInfraSelect($("#infra_areaid"));
+            resetDependentInfraSelects(getInfraSelectsAfterSite());
+            if (!site_id) {
+                return;
+            }
             plantlistInfra(site_id);
         }).trigger(trigger);
 
         function plantlistInfra(site_id,plant_id=null) { //@mitesh@09062025#CloneWithInfraData - Plant ID with default null value added as parameter
+            if (!site_id) {
+                return;
+            }
             $.ajax({
                 type: 'GET',
                 url: site_url + "admin/web/formviaform/infra/plantlist?is_open_url=<?= $is_open_url ?>",
@@ -139,11 +200,17 @@
         }
         $("#infra_plantid").on("change", function (e) {
             var plant_id = $(this).val();
-            emptyInfraSelect($("#infra_areaid"));
+            resetDependentInfraSelects(getInfraSelectsAfterPlant());
+            if (!plant_id) {
+                return;
+            }
             arealistInfra(plant_id);
         }).trigger(trigger);
 
         function arealistInfra(plant_id) {
+            if (!plant_id) {
+                return;
+            }
             $.ajax({
                 type: 'GET',
                 url: site_url + "admin/web/formviaform/infra/arealist?is_open_url=<?= $is_open_url ?>",
@@ -230,12 +297,17 @@
         }
         $("#infra_areaid").on("change", function (e) {
             var area_id = $(this).val();
-            emptyInfraSelect($("#infra_lineid"));
-            emptyInfraSelect($("#infra_resourceid"));
+            resetDependentInfraSelects(getInfraSelectsAfterArea());
+            if (!area_id) {
+                return;
+            }
             linelistInfra(area_id);
         }).trigger("change");
 
         function linelistInfra(area_id) {
+            if (!area_id) {
+                return;
+            }
             $.ajax({
                 type: 'GET',
                 url: site_url + "admin/web/formviaform/infra/linelist?is_open_url=<?= $is_open_url ?>",
@@ -279,11 +351,17 @@
         }
         $("#infra_areaid").on("change", function (e) {
             var area_id = $(this).val();
-            emptyInfraSelect($("#infra_resourceid"));
+            resetDependentInfraSelects(getInfraSelectsAfterArea());
+            if (!area_id) {
+                return;
+            }
             resourcelistInfra(area_id);
         }).trigger("change");
 
         function resourcelistInfra(area_id) {
+            if (!area_id) {
+                return;
+            }
             $.ajax({
                 type: 'GET',
                 url: site_url + "admin/web/formviaform/infra/resourcelist?is_open_url=<?= $is_open_url ?>",
@@ -325,11 +403,17 @@
 
         $("#infra_lineid").on("change", function (e) {
             var line_id = $(this).val();
-            emptyInfraSelect($("#infra_resourceid"));
+            resetDependentInfraSelects(getInfraSelectsAfterLine());
+            if (!line_id) {
+                return;
+            }
             resourcelinelistInfra(line_id);
         }).trigger("change");
 
         function resourcelinelistInfra(line_id) {
+            if (!line_id) {
+                return;
+            }
             $.ajax({
                 type: 'GET',
                 url: site_url + "admin/web/formviaform/infra/resourcelinelist?is_open_url=<?= $is_open_url ?>",
@@ -376,11 +460,17 @@
 
         $("#infra_resourceid").on("change", function (e) {
             var resource_id = $(this).val();
-            emptyInfraSelect($("#infra_subresourceid"));
+            resetDependentInfraSelects(getInfraSelectsAfterResource());
+            if (!resource_id) {
+                return;
+            }
             subResourcelistInfra(resource_id);
         }).trigger("change");
 
         function subResourcelistInfra(resource_id) {
+            if (!resource_id) {
+                return;
+            }
             $.ajax({
                 type: 'GET',
                 url: site_url + "admin/web/formviaform/infra/subresourcelist?is_open_url=<?= $is_open_url ?>",
