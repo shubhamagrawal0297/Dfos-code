@@ -886,3 +886,17 @@ if (!function_exists('respond_ajax_or_redirect_back')) {
         redirect_back($fallback, $method);
     }
 }
+
+if (!function_exists('formviaform_view_controls_query_hidden_fields')) {
+    function formviaform_view_controls_query_hidden_fields($screen = null, $reference_form_id = null)
+    {
+        $html = '';
+        if ($screen !== null && $screen !== false && $screen !== '') {
+            $html .= '<input type="hidden" name="screen" value="' . htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8') . '">';
+        }
+        if ($reference_form_id !== null && $reference_form_id !== false && $reference_form_id !== '') {
+            $html .= '<input type="hidden" name="reference_form_id" value="' . htmlspecialchars((string) $reference_form_id, ENT_QUOTES, 'UTF-8') . '">';
+        }
+        return $html;
+    }
+}

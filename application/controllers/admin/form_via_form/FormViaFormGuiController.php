@@ -2797,11 +2797,29 @@ class FormViaFormGuiController extends CI_Controller
 
     private function redirectBackToGuiFlow($fvf_main_form_id = null, $method = 'auto')
     {
-        $fallback = 'admin/formviaform/gui/flow';
+        redirect_back($this->buildGuiFlowFallback($fvf_main_form_id), $method);
+    }
+
+    private function buildGuiFlowFallback($fvf_main_form_id = null)
+    {
         $formId = (int) $fvf_main_form_id;
-        if ($formId > 0) {
-            $fallback = 'admin/formviaform/gui/flow-new/view-controls/' . $formId;
+        if ($formId <= 0) {
+            return 'admin/formviaform/gui/flow';
         }
-        redirect_back($fallback, $method);
+
+        $path = 'admin/formviaform/gui/flow-new/view-controls/' . $formId;
+        $screen = $this->input->post('screen') ?: $this->input->get('screen');
+        $referenceId = $this->input->post('reference_form_id') ?: $this->input->get('reference_form_id');
+        $query = array();
+        if (!empty($screen)) {
+            $query['screen'] = $screen;
+        }
+        if (!empty($referenceId)) {
+            $query['reference_form_id'] = $referenceId;
+        }
+        if (empty($query)) {
+            return $path;
+        }
+        return $path . '?' . http_build_query($query);
     }
 }

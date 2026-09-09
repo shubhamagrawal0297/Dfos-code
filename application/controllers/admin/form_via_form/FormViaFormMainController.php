@@ -1348,7 +1348,7 @@ class FormViaFormMainController extends CI_Controller
 
         $id = $this->Sitefunction->decrypt($this->input->post('fvf_main_form_id'));
         if (!$id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/formviaform/gui/flow');
         }
 
         // Fetch form data with specific columns only
@@ -1359,7 +1359,7 @@ class FormViaFormMainController extends CI_Controller
         )[0] ?? null;
 
         if (!$formdata) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/formviaform/gui/flow');
         }
 
         $this->db->trans_start(); # Start Transaction
