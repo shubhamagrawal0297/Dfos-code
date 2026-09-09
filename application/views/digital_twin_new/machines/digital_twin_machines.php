@@ -494,7 +494,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                     //@Nilesh@12/11/2025 - passing module id for filter.
                     var module_id = $('[name="module[]"]').val();
                     data.module = module_id;
-                    data[csrf_name] = csrf_token; //@Nilesh@03042026##passing csrf token to ajax call
+                    data[csrf_name] = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : csrf_token;
                 }
             },
             'deferRender': true,

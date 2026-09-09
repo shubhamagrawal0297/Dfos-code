@@ -851,3 +851,38 @@ if (!function_exists('clear_announcement_popup')) {
         $CI->session->unset_userdata('announcement_module_popup_id');
     }
 }
+
+if (!function_exists('is_same_site_url')) {
+    function is_same_site_url($url)
+    {
+        if (!is_string($url) || $url === '') {
+            return false;
+        }
+        $base = rtrim(site_url(), '/');
+        return strpos($url, $base) === 0;
+    }
+}
+
+if (!function_exists('redirect_back')) {
+    function redirect_back($fallback = 'admin/dashboard', $method = 'auto')
+    {
+        $referer = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '';
+        if (is_same_site_url($referer)) {
+            redirect($referer, $method);
+            return;
+        }
+        redirect($fallback, $method);
+    }
+}
+
+if (!function_exists('respond_ajax_or_redirect_back')) {
+    function respond_ajax_or_redirect_back($fallback, $payload = null, $method = 'auto')
+    {
+        $CI =& get_instance();
+        if ($CI->input->is_ajax_request()) {
+            echo json_encode($payload !== null ? $payload : array('success' => true));
+            return;
+        }
+        redirect_back($fallback, $method);
+    }
+}

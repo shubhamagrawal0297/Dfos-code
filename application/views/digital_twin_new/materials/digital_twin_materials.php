@@ -220,7 +220,7 @@ $(document).ready(function(){
         'ajax': {
             'url':site_url+'admin/digital-twin-new/materials-filter',
             'data': function(data){
-                data[csrf_name] = csrf_token; //@Nilesh@03042026##passing csrf token to ajax call
+                data[csrf_name] = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : csrf_token;
             }
         },
         'columns': [

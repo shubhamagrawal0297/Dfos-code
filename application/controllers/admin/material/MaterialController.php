@@ -1544,13 +1544,15 @@ class MaterialController extends CI_Controller {
         //if material id exist
         if(!$material_id){
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect('admin/digital/twin?machine=3','refresh');
+            respond_ajax_or_redirect_back('admin/digital-twin-new/materials', array('success' => false, 'error' => 'Please complete all fields.'), 'refresh');
+            return;
         }
 
         if(!$user_modules){
             $this->Sitefunction->deleteData("materials_description","material_id",$material_id); 
             $this->session->set_flashdata('success', 'Material map succesfully.');
-            redirect('admin/digital/twin?machine=3','refresh');
+            respond_ajax_or_redirect_back('admin/digital-twin-new/materials', array('success' => true), 'refresh');
+            return;
         }
         #changes by vipin@15mar2023
         $user_modules = implode(',', $user_modules);

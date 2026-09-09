@@ -499,7 +499,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                     //@bhavesh@24032025 - passing module id for filter.
                     var module_id = $('[name="module[]"]').val();
                     data.module = module_id;
-                    data[csrf_name] = csrf_token;
+                    data[csrf_name] = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : csrf_token;
                 }
             },
             'deferRender': true,
