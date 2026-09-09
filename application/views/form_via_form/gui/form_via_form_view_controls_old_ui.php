@@ -819,7 +819,6 @@ $this->load->view("layout/header");
     function handleClick(data, fvf_main_form_id) {
         var status = data.checked;
 
-        var csrf_token = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : '<?= $this->security->get_csrf_hash(); ?>';
         //var fvf_main_form_id = $("#fvf_main_form_id").val();
 
         var detail;
@@ -832,7 +831,6 @@ $this->load->view("layout/header");
             data: {
                 status: status,
                 fvf_main_form_id: fvf_main_form_id,
-                'csrf_token': csrf_token,
                 userId: userId
             },
             success: function (data) {
@@ -872,7 +870,6 @@ $this->load->view("layout/header");
     // @maulik@02-08-2024 - redirection url
     function handleRedirectionClick(checkbox, fvf_main_form_id) {
         var redirectStatus = checkbox.checked ? 'true' : 'false';
-        var csrf_token = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : '<?= $this->security->get_csrf_hash(); ?>';
         var userId = $("#userid").val();
         var redirectionURL = $("#nc_form_redirect_url").val(); // Get the redirection URL value
 
@@ -882,7 +879,6 @@ $this->load->view("layout/header");
             data: {
                 status: redirectStatus,
                 fvf_main_form_id: fvf_main_form_id,
-                csrf_token: csrf_token,
                 userId: userId,
                 redirectionURL: redirectionURL // Include the redirection URL
             },
@@ -904,7 +900,6 @@ $this->load->view("layout/header");
 
     function submitRedirectionURL(fvf_main_form_id) {
         var redirectionURL = $("#nc_form_redirect_url").val();
-        var csrf_token = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : '<?= $this->security->get_csrf_hash(); ?>';
         var redirectStatus = $('#is_redirection_url').is(':checked') ? 'true' : 'false'; // Get the checkbox status
         //var fvf_main_form_id = $("#fvf_main_form_id").val();
 
@@ -916,7 +911,6 @@ $this->load->view("layout/header");
             data: {
                 redirectionURL: redirectionURL,
                 fvf_main_form_id: fvf_main_form_id,
-                'csrf_token': csrf_token,
                 status: redirectStatus, // Include the checkbox status
                 userId: userId
             },
@@ -980,14 +974,12 @@ $this->load->view("layout/header");
         var status = e.target.checked;
         var fvf_main_form_id = $(this).attr("rel");
         status = status == true ? 'Enable' : 'Disable';
-        var csrf_token = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessQrcode',
             data: {
                 status: status,
                 id: fvf_main_form_id,
-                'csrf_token': csrf_token
             },
             success: function (data) {
                 location.reload();
@@ -1000,14 +992,12 @@ $this->load->view("layout/header");
         var status = e.target.checked;
         var fvf_main_form_id = $(this).attr("rel");
         status = status == true ? 'Enable' : 'Disable';
-        var csrf_token = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessCalendar',
             data: {
                 status: status,
                 id: fvf_main_form_id,
-                'csrf_token': csrf_token
             },
             success: function (data) {
                 location.reload();
@@ -1020,14 +1010,12 @@ $this->load->view("layout/header");
         var status = e.target.checked;
         var fvf_main_form_id = $(this).attr("rel");
         status = status == true ? 'Enable' : 'Disable';
-        var csrf_token = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/cronjobStatusAction',
             data: {
                 status: status,
                 id: fvf_main_form_id,
-                'csrf_token': csrf_token
             },
             success: function (data) {
                 location.reload();
@@ -1040,14 +1028,12 @@ $this->load->view("layout/header");
         var status = e.target.checked;
         var fvf_main_form_id = $(this).attr("rel");
         status = status == true ? 'Disable' : 'Enable';
-        var csrf_token = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/checkSheetDisplayStatus',
             data: {
                 status: status,
                 id: fvf_main_form_id,
-                'csrf_token': csrf_token
             },
             success: function (data) {
                 location.reload();
@@ -1111,14 +1097,12 @@ $this->load->view("layout/header");
                 var status = e.target.checked;
                 var fvf_main_form_id = $(this).attr("rel");
                 status = status == true ? 'Enable' : 'Disable';
-                var csrf_token = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : '<?= $this->security->get_csrf_hash(); ?>';
                 $.ajax({
                     type: 'POST',
                     url: site_url + 'admin/form_via_form/FormViaFormGuiController/isAllowShareReport',
                     data: {
                         status: status,
                         id: fvf_main_form_id,
-                        'csrf_token': csrf_token
                     },
                     success: function (data) {
                         // location.reload();

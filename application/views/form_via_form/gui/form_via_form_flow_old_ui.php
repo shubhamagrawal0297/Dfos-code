@@ -1835,8 +1835,7 @@ $(document).on("click", '.users_mainform_model', function(){
         // API endpoint and parameters
         var apiUrl = site_url + 'admin/form_via_form/FormViaFormGuiNewController/sendToMaster';
         var postData = {
-            form_id: formId,
-            csrf_token: (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : ''
+            form_id: formId
         };
 
         Swal.fire({
