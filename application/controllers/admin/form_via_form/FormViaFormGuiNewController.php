@@ -528,7 +528,7 @@ class FormViaFormGuiNewController extends CI_Controller
             $this->updateAssignedUserBulk($assigned_users_list_arr,$fvf_main_form_id);
         }
         
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/formviaform/gui/flow');
     }
 
     function updateAssignedUserBulk($assigned_users_list_arr,$fvf_main_form_id,$bulk_type="bulk_add")

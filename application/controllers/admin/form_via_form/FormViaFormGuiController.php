@@ -101,7 +101,7 @@ class FormViaFormGuiController extends CI_Controller
         } else {
             $this->session->set_flashdata('error', 'Please complete all fields.');
         }
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        $this->redirectBackToGuiFlow($fvf_main_form_id, 'refresh');
     }
 
     public function updateNotificationUser()
@@ -123,7 +123,7 @@ class FormViaFormGuiController extends CI_Controller
         } else {
             $this->session->set_flashdata('error', 'Please complete all fields.');
         }
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        $this->redirectBackToGuiFlow($fvf_main_form_id, 'refresh');
     }
 
     public function form_flow_create_new_10032023()
@@ -192,7 +192,7 @@ class FormViaFormGuiController extends CI_Controller
 
                 $msg = "Maximum workflow creation limit exceeded.";
                 $this->session->set_flashdata('error', $msg);
-                redirect($_SERVER['HTTP_REFERER'], 'refresh');
+                redirect_back('admin/formviaform/gui/flow', 'refresh');
             }
         }
 
@@ -1825,7 +1825,7 @@ class FormViaFormGuiController extends CI_Controller
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $dataArray);
             $this->session->set_flashdata('success', 'Updated Successfully.');
         }
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        $this->redirectBackToGuiFlow($fvf_main_form_id, 'refresh');
     }
 
     public function formViaFormMainRemoveNode()
@@ -2086,7 +2086,7 @@ class FormViaFormGuiController extends CI_Controller
             $statusData = array("cronjob_ncremainder_time" => $cronjob_ncremainder_time);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $statusData);
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        $this->redirectBackToGuiFlow($fvf_main_form_id);
     }
 
     public function subformStatusAction()
@@ -2324,7 +2324,7 @@ class FormViaFormGuiController extends CI_Controller
 
         if (!$fvf_main_form_id) {
             $this->session->set_flashdata('error', 'Form-Id Can not be blank. Please try again.');
-            redirect($_SERVER['HTTP_REFERER']);
+            $this->redirectBackToGuiFlow();
         }
 
         /* @kiran Already check Form number unique disabled 10-04-2023*/
@@ -2340,7 +2340,7 @@ class FormViaFormGuiController extends CI_Controller
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $statusData);
 
         $this->session->set_flashdata('success', 'Unique Number updated.');
-        redirect($_SERVER['HTTP_REFERER']);
+        $this->redirectBackToGuiFlow($fvf_main_form_id);
     }
 
     public function fun_detail()
@@ -2477,7 +2477,7 @@ class FormViaFormGuiController extends CI_Controller
         // end@mitesh@08052026#AuditScreenSettings
 
         if (!$fvf_main_form_id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            $this->redirectBackToGuiFlow();
         }
 
         // @mitesh@08052026#AuditScreenSettings
@@ -2492,7 +2492,7 @@ class FormViaFormGuiController extends CI_Controller
         );
 
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_data);
-        redirect($_SERVER['HTTP_REFERER']);
+        $this->redirectBackToGuiFlow($fvf_main_form_id);
     }
 
     // @maulik@27012025 ## is_allow_share_report
@@ -2793,5 +2793,15 @@ class FormViaFormGuiController extends CI_Controller
     {
         echo 'flowy_error::' . $message;
         exit();
+    }
+
+    private function redirectBackToGuiFlow($fvf_main_form_id = null, $method = 'auto')
+    {
+        $fallback = 'admin/formviaform/gui/flow';
+        $formId = (int) $fvf_main_form_id;
+        if ($formId > 0) {
+            $fallback = 'admin/formviaform/gui/flow-new/view-controls/' . $formId;
+        }
+        redirect_back($fallback, $method);
     }
 }
