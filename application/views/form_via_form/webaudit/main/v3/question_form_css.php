@@ -287,20 +287,22 @@
 
     .infraselection .select2-container--default .select2-selection--single {
         min-height: 40px;
-        height: 40px;
+        height: auto;
         line-height: 1.25;
+        position: relative;
     }
 
     .infraselection .select2-container--default .select2-selection--single .select2-selection__rendered {
         display: block;
-        min-height: 38px;
         line-height: 1.25;
         padding: 0.65rem 1.25rem;
     }
 
     .infraselection .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 38px;
-        top: 1px;
+        top: 50%;
+        transform: translateY(-50%);
+        height: auto;
+        margin-top: 0;
     }
 
     .select2-search--dropdown .select2-search__field {
