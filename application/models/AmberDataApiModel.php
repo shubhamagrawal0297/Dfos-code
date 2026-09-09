@@ -147,7 +147,7 @@ class AmberDataApiModel extends CI_Model
         $toDate   = $this->normalizeDate($toDate);
 
         if ($fromDate === false || $toDate === false) {
-            return ['error' => 'Invalid date format. Use YYYY-MM-DD.'];
+            return ['error' => 'Invalid date format. Use YYYY-MM-DD HH:ii:ss.'];
         }
 
         if ($fromDate > $toDate) {
@@ -175,18 +175,17 @@ class AmberDataApiModel extends CI_Model
 
         $offset = ($page - 1) * $limit;
 
-        $this->db->where("DATE(created_at) >=", $fromDate);
-        $this->db->where("DATE(created_at) <=", $toDate);
+        $this->db->where("created_at >=", $fromDate);
+        $this->db->where("created_at <=", $toDate);
         $totalRecords = (int) $this->db->count_all_results($tableName);
 
-        $this->db->where("DATE(created_at) >=", $fromDate);
-        $this->db->where("DATE(created_at) <=", $toDate);
+        $this->db->where("created_at >=", $fromDate);
+        $this->db->where("created_at <=", $toDate);
         $rows = $this->db
             ->order_by('id', 'DESC')
             ->limit($limit, $offset)
             ->get($tableName)
             ->result();
-
         $tags = $this->getTagsForMachine($machineId);
         $records = [];
 
@@ -482,6 +481,6 @@ class AmberDataApiModel extends CI_Model
             return false;
         }
 
-        return date('Y-m-d', $timestamp);
+        return date('Y-m-d H:i:s', $timestamp);
     }
 }
