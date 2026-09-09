@@ -2821,13 +2821,16 @@
 </script>
 
 <script type="text/javascript">
-    $("form").on('submit', function(e) {
+    $("#createFlow").on('submit', function(e) {
         e.preventDefault(); // prevent form submission
         console.log('Submit Prevented...');
         
         $("#error_messages").text("");
          var flowdata = JSON.stringify(editor.export(), null,4);
          $('#flowdata').val(flowdata);
+         if (typeof window.getCsrfHash === 'function') {
+            $(this).find('input[name="csrf_token"]').val(window.getCsrfHash());
+         }
          var formdata = $('#createFlow').serialize();
          var url = $("#createFlow").attr("action");
 
@@ -2848,7 +2851,7 @@
                 }
                 
                 //@kiran@03072024 - Bug :- Checksheet data is getting transferred to the different module or server if multiple tabs are open. 
-                else if (response === 'save_error' || (response.indexOf('save_error') !== -1 && response.indexOf('save_error_alreadyname') === -1)) {
+                else if (response === 'save_error' || (response.indexOf('save_error') !== -1 && response.indexOf('save_error_alreadyname') === -1 && response.indexOf('flowy_error::') !== 0)) {
                     Swal.fire({ title: 'Something went wrong. Please select a valid workflow to update for the current module.'});
                 } 
                 //End@kiran
@@ -2859,13 +2862,14 @@
                 }
                 //End@kiran
 
+                else if (response.indexOf('flowy_error::') === 0) {
+                    Swal.fire({ title: response.substring(13) });
+                }
+                else if (/^https?:\/\/[^\s<>"']+$/i.test(response)) {
+                    window.location.href = response;
+                }
                 else {
-                  var redirectUrl = response;
-                  var urlMatch = response.match(/https?:\/\/[^\s<>"']+/g);
-                  if (urlMatch && urlMatch.length) {
-                      redirectUrl = urlMatch[urlMatch.length - 1];
-                  }
-                  window.location.href = redirectUrl;
+                    Swal.fire({ title: 'Unable to save the workflow. Please fill the required fields and try again.' });
                 }
              },
              error: function(xhr, status, error) { //@mitesh@25102024
