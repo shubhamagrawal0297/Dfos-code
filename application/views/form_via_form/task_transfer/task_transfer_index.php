@@ -20,9 +20,6 @@ if (!function_exists('ttTransferUserLabel')) {
         if ($includeInactive && $isInactive) {
             $label .= ' (Inactive)';
         }
-        if (!empty($user->employee_id)) {
-            $label .= ' - ' . $user->employee_id;
-        }
         return $label;
     }
 }
@@ -630,9 +627,6 @@ if (!function_exists('ttTransferUserLabel')) {
         if (isFrom && isInactive) {
             name += ' (Inactive)';
         }
-        if (user.employee_id) {
-            name += ' - ' + user.employee_id;
-        }
         return name;
     }
 
@@ -902,9 +896,11 @@ if (!function_exists('ttTransferUserLabel')) {
         var totalText = $.trim($preview.find('.tt-preview__total').text()) || 'the selected records';
         var moduleLabel = selectedModuleLabel();
         var formLabelText = selectedFormLabel();
-        var confirmHtml = '<p>This will move pending TTM assignments in <strong>' + escapeText(moduleLabel) + '</strong>' + (formLabelText ? ' for <strong>' + escapeText(formLabelText) + '</strong>' : '') + ' from the selected From User to the To User. Each module uses the same assignment rules.</p><p style="margin-top:10px;font-weight:700;">' + escapeText(totalText) + '</p>';
+        var fromUserLabel = selectedText($('#from_user_id')) || 'the selected from user';
+        var toUserLabel = selectedText($('#to_user_id')) || 'the selected to user';
+        var confirmHtml = '<p>This will move pending TTM assignments in <strong>' + escapeText(moduleLabel) + '</strong>' + (formLabelText ? ' for <strong>' + escapeText(formLabelText) + '</strong>' : '') + ' from <strong>' + escapeText(fromUserLabel) + '</strong> to <strong>' + escapeText(toUserLabel) + '</strong>. Each module uses the same assignment rules.</p><p style="margin-top:10px;font-weight:700;">' + escapeText(totalText) + '</p>';
         if (!window.Swal) {
-            if (window.confirm('Transfer ' + totalText + ' in ' + moduleLabel + (formLabelText ? ' for ' + formLabelText : '') + '?')) {
+            if (window.confirm('Transfer ' + totalText + ' in ' + moduleLabel + (formLabelText ? ' for ' + formLabelText : '') + ' from ' + fromUserLabel + ' to ' + toUserLabel + '?')) {
                 previewReady = false;
                 form.submit();
             }
