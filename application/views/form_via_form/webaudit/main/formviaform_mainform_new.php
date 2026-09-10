@@ -75,16 +75,51 @@ foreach ($form_list as $key => $value_f) {
 } ?>
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
 <style>
+    .section-list-container .questions-name > a {
+        display: block;
+        min-width: 0;
+        max-width: 100%;
+    }
     .section-list-container .questions-name .question {
         display: flex;
         align-items: center;
         gap: 12px;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
     }
-    .question .form-name,
-    .question .full-name {
+    .section-list-container .questions-name .question img {
+        flex-shrink: 0;
+    }
+    .section-list-container .questions-name .question .form-name,
+    .section-list-container .questions-name .question .full-name {
+        display: block;
         flex: 1 1 auto;
         min-width: 0;
-        max-width: none;
+        width: auto !important;
+        max-width: none !important;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: clip;
+    }
+    .section-list-container .questions-name .question .form-name .form-name-marquee,
+    .section-list-container .questions-name .question .full-name .form-name-marquee {
+        display: inline-block;
+        white-space: nowrap;
+        will-change: transform;
+        animation-name: form-name-marquee;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+        animation-delay: 0s;
+        animation-fill-mode: none;
+    }
+    @keyframes form-name-marquee {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            transform: translateX(var(--marquee-shift, 0px));
+        }
     }
     .form-meta-right {
         margin-left: auto;
@@ -190,6 +225,30 @@ foreach ($form_list as $key => $value_f) {
 <script type="text/javascript" src="//gyrocode.github.io/jquery-datatables-pageLoadMore/1.0.0/js/dataTables.pageLoadMore.min.js"></script>
 <script type="text/javascript">
 
+	function initFormNameMarquee(wrapEl) {
+		if (!wrapEl || wrapEl.querySelector('.form-name-marquee')) {
+			return;
+		}
+		var overflowPx = wrapEl.scrollWidth - wrapEl.clientWidth;
+		if (overflowPx <= 0) {
+			return;
+		}
+		var inner = document.createElement('span');
+		inner.className = 'form-name-marquee';
+		inner.style.setProperty('--marquee-shift', '-' + overflowPx + 'px');
+		inner.style.animationDuration = Math.max(4, Math.round(overflowPx / 40)) + 's';
+		while (wrapEl.firstChild) {
+			inner.appendChild(wrapEl.firstChild);
+		}
+		wrapEl.appendChild(inner);
+	}
+
+	function applyFormNameMarquee() {
+		$('.section-list-container .question .form-name, .section-list-container .question .full-name').each(function() {
+			initFormNameMarquee(this);
+		});
+	}
+
 	$(document).ajaxStart(function () {
 		$("#loading_ajax").hide(); //Hide the loader manually 
 	});
@@ -265,6 +324,7 @@ foreach ($form_list as $key => $value_f) {
 					}
 					hasMoreData = !!data.is_more_data;
 					isLoading = false;
+					applyFormNameMarquee();
 				}
 				else {
 					if (reset) {
@@ -281,6 +341,8 @@ foreach ($form_list as $key => $value_f) {
 		});
 
 	}
+
+	applyFormNameMarquee();
  
     $(document).on('click', '.resetFilter', function(){
         $('#sample_1').DataTable().destroy();
