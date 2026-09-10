@@ -69,9 +69,48 @@ foreach ($form_list as $key => $value_f) {
 		'last_audited_date' => $value_f->last_audited_date, 
 		'is_lastsubmitdate_show' => $value_f->is_lastsubmitdate_show, 
 		'last_audited_date' => $value_f->last_audited_date,
+		'workflow_approve_status' => $value_f->workflow_approve_status ?? '',
+		'uat_status_text' => $value_f->uat_status_text ?? 'Under UAT',
 	);
 } ?>
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
+<style>
+    .section-list-container .questions-name .question {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .question .form-name,
+    .question .full-name {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: none;
+    }
+    .form-meta-right {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+    }
+    .last-submit-wrap {
+        white-space: nowrap;
+    }
+    .form-uat-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        background-color: #F59E0B !important;
+        color: #FFFFFF !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+</style>
 <div class="m-content">
     <div class="m-portlet m-portlet--mobile bg-white rounded-12">
         <div class="m-portlet__head">
@@ -114,11 +153,21 @@ foreach ($form_list as $key => $value_f) {
 										<img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" />
 										<span class="<?=(($value['last_audited_date'] && $value['is_lastsubmitdate_show'] == 1))? 'form-name':'full-name'?>"><strong title="<?=$value['fvf_main_form_name'];?>"><?=$value['fvf_main_form_name'];?></strong>
 										</span>
-										<?php if($value['last_audited_date'] && $value['is_lastsubmitdate_show'] == 1):?>
-											<span style="float:right;padding-top: 0.7rem">
-												<strong class="last-submit-date">Last Submitted On :</strong> <span style="color:#45464E"><?=date("d/m/Y, h:i A",strtotime($value['last_audited_date']));?></span>
+										<?php if(
+											(isset($value['workflow_approve_status']) && $value['workflow_approve_status'] == 15)
+											|| ($value['last_audited_date'] && $value['is_lastsubmitdate_show'] == 1)
+										): ?>
+											<span class="form-meta-right">
+												<?php if($value['last_audited_date'] && $value['is_lastsubmitdate_show'] == 1): ?>
+													<span class="last-submit-wrap">
+														<strong class="last-submit-date">Last Submitted On :</strong> <span style="color:#45464E"><?=date("d/m/Y, h:i A",strtotime($value['last_audited_date']));?></span>
+													</span>
+												<?php endif; ?>
+												<?php if(isset($value['workflow_approve_status']) && $value['workflow_approve_status'] == 15): ?>
+													<span class="form-uat-badge"><?= htmlspecialchars($value['uat_status_text'] ?? 'Under UAT'); ?></span>
+												<?php endif; ?>
 											</span>
-										<?php endif;?>
+										<?php endif; ?>
 									</div>
 								</a>
 							</div>
