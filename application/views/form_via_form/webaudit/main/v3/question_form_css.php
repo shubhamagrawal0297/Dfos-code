@@ -281,6 +281,36 @@
         width: 100% !important;
     }
 
+    .infraselection .select2-container {
+        width: 100% !important;
+    }
+
+    .infraselection .select2-container--default .select2-selection--single {
+        min-height: 40px;
+        height: auto;
+        line-height: 1.25;
+        position: relative;
+    }
+
+    .infraselection .select2-container--default .select2-selection--single .select2-selection__rendered {
+        display: block;
+        line-height: 1.25;
+        padding: 0.65rem 1.25rem;
+    }
+
+    .infraselection .select2-container--default .select2-selection--single .select2-selection__arrow {
+        top: 50%;
+        transform: translateY(-50%);
+        height: auto;
+        margin-top: 0;
+    }
+
+    .select2-search--dropdown .select2-search__field {
+        width: 100% !important;
+        padding: 6px 8px;
+        box-sizing: border-box;
+    }
+
     .img-delete-icon {
         border: 1px solid grey;
         vertical-align: top;

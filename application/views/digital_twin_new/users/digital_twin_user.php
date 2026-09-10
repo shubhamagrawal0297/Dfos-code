@@ -437,27 +437,21 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                     text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                     titleAttr: 'Excel',
                     exportOptions: {
-                        //columns: ':lt(12)', // Export first 11 columns (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
-                        //columns: ':gt(11)', // Export all columns except the first 11 (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
-                        columns: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], // Export all columns
-                        //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
-                        //columns: [0, 1, 3] // Only export columns at index 0, 1, and 3
+                        columns: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
                         format: {
                             body: function(data, row, column, node) {
-                                var table = $.fn.dataTable.Api('#sample_1');
-                                var rowData = table.row($(node).closest('tr')).data();
-
-                                // Get the actual DOM node instead of HTML string
                                 var cellContent = $(node).text().trim();
-
-                                // Check switch state
-                                if (column === 10) {
-                                    if (rowData && rowData.user_status == 0) {
-                                        return cellContent + ' Active '; // Append 'Active' if switch is checked    
-                                    }
-                                    return cellContent + ' Disabled '; // Append 'Active' if switch is checked
+                                var dt = $.fn.dataTable.Api('#sample_1');
+                                var cellIndex = dt.cell(node).index();
+                                if (!cellIndex || cellIndex.column !== 12) {
+                                    return cellContent;
                                 }
-                                return cellContent;
+
+                                var rowData = dt.row(cellIndex.row).data();
+                                if (rowData && parseInt(rowData.user_status, 10) === 0) {
+                                    return 'Active';
+                                }
+                                return 'Disabled';
                             }
                         }
                     },
