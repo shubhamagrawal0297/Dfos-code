@@ -206,7 +206,67 @@ if (!function_exists('ttTransferUserLabel')) {
     }
     .tt-preview__item.is-empty {
         cursor: default;
+    }
+    .tt-preview__item.is-empty .tt-preview__label-text,
+    .tt-preview__item.is-empty strong,
+    .tt-preview__item.is-empty .tt-preview__view {
         opacity: 0.72;
+    }
+    .tt-preview__label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #64748b;
+        margin-bottom: 4px;
+        line-height: 1.3;
+    }
+    .tt-preview__label-text {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+    .tt-info {
+        flex: 0 0 auto;
+        border: none;
+        background: transparent;
+        padding: 0;
+        margin: 0;
+        line-height: 0;
+        cursor: pointer;
+        opacity: 1;
+    }
+    .tt-info img {
+        width: 18px;
+        height: 18px;
+        display: block;
+    }
+    .tt-info:focus {
+        outline: none;
+    }
+    .tt-info:focus img,
+    .tt-info.is-open img {
+        filter: none;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.28);
+        border-radius: 50%;
+    }
+    .tt-info-popover {
+        max-width: 360px;
+        z-index: 1080;
+    }
+    .tt-info-popover .popover-body {
+        color: #000;
+        font-size: 13px;
+        line-height: 1.45;
+        padding: 10px 12px;
+    }
+    .tt-info-popover .popover-body p {
+        margin: 0 0 10px;
+    }
+    .tt-info-popover .popover-body p:last-child {
+        margin-bottom: 0;
     }
     .tt-preview__view {
         display: block;
@@ -273,15 +333,6 @@ if (!function_exists('ttTransferUserLabel')) {
         border: 1px solid #e2e8f0;
         border-radius: 10px;
         background: #fff;
-    }
-    .tt-preview__item span {
-        display: block;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: #64748b;
-        margin-bottom: 4px;
     }
     .tt-preview__item strong {
         font-size: 18px;
@@ -529,6 +580,7 @@ if (!function_exists('ttTransferUserLabel')) {
     var previewUrl = <?= json_encode($previewUrl) ?>;
     var usersUrl = <?= json_encode($usersUrl) ?>;
     var detailsUrl = <?= json_encode($detailsUrl) ?>;
+    var infoIconUrl = <?= json_encode(site_url('assets/image_used/info-circle-gray.svg')) ?>;
     var $preview = $('#transferPreview');
     var $submit = $('#confirmTransferBtn');
     var previewReady = false;
@@ -606,14 +658,93 @@ if (!function_exists('ttTransferUserLabel')) {
     function resetPreview() {
         previewReady = false;
         $submit.prop('disabled', true);
+        destroyPreviewInfoPopovers();
         $preview.removeClass('is-visible').empty();
+    }
+
+    function groupInfoHtml(groupKey) {
+        var copy = {
+            nc: {
+                counted: 'Pending NC (non-conformity) answers on live audits and live forms where the From User is the task owner, a workflow user, an NC secondary user, or an NC answer approver. Closed NCs and deleted audits or forms are not counted.',
+                transfer: 'Those pending NC assignments are moved to the To User. This is the open NC work that appears in Task To Me NC.'
+            },
+            sub_nc: {
+                counted: 'Pending NC answers on live sub-form audits where the From User is the NC task owner. The parent main form must still be active. Closed NCs and deleted records are not counted.',
+                transfer: 'Sub-form NC ownership is moved to the To User.'
+            },
+            secondary_ifblock: {
+                counted: 'If-block user rows where the From User is listed in if-block users. The if-block form, its parent main form, and the parent main audit must all be active (not deleted).',
+                transfer: 'The From User is replaced with the To User on those if-block user lists. This is not the same number as Task To Me Secondary cards: TTM also requires the user on the secondary form assigned-users list and a still-pending secondary submission.'
+            },
+            form_section_assignments: {
+                counted: 'Form setup on live forms, not one Task To Me card per audit. It includes the form assigned-users list, sub-form assigned-users, and section assigned users.',
+                transfer: 'The From User is replaced with the To User on those lists. Assigned users control who can fill that form, sub-form, or section. One form row can cover many Task To Me Secondary cards for that form.'
+            },
+            audit_nc_approvers: {
+                counted: 'Approval assignments on live forms and live pending audits: form audit approvers, form NC approvers, sequential approvers, pending audit approver, pending sequence audit approver, pending audit approver list, and closed NCs waiting for NC approval.',
+                transfer: 'Those approver assignments are moved to the To User. Form-level approver lists are setup for future approvals. They do not mean a Task To Me approval card exists unless an audit or NC is actually waiting.'
+            },
+            nc_assign_areas: {
+                counted: 'Distinct areas already assigned to the From User that are also used by live audits in the selected module or forms.',
+                transfer: 'Those area assignments are copied to the To User. The From User keeps their existing areas.'
+            },
+            activities: {
+                counted: 'Live main-form audits submitted by the From User in the selected module or forms. Deleted audits and deleted forms are not counted.',
+                transfer: 'Audit ownership is moved to the To User.'
+            }
+        };
+        var info = copy[groupKey];
+        if (!info) {
+            return '';
+        }
+
+        return '<p><strong>What this count is</strong><br>' + info.counted + '</p>'
+            + '<p><strong>What transfer does</strong><br>' + info.transfer + '</p>';
     }
 
     function breakdownItem(label, count, groupKey) {
         var extra = parseInt(count, 10) > 0 ? ' is-clickable' : ' is-empty';
         var viewHtml = parseInt(count, 10) > 0 ? '<em class="tt-preview__view">View records</em>' : '';
-        var disabled = parseInt(count, 10) > 0 ? '' : ' disabled="disabled"';
-        return '<button type="button" class="tt-preview__item' + extra + '" data-group="' + groupKey + '"' + disabled + '><span>' + label + '</span><strong>' + count + '</strong>' + viewHtml + '</button>';
+        var clickable = parseInt(count, 10) > 0 ? ' role="button" tabindex="0"' : '';
+        return '<div class="tt-preview__item' + extra + '" data-group="' + groupKey + '"' + clickable + '>'
+            + '<span class="tt-preview__label">'
+            + '<span class="tt-preview__label-text">' + escapeText(label) + '</span>'
+            + '<button type="button" class="tt-info" data-group-info="' + groupKey + '" aria-label="About ' + escapeText(label) + '">'
+            + '<img src="' + infoIconUrl + '" alt="" />'
+            + '</button>'
+            + '</span>'
+            + '<strong>' + count + '</strong>'
+            + viewHtml
+            + '</div>';
+    }
+
+    function destroyPreviewInfoPopovers() {
+        $preview.find('.tt-info').each(function () {
+            var $icon = $(this);
+            if ($icon.data('bs.popover')) {
+                $icon.popover('dispose');
+            }
+        });
+        $('.tt-info-popover').remove();
+    }
+
+    function initPreviewInfoPopovers() {
+        destroyPreviewInfoPopovers();
+        $preview.find('.tt-info').each(function () {
+            var $icon = $(this);
+            var html = groupInfoHtml(String($icon.attr('data-group-info') || ''));
+            if (!html || typeof $icon.popover !== 'function') {
+                return;
+            }
+            $icon.popover({
+                trigger: 'focus',
+                html: true,
+                placement: 'top',
+                container: 'body',
+                content: html,
+                template: '<div class="m-popover popover tt-info-popover" role="tooltip"><div class="arrow"></div><div class="popover-body"></div></div>'
+            });
+        });
     }
 
     function escapeText(value) {
@@ -808,7 +939,9 @@ if (!function_exists('ttTransferUserLabel')) {
             }
             html += '<div class="tt-preview__total">Total records: ' + (res.total_count || 0) + '</div>';
             html += '<div id="transferRecordDetails" class="tt-details" aria-live="polite"></div>';
+            destroyPreviewInfoPopovers();
             $preview.html(html);
+            initPreviewInfoPopovers();
             previewReady = true;
             $submit.prop('disabled', false);
         }).fail(function () {
@@ -868,7 +1001,10 @@ if (!function_exists('ttTransferUserLabel')) {
         });
     }
 
-    $preview.on('click', '.tt-preview__item.is-clickable', function () {
+    $preview.on('click', '.tt-preview__item.is-clickable', function (e) {
+        if ($(e.target).closest('.tt-info').length) {
+            return;
+        }
         var groupKey = $(this).data('group');
         var $box = $('#transferRecordDetails');
         $preview.find('.tt-preview__item').removeClass('is-active');

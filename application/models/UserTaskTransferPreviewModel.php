@@ -121,6 +121,18 @@ class UserTaskTransferPreviewModel extends CI_Model
         $this->scopedFormIds = $this->UserTaskTransferModel->expandFormIdsForModule($moduleId, array_values($ids));
     }
 
+    private function liveFormJoinSql($formIdColumn)
+    {
+        $this->load->model('UserTaskTransferModel');
+        return $this->UserTaskTransferModel->liveFormJoinSql($formIdColumn);
+    }
+
+    private function ifblockLiveSql()
+    {
+        $this->load->model('UserTaskTransferModel');
+        return $this->UserTaskTransferModel->ifblockLiveSql();
+    }
+
     private function formInScopeSql($column)
     {
         if ($this->scopedFormIds === null) {
@@ -213,7 +225,7 @@ class UserTaskTransferPreviewModel extends CI_Model
                 a.fvf_main_audit_id, a.fvf_main_form_id, f.fvf_main_form_name, m.module_name, loc.location_name AS area_name
             FROM form_via_form_main_audit_answers ans
             INNER JOIN form_via_form_main_audits a ON a.fvf_main_audit_id = ans.fvf_main_audit_id
-            LEFT JOIN form_via_form_main_forms f ON f.fvf_main_form_id = a.fvf_main_form_id
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             LEFT JOIN modules m ON m.module_id = a.module_id
             {$areaJoin}
             WHERE a.module_id = ?
@@ -288,8 +300,8 @@ class UserTaskTransferPreviewModel extends CI_Model
                 f.fvf_main_form_name, m.module_name
             FROM form_via_form_sub_audit_answers sans
             INNER JOIN form_via_form_sub_audits sa ON sa.fvf_sub_audit_id = sans.fvf_sub_audit_id
-            LEFT JOIN form_via_form_sub_forms sf ON sf.fvf_sub_form_id = sa.fvf_sub_form_id
-            LEFT JOIN form_via_form_main_forms f ON f.fvf_main_form_id = sf.fvf_main_form_id
+            INNER JOIN form_via_form_sub_forms sf ON sf.fvf_sub_form_id = sa.fvf_sub_form_id
+            {$this->liveFormJoinSql('sf.fvf_main_form_id')}
             LEFT JOIN modules m ON m.module_id = sa.module_id
             WHERE sa.module_id = ?
             AND sa.deleted_at = ?
@@ -324,6 +336,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             return array();
         }
 
+        $live = $this->ifblockLiveSql();
         $auditIdSelect = $this->hasField('form_via_form_ifblock_status', 'audit_id') ? 'st.audit_id' : '0 AS audit_id';
         $proxySelect = $this->hasField('form_via_form_main_audits', 'proxy_date') ? 'a.proxy_date' : "'' AS proxy_date";
         $areaJoin = $this->locationJoin('a.area_id');
@@ -333,12 +346,13 @@ class UserTaskTransferPreviewModel extends CI_Model
                 loc.location_name AS area_name
             FROM form_via_form_ifblock_status st
             INNER JOIN form_via_form_main_forms f ON f.fvf_main_form_id = st.form_id
+            {$live['join']}
             LEFT JOIN modules m ON m.module_id = f.module_id
-            LEFT JOIN form_via_form_main_audits a ON a.fvf_main_audit_id = st.audit_id
             LEFT JOIN users ur ON ur.user_id = a.user_id
             {$areaJoin}
             WHERE f.module_id = ?
             AND f.deleted_at = ?
+            {$live['where']}
             AND st.ifblock_users IS NOT NULL
             AND st.ifblock_users != ''
             AND FIND_IN_SET(?, REPLACE(st.ifblock_users, ' ', '')) != 0
@@ -412,7 +426,7 @@ class UserTaskTransferPreviewModel extends CI_Model
 
         $sql = "SELECT sf.fvf_sub_form_id, sf.fvf_sub_form_name, sf.fvf_main_form_id, f.fvf_main_form_name, m.module_name
             FROM form_via_form_sub_forms sf
-            LEFT JOIN form_via_form_main_forms f ON f.fvf_main_form_id = sf.fvf_main_form_id
+            {$this->liveFormJoinSql('sf.fvf_main_form_id')}
             LEFT JOIN modules m ON m.module_id = sf.module_id
             WHERE sf.module_id = ?
             AND sf.deleted_at = ?
@@ -462,7 +476,7 @@ class UserTaskTransferPreviewModel extends CI_Model
                 a.fvf_main_audit_id, a.fvf_main_form_id, f.fvf_main_form_name, m.module_name
             FROM form_via_form_main_audit_answers ans
             INNER JOIN form_via_form_main_audits a ON a.fvf_main_audit_id = ans.fvf_main_audit_id
-            LEFT JOIN form_via_form_main_forms f ON f.fvf_main_form_id = a.fvf_main_form_id
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             LEFT JOIN modules m ON m.module_id = a.module_id
             {$ncApproverJoin}
             WHERE a.module_id = ?
@@ -564,7 +578,7 @@ class UserTaskTransferPreviewModel extends CI_Model
         $sql = "SELECT a.fvf_main_audit_id, a.fvf_main_form_id, a.created_at, a.approve_status,
                 f.fvf_main_form_name, m.module_name, loc.location_name AS area_name
             FROM form_via_form_main_audits a
-            LEFT JOIN form_via_form_main_forms f ON f.fvf_main_form_id = a.fvf_main_form_id
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             LEFT JOIN modules m ON m.module_id = a.module_id
             {$areaJoin}
             WHERE a.module_id = ?
@@ -596,7 +610,7 @@ class UserTaskTransferPreviewModel extends CI_Model
                 f.fvf_main_form_name, m.module_name, loc.location_name AS area_name
             FROM form_via_form_main_audit_approvers ap
             INNER JOIN form_via_form_main_audits a ON a.fvf_main_audit_id = ap.audit_id
-            LEFT JOIN form_via_form_main_forms f ON f.fvf_main_form_id = a.fvf_main_form_id
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             LEFT JOIN modules m ON m.module_id = a.module_id
             {$areaJoin}
             WHERE a.module_id = ?
@@ -633,7 +647,7 @@ class UserTaskTransferPreviewModel extends CI_Model
         $sql = "SELECT a.fvf_main_audit_id, a.fvf_main_form_id, a.created_at, a.approve_status,
                 f.fvf_main_form_name, m.module_name, loc.location_name AS area_name
             FROM form_via_form_main_audits a
-            LEFT JOIN form_via_form_main_forms f ON f.fvf_main_form_id = a.fvf_main_form_id
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             LEFT JOIN modules m ON m.module_id = a.module_id
             {$areaJoin}
             WHERE a.module_id = ?
@@ -678,6 +692,7 @@ class UserTaskTransferPreviewModel extends CI_Model
             AND ua.area_id IN (
                 SELECT DISTINCT a.area_id
                 FROM form_via_form_main_audits a
+                {$this->liveFormJoinSql('a.fvf_main_form_id')}
                 WHERE a.module_id = ?
                 AND a.deleted_at = ?
                 AND a.area_id > 0
@@ -705,7 +720,7 @@ class UserTaskTransferPreviewModel extends CI_Model
         $sql = "SELECT a.fvf_main_audit_id, a.fvf_main_form_id, a.created_at, a.approve_status,
                 f.fvf_main_form_name, m.module_name, loc.location_name AS area_name
             FROM form_via_form_main_audits a
-            LEFT JOIN form_via_form_main_forms f ON f.fvf_main_form_id = a.fvf_main_form_id
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             LEFT JOIN modules m ON m.module_id = a.module_id
             {$areaJoin}
             WHERE a.module_id = ?

@@ -473,6 +473,22 @@ class UserTaskTransferModel extends CI_Model
         return ' AND ' . $column . ' IN (' . $ids . ')';
     }
 
+    public function liveFormJoinSql($formIdColumn)
+    {
+        return ' INNER JOIN form_via_form_main_forms f ON f.fvf_main_form_id = ' . $formIdColumn
+            . ' AND f.deleted_at = \'' . self::DELETED_AT_ACTIVE . '\'';
+    }
+
+    public function ifblockLiveSql()
+    {
+        return array(
+            'join' => ' INNER JOIN form_via_form_main_audits a ON a.fvf_main_audit_id = st.audit_id'
+                . ' AND a.deleted_at = \'' . self::DELETED_AT_ACTIVE . '\''
+                . ' LEFT JOIN form_via_form_main_forms pf ON pf.fvf_main_form_id = f.linked_main_form',
+            'where' => ' AND (f.linked_main_form IS NULL OR f.linked_main_form = 0 OR f.linked_main_form = \'\' OR pf.deleted_at = \'' . self::DELETED_AT_ACTIVE . '\')',
+        );
+    }
+
     private function subFormParentScopeSql($subFormIdColumn)
     {
         if ($this->scopedFormIds === null) {
@@ -497,6 +513,7 @@ class UserTaskTransferModel extends CI_Model
         $sql = "SELECT ans.fvf_main_ans_id, ans.task_responsibility_id, ans.workflow_userids, ans.nc_secondary_users, {$ncApproverSelect}
             FROM form_via_form_main_audit_answers ans
             INNER JOIN form_via_form_main_audits a ON a.fvf_main_audit_id = ans.fvf_main_audit_id
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             WHERE a.module_id = ?
             AND a.deleted_at = ?
             AND ans.deleted_at = ?
@@ -548,6 +565,8 @@ class UserTaskTransferModel extends CI_Model
         $sql = "SELECT sans.fvf_sub_ans_id, sans.task_responsibility_id
             FROM form_via_form_sub_audit_answers sans
             INNER JOIN form_via_form_sub_audits sa ON sa.fvf_sub_audit_id = sans.fvf_sub_audit_id
+            INNER JOIN form_via_form_sub_forms sf ON sf.fvf_sub_form_id = sa.fvf_sub_form_id
+            {$this->liveFormJoinSql('sf.fvf_main_form_id')}
             WHERE sa.module_id = ?
             AND sa.deleted_at = ?
             AND sans.is_nc_marked = 1
@@ -575,11 +594,14 @@ class UserTaskTransferModel extends CI_Model
             return 0;
         }
 
+        $live = $this->ifblockLiveSql();
         $sql = "SELECT st.id, st.ifblock_users
             FROM form_via_form_ifblock_status st
             INNER JOIN form_via_form_main_forms f ON f.fvf_main_form_id = st.form_id
+            {$live['join']}
             WHERE f.module_id = ?
             AND f.deleted_at = ?
+            {$live['where']}
             {$this->formInScopeSql('st.form_id')}
             AND st.ifblock_users IS NOT NULL
             AND st.ifblock_users != ''
@@ -641,14 +663,15 @@ class UserTaskTransferModel extends CI_Model
             return 0;
         }
 
-        $sql = "SELECT fvf_sub_form_id, assigned_users
-            FROM form_via_form_sub_forms
-            WHERE module_id = ?
-            AND deleted_at = ?
-            {$this->formInScopeSql('fvf_main_form_id')}
-            AND assigned_users IS NOT NULL
-            AND assigned_users != ''
-            AND FIND_IN_SET(?, REPLACE(assigned_users, ' ', '')) != 0";
+        $sql = "SELECT sf.fvf_sub_form_id, sf.assigned_users
+            FROM form_via_form_sub_forms sf
+            {$this->liveFormJoinSql('sf.fvf_main_form_id')}
+            WHERE sf.module_id = ?
+            AND sf.deleted_at = ?
+            {$this->formInScopeSql('sf.fvf_main_form_id')}
+            AND sf.assigned_users IS NOT NULL
+            AND sf.assigned_users != ''
+            AND FIND_IN_SET(?, REPLACE(sf.assigned_users, ' ', '')) != 0";
 
         $rows = $this->db->query($sql, array($moduleId, self::DELETED_AT_ACTIVE, $fromUserId))->result();
         if ($dryRun || empty($rows)) {
@@ -688,6 +711,7 @@ class UserTaskTransferModel extends CI_Model
         $sql = "SELECT ans.fvf_main_ans_id, ans.answer_nc_approvers
             FROM form_via_form_main_audit_answers ans
             INNER JOIN form_via_form_main_audits a ON a.fvf_main_audit_id = ans.fvf_main_audit_id
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             {$ncApproverJoin}
             WHERE a.module_id = ?
             AND a.deleted_at = ?
@@ -784,6 +808,7 @@ class UserTaskTransferModel extends CI_Model
 
         $auditSql = "SELECT a.fvf_main_audit_id
             FROM form_via_form_main_audits a
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             WHERE a.module_id = ?
             AND a.deleted_at = ?
             AND a.approve_status = 0
@@ -807,6 +832,7 @@ class UserTaskTransferModel extends CI_Model
         $seqSql = "SELECT ap.id
             FROM form_via_form_main_audit_approvers ap
             INNER JOIN form_via_form_main_audits a ON a.fvf_main_audit_id = ap.audit_id
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             WHERE a.module_id = ?
             AND a.deleted_at = ?
             AND a.approve_status = 0
@@ -836,6 +862,7 @@ class UserTaskTransferModel extends CI_Model
 
         $sql = "SELECT a.fvf_main_audit_id, a.audit_approvers
             FROM form_via_form_main_audits a
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             WHERE a.module_id = ?
             AND a.deleted_at = ?
             AND a.approve_status = 0
@@ -874,6 +901,7 @@ class UserTaskTransferModel extends CI_Model
             AND ua.area_id IN (
                 SELECT DISTINCT a.area_id
                 FROM form_via_form_main_audits a
+                {$this->liveFormJoinSql('a.fvf_main_form_id')}
                 WHERE a.module_id = ?
                 AND a.deleted_at = ?
                 {$this->formInScopeSql('a.fvf_main_form_id')}
@@ -918,6 +946,7 @@ class UserTaskTransferModel extends CI_Model
     {
         $sql = "SELECT a.fvf_main_audit_id
             FROM form_via_form_main_audits a
+            {$this->liveFormJoinSql('a.fvf_main_form_id')}
             WHERE a.module_id = ?
             AND a.deleted_at = ?
             {$this->formInScopeSql('a.fvf_main_form_id')}
