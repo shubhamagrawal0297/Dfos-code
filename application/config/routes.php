@@ -4184,4 +4184,11 @@ $route['api/v4/module/user/submission/data/get'] = 'api/v4/OpenApiController/mod
 // end
 // @Nilesh@08092026## - api for amber production runs
 $route['api/v4/amber/production/runs/new'] = 'api/v4/AmberProductionApiController/productionRunsNew';
+// @Nilesh@10092026## - user acknowledgement add 
+$route['admin/user/acknowledgement/list'] = 'admin/company/CompanyController/userAcknowledgementList';
+$route['admin/user/acknowledgement/add'] = 'admin/company/CompanyController/userAcknowledgementAdd';
+$route['admin/user/acknowledgement/change-status'] = 'admin/company/CompanyController/userAcknowledgementChangeStatus';
+$route['admin/user/acknowledgement/delete'] = 'admin/company/CompanyController/userAcknowledgementDelete';
+$route['api/v4/user/acknowledgement/status/check'] = 'api/v4/UserAcknowledgmentController/userAcknowledgementStatusCheck';
+$route['api/v4/user/acknowledgement/update'] = 'api/v4/UserAcknowledgmentController/userAcknowledgementUpdate';
 ?>

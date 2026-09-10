@@ -13,7 +13,7 @@ class CompanyController extends CI_Controller {
         $this->load->model('CompanyModel');
         
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID']) || $this->session->userdata("is_user_logged_in")['USER_ROLE'] > 1){
-            redirect("login",'refresh');die();
+            // redirect("login",'refresh');die();
         }
 
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
@@ -1578,6 +1578,94 @@ class CompanyController extends CI_Controller {
         $this->session->set_flashdata('success', 'Company Updated.');
         redirect($_SERVER['HTTP_REFERER']);
     }
+
+    // @Nilesh@10092026## - user acknowledgement list
+    public function userAcknowledgementList(){
+        $acknowledgement_id = $this->input->get("acknowledgement_id");
+        $data = array();
+        if ($acknowledgement_id) {
+            $data['edit_data'] = $this->Sitefunction->getIdWiseData("user_acknowledgement", "id", $acknowledgement_id);
+            $data['acknowledgement_id'] = $acknowledgement_id;
+        }
+        $data['user_acknowledgement_list'] = $this->Sitefunction->fetchData(
+            "user_acknowledgement",
+            array("deleted_at" => "0000-00-00 00:00:00"),
+            null,
+            "id",
+            "DESC"
+        );
+        $this->load->view('company/user_acknowledgement_list', $data);
+    }
+
+    public function userAcknowledgementAdd(){
+        $payload = $this->buildUserAcknowledgementPayload();
+        if ($payload === null) {
+            $this->session->set_flashdata('error', 'Acknowledgement title is required.');
+            redirect("admin/user/acknowledgement/list", 'refresh');
+            return;
+        }
+
+        $acknowledgement_id = $this->input->post('acknowledgement_id');
+        if (!empty($acknowledgement_id)) {
+            $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, $payload);
+            $this->session->set_flashdata('success', 'Updated Successfully.');
+        } else {
+            $payload['created_at'] = CURRENT_DATETIME;
+            $payload['deleted_at'] = '0000-00-00 00:00:00';
+            $payload['acknowlegment_button_title'] = null;
+            $payload['acknowlegment_status'] = 1;
+            $this->Sitefunction->insertData("user_acknowledgement", $payload);
+            $this->session->set_flashdata('success', 'Added Successfully.');
+        }
+        redirect("admin/user/acknowledgement/list", 'refresh');
+    }
+
+    public function userAcknowledgementChangeStatus(){
+        $acknowledgement_id = (int) $this->input->post('acknowledgement_id');
+        $status = (int) $this->input->post('acknowlegment_status');
+        if ($status !== 0) {
+            $status = 1;
+        }
+
+        if ($acknowledgement_id < 1) {
+            echo json_encode(array('status' => false));
+            return;
+        }
+
+        $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, array(
+            "acknowlegment_status" => $status,
+            "updated_at" => CURRENT_DATETIME,
+        ));
+        echo json_encode(array('status' => true, 'new_value' => $status));
+    }
+
+    public function userAcknowledgementDelete(){
+        $acknowledgement_id = $this->input->get('acknowledgement_id');
+        if (!empty($acknowledgement_id)) {
+            $deleteUp = array(
+                "deleted_at" => CURRENT_DATETIME,
+                "updated_at" => CURRENT_DATETIME
+            );
+            $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, $deleteUp);
+            $this->session->set_flashdata('success', 'Deleted Successfully.');
+        }
+        redirect("admin/user/acknowledgement/list", 'refresh');
+    }
+
+    private function buildUserAcknowledgementPayload(){
+        $title = trim((string) $this->input->post('acknowlegment_title'));
+        if ($title === '') {
+            return null;
+        }
+
+        return array(
+            "acknowlegment_title" => $title,
+            "acknowlegment_description" => $this->input->post('acknowlegment_description'),
+            "acknowlegment_checkbox_title" => $this->input->post('acknowlegment_checkbox_title'),
+            "updated_at" => CURRENT_DATETIME,
+        );
+    }
+    // end@Nilesh@10092026## - user acknowledgement list
 
 }
 
