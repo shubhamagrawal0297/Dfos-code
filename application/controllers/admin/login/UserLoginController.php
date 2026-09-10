@@ -981,7 +981,8 @@ class UserLoginController extends CI_Controller
                 'success',
                 'If your email address is registered with us, you will receive further instructions.'
             );
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect('forgot-password');
+            return;
         }
 
         // Prepare API payload
@@ -1018,8 +1019,10 @@ class UserLoginController extends CI_Controller
             'If your email address is registered with us, you will receive the password reset instructions.'
         );
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect('forgot-password');
+        return;
     }
+
     public function resetpassword()
     {
         $token = $this->input->get('token', TRUE);
