@@ -167,6 +167,9 @@ class UserTaskTransferPreviewModel extends CI_Model
         if ($groupKey === 'form_section_assignments') {
             return 'Form-level assignments. A secondary form assigned-user row can cover many Task To Me Secondary cards for that form. Search the form name from the TTM card.';
         }
+        if ($groupKey === 'nc_assign_areas') {
+            return 'These rows are areas mapped to the From User, not forms. Form ID and Form name stay empty. Use Area / resource to see which location will be copied to the To User.';
+        }
 
         return 'Search by form name, form ID, or Audit ID (TTM #).';
     }
@@ -705,8 +708,9 @@ class UserTaskTransferPreviewModel extends CI_Model
             $out[] = $this->mapRow(array(
                 'module_name' => $row->module_name,
                 'record_type' => 'NC Assign area',
+                'form_name' => 'Not a form (user area mapping)',
                 'item_name' => 'Area ID ' . (int) $row->area_id,
-                'status' => 'Assigned area (will be copied to To User)',
+                'status' => 'Area will be copied to To User; From User keeps it',
                 'area_name' => $row->area_name,
             ));
         }

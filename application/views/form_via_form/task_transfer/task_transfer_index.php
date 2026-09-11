@@ -685,8 +685,8 @@ if (!function_exists('ttTransferUserLabel')) {
                 transfer: 'Those approver assignments are moved to the To User. Form-level approver lists are setup for future approvals. They do not mean a Task To Me approval card exists unless an audit or NC is actually waiting.'
             },
             nc_assign_areas: {
-                counted: 'Distinct areas already assigned to the From User that are also used by live audits in the selected module or forms.',
-                transfer: 'Those area assignments are copied to the To User. The From User keeps their existing areas.'
+                counted: 'This is not a form or a Task To Me card. It is a plant/area already mapped to the From User (user areas) that is also used by at least one live audit in the selected module. The details list shows the area name, not a form, because the assignment lives on the user, not on a form.',
+                transfer: 'That area mapping is copied to the To User so they can receive NC work for the same area. The From User keeps the area. Nothing is removed from any form.'
             },
             activities: {
                 counted: 'Live main-form audits submitted by the From User in the selected module or forms. Deleted audits and deleted forms are not counted.',
