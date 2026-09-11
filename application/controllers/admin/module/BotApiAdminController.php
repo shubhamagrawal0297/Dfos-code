@@ -126,7 +126,7 @@ class BotApiAdminController extends CI_Controller
         $buttonTitle = $this->input->post("button_title");
         $reportURL = $this->input->post("report_url");
         $ttmLocation = $this->input->post("tasktome_location");
-        $disp_new_tab = 2;
+        $disp_new_tab = '2';
         $bot_conf = $this->input->post("bot_conf");
         $bot_note = $this->input->post("bot_note");
 
