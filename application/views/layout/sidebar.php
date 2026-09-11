@@ -653,6 +653,15 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							</span>
 						</a>
 					</li>
+					<!-- @Nilesh@11092026## - user acknowledgement, super admin sidebar only -->
+					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
+						<a href="<?= site_url('admin/user/acknowledgement/list'); ?>" class="m-menu__link ">
+							<i class="m-menu__link-icon flaticon-file-2"></i>
+							<span class="m-menu__link-text">
+							User Consent
+							</span>
+						</a>
+					</li>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 						<a href="<?= site_url(); ?>admin/company/list/in-active" class="m-menu__link ">
 							<i class="m-menu__link-icon flaticon-delete"></i>

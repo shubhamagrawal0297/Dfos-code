@@ -13,7 +13,7 @@ class CompanyController extends CI_Controller {
         $this->load->model('CompanyModel');
         
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID']) || $this->session->userdata("is_user_logged_in")['USER_ROLE'] > 1){
-            // redirect("login",'refresh');die();
+            redirect("login",'refresh');die();
         }
 
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
