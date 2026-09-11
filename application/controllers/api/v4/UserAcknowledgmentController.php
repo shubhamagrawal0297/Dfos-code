@@ -94,29 +94,32 @@ class UserAcknowledgmentController extends REST_Controller
      * Save the logged-in user's acknowledgement response when status is still pending.
      *
      * Activity:
-     * 1. Validate required POST user_id and Authorization token.
-     * 2. Load the latest active acknowledgement.
+     * 1. Validate required POST user_id, acknowledgement_id, and Authorization token.
+     * 2. Load that active acknowledgement by acknowledgement_id.
      * 3. If activity already exists for this user, return already acknowledged (no duplicate insert).
      * 4. If pending, insert user_acknowledgement_activity with user_id and activity_status.
      *
      * Security:
      * - Auth token must match user_id (checkAuthorization).
      * - Insert uses authenticated token user_id, not a different posted user_id.
+     * - acknowledgement_id is required and must match an active, non-deleted acknowledgement.
      * - activity_status is forced to 0 (rejected) or 1 (accepted) only.
      * - Insert goes through Sitefunction::insertData (bound query, strip_tags on strings).
      *
      * POST api/v4/user/acknowledgement/update
      * @param int user_id
+     * @param int acknowledgement_id
      * @param int activity_status optional 0 rejected / 1 accepted (default 1)
      * @header Authorization
      */
     public function userAcknowledgementUpdate_post()
     {
         try {
-            $decodedToken = $this->validateAcknowledgementApiRequest();
+            $decodedToken = $this->validateAcknowledgementApiRequest(array('user_id', 'acknowledgement_id'));
             $user_id = (int) $decodedToken->user_id;
+            $acknowledgement_id = (int) $this->input->post('acknowledgement_id');
 
-            $acknowledgement = $this->getLatestActiveAcknowledgement();
+            $acknowledgement = $this->getLatestActiveAcknowledgement($acknowledgement_id);
             if (empty($acknowledgement)) {
                 $response = [
                     'status' => 'error',
@@ -169,13 +172,14 @@ class UserAcknowledgmentController extends REST_Controller
      * Security: rejects missing params (403 incomplete) and invalid/expired token (403 invalid).
      * Does not skip mandatory-password validation (checkAuthorization with no is_screen flag).
      *
+     * @param array|null $requiredFields extra POST fields; defaults to user_id
      * @return object authenticated user row from validateHeaderToken
      */
-    private function validateAcknowledgementApiRequest()
+    private function validateAcknowledgementApiRequest($requiredFields = null)
     {
-        $requiredFields = [
-            'user_id'
-        ];
+        if ($requiredFields === null) {
+            $requiredFields = array('user_id');
+        }
         $param_error = $this->authorizationcheck->checkRequiredParameters($requiredFields, 'post');
         if ($param_error) {
             $this->response($param_error, 403);
@@ -201,18 +205,16 @@ class UserAcknowledgmentController extends REST_Controller
      *
      * @return object|null
      */
-    private function getLatestActiveAcknowledgement()
+    private function getLatestActiveAcknowledgement($acknowledgement_id = null)
     {
-        $acknowledgement_list = $this->Sitefunction->fetchData(
-            'user_acknowledgement',
-            array(
-                'acknowlegment_status' => 1,
-                'deleted_at' => '0000-00-00 00:00:00'
-            ),
-            null,
-            'id',
-            'DESC'
+        $where = array(
+            'acknowlegment_status' => 1,
+            'deleted_at' => '0000-00-00 00:00:00'
         );
+        if ($acknowledgement_id) {
+            $where['id'] = $acknowledgement_id;
+        }
+        $acknowledgement_list = $this->Sitefunction->fetchData('user_acknowledgement', $where, null, 'id', 'DESC');
         if (empty($acknowledgement_list)) {
             return null;
         }

@@ -6,6 +6,7 @@ $is_edit = !empty($edit_data);
 $form_title = $is_edit ? (string) $edit_data->acknowlegment_title : '';
 $form_description = $is_edit ? (string) $edit_data->acknowlegment_description : '';
 $form_checkbox_title = $is_edit ? (string) $edit_data->acknowlegment_checkbox_title : '';
+$form_button_title = $is_edit ? (string) $edit_data->acknowlegment_button_title : '';
 $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : array();
 ?>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -310,7 +311,7 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                         <h1 class="main-page-title" style="margin: 0 0 2px 0 !important; font-size: 20px !important; font-weight: 600 !important; font-family: 'Outfit', sans-serif !important; color: #0F172A !important;">
                             <?= $is_edit ? 'Edit User Acknowledgement' : 'User Acknowledgement Add'; ?>
                         </h1>
-                        <p class="main-page-desc" style="margin: 0 !important; font-size: 13px !important; color: #64748B !important; font-family: 'Outfit', sans-serif !important;">Manage user acknowledgement content and checkbox text.</p>
+                        <p class="main-page-desc" style="margin: 0 !important; font-size: 13px !important; color: #64748B !important; font-family: 'Outfit', sans-serif !important;">Manage user acknowledgement content, checkbox text and button title.</p>
                     </div>
                 </div>
             </div>
@@ -336,10 +337,16 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                                     <input class="form-control m-input" type="text" placeholder="Checkbox title" name="acknowlegment_checkbox_title" value="<?= htmlspecialchars($form_checkbox_title, ENT_QUOTES, 'UTF-8'); ?>">
                                 </div>
                             </div>
-                            <div class="col-md-12">
+                            <div class="col-md-6">
                                 <div class="form-group">
                                     <label>Acknowledgement Description</label>
                                     <textarea class="form-control m-input" name="acknowlegment_description" rows="4" placeholder="Acknowledgement description"><?= htmlspecialchars($form_description, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Button Title</label>
+                                    <input class="form-control m-input" type="text" placeholder="Button title" name="acknowlegment_button_title" maxlength="255" value="<?= htmlspecialchars($form_button_title, ENT_QUOTES, 'UTF-8'); ?>">
                                 </div>
                             </div>
                         </div>
@@ -366,6 +373,7 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                         <th>Title</th>
                         <th>Description</th>
                         <th>Checkbox Title</th>
+                        <th>Button Title</th>
                         <th class="text-center">Status</th>
                         <th class="text-center">Action</th>
                     </tr>
@@ -376,6 +384,7 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                         $row_title = (string) $value->acknowlegment_title;
                         $row_description = (string) $value->acknowlegment_description;
                         $row_checkbox = (string) $value->acknowlegment_checkbox_title;
+                        $row_button = (string) $value->acknowlegment_button_title;
                         $is_active = ((int) $value->acknowlegment_status === 1);
                         $desc_display = (strlen($row_description) > 80) ? substr($row_description, 0, 80) . '...' : $row_description;
                     ?>
@@ -384,6 +393,7 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                         <td><?= htmlspecialchars($row_title, ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?= htmlspecialchars($desc_display, ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?= htmlspecialchars($row_checkbox, ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?= htmlspecialchars($row_button, ENT_QUOTES, 'UTF-8'); ?></td>
                         <td class="text-center">
                             <span class="m-switch m-switch--outline m-switch--warning">
                                 <label class="mb-0">
@@ -429,7 +439,7 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                     text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                     titleAttr: 'Excel',
                     exportOptions: {
-                        columns: [0, 1, 2, 3]
+                        columns: [0, 1, 2, 3, 4]
                     }
                 }
             ],

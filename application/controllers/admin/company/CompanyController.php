@@ -1612,7 +1612,6 @@ class CompanyController extends CI_Controller {
         } else {
             $payload['created_at'] = CURRENT_DATETIME;
             $payload['deleted_at'] = '0000-00-00 00:00:00';
-            $payload['acknowlegment_button_title'] = null;
             $payload['acknowlegment_status'] = 1;
             $this->Sitefunction->insertData("user_acknowledgement", $payload);
             $this->session->set_flashdata('success', 'Added Successfully.');
@@ -1658,10 +1657,13 @@ class CompanyController extends CI_Controller {
             return null;
         }
 
+        $button_title = trim((string) $this->input->post('acknowlegment_button_title'));
+
         return array(
             "acknowlegment_title" => $title,
             "acknowlegment_description" => $this->input->post('acknowlegment_description'),
             "acknowlegment_checkbox_title" => $this->input->post('acknowlegment_checkbox_title'),
+            "acknowlegment_button_title" => ($button_title === '') ? null : $button_title,
             "updated_at" => CURRENT_DATETIME,
         );
     }
