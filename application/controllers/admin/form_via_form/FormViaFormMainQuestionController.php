@@ -5584,7 +5584,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         //End
 
         //@kiran@24022026#newvapt2026 - check workflow access
-        $this->UrlAccessModel->validateFormAccess($formId);
+        $this->UrlAccessModel->validateFormAccess($formId, 'excel_upload'); //@mitesh@10092026#ExcelUploadHiddenHead
 
         // if($_SERVER['HTTP_HOST'] == HERO_URL)
         // {

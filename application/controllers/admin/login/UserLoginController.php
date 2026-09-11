@@ -981,7 +981,8 @@ class UserLoginController extends CI_Controller
                 'success',
                 'If your email address is registered with us, you will receive further instructions.'
             );
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect('forgot-password');
+            return;
         }
 
         // Prepare API payload
@@ -1018,14 +1019,17 @@ class UserLoginController extends CI_Controller
             'If your email address is registered with us, you will receive the password reset instructions.'
         );
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect('forgot-password');
+        return;
     }
+
     public function resetpassword()
     {
         $token = $this->input->get('token', TRUE);
 
         if (empty($token)) {
-            show_error('Invalid password reset link.', 400);
+            $this->showResetPasswordView('', 'Invalid password reset link.');
+            return;
         }
 
         // Fetch valid token
@@ -1038,13 +1042,24 @@ class UserLoginController extends CI_Controller
             ->row();
 
         if (!$user) {
-            show_error('This password reset link is invalid or expired.', 400);
+            $this->showResetPasswordView('', 'This password reset link is invalid or expired.');
+            return;
         }
 
         // Pass token only (NOT user_id)
-        $data['token'] = $token;
+        $this->showResetPasswordView($token, '');
+    }
 
-        $this->load->view('login/resetpassword', $data);
+    private function showResetPasswordView($token, $linkError)
+    {
+        if ($linkError !== '') {
+            $this->output->set_status_header(400);
+        }
+
+        $this->load->view('login/resetpassword', array(
+            'token' => $token,
+            'link_error' => $linkError,
+        ));
     }
     public function resetpassword_action()
     {

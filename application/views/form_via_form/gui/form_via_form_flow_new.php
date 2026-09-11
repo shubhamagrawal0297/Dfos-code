@@ -1787,7 +1787,9 @@ $this->load->view("layout/header");
                             return '<button type="button" id="" rel="" class="btn btn-status linked-color">Linked</button>';
                         } else if (data == 14) { //@mitesh@29052026#WorkflowHoldStatus - company/IT admin only (same as Hidden)
                             return '<button type="button" id="" rel="" class="btn btn-status hold-color">Hold</button>';
-                        } 
+                        } else if (data == 15) { // Under UAT status
+                            return '<button type="button" id="" rel="" class="btn btn-status uat-color" style="background-color:#F59E0B !important;color:#FFFFFF !important;">UAT</button>';
+                        }
                         else {
                             
                             return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending</button>';
