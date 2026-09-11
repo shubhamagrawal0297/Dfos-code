@@ -301,6 +301,136 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
         width: 100% !important;
         height: 100% !important;
     }
+    body.ack-preview-open { overflow: hidden; }
+    .ack-preview-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        z-index: 10100;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+    }
+    .ack-preview-overlay.is-open { display: flex; }
+    .ack-preview-overlay .ann-popup {
+        pointer-events: auto;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border-radius: 16px;
+        width: 760px;
+        height: 580px;
+        max-width: 92vw;
+        max-height: 90vh;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+    }
+    .ack-preview-overlay .ann-popup__inner {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 24px;
+        min-height: 0;
+    }
+    .ack-preview-overlay .ack-popup__icon {
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        background: #E8EEFE;
+        color: #5B6CFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .ack-preview-overlay .ack-popup__icon svg { display: block; }
+    .ack-preview-overlay .ann-popup__title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #111827;
+        margin: 0 0 10px;
+        flex-shrink: 0;
+        text-align: center;
+    }
+    .ack-preview-overlay .ann-popup__desc {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #4B5563;
+        margin: 0 0 16px;
+        white-space: pre-wrap;
+        overflow: auto;
+        flex: 1 1 auto;
+        min-height: 0;
+        padding-right: 4px;
+    }
+    .ack-preview-overlay .ack-popup__footer {
+        flex-shrink: 0;
+        padding-top: 8px;
+    }
+    .ack-preview-overlay .ack-popup__check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 10px;
+        padding: 12px 14px;
+        font-size: 14px;
+        color: #4B5563;
+        cursor: pointer;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+    }
+    .ack-preview-overlay .ack-popup__note {
+        margin: 0 0 14px;
+        padding: 0 2px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #64748B;
+        text-align: center;
+    }
+    .ack-preview-overlay .ack-popup__check input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        flex-shrink: 0;
+        accent-color: #5B6CFF;
+        background: #fff;
+        border: 1px solid #CBD5E1;
+        border-radius: 4px;
+        appearance: auto;
+    }
+    .ack-preview-overlay .ann-popup__actions {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .ack-preview-overlay .ack-popup__submit-btn {
+        border: none;
+        background: #5570F1;
+        color: #fff;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-weight: 600;
+        cursor: pointer;
+        min-width: 120px;
+    }
+    .ack-preview-overlay .ack-popup__submit-btn.is-disabled {
+        background: #CBD5E1;
+        cursor: not-allowed;
+    }
+    .dropdown-menu .ack-preview-open {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        cursor: pointer;
+    }
 </style>
 <div class="m-content">
     <div class="row">
@@ -309,9 +439,9 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                 <div class="col-md-12 btn-twin-header pl-0 pr-0" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
                     <div style="display: flex; flex-direction: column;">
                         <h1 class="main-page-title" style="margin: 0 0 2px 0 !important; font-size: 20px !important; font-weight: 600 !important; font-family: 'Outfit', sans-serif !important; color: #0F172A !important;">
-                            <?= $is_edit ? 'Edit User Acknowledgement' : 'User Acknowledgement Add'; ?>
+                            <?= $is_edit ? 'Edit User Consent' : 'Add User Consent'; ?>
                         </h1>
-                        <p class="main-page-desc" style="margin: 0 !important; font-size: 13px !important; color: #64748B !important; font-family: 'Outfit', sans-serif !important;">Manage user acknowledgement content, checkbox text and button title.</p>
+                        <p class="main-page-desc" style="margin: 0 !important; font-size: 13px !important; color: #64748B !important; font-family: 'Outfit', sans-serif !important;">Manage user consent content, checkbox text and button title.</p>
                     </div>
                 </div>
             </div>
@@ -327,26 +457,26 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>Acknowledgement Title <span class="required-star">*</span></label>
-                                    <input class="form-control m-input" type="text" placeholder="Acknowledgement title" name="acknowlegment_title" value="<?= htmlspecialchars($form_title, ENT_QUOTES, 'UTF-8'); ?>" required>
+                                    <label>Consent Title <span class="required-star">*</span></label>
+                                    <input class="form-control m-input" type="text" placeholder="Consent title" name="acknowlegment_title" value="<?= htmlspecialchars($form_title, ENT_QUOTES, 'UTF-8'); ?>" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>Checkbox Title</label>
-                                    <input class="form-control m-input" type="text" placeholder="Checkbox title" name="acknowlegment_checkbox_title" value="<?= htmlspecialchars($form_checkbox_title, ENT_QUOTES, 'UTF-8'); ?>">
+                                    <label>Checkbox Title <span class="required-star">*</span></label>
+                                    <input class="form-control m-input" type="text" placeholder="Checkbox title" name="acknowlegment_checkbox_title" value="<?= htmlspecialchars($form_checkbox_title, ENT_QUOTES, 'UTF-8'); ?>" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>Acknowledgement Description</label>
-                                    <textarea class="form-control m-input" name="acknowlegment_description" rows="4" placeholder="Acknowledgement description"><?= htmlspecialchars($form_description, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                                    <label>Consent Description <span class="required-star">*</span></label>
+                                    <textarea class="form-control m-input" name="acknowlegment_description" rows="4" placeholder="Consent description" required ><?= htmlspecialchars($form_description, ENT_QUOTES, 'UTF-8'); ?></textarea>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>Button Title</label>
-                                    <input class="form-control m-input" type="text" placeholder="Button title" name="acknowlegment_button_title" maxlength="255" value="<?= htmlspecialchars($form_button_title, ENT_QUOTES, 'UTF-8'); ?>">
+                                    <label>Button Title <span class="required-star">*</span></label>
+                                    <input class="form-control m-input" type="text" placeholder="Button title" name="acknowlegment_button_title" maxlength="255" value="<?= htmlspecialchars($form_button_title, ENT_QUOTES, 'UTF-8'); ?>" required>
                                 </div>
                             </div>
                         </div>
@@ -414,6 +544,14 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                                     <a class="dropdown-item" href="<?= site_url(); ?>admin/user/acknowledgement/delete?acknowledgement_id=<?= $row_id; ?>" onclick="return confirm('Are you sure you want to delete this acknowledgement')">
                                         <img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete"> Delete
                                     </a>
+                                    <button type="button" class="dropdown-item ack-preview-open" data-ack="<?= htmlspecialchars(json_encode(array(
+                                        'title' => $row_title,
+                                        'description' => $row_description,
+                                        'checkbox' => $row_checkbox,
+                                        'button' => $row_button
+                                    ), JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'); ?>">
+                                        <img src="<?= site_url(); ?>assets/image_used/view.svg" alt="View"> View
+                                    </button>
                                 </div>
                             </div>
                         </td>
@@ -421,6 +559,30 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                     <?php } ?>
                 </tbody>
             </table>
+        </div>
+    </div>
+</div>
+<div class="ack-preview-overlay" id="ackPreviewOverlay" aria-hidden="true">
+    <div class="ann-popup" role="dialog" aria-modal="true" aria-labelledby="ackPreviewTitle">
+        <div class="ann-popup__inner">
+            <div class="ack-popup__icon" aria-hidden="true">
+                <svg width="50" height="50" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2 4.5 5.5v5.2c0 5.1 3.4 9.8 7.5 11.3 4.1-1.5 7.5-6.2 7.5-11.3V5.5L12 2z"></path>
+                    <path d="M12 8.2c-1.1 0-2 .8-2 1.8v.9h-.5c-.5 0-.9.4-.9.9v2.4c0 .5.4.9.9.9h5c.5 0 .9-.4.9-.9v-2.4c0-.5-.4-.9-.9-.9H14v-.9c0-1-.9-1.8-2-1.8zm0 1.2c.4 0 .7.3.7.6v.9h-1.4v-.9c0-.3.3-.6.7-.6z" fill="#E8EEFE"></path>
+                </svg>
+            </div>
+            <h3 class="ann-popup__title" id="ackPreviewTitle"></h3>
+            <p class="ann-popup__desc" id="ackPreviewDesc"></p>
+            <div class="ack-popup__footer">
+                <label class="ack-popup__check">
+                    <input type="checkbox" id="ackPreviewCheckbox">
+                    <span id="ackPreviewCheckboxLabel"></span>
+                </label>
+                <p class="ack-popup__note"><strong>Note:</strong> This is a preview only. Users will see this popup after login.</p>
+                <div class="ann-popup__actions">
+                    <button type="button" class="ack-popup__submit-btn is-disabled" id="ackPreviewSubmit" aria-disabled="true"></button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -500,6 +662,62 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                     $this.prop('checked', !state);
                 }
             });
+        });
+
+        function getAckPreviewData($btn) {
+            try {
+                return JSON.parse($btn.attr('data-ack') || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function syncAckPreviewButton() {
+            var isBlocked = !$('#ackPreviewCheckbox').is(':checked');
+            $('#ackPreviewSubmit').toggleClass('is-disabled', isBlocked);
+            $('#ackPreviewSubmit').attr('aria-disabled', isBlocked ? 'true' : 'false');
+        }
+
+        function closeAckPreview() {
+            $('#ackPreviewOverlay').removeClass('is-open').attr('aria-hidden', 'true');
+            $('body').removeClass('ack-preview-open');
+        }
+
+        function openAckPreview($btn) {
+            var data = getAckPreviewData($btn);
+            var checkboxTitle = data.checkbox || 'I acknowledge that I have read this notice.';
+            var buttonTitle = data.button || 'Continue';
+            $('#ackPreviewTitle').text(data.title || '');
+            $('#ackPreviewDesc').text(data.description || '');
+            $('#ackPreviewCheckboxLabel').text(checkboxTitle);
+            $('#ackPreviewSubmit').text(buttonTitle);
+            $('#ackPreviewCheckbox').prop('checked', false);
+            syncAckPreviewButton();
+            $('.dropdown-menu.show').removeClass('show');
+            $('#ackPreviewOverlay').appendTo('body').addClass('is-open').attr('aria-hidden', 'false');
+            $('body').addClass('ack-preview-open');
+        }
+
+        $(document).off('click.ackPreviewOpen').on('click.ackPreviewOpen', '.ack-preview-open', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            openAckPreview($(this));
+        });
+
+        $('#ackPreviewCheckbox').on('change input click', function(event) {
+            event.stopPropagation();
+            syncAckPreviewButton();
+        });
+        $('#ackPreviewSubmit').on('click', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            closeAckPreview();
+        });
+        $('#ackPreviewOverlay').on('click', function(event) {
+            event.stopPropagation();
+        });
+        $('#ackPreviewOverlay .ann-popup').on('click', function(event) {
+            event.stopPropagation();
         });
     });
 </script>
