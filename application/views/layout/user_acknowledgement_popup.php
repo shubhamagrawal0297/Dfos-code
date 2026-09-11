@@ -110,7 +110,7 @@ if ($ackUserId > 0) {
         gap: 10px;
         flex-wrap: wrap;
     }
-    .ack-popup-overlay .ann-popup__close-btn {
+    .ack-popup-overlay .ack-popup__submit-btn {
         border: none;
         background: #5570F1;
         color: #fff;
@@ -120,7 +120,7 @@ if ($ackUserId > 0) {
         cursor: pointer;
         min-width: 120px;
     }
-    .ack-popup-overlay .ann-popup__close-btn:disabled {
+    .ack-popup-overlay .ack-popup__submit-btn.is-disabled {
         background: #CBD5E1;
         cursor: not-allowed;
     }
@@ -142,7 +142,7 @@ if ($ackUserId > 0) {
                     <span id="ackPopupCheckboxLabel"></span>
                 </label>
                 <div class="ann-popup__actions">
-                    <button type="button" class="ann-popup__close-btn" id="ackPopupSubmit" disabled></button>
+                    <button type="button" class="ack-popup__submit-btn is-disabled" id="ackPopupSubmit" aria-disabled="true"></button>
                 </div>
             </div>
         </div>
