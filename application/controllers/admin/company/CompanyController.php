@@ -1612,7 +1612,7 @@ class CompanyController extends CI_Controller {
         } else {
             $payload['created_at'] = CURRENT_DATETIME;
             $payload['deleted_at'] = '0000-00-00 00:00:00';
-            $payload['acknowlegment_status'] = 1;
+            $payload['acknowlegment_status'] = 0;
             $this->Sitefunction->insertData("user_acknowledgement", $payload);
             $this->session->set_flashdata('success', 'Added Successfully.');
         }
@@ -1636,6 +1636,51 @@ class CompanyController extends CI_Controller {
             "updated_at" => CURRENT_DATETIME,
         ));
         echo json_encode(array('status' => true, 'new_value' => $status));
+    }
+
+    public function userAcknowledgementLaunch(){
+        $acknowledgement_id = (int) $this->input->post('acknowledgement_id');
+        $row = $this->getLaunchableAcknowledgement($acknowledgement_id);
+        if ($row === null) {
+            echo json_encode(array('status' => false, 'message' => 'Only a draft consent can be launched.'));
+            return;
+        }
+
+        $this->archiveOtherAcknowledgements($acknowledgement_id);
+        $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, array(
+            "acknowlegment_status" => 1,
+            "updated_at" => CURRENT_DATETIME,
+        ));
+        echo json_encode(array('status' => true));
+    }
+
+    private function getLaunchableAcknowledgement($acknowledgement_id){
+        if ($acknowledgement_id < 1) {
+            return null;
+        }
+        $row = $this->Sitefunction->getIdWiseData("user_acknowledgement", "id", $acknowledgement_id);
+        if (empty($row) || (string) $row->deleted_at !== '0000-00-00 00:00:00') {
+            return null;
+        }
+        if ((int) $row->acknowlegment_status !== 0) {
+            return null;
+        }
+        return $row;
+    }
+
+    private function archiveOtherAcknowledgements($acknowledgement_id){
+        $this->Sitefunction->update_data(
+            "user_acknowledgement",
+            array(
+                "id !=" => $acknowledgement_id,
+                "deleted_at" => "0000-00-00 00:00:00",
+                "acknowlegment_status" => 1,
+            ),
+            array(
+                "acknowlegment_status" => 2,
+                "updated_at" => CURRENT_DATETIME,
+            )
+        );
     }
 
     public function userAcknowledgementDelete(){

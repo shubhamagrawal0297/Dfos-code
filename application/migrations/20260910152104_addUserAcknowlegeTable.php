@@ -34,8 +34,8 @@ class Migration_AddUserAcknowlegeTable extends CI_Migration {
                     'type' => 'TINYINT',
                     'constraint' => 1,
                     'null' => FALSE,
-                    'default' => 1,
-                    'comment' => '0 as deactive, 1 as active'
+                    'default' => 0,
+                    'comment' => '0 as draft, 1 as Live, 2 as Archived'
                 ),
                 'created_at' => array(
                     'type' => 'DATETIME',

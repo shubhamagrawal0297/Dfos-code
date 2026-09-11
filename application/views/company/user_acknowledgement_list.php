@@ -8,6 +8,19 @@ $form_description = $is_edit ? (string) $edit_data->acknowlegment_description : 
 $form_checkbox_title = $is_edit ? (string) $edit_data->acknowlegment_checkbox_title : '';
 $form_button_title = $is_edit ? (string) $edit_data->acknowlegment_button_title : '';
 $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : array();
+$ackToggleText = function ($text) {
+    $text = (string) $text;
+    $safeFull = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    if (strlen($text) <= 50) {
+        return $safeFull;
+    }
+    $safeShort = htmlspecialchars(substr($text, 0, 50), ENT_QUOTES, 'UTF-8');
+    return '<span class="ack-text-clip">'
+        . '<span class="ack-text-short">' . $safeShort . '...</span>'
+        . '<span class="ack-text-full">' . $safeFull . '</span>'
+        . ' <button type="button" class="ack-text-toggle">View more</button>'
+        . '</span>';
+};
 ?>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style type="text/css">
@@ -59,6 +72,19 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
     }
     #sample_1_wrapper tbody tr:hover td {
         background-color: #F8FAFC !important;
+    }
+    #sample_1_wrapper th:nth-child(2),
+    #sample_1_wrapper td:nth-child(2),
+    .dataTables_scrollHead th:nth-child(2),
+    #sample_1_wrapper th:nth-child(3),
+    #sample_1_wrapper td:nth-child(3),
+    .dataTables_scrollHead th:nth-child(3),
+    #sample_1_wrapper th:nth-child(4),
+    #sample_1_wrapper td:nth-child(4),
+    .dataTables_scrollHead th:nth-child(4) {
+        min-width: 225px !important;
+        width: 225px !important;
+        white-space: normal !important;
     }
     #sample_1_filter {
         float: left !important;
@@ -422,7 +448,8 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
         background: #CBD5E1;
         cursor: not-allowed;
     }
-    .dropdown-menu .ack-preview-open {
+    .dropdown-menu .ack-preview-open,
+    .dropdown-menu .ack-launch-btn {
         display: block;
         width: 100%;
         text-align: left;
@@ -430,6 +457,40 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
         border: 0;
         box-shadow: none;
         cursor: pointer;
+    }
+    #sample_1 .ack-text-clip {
+        white-space: normal;
+        display: inline-block;
+        max-width: 225px;
+        vertical-align: top;
+    }
+    #sample_1 .ack-text-full {
+        display: none;
+        white-space: pre-wrap;
+    }
+    #sample_1 .ack-text-clip.is-expanded .ack-text-short {
+        display: none;
+    }
+    #sample_1 .ack-text-clip.is-expanded .ack-text-full {
+        display: inline;
+    }
+    #sample_1 .ack-text-toggle {
+        display: inline;
+        border: none;
+        background: none;
+        color: #5570F1;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 0;
+        cursor: pointer;
+        font-family: 'Outfit', sans-serif;
+    }
+    #sample_1 .btn-status {
+        width: auto !important;
+        min-width: 82px;
+        pointer-events: none;
+        border: none;
+        cursor: default;
     }
 </style>
 <div class="m-content">
@@ -515,22 +576,24 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                         $row_description = (string) $value->acknowlegment_description;
                         $row_checkbox = (string) $value->acknowlegment_checkbox_title;
                         $row_button = (string) $value->acknowlegment_button_title;
-                        $is_active = ((int) $value->acknowlegment_status === 1);
-                        $desc_display = (strlen($row_description) > 80) ? substr($row_description, 0, 80) . '...' : $row_description;
+                        $row_status_code = (int) $value->acknowlegment_status;
+                        $row_status = $row_status_code === 0 ? 'Draft' : ($row_status_code === 1 ? 'Live' : 'Archived');
+                        $show_edit_delete = ($row_status_code === 0);
+                        $status_class = 'expired-color';
+                        if ($row_status_code === 1) {
+                            $status_class = 'active-color';
+                        } elseif ($row_status_code === 2) {
+                            $status_class = 'stopped-color';
+                        }
                     ?>
                     <tr>
                         <td><?= $row_id; ?></td>
                         <td><?= htmlspecialchars($row_title, ENT_QUOTES, 'UTF-8'); ?></td>
-                        <td><?= htmlspecialchars($desc_display, ENT_QUOTES, 'UTF-8'); ?></td>
-                        <td><?= htmlspecialchars($row_checkbox, ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?= $ackToggleText($row_description); ?></td>
+                        <td><?= $ackToggleText($row_checkbox); ?></td>
                         <td><?= htmlspecialchars($row_button, ENT_QUOTES, 'UTF-8'); ?></td>
                         <td class="text-center">
-                            <span class="m-switch m-switch--outline m-switch--warning">
-                                <label class="mb-0">
-                                    <input type="checkbox" class="acknowledgement_status_change" name="acknowlegment_status" rel="<?= $row_id; ?>" <?= $is_active ? 'checked="checked"' : ''; ?>>
-                                    <span></span>
-                                </label>
-                            </span>
+                            <button type="button" class="btn btn-status <?= $status_class; ?>"><?= htmlspecialchars($row_status, ENT_QUOTES, 'UTF-8'); ?></button>
                         </td>
                         <td class="text-center">
                             <div class="dropdown">
@@ -538,12 +601,17 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                                     <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" alt="Actions" style="margin-top: 4px">
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
+                                    <?php if ($show_edit_delete) { ?>
                                     <a class="dropdown-item" href="<?= site_url(); ?>admin/user/acknowledgement/list?acknowledgement_id=<?= $row_id; ?>">
                                         <img src="<?= site_url(); ?>assets/image_used/Metrix.svg" alt="Edit"> Edit
                                     </a>
                                     <a class="dropdown-item" href="<?= site_url(); ?>admin/user/acknowledgement/delete?acknowledgement_id=<?= $row_id; ?>" onclick="return confirm('Are you sure you want to delete this acknowledgement')">
                                         <img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete"> Delete
                                     </a>
+                                    <button type="button" class="dropdown-item ack-launch-btn" data-id="<?= $row_id; ?>">
+                                        <img src="<?= site_url(); ?>assets/image_used/launch.svg" alt="Launch"> Launch
+                                    </button>
+                                    <?php } ?>
                                     <button type="button" class="dropdown-item ack-preview-open" data-ack="<?= htmlspecialchars(json_encode(array(
                                         'title' => $row_title,
                                         'description' => $row_description,
@@ -637,6 +705,78 @@ $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : a
                     table.columns.adjust();
                 }, 100);
             }
+        });
+
+        $('#sample_1').on('click', '.ack-text-toggle', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            var $wrap = $(this).closest('.ack-text-clip');
+            $wrap.toggleClass('is-expanded');
+            $(this).text($wrap.hasClass('is-expanded') ? 'View less' : 'View more');
+        });
+
+        function postAckLaunch(acknowledgementId) {
+            $.ajax({
+                type: 'POST',
+                url: site_url + 'admin/user/acknowledgement/launch',
+                dataType: 'json',
+                data: {
+                    acknowledgement_id: acknowledgementId
+                },
+                success: function(response) {
+                    if (response && response.status === true) {
+                        window.location.reload();
+                        return;
+                    }
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            title: 'Unable to launch',
+                            text: (response && response.message) ? response.message : 'Please try again.',
+                            icon: 'error'
+                        });
+                    }
+                },
+                error: function() {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            title: 'Unable to launch',
+                            text: 'Please try again.',
+                            icon: 'error'
+                        });
+                    }
+                }
+            });
+        }
+
+        $(document).off('click.ackLaunch').on('click.ackLaunch', '.ack-launch-btn', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            var acknowledgementId = $(this).attr('data-id');
+            if (!acknowledgementId) {
+                return;
+            }
+            $('.dropdown-menu.show').removeClass('show');
+            if (typeof Swal === 'undefined') {
+                if (window.confirm('This will set the selected consent to Live and archive all other active consents.')) {
+                    postAckLaunch(acknowledgementId);
+                }
+                return;
+            }
+            Swal.fire({
+                title: 'Launch this consent?',
+                text: 'This will set the selected consent to Live and archive all other active consents.',
+                icon: 'warning',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#5570F1',
+                cancelButtonColor: '#64748B',
+                confirmButtonText: 'Yes, launch it',
+                cancelButtonText: 'Cancel'
+            }).then(function(result) {
+                if (result.value === true || result.isConfirmed === true) {
+                    postAckLaunch(acknowledgementId);
+                }
+            });
         });
 
         $('#sample_1').on('change', '.acknowledgement_status_change', function(event) {
