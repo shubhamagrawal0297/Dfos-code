@@ -4193,3 +4193,4 @@ $route['admin/user/acknowledgement/launch'] = 'admin/company/CompanyController/u
 $route['api/v4/user/acknowledgement/status/check'] = 'api/v4/UserAcknowledgmentController/userAcknowledgementStatusCheck';
 $route['api/v4/user/acknowledgement/update'] = 'api/v4/UserAcknowledgmentController/userAcknowledgementUpdate';
 ?>
+
