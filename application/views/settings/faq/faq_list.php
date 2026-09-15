@@ -23,7 +23,7 @@ $this->load->view("layout/header");
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/dashboard/faq/add');?>" id="faq_form" enctype="multipart/form-data">
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="faq_id" id="faq_id" value="<?=$faq['faq_id']?>">
                     <div class="m-portlet__body">

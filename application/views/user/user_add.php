@@ -44,7 +44,7 @@ $this->load->view("layout/header");
 				<!--begin::Form-->
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/user/insert" id="profileEditForm" novalidate>
 
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 					<?php if(isset($user_id)) { ?>
 						<input type="hidden" name="user_id" id="user_id_id" value="<?=$user_id;?>">
@@ -121,9 +121,10 @@ $this->load->view("layout/header");
 	                          </div>
 	                        </div>
 							<div class="col-md-2">
-								<?php if(isset($user_id) && $user_id !=''){
-									$password_de = $this->Sitefunction->decrypt($edit_data->password);
-								}?>
+								<?php
+								//@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash and can't be decrypted for display; admin must re-enter a password on every edit
+								$password_de = '';
+							?>
 								<div class="form-group m-form__group row">
 									<?php if($edit_data): ?>
 										<label class="form-label">Password <span id="alert">*</span></label>

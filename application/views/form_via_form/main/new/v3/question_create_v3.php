@@ -274,6 +274,9 @@ body.fvf-mobile-preview-open {
                 <form action="<?= site_url(); ?>admin/form_via_form/v3/FormQuestionCreateController/storeQuestion/<?= $form_id; ?>/<?= $section_id; ?>" method="post" id="questionCreateFormV3">
                     <input type="hidden" name="form_id" value="<?= $form_id; ?>">
                     <input type="hidden" name="section_id" value="<?= $section_id; ?>">
+
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                    
                     <table id="questionsTable" class="table table-bordered m-0" style="width:100%; border-collapse: separate; border-spacing: 0;">
                         <thead>
                             <tr>

@@ -31,7 +31,7 @@ $this->load->view("layout/header");
             <div class="m-portlet m-portlet--tab">
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="" action="<?=site_url();?>admin/facilities/web/reservation-store">
-                    <input type="hidden" id="csrf_token_id" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="facility_id" value="<?=$other_data->facility_id;?>">
                     <div class="m-portlet__body p-2">
                         <div class="col-md-12" style="margin-top: 2%;">

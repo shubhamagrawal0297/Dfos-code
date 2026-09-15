@@ -41,7 +41,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 				</div>
 				<?php $this->load->view("layout/flash_messages"); ?>
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/checksheet/insert" id="userInsert" novalidate>
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 					<?php if(isset($checksheet_id)) { ?>
 						<input type="hidden" name="checksheet_id" id="checksheet_id_id" value="<?=$checksheet_id;?>">
 						<input type="hidden" name="checksheet_qr_code" id="checksheet_qr_code" value="<?=$edit_data->checksheet_qr_code;?>">

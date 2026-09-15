@@ -46,7 +46,7 @@ $this->load->view("layout/header");
 		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/data/mode/tags/store');?>" id="tagsForm" >
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" value="<?=$data_model_id;?>" id="data_model_id" name="data_model_id">
 				<div class="m-portlet__body table-responsive">
 					<table id="sample_2" class="table-bordered display nowrap hidden" style="width:100%;">

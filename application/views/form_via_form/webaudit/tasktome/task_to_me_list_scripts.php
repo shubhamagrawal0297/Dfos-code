@@ -141,11 +141,16 @@
             syncActivityQuickSearchActions();
         }
 
+        var postData = $.extend({ offset: offset, filter: formDataObject, general_search: generalSearch, newUrl: newUrl }, ajaxExtraData);
+        if (typeof withTtmCsrfToken === 'function') {
+            postData = withTtmCsrfToken(postData);
+        }
+
         xhr = $.ajax({
             type: 'POST',
             global: false,
             url: filterAjaxUrl,
-            data: $.extend({ offset: offset, filter: formDataObject, general_search: generalSearch, newUrl: newUrl }, ajaxExtraData), //@mitesh@20072026#TTM_Search - Send general_search with list AJAX (separate from modal filter)
+            data: postData, //@mitesh@20072026#TTM_Search - Send general_search with list AJAX (separate from modal filter)
             success: function(data) {
                 $("#loading_ajax").hide();
                 if (typeof makeFilterBtnActive === 'function') {

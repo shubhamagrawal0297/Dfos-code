@@ -259,7 +259,7 @@ $this->load->view("layout/header");
                             <?php //if(!$workflowdata) : onsubmit="return validat();"?>
                             <form class="m-form m-form--fit m-form--label-align-right" id="ifBlockForm" method="post" action="<?=site_url();?>admin/formviaform/workflow/ifblock/store">
 
-                                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 
                                 <input type="hidden" name="id" value="<?=isset($id) ? $id : '';?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id?>">
@@ -457,7 +457,12 @@ $this->load->view("layout/header");
                                             </div>
                                             <div class="select-users" id="select_user_<?=$id;?>" style="display: none;" >
                                                 <form id="form_<?=$id;?>" action="<?=site_url();?>admin/formviaform/workflow/ifblock/save_user" method="post">
+                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                                     <input type="hidden" name="ifb_id" value="<?=$val->id?>">
+                                                    <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id?>">
+                                                    <input type="hidden" name="connector_id" value="<?=$connector_id;?>">
+                                                    <input type="hidden" name="iconclick" value="<?=$iconclick?>">
+                                                    <input type="hidden" name="next_connector_id" value="<?=$next_connector_id;?>">
                                                     <select class="form-control m-select2 select_user" name="if_block_users[]" style="width: 100% !important;" multiple>
                                                         <option value="">---Select Users---</option>
                                                         <?php 
@@ -581,7 +586,12 @@ $this->load->view("layout/header");
         //Work on current clicked button event
         var userDivId = data_id;
         if($(".edit_user_i_"+data_id).hasClass("fa-save")) {
-            $("#form_"+userDivId).submit();
+            var $saveForm = $("#form_"+userDivId);
+            if (typeof window.getCsrfHash === 'function') {
+                var csrfName = '<?= $this->security->get_csrf_token_name(); ?>';
+                $saveForm.find('input[name="' + csrfName + '"]').val(window.getCsrfHash());
+            }
+            $saveForm.submit();
         }
         else {
             //On click of button revert the previous clicked button
@@ -629,6 +639,10 @@ $this->load->view("layout/header");
     });
 
     $('#ifBlockForm').on('submit',function() {
+        if (typeof window.getCsrfHash === 'function') {
+            var csrfName = '<?= $this->security->get_csrf_token_name(); ?>';
+            $(this).find('input[name="' + csrfName + '"]').val(window.getCsrfHash());
+        }
         var selectValues = [];
         $('select[name="question_id[]"]').each(function() {
             var val1= $(this).val();

@@ -454,6 +454,9 @@ class FormViaFormWorkFlowController extends CI_Controller {
         $next_connector_id = $this->input->get("next_connector_id");
         $subform_id = "";
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         #@mitesh@06112025#FilterUserWithModuleAssignedUsers - Get all user which has this module assigned
         $this->db->select("GROUP_CONCAT(user_id) AS user_ids");
         $this->db->from('users');
@@ -560,10 +563,10 @@ class FormViaFormWorkFlowController extends CI_Controller {
             }
             $this->db->update('form_via_form_if_blocks',array('if_block_users' => $ifBlockUsers),array('id' => $id));
             $this->session->set_flashdata('success', 'If block users updated successfully');
-            redirect($_SERVER['HTTP_REFERER']);
+            $this->redirectToIfBlockList();
         }
         $this->session->set_flashdata('error', 'Please select user(s).');
-        redirect($_SERVER['HTTP_REFERER']);
+        $this->redirectToIfBlockList();
     }
     
     public function fvmWorkFlowAssignStoreNew(){
@@ -578,6 +581,9 @@ class FormViaFormWorkFlowController extends CI_Controller {
                 
         $id = $this->input->post("id");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
 
         $option_id = $option_id_number ? $option_id_number : $option_id;
 
@@ -647,7 +653,7 @@ class FormViaFormWorkFlowController extends CI_Controller {
         $if_block_users = !empty($if_block_users)?implode(',', $if_block_users):null;
         if(!$connector_id){
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect($_SERVER['HTTP_REFERER']);
+            $this->redirectToIfBlockList();
         }
 
         $connector_data = $this->Sitefunction->getIdWiseData("form_via_form_node_connector","fvf_node_connector_id",$connector_id);
@@ -696,8 +702,8 @@ class FormViaFormWorkFlowController extends CI_Controller {
 
             }
         }
-        redirect($_SERVER['HTTP_REFERER']);
         $this->session->set_flashdata('success', 'Successfully assigned.');
+        $this->redirectToIfBlockList();
     }
      /*  Delete If block condition by their unique id
     *   Created By: Vipin
@@ -803,6 +809,9 @@ class FormViaFormWorkFlowController extends CI_Controller {
         if(!$left_form_data){
             redirect($_SERVER['HTTP_REFERER']);
         }
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($form_id);
 
         $process_type = $process_type ? $process_type : 1;//1 Categorization , 2 termination
 
@@ -1139,6 +1148,38 @@ class FormViaFormWorkFlowController extends CI_Controller {
             //end@kiran@12112025#ifblocksoftdelete
         }
         redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    private function redirectToIfBlockList()
+    {
+        $formId = (int) $this->input->post('fvf_main_form_id');
+        $connectorId = $this->input->post('connector_id');
+        $iconclick = $this->input->post('iconclick');
+        $nextConnectorId = $this->input->post('next_connector_id');
+
+        if ($formId <= 0) {
+            $referer = $this->input->server('HTTP_REFERER');
+            if (!empty($referer)) {
+                redirect($referer);
+                return;
+            }
+            redirect('admin/dashboard');
+            return;
+        }
+
+        if ($iconclick === null || $iconclick === '') {
+            $iconclick = 'ifblock';
+        }
+
+        $query = array(
+            'iconclick' => $iconclick,
+            'connector_id' => $connectorId,
+        );
+        if ($nextConnectorId !== null && $nextConnectorId !== '') {
+            $query['next_connector_id'] = $nextConnectorId;
+        }
+
+        redirect('admin/formviaform/workflow/ifblock/list/' . $formId . '?' . http_build_query($query));
     }
 
 }

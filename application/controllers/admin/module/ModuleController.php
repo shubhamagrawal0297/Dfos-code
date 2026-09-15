@@ -552,20 +552,17 @@ class ModuleController extends CI_Controller
         if ($module_data->module_type == "facility_reservations") {
             $url = site_url() . "admin/facilities";
         }
-
+        
         $module_session = $this->session->userdata("is_user_logged_in");
-        $module_session['module_id'] = $module_data->module_id;
-        $module_session['module_insert_id'] = $module_data->module_id;
-        $module_session['module_name'] = $module_data->module_name;
-        $module_session['module_type'] = $module_data->module_type;
-        $module_session['module_group_id'] = $module_data->module_group_id;
-        $module_session['is_plant_asset'] = $module_data->is_plant_asset;
-        $module_session['is_aggregator'] = $module_data->is_aggregator;
-        $module_session['module_weld_dashboard'] = $module_data->weld_insight_status;
-
-        // echo "<pre>";print_r($module_data);exit();
-        //new
-        $module_session['selected_module'] = $module_data->module_type;
+        $module_session['module_id'] = strip_tags($module_data->module_id);
+        $module_session['module_insert_id'] = strip_tags($module_data->module_id);
+        $module_session['module_name'] = strip_tags($module_data->module_name);
+        $module_session['module_type'] = strip_tags($module_data->module_type);
+        $module_session['module_group_id'] = strip_tags($module_data->module_group_id);
+        $module_session['is_plant_asset'] = strip_tags($module_data->is_plant_asset);
+        $module_session['is_aggregator'] = strip_tags($module_data->is_aggregator);
+        $module_session['module_weld_dashboard'] = strip_tags($module_data->weld_insight_status);
+        $module_session['selected_module'] = strip_tags($module_data->module_type);
 
         if ($this->user_role == 3) {
             if ($module_data->module_type == "audit") {
@@ -623,6 +620,11 @@ class ModuleController extends CI_Controller
                 "Module Id" => $module_session['module_id']
             )
         );
+
+        //@mitesh@01092026#Announcements - show module-scoped popup after module selection
+        if (function_exists('enable_module_announcement_popup')) {
+            enable_module_announcement_popup($module_id);
+        }
 
         redirect($url);
     }
@@ -754,8 +756,8 @@ class ModuleController extends CI_Controller
         $data['iot_report'] = $this->SitefunctionIot->get_data_by_id("tbl_iot_report_list", "report_status", "1", "*", array("module_type" => "audit", "deleted_at" => "0000-00-00 00:00:00"));
 
         //@mitesh@30102024
-        $token = generate_csrf_token("custom_csrf_token_module_list");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_module_list");
+        //$data['csrf'] = $token;
 
         $this->load->view("module/module_new/list", $data);
     }
@@ -2048,7 +2050,7 @@ class ModuleController extends CI_Controller
     public function moduleNew_delete()
     {
         //Validate CSRF token //@mitesh@30102024
-        validateCsrf("custom_csrf_token_module_list");
+        //validateCsrf("custom_csrf_token_module_list");
         $id = $this->Sitefunction->decrypt($this->input->post('module_id'));
 
         //@kiran@26112024#brokenaccesscontrol
@@ -4715,8 +4717,8 @@ class ModuleController extends CI_Controller
             $this->data['module_id'] = $module_id;
 
             //@mitesh@30102024
-            $token = generate_csrf_token("custom_csrf_token_module_list");
-            $this->data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_module_list");
+            //$this->data['csrf'] = $token;
             $this->data['active_module'] = 'module_controls';
             $this->data['company_id'] = $this->company_id;
 
@@ -5277,6 +5279,8 @@ class ModuleController extends CI_Controller
     // @Nilesh@25062025#module info view 
     public function moduleInfoView()
     {
+        $this->UrlAccessModel->canAcessSettings(); //@kiran@23022026#newvapt2026
+
         $this->data['module_list'] = $this->ModuleModel->get_module_list($this->company_id);
         $this->data['active_module'] = 'module_view';
         $this->load->view("module/module_new/module_info_view", $this->data);
@@ -5286,6 +5290,8 @@ class ModuleController extends CI_Controller
     // @Nilesh@25062025# module info list filter 
     public function moduleInfolistFilter()
     {
+        $this->UrlAccessModel->canAcessSettings(); //@kiran@23022026#newvapt2026
+        
         $postData = $this->input->post();
 
         ## Read value

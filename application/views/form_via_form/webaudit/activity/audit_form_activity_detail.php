@@ -147,6 +147,17 @@ $skipDuplicateInfraMeta = (
     || $isAuditEmbedUi
     || !empty($activity_detail_ui)
 );
+if (!function_exists('activity_detail_is_skipped_duplicate_infra_meta')) {
+    /** Display-only: Submitted By / Date already shown on the accordion header */
+    function activity_detail_is_skipped_duplicate_infra_meta($infra_key, $labelData, $skipDuplicateInfraMeta)
+    {
+        return $skipDuplicateInfraMeta
+            && (
+                (!empty($labelData->submitted_by_details) && $infra_key === $labelData->submitted_by_details)
+                || (!empty($labelData->audit_date_details) && $infra_key === $labelData->audit_date_details)
+            );
+    }
+}
 if (!function_exists('activity_detail_question_label')) {
     function activity_detail_question_label($labelData)
     {
@@ -351,17 +362,40 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
     }
 }
 ?>
-<?php if ($other_data->infra_object) : ?>
+<?php
+//@mitesh@26082026#HideEmptyInfraPanel - Display-only: do not render the white infra box when every field is skipped or empty
+$activityDetailInfraItems = !empty($other_data->infra_object) ? (array) $other_data->infra_object : [];
+$activityDetailHasVisibleInfra = false;
+foreach ($activityDetailInfraItems as $infra_key => $infra_value) {
+    if (activity_detail_is_skipped_duplicate_infra_meta($infra_key, $labelData, $skipDuplicateInfraMeta)) {
+        continue;
+    }
+    if (trim((string) $infra_value) !== '') {
+        $activityDetailHasVisibleInfra = true;
+        break;
+    }
+}
+$activityDetailApproval = isset($other_data->approval_data) ? $other_data->approval_data : null;
+$activityDetailHasApprovalMeta = (
+    !empty($activityDetailApproval->approve_status_name)
+    || (
+        !empty($activityDetailApproval->approve_date)
+        && $activityDetailApproval->approve_date != '0000-00-00 00:00:00'
+        && isset($labelData->approval_date_details)
+    )
+    || (!empty($activityDetailApproval->approver_name) && isset($labelData->approved_by_details))
+    || (!empty($activityDetailApproval->approver_remark) && isset($labelData->approval_remark_details))
+    || (!empty($activityDetailApproval->is_approval_history) && (int) $activityDetailApproval->is_approval_history === 1)
+);
+$activityDetailHasQr = isset($labelData->audit_qr_details) && !empty($other_data->auditQRcode);
+$showActivityDetailInfraPanel = $activityDetailHasVisibleInfra || $activityDetailHasApprovalMeta || $activityDetailHasQr;
+?>
+<?php if ($showActivityDetailInfraPanel) : ?>
     <div class="row detailblock<?= $isAuditDetailUi ? ' activity-detail-infra-panel' : '' ?>">
         <div class="<?= $isAuditDetailUi ? 'activity-detail-infra-grid' : 'row col-md-10' ?>">
-            <?php foreach ($other_data->infra_object as $infra_key => $infra_value) { ?>
+            <?php foreach ($activityDetailInfraItems as $infra_key => $infra_value) { ?>
                 <?php
-                if ($skipDuplicateInfraMeta
-                    && (
-                        (!empty($labelData->submitted_by_details) && $infra_key === $labelData->submitted_by_details)
-                        || (!empty($labelData->audit_date_details) && $infra_key === $labelData->audit_date_details)
-                    )
-                ) {
+                if (activity_detail_is_skipped_duplicate_infra_meta($infra_key, $labelData, $skipDuplicateInfraMeta)) {
                     continue;
                 }
                 ?>
@@ -508,7 +542,7 @@ if (!function_exists('activity_detail_render_hidden_qna_item')) {
             <?php endif; ?>
         </div>
 
-        <?php if (isset($labelData->audit_qr_details)) : ?>
+        <?php if ($activityDetailHasQr) : ?>
             <div class="col-md-2 activity-detail-infra-qr">
                 <a href="javascript:void(0)" onclick="showAuditQRcode('<?= $other_data->fvf_main_audit_id ?>')">
                     <img src="<?= $other_data->auditQRcode ?>" alt="" width="100">
@@ -803,6 +837,12 @@ $this->load->view("layout/image_preview");
                     placeholder: "Select Here",
                     dropdownParent: $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`)
                 }); //end
+                if (typeof syncEditOptionAttachmentVisibility === 'function') {
+                    syncEditOptionAttachmentVisibility();
+                }
+                if (typeof syncEditOptionRemarkVisibility === 'function') {
+                    syncEditOptionRemarkVisibility();
+                }
             }
         });
     });

@@ -85,7 +85,7 @@ class UrlAccessModel extends CI_Model
         if (empty($adminModules) || (isset($adminModules[0]) && $adminModules[0] == '00000')) {
             return true; // No need to check broken access in case of there are not any modules assigned to IT admin
         }
-        $moduleIDCheck = $arg['module_id'] ? $arg['module_id'] : $this->module_id;
+        $moduleIDCheck = (is_array($arg) && !empty($arg['module_id'])) ? $arg['module_id'] : $this->module_id;
         return in_array($moduleIDCheck, $adminModules);
     }
 
@@ -119,6 +119,7 @@ class UrlAccessModel extends CI_Model
             // $this->redirectToDashboard();
         }
         $this->checkRoleBasedAccess($allowed_roles);
+        $this->UserPersona->blockDirectAccessIfHidden('settings', 'settings_hide_from_sidebar'); //@mitesh@24082026#hideFromSidebar
     }
 
     //@mitesh@25112024#brokenaccesscontrol
@@ -141,6 +142,7 @@ class UrlAccessModel extends CI_Model
             $this->redirectToDashboard();
         }
         $this->checkRoleBasedAccess($allowed_roles);
+        $this->UserPersona->blockDirectAccessIfHidden('setup_infra', 'setup_infra_hide_from_sidebar'); //@mitesh@24082026#hideFromSidebar
     }
     //@mitesh@26112024#brokenaccesscontrol
     public function canAcessDashboard($allowed_roles = array(2, 3, 5, 7))
@@ -232,4 +234,124 @@ class UrlAccessModel extends CI_Model
         }
         return false;
     }
+
+    //@kiran@24022026#newvapt2026 - Check workflow access
+    public function validateFormAccess($form_id,$screen=null)
+    {
+        $form_id = (int)$form_id;
+
+        $session = $this->session->userdata("is_user_logged_in");
+        if (!$session || empty($session['USER_ID'])) {
+            show_error('Unauthorized', 401);
+            exit;
+        }
+        
+        //@kiran@03032026
+        $user_role = $session['USER_ROLE'];
+        if(!$form_id && $screen == 'create'){
+            if($user_role == 1 || $user_role == 2){
+                return true;
+            }
+            if($user_role == 3){
+                return false;
+            }
+            $group_id = $session['group_id'];
+            if(!$group_id){
+                return true;
+            }
+            $isAddNewWorkflowAvailable = $this->UserPersona->getAccessLevelData(array(
+                "group_id" => $group_id,
+                "screen_slug" => 'workflow_list',
+                "access_level_slug" => 'workflow_list_add_workflow'
+            ));
+            if(!$isAddNewWorkflowAvailable){
+                show_error('Unauthorized', 401);
+                exit;
+            }
+            return true;
+        }
+        //end@kiran@03032026
+
+        $this->load->model('FormViaFormMainModel');
+
+        // 1️⃣ Get requested form
+        $form = $this->db->select('fvf_main_form_id,linked_main_form,clone_reference_id')
+            ->where('fvf_main_form_id', (int)$form_id)
+            ->limit(1)
+            ->get('form_via_form_main_forms')
+            ->row();
+        if (!$form) {
+            show_404();
+            exit;
+        }
+
+        // 2️⃣ Determine main form ID
+        if($form->clone_reference_id){
+            $main_form_id = $form->clone_reference_id;
+        }else if($form->linked_main_form){
+            $main_form_id = $form->linked_main_form;
+        }else{
+            $main_form_id = $form->fvf_main_form_id;
+        }
+
+        // 3️⃣ Build permission array (same as listing)
+        $array_arg = [
+            'company_id' => $this->session->userdata('company_data')['company_id'],
+            'module_id'  => $session['module_id'],
+            'user_role'  => $session['USER_ROLE']
+        ];
+        
+        // 4️⃣ Validate against listing permission
+        $allowedMainForm = $this->FormViaFormMainModel->checkWorkflowAccess($main_form_id, $array_arg, 0);
+
+        //@mitesh@10092026#ExcelUploadHiddenHead - excel-upload of a version form whose live head is Hidden (8)
+        if (!$allowedMainForm && $screen === 'excel_upload') {
+            $allowedMainForm = $this->allowExcelUploadForHiddenHeadVersion($form, $array_arg);
+        }
+
+        if (!$allowedMainForm) {
+
+            log_message(
+                'error',
+                "IDOR Attempt: User {$this->session->userdata('user_id')} 
+                tried accessing Form {$form_id}"
+            );
+
+            show_404(); // hide existence
+            exit;
+        }
+
+        return $form;
+    }
+
+    /**
+     * Excel-upload only: live Hidden (8) forms stay blocked.
+     * A version row (clone_reference_id > 0) of that Hidden head is allowed if the version itself
+     * passes the same module/company listing checks (not Hidden, not secondary).
+     */
+    //@mitesh@10092026#ExcelUploadHiddenHead
+    private function allowExcelUploadForHiddenHeadVersion($form, $array_arg)
+    {
+        $cloneRef = (int) $form->clone_reference_id;
+        if ($cloneRef <= 0) {
+            return false;
+        }
+
+        $head = $this->db->select('fvf_main_form_id, workflow_approve_status')
+            ->where('fvf_main_form_id', $cloneRef)
+            ->limit(1)
+            ->get('form_via_form_main_forms')
+            ->row();
+
+        if (!$head || (int) $head->workflow_approve_status !== 8) {
+            return false;
+        }
+
+        return $this->FormViaFormMainModel->checkWorkflowAccess(
+            (int) $form->fvf_main_form_id,
+            $array_arg,
+            $cloneRef
+        );
+    }
+
 }

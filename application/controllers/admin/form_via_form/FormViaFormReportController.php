@@ -63,10 +63,10 @@ class FormViaFormReportController extends CI_Controller
         // $data['audit_list'] = $this->FormViaFormReportModel->getReportAuditList(array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"plant_id"=>$this->plant_id,"fromdate"=>$fromdate,"todate"=>$todate));
 
         //@mitesh@30102024
-        $token = generate_csrf_token("custom_csrf_token_fvf_audit_delete");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_fvf_audit_delete");
+        //$data['csrf'] = $token;
 
-        $this->load->view('form_via_form/report/report_audit_list', $data);
+        $this->load->view('form_via_form/report/report_audit_list');
     }
     // function to make filter and pagintion of audit report #vipin@14Apr2023
     public function reportAuditListFilter()
@@ -2130,7 +2130,8 @@ class FormViaFormReportController extends CI_Controller
         $data['rp_type'] = $rp_type;
 
         $fvf_main_form_id = $main_audit->fvf_main_form_id;
-        $data['question_information'] = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth")[0] ?? "";
+        $data['question_information'] = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_total_score")[0] ?? "";
+        // @Nilesh@260826##-added[is_total_score] to show score column base on question information
 
         $this->load->view('form_via_form/report/checksheetreport/checksheet_audit_view', $data);
     }
@@ -2843,7 +2844,7 @@ class FormViaFormReportController extends CI_Controller
     public function deleteFormAudit()
     {
         //Validate CSRF token //@mitesh@30102024
-        validateCsrf("custom_csrf_token_fvf_audit_delete");
+        //validateCsrf("custom_csrf_token_fvf_audit_delete");
         $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
 
         //@kiran@18032025 - Bug :- Normal adnin is unable to delete audit
@@ -4511,7 +4512,7 @@ WHERE (a.fvf_main_audit_id=$auditId OR a.linked_mainaudit_id=$auditId) AND a.del
 
         if (!empty($selected_user) && !empty($selected_audit_id)) {
             // Fetch forms associated with the selected audits
-            $this->db->select('a.fvf_main_audit_id, a.fvf_main_form_id, f.fvf_main_form_name, f.assigned_users');
+            $this->db->select('a.fvf_main_audit_id, a.fvf_main_form_id, a.user_id, a.linked_mainaudit_id, f.fvf_main_form_name, f.assigned_users');
             $this->db->from('form_via_form_main_audits a');
             $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
             $this->db->where_in('a.fvf_main_audit_id', $selected_audit_id);
@@ -4541,6 +4542,11 @@ WHERE (a.fvf_main_audit_id=$auditId OR a.linked_mainaudit_id=$auditId) AND a.del
             foreach ($audits_forms as $row) {
                 $audit_id = $row->fvf_main_audit_id;
                 $main_form_id = $row->fvf_main_form_id;
+                $previous_user = (string) $row->user_id; //@mitesh@12082026#ReassignIfblockUsers - current AUDITED BY before reassignment
+                //@mitesh@12082026#ReassignIfblockUsers - secondary forms store ifblock against linked main audit_id
+                $ifblock_audit_id = (!empty($row->linked_mainaudit_id) && (int) $row->linked_mainaudit_id > 0)
+                    ? (int) $row->linked_mainaudit_id
+                    : (int) $audit_id;
 
                 // Update form_via_form_main_audits
                 $this->db->where('fvf_main_audit_id', $audit_id);
@@ -4565,17 +4571,36 @@ WHERE (a.fvf_main_audit_id=$auditId OR a.linked_mainaudit_id=$auditId) AND a.del
                 $this->db->update('fvf_combined', ['user_id' => $selected_user,'user_name' => $user_name]);
 
                 // Update form_via_form_ifblock_status (ifblock_users)
-                $ifblock_statuses = $this->db->where('audit_id', $audit_id)
+                //@mitesh@12082026#ReassignIfblockUsers - use main audit_id + this form_id; replace previous audited user only
+                $ifblock_statuses = $this->db->where('audit_id', $ifblock_audit_id)
+                                             ->where('form_id', $main_form_id)
                                              ->where('ifblock_users IS NOT NULL', null, false)
                                              ->get('form_via_form_ifblock_status')->result();
                 foreach ($ifblock_statuses as $status) {
-                    $users = explode(',', $status->ifblock_users);
-                    $users = array_map('trim', $users);
-                    if (!in_array($selected_user, $users)) {
-                        $users[] = $selected_user;
-                        $this->db->where('id', $status->id)->update('form_via_form_ifblock_status', ['ifblock_users' => implode(',', array_unique(array_filter($users)))]);
+                    $users = explode(',', (string) $status->ifblock_users);
+                    $users = array_map(function ($u) {
+                        return (string) trim($u);
+                    }, $users);
+                    $users = array_values(array_filter($users, function ($u) {
+                        return $u !== '';
+                    }));
+
+                    if ($previous_user === '' || !in_array($previous_user, $users, true)) {
+                        continue;
                     }
+
+                    $users = array_map(function ($u) use ($previous_user, $selected_user) {
+                        return ($u === $previous_user) ? (string) $selected_user : $u;
+                    }, $users);
+
+                    $this->db->where('id', $status->id)->update('form_via_form_ifblock_status', [
+                        'ifblock_users' => implode(',', array_unique(array_filter($users)))
+                    ]);
                 }
+
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($audit_id,'application/controllers/admin/form_via_form/FormViaFormReportController.php > assignUser');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
             }
 
             $this->session->set_flashdata('success', 'User changed successfully.');

@@ -1223,8 +1223,15 @@ class Form_audit_model extends CI_Model
                         $value->answer = $locationName;
                     endif;
                     if ($value->qrcode_type == 'model') :
-                        $modelName = $this->Sitefunction->fetchData("tbl_mould_planning", array("mould_id" => $value->answer), "mould_name")[0]->mould_name ?? "";
+                        //@kiran@17082026 - 414189 - Requirement: For the Mould Scan QR question, the system should display the SAP Code along with the Mould Name in the Activity Tab
+                        $modelNameData = $this->Sitefunction->fetchData("tbl_mould_planning", array("mould_id" => $value->answer), "mould_name,sap_code");
+                        $modelName = $modelNameData[0]->mould_name ?? "";
+                        $sapCode = $modelNameData[0]->sap_code ?? "";
                         $value->answer = $modelName;
+                        if($sapCode){
+                            $value->answer .= " (SAP Code : " . $sapCode . ")";
+                        }
+                        //end@kiran@17082026
                     endif;
                 endif;
                 //End
@@ -1448,6 +1455,13 @@ class Form_audit_model extends CI_Model
         if (!$auditData->area_id && !$auditData->approver_users && $auditData->approval_type != 3) :
             $approve_status_name = ""; //@kiran@090124-No approval flow
         endif;
+
+        //@kiran@02092026 - 416258 - Approval status showing as pending even there is not any approval type
+        if(!$auditData->approve_status && !$auditData->approval_type){
+            $approve_status_name = "";
+        }
+        //end@kiran@02092026
+
         if ($auditData->approver_id) :
             $approved_by_name = $this->Sitefunction->fetchData('users', array('user_id' => $auditData->approver_id), 'CONCAT(firstname," ",lastname) as name')[0]->name ?? "";
         endif;

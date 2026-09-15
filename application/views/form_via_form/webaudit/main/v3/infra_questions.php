@@ -14,7 +14,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 $siteValue = $infra_answers ? $infra_answers->site_id : ''; //@mitesh@saveasdraft@09072024
                 ?>
                 <label><?= $other_data->infra_label->site; ?></label>
-                <select class="infra_question form-control DynamicSelect" name="site_id" id="infra_siteid" required>
+                <select class="infra_question form-control DynamicSelect" name="site_id" id="infra_siteid" required style="width: 100%;">
                     <option value="">Select Site</option>
                     <?php
                     $sitecount = count($sitelist);
@@ -38,7 +38,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 
                 ?>
                 <label><?= $other_data->infra_label->plant; ?></label>
-                <select class="infra_question form-control DynamicSelect" name="plant_id" id="infra_plantid" required>
+                <select class="infra_question form-control DynamicSelect" name="plant_id" id="infra_plantid" required style="width: 100%;">
                     <?php if  (  count($plantlist) != 1) : ?>
                         <option value="">Select Plant</option>
                     <?php endif; ?>
@@ -61,7 +61,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 }
                 ?>
                 <label><?= $other_data->infra_label->area; ?></label>
-                <select class="infra_question form-control DynamicSelect" name="area_id" id="infra_areaid" required>
+                <select class="infra_question form-control DynamicSelect" name="area_id" id="infra_areaid" required style="width: 100%;">
 
                     <?php if (count($arealist) != 1) : ?>
                         <option value="">Select Area</option>
@@ -87,7 +87,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 
                 ?>
                 <label><?= $other_data->infra_label->line; ?></label>
-                <select class="infra_question form-control DynamicSelect" name="line_id" id="infra_lineid" required>
+                <select class="infra_question form-control DynamicSelect" name="line_id" id="infra_lineid" required style="width: 100%;">
 
                     <?php if (count($linelist) != 1) : ?>
                         <option value="">Select Line</option>
@@ -109,7 +109,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 ?>
                 <input class="infra_question" type="hidden" name="resource_question" value="<?= $other_data->fvf_main_resource_question; ?>">
                 <label><?= $resourceLabel; ?></label>
-                <select class="infra_question form-control DynamicSelect" name="resource_id" id="infra_resourceid" required>
+                <select class="infra_question form-control DynamicSelect" name="resource_id" id="infra_resourceid" required style="width: 100%;">
 
                     <?php if (!$resourcelist || count($resourcelist) != 1) : ?>
                         <option value="">Select <?= $resourceLabel; ?></option>
@@ -133,7 +133,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 ?>
                 <input class="infra_question" type="hidden" name="subresource_question" value="<?= $other_data->fvf_main_subresource_question; ?>">
                 <label><?= $subResourceLabel; ?></label>
-                <select class="infra_question form-control DynamicSelect" name="subresource_id" id="infra_subresourceid" required>
+                <select class="infra_question form-control DynamicSelect" name="subresource_id" id="infra_subresourceid" required style="width: 100%;">
 
                     <?php if (!$subresourcelist || count($subresourcelist) != 1) : ?>
                         <option value="">Select <?= $other_data->infra_label->subresource; ?></option>
@@ -181,7 +181,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 ?>
                 <input class="infra_question" type="hidden" name="sku_question" value="<?= $other_data->fvf_main_sku_question; ?>">
                 <label><?= $other_data->fvf_main_sku_question ? $other_data->fvf_main_sku_question : 'SKU'; ?></label>
-                <select class="infra_question form-control DynamicSelect" id="sku_id" name="sku_id" required>
+                <select class="infra_question form-control DynamicSelect" id="sku_id" name="sku_id" required style="width: 100%;">
                     <option value=""></option>
                     <?php
                     $skucount = count($skulist);

@@ -182,7 +182,7 @@ Class FormViaFormMainModel extends CI_Model
         //add fv.is_enable_deep_link,fv.android_package,fv.ios_package,fv.web_package,fv.android_package on #vipin@24Apr2023
         //add fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show on #vipin@01may2023
         //,fv.window_enddate for bug of window checksheet functionality not working #vipin@17Oct2023
-        $query = "SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.window_submission_count,fv.window_startdate,fv.window_enddate,fv.is_enable_deep_link,fv.android_package,fv.android_screen_package,fv.ios_package,fv.web_package,fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show,fv.is_section_shift_timecheck,fv.module_id,fv.fvf_main_form_style, fv.fvf_main_form_status,is_checksheet_offline FROM $this->table_form_via_form_main_forms fv WHERE company_id = '".$array_arg['company_id']."' AND module_id = '".$array_arg['module_id']."' AND deleted_at = '0000-00-00 00:00:00' AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users)) AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0) AND is_fvfmain_only_access_qrcode = 0 AND is_secondary = 0 AND fv.is_closure_form = 0 AND fv.fvf_main_form_status=0";
+        $query = "SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.window_submission_count,fv.window_startdate,fv.window_enddate,fv.is_enable_deep_link,fv.android_package,fv.android_screen_package,fv.ios_package,fv.web_package,fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show,fv.is_section_shift_timecheck,fv.module_id,fv.fvf_main_form_style, fv.fvf_main_form_status,is_checksheet_offline,fv.workflow_approve_status,'Awaiting UAT' AS uat_status_text FROM $this->table_form_via_form_main_forms fv WHERE company_id = '".$array_arg['company_id']."' AND module_id = '".$array_arg['module_id']."' AND deleted_at = '0000-00-00 00:00:00' AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users)) AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0) AND is_fvfmain_only_access_qrcode = 0 AND is_secondary = 0 AND fv.is_closure_form = 0 AND fv.fvf_main_form_status=0";
         //if location id available, then form mapped location id will shown #vipin@28mar2023 
         if(!empty($array_arg['location_qrcode_id'])){
             $form_list = $this->db->select('GROUP_CONCAT(form_id) as forms_id')->get_where('resource_assigned_modules',array('resource_id' => $array_arg['location_qrcode_id'],'module_id' =>$array_arg['module_id'] ))->row();
@@ -211,7 +211,8 @@ Class FormViaFormMainModel extends CI_Model
         }
 
         //@kiran@19062024 - Feature: Show only approved checksheets for performing an audit in the app
-        $query .= " AND workflow_approve_status = 1 ";
+        //@nilesh - Also show UAT (status 15) forms in My Forms list
+        $query .= " AND workflow_approve_status IN (1, 15) ";
         //End
 
         $query .=" ORDER BY fv.created_at DESC";
@@ -355,7 +356,7 @@ Class FormViaFormMainModel extends CI_Model
     }
     
     public function getMainFieldOptionsApi($fvf_main_field_id){
-        $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,fvf_main_field_option_value,fvfmain_optionworkflow_users,is_notok_flag,fvf_main_field_option_image,is_option_remark_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination");
+        $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,fvf_main_field_option_value,fvfmain_optionworkflow_users,is_notok_flag,fvf_main_field_option_image,is_option_remark_required,IFNULL(is_option_attachment_required,0) as is_option_attachment_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination"); //@mitesh@11082026#AttachmentAtOptionLevel - include option attachment flag for API/mobile consumers
         $this->db->where("fvf_main_field_id",$fvf_main_field_id);
         $this->db->where("deleted_at", '0000-00-00 00:00:00');//@kiran@02052025
         $res = $this->db->get($this->table_form_via_form_main_field_options);
@@ -2998,14 +2999,24 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->where("flowdata !=", "");
         $this->db->where("fvf_main_form_name !=", "");
         $this->db->where("is_secondary", 0);
+
+        //@mitesh@12022026#For-HeroHMCLUser
+        if(isset($array_arg['department']) && $array_arg['department'] == "HMCL"){
+            $this->db->where_not_in("workflow_approve_status ", [2,3]); //2=Draft,3=Reject
+        }
+
+        if($this->user_role == 3 || $this->user_role == 5){ #3=Normal User, 5=Normal Admin
+            $this->db->where("workflow_approve_status !=", 12);#12 = Clonned from library
+        }
         
         // Use a direct condition for the clone reference ID
         $this->db->where("clone_reference_id", $reference_form_id);
 
         // Filter by user role, restrict if not company admin
         //@kiran@22112024-Hidden workflow display for IT admin
+        //@mitesh@29052026#WorkflowHoldStatus - Hold (14) works like Hidden (8) in workflow listing
         if ($array_arg['user_role'] != 2 && $array_arg['user_role'] !=7) {
-            $this->db->where("workflow_approve_status !=", 8);
+            $this->db->where_not_in("workflow_approve_status", [8, 14]); // 8=Hidden, 14=Hold
         }
 
         // Apply sorting based on 'created_at' if sort order is specified
@@ -3047,6 +3058,25 @@ Class FormViaFormMainModel extends CI_Model
         return $res->result(); // Use result_array() for better performance over result()
     }
 
+    //@kiran@24022026#newvapt2026 - Check workflow access
+    public function checkWorkflowAccess($workflow_id, $array_arg, $reference_form_id = 0){
+        $this->db->select('fvf_main_form_id');
+        $this->db->where("fvf_main_form_id", (int)$workflow_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("company_id", $array_arg['company_id']);
+        $this->db->where("module_id", $array_arg['module_id']);
+        $this->db->where("flowdata !=", "");
+        $this->db->where("fvf_main_form_name !=", "");
+        $this->db->where("is_secondary", 0);
+        $this->db->where("clone_reference_id", $reference_form_id);
+        if ($array_arg['user_role'] != 2 && $array_arg['user_role'] != 7) {
+            $this->db->where("workflow_approve_status !=", 8);
+        }
+        return $this->db
+            ->limit(1)
+            ->get($this->table_form_via_form_main_forms)
+            ->row();
+    }
 
     // public function formViaFormNewMainGuiTypeListNew($array_arg, $sort_order, $reference_form_id = 0)
     // {
@@ -3663,6 +3693,23 @@ Class FormViaFormMainModel extends CI_Model
     }
     //end@kiran@05022026
 
+    //@mitesh@09022026#WorflowVersioning
+    public function isPreviousVesrionRejected($form_id)
+    {
+        $this->db->select('workflow_approve_status');
+        $this->db->from($this->table_form_via_form_main_forms);
+        $this->db->where('clone_reference_id', $form_id);
+        $this->db->order_by('fvf_main_form_id', 'DESC');
+        $this->db->limit(1);
+        $query = $this->db->get();
+        $data = $query->row();
+
+        if($data && $data->workflow_approve_status == 2){
+            return 1;
+        }else{
+            return 0;
+        }
+    }
     //@kiran@07042026#ncformoptionwise - Get all sections of a form
     public function get_nc_forms($array_arg)
     {

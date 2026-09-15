@@ -44,7 +44,7 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                     // Get the previous URL from the cookie
                     if (isset($_GET['backbtn']) && $_GET['backbtn']) {
                         store_audit_back_url($_GET['backbtn']); //@mitesh@15072026#LongBackUrlManagement - sticky origin (intermediate does not overwrite)
-                        $backUrl = base64_decode($_GET['backbtn']); // page-level BACK (e.g. section list) — keep one-level-up behavior //@mitesh@15072026#LongBackUrlManagement
+                        $backUrl = decode_audit_backbtn_value($_GET['backbtn'])['url']; // page-level BACK (e.g. section list) — keep one-level-up behavior //@mitesh@15072026#LongBackUrlManagement
                     } elseif ($storedBackUrl = get_stored_audit_back_url()) { //@mitesh@15072026#LongBackUrlManagement
                         //@mitesh@15072026#LongBackUrlManagement - session fallback when backbtn omitted from URL
                         $backUrl = $storedBackUrl; //@mitesh@15072026#LongBackUrlManagement
@@ -136,7 +136,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm"
                     action="<?= site_url(); ?>admin/web/formviaform/store-audit">
                     <input type="hidden" name="audit_view_type" value="<?=isset($_GET['view'])?$_GET['view']:''?>">
-                    <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                    <input type="hidden" name="csrf_token"
+                                                        value="<?= $this->security->get_csrf_hash(); ?>" />
                     <?php //@mitesh@15072026#LongBackUrlManagement - session fallback for hidden backbtn when query param omitted ?>
                     <input type="hidden" name="backbtn"
                         value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : (get_stored_audit_backbtn_encoded() ? get_stored_audit_backbtn_encoded() : '') ?>">
@@ -222,7 +223,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                                 'main_form' => $main_form->main_form,
                                                 'secondary_forms' => $main_form->secondary_forms,
                                                 'dynamic_labels' => $dynamic_labels,
-                                                'call_from' => 'audit_screen'
+                                                'call_from' => 'audit_screen',
+                                                'linkedPQCSForms' => $linkedPQCSForms //@mitesh17032026#PQCSLinkage
                                             ]); ?>
                                             <!-- /.@mitesh@21062024-ttm_secondary_form_view-bind common view for main form details -->
                                         </div>
@@ -811,6 +813,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 'is_clone_icon': '<?= $is_clone_icon ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
                 'is_draft_audit': '0', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time  @mitesh07052025#FeatureAuditEdit -- Passed 0 manually as it featch previous section's answers
                 'linked_mainaudit_id': '<?= $linked_mainaudit_id ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'is_audit_edit': isAuditEditMode //@mitesh@31072026#AuditEditQuestionLevelLock
             },
             dataType: 'json',
             success: function(res) {
@@ -1698,6 +1701,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom);
 
+        //@mitesh@11082026#AttachmentAtOptionLevel - Show attachment if any checked checkbox option has attachment required (same pattern as remark)
+        var attachmentCheck = $('.chk_que_' + questionSelector + ':checked').toArray().some(function(checkbox) {
+            return $(checkbox).attr("attachmentcheck") == 1;
+        });
+        hideShowAttachment(attachmentCheck, question_id, cloneId, questionCounter, callFrom);
+
         $(".checkboxquestionvalue_" + questionSelector).val(data);
     }
 
@@ -1760,6 +1769,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         var remarkCheck = option_data_json.is_option_remark_required;
         hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom);
+
+        //@mitesh@11082026#AttachmentAtOptionLevel - Show/require attachment when selected dropdown option has is_option_attachment_required
+        var attachmentCheck = option_data_json.is_option_attachment_required;
+        hideShowAttachment(attachmentCheck, question_id, cloneId, questionCounter, callFrom);
 
         let max_number = parseFloat(selectedDropdown.attr("maxqnum"));
         let scoreradio_value = parseFloat(selectedDropdown.find('option:selected').attr("dropdownvalue"));
@@ -2441,6 +2454,71 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         return $('#is_na_id_' + questionSelector).val() == '1';
     }
 
+    //@mitesh@31082026#DrillDownRequiredValidation - Select2 hides the native select so jquery.validate ignore:":hidden" skips it
+    function isDrillDownRequiredExempt($select) {
+        if (isDraftClicked || !$select.is('[required]') || $select.prop('disabled')) {
+            return true;
+        }
+        var $questionDiv = $select.closest('.question-div');
+        if (!$questionDiv.length || $questionDiv.is(':hidden') || $questionDiv.hasClass('question-div-disable') || $questionDiv.hasClass('disableAllInputs')) {
+            return true;
+        }
+        if ($select.closest('.disabledbutton').length) {
+            return true;
+        }
+        if ($questionDiv.find('input[id^="is_na_id_"]').val() === '1') {
+            return true;
+        }
+        if ($questionDiv.find('input[id^="is_not_audited_id_"]').val() === '1') {
+            return true;
+        }
+        return false;
+    }
+
+    function toggleDrillDownRequiredError($select, showError) {
+        var errorId = $select.attr('id') + '-error';
+        var $error = $('#' + errorId);
+        if (!showError) {
+            $error.hide();
+            return $error;
+        }
+        if (!$error.length) {
+            $error = $('<label class="error"></label>').attr({
+                id: errorId,
+                for: $select.attr('id')
+            });
+            var $select2 = $select.next('.select2-container');
+            ($select2.length ? $select2 : $select).after($error);
+        }
+        $error.text('This field is required.').show();
+        return $error;
+    }
+
+    function validateRequiredDrillDownFields() {
+        if (isDraftClicked) {
+            return true;
+        }
+        var $firstError = null;
+        $('select.drillDown-select').each(function() {
+            var $select = $(this);
+            if (isDrillDownRequiredExempt($select) || $select.val()) {
+                toggleDrillDownRequiredError($select, false);
+                return;
+            }
+            var $error = toggleDrillDownRequiredError($select, true);
+            if (!$firstError) {
+                $firstError = $error;
+            }
+        });
+        if (!$firstError) {
+            return true;
+        }
+        $('html, body').animate({
+            scrollTop: $firstError.offset().top - 200
+        }, 500);
+        return false;
+    }
+
     function clearQuestionScoreFromTotal(questionSelector) {
         if (!questionSelector) {
             return;
@@ -2491,6 +2569,69 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 clearRemark(question_id, cloneId, questionCounter); //Clear the remark if any
             }
             remarkField.removeAttr('required');
+        }
+    }
+
+    //@mitesh@11082026#AttachmentAtOptionLevel - Show/hide attachment: option-level first, then question-level Enable Attachment (1=Mandatory, 2=Non Mandatory) as fallback so it stays when option flag is off
+    function hideShowAttachment(attachmentCheck, question_id, cloneId, questionCounter, callFrom = "") {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
+        var attachmentDiv = $('#AnswerAttachmentDiv_' + questionSelector);
+        var attachmentField = $('#answer_image_' + questionSelector);
+        var attachmentTemp = $('#ans_attachment_temp_file_id_' + questionSelector);
+        var reqStar = $('.label_' + questionSelector);
+
+        if (!attachmentDiv.length) {
+            return;
+        }
+
+        //@mitesh@11082026#AttachmentAtOptionLevel - enable_attachment can be 1 (Mandatory) or 2 (Non Mandatory); both mean question-level attachment is ON
+        var enableAttachmentVal = parseInt(attachmentDiv.attr('data-enable-attachment') || '0', 10);
+        var enableAttachment = enableAttachmentVal > 0;
+        var isQuestionAttachmentMandatory = enableAttachmentVal === 1;
+        var hasSavedAttachment = attachmentTemp.length && attachmentTemp.val();
+        var isOptionAttachmentRequired = (attachmentCheck == 1 || attachmentCheck === true || attachmentCheck == '1');
+
+        // Priority 1: option-level Is Attachment Required
+        if (isOptionAttachmentRequired) {
+            attachmentDiv.css('display', 'block');
+            if (!hasSavedAttachment) {
+                attachmentField.attr('required', true);
+                reqStar.text('*');
+            } else {
+                attachmentField.removeAttr('required');
+                reqStar.text('');
+            }
+            attachmentField.attr('data-is-attachment-required', '1');
+            return;
+        }
+
+        // Priority 2: question-level Enable Attachment — keep visible when option-level is not set
+        if (enableAttachment) {
+            attachmentDiv.css('display', 'block');
+            if (isQuestionAttachmentMandatory && !hasSavedAttachment) {
+                attachmentField.attr('required', true);
+                reqStar.text('*');
+                attachmentField.attr('data-is-attachment-required', '1');
+            } else {
+                //@mitesh@11082026#AttachmentAtOptionLevel - Restore Non Mandatory / already-uploaded question-level state after leaving an option that forced attachment
+                attachmentField.removeAttr('required');
+                reqStar.text('');
+                attachmentField.attr('data-is-attachment-required', isQuestionAttachmentMandatory ? '1' : '0');
+            }
+            return;
+        }
+
+        // Neither option-level nor question-level: hide
+        attachmentDiv.css('display', 'none');
+        attachmentField.removeAttr('required');
+        attachmentField.attr('data-is-attachment-required', '0');
+        reqStar.text('');
+        if (callFrom == "") {
+            //@mitesh@11082026#AttachmentAtOptionLevel - Clear only when user changes option (not draft/onload)
+            attachmentField.val('');
+            attachmentTemp.val('');
+            $('.attachment_container_' + questionSelector).hide();
+            $('#preview_ans_attachment_' + questionSelector).attr('href', '').hide();
         }
     }
 
@@ -3017,6 +3158,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             remarkCheck = true;
         }
         hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom);
+
+        //@mitesh@11082026#AttachmentAtOptionLevel - Read attachment required from radio option attribute (mirrors remarkcheck behavior)
+        let attachmentCheck = ($(thiselement).attr("attachmentcheck") == '1');
+        hideShowAttachment(attachmentCheck, question_id, cloneId, questionCounter, callFrom);
 
         var radioSelector = '.radio_view_button_' + questionSelector + '_' + fvf_main_field_option_id;
         /*@kiran@31-5-23 radio as button color change on select*/
@@ -3595,6 +3740,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                     //end@mitesh@25052026#DateTimeManualChangesAndValidation
 
+                    //@mitesh@31082026#DrillDownRequiredValidation
+                    if (!validateRequiredDrillDownFields()) {
+                        is_error = 1;
+                        event.preventDefault();
+                        return false;
+                    }
+
                     if ($("#fvfAuditForm").valid() && is_error == 0) {
                         // Disable the submit button
                         var submitBtn = $('#submitBtn');
@@ -3606,7 +3758,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             ?>
                             if(!isPreviewButtonClicked)
                             {
-                            swal.fire("Please click on the 'Preview' button to view all section answers.");
+                            swal.fire("<?= $confirmation_message ?>");
                             return false;
                             }
                             else
@@ -3640,8 +3792,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             //event.preventDefault();
 
             //Form Submission
-            // Gather form data
-            var formData = $("#fvfAuditForm").serialize();
+            // Gather form data — always send a single CSRF token synced with the cookie
+            var csrfToken = (typeof window.getCsrfHash === 'function')
+                ? window.getCsrfHash()
+                : $("#fvfAuditForm input[name=csrf_token]").first().val();
+            $("#fvfAuditForm input[name=csrf_token]").val(csrfToken);
+            var formDataArray = $("#fvfAuditForm").serializeArray().filter(function(item) {
+                return item.name !== 'csrf_token';
+            });
+            formDataArray.push({name: 'csrf_token', value: csrfToken});
+            var formData = $.param(formDataArray);
             // Get the form action URL dynamically
             var actionUrl = $("#fvfAuditForm").attr('action');
             // Perform the AJAX request
@@ -3673,7 +3833,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         // response = JSON.parse(response);
                         //console.log(response);
                         if (response.csrf_token) {
-                            $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
+                            $("#fvfAuditForm input[name=csrf_token]").val(response.csrf_token);
                         }
 
                         if (response.redirection_url) {
@@ -3697,14 +3857,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                     },
                     error: function(xhr, status, error) {
-                        // Handle AJAX errors
-                        // console.log(xhr);
-                        // console.log(status);
-                        // console.log(error);
-
-                        // swal.fire("An error occurred: " + error);
-                        swal.fire("Something went wrong! Please reload the page and try again");
-                        // Re-enable the buttons
+                        if (xhr.status === 403) {
+                            swal.fire("Session expired or access denied. Please reload the page and try again.");
+                        } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                            swal.fire(xhr.responseJSON.message);
+                        } else {
+                            swal.fire("Something went wrong! Please reload the page and try again");
+                        }
                         submitBtn.prop('disabled', false);
                         $("#draftBtn").prop('disabled', false);
                     }
@@ -3923,6 +4082,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 'linked_mainaudit_id': '<?= $linked_mainaudit_id ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
                 'question_count': question_count,
                 'api_question_selected_answers': apiQuestionSelectedAnswers, //To Exclude Selected API Answer Type's answers @mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
+                'is_audit_edit': isAuditEditMode //@mitesh@31072026#AuditEditQuestionLevelLock
             },
             dataType: 'json',
             success: function(res) {
@@ -4182,7 +4342,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         if (src && !src.includes('default')) { // Avoid showing default placeholders
                             attachmentHtml += `
                                 <div class="d-inline-block m-1 text-center">
-                                    <img src="${src}" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
+                                    <img src="${src}" class="img-thumbnail" title="Click here to preview" onclick="showDetails(this.src)" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;cursor:pointer;">
                                 </div>`;
                         }
                     });
@@ -4756,6 +4916,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 </script>
+<!-- //@mitesh@09042026#preview-all-sections -->
 <!-- @Nilesh@15052026## marked as N/A if section is fully marked -->
 <script>
     var is_mark_na_clicked = "<?= $is_mark_na ?? 0 ?>";
@@ -4771,6 +4932,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     });
 </script>
+<!-- //end@mitesh@09042026#preview-all-sections -->
+
 <!-- @end@Nilesh -->
 <?php
 //JS code for setup infra

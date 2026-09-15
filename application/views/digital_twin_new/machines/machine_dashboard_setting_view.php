@@ -11,7 +11,7 @@
 </style>
 
 <form action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/shiftDashboardSettingAdd');?>" method="post" id="submit_map" >
-   <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+   <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
    <input type="hidden" name="id" value="<?=(!empty($shift_data) ? $shift_data->id : '');?>">
   <input type="hidden" name="resource_id" value="<?=$machine_data->location_id;?>">
   <div class="form-group">

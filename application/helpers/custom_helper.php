@@ -123,6 +123,9 @@ if (!function_exists('decode_audit_backbtn_value')) { //@mitesh@15072026#LongBac
      */
     function decode_audit_backbtn_value($backbtn) //@mitesh@15072026#LongBackUrlManagement
     {
+        $backbtn = trim((string) $backbtn); //@mitesh@26082026#ScheduleBackBtn - strip stray quotes from legacy schedule links
+        $backbtn = trim($backbtn, "'\""); //@mitesh@26082026#ScheduleBackBtn
+
         $decoded = base64_decode($backbtn, true); //@mitesh@15072026#LongBackUrlManagement
         if ($decoded === false || $decoded === '') { //@mitesh@15072026#LongBackUrlManagement
             return array('url' => $backbtn, 'encoded' => base64_encode($backbtn)); //@mitesh@15072026#LongBackUrlManagement
@@ -218,10 +221,10 @@ if (!function_exists('resolve_audit_backbtn')) { //@mitesh@15072026#LongBackUrlM
             if ($persist) { //@mitesh@15072026#LongBackUrlManagement
                 store_audit_back_url($backbtn); //@mitesh@15072026#LongBackUrlManagement - smart sticky origin (do not force-overwrite with section URLs)
             }
-            $decoded = base64_decode($backbtn, true); //@mitesh@15072026#LongBackUrlManagement
+            $parsed = decode_audit_backbtn_value($backbtn); //@mitesh@26082026#ScheduleBackBtn - same decode path as section list BACK
             return array( //@mitesh@15072026#LongBackUrlManagement
-                'encoded' => $backbtn, //@mitesh@15072026#LongBackUrlManagement
-                'url' => ($decoded !== false && $decoded !== '') ? $decoded : $backbtn, //@mitesh@15072026#LongBackUrlManagement
+                'encoded' => $parsed['encoded'], //@mitesh@15072026#LongBackUrlManagement
+                'url' => $parsed['url'], //@mitesh@15072026#LongBackUrlManagement
             );
         }
 
@@ -300,6 +303,65 @@ if (!function_exists('validate_password')) {
             return 'Make sure you use at least 10 characters.Your password should have at least one capital letter, one small letter, one special character (~`!@#$%^&*()-_+={}[]|\;:"<>,./?), and one numeric. ';
         }
         return true; // Password is valid
+    }
+}
+//@end
+
+//@kiran@27072026#mobileOtpLogin - Shared mobile validation by country dial code
+if (!function_exists('normalize_mobile_number')) {
+    /**
+     * Strip a mobile number down to digits only.
+     *
+     * @param string $mobile_number
+     * @return string
+     */
+    function normalize_mobile_number($mobile_number)
+    {
+        return preg_replace('/\D/', '', (string) $mobile_number);
+    }
+}
+
+if (!function_exists('validate_mobile_number')) {
+    /**
+     * Validate mobile number length based on country dial code.
+     * - +91 (or empty country code): exactly 10 digits
+     * - Other country codes: 6-15 digits
+     *
+     * @param string $country_code e.g. +91
+     * @param string $mobile_number Raw or digit-only mobile number
+     * @param array  $options {
+     *   @type bool $required Require a non-empty mobile number. Default false.
+     *   @type bool $require_country_code Require country code when mobile is present. Default false.
+     * }
+     * @return true|string Returns true if valid, or an error message if invalid.
+     */
+    function validate_mobile_number($country_code, $mobile_number, array $options = [])
+    {
+        $required = !empty($options['required']);
+        $requireCountryCode = !empty($options['require_country_code']);
+        $country_code = trim((string) $country_code);
+        $digits = normalize_mobile_number($mobile_number);
+
+        if ($digits === '') {
+            return $required ? 'Please enter a valid mobile number.' : true;
+        }
+
+        if ($requireCountryCode && $country_code === '') {
+            return 'Please select a country code for the mobile number.';
+        }
+
+        if ($country_code === '+91' || $country_code === '') {
+            if (strlen($digits) !== 10) {
+                return 'Please enter a valid 10-digit mobile number.';
+            }
+            return true;
+        }
+
+        if (strlen($digits) < 6 || strlen($digits) > 15) {
+            return 'Please enter a valid mobile number.';
+        }
+
+        return true;
     }
 }
 //@end
@@ -471,6 +533,10 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
             {
                 $flag = true;
             }
+        }
+        else if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com' && strpos($_SERVER['REQUEST_URI'], 'hero_qa'))
+        {
+            $flag = true;
         }
         else if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
         {
@@ -686,3 +752,102 @@ if (!function_exists('activity_audit_edit_url')) {
     }
 }
 //end@mitesh@17062026#AuditEditLoadPreviousAnswers
+
+//@mitesh@31082026#Announcements
+if (!function_exists('enable_announcement_popup')) {
+    function enable_announcement_popup()
+    {
+        $CI = &get_instance();
+        $CI->session->set_userdata('announcement_popup_pending', 1);
+        $CI->session->unset_userdata('announcement_popup_fetch');
+        $CI->session->unset_userdata('announcement_auto_shown_ids');
+        $CI->session->unset_userdata('announcement_module_popup_id');
+    }
+}
+
+if (!function_exists('announcement_popup_is_pending')) {
+    function announcement_popup_is_pending()
+    {
+        $CI = &get_instance();
+        if ((int) $CI->session->userdata('announcement_popup_pending') !== 1) {
+            return false;
+        }
+        $CI->session->unset_userdata('announcement_popup_pending');
+        $CI->session->set_userdata('announcement_popup_fetch', 1);
+        return true;
+    }
+}
+
+if (!function_exists('consume_announcement_popup')) {
+    function consume_announcement_popup()
+    {
+        $CI = &get_instance();
+        if ((int) $CI->session->userdata('announcement_popup_fetch') === 1) {
+            $CI->session->unset_userdata('announcement_popup_fetch');
+            return true;
+        }
+        if ((int) $CI->session->userdata('announcement_popup_pending') === 1) {
+            $CI->session->unset_userdata('announcement_popup_pending');
+            return true;
+        }
+        return false;
+    }
+}
+
+if (!function_exists('enable_module_announcement_popup')) {
+    function enable_module_announcement_popup($module_id)
+    {
+        $CI = &get_instance();
+        $CI->session->set_userdata('announcement_module_popup_id', (int) $module_id);
+    }
+}
+
+if (!function_exists('consume_module_announcement_popup')) {
+    function consume_module_announcement_popup()
+    {
+        $CI = &get_instance();
+        $moduleId = (int) $CI->session->userdata('announcement_module_popup_id');
+        $CI->session->unset_userdata('announcement_module_popup_id');
+        return $moduleId;
+    }
+}
+
+if (!function_exists('announcement_auto_shown_ids')) {
+    function announcement_auto_shown_ids()
+    {
+        $CI = &get_instance();
+        $ids = $CI->session->userdata('announcement_auto_shown_ids');
+        if (!is_array($ids)) {
+            return [];
+        }
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+}
+
+if (!function_exists('announcement_remember_shown')) {
+    function announcement_remember_shown($announcement_id)
+    {
+        $id = (int) $announcement_id;
+        if ($id < 1) {
+            return;
+        }
+        $CI = &get_instance();
+        $ids = announcement_auto_shown_ids();
+        if (in_array($id, $ids, true)) {
+            return;
+        }
+        $ids[] = $id;
+        $CI->session->set_userdata('announcement_auto_shown_ids', $ids);
+    }
+}
+
+if (!function_exists('clear_announcement_popup')) {
+    function clear_announcement_popup()
+    {
+        $CI = &get_instance();
+        $CI->session->unset_userdata('announcement_popup_pending');
+        $CI->session->unset_userdata('announcement_popup_fetch');
+        $CI->session->unset_userdata('announcement_auto_shown_ids');
+        $CI->session->unset_userdata('announcement_module_popup_id');
+    }
+}

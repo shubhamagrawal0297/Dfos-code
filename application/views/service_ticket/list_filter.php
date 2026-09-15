@@ -35,7 +35,7 @@
                     </div>
                     <div class="modal-body">
                         <form action="<?=site_url();?>admin/service/tickets/closure-store" method="post">
-                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="id" value="<?=$row->id;?>">
                             <div class="row">
                                 <div class="col-md-12">

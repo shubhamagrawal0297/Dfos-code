@@ -516,10 +516,23 @@
 			background: #ffffff;
 			flex: 1;
 			display: flex;
-			align-items: flex-start;
-			justify-content: center;
+			flex-direction: column;
+			align-items: center;
+			justify-content: flex-start;
 			padding: 2rem 2.5rem;
 			box-sizing: border-box;
+		}
+
+		/* @kiran@20082026 - Spacer trick: centers the form on tall screens and still
+		   allows scrolling to the top on short screens (justify-content:center + overflow
+		   leaves the form stuck at the top in Chrome). */
+		.login-form-panel::before,
+		.login-form-panel::after {
+			content: "";
+			flex: 1 1 0;
+			min-height: 0;
+			width: 100%;
+			pointer-events: none;
 		}
 
 		.login-form-inner {
@@ -527,7 +540,7 @@
 			max-width: 420px;
 			margin: 0;
 			padding: 0;
-			flex-shrink: 0;
+			flex: 0 0 auto;
 		}
 
 		@media (min-width: 1025px) {
@@ -537,9 +550,10 @@
 				max-height: 100vh;
 				max-height: 100dvh;
 				flex-direction: column;
-				justify-content: center;
+				justify-content: flex-start;
 				align-items: center;
 				padding: 2rem 3rem;
+				overflow-y: auto;
 			}
 
 			.login-form-inner {
@@ -597,7 +611,7 @@
 			}
 
 			.login-form-panel {
-				align-items: flex-start;
+				align-items: center;
 				padding: 1.5rem 1.25rem 2rem;
 			}
 		}

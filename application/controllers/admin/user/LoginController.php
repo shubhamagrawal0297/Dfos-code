@@ -50,9 +50,9 @@ class LoginController extends CI_Controller
             endif;
             //end
 
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('user/login/login',$data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('user/login/login');
         }
     }
 
@@ -67,8 +67,7 @@ class LoginController extends CI_Controller
             die();
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
-        $res = $this->CommonConnectionModel->login_admin($email, $password_en);
+        $res = $this->CommonConnectionModel->login_admin($email, $password);
         // echo "<pre>";print_r($res);exit;
 
 
@@ -485,10 +484,10 @@ class LoginController extends CI_Controller
             if ($matchdata->num_rows() > 0) {
 
                 $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                $password = $this->Sitefunction->encrypt($password);
-                if($currentPassword != $password) //@mitesh@28102024
+                //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
+                if(!$this->Sitefunction->verifyPassword($password, $currentPassword)) //@mitesh@28102024
                 {
-                    $update_pass = array("password" => $password);
+                    $update_pass = array("password" => $this->Sitefunction->hashPassword($password));
                     $update_pass['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
                     $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_pass);
                     $this->session->set_flashdata('success', 'Password changed Successfully.');
@@ -519,16 +518,16 @@ class LoginController extends CI_Controller
             redirect("admin/dashboard", 'refresh');
         } else {
             //Generate Custom Csrf Token
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('user/login/register', $data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('user/login/register');
         }
     }
 
     public function registerUserStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
 
         // Load form validation library
         $this->load->library('form_validation');
@@ -555,9 +554,9 @@ class LoginController extends CI_Controller
         // Check if validation is successful
         if ($this->form_validation->run() == FALSE) {
             // Validation failed, show errors
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('user/login/register', $data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('user/login/register');
         } else {
 
             // $company_name = clean_string(trim($this->input->post('company_name')));
@@ -630,7 +629,7 @@ class LoginController extends CI_Controller
                 }
 
                 if ($company_id) {
-                    $password_en = $this->Sitefunction->encrypt($password);
+                    $password_en = $this->Sitefunction->hashPassword($password);
 
                     $insert_admin = array(
                         "company_id" => $company_id,
@@ -763,7 +762,7 @@ class LoginController extends CI_Controller
     public function forgetPassword()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
 
         $email = $this->input->post("email");
         $post_data = array("email" => $email);

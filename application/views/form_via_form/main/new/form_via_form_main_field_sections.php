@@ -299,7 +299,7 @@ $enable_sub_section = !empty($enable_sub_section);
             <!-- <?php $this->load->view("layout/flash_messages"); ?> -->
             <div class="m-portlet m-portlet--tab section-add-div">
                 <form class="" method="post" action="<?= site_url(); ?>admin/formviaform/main/sections-store">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <?php if ($is_sub_section_context && !empty($parent_section_id)) : ?>
                         <!-- //@mitesh@06072026#sub_section - Posted on sections-store to create child row under parent -->
@@ -461,7 +461,7 @@ $enable_sub_section = !empty($enable_sub_section);
 
                                     <div class="modal-body">
                                         <form method="post" action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
-                                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                             <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id" value="<?= $mainform_data->fvf_main_form_id; ?>">
                                             <input type="hidden" name="fvf_section_id_<?= $section->fvf_section_id; ?>" id="fvf_section_id_<?= $section->fvf_section_id; ?>" value="<?= $section->fvf_section_id; ?>">
 
