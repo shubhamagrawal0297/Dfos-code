@@ -10,7 +10,7 @@
 </FilesMatch>
 
 <IfModule mod_headers.c>
-    #Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Origin "*"
     # Override /etc/apache2/conf-available/security.conf CSP so inline scripts (site_url) and CDN assets can load
     Header always unset Content-Security-Policy
     Header unset Content-Security-Policy
