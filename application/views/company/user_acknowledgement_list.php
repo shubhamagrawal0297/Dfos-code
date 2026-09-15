@@ -8,6 +8,7 @@ $form_description = $is_edit ? (string) $edit_data->acknowlegment_description : 
 $form_checkbox_title = $is_edit ? (string) $edit_data->acknowlegment_checkbox_title : '';
 $form_button_title = $is_edit ? (string) $edit_data->acknowlegment_button_title : '';
 $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : array();
+$ack_preview_map = array();
 $ackToggleText = function ($text) {
     $text = (string) $text;
     $safeFull = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
@@ -579,6 +580,12 @@ $ackToggleText = function ($text) {
                         $row_status_code = (int) $value->acknowlegment_status;
                         $row_status = $row_status_code === 0 ? 'Draft' : ($row_status_code === 1 ? 'Live' : 'Archived');
                         $show_edit_delete = ($row_status_code === 0);
+                        $ack_preview_map[$row_id] = array(
+                            'title' => $row_title,
+                            'description' => $row_description,
+                            'checkbox' => $row_checkbox,
+                            'button' => $row_button
+                        );
                         $status_class = 'expired-color';
                         if ($row_status_code === 1) {
                             $status_class = 'active-color';
@@ -612,12 +619,7 @@ $ackToggleText = function ($text) {
                                         <img src="<?= site_url(); ?>assets/image_used/launch.svg" alt="Launch"> Launch
                                     </button>
                                     <?php } ?>
-                                    <button type="button" class="dropdown-item ack-preview-open" data-ack="<?= htmlspecialchars(json_encode(array(
-                                        'title' => $row_title,
-                                        'description' => $row_description,
-                                        'checkbox' => $row_checkbox,
-                                        'button' => $row_button
-                                    ), JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'); ?>">
+                                    <button type="button" class="dropdown-item ack-preview-open" data-id="<?= $row_id; ?>">
                                         <img src="<?= site_url(); ?>assets/image_used/view.svg" alt="View"> View
                                     </button>
                                 </div>
@@ -631,7 +633,7 @@ $ackToggleText = function ($text) {
     </div>
 </div>
 <div class="ack-preview-overlay" id="ackPreviewOverlay" aria-hidden="true">
-    <div class="ann-popup" role="dialog" aria-modal="true" aria-labelledby="ackPreviewTitle">
+    <div class="ann-popup" role="dialog" aria-modal="true" aria-labelledby="ackPreviewTitle" tabindex="-1">
         <div class="ann-popup__inner">
             <div class="ack-popup__icon" aria-hidden="true">
                 <svg width="50" height="50" viewBox="0 0 24 24" fill="currentColor">
@@ -804,12 +806,23 @@ $ackToggleText = function ($text) {
             });
         });
 
+        var ackPreviewMap = <?= json_encode($ack_preview_map, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+
         function getAckPreviewData($btn) {
-            try {
-                return JSON.parse($btn.attr('data-ack') || '{}');
-            } catch (e) {
-                return {};
+            var rowId = String($btn.attr('data-id') || '');
+            if (ackPreviewMap && ackPreviewMap[rowId]) {
+                return ackPreviewMap[rowId];
             }
+            return null;
+        }
+
+        function isAckPreviewOpen() {
+            return $('#ackPreviewOverlay').hasClass('is-open');
+        }
+
+        function hideAckActionMenus() {
+            $('.dropdown-menu.show').removeClass('show');
+            $('.dropdown.show').removeClass('show');
         }
 
         function syncAckPreviewButton() {
@@ -823,8 +836,7 @@ $ackToggleText = function ($text) {
             $('body').removeClass('ack-preview-open');
         }
 
-        function openAckPreview($btn) {
-            var data = getAckPreviewData($btn);
+        function fillAckPreview(data) {
             var checkboxTitle = data.checkbox || 'I acknowledge that I have read this notice.';
             var buttonTitle = data.button || 'Continue';
             $('#ackPreviewTitle').text(data.title || '');
@@ -833,10 +845,32 @@ $ackToggleText = function ($text) {
             $('#ackPreviewSubmit').text(buttonTitle);
             $('#ackPreviewCheckbox').prop('checked', false);
             syncAckPreviewButton();
-            $('.dropdown-menu.show').removeClass('show');
+        }
+
+        function openAckPreview($btn) {
+            var data = getAckPreviewData($btn);
+            if (!data) {
+                return;
+            }
+            fillAckPreview(data);
+            hideAckActionMenus();
             $('#ackPreviewOverlay').appendTo('body').addClass('is-open').attr('aria-hidden', 'false');
             $('body').addClass('ack-preview-open');
+            $('#ackPreviewOverlay .ann-popup').trigger('focus');
         }
+
+        function blockAckPreviewEscape(event) {
+            if (!isAckPreviewOpen()) {
+                return;
+            }
+            if (event.key !== 'Escape' && event.which !== 27) {
+                return;
+            }
+            event.preventDefault();
+            event.stopPropagation();
+        }
+
+        document.addEventListener('keydown', blockAckPreviewEscape, true);
 
         $(document).off('click.ackPreviewOpen').on('click.ackPreviewOpen', '.ack-preview-open', function(event) {
             event.preventDefault();

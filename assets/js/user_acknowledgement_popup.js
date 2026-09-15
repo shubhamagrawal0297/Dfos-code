@@ -209,5 +209,16 @@
     $checkbox.on('change input click', syncSubmitButton);
     $submit.on('click', submitAcknowledgement);
 
+    document.addEventListener('keydown', function (event) {
+        if (!$overlay.hasClass('is-open')) {
+            return;
+        }
+        if (event.key !== 'Escape' && event.which !== 27) {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+
     checkStatus();
 })();
