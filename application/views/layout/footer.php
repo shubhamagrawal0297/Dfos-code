@@ -334,7 +334,6 @@
 				value: hash
 			}).appendTo($form);
 		});
-		console.log("[CSRF] jQuery Hooks Injected");
 	}
 </script>
 <!--begin::Page Snippets -->

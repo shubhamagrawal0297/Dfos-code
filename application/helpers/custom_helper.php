@@ -863,15 +863,35 @@ if (!function_exists('is_same_site_url')) {
     }
 }
 
-if (!function_exists('redirect_back')) {
-    function redirect_back($fallback = 'admin/dashboard', $method = 'auto')
+if (!function_exists('same_site_back_url')) {
+    function same_site_back_url($fallback = 'admin/dashboard')
     {
         $referer = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '';
         if (is_same_site_url($referer)) {
-            redirect($referer, $method);
-            return;
+            return $referer;
         }
-        redirect($fallback, $method);
+
+        $CI =& get_instance();
+        $redirectParam = $CI->input->post_get('redirect');
+        if (is_string($redirectParam) && $redirectParam !== '') {
+            $redirectParam = urldecode($redirectParam);
+            if (is_same_site_url($redirectParam)) {
+                return $redirectParam;
+            }
+        }
+
+        if (is_same_site_url($fallback)) {
+            return $fallback;
+        }
+
+        return site_url($fallback);
+    }
+}
+
+if (!function_exists('redirect_back')) {
+    function redirect_back($fallback = 'admin/dashboard', $method = 'auto')
+    {
+        redirect(same_site_back_url($fallback), $method);
     }
 }
 
@@ -898,5 +918,17 @@ if (!function_exists('formviaform_view_controls_query_hidden_fields')) {
             $html .= '<input type="hidden" name="reference_form_id" value="' . htmlspecialchars((string) $reference_form_id, ENT_QUOTES, 'UTF-8') . '">';
         }
         return $html;
+    }
+}
+
+if (!function_exists('redirect_back_formviaform')) {
+    function redirect_back_formviaform($base_path, $form_id = null, $method = 'auto')
+    {
+        $formId = (int) $form_id;
+        if ($formId > 0) {
+            redirect_back(rtrim($base_path, '/') . '/' . $formId, $method);
+            return;
+        }
+        redirect_back('admin/formviaform/gui/flow', $method);
     }
 }

@@ -583,7 +583,7 @@ class FormQuestionCreateController extends CI_Controller {
         }
 
         $this->session->set_flashdata('success', 'Questions created Successfully');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/formviaform/main/field/section-details/' . (int) $form_id . '/' . (int) $section_id);
     }
 
     /* ----------------------------------- Clone helper --------------------------------*/

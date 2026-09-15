@@ -1420,6 +1420,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <?php if (!empty($redirect_url)) : ?>
+                            <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                            <?php endif; ?>
                         <div class="m-portlet__body" style="padding: 24px 18px;"> 
                             <div class="form-group m-form__group mb-0">
                                 <label for="ndp_pqcs1_excel_input">NPD PQCS1</label>
@@ -1467,6 +1470,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <?php if (!empty($redirect_url)) : ?>
+                            <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                            <?php endif; ?>
                         <div class="m-portlet__body" style="padding: 24px 18px;"> 
                             <div class="form-group m-form__group mb-0">
                                 <label for="ndp_pqcs2_excel_input">NPD PQCS2</label>
@@ -1619,6 +1625,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         <form id="upload_form" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <?php if (!empty($redirect_url)) : ?>
+                            <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                            <?php endif; ?>
                             <input type="hidden" name="fvf_main_form_name" value="<?= $form_data->fvf_main_form_name; ?>">
                             <input type="hidden" name="file_type" value="PQCS1">
                             <div class="m-portlet__body">
@@ -1700,6 +1709,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <?php if (!empty($redirect_url)) : ?>
+                            <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                            <?php endif; ?>
                             <input type="hidden" name="fvf_main_form_name" value="<?= $form_data->fvf_main_form_name; ?>">
                             <input type="hidden" name="file_type" value="PQCS2">
                             <div class="m-portlet__body">
@@ -2096,6 +2108,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data">
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <?php if (!empty($redirect_url)) : ?>
+                    <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php endif; ?>
                     <div class="form-group m-form__group mb-0">
                         <?php pqcs_render_upload_zone('standard_excel_input', 'question_excel_file'); ?>
                     </div>
@@ -2129,6 +2144,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data">
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <?php if (!empty($redirect_url)) : ?>
+                    <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php endif; ?>
                     <div class="form-group mb-0">
                         <?php pqcs_render_upload_zone('standard_excel_input_alt', 'question_excel_file'); ?>
                     </div>
