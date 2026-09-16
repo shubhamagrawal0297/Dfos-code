@@ -4567,7 +4567,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
-            $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+            //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+            $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); // Last column with data
 
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
@@ -5945,7 +5946,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
             
             if(!empty($worksheet)){
-                $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+                //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+                $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); // Last column with data
             }
 
             // Iterate through columns to find the first filled column
@@ -7344,7 +7346,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 exit;
             }
 
-            $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+            //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+            $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); // Last column with data
 
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
@@ -8551,7 +8554,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 exit;
             }
 
-            $highestColumn = $worksheet->getHighestColumn(); //last column with data
+            //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+            $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); //last column with data
 
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
