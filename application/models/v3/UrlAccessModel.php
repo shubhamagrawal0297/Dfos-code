@@ -304,8 +304,8 @@ class UrlAccessModel extends CI_Model
         // 4️⃣ Validate against listing permission
         $allowedMainForm = $this->FormViaFormMainModel->checkWorkflowAccess($main_form_id, $array_arg, 0);
 
-        //@mitesh@10092026#ExcelUploadHiddenHead - excel-upload of a version form whose live head is Hidden (8)
-        if (!$allowedMainForm && $screen === 'excel_upload') {
+        //@mitesh@10092026#ExcelUploadHiddenHead - excel-upload / mismatch view of a version form whose live head is Hidden (8)
+        if (!$allowedMainForm && ($screen === 'excel_upload' || $screen === 'mismatch_pqcs_view')) {
             $allowedMainForm = $this->allowExcelUploadForHiddenHeadVersion($form, $array_arg);
         }
 
