@@ -58,6 +58,8 @@ class FormViaFormGuiNewController extends CI_Controller
             "asc" #Order by value
         );
         $this->data['reference_form_id'] = $this->input->get('reference_form_id');
+        //@mitesh@16092026#MismatchPqcsViewReport
+        $this->data['is_mismatch_pqcs'] = $this->isMismatchPqcsReference($this->data['reference_form_id']) ? 1 : 0;
         /* @Maulik @10062025 show dynamic buttons in workflow screen
         1: NC, 2: Secondary Form, 3: Approval (All), 4: Workflow, 5: Form Audit */
         if ($this->module_id) {
@@ -180,6 +182,8 @@ class FormViaFormGuiNewController extends CI_Controller
         $data['fvfflowview'] = $this->input->get("fvfflowview");
         $module_flow_id = $this->input->get('module_flow_id');
         $reference_form_id = $this->input->post('reference_form_id');
+        //@mitesh@16092026#MismatchPqcsViewReport
+        $isMismatchPqcs = $this->isMismatchPqcsReference($reference_form_id);
 
         $department = "Select department from users where user_id=".$this->user_id;
         $department = $this->db->query($department)->row();
@@ -290,6 +294,13 @@ class FormViaFormGuiNewController extends CI_Controller
             $rowData['information_audit_status'] = $information_audit_status;
             $rowData['info_audit_url'] = $info_audit_url;
             //End@kiran@23052024
+
+            //@mitesh@16092026#MismatchPqcsViewReport - list-only View Report page (no excel-upload)
+            $rowData['is_mismatch_pqcs'] = $isMismatchPqcs ? 1 : 0;
+            $rowData['pqcs_view_url'] = '';
+            if ($isMismatchPqcs && $information_audit_status === 1) {
+                $rowData['pqcs_view_url'] = site_url('admin/formviaform/main/field/mismatch-pqcs-view/' . $value->fvf_main_form_id);
+            }
 
             // @gunjan @100724 - count main form section question
             // $this->db->select("*");
@@ -708,4 +719,26 @@ class FormViaFormGuiNewController extends CI_Controller
         // }  
     }
     // end
+
+    //@mitesh@16092026#MismatchPqcsViewReport
+    private function isMismatchPqcsReference($reference_form_id)
+    {
+        $reference_form_id = (int) $reference_form_id;
+        if ($reference_form_id <= 0) {
+            return false;
+        }
+
+        $refForm = $this->db->select('fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', $reference_form_id)
+            ->get()
+            ->row();
+
+        if (!$refForm || empty($refForm->fvf_main_form_name)) {
+            return false;
+        }
+
+        return strcasecmp(trim($refForm->fvf_main_form_name), 'Mismatch PQCS') === 0;
+    }
+    //end@mitesh@16092026
 }

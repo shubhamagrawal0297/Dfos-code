@@ -5,6 +5,10 @@ $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
 $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 $group_id = $this->session->userdata("is_user_logged_in")['group_id'];
 $current_url = current_url(); // @maulik@23092024- ##backURL
+//@mitesh@16092026#MismatchPqcsViewReport - keep query (e.g. reference_form_id) for Back
+if (!empty($_SERVER['QUERY_STRING'])) {
+    $current_url .= '?' . $_SERVER['QUERY_STRING'];
+}
 // @maulik @30082024 ##userpersona
 $isCloneAvailable = $this->UserPersona->getAccessLevelData(array(
     "group_id" => $group_id,
@@ -497,11 +501,13 @@ $this->load->view("layout/header");
                 $uploadExcelTitle = "Upload Excel";
                 $hideColumns = false;
                 $hideSecondaryFormsColumn = false;
+                $isMismatchPqcs = !empty($is_mismatch_pqcs);
                 if($_SERVER['HTTP_HOST'] == HERO_URL && $moduleDepartment == 2){ // PQCS
                     $uploadExcelTitle = "Upload PQCS";
                     $hideColumns = true;
                     $hideSecondaryFormsColumn = true;
                 }
+                $uploadColumnTitle = $isMismatchPqcs ? "View Report" : $uploadExcelTitle;
                 ?>
                 <div class="m-portlet__body sf-flow-table-area sf-flow-table-area--loading" id="sf_flow_table_container">
                     <div class="sf-flow-sort-host hidden" aria-hidden="true">
@@ -546,7 +552,7 @@ $this->load->view("layout/header");
                                 <th><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?></th>
                                 <th>Secondary-Forms</th>
                                 <th>Information-Form</th> <!--//@kiran@23052024#informationForm -->
-                                <th><?=$uploadExcelTitle?></th> <!--@pravesh@12062024 - Upload excel -->
+                                <th><?=$uploadColumnTitle?></th> <!--@pravesh@12062024 - Upload excel -->
                                 <th>Assigned Users</th>
                                 <th>Approvers</th>
                                 <?php if ($user_role == 2) : ?><!--  @maulik@20122024 -- ## show only to company admin -->
@@ -1909,6 +1915,13 @@ $this->load->view("layout/header");
                     data: 'upload_excel',
                     className: 'sf-flow-col-center',
                     render: function(data, type, row) {
+                        //@mitesh@16092026#MismatchPqcsViewReport - Mismatch list: View Report page only when PQCS uploaded; never upload
+                        if (row.is_mismatch_pqcs == 1) {
+                            if (row.information_audit_status == 1 && row.pqcs_view_url) {
+                                return '<a href="' + row.pqcs_view_url + '?redirect=<?= urlencode($current_url); ?>" class="sf-table-action-btn sf-table-action-btn--success" title="View Report"><img src="<?= site_url(); ?>/assets/image_used/document-text-active.svg" alt="">View Report</a>';
+                            }
+                            return '';
+                        }
                         //@mitesh@16032026#PQCSLinkage
                         if (row.workflow_approve_status != 13) {
                             fvf_main_form_id = row.fvf_main_form_id;

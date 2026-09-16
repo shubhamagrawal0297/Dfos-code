@@ -5802,40 +5802,98 @@ class FormViaFormMainQuestionController extends CI_Controller
         // }
     }
 
+    //@mitesh@16092026#MismatchPqcsViewReport - view/download only (no upload/delete); same report/file URLs as upload_excel_new
+    function viewMismatchPqcs($formId)
+    {
+        $isAdmin = $this->User->checkModuleAdmin();
+        if (!$isAdmin) {
+            show_error('Access Denied', 403);
+            die;
+        }
+
+        $this->UrlAccessModel->validateFormAccess($formId, 'mismatch_pqcs_view');
+
+        $formId = (int) $formId;
+        $form_via_form_main_form = $this->db->query("SELECT * FROM form_via_form_main_forms WHERE fvf_main_form_id = {$formId}")->row();
+        if (!$form_via_form_main_form) {
+            show_404();
+            return;
+        }
+
+        if ((int) $form_via_form_main_form->module_id !== (int) $this->module_id) {
+            $redirectionUrl = ($this->selected_theme == 2) ? 'admin/dashboard/new?clear=1' : 'admin/dashboard?clear=1';
+            redirect(site_url($redirectionUrl));
+            return;
+        }
+
+        $cloneRef = (int) $form_via_form_main_form->clone_reference_id;
+        if ($cloneRef <= 0) {
+            show_404();
+            return;
+        }
+        $refForm = $this->db->select('fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', $cloneRef)
+            ->get()
+            ->row();
+        if (!$refForm || strcasecmp(trim($refForm->fvf_main_form_name), 'Mismatch PQCS') !== 0) {
+            show_404();
+            return;
+        }
+
+        $module_id = $form_via_form_main_form->module_id;
+        $company_id = $form_via_form_main_form->company_id;
+
+        $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $formId . "' and is_informationform='1' order by fvf_main_form_id desc limit 1)")->result();
+        $linkedFormID = !empty($linkedFormResult[0]->fvf_main_form_id) ? $linkedFormResult[0]->fvf_main_form_id : 0;
+        $getAuditCount = 0;
+        $auditId = 0;
+        if ($linkedFormID) {
+            $getAuditCount = $this->db->query("SELECT * FROM form_via_form_main_audits WHERE deleted_at='0000-00-00 00:00:00' AND fvf_main_form_id='" . $linkedFormID . "'")->num_rows();
+            $getAuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $linkedFormID . "' AND deleted_at = '0000-00-00 00:00:00'")->result();
+            $auditId = !empty($getAuditId[0]->fvf_main_audit_id) ? $getAuditId[0]->fvf_main_audit_id : 0;
+        }
+
+        if ((int) $getAuditCount <= 0 || !$auditId) {
+            $back = $this->input->get('redirect');
+            redirect($back ? urldecode($back) : site_url('admin/formviaform/gui/flow?reference_form_id=' . $cloneRef));
+            return;
+        }
+
+        $getMainFormAuditCount = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id='" . $formId . "' AND deleted_at = '0000-00-00 00:00:00'")->num_rows();
+        $assignPQCS = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "' )")->result();
+        $modDept = !empty($assignPQCS[0]->module_department) ? $assignPQCS[0]->module_department : 0;
+        $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
+
+        $user = $this->db->query("Select department from users where user_id = " . $this->user_id)->row();
+        $this->department = isset($user->department) ? $user->department : "";
+
+        $data = [
+            'fvf_main_form_id' => $formId,
+            'company_id' => $company_id,
+            'module_id' => $module_id,
+            'auditCount' => $getAuditCount,
+            'mainFormAuditCount' => $getMainFormAuditCount,
+            'auditId' => $auditId,
+            'modDept' => $modDept,
+            'workflowApproveStatus' => $workflowApproveStatus ? $workflowApproveStatus->workflow_approve_status : 0,
+            'department' => $this->department,
+            'form_data' => $form_via_form_main_form,
+            'staticReports' => $this->pqcsStaticReports([
+                'fvf_main_form_id' => $formId,
+                'auditId' => $auditId
+            ])
+        ];
+
+        $this->load->view('form_via_form/main/new/mismatch_pqcs_view', $data);
+    }
+    //end@mitesh@16092026
+
     //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero
     function pqcsStaticReports($arg)
     {
-        $auditId = $arg['auditId'];
-        $fvf_main_form_id = $arg['fvf_main_form_id'];
-        $heroUrl = HERO_URL; // Assuming HERO_URL is defined as a constant
-        $boldReportSite1URL = "https://xreport.dfos.co/reporting/site/site1";
-        $heroUrl.=strpos($_SERVER['REQUEST_URI'], 'hero_qa')?'/hero_qa':'/dfos';
-        // echo current_url();
-        // die;
-        if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
-        {
-            $boldReportSite1URL = "https://dfosreport.heromotocorp.com/reporting/site/site1";
-
-            $reportUrls = [
-                "npd_pqcs1" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/84cc1323-11f3-4560-95e2-85b08b545508/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
-                "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/f363e469-ae77-4bfb-b4d5-a0fd19d8db21/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
-                "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/052d12fb-52e5-4b9f-9344-447f0984e069/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
-                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/e9724f89-7d43-4b18-bb0f-5b5307542b37/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
-                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/142581cb-683a-44ba-b785-ca700e486618/Hero_moto_corp/pqcs_combined_live?detail={$fvf_main_form_id}"                
-            ];
-        }
-        else
-        {
-            $reportUrls = [
-                "npd_pqcs1" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
-                "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
-                "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
-                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
-                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/142581cb-683a-44ba-b785-ca700e486618/Hero_moto_corp/pqcs_combined_live?detail={$fvf_main_form_id}"
-            ];
-        }
-
-        return $reportUrls;
+        //@mitesh@16092026#MismatchPqcsViewReport - reuse shared builder (URLs unchanged)
+        return $this->FormViaFormMainModel->pqcsStaticReports($arg);
     }
     //end@kiran@20112025
 
