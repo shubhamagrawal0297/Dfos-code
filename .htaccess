@@ -12,9 +12,13 @@
 <IfModule mod_headers.c>
     Header set Access-Control-Allow-Origin "*"
     # Override /etc/apache2/conf-available/security.conf CSP so inline scripts (site_url) and CDN assets can load
-    Header always unset Content-Security-Policy
-    Header unset Content-Security-Policy
-    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-ancestors 'self';"
+    # Enabled only for devn.dfos.co
+    <IfModule mod_setenvif.c>
+        SetEnvIf Host "(?i)^devn\.dfos\.co(:[0-9]+)?$" APPLY_DEVN_CSP
+    </IfModule>
+    Header always unset Content-Security-Policy env=APPLY_DEVN_CSP
+    Header unset Content-Security-Policy env=APPLY_DEVN_CSP
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-ancestors 'self';" env=APPLY_DEVN_CSP
 </IfModule>
 <IfModule mod_env.c>
     SetEnv CI_ENV production
