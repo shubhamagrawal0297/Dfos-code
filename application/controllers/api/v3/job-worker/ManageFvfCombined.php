@@ -526,7 +526,7 @@ class ManageFvfCombined extends REST_Controller {
         CONCAT(u3.firstname, ' ', u3.lastname) AS approved_by,
         ans.fvf_main_ans_id as answer_id,
         ans.fvf_section_id as section_id,
-        ans.fvf_section_name as section_name,
+        sec.fvf_section_name as section_name,
         ans.fvf_main_field_id as question_id,
         ans.fvf_main_field_name as question_name,
         ans.fvf_main_field_type as question_type,
