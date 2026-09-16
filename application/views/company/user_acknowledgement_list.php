@@ -9,6 +9,9 @@ $form_checkbox_title = $is_edit ? (string) $edit_data->acknowlegment_checkbox_ti
 $form_button_title = $is_edit ? (string) $edit_data->acknowlegment_button_title : '';
 $list_data = !empty($user_acknowledgement_list) ? $user_acknowledgement_list : array();
 $ack_preview_map = array();
+$sessionUser = $this->session->userdata('is_user_logged_in');
+$ackPreviewUserRole = (is_array($sessionUser) && isset($sessionUser['USER_ROLE'])) ? (int) $sessionUser['USER_ROLE'] : 0;
+$isAckViewOnly = $ackPreviewUserRole === 1;
 $ackToggleText = function ($text) {
     $text = (string) $text;
     $safeFull = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
@@ -87,26 +90,32 @@ $ackToggleText = function ($text) {
         width: 225px !important;
         white-space: normal !important;
     }
-    #sample_1_filter {
+    #sample_1_wrapper #sample_1_filter {
         float: left !important;
         margin-bottom: 15px !important;
     }
-    #sample_1_filter label {
+    #sample_1_wrapper #sample_1_filter label {
         position: relative !important;
         display: inline-flex !important;
         align-items: center !important;
         margin-bottom: 0 !important;
+        height: 40px !important;
+        line-height: 1 !important;
     }
-    #sample_1_filter img {
+    #sample_1_wrapper #sample_1_filter img {
         position: absolute !important;
         left: 14px !important;
         top: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
         transform: translateY(-50%) !important;
+        margin: 0 !important;
         width: 14px !important;
         height: 14px !important;
         pointer-events: none !important;
+        vertical-align: middle !important;
     }
-    #sample_1_filter input {
+    #sample_1_wrapper #sample_1_filter input {
         border: 1px solid #DBE3EE !important;
         border-radius: 10px !important;
         padding: 8px 16px 8px 38px !important;
@@ -114,8 +123,10 @@ $ackToggleText = function ($text) {
         color: #1F2937 !important;
         background-color: #FFFFFF !important;
         height: 40px !important;
+        line-height: 24px !important;
         outline: none !important;
         width: 260px !important;
+        box-sizing: border-box !important;
     }
     table.dataTable.display tbody td{
         border-top: 1px solid #ddd !important;
@@ -337,33 +348,69 @@ $ackToggleText = function ($text) {
         display: none;
         align-items: center;
         justify-content: center;
-        padding: 24px;
+        padding: 16px;
+        box-sizing: border-box;
     }
     .ack-preview-overlay.is-open { display: flex; }
     .ack-preview-overlay .ann-popup {
         pointer-events: auto;
+        position: relative;
         display: flex;
         flex-direction: column;
         background: #fff;
         border-radius: 16px;
-        width: 760px;
-        height: 580px;
-        max-width: 92vw;
-        max-height: 90vh;
+        width: min(560px, 100%);
+        height: auto;
+        max-width: 100%;
+        max-height: min(90vh, calc(100dvh - 32px));
         overflow: hidden;
         box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+        box-sizing: border-box;
+    }
+    .ack-preview-overlay .ack-popup__close-x {
+        display: none;
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #64748B;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+    }
+    .ack-preview-overlay.is-view-only .ack-popup__close-x {
+        display: inline-flex;
+    }
+    .ack-preview-overlay .ack-popup__close-x:hover,
+    .ack-preview-overlay .ack-popup__close-x:focus {
+        background: #F1F5F9;
+        color: #334155;
+        outline: none;
+    }
+    .ack-preview-overlay .ack-popup__close-x svg {
+        display: block;
+        width: 16px;
+        height: 16px;
     }
     .ack-preview-overlay .ann-popup__inner {
         display: flex;
         flex-direction: column;
-        height: 100%;
-        padding: 24px;
+        height: auto;
+        max-height: min(90vh, calc(100dvh - 32px));
+        padding: 24px 24px 20px;
         min-height: 0;
+        box-sizing: border-box;
     }
     .ack-preview-overlay .ack-popup__icon {
-        width: 65px;
-        height: 65px;
-        margin: 0 auto 16px;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 12px;
         border-radius: 50%;
         background: #E8EEFE;
         color: #5B6CFF;
@@ -372,14 +419,19 @@ $ackToggleText = function ($text) {
         justify-content: center;
         flex-shrink: 0;
     }
-    .ack-preview-overlay .ack-popup__icon svg { display: block; }
+    .ack-preview-overlay .ack-popup__icon svg {
+        display: block;
+        width: 42px;
+        height: 42px;
+    }
     .ack-preview-overlay .ann-popup__title {
         font-size: 22px;
         font-weight: 700;
         color: #111827;
-        margin: 0 0 10px;
+        margin: 0 0 8px;
         flex-shrink: 0;
         text-align: center;
+        overflow-wrap: anywhere;
     }
     .ack-preview-overlay .ann-popup__desc {
         font-size: 14px;
@@ -388,21 +440,45 @@ $ackToggleText = function ($text) {
         margin: 0 0 16px;
         white-space: pre-wrap;
         overflow: auto;
-        flex: 1 1 auto;
+        flex: 0 1 auto;
         min-height: 0;
         padding-right: 4px;
+        overflow-wrap: anywhere;
     }
     .ack-preview-overlay .ack-popup__footer {
         flex-shrink: 0;
-        padding-top: 8px;
+        padding-top: 0;
+    }
+    @media (max-width: 640px) {
+        .ack-preview-overlay {
+            padding: 12px;
+            align-items: center;
+        }
+        .ack-preview-overlay .ann-popup {
+            width: 100%;
+            border-radius: 14px;
+            max-height: min(92vh, calc(100dvh - 24px));
+        }
+        .ack-preview-overlay .ann-popup__inner {
+            padding: 20px 16px 16px;
+            max-height: min(92vh, calc(100dvh - 24px));
+        }
+        .ack-preview-overlay .ann-popup__title {
+            font-size: 18px;
+        }
+        .ack-preview-overlay .ann-popup__desc {
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
     }
     .ack-preview-overlay .ack-popup__check {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 10px;
         margin: 0 0 10px;
         padding: 12px 14px;
         font-size: 14px;
+        line-height: 1.45;
         color: #4B5563;
         cursor: pointer;
         background: #F8FAFC;
@@ -420,13 +496,17 @@ $ackToggleText = function ($text) {
     .ack-preview-overlay .ack-popup__check input {
         width: 18px;
         height: 18px;
-        margin: 0;
+        margin: 2px 0 0;
         flex-shrink: 0;
         accent-color: #5B6CFF;
         background: #fff;
         border: 1px solid #CBD5E1;
         border-radius: 4px;
         appearance: auto;
+    }
+    .ack-preview-overlay .ack-popup__check span {
+        min-width: 0;
+        flex: 1 1 auto;
     }
     .ack-preview-overlay .ann-popup__actions {
         display: flex;
@@ -634,6 +714,11 @@ $ackToggleText = function ($text) {
 </div>
 <div class="ack-preview-overlay" id="ackPreviewOverlay" aria-hidden="true">
     <div class="ann-popup" role="dialog" aria-modal="true" aria-labelledby="ackPreviewTitle" tabindex="-1">
+        <button type="button" class="ack-popup__close-x" id="ackPreviewClose" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+            </svg>
+        </button>
         <div class="ann-popup__inner">
             <div class="ack-popup__icon" aria-hidden="true">
                 <svg width="50" height="50" viewBox="0 0 24 24" fill="currentColor">
@@ -661,6 +746,20 @@ $ackToggleText = function ($text) {
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
     $(document).ready(function(){
+        function getAckExcelCellText(data, node) {
+            var $full = $(node).find('.ack-text-full');
+            if ($full.length) {
+                return $.trim($full.text());
+            }
+            if (node) {
+                return $.trim($(node).text());
+            }
+            if (data === null || typeof data === 'undefined') {
+                return '';
+            }
+            return String(data);
+        }
+
         $('#sample_1').DataTable({
             order: [],
             dom: 'fBrtlip',
@@ -671,7 +770,17 @@ $ackToggleText = function ($text) {
                     text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                     titleAttr: 'Excel',
                     exportOptions: {
-                        columns: [0, 1, 2, 3, 4]
+                        columns: [0, 1, 2, 3, 4],
+                        modifier: {
+                            page: 'all',
+                            search: 'applied',
+                            order: 'applied'
+                        },
+                        format: {
+                            body: function (data, row, column, node) {
+                                return getAckExcelCellText(data, node);
+                            }
+                        }
                     }
                 }
             ],
@@ -807,6 +916,7 @@ $ackToggleText = function ($text) {
         });
 
         var ackPreviewMap = <?= json_encode($ack_preview_map, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        var isAckViewOnly = <?= $isAckViewOnly ? 'true' : 'false'; ?>;
 
         function getAckPreviewData($btn) {
             var rowId = String($btn.attr('data-id') || '');
@@ -820,19 +930,23 @@ $ackToggleText = function ($text) {
             return $('#ackPreviewOverlay').hasClass('is-open');
         }
 
+        function canCloseAckPreviewWithoutCheck() {
+            return isAckViewOnly === true;
+        }
+
         function hideAckActionMenus() {
             $('.dropdown-menu.show').removeClass('show');
             $('.dropdown.show').removeClass('show');
         }
 
         function syncAckPreviewButton() {
-            var isBlocked = !$('#ackPreviewCheckbox').is(':checked');
+            var isBlocked = !canCloseAckPreviewWithoutCheck() && !$('#ackPreviewCheckbox').is(':checked');
             $('#ackPreviewSubmit').toggleClass('is-disabled', isBlocked);
             $('#ackPreviewSubmit').attr('aria-disabled', isBlocked ? 'true' : 'false');
         }
 
         function closeAckPreview() {
-            $('#ackPreviewOverlay').removeClass('is-open').attr('aria-hidden', 'true');
+            $('#ackPreviewOverlay').removeClass('is-open is-view-only').attr('aria-hidden', 'true');
             $('body').removeClass('ack-preview-open');
         }
 
@@ -854,12 +968,16 @@ $ackToggleText = function ($text) {
             }
             fillAckPreview(data);
             hideAckActionMenus();
-            $('#ackPreviewOverlay').appendTo('body').addClass('is-open').attr('aria-hidden', 'false');
+            $('#ackPreviewOverlay')
+                .appendTo('body')
+                .toggleClass('is-view-only', canCloseAckPreviewWithoutCheck())
+                .addClass('is-open')
+                .attr('aria-hidden', 'false');
             $('body').addClass('ack-preview-open');
             $('#ackPreviewOverlay .ann-popup').trigger('focus');
         }
 
-        function blockAckPreviewEscape(event) {
+        function handleAckPreviewEscape(event) {
             if (!isAckPreviewOpen()) {
                 return;
             }
@@ -868,9 +986,12 @@ $ackToggleText = function ($text) {
             }
             event.preventDefault();
             event.stopPropagation();
+            if (canCloseAckPreviewWithoutCheck()) {
+                closeAckPreview();
+            }
         }
 
-        document.addEventListener('keydown', blockAckPreviewEscape, true);
+        document.addEventListener('keydown', handleAckPreviewEscape, true);
 
         $(document).off('click.ackPreviewOpen').on('click.ackPreviewOpen', '.ack-preview-open', function(event) {
             event.preventDefault();
@@ -878,6 +999,14 @@ $ackToggleText = function ($text) {
             openAckPreview($(this));
         });
 
+        $('#ackPreviewClose').on('click', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!canCloseAckPreviewWithoutCheck()) {
+                return;
+            }
+            closeAckPreview();
+        });
         $('#ackPreviewCheckbox').on('change input click', function(event) {
             event.stopPropagation();
             syncAckPreviewButton();
@@ -885,6 +1014,9 @@ $ackToggleText = function ($text) {
         $('#ackPreviewSubmit').on('click', function(event) {
             event.preventDefault();
             event.stopPropagation();
+            if ($(this).hasClass('is-disabled')) {
+                return;
+            }
             closeAckPreview();
         });
         $('#ackPreviewOverlay').on('click', function(event) {

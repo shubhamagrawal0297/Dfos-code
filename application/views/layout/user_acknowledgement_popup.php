@@ -19,7 +19,8 @@ if ($ackUserId > 0) {
         display: none;
         align-items: center;
         justify-content: center;
-        padding: 24px;
+        padding: 16px;
+        box-sizing: border-box;
     }
     .ack-popup-overlay.is-open { display: flex; }
     .ack-popup-overlay .ann-popup {
@@ -27,24 +28,27 @@ if ($ackUserId > 0) {
         flex-direction: column;
         background: #fff;
         border-radius: 16px;
-        width: 760px;
-        height: 580px;
-        max-width: 92vw;
-        max-height: 90vh;
+        width: min(560px, 100%);
+        height: auto;
+        max-width: 100%;
+        max-height: min(90vh, calc(100dvh - 32px));
         overflow: hidden;
         box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+        box-sizing: border-box;
     }
     .ack-popup-overlay .ann-popup__inner {
         display: flex;
         flex-direction: column;
-        height: 100%;
-        padding: 24px;
+        height: auto;
+        max-height: min(90vh, calc(100dvh - 32px));
+        padding: 24px 24px 20px;
         min-height: 0;
+        box-sizing: border-box;
     }
     .ack-popup__icon {
-        width: 65px;
-        height: 65px;
-        margin: 0 auto 16px;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 12px;
         border-radius: 50%;
         background: #E8EEFE;
         color: #5B6CFF;
@@ -55,14 +59,17 @@ if ($ackUserId > 0) {
     }
     .ack-popup__icon svg {
         display: block;
+        width: 42px;
+        height: 42px;
     }
     .ack-popup-overlay .ann-popup__title {
         font-size: 22px;
         font-weight: 700;
         color: #111827;
-        margin: 0 0 10px;
+        margin: 0 0 8px;
         flex-shrink: 0;
         text-align: center;
+        overflow-wrap: anywhere;
     }
     .ack-popup-overlay .ann-popup__desc {
         font-size: 14px;
@@ -71,21 +78,45 @@ if ($ackUserId > 0) {
         margin: 0 0 16px;
         white-space: pre-wrap;
         overflow: auto;
-        flex: 1 1 auto;
+        flex: 0 1 auto;
         min-height: 0;
         padding-right: 4px;
+        overflow-wrap: anywhere;
     }
     .ack-popup__footer {
         flex-shrink: 0;
-        padding-top: 8px;
+        padding-top: 0;
+    }
+    @media (max-width: 640px) {
+        .ack-popup-overlay {
+            padding: 12px;
+            align-items: center;
+        }
+        .ack-popup-overlay .ann-popup {
+            width: 100%;
+            border-radius: 14px;
+            max-height: min(92vh, calc(100dvh - 24px));
+        }
+        .ack-popup-overlay .ann-popup__inner {
+            padding: 20px 16px 16px;
+            max-height: min(92vh, calc(100dvh - 24px));
+        }
+        .ack-popup-overlay .ann-popup__title {
+            font-size: 18px;
+        }
+        .ack-popup-overlay .ann-popup__desc {
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
     }
     .ack-popup__check {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 10px;
         margin: 0 0 16px;
         padding: 12px 14px;
         font-size: 14px;
+        line-height: 1.45;
         color: #4B5563;
         cursor: pointer;
         background: #F8FAFC;
@@ -95,13 +126,17 @@ if ($ackUserId > 0) {
     .ack-popup__check input {
         width: 18px;
         height: 18px;
-        margin: 0;
+        margin: 2px 0 0;
         flex-shrink: 0;
         accent-color: #5B6CFF;
         background: #fff;
         border: 1px solid #CBD5E1;
         border-radius: 4px;
         appearance: auto;
+    }
+    .ack-popup__check span {
+        min-width: 0;
+        flex: 1 1 auto;
     }
     .ack-popup-overlay .ann-popup__actions {
         display: flex;
