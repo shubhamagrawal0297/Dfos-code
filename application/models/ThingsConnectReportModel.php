@@ -1692,7 +1692,7 @@ Class ThingsConnectReportModel extends CI_Model
                 END AS line_name";
     }
 
-    public function productionDataReportData($arg){
+    public function productionDataReportData_16092026($arg){
         $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
         $todate = !empty($arg['todate']) ? $arg['todate'] : '';
         $line_id = !empty($arg['line_id']) ? $arg['line_id'] : '';
@@ -1937,7 +1937,7 @@ Class ThingsConnectReportModel extends CI_Model
     // end
 
     // @Nilesh@07082026## - picl winding line tracebility report
-    public function windingLineTracebilityReportData($arg){
+    public function windingLineTracebilityReportData_16092026($arg){
         $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
         $todate = !empty($arg['todate']) ? $arg['todate'] : '';
         $line_id = !empty($arg['line_id']) ? $arg['line_id'] : '';
@@ -2198,5 +2198,634 @@ Class ThingsConnectReportModel extends CI_Model
     }
     // end
 
+    // @Nilesh@16092026## - picl production data report query update
+    public function productionDataReportData($arg){
+        $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
+        $todate = !empty($arg['todate']) ? $arg['todate'] : '';
+        $line_id = !empty($arg['line_id']) ? $arg['line_id'] : '';
+        $searchValue = !empty($arg['searchValue']) ? $arg['searchValue'] : '';
+        $orderColumn = !empty($arg['orderColumn']) ? $arg['orderColumn'] : 'loss_start_time';
+        $orderDir = strtoupper(!empty($arg['orderDir']) ? $arg['orderDir'] : 'ASC') === 'DESC' ? 'DESC' : 'ASC';
+        $isLimit = !empty($arg['is_limit']);
+        $rowperpage = intval($arg['rowperpage'] ?? 10);
+        $start = intval($arg['start'] ?? 0);
+        $isTotal = !empty($arg['is_total']);
+
+        /*
+         * Same query logic as provided SQL.
+         * Filters only:
+         * - CTE: fromdate/todate + line_id
+         * - Outer: loss_start_time date range + search
+         * - Outer: pagination / count
+         * id is kept for downtime_losses_reason edit workflow.
+         */
+        $baseWhere = "WHERE 1=1";
+        if (!empty($fromdate)) {
+            $fromdate = $this->db->escape_str($fromdate);
+            // $baseWhere .= " AND customer_label_created_at >= '{$fromdate} 00:00:00'";
+            $baseWhere .= " AND customer_label_created_at BETWEEN '{$fromdate} 00:00:00' AND '{$todate} 23:59:59'";
+        }
+        if (!empty($line_id)) {
+            $line_id = $this->db->escape_str($line_id);
+            $baseWhere .= " AND line_name = '" . $line_id . "'";
+        }
+
+        $outerFilter = "";
+        if (!empty($todate)) {
+            $todate = $this->db->escape_str($todate);
+            $outerFilter .= " AND ld.loss_start_time BETWEEN '{$fromdate} 00:00:00' AND '{$todate} 23:59:59'";
+        }
+        if (!empty($searchValue)) {
+            $searchValueEscaped = $this->db->escape_like_str($searchValue);
+            $outerFilter .= " AND (
+                ld.section LIKE '%{$searchValueEscaped}%'
+                OR ld.line_name LIKE '%{$searchValueEscaped}%'
+                OR ld.model LIKE '%{$searchValueEscaped}%'
+                OR ld.cus_shift LIKE '%{$searchValueEscaped}%'
+                OR ld.customer_label LIKE '%{$searchValueEscaped}%'
+            )";
+        }
+
+        $allowedOrder = [
+            'Production_date', 'cus_shift', 'section', 'line_name', 'model',
+            'loss_start_time', 'loss_end_time', 'loss_time', 'total_loss_time'
+        ];
+        if (!in_array($orderColumn, $allowedOrder, true)) {
+            $orderColumn = 'loss_start_time';
+        }
+        // Query alias is loss_time; map old DataTable key if still sent
+        if ($orderColumn === 'total_loss_time') {
+            $orderColumn = 'loss_time';
+        }
+
+        $limit = '';
+        if ($isLimit) {
+            $rowperpage = $rowperpage > 0 ? $rowperpage : 10;
+            $limit = " LIMIT {$start}, {$rowperpage}";
+        }
+
+        $selectList = $isTotal ? "COUNT(*) AS total" : "ld.id,
+                ld.Production_date,
+                ld.cus_shift,
+                ld.section,
+                ld.line_name,
+                ld.model,
+                ld.loss_start_time,
+                ld.loss_end_time,
+                CAST(SEC_TO_TIME(GREATEST(0, ld.loss_seconds - COALESCE(bw.overlap_seconds, 0))) AS CHAR) AS loss_time";
+        $orderSql = $isTotal ? "" : "ORDER BY {$orderColumn} {$orderDir}{$limit}";
+
+        $sql = <<<SQL
+            WITH shift_timing_dedup AS
+            (
+                SELECT *
+                FROM (
+                    SELECT
+                        t.*,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY line_name, shift_name, shift_date
+                            ORDER BY updated_at DESC, id DESC
+                        ) AS rn
+                    FROM dfos_picl.picl_shift_timing t
+                ) x
+                WHERE rn = 1
+            ),
+
+            shift_start_lookup AS
+            (
+                SELECT line_name, shift_name, working_start_time
+                FROM (
+                    SELECT
+                        line_name, shift_name, working_start_time,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY line_name, shift_name
+                            ORDER BY shift_date DESC
+                        ) AS rn
+                    FROM shift_timing_dedup
+                ) t
+                WHERE rn = 1
+            ),
+
+            scan_data_dedup AS
+            (
+                SELECT
+                    SUBSTRING_INDEX(GROUP_CONCAT(id ORDER BY customer_label_created_at ASC, id ASC), ',', 1) AS id,
+                    line_id,
+                    customer_label_customer_label AS customer_label,
+                    MIN(customer_label_created_at) AS scan_time,
+                    ANY_VALUE(cus_shift) AS cus_shift,
+                    ANY_VALUE(line_name) AS raw_line_name,
+                    ANY_VALUE(wip_label_mould_name) AS model
+                FROM dfos_picl.data_model_1
+                {$baseWhere}
+                GROUP BY line_id, customer_label_customer_label
+            ),
+
+            scan_data_raw AS
+            (
+                SELECT
+                    id,
+                    cus_shift,
+                    line_id,
+                    CASE
+                        WHEN raw_line_name LIKE '%\\_%' ESCAPE '\\\\'
+                            THEN SUBSTRING_INDEX(raw_line_name, '_', 1)
+                        ELSE SUBSTRING_INDEX(raw_line_name, ' ', 1)
+                    END AS section,
+                    CASE
+                        WHEN raw_line_name LIKE '%\\_%' ESCAPE '\\\\'
+                            THEN REPLACE(
+                                    SUBSTRING(raw_line_name, LENGTH(SUBSTRING_INDEX(raw_line_name, '_', 1)) + 2),
+                                    '_', ' '
+                                 )
+                            ELSE SUBSTRING(raw_line_name, LENGTH(SUBSTRING_INDEX(raw_line_name, ' ', 1)) + 2)
+                    END AS line_name,
+                    model,
+                    customer_label,
+                    scan_time
+                FROM scan_data_dedup
+            ),
+
+            scan_data AS
+            (
+                SELECT
+                    sdr.id,
+                    sdr.cus_shift,
+                    sdr.line_id,
+                    sdr.section,
+                    sdr.line_name,
+                    sdr.model,
+                    sdr.customer_label,
+                    sdr.scan_time,
+
+                    CASE
+                        WHEN swl.working_start_time IS NOT NULL
+                             AND TIME(sdr.scan_time) < swl.working_start_time
+                            THEN DATE_SUB(DATE(sdr.scan_time), INTERVAL 1 DAY)
+                        ELSE DATE(sdr.scan_time)
+                    END AS shift_instance_date,
+
+                    LEAD(sdr.scan_time) OVER w AS next_scan_time,
+                    LEAD(sdr.cus_shift) OVER w AS next_cus_shift,
+                    LEAD(
+                        CASE
+                            WHEN swl.working_start_time IS NOT NULL
+                                 AND TIME(sdr.scan_time) < swl.working_start_time
+                                THEN DATE_SUB(DATE(sdr.scan_time), INTERVAL 1 DAY)
+                            ELSE DATE(sdr.scan_time)
+                        END
+                    ) OVER w AS next_shift_instance_date
+
+                FROM scan_data_raw sdr
+                LEFT JOIN shift_start_lookup swl
+                    ON swl.line_name  = CONCAT(sdr.section, ' ', sdr.line_name)
+                   AND swl.shift_name = CONCAT('Shift-', sdr.cus_shift)
+                WINDOW w AS (
+                    PARTITION BY sdr.line_id
+                    ORDER BY sdr.scan_time, sdr.customer_label
+                )
+            ),
+
+            shift_windows AS
+            (
+                SELECT
+                    line_name AS sw_line_name,
+                    shift_name AS sw_shift_name,
+                    DATE(shift_date) AS sw_shift_date,
+                    COALESCE(NULLIF(overtime_end_time, '00:00:00'), working_end_time) AS sw_end_time_raw,
+                    working_start_time AS sw_start_time
+                FROM shift_timing_dedup
+            ),
+
+            shift_windows_final AS
+            (
+                SELECT
+                    sw_line_name, sw_shift_name, sw_shift_date,
+                    CASE
+                        WHEN sw_end_time_raw >= sw_start_time
+                        THEN TIMESTAMP(sw_shift_date, sw_end_time_raw)
+                        ELSE TIMESTAMP(DATE_ADD(sw_shift_date, INTERVAL 1 DAY), sw_end_time_raw)
+                    END AS shift_end_dt
+                FROM shift_windows
+            ),
+
+            loss_data AS
+            (
+                SELECT
+                    sd.id,
+                    sd.shift_instance_date AS Production_date,
+                    sd.cus_shift, sd.section, sd.line_name, sd.model, sd.customer_label,
+                    sd.scan_time AS loss_start_time,
+                    sd.next_scan_time AS loss_end_time,
+                    TIMESTAMPDIFF(SECOND, sd.scan_time, sd.next_scan_time) AS loss_seconds,
+                    CASE
+                        WHEN sd.cus_shift != sd.next_cus_shift
+                             OR sd.shift_instance_date != sd.next_shift_instance_date
+                        THEN 1 ELSE 0
+                    END AS is_shift_change
+                FROM scan_data sd
+                WHERE sd.next_scan_time IS NOT NULL
+
+                UNION ALL
+
+                SELECT
+                    sd.id,
+                    sd.shift_instance_date AS Production_date,
+                    sd.cus_shift, sd.section, sd.line_name, sd.model, sd.customer_label,
+                    sd.scan_time AS loss_start_time,
+                    LEAST(DATE_ADD(NOW(), INTERVAL 330 MINUTE), sw.shift_end_dt) AS loss_end_time,
+                    TIMESTAMPDIFF(
+                        SECOND, sd.scan_time,
+                        LEAST(DATE_ADD(NOW(), INTERVAL 330 MINUTE), sw.shift_end_dt)
+                    ) AS loss_seconds,
+                    0 AS is_shift_change
+                FROM scan_data sd
+                LEFT JOIN shift_windows_final sw
+                    ON sw.sw_line_name  = CONCAT(sd.section, ' ', sd.line_name)
+                   AND sw.sw_shift_name = CONCAT('Shift-', sd.cus_shift)
+                   AND sw.sw_shift_date = sd.shift_instance_date
+                WHERE sd.next_scan_time IS NULL
+            ),
+
+            break_windows AS
+            (
+                SELECT
+                    line_name AS bw_line_name, shift_name AS bw_shift_name, DATE(shift_date) AS bw_shift_date,
+                    TIMESTAMP(DATE(shift_date), break_start_time) AS break_start_dt,
+                    CASE
+                        WHEN break_end_time >= break_start_time THEN TIMESTAMP(DATE(shift_date), break_end_time)
+                        ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), break_end_time)
+                    END AS break_end_dt
+                FROM shift_timing_dedup
+                WHERE break_start_time IS NOT NULL AND break_start_time <> '00:00:00'
+                  AND break_end_time   IS NOT NULL AND break_end_time   <> '00:00:00'
+                UNION ALL
+                SELECT
+                    line_name, shift_name, DATE(shift_date),
+                    TIMESTAMP(DATE(shift_date), ot_break_start_time),
+                    CASE
+                        WHEN ot_break_end_time >= ot_break_start_time THEN TIMESTAMP(DATE(shift_date), ot_break_end_time)
+                        ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), ot_break_end_time)
+                    END
+                FROM shift_timing_dedup
+                WHERE ot_break_start_time IS NOT NULL AND ot_break_start_time <> '00:00:00'
+                  AND ot_break_end_time   IS NOT NULL AND ot_break_end_time   <> '00:00:00'
+            )
+
+            SELECT
+            {$selectList}
+            FROM loss_data ld
+
+            LEFT JOIN LATERAL
+            (
+                SELECT SUM(
+                    GREATEST(0, TIMESTAMPDIFF(SECOND,
+                        GREATEST(ld.loss_start_time, bw.break_start_dt),
+                        LEAST(ld.loss_end_time, bw.break_end_dt)))
+                ) AS overlap_seconds
+                FROM break_windows bw
+                WHERE bw.bw_line_name  = CONCAT(ld.section, ' ', ld.line_name)
+                  AND bw.bw_shift_name = CONCAT('Shift-', ld.cus_shift)
+                  AND bw.bw_shift_date = ld.Production_date
+                  AND bw.break_start_dt < ld.loss_end_time
+                  AND bw.break_end_dt   > ld.loss_start_time
+            ) bw ON TRUE
+
+            WHERE ld.loss_seconds > 300
+              AND ld.is_shift_change = 0
+              AND (ld.loss_seconds - COALESCE(bw.overlap_seconds, 0)) > 300
+              {$outerFilter}
+            {$orderSql}
+SQL;
+
+        $res = $this->db->query($sql);
+
+        if ($isTotal) {
+            $row = $res->row();
+            return $row ? intval($row->total) : 0;
+        }
+
+        $result = $res->num_rows() > 0 ? $res->result() : [];
+
+        $data = [];
+        foreach ($result as $key => $value) {
+            // loss_type: 0 = Assembly
+            $loss_data = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason", "downtime_id", $value->id, "*", array('deleted_at' => null, 'loss_type' => 0), "", "", "", "row");
+
+            $value->loss_category = $loss_data ? $loss_data->loss_category : "";
+            $value->loss_reason = $loss_data ? $loss_data->loss_reason : "";
+            $value->department = $loss_data ? $loss_data->department : "";
+            $value->remarks = $loss_data ? $loss_data->remark : "";
+
+            $data[$key] = $value;
+        }
+        return $data;
+    }
+    // @Nilesh@16092026## - picl production data report query update 
+
+    public function windingLineTracebilityReportData($arg){
+        $fromdate = !empty($arg['fromdate']) ? $arg['fromdate'] : '';
+        $todate = !empty($arg['todate']) ? $arg['todate'] : '';
+        $line_id = !empty($arg['line_id']) ? $arg['line_id'] : '';
+        $searchValue = !empty($arg['searchValue']) ? $arg['searchValue'] : '';
+        $orderColumn = !empty($arg['orderColumn']) ? $arg['orderColumn'] : 'loss_start_time';
+        $orderDir = strtoupper(!empty($arg['orderDir']) ? $arg['orderDir'] : 'ASC') === 'DESC' ? 'DESC' : 'ASC';
+        $isLimit = !empty($arg['is_limit']);
+        $rowperpage = intval($arg['rowperpage'] ?? 10);
+        $start = intval($arg['start'] ?? 0);
+        $isTotal = !empty($arg['is_total']);
+
+        /*
+         * Same query logic as provided SQL.
+         * Filters only:
+         * - CTE: fromdate/todate + line_id
+         * - Outer: search + pagination / count
+         * id is kept for downtime_losses_reason edit workflow.
+         */
+        $baseWhere = "WHERE 1=1";
+        if (!empty($fromdate) && !empty($todate)) {
+            $fromdate = $this->db->escape_str($fromdate);
+            $todate = $this->db->escape_str($todate);
+            $baseWhere .= " AND customer_label_created_at BETWEEN '{$fromdate} 00:00:00' AND '{$todate} 23:59:59'";
+        } elseif (!empty($fromdate)) {
+            $fromdate = $this->db->escape_str($fromdate);
+            $baseWhere .= " AND customer_label_created_at >= '{$fromdate} 00:00:00'";
+        }
+        if (!empty($line_id)) {
+            $line_id = $this->db->escape_str($line_id);
+            $baseWhere .= " AND line_name = '" . $line_id . "'";
+        }
+
+        $outerFilter = "";
+        if (!empty($searchValue)) {
+            $searchValueEscaped = $this->db->escape_like_str($searchValue);
+            $outerFilter .= " AND (
+                ld.line_name LIKE '%{$searchValueEscaped}%'
+                OR ld.model LIKE '%{$searchValueEscaped}%'
+                OR ld.cus_shift LIKE '%{$searchValueEscaped}%'
+            )";
+        }
+
+        $allowedOrder = [
+            'Production_date', 'cus_shift', 'line_name', 'model',
+            'loss_start_time', 'loss_end_time', 'loss_time'
+        ];
+        if (!in_array($orderColumn, $allowedOrder, true)) {
+            $orderColumn = 'loss_start_time';
+        }
+
+        $limit = '';
+        if ($isLimit) {
+            $rowperpage = $rowperpage > 0 ? $rowperpage : 10;
+            $limit = " LIMIT {$start}, {$rowperpage}";
+        }
+
+        $sql = "
+            WITH shift_timing_dedup AS
+            (
+                SELECT *
+                FROM (
+                    SELECT
+                        t.*,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY line_name, shift_name, shift_date
+                            ORDER BY updated_at DESC, id DESC
+                        ) AS rn
+                    FROM dfos_picl.picl_shift_timing_winding t
+                ) x
+                WHERE rn = 1
+            ),
+
+            shift_start_lookup AS
+            (
+                SELECT line_name, shift_name, working_start_time
+                FROM (
+                    SELECT
+                        line_name, shift_name, working_start_time,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY line_name, shift_name
+                            ORDER BY shift_date DESC
+                        ) AS rn
+                    FROM shift_timing_dedup
+                ) t
+                WHERE rn = 1
+            ),
+
+            scan_data_dedup AS
+            (
+                SELECT
+                    SUBSTRING_INDEX(GROUP_CONCAT(id ORDER BY customer_label_created_at ASC, id ASC), ',', 1) AS id,
+                    line AS line_id,
+                    Laser_wip AS customer_label,
+                    MIN(customer_label_created_at) AS scan_time,
+                    ANY_VALUE(cus_shift) AS cus_shift,
+                    ANY_VALUE(line_name) AS line_name,
+                    ANY_VALUE(winding_wip_label_mould_name) AS model
+                FROM dfos_picl.winding_line_tracebility
+                {$baseWhere}
+                GROUP BY line, Laser_wip
+            ),
+
+            scan_data AS
+            (
+                SELECT
+                    sd.id,
+                    sd.cus_shift,
+                    sd.line_id,
+                    sd.line_name,
+                    sd.model,
+                    sd.customer_label,
+                    sd.scan_time,
+
+                    CASE
+                        WHEN swl.working_start_time IS NOT NULL
+                             AND TIME(sd.scan_time) < swl.working_start_time
+                            THEN DATE_SUB(DATE(sd.scan_time), INTERVAL 1 DAY)
+                        ELSE DATE(sd.scan_time)
+                    END AS shift_instance_date,
+
+                    LEAD(sd.scan_time) OVER w AS next_scan_time,
+                    LEAD(sd.cus_shift) OVER w AS next_cus_shift,
+
+                    LEAD(
+                        CASE
+                            WHEN swl.working_start_time IS NOT NULL
+                                 AND TIME(sd.scan_time) < swl.working_start_time
+                                THEN DATE_SUB(DATE(sd.scan_time), INTERVAL 1 DAY)
+                            ELSE DATE(sd.scan_time)
+                        END
+                    ) OVER w AS next_shift_instance_date
+
+                FROM scan_data_dedup sd
+                LEFT JOIN shift_start_lookup swl
+                    ON swl.line_name  = sd.line_name
+                   AND swl.shift_name = CONCAT('Shift-', sd.cus_shift)
+                WINDOW w AS (
+                    PARTITION BY sd.line_id
+                    ORDER BY sd.scan_time, sd.customer_label
+                )
+            ),
+
+            shift_bounds AS
+            (
+                SELECT
+                    line_name AS sb_line_name,
+                    shift_name AS sb_shift_name,
+                    DATE(shift_date) AS sb_shift_date,
+                    working_start_time AS sb_start_time,
+                    COALESCE(NULLIF(overtime_end_time, '00:00:00'), working_end_time) AS sb_end_time_raw
+                FROM shift_timing_dedup
+            ),
+
+            shift_bounds_final AS
+            (
+                SELECT
+                    sb_line_name,
+                    sb_shift_name,
+                    sb_shift_date,
+                    CASE
+                        WHEN sb_end_time_raw >= sb_start_time
+                        THEN TIMESTAMP(sb_shift_date, sb_end_time_raw)
+                        ELSE TIMESTAMP(DATE_ADD(sb_shift_date, INTERVAL 1 DAY), sb_end_time_raw)
+                    END AS effective_shift_end_dt
+                FROM shift_bounds
+            ),
+
+            loss_data AS
+            (
+                SELECT
+                    sd.id,
+                    sd.shift_instance_date AS Production_date,
+                    sd.cus_shift, sd.line_name, sd.model, sd.customer_label,
+                    sd.scan_time AS loss_start_time,
+                    sd.next_scan_time AS loss_end_time,
+                    TIMESTAMPDIFF(SECOND, sd.scan_time, sd.next_scan_time) AS loss_seconds,
+                    CASE
+                        WHEN sd.cus_shift != sd.next_cus_shift
+                             OR sd.shift_instance_date != sd.next_shift_instance_date
+                        THEN 1 ELSE 0
+                    END AS is_shift_change
+                FROM scan_data sd
+                WHERE sd.next_scan_time IS NOT NULL
+
+                UNION ALL
+
+                SELECT
+                    sd.id,
+                    sd.shift_instance_date AS Production_date,
+                    sd.cus_shift, sd.line_name, sd.model, sd.customer_label,
+                    sd.scan_time AS loss_start_time,
+                    LEAST(
+                        DATE_ADD(NOW(), INTERVAL 330 MINUTE),
+                        COALESCE(sb.effective_shift_end_dt, DATE_ADD(NOW(), INTERVAL 330 MINUTE))
+                    ) AS loss_end_time,
+                    TIMESTAMPDIFF(
+                        SECOND, sd.scan_time,
+                        LEAST(
+                            DATE_ADD(NOW(), INTERVAL 330 MINUTE),
+                            COALESCE(sb.effective_shift_end_dt, DATE_ADD(NOW(), INTERVAL 330 MINUTE))
+                        )
+                    ) AS loss_seconds,
+                    0 AS is_shift_change
+                FROM scan_data sd
+                LEFT JOIN shift_bounds_final sb
+                    ON sb.sb_line_name  = sd.line_name
+                   AND sb.sb_shift_name = CONCAT('Shift-', sd.cus_shift)
+                   AND sb.sb_shift_date = sd.shift_instance_date
+                WHERE sd.next_scan_time IS NULL
+            ),
+
+            break_windows AS
+            (
+                SELECT
+                    line_name AS bw_line_name,
+                    shift_name AS bw_shift_name,
+                    DATE(shift_date) AS bw_shift_date,
+                    TIMESTAMP(DATE(shift_date), break_start_time) AS break_start_dt,
+                    CASE
+                        WHEN break_end_time >= break_start_time
+                        THEN TIMESTAMP(DATE(shift_date), break_end_time)
+                        ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), break_end_time)
+                    END AS break_end_dt
+                FROM shift_timing_dedup
+                WHERE break_start_time IS NOT NULL AND break_start_time <> '00:00:00'
+                  AND break_end_time   IS NOT NULL AND break_end_time   <> '00:00:00'
+
+                UNION ALL
+
+                SELECT
+                    line_name, shift_name, DATE(shift_date),
+                    TIMESTAMP(DATE(shift_date), ot_break_start_time),
+                    CASE
+                        WHEN ot_break_end_time >= ot_break_start_time
+                        THEN TIMESTAMP(DATE(shift_date), ot_break_end_time)
+                        ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), ot_break_end_time)
+                    END
+                FROM shift_timing_dedup
+                WHERE ot_break_start_time IS NOT NULL AND ot_break_start_time <> '00:00:00'
+                  AND ot_break_end_time   IS NOT NULL AND ot_break_end_time   <> '00:00:00'
+            )
+
+            SELECT
+            " . ($isTotal ? "COUNT(*) AS total" : "
+                ld.id,
+                DATE_FORMAT(ld.Production_date, '%Y-%m-%d') AS Production_date,
+                ld.cus_shift,
+                ld.line_name,
+                ld.model,
+                ld.loss_start_time,
+                ld.loss_end_time,
+                CAST(SEC_TO_TIME(GREATEST(0, ld.loss_seconds - COALESCE(bw.overlap_seconds, 0))) AS CHAR) AS loss_time
+            ") . "
+            FROM loss_data ld
+
+            LEFT JOIN LATERAL
+            (
+                SELECT SUM(
+                    GREATEST(0,
+                        TIMESTAMPDIFF(
+                            SECOND,
+                            GREATEST(ld.loss_start_time, bw.break_start_dt),
+                            LEAST(ld.loss_end_time, bw.break_end_dt)
+                        )
+                    )
+                ) AS overlap_seconds
+                FROM break_windows bw
+                WHERE bw.bw_line_name  = ld.line_name
+                  AND bw.bw_shift_name = CONCAT('Shift-', ld.cus_shift)
+                  AND bw.bw_shift_date = ld.Production_date
+                  AND bw.break_start_dt < ld.loss_end_time
+                  AND bw.break_end_dt   > ld.loss_start_time
+            ) bw ON TRUE
+
+            WHERE ld.loss_seconds > 300
+              AND ld.is_shift_change = 0
+              AND (ld.loss_seconds - COALESCE(bw.overlap_seconds, 0)) > 300
+              {$outerFilter}
+            " . ($isTotal ? "" : "ORDER BY {$orderColumn} {$orderDir}{$limit}");
+
+        $res = $this->db->query($sql);
+
+        if ($isTotal) {
+            $row = $res->row();
+            return $row ? intval($row->total) : 0;
+        }
+
+        $result = $res->num_rows() > 0 ? $res->result() : [];
+
+        $data = [];
+        foreach ($result as $key => $value) {
+            // loss_type: 1 = Winding
+            $loss_data = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason", "downtime_id", $value->id, "*", array('deleted_at' => null, 'loss_type' => 1), "", "", "", "row");
+
+            $value->loss_category = $loss_data ? $loss_data->loss_category : "";
+            $value->loss_reason = $loss_data ? $loss_data->loss_reason : "";
+            $value->department = $loss_data ? $loss_data->department : "";
+            $value->remarks = $loss_data ? $loss_data->remark : "";
+
+            $data[$key] = $value;
+        }
+        return $data;
+    }
 }
 ?>
