@@ -302,6 +302,16 @@ class FormQuestionNewControllerApi extends REST_Controller
             }
             //end@mitesh@07072026#sub_sectionClosureForm
 
+            //@mitesh@16092026#subSectionUsersAccess - Apply same fvf_section_users gate used by getSectionAuditStatus when flat-loading sub-sections (previously only leaf mains were filtered)
+            $sections = $this->filterSectionsByUserAssignment($sections, $user_id, $fvf_main_audit_id);
+            if (empty($sections)):
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Sections not found'
+                ];
+                $this->response($response, 404);
+            endif;
+
             //@mitesh@07072026#sub_sectionCloneStrip - Load parent main-section names whenever response includes sub-sections
             //@mitesh@08072026#sub_sectionTitleParent - Always map parent names for subsection pages (top title + strip); not limited to clone/closure
             $parentSectionNameMap = [];
@@ -1836,13 +1846,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $hasSubSections = $this->FormViaFormMainModel->countSubSectionsByParent($section->fvf_main_form_id, $section->fvf_section_id) > 0;
         }
         if ($hasSubSections) {
-            $status = $this->getMainSectionWithSubSectionsAuditStatus($section, $fvf_main_audit_id);
-            $fvf_section_users_ex = $section->fvf_section_users ? explode(',', $section->fvf_section_users) : array();
-            if ($fvf_section_users_ex && !in_array($user_id, $fvf_section_users_ex) && $status['section_audit_status_new'] != 2) {
-                $status['section_audit_status_new'] = 3;
-                $status['section_audit_status'] = "Disabled";
-            }
-            return $status;
+            return $this->resolveMainSectionWithSubSectionsUserAccess($section, $user_id, $fvf_main_audit_id);
         }
         
         // Only check completion status if we have an audit ID
@@ -2008,6 +2012,84 @@ class FormQuestionNewControllerApi extends REST_Controller
             return array();
         }
         return array_map('intval', array_column($res->result_array(), 'fvf_section_id'));
+    }
+
+    //@mitesh@16092026#subSectionUsersAccess - Drop sections the login user would see as Disabled on section list (same getSectionAuditStatus rule)
+    private function filterSectionsByUserAssignment($sections, $user_id, $fvf_main_audit_id)
+    {
+        if (empty($sections) || !is_array($sections)) {
+            return array();
+        }
+        return array_values(array_filter($sections, function ($sectionRow) use ($user_id, $fvf_main_audit_id) {
+            return !$this->isSectionAccessDeniedForUser($sectionRow, $user_id, $fvf_main_audit_id);
+        }));
+    }
+
+    //@mitesh@16092026#subSectionUsersAccess - True when getSectionAuditStatus marks the section Disabled (not assigned / not completed)
+    private function isSectionAccessDeniedForUser($section, $user_id, $fvf_main_audit_id)
+    {
+        $auditStatus = $this->getSectionAuditStatus($section, $user_id, $fvf_main_audit_id);
+        return (int) $auditStatus['section_audit_status_new'] === 3;
+    }
+
+    //@mitesh@16092026#subSectionUsersAccess - Parent with children: keep existing parent-user check; also disable when Section Users on children exclude this user
+    private function resolveMainSectionWithSubSectionsUserAccess($section, $user_id, $fvf_main_audit_id)
+    {
+        $status = $this->getMainSectionWithSubSectionsAuditStatus($section, $fvf_main_audit_id);
+        if ((int) $status['section_audit_status_new'] === 2) {
+            return $status;
+        }
+
+        $fvf_section_users_ex = $section->fvf_section_users ? explode(',', $section->fvf_section_users) : array();
+        if ($fvf_section_users_ex && !in_array($user_id, $fvf_section_users_ex)) {
+            return $this->buildDisabledSectionAuditStatus();
+        }
+
+        //@mitesh@16092026#subSectionUsersAccess - Section Users are saved on child rows; empty parent users must still respect child assignments
+        if (!$fvf_section_users_ex && !$this->userCanAccessAnyChildSubSection($section, $user_id, $fvf_main_audit_id)) {
+            return $this->buildDisabledSectionAuditStatus();
+        }
+
+        return $status;
+    }
+
+    //@mitesh@16092026#subSectionUsersAccess - At least one child is Pending/Draft/Completed for this user (not Disabled)
+    private function userCanAccessAnyChildSubSection($section, $user_id, $fvf_main_audit_id)
+    {
+        $childRows = $this->getChildSubSectionRowsForUserAccess($section->fvf_main_form_id, $section->fvf_section_id);
+        if (empty($childRows)) {
+            return true;
+        }
+        foreach ($childRows as $childRow) {
+            if (!$this->isSectionAccessDeniedForUser($childRow, $user_id, $fvf_main_audit_id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //@mitesh@16092026#subSectionUsersAccess - Child rows needed for parent list user-access rollup
+    private function getChildSubSectionRowsForUserAccess($fvf_main_form_id, $parent_section_id)
+    {
+        $this->db->select('fvf_section_id, fvf_main_form_id, fvf_section_users, is_sub_section, parent_section_id');
+        $this->db->from('form_via_form_main_sections');
+        $this->db->where('fvf_main_form_id', (int) $fvf_main_form_id);
+        $this->db->where('parent_section_id', (int) $parent_section_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $res = $this->db->get();
+        if ($res->num_rows() === 0) {
+            return array();
+        }
+        return $res->result();
+    }
+
+    //@mitesh@16092026#subSectionUsersAccess - Shared Disabled payload (status_new = 3)
+    private function buildDisabledSectionAuditStatus()
+    {
+        return array(
+            'section_audit_status' => 'Disabled',
+            'section_audit_status_new' => 3,
+        );
     }
 
     //@mitesh@06072026#sub_section - Pending/Draft/Completed for main section based on all child sub-section audit answers (not main section fvf_section_id)
