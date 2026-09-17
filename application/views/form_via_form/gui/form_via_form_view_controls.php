@@ -620,12 +620,12 @@ $this->load->view("layout/header");
                                             Hold
                                             <span></span>
                                         </label>
-                                        <label class="m-radio d-block mb-1">
+                                        <!-- <label class="m-radio d-block mb-1">
                                             <input type="radio" name="workflow_status" value="15"
                                                 <?= $workflow_approve_status == 15 ? 'checked' : '' ?>>
                                             UAT
                                             <span></span>
-                                        </label>
+                                        </label> -->
                                     </div>
                                 </div>
                             </div>
