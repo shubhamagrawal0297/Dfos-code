@@ -328,7 +328,8 @@ class MicroservicesApiController extends REST_Controller
 
                         //@gunjan@18122024 - Remove special characters from $formName
                         //@mitesh@16092026#PqcsGenerateNameKeepSpace - keep spaces in part name (e.g. FRONT GRILL); still strip other special chars
-                        $formName = preg_replace('/[^A-Za-z0-9\-_ ]/', '', $formName); //@mitesh@18032026#PQCSLinkage - keeps letters, numbers, dashes, underscore and spaces
+                        //@mitesh@17092026#FormNameAppendKeepBracketsSlashDot - keep () / . in form name; still strip other special chars
+                        $formName = preg_replace('/[^A-Za-z0-9\-_ ().\/]/', '', $formName); //@mitesh@18032026#PQCSLinkage - keeps letters, numbers, dashes, underscore, spaces, brackets, slash and dot
 
                         //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
                         // Fetch data to check if form name already exists
