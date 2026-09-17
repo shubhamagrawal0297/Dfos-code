@@ -1594,6 +1594,7 @@ class CompanyController extends CI_Controller {
             "id",
             "DESC"
         );
+        $data['ack_field_limits'] = $this->getUserAcknowledgementFieldLimits();
         $this->load->view('company/user_acknowledgement_list', $data);
     }
 
@@ -1705,7 +1706,7 @@ class CompanyController extends CI_Controller {
                 "updated_at" => CURRENT_DATETIME
             );
             $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, $deleteUp);
-            $this->session->set_flashdata('success', 'Deleted Successfully.');
+            $this->session->set_flashdata('success', 'Consent Deleted Successfully.');
         }
         redirect("admin/user/acknowledgement/list", 'refresh');
     }
@@ -1732,6 +1733,22 @@ class CompanyController extends CI_Controller {
         );
     }
 
+    private function getUserAcknowledgementFieldLimits(){
+        return array(
+            'title' => 100,
+            'description' => 1000,
+            'checkbox_title' => 150,
+            'button_title' => 50,
+        );
+    }
+
+    private function getAcknowledgementCharLength($value){
+        if (function_exists('mb_strlen')) {
+            return mb_strlen($value, 'UTF-8');
+        }
+        return strlen($value);
+    }
+
     private function getUserAcknowledgementFieldError($fields){
         $messages = array();
         if ($fields['title'] === '') {
@@ -1746,6 +1763,23 @@ class CompanyController extends CI_Controller {
         if ($fields['button_title'] === '') {
             $messages[] = 'Acknowledgement button title is required.';
         }
+
+        $limits = $this->getUserAcknowledgementFieldLimits();
+        $lengthLabels = array(
+            'title' => 'Acknowledgement title',
+            'description' => 'Acknowledgement description',
+            'checkbox_title' => 'Acknowledgement checkbox title',
+            'button_title' => 'Acknowledgement button title',
+        );
+        foreach ($limits as $fieldKey => $maxLength) {
+            if ($fields[$fieldKey] === '') {
+                continue;
+            }
+            if ($this->getAcknowledgementCharLength($fields[$fieldKey]) > $maxLength) {
+                $messages[] = $lengthLabels[$fieldKey] . ' cannot exceed ' . $maxLength . ' characters.';
+            }
+        }
+
         if (empty($messages)) {
             return '';
         }

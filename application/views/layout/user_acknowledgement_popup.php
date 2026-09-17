@@ -154,6 +154,10 @@ if ($ackUserId > 0) {
         font-weight: 600;
         cursor: pointer;
         min-width: 120px;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .ack-popup-overlay .ack-popup__submit-btn.is-disabled {
         background: #CBD5E1;

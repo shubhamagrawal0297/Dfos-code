@@ -12,6 +12,16 @@ $ack_preview_map = array();
 $sessionUser = $this->session->userdata('is_user_logged_in');
 $ackPreviewUserRole = (is_array($sessionUser) && isset($sessionUser['USER_ROLE'])) ? (int) $sessionUser['USER_ROLE'] : 0;
 $isAckViewOnly = $ackPreviewUserRole === 1;
+$ackFieldLimits = !empty($ack_field_limits) ? $ack_field_limits : array(
+    'title' => 100,
+    'description' => 1000,
+    'checkbox_title' => 150,
+    'button_title' => 50,
+);
+$ackTitleMax = (int) $ackFieldLimits['title'];
+$ackDescriptionMax = (int) $ackFieldLimits['description'];
+$ackCheckboxMax = (int) $ackFieldLimits['checkbox_title'];
+$ackButtonMax = (int) $ackFieldLimits['button_title'];
 $ackToggleText = function ($text) {
     $text = (string) $text;
     $safeFull = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
@@ -85,7 +95,10 @@ $ackToggleText = function ($text) {
     .dataTables_scrollHead th:nth-child(3),
     #sample_1_wrapper th:nth-child(4),
     #sample_1_wrapper td:nth-child(4),
-    .dataTables_scrollHead th:nth-child(4) {
+    .dataTables_scrollHead th:nth-child(4),
+    #sample_1_wrapper th:nth-child(5),
+    #sample_1_wrapper td:nth-child(5),
+    .dataTables_scrollHead th:nth-child(5) {
         min-width: 225px !important;
         width: 225px !important;
         white-space: normal !important;
@@ -326,6 +339,23 @@ $ackToggleText = function ($text) {
         color: #475569 !important;
         border-color: #CBD5E1 !important;
     }
+    .ack-field-label-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .ack-field-label-row label {
+        margin-bottom: 0 !important;
+    }
+    .ack-char-count {
+        font-family: 'Outfit', sans-serif;
+        font-size: 12px;
+        font-weight: 500;
+        color: #94A3B8;
+        white-space: nowrap;
+    }
     #sample_1_wrapper .m-switch,
     #sample_1_wrapper .m-switch > label {
         position: relative;
@@ -524,13 +554,18 @@ $ackToggleText = function ($text) {
         font-weight: 600;
         cursor: pointer;
         min-width: 120px;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .ack-preview-overlay .ack-popup__submit-btn.is-disabled {
         background: #CBD5E1;
         cursor: not-allowed;
     }
     .dropdown-menu .ack-preview-open,
-    .dropdown-menu .ack-launch-btn {
+    .dropdown-menu .ack-launch-btn,
+    .dropdown-menu .ack-delete-btn {
         display: block;
         width: 100%;
         text-align: left;
@@ -599,26 +634,32 @@ $ackToggleText = function ($text) {
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>Consent Title <span class="required-star">*</span></label>
-                                    <input class="form-control m-input" type="text" placeholder="Consent title" name="acknowlegment_title" value="<?= htmlspecialchars($form_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Consent title is required.">
+                                    <div class="ack-field-label-row">
+                                        <label>Consent Title <span class="required-star">*</span></label>
+                                        <span class="ack-char-count" data-ack-counter="acknowlegment_title"><?= strlen($form_title); ?> / <?= $ackTitleMax; ?></span>
+                                    </div>
+                                    <input class="form-control m-input" type="text" placeholder="Consent title" name="acknowlegment_title" maxlength="<?= $ackTitleMax; ?>" value="<?= htmlspecialchars($form_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Consent title is required.">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>Checkbox Title <span class="required-star">*</span></label>
-                                    <input class="form-control m-input" type="text" placeholder="Checkbox title" name="acknowlegment_checkbox_title" value="<?= htmlspecialchars($form_checkbox_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Checkbox title is required.">
+                                    <input class="form-control m-input" type="text" placeholder="Checkbox title" name="acknowlegment_checkbox_title" maxlength="<?= $ackCheckboxMax; ?>" value="<?= htmlspecialchars($form_checkbox_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Checkbox title is required.">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>Consent Description <span class="required-star">*</span></label>
-                                    <textarea class="form-control m-input" name="acknowlegment_description" rows="4" placeholder="Consent description" required ><?= htmlspecialchars($form_description, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                                    <textarea class="form-control m-input" name="acknowlegment_description" rows="4" maxlength="<?= $ackDescriptionMax; ?>" placeholder="Consent description" required ><?= htmlspecialchars($form_description, ENT_QUOTES, 'UTF-8'); ?></textarea>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>Button Title <span class="required-star">*</span></label>
-                                    <input class="form-control m-input" type="text" placeholder="Button title" name="acknowlegment_button_title" maxlength="255" value="<?= htmlspecialchars($form_button_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Button title is required.">
+                                    <div class="ack-field-label-row">
+                                        <label>Button Title <span class="required-star">*</span></label>
+                                        <span class="ack-char-count" data-ack-counter="acknowlegment_button_title"><?= strlen($form_button_title); ?> / <?= $ackButtonMax; ?></span>
+                                    </div>
+                                    <input class="form-control m-input" type="text" placeholder="Button title" name="acknowlegment_button_title" maxlength="<?= $ackButtonMax; ?>" value="<?= htmlspecialchars($form_button_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Button title is required.">
                                 </div>
                             </div>
                         </div>
@@ -675,10 +716,10 @@ $ackToggleText = function ($text) {
                     ?>
                     <tr>
                         <td><?= $row_id; ?></td>
-                        <td><?= htmlspecialchars($row_title, ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?= $ackToggleText($row_title); ?></td>
                         <td><?= $ackToggleText($row_description); ?></td>
                         <td><?= $ackToggleText($row_checkbox); ?></td>
-                        <td><?= htmlspecialchars($row_button, ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?= $ackToggleText($row_button); ?></td>
                         <td class="text-center">
                             <button type="button" class="btn btn-status <?= $status_class; ?>"><?= htmlspecialchars($row_status, ENT_QUOTES, 'UTF-8'); ?></button>
                         </td>
@@ -692,9 +733,9 @@ $ackToggleText = function ($text) {
                                     <a class="dropdown-item" href="<?= site_url(); ?>admin/user/acknowledgement/list?acknowledgement_id=<?= $row_id; ?>">
                                         <img src="<?= site_url(); ?>assets/image_used/Metrix.svg" alt="Edit"> Edit
                                     </a>
-                                    <a class="dropdown-item" href="<?= site_url(); ?>admin/user/acknowledgement/delete?acknowledgement_id=<?= $row_id; ?>" onclick="return confirm('Are you sure you want to delete this acknowledgement')">
+                                    <button type="button" class="dropdown-item ack-delete-btn" data-id="<?= $row_id; ?>" data-title="<?= htmlspecialchars($row_title, ENT_QUOTES, 'UTF-8'); ?>">
                                         <img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete"> Delete
-                                    </a>
+                                    </button>
                                     <button type="button" class="dropdown-item ack-launch-btn" data-id="<?= $row_id; ?>">
                                         <img src="<?= site_url(); ?>assets/image_used/launch.svg" alt="Launch"> Launch
                                     </button>
@@ -756,11 +797,41 @@ $ackToggleText = function ($text) {
             return messages[fieldName] || 'This field is required.';
         }
 
+        function getAckLengthMessage(fieldName, maxLength) {
+            var messages = {
+                acknowlegment_title: 'Consent title cannot exceed ' + maxLength + ' characters.',
+                acknowlegment_description: 'Consent description cannot exceed ' + maxLength + ' characters.',
+                acknowlegment_checkbox_title: 'Checkbox title cannot exceed ' + maxLength + ' characters.',
+                acknowlegment_button_title: 'Button title cannot exceed ' + maxLength + ' characters.'
+            };
+            return messages[fieldName] || ('This field cannot exceed ' + maxLength + ' characters.');
+        }
+
+        function updateAckCharCounter(input) {
+            var $counter = $('#userAcknowledgementForm .ack-char-count[data-ack-counter="' + input.name + '"]');
+            if (!$counter.length) {
+                return;
+            }
+            var maxLength = parseInt(input.getAttribute('maxlength'), 10);
+            var currentLength = (input.value || '').length;
+            if (isNaN(maxLength)) {
+                $counter.text(String(currentLength));
+                return;
+            }
+            $counter.text(currentLength + ' / ' + maxLength);
+        }
+
         function markAckRequiredField(input) {
             var trimmedValue = $.trim($(input).val() || '');
             $(input).val(trimmedValue);
+            updateAckCharCounter(input);
             if (trimmedValue === '') {
                 input.setCustomValidity(getAckRequiredFieldMessage(input.name));
+                return false;
+            }
+            var maxLength = parseInt(input.getAttribute('maxlength'), 10);
+            if (!isNaN(maxLength) && trimmedValue.length > maxLength) {
+                input.setCustomValidity(getAckLengthMessage(input.name, maxLength));
                 return false;
             }
             input.setCustomValidity('');
@@ -794,11 +865,15 @@ $ackToggleText = function ($text) {
 
         $('#userAcknowledgementForm').on('input', 'input, textarea', function() {
             this.setCustomValidity('');
+            updateAckCharCounter(this);
         });
         $('#userAcknowledgementForm').on('submit', function(event) {
             if (!validateAckRequiredForm(this)) {
                 event.preventDefault();
             }
+        });
+        $('#userAcknowledgementForm').find('[name="acknowlegment_title"], [name="acknowlegment_button_title"]').each(function() {
+            updateAckCharCounter(this);
         });
 
         function getAckExcelCellText(data, node) {
@@ -945,6 +1020,55 @@ $ackToggleText = function ($text) {
             });
         });
 
+        function getAckDeleteUrl(acknowledgementId) {
+            return site_url + 'admin/user/acknowledgement/delete?acknowledgement_id=' + encodeURIComponent(acknowledgementId);
+        }
+
+        function getAckDeleteMessage(title) {
+            if (title !== '') {
+                return 'This will delete "' + title + '". This action cannot be undone from the list.';
+            }
+            return 'This will delete the selected consent.';
+        }
+
+        function goToAckDelete(acknowledgementId) {
+            window.location.href = getAckDeleteUrl(acknowledgementId);
+        }
+
+        $(document).off('click.ackDelete').on('click.ackDelete', '.ack-delete-btn', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            var $btn = $(this);
+            var acknowledgementId = $btn.attr('data-id');
+            var title = $.trim($btn.attr('data-title') || '');
+            if (!acknowledgementId) {
+                return;
+            }
+            $('.dropdown-menu.show').removeClass('show');
+            $('.dropdown.show').removeClass('show');
+            if (typeof Swal === 'undefined') {
+                if (window.confirm(getAckDeleteMessage(title))) {
+                    goToAckDelete(acknowledgementId);
+                }
+                return;
+            }
+            Swal.fire({
+                title: 'Delete this consent?',
+                text: getAckDeleteMessage(title),
+                icon: 'warning',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DC2626',
+                cancelButtonColor: '#64748B',
+                confirmButtonText: 'Delete',
+                cancelButtonText: 'Cancel'
+            }).then(function(result) {
+                if (result.value === true || result.isConfirmed === true) {
+                    goToAckDelete(acknowledgementId);
+                }
+            });
+        });
+
         $('#sample_1').on('change', '.acknowledgement_status_change', function(event) {
             var $this = $(event.target);
             var state = event.target.checked;
@@ -995,7 +1119,7 @@ $ackToggleText = function ($text) {
         }
 
         function syncAckPreviewButton() {
-            var isBlocked = !canCloseAckPreviewWithoutCheck() && !$('#ackPreviewCheckbox').is(':checked');
+            var isBlocked = !$('#ackPreviewCheckbox').is(':checked');
             $('#ackPreviewSubmit').toggleClass('is-disabled', isBlocked);
             $('#ackPreviewSubmit').attr('aria-disabled', isBlocked ? 'true' : 'false');
         }
