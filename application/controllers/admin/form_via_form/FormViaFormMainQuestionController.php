@@ -5947,6 +5947,12 @@ class FormViaFormMainQuestionController extends CI_Controller
         die;
     }
 
+    //@mitesh@17092026#PqcsLegendsEofMerge - EOF is empty merged row A:U (template), not A:{highestDataColumn}
+    private function isPqcsLegendsEndMergedRow($worksheet, $row)
+    {
+        return array_key_exists('A' . $row . ':U' . $row, $worksheet->getMergeCells());
+    }
+
     public function processExcel()
     {
         /*
@@ -6069,22 +6075,23 @@ class FormViaFormMainQuestionController extends CI_Controller
                     //break; // Exit the loop if column K value is blank
                 }
 
-                $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
-                //log_message('error',"Outer - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
+                //@mitesh@17092026#PqcsLegendsEofMerge - stop at empty merged A:U (template EOF), ignore extra sheet columns
+                $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                //log_message('error',"Outer - Checking merged row for = ".'A'.$row.':U'.$row);
                 if($isMerged)
                 {
-                    //log_message('error',"Outer - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
+                    //log_message('error',"Outer - breaking for = ".'A'.$row.':U'.$row);    
                     break;
                 }
 
                 // validation to check complaint handling date
                 for ($row1 = $row; $row1 <= $highestRow; $row1++) {
 
-                    //log_message('error',"Inner - Checking merged row for = ".'A'.$row1.':'.$highestColumn.$row1);
-                    $isMerged = array_key_exists('A'.$row1.':'.$highestColumn.$row1, $worksheet->getMergeCells());
+                    //log_message('error',"Inner - Checking merged row for = ".'A'.$row1.':U'.$row1);
+                    $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row1);
                     if($isMerged)
                     {
-                        //log_message('error',"Inner - Breaking for = ".'A'.$row1.':'.$highestColumn.$row1);
+                        //log_message('error',"Inner - Breaking for = ".'A'.$row1.':U'.$row1);
                         break;
                     }
                     // echo "<pre>";
@@ -6921,11 +6928,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
                         
-                        $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
-                        //log_message('error',"Chunk - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
+                        //@mitesh@17092026#PqcsLegendsEofMerge
+                        $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                        //log_message('error',"Chunk - Checking merged row for = ".'A'.$row.':U'.$row);
                         if($isMerged)
                         {
-                            //log_message('error',"Chunk - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
+                            //log_message('error',"Chunk - breaking for = ".'A'.$row.':U'.$row);    
                             break;
                         }
                         
@@ -7035,11 +7043,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
                         
-                        $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
-                        //log_message('error',"Chunk Part 2 - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
+                        //@mitesh@17092026#PqcsLegendsEofMerge
+                        $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                        //log_message('error',"Chunk Part 2 - Checking merged row for = ".'A'.$row.':U'.$row);
                         if($isMerged)
                         {
-                            //log_message('error',"Chunk Part 2 - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
+                            //log_message('error',"Chunk Part 2 - breaking for = ".'A'.$row.':U'.$row);    
                             break;
                         }
                         
