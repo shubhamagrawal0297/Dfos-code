@@ -1598,23 +1598,26 @@ class CompanyController extends CI_Controller {
     }
 
     public function userAcknowledgementAdd(){
-        $payload = $this->buildUserAcknowledgementPayload();
-        if ($payload === null) {
-            $this->session->set_flashdata('error', 'Acknowledgement title is required.');
+        $fields = $this->getTrimmedUserAcknowledgementFields();
+        $validationError = $this->getUserAcknowledgementFieldError($fields);
+        if ($validationError !== '') {
+            $this->session->set_flashdata('error', $validationError);
             redirect("admin/user/acknowledgement/list", 'refresh');
             return;
         }
 
+        $payload = $this->buildUserAcknowledgementPayload($fields);
+
         $acknowledgement_id = $this->input->post('acknowledgement_id');
         if (!empty($acknowledgement_id)) {
             $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, $payload);
-            $this->session->set_flashdata('success', 'Updated Successfully.');
+            $this->session->set_flashdata('success', 'Consent Updated Successfully.');
         } else {
             $payload['created_at'] = CURRENT_DATETIME;
             $payload['deleted_at'] = '0000-00-00 00:00:00';
             $payload['acknowlegment_status'] = 0;
             $this->Sitefunction->insertData("user_acknowledgement", $payload);
-            $this->session->set_flashdata('success', 'Added Successfully.');
+            $this->session->set_flashdata('success', 'Consent Added Successfully.');
         }
         redirect("admin/user/acknowledgement/list", 'refresh');
     }
@@ -1646,11 +1649,22 @@ class CompanyController extends CI_Controller {
             return;
         }
 
-        $this->archiveOtherAcknowledgements($acknowledgement_id);
+        $validationError = $this->getUserAcknowledgementFieldError(
+            $this->getUserAcknowledgementFieldsFromRow($row)
+        );
+        if ($validationError !== '') {
+            echo json_encode(array(
+                'status' => false,
+                'message' => 'Cannot launch this consent. ' . $validationError
+            ));
+            return;
+        }
+
         $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, array(
             "acknowlegment_status" => 1,
             "updated_at" => CURRENT_DATETIME,
         ));
+        $this->archiveOtherAcknowledgements($acknowledgement_id);
         echo json_encode(array('status' => true));
     }
 
@@ -1696,19 +1710,54 @@ class CompanyController extends CI_Controller {
         redirect("admin/user/acknowledgement/list", 'refresh');
     }
 
-    private function buildUserAcknowledgementPayload(){
-        $title = trim((string) $this->input->post('acknowlegment_title'));
-        if ($title === '') {
-            return null;
-        }
-
-        $button_title = trim((string) $this->input->post('acknowlegment_button_title'));
-
+    private function getTrimmedUserAcknowledgementFields(){
         return array(
-            "acknowlegment_title" => $title,
-            "acknowlegment_description" => $this->input->post('acknowlegment_description'),
-            "acknowlegment_checkbox_title" => $this->input->post('acknowlegment_checkbox_title'),
-            "acknowlegment_button_title" => ($button_title === '') ? null : $button_title,
+            'title' => $this->getRawAcknowledgementPost('acknowlegment_title'),
+            'description' => $this->getRawAcknowledgementPost('acknowlegment_description'),
+            'checkbox_title' => $this->getRawAcknowledgementPost('acknowlegment_checkbox_title'),
+            'button_title' => $this->getRawAcknowledgementPost('acknowlegment_button_title'),
+        );
+    }
+
+    private function getRawAcknowledgementPost($fieldName){
+        return trim((string) $this->input->post($fieldName, FALSE));
+    }
+
+    private function getUserAcknowledgementFieldsFromRow($row){
+        return array(
+            'title' => trim((string) $row->acknowlegment_title),
+            'description' => trim((string) $row->acknowlegment_description),
+            'checkbox_title' => trim((string) $row->acknowlegment_checkbox_title),
+            'button_title' => trim((string) $row->acknowlegment_button_title),
+        );
+    }
+
+    private function getUserAcknowledgementFieldError($fields){
+        $messages = array();
+        if ($fields['title'] === '') {
+            $messages[] = 'Acknowledgement title is required.';
+        }
+        if ($fields['description'] === '') {
+            $messages[] = 'Acknowledgement description is required.';
+        }
+        if ($fields['checkbox_title'] === '') {
+            $messages[] = 'Acknowledgement checkbox title is required.';
+        }
+        if ($fields['button_title'] === '') {
+            $messages[] = 'Acknowledgement button title is required.';
+        }
+        if (empty($messages)) {
+            return '';
+        }
+        return implode(' ', $messages);
+    }
+
+    private function buildUserAcknowledgementPayload($fields){
+        return array(
+            "acknowlegment_title" => $fields['title'],
+            "acknowlegment_description" => $fields['description'],
+            "acknowlegment_checkbox_title" => $fields['checkbox_title'],
+            "acknowlegment_button_title" => $fields['button_title'],
             "updated_at" => CURRENT_DATETIME,
         );
     }

@@ -590,7 +590,7 @@ $ackToggleText = function ($text) {
 
             <div class="m-portlet m-portlet--tab add-acknowledgement-card">
                 <?php $this->load->view("layout/flash_messages"); ?>
-                <form class="m-login__form m-form" action="<?= site_url(); ?>admin/user/acknowledgement/add" method="post">
+                <form class="m-login__form m-form" id="userAcknowledgementForm" action="<?= site_url(); ?>admin/user/acknowledgement/add" method="post">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <?php if ($is_edit) { ?>
                     <input type="hidden" name="acknowledgement_id" value="<?= (int) $acknowledgement_id; ?>">
@@ -600,13 +600,13 @@ $ackToggleText = function ($text) {
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>Consent Title <span class="required-star">*</span></label>
-                                    <input class="form-control m-input" type="text" placeholder="Consent title" name="acknowlegment_title" value="<?= htmlspecialchars($form_title, ENT_QUOTES, 'UTF-8'); ?>" required>
+                                    <input class="form-control m-input" type="text" placeholder="Consent title" name="acknowlegment_title" value="<?= htmlspecialchars($form_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Consent title is required.">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>Checkbox Title <span class="required-star">*</span></label>
-                                    <input class="form-control m-input" type="text" placeholder="Checkbox title" name="acknowlegment_checkbox_title" value="<?= htmlspecialchars($form_checkbox_title, ENT_QUOTES, 'UTF-8'); ?>" required>
+                                    <input class="form-control m-input" type="text" placeholder="Checkbox title" name="acknowlegment_checkbox_title" value="<?= htmlspecialchars($form_checkbox_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Checkbox title is required.">
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -618,7 +618,7 @@ $ackToggleText = function ($text) {
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>Button Title <span class="required-star">*</span></label>
-                                    <input class="form-control m-input" type="text" placeholder="Button title" name="acknowlegment_button_title" maxlength="255" value="<?= htmlspecialchars($form_button_title, ENT_QUOTES, 'UTF-8'); ?>" required>
+                                    <input class="form-control m-input" type="text" placeholder="Button title" name="acknowlegment_button_title" maxlength="255" value="<?= htmlspecialchars($form_button_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Button title is required.">
                                 </div>
                             </div>
                         </div>
@@ -746,6 +746,61 @@ $ackToggleText = function ($text) {
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
     $(document).ready(function(){
+        function getAckRequiredFieldMessage(fieldName) {
+            var messages = {
+                acknowlegment_title: 'Consent title is required.',
+                acknowlegment_description: 'Consent description is required.',
+                acknowlegment_checkbox_title: 'Checkbox title is required.',
+                acknowlegment_button_title: 'Button title is required.'
+            };
+            return messages[fieldName] || 'This field is required.';
+        }
+
+        function markAckRequiredField(input) {
+            var trimmedValue = $.trim($(input).val() || '');
+            $(input).val(trimmedValue);
+            if (trimmedValue === '') {
+                input.setCustomValidity(getAckRequiredFieldMessage(input.name));
+                return false;
+            }
+            input.setCustomValidity('');
+            return true;
+        }
+
+        function validateAckRequiredForm(form) {
+            var requiredNames = [
+                'acknowlegment_title',
+                'acknowlegment_description',
+                'acknowlegment_checkbox_title',
+                'acknowlegment_button_title'
+            ];
+            var firstInvalid = null;
+            var i;
+            for (i = 0; i < requiredNames.length; i++) {
+                var input = form.elements[requiredNames[i]];
+                if (!input) {
+                    continue;
+                }
+                if (!markAckRequiredField(input) && firstInvalid === null) {
+                    firstInvalid = input;
+                }
+            }
+            if (firstInvalid !== null) {
+                firstInvalid.reportValidity();
+                return false;
+            }
+            return true;
+        }
+
+        $('#userAcknowledgementForm').on('input', 'input, textarea', function() {
+            this.setCustomValidity('');
+        });
+        $('#userAcknowledgementForm').on('submit', function(event) {
+            if (!validateAckRequiredForm(this)) {
+                event.preventDefault();
+            }
+        });
+
         function getAckExcelCellText(data, node) {
             var $full = $(node).find('.ack-text-full');
             if ($full.length) {

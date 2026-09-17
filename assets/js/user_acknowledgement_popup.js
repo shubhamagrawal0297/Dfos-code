@@ -17,8 +17,11 @@
         return;
     }
 
-    function escapeHtml(value) {
-        return $('<div>').text(value == null ? '' : String(value)).html();
+    function ackDisplayText(value) {
+        if (value === null || typeof value === 'undefined') {
+            return '';
+        }
+        return String(value);
     }
 
     function ackHeaders() {
@@ -108,10 +111,10 @@
             return;
         }
 
-        $title.html(escapeHtml(row.acknowlegment_title));
-        $desc.html(escapeHtml(row.acknowlegment_description));
-        $checkboxLabel.html(escapeHtml(row.acknowlegment_checkbox_title || 'I acknowledge that I have read this notice.'));
-        $submit.text(row.acknowlegment_button_title ? String(row.acknowlegment_button_title) : 'Continue');
+        $title.text(ackDisplayText(row.acknowlegment_title));
+        $desc.text(ackDisplayText(row.acknowlegment_description));
+        $checkboxLabel.text(ackDisplayText(row.acknowlegment_checkbox_title) || 'I acknowledge that I have read this notice.');
+        $submit.text(ackDisplayText(row.acknowlegment_button_title) || 'Continue');
         $checkbox.prop('checked', false);
         isSubmitting = false;
         syncSubmitButton();
