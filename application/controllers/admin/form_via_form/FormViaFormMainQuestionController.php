@@ -5662,6 +5662,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         //@mitesh@05022026#AllowScpUserToUploadPQCSExcel - Query suggested by Shivam Rastogi to get scp user against selected module
         if($_SERVER['HTTP_HOST'] == HERO_URL){
             echo $module_id;
+            //@mitesh@17092026#ScpMappingSkipDeleted - ignore soft-deleted answers; use latest active mapping
             $getScpUser = $this->db->query("SELECT 
                                         t.fvf_main_audit_id,
                                         t.module_id,
@@ -5677,10 +5678,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                                             MAX(CASE WHEN f.fvf_main_field_id = 5450823 THEN f.fvf_main_field_option_id END) AS scp2_user_id
                                         FROM form_via_form_main_audit_answers f 
                                         WHERE f.fvf_main_form_id = 75656
+                                        AND f.deleted_at = '0000-00-00 00:00:00'
                                         GROUP BY f.fvf_main_audit_id
                                     ) t
                                     LEFT JOIN users u ON u.user_id = t.scp1_user_id
-                                    WHERE t.module_id = $module_id")->row();
+                                    WHERE t.module_id = {$module_id}
+                                    AND t.scp1_user_id IS NOT NULL
+                                    ORDER BY t.fvf_main_audit_id DESC
+                                    LIMIT 1")->row();
             $data['scp_user_data'] = $getScpUser;  
             if(!empty($getScpUser) && $getScpUser->scp1_user_id == $this->user_id)
             {
