@@ -10427,13 +10427,27 @@ class FormViaFormMainQuestionController extends CI_Controller
     //@mitesh@20012026#PQCS_Material_Vendor_validation
     public function validatePQCSMaterialVendor($worksheet,$fvf_main_form_id,$fvf_main_form_name)
     {
+        //@mitesh@18092026#PqcsPartNameMatch - use DB form name (authoritative) so POST encoding cannot alter special chars
+        $formRow = $this->db->select('fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', (int) $fvf_main_form_id)
+            ->get()
+            ->row();
+        if ($formRow && isset($formRow->fvf_main_form_name) && $formRow->fvf_main_form_name !== '') {
+            $fvf_main_form_name = $formRow->fvf_main_form_name;
+        }
+
         $cellAddress = 'B3';
-        $partNumberCellValue = trim($worksheet->getCell($cellAddress)->getValue());
+        $partNumberCellValue = trim($this->pqcsExcelCellPlainText($worksheet, $cellAddress));
         $partNumbers = array_map('trim', explode(',', $partNumberCellValue)); //B3 value could be comma seperated
 
         $cellAddress = 'B2';
-        $partNameCellValue = trim($worksheet->getCell($cellAddress)->getValue());
+        $partNameCellValue = trim($this->pqcsExcelCellPlainText($worksheet, $cellAddress));
         $partNames = array_map('trim', explode(',', $partNameCellValue)); //B2 value could be comma seperated
+        //@mitesh@18092026#PqcsPartNameComma - also keep full B2 when it contains commas (single part name like RACE,(STRG.TOP) BALL)
+        if ($partNameCellValue !== '' && strpos($partNameCellValue, ',') !== false) {
+            $partNames[] = $partNameCellValue;
+        }
 
         $parts = explode("_",$fvf_main_form_name);
 
@@ -10456,12 +10470,12 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         if(isset($parts[3]) && $parts[3] != "")
         {
-            $partName = preg_replace('/\s+/', '', trim($parts[3]));
+            //@mitesh@18092026#PqcsPartNameMatch - compare normalized keys so punctuation/spacing variants of the same part still match
+            $partName = $this->normalizePqcsPartNameForCompare($parts[3]);
 
             foreach($partNames as $partNameVal)
             {
-                $partNameVal = preg_replace('/\s+/', '', trim($partNameVal));
-                if($partNameVal == $partName)
+                if($this->normalizePqcsPartNameForCompare($partNameVal) === $partName)
                 {
                     $partNameMatched = true;
                 }   
@@ -10508,6 +10522,28 @@ class FormViaFormMainQuestionController extends CI_Controller
             // exit;
             $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
         }   
+    }
+
+    //@mitesh@18092026#PqcsPartNameMatch
+    private function pqcsExcelCellPlainText($worksheet, $cellAddress)
+    {
+        $value = $worksheet->getCell($cellAddress)->getValue();
+        if ($value instanceof \PhpOffice\PhpSpreadsheet\RichText\RichText) {
+            return $value->getPlainText();
+        }
+        if ($value === null) {
+            return '';
+        }
+        return (string) $value;
+    }
+
+    //@mitesh@18092026#PqcsPartNameMatch - same part may appear as RACE,(STRG.TOP) BALL vs RACE ( STRG.TOP ) BALL
+    private function normalizePqcsPartNameForCompare($name)
+    {
+        $name = trim((string) $name);
+        $name = preg_replace('/\s+/u', '', $name);
+        $name = preg_replace('/[^A-Za-z0-9]/u', '', $name);
+        return strtoupper($name);
     }
 
     //@mitesh@13022026 - Create missing npd pqcs forms
