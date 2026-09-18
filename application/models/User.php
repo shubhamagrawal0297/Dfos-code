@@ -740,6 +740,37 @@ class User extends CI_Model
         return $token;
     }
 
+    /**
+     * IT Admin: one active session per email — clear JWT and push tokens on all company rows.
+     */
+    public function invalidateItAdminSessionsByEmail($email)
+    {
+        if (empty($email)) {
+            return;
+        }
+
+        $this->db->where('email', $email)
+                 ->where('user_role', 7)
+                 ->where('deleted_at', '0000-00-00 00:00:00')
+                 ->update('users', [
+                     'Authorization'  => '',
+                     'device_android' => '',
+                     'device_iphone'  => '',
+                 ]);
+    }
+
+    /**
+     * IT Admin login: clear existing sessions on all company rows before issuing a new token.
+     */
+    public function clearItAdminSessionsBeforeLogin($userData)
+    {
+        if (empty($userData->email) || (int) ($userData->user_role ?? 0) !== 7) {
+            return;
+        }
+
+        $this->invalidateItAdminSessionsByEmail($userData->email);
+    }
+
     public function validateIsWebViewCall($arg)
     {
         $is_web_view = $this->session->userdata("is_user_logged_in")['is_web_view'];
