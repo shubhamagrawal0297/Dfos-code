@@ -212,7 +212,8 @@ Class FormViaFormMainModel extends CI_Model
 
         //@kiran@19062024 - Feature: Show only approved checksheets for performing an audit in the app
         //@nilesh - Also show UAT (status 15) forms in My Forms list
-        $query .= " AND workflow_approve_status IN (1, 15) ";
+        // @Nilesh@17092026#UATStatus - Show only approved forms in My Forms list remove // UaT (1,15)
+        $query .= " AND workflow_approve_status IN (1) ";
         //End
 
         $query .=" ORDER BY fv.created_at DESC";
@@ -283,6 +284,9 @@ Class FormViaFormMainModel extends CI_Model
                     $value->fvf_section_id = $sectionData->fvf_section_id;
                 endif;
             }
+
+            // @Nilesh@17092026#UATStatus - Remove workflow_approve_status from the result
+            unset($value->workflow_approve_status);
 
             $data[] = $value;
             
@@ -3578,5 +3582,36 @@ Class FormViaFormMainModel extends CI_Model
             ->result();
     }
     //end@kiran@07042026
+
+    //@mitesh@16092026#MismatchPqcsViewReport - shared PQCS bold report URLs (same as MainQuestionController)
+    public function pqcsStaticReports($arg)
+    {
+        $auditId = $arg['auditId'];
+        $fvf_main_form_id = $arg['fvf_main_form_id'];
+        $heroUrl = HERO_URL;
+        $boldReportSite1URL = "https://xreport.dfos.co/reporting/site/site1";
+        $heroUrl .= strpos($_SERVER['REQUEST_URI'], 'hero_qa') ? '/hero_qa' : '/dfos';
+
+        if ($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com') {
+            $boldReportSite1URL = "https://dfosreport.heromotocorp.com/reporting/site/site1";
+
+            return [
+                "npd_pqcs1" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/84cc1323-11f3-4560-95e2-85b08b545508/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
+                "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/f363e469-ae77-4bfb-b4d5-a0fd19d8db21/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
+                "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/052d12fb-52e5-4b9f-9344-447f0984e069/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
+                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/e9724f89-7d43-4b18-bb0f-5b5307542b37/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
+                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/142581cb-683a-44ba-b785-ca700e486618/Hero_moto_corp/pqcs_combined_live?detail={$fvf_main_form_id}"
+            ];
+        }
+
+        return [
+            "npd_pqcs1" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
+            "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
+            "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
+            "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
+            "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/142581cb-683a-44ba-b785-ca700e486618/Hero_moto_corp/pqcs_combined_live?detail={$fvf_main_form_id}"
+        ];
+    }
+    //end@mitesh@16092026
 }
 ?> 

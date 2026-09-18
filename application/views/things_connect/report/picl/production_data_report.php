@@ -841,6 +841,56 @@ $this->load->view("layout/header");
 		$wrapper.children('.dataTables_paginate').appendTo($footer);
 	}
 
+	function parseLossTimeToSeconds(timeStr) {
+		if (timeStr == null || timeStr === '') {
+			return 0;
+		}
+		var parts = String(timeStr).trim().split(':');
+		if (parts.length < 3) {
+			return 0;
+		}
+		var hours = parseInt(parts[0], 10) || 0;
+		var minutes = parseInt(parts[1], 10) || 0;
+		var seconds = parseFloat(parts[2]) || 0;
+		return Math.round((hours * 3600) + (minutes * 60) + seconds);
+	}
+
+	function formatSecondsAsLossTime(totalSeconds) {
+		totalSeconds = Math.round(Number(totalSeconds) || 0);
+		if (totalSeconds < 0) {
+			totalSeconds = 0;
+		}
+		var hours = Math.floor(totalSeconds / 3600);
+		var minutes = Math.floor((totalSeconds % 3600) / 60);
+		var seconds = totalSeconds % 60;
+		return String(hours).padStart(2, '0') + ':' +
+			String(minutes).padStart(2, '0') + ':' +
+			String(seconds).padStart(2, '0');
+	}
+
+	function updateTotalLossTimeFooter(api, rows, columnIndex) {
+		if (!api) {
+			return;
+		}
+		var totalSeconds = 0;
+		var i;
+		var rowCount = rows && rows.length ? rows.length : 0;
+		for (i = 0; i < rowCount; i++) {
+			totalSeconds += parseLossTimeToSeconds(rows[i] ? rows[i].loss_time : '');
+		}
+		var html = formatSecondsAsLossTime(totalSeconds);
+		$(api.column(columnIndex).footer()).html(html);
+		$(api.table().container()).find('.dataTables_scrollFootInner tfoot tr:first th').eq(columnIndex).html(html);
+	}
+
+	function refreshTotalLossTimeFooter(tableSelector, columnIndex) {
+		if (!$.fn.dataTable.isDataTable(tableSelector)) {
+			return;
+		}
+		var api = $(tableSelector).DataTable();
+		updateTotalLossTimeFooter(api, api.rows({ page: 'current' }).data(), columnIndex);
+	}
+
 	function initLineSelect2() {
 		var $line = $('#line_id');
 		if (!$line.length) {
@@ -1079,6 +1129,7 @@ $this->load->view("layout/header");
 					setupSfDtToolbar();
 					if ($.fn.dataTable.isDataTable('#sample_1')) {
 						$('#sample_1').DataTable().columns.adjust();
+						refreshTotalLossTimeFooter('#sample_1', 8);
 					}
 				}
 			},
@@ -1112,36 +1163,8 @@ $this->load->view("layout/header");
 					}
 				}
 			],
-			footerCallback: function(row, data, start, end, display) {
-				var api = this.api();
-
-				var timeToSeconds = function(timeStr) {
-					if (!timeStr || typeof timeStr !== 'string') return 0;
-					var parts = timeStr.split(':');
-					if (parts.length < 3) return 0;
-					var hours = parseInt(parts[0], 10) || 0;
-					var minutes = parseInt(parts[1], 10) || 0;
-					var seconds = parseInt(parts[2], 10) || 0;
-					return (hours * 3600) + (minutes * 60) + seconds;
-				};
-
-				var secondsToTime = function(totalSeconds) {
-					var hours = Math.floor(totalSeconds / 3600);
-					var minutes = Math.floor((totalSeconds % 3600) / 60);
-					var seconds = totalSeconds % 60;
-					return hours.toString().padStart(2, '0') + ':' +
-						minutes.toString().padStart(2, '0') + ':' +
-						seconds.toString().padStart(2, '0');
-				};
-
-				var totalSeconds = api
-					.column(8, { page: 'current' })
-					.data()
-					.reduce(function(accumulator, currentValue) {
-						return accumulator + timeToSeconds(currentValue);
-					}, 0);
-
-				$(api.column(8).footer()).html(secondsToTime(totalSeconds));
+			footerCallback: function(row, data) {
+				updateTotalLossTimeFooter(this.api(), data || [], 8);
 			},
 			initComplete: function() {
 				wrapSfDtDataTableFooter('#sample_1');
@@ -1152,11 +1175,13 @@ $this->load->view("layout/header");
 					setupSfDtToolbar();
 					if ($.fn.dataTable.isDataTable('#sample_1')) {
 						$('#sample_1').DataTable().columns.adjust();
+						refreshTotalLossTimeFooter('#sample_1', 8);
 					}
 				}, 50);
 			},
 			drawCallback: function() {
 				wrapSfDtDataTableFooter('#sample_1');
+				refreshTotalLossTimeFooter('#sample_1', 8);
 				if (!$('.sf-dt-page .sf-flow-table-area').hasClass('is-loading')) {
 					setupSfDtToolbar();
 				}

@@ -4567,7 +4567,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
-            $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+            //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+            $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); // Last column with data
 
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
@@ -5661,6 +5662,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         //@mitesh@05022026#AllowScpUserToUploadPQCSExcel - Query suggested by Shivam Rastogi to get scp user against selected module
         if($_SERVER['HTTP_HOST'] == HERO_URL){
             echo $module_id;
+            //@mitesh@17092026#ScpMappingSkipDeleted - ignore soft-deleted answers; use latest active mapping
             $getScpUser = $this->db->query("SELECT 
                                         t.fvf_main_audit_id,
                                         t.module_id,
@@ -5676,10 +5678,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                                             MAX(CASE WHEN f.fvf_main_field_id = 5450823 THEN f.fvf_main_field_option_id END) AS scp2_user_id
                                         FROM form_via_form_main_audit_answers f 
                                         WHERE f.fvf_main_form_id = 75656
+                                        AND f.deleted_at = '0000-00-00 00:00:00'
                                         GROUP BY f.fvf_main_audit_id
                                     ) t
                                     LEFT JOIN users u ON u.user_id = t.scp1_user_id
-                                    WHERE t.module_id = $module_id")->row();
+                                    WHERE t.module_id = {$module_id}
+                                    AND t.scp1_user_id IS NOT NULL
+                                    ORDER BY t.fvf_main_audit_id DESC
+                                    LIMIT 1")->row();
             $data['scp_user_data'] = $getScpUser;  
             if(!empty($getScpUser) && $getScpUser->scp1_user_id == $this->user_id)
             {
@@ -5801,40 +5807,98 @@ class FormViaFormMainQuestionController extends CI_Controller
         // }
     }
 
+    //@mitesh@16092026#MismatchPqcsViewReport - view/download only (no upload/delete); same report/file URLs as upload_excel_new
+    function viewMismatchPqcs($formId)
+    {
+        $isAdmin = $this->User->checkModuleAdmin();
+        if (!$isAdmin) {
+            show_error('Access Denied', 403);
+            die;
+        }
+
+        $this->UrlAccessModel->validateFormAccess($formId, 'mismatch_pqcs_view');
+
+        $formId = (int) $formId;
+        $form_via_form_main_form = $this->db->query("SELECT * FROM form_via_form_main_forms WHERE fvf_main_form_id = {$formId}")->row();
+        if (!$form_via_form_main_form) {
+            show_404();
+            return;
+        }
+
+        if ((int) $form_via_form_main_form->module_id !== (int) $this->module_id) {
+            $redirectionUrl = ($this->selected_theme == 2) ? 'admin/dashboard/new?clear=1' : 'admin/dashboard?clear=1';
+            redirect(site_url($redirectionUrl));
+            return;
+        }
+
+        $cloneRef = (int) $form_via_form_main_form->clone_reference_id;
+        if ($cloneRef <= 0) {
+            show_404();
+            return;
+        }
+        $refForm = $this->db->select('fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', $cloneRef)
+            ->get()
+            ->row();
+        if (!$refForm || strcasecmp(trim($refForm->fvf_main_form_name), 'Mismatch PQCS') !== 0) {
+            show_404();
+            return;
+        }
+
+        $module_id = $form_via_form_main_form->module_id;
+        $company_id = $form_via_form_main_form->company_id;
+
+        $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $formId . "' and is_informationform='1' order by fvf_main_form_id desc limit 1)")->result();
+        $linkedFormID = !empty($linkedFormResult[0]->fvf_main_form_id) ? $linkedFormResult[0]->fvf_main_form_id : 0;
+        $getAuditCount = 0;
+        $auditId = 0;
+        if ($linkedFormID) {
+            $getAuditCount = $this->db->query("SELECT * FROM form_via_form_main_audits WHERE deleted_at='0000-00-00 00:00:00' AND fvf_main_form_id='" . $linkedFormID . "'")->num_rows();
+            $getAuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $linkedFormID . "' AND deleted_at = '0000-00-00 00:00:00'")->result();
+            $auditId = !empty($getAuditId[0]->fvf_main_audit_id) ? $getAuditId[0]->fvf_main_audit_id : 0;
+        }
+
+        if ((int) $getAuditCount <= 0 || !$auditId) {
+            $back = $this->input->get('redirect');
+            redirect($back ? urldecode($back) : site_url('admin/formviaform/gui/flow?reference_form_id=' . $cloneRef));
+            return;
+        }
+
+        $getMainFormAuditCount = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id='" . $formId . "' AND deleted_at = '0000-00-00 00:00:00'")->num_rows();
+        $assignPQCS = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "' )")->result();
+        $modDept = !empty($assignPQCS[0]->module_department) ? $assignPQCS[0]->module_department : 0;
+        $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
+
+        $user = $this->db->query("Select department from users where user_id = " . $this->user_id)->row();
+        $this->department = isset($user->department) ? $user->department : "";
+
+        $data = [
+            'fvf_main_form_id' => $formId,
+            'company_id' => $company_id,
+            'module_id' => $module_id,
+            'auditCount' => $getAuditCount,
+            'mainFormAuditCount' => $getMainFormAuditCount,
+            'auditId' => $auditId,
+            'modDept' => $modDept,
+            'workflowApproveStatus' => $workflowApproveStatus ? $workflowApproveStatus->workflow_approve_status : 0,
+            'department' => $this->department,
+            'form_data' => $form_via_form_main_form,
+            'staticReports' => $this->pqcsStaticReports([
+                'fvf_main_form_id' => $formId,
+                'auditId' => $auditId
+            ])
+        ];
+
+        $this->load->view('form_via_form/main/new/mismatch_pqcs_view', $data);
+    }
+    //end@mitesh@16092026
+
     //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero
     function pqcsStaticReports($arg)
     {
-        $auditId = $arg['auditId'];
-        $fvf_main_form_id = $arg['fvf_main_form_id'];
-        $heroUrl = HERO_URL; // Assuming HERO_URL is defined as a constant
-        $boldReportSite1URL = "https://xreport.dfos.co/reporting/site/site1";
-        $heroUrl.=strpos($_SERVER['REQUEST_URI'], 'hero_qa')?'/hero_qa':'/dfos';
-        // echo current_url();
-        // die;
-        if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
-        {
-            $boldReportSite1URL = "https://dfosreport.heromotocorp.com/reporting/site/site1";
-
-            $reportUrls = [
-                "npd_pqcs1" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/84cc1323-11f3-4560-95e2-85b08b545508/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
-                "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/f363e469-ae77-4bfb-b4d5-a0fd19d8db21/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
-                "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/052d12fb-52e5-4b9f-9344-447f0984e069/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
-                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/e9724f89-7d43-4b18-bb0f-5b5307542b37/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
-                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/142581cb-683a-44ba-b785-ca700e486618/Hero_moto_corp/pqcs_combined_live?detail={$fvf_main_form_id}"                
-            ];
-        }
-        else
-        {
-            $reportUrls = [
-                "npd_pqcs1" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
-                "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
-                "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
-                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
-                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/142581cb-683a-44ba-b785-ca700e486618/Hero_moto_corp/pqcs_combined_live?detail={$fvf_main_form_id}"
-            ];
-        }
-
-        return $reportUrls;
+        //@mitesh@16092026#MismatchPqcsViewReport - reuse shared builder (URLs unchanged)
+        return $this->FormViaFormMainModel->pqcsStaticReports($arg);
     }
     //end@kiran@20112025
 
@@ -5881,6 +5945,12 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         echo json_encode($response);
         die;
+    }
+
+    //@mitesh@17092026#PqcsLegendsEofMerge - EOF is empty merged row A:U (template), not A:{highestDataColumn}
+    private function isPqcsLegendsEndMergedRow($worksheet, $row)
+    {
+        return array_key_exists('A' . $row . ':U' . $row, $worksheet->getMergeCells());
     }
 
     public function processExcel()
@@ -5945,7 +6015,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
             
             if(!empty($worksheet)){
-                $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+                //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+                $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); // Last column with data
             }
 
             // Iterate through columns to find the first filled column
@@ -6004,22 +6075,23 @@ class FormViaFormMainQuestionController extends CI_Controller
                     //break; // Exit the loop if column K value is blank
                 }
 
-                $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
-                //log_message('error',"Outer - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
+                //@mitesh@17092026#PqcsLegendsEofMerge - stop at empty merged A:U (template EOF), ignore extra sheet columns
+                $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                //log_message('error',"Outer - Checking merged row for = ".'A'.$row.':U'.$row);
                 if($isMerged)
                 {
-                    //log_message('error',"Outer - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
+                    //log_message('error',"Outer - breaking for = ".'A'.$row.':U'.$row);    
                     break;
                 }
 
                 // validation to check complaint handling date
                 for ($row1 = $row; $row1 <= $highestRow; $row1++) {
 
-                    //log_message('error',"Inner - Checking merged row for = ".'A'.$row1.':'.$highestColumn.$row1);
-                    $isMerged = array_key_exists('A'.$row1.':'.$highestColumn.$row1, $worksheet->getMergeCells());
+                    //log_message('error',"Inner - Checking merged row for = ".'A'.$row1.':U'.$row1);
+                    $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row1);
                     if($isMerged)
                     {
-                        //log_message('error',"Inner - Breaking for = ".'A'.$row1.':'.$highestColumn.$row1);
+                        //log_message('error',"Inner - Breaking for = ".'A'.$row1.':U'.$row1);
                         break;
                     }
                     // echo "<pre>";
@@ -6856,11 +6928,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
                         
-                        $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
-                        //log_message('error',"Chunk - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
+                        //@mitesh@17092026#PqcsLegendsEofMerge
+                        $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                        //log_message('error',"Chunk - Checking merged row for = ".'A'.$row.':U'.$row);
                         if($isMerged)
                         {
-                            //log_message('error',"Chunk - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
+                            //log_message('error',"Chunk - breaking for = ".'A'.$row.':U'.$row);    
                             break;
                         }
                         
@@ -6970,11 +7043,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
                         
-                        $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
-                        //log_message('error',"Chunk Part 2 - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
+                        //@mitesh@17092026#PqcsLegendsEofMerge
+                        $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                        //log_message('error',"Chunk Part 2 - Checking merged row for = ".'A'.$row.':U'.$row);
                         if($isMerged)
                         {
-                            //log_message('error',"Chunk Part 2 - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
+                            //log_message('error',"Chunk Part 2 - breaking for = ".'A'.$row.':U'.$row);    
                             break;
                         }
                         
@@ -7344,7 +7418,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 exit;
             }
 
-            $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+            //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+            $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); // Last column with data
 
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
@@ -8551,7 +8626,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 exit;
             }
 
-            $highestColumn = $worksheet->getHighestColumn(); //last column with data
+            //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+            $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); //last column with data
 
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);

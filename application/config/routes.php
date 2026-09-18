@@ -3289,6 +3289,7 @@ $route['admin/cron/job/count-bool/to-quarter-table'] = 'admin/settings/cronJob/C
 
 #Mitesh@08April2024
 $route['admin/formviaform/main/field/excel-upload/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/uploadExcel/$1';
+$route['admin/formviaform/main/field/mismatch-pqcs-view/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/viewMismatchPqcs/$1'; //@mitesh@16092026#MismatchPqcsViewReport
 $route['admin/formviaform/main/field/process-excel'] = 'admin/form_via_form/FormViaFormMainQuestionController/processExcel';
 #Mitesh@08April2024
 
@@ -4192,3 +4193,4 @@ $route['admin/formviaform/task-transfer/store'] = 'admin/form_via_form/UserTaskT
 // @Nilesh@08092026## - api for amber production runs
 $route['api/v4/amber/production/runs/new'] = 'api/v4/AmberProductionApiController/productionRunsNew';
 ?>
+
