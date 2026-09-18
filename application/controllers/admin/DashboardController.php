@@ -669,7 +669,7 @@ class DashboardController extends CI_Controller
                 {
                     // Ensure the destination directory exists, or create it
                     if (!is_dir($newImageDir)) {
-                        if (!mkdir($newImageDir, 0777, true)) {
+                        if (!mkdir($newImageDir, DIR_WRITE_MODE, true)) {
                             error_log("Failed to create directory: $newImageDir");
                             die("Error: Unable to create destination directory.");
                         }
@@ -907,7 +907,7 @@ class DashboardController extends CI_Controller
                 {
                     // Ensure the destination directory exists, or create it
                     if (!is_dir($newImageDir)) {
-                        if (!mkdir($newImageDir, 0777, true)) {
+                        if (!mkdir($newImageDir, DIR_WRITE_MODE, true)) {
                             error_log("Failed to create directory: $newImageDir");
                             die("Error: Unable to create destination directory.");
                         }

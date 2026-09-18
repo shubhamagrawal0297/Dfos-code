@@ -260,7 +260,7 @@ class ImageUpload extends CI_Model
             $month = date('m', strtotime($date));
             $upload_path = $upload_path . $year . '/' . $month . '/';
             // if (!is_dir($upload_path)) {
-            //     if (mkdir($upload_path, 0777, true)) {
+            //     if (mkdir($upload_path, DIR_WRITE_MODE, true)) {
             //         echo "Directory created successfully";
             //     } else {
             //         echo "Failed to create directory";
@@ -269,12 +269,12 @@ class ImageUpload extends CI_Model
             //     echo "Directory already exists";
             // }
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         else :
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         endif;
@@ -342,12 +342,12 @@ class ImageUpload extends CI_Model
             $month = date('m', strtotime($date));
             $upload_path = $upload_path . $year . '/' . $month . '/';
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         else :
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         endif;
@@ -429,12 +429,12 @@ class ImageUpload extends CI_Model
             $month = date('m', strtotime($date));
             $upload_path = $upload_path . $year . '/' . $month . '/';
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         else :
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         endif;
@@ -662,7 +662,7 @@ class ImageUpload extends CI_Model
         $oldImagePath = ANSWER_IMAGE_PATH . $img_name;
         if (file_exists($oldImagePath)) :
             if (!is_dir($actual_path)) {
-                mkdir($actual_path, 0777, true);
+                mkdir($actual_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($actual_path);
             }
             $newImagePath = $actual_path . $img;

@@ -493,7 +493,7 @@ if ($mainform_data->is_secondary == 1) {
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/j9query.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script>
     <script>
         $(document).ready(function() {
             $('#upload_form').on('submit', function(e) {

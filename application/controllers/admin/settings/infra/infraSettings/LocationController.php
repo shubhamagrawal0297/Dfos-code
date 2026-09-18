@@ -809,7 +809,7 @@ class LocationController extends CI_Controller
         if (isset($_FILES['resource_photo']) && $_FILES['resource_photo'] != '' && $_FILES['resource_photo']['name'] != '') {
             $upload_path = 'uploads/resource/resource_photo/';
             if (!file_exists($upload_path)) {
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
             }
             $this->load->model("ImageUpload");
             $update_data['resource_photo'] = $this->ImageUpload->file_upload($upload_path, 'resource_photo');
@@ -817,7 +817,7 @@ class LocationController extends CI_Controller
         if (isset($_FILES['attached_invoice']) && $_FILES['attached_invoice'] != '' && $_FILES['attached_invoice']['name'] != '') {
             $upload_path = 'uploads/resource/attached_invoice/';
             if (!file_exists($upload_path)) {
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
             }
             $this->load->model("ImageUpload");
             $update_data['attached_invoice'] = $this->ImageUpload->file_upload($upload_path, 'attached_invoice');
@@ -826,7 +826,7 @@ class LocationController extends CI_Controller
         if (isset($_FILES['attached_asset_img']) && $_FILES['attached_asset_img'] != '' && $_FILES['attached_asset_img']['name'] != '') {
             $upload_path = 'uploads/resource/attached_invoice/';
             if (!file_exists($upload_path)) {
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
             }
             $this->load->model("ImageUpload");
             $update_data['attached_asset_img'] = $this->ImageUpload->file_upload($upload_path, 'attached_asset_img');
@@ -836,7 +836,7 @@ class LocationController extends CI_Controller
         if (isset($_FILES['attached_data_file']) && $_FILES['attached_data_file'] != '' && $_FILES['attached_data_file']['name'] != '') {
             $upload_path = 'uploads/resource/attached_invoice/';
             if (!file_exists($upload_path)) {
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
             }
             $this->load->model("ImageUpload");
             $update_data['attached_data_file'] = $this->ImageUpload->file_upload($upload_path, 'attached_data_file');
@@ -845,7 +845,7 @@ class LocationController extends CI_Controller
         if (isset($_FILES['flow_file']) && $_FILES['flow_file'] != '' && $_FILES['flow_file']['name'] != '') {
             $upload_path = 'uploads/resource/flowFile/';
             if (!file_exists($upload_path)) {
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
             }
             $this->load->model("ImageUpload");
             $update_data['flow_file'] = $this->ImageUpload->file_upload($upload_path, 'flow_file');
@@ -853,7 +853,7 @@ class LocationController extends CI_Controller
         if (isset($_FILES['ivm_flow_file']) && $_FILES['ivm_flow_file'] != '' && $_FILES['ivm_flow_file']['name'] != '') {
             $upload_path = 'uploads/resource/flowFile/';
             if (!file_exists($upload_path)) {
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
             }
             $this->load->model("ImageUpload");
             $update_data['ivm_flow_file'] = $this->ImageUpload->file_upload($upload_path, 'ivm_flow_file');
@@ -861,7 +861,7 @@ class LocationController extends CI_Controller
         if (isset($_FILES['attached_calibration_certificate_file']) && $_FILES['attached_calibration_certificate_file'] != '' && $_FILES['attached_calibration_certificate_file']['name'] != '') {
             $upload_path = 'uploads/resource/attached_invoice/';
             if (!file_exists($upload_path)) {
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
             }
             $this->load->model("ImageUpload");
             $update_data['attached_calibration_certificate_file'] = $this->ImageUpload->file_upload($upload_path, 'attached_calibration_certificate_file');
@@ -900,7 +900,7 @@ class LocationController extends CI_Controller
         /* QR Code*/
         $imagedir = QR_CODE_PATH . "resources/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
 
         $image_name = "resource_qr_" . $location_id . ".png";

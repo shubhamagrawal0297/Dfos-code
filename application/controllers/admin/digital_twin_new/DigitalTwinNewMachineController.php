@@ -336,7 +336,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         /* QR Code*/
         $imagedir = QR_CODE_PATH . "resources/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
         $image_name = "resource_qr_" . $location_id . ".png";
         $codeContents = "";
