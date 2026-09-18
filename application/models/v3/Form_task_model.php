@@ -1016,6 +1016,11 @@ Class Form_task_model extends CI_Model {
         $this->db->where("a.is_draft_save",0);
         $this->db->where('sf.fvf_main_form_status',0);
         $this->db->where('sf.open_url_status',0); //@kiran@14082026 - Do not consider open-URL secondary forms in Task To Me listing (same as detail API)
+
+        // Optional single-audit filter (TTM secondary detail access check). Unset for normal listing.
+        if (!empty($arg->fvf_main_audit_id)) {
+            $this->db->where('a.fvf_main_audit_id', (int) $arg->fvf_main_audit_id);
+        }
         
         //$this->db->like('sf.assigned_users', $arg->user_id, 'both');//@kiran@22042025-line commmented
         //@kiran@22042025 - Bug :- Unauthorized approval is being triggered to the end user. Checked the platform configuration, seems to be okay but the approval flow is not working as expected. Refer details: Ticket Number- 98953 //fixes the issue with LIKE matching for user IDs (e.g., matching both 330 and 2330):
@@ -1103,6 +1108,59 @@ Class Form_task_model extends CI_Model {
 
         $data = $res->result();
         return $data;
+    }
+
+    /**
+     * Check whether the given main audit would appear on TTM Secondary Form list
+     * (Pending or Completed) for this user. Reuses secondaryFormclosureMainAuditsApi filters.
+     */
+    public function canUserViewTtmSecondaryMainAudit($arg)
+    {
+        $auditId = isset($arg->fvf_main_audit_id) ? (int) $arg->fvf_main_audit_id : 0;
+        $formId = isset($arg->fvf_main_form_id) ? (int) $arg->fvf_main_form_id : 0;
+        if ($auditId <= 0 || $formId <= 0) {
+            return false;
+        }
+
+        $auditRow = $this->db
+            ->select('fvf_main_form_id, module_id')
+            ->from('form_via_form_main_audits')
+            ->where('fvf_main_audit_id', $auditId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if (!$auditRow) {
+            return false;
+        }
+
+        if ((int) $auditRow->fvf_main_form_id !== $formId) {
+            return false;
+        }
+
+        if ((int) $auditRow->module_id !== (int) $arg->module_id) {
+            return false;
+        }
+
+        foreach (array(1, 2) as $filterStatus) {
+            $listArg = (object) array(
+                'user_id' => $arg->user_id,
+                'module_id' => $arg->module_id,
+                'offset' => 0,
+                'pagelimit' => 1,
+                'fvf_main_audit_id' => $auditId,
+                'filter_json' => (object) array('filter_status' => $filterStatus),
+                'general_search' => '',
+            );
+
+            $result = $this->secondaryFormclosureMainAuditsApi($listArg);
+            if (!empty($result)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function allNcListApi($arg)
