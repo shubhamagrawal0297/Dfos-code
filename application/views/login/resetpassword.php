@@ -75,6 +75,20 @@ $login_logo = $logo_data['login_logo'];
 		#confirm_password-error-container.password-match-success {
 			color: #16a34a !important;
 		}
+
+		a.login-submit-btn {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-decoration: none;
+			box-sizing: border-box;
+			color: #ffffff;
+		}
+
+		a.login-submit-btn:hover {
+			color: #ffffff;
+			text-decoration: none;
+		}
 	</style>
 </head>
 <!-- end::Head -->
@@ -85,59 +99,74 @@ $login_logo = $logo_data['login_logo'];
 
 		<div class="login-form-panel">
 			<div class="login-form-inner">
-				<h2 class="login-welcome-title">Reset Password</h2>
-				<p class="login-welcome-subtitle">Enter new password to reset it</p>
-
-				<div class="login-flash-wrap">
-					<?php $this->load->view("layout/flash_messages"); ?>
-					<div id="resetResponseDiv" style="display: none;"></div>
-				</div>
-
-				<form class="m-login__form m-form" action="#" method="post" id="resetPassform">
-					<input type="hidden" name="token" id="resetToken" value="<?= $token; ?>">
-					<div class="login-field-group">
-						<label class="login-field-label" for="password">New Password</label>
-						<div class="login-input-wrap">
-							<input
-								type="password"
-								name="password"
-								id="password"
-								placeholder="Enter New Password"
-								oninput="validatePassword()"
-								required />
-							<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
-							<img
-								src="<?= site_url(); ?>assets/login/media/show_password.svg"
-								alt="Show Password Icon"
-								id="togglePassword" />
-						</div>
-						<div id="password-error-container"></div>
-					</div>
-
-					<div class="login-field-group">
-						<label class="login-field-label" for="confirmpassword">Confirm Password</label>
-						<div class="login-input-wrap">
-							<input
-								type="password"
-								name="confirmpassword"
-								id="confirmpassword"
-								placeholder="Confirm Password"
-								oninput="validatePassword()"
-								required />
-							<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
-							<img
-								src="<?= site_url(); ?>assets/login/media/show_password.svg"
-								alt="Show Password Icon"
-								id="toggleConfirmPassword" />
-						</div>
-						<div id="confirm_password-error-container"></div>
-					</div>
+				<?php
+				$linkError = isset($link_error) ? (string) $link_error : '';
+				$resetToken = isset($token) ? (string) $token : '';
+				$isValidResetLink = ($linkError === '' && $resetToken !== '');
+				?>
+				<?php if (!$isValidResetLink) : ?>
+					<h2 class="login-welcome-title">Reset password?</h2>
+					<p class="login-welcome-subtitle"><?= htmlspecialchars($linkError !== '' ? $linkError : 'This password reset link is invalid or expired.', ENT_QUOTES, 'UTF-8') ?></p>
 
 					<div class="forgot-actions-row">
-						<button type="submit" class="login-submit-btn" id="resetSubmitBtn">Reset</button>
-						<a href="<?= site_url() ?>login" class="login-outline-btn">Cancel</a>
+						<a href="<?= site_url(); ?>forgot-password" class="login-submit-btn">Try again</a>
+						<a href="<?= site_url(); ?>login" class="login-outline-btn">Cancel</a>
 					</div>
-				</form>
+				<?php else : ?>
+					<h2 class="login-welcome-title">Reset password?</h2>
+					<p class="login-welcome-subtitle">Enter a new password to reset your account</p>
+
+					<div class="login-flash-wrap">
+						<?php $this->load->view("layout/flash_messages"); ?>
+						<div id="resetResponseDiv" style="display: none;"></div>
+					</div>
+
+					<form class="m-login__form m-form" action="#" method="post" id="resetPassform">
+						<input type="hidden" name="token" id="resetToken" value="<?= htmlspecialchars($resetToken, ENT_QUOTES, 'UTF-8') ?>">
+						<div class="login-field-group">
+							<label class="login-field-label" for="password">New password</label>
+							<div class="login-input-wrap">
+								<input
+									type="password"
+									name="password"
+									id="password"
+									placeholder="Enter new password"
+									oninput="validatePassword()"
+									required />
+								<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
+								<img
+									src="<?= site_url(); ?>assets/login/media/show_password.svg"
+									alt="Show Password Icon"
+									id="togglePassword" />
+							</div>
+							<div id="password-error-container"></div>
+						</div>
+
+						<div class="login-field-group">
+							<label class="login-field-label" for="confirmpassword">Confirm password</label>
+							<div class="login-input-wrap">
+								<input
+									type="password"
+									name="confirmpassword"
+									id="confirmpassword"
+									placeholder="Confirm password"
+									oninput="validatePassword()"
+									required />
+								<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
+								<img
+									src="<?= site_url(); ?>assets/login/media/show_password.svg"
+									alt="Show Password Icon"
+									id="toggleConfirmPassword" />
+							</div>
+							<div id="confirm_password-error-container"></div>
+						</div>
+
+						<div class="forgot-actions-row">
+							<button type="submit" class="login-submit-btn" id="resetSubmitBtn">Reset</button>
+							<a href="<?= site_url() ?>login" class="login-outline-btn">Cancel</a>
+						</div>
+					</form>
+				<?php endif; ?>
 			</div>
 		</div>
 	</div>
@@ -176,8 +205,11 @@ $login_logo = $logo_data['login_logo'];
 			const passwordField = $('#confirmpassword');
 			const type = passwordField.attr('type') === 'password' ? 'text' : 'password';
 			passwordField.attr('type', type);
-			// Toggle the eye icon
-			//$(this).toggleClass('fa-eye fa-eye-slash');
+			if (type == "text") {
+				$(this).attr('src', '<?= site_url(); ?>assets/login/media/hide_password.svg');
+			} else {
+				$(this).attr('src', '<?= site_url(); ?>assets/login/media/show_password.svg');
+			}
 		});
 	});
 
@@ -230,6 +262,10 @@ $login_logo = $logo_data['login_logo'];
 	}
 
 	$(document).ready(function () {
+		if (!$('#resetPassform').length) {
+			return;
+		}
+
 		$('#resetPassform').on('submit', function (e) {
 			e.preventDefault();
 

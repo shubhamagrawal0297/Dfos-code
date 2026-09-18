@@ -284,6 +284,10 @@
         background-color: rgb(240, 11, 68) !important;
         color: #ffffff;
     }
+    .uat-color {
+        background-color: #F59E0B !important;
+        color: #ffffff !important;
+    }
     /* //@mitesh@16032026#PQCSLinkage */
     .linked-color {
         background-color: #1e5c8f !important;

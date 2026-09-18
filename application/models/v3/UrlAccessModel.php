@@ -304,6 +304,11 @@ class UrlAccessModel extends CI_Model
         // 4️⃣ Validate against listing permission
         $allowedMainForm = $this->FormViaFormMainModel->checkWorkflowAccess($main_form_id, $array_arg, 0);
 
+        //@mitesh@10092026#ExcelUploadHiddenHead - excel-upload / mismatch view of a version form whose live head is Hidden (8)
+        if (!$allowedMainForm && ($screen === 'excel_upload' || $screen === 'mismatch_pqcs_view')) {
+            $allowedMainForm = $this->allowExcelUploadForHiddenHeadVersion($form, $array_arg);
+        }
+
         if (!$allowedMainForm) {
 
             log_message(
@@ -317,6 +322,36 @@ class UrlAccessModel extends CI_Model
         }
 
         return $form;
+    }
+
+    /**
+     * Excel-upload only: live Hidden (8) forms stay blocked.
+     * A version row (clone_reference_id > 0) of that Hidden head is allowed if the version itself
+     * passes the same module/company listing checks (not Hidden, not secondary).
+     */
+    //@mitesh@10092026#ExcelUploadHiddenHead
+    private function allowExcelUploadForHiddenHeadVersion($form, $array_arg)
+    {
+        $cloneRef = (int) $form->clone_reference_id;
+        if ($cloneRef <= 0) {
+            return false;
+        }
+
+        $head = $this->db->select('fvf_main_form_id, workflow_approve_status')
+            ->where('fvf_main_form_id', $cloneRef)
+            ->limit(1)
+            ->get('form_via_form_main_forms')
+            ->row();
+
+        if (!$head || (int) $head->workflow_approve_status !== 8) {
+            return false;
+        }
+
+        return $this->FormViaFormMainModel->checkWorkflowAccess(
+            (int) $form->fvf_main_form_id,
+            $array_arg,
+            $cloneRef
+        );
     }
 
 }

@@ -43,18 +43,25 @@ class ManageFvfCombined extends REST_Controller {
                 die;
             }
 
+            $allAuditIds = array_values(array_filter(array_map('intval', array_column($missedAudits, 'audit_id'))));
+            $total = count($allAuditIds);
+            echo "Missed audits found: {$total}<br>";
+            log_message('info', "FVF_Combined: Missed audits found: {$total}");
+
             $batchSize = 50;
-            $chunks = array_chunk($missedAudits, $batchSize);
+            $chunks = array_chunk($allAuditIds, $batchSize);
+            $processed = 0;
 
-            foreach ($chunks as $chunk) {
-                $auditIds = array_column($chunk, 'audit_id');
+            foreach ($chunks as $batchIndex => $auditIds) {
                 $this->process_audits($auditIds);
-
-                echo "Audit ID processed: " . $auditIds[0] . "<br>";
+                $processed += count($auditIds);
+                $batchNo = $batchIndex + 1;
+                echo "Batch {$batchNo}: processed " . count($auditIds) . " audit(s) [" . implode(',', $auditIds) . "] ({$processed}/{$total})<br>";
+                log_message('info', "FVF_Combined: Batch {$batchNo} processed audit_ids=" . implode(',', $auditIds));
             }
 
-            log_message('info', 'All missed audits processed successfully');
-            echo "All missed audits are processed";
+            log_message('info', "FVF_Combined: All missed audits processed successfully ({$processed}/{$total})");
+            echo "All missed audits are processed ({$processed}/{$total})";
             die;
         } catch (Throwable $e) {
             log_message('error', 'FVF_Combined Error: ' . $e->getMessage());
@@ -526,7 +533,7 @@ class ManageFvfCombined extends REST_Controller {
         CONCAT(u3.firstname, ' ', u3.lastname) AS approved_by,
         ans.fvf_main_ans_id as answer_id,
         ans.fvf_section_id as section_id,
-        ans.fvf_section_name as section_name,
+        sec.fvf_section_name as section_name,
         ans.fvf_main_field_id as question_id,
         ans.fvf_main_field_name as question_name,
         ans.fvf_main_field_type as question_type,
