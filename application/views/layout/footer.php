@@ -511,12 +511,12 @@
         e.preventDefault(); // Prevent immediate toggle
         var $this = $(this);
         var status_state = e.target.checked;
-		var theme = 1; // Default theme value
-        if(status_state == true) {
-			theme = 2; // Set theme to 2 if checkbox is checked
-            var redirection_url = site_url + 'admin/dashboard/new';
-        } else {
-            var redirection_url = site_url + 'admin/dashboard';
+		//@mitesh@19092026#ForceThemeType2 - theme_type must stay 2; do not write old UI (1)
+		var theme = 2;
+		var redirection_url = site_url + 'admin/dashboard/new';
+		if(status_state != true) {
+			// Keep checkbox reflecting new UI requirement
+			$this.prop('checked', true);
         }
 
 		$.ajax({
