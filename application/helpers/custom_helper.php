@@ -494,6 +494,14 @@ if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and ot
         {
             return true;
         }
+        //@mitesh@21092026 - Treat web.dfos.co/workspace as php-fpm request
+        if (
+            isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
+            && $_SERVER['HTTP_HOST'] === 'web.dfos.co'
+            && strpos($_SERVER['REQUEST_URI'], 'workspace') !== false
+        ) {
+            return true;
+        }
         return false;
     }
 }
