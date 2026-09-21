@@ -1674,6 +1674,19 @@ Class ThingsConnectReportModel extends CI_Model
         return $data;
     }
     /**
+     * Match PICL assembly line_name in both stored formats:
+     * PSC_Assembly_Line_9 and "PSC Assembly Line 9".
+     */
+    private function piclAssemblyLineNameFilter($line_id){
+        $line_id = $this->db->escape_str($line_id);
+        $line_id_spaces = str_replace('_', ' ', $line_id);
+        if ($line_id_spaces === $line_id) {
+            return " AND line_name = '{$line_id}'";
+        }
+        return " AND (line_name = '{$line_id}' OR line_name = '{$line_id_spaces}')";
+    }
+
+    /**
      * Split data_model_1.line_name into section + display line name.
      * Underscore format (existing): PSC_Assembly_Line_7 → PSC | Assembly Line 7
      * Space format (same mapping):  PSC Assembly Line 9 → PSC | Assembly Line 9
@@ -2226,8 +2239,7 @@ Class ThingsConnectReportModel extends CI_Model
             $baseWhere .= " AND customer_label_created_at BETWEEN '{$fromdate} 00:00:00' AND '{$todate} 23:59:59'";
         }
         if (!empty($line_id)) {
-            $line_id = $this->db->escape_str($line_id);
-            $baseWhere .= " AND line_name = '" . $line_id . "'";
+            $baseWhere .= $this->piclAssemblyLineNameFilter($line_id);
         }
 
         $outerFilter = "";
@@ -2265,13 +2277,16 @@ Class ThingsConnectReportModel extends CI_Model
         }
 
         $selectList = $isTotal ? "COUNT(*) AS total" : "ld.id,
-                ld.Production_date,
+                DATE_FORMAT(ld.Production_date, '%Y-%m-%d %H:%i:%s') AS Production_date,
                 ld.cus_shift,
                 ld.section,
                 ld.line_name,
                 ld.model,
-                ld.loss_start_time,
-                ld.loss_end_time,
+                DATE_FORMAT(ld.loss_start_time, '%Y-%m-%d %H:%i:%s') AS loss_start_time,
+                CASE
+                    WHEN ld.is_open = 1 THEN NULL
+                    ELSE DATE_FORMAT(ld.loss_end_time, '%Y-%m-%d %H:%i:%s')
+                END AS loss_end_time,
                 CAST(SEC_TO_TIME(GREATEST(0, ld.loss_seconds - COALESCE(bw.overlap_seconds, 0))) AS CHAR) AS loss_time";
         $orderSql = $isTotal ? "" : "ORDER BY {$orderColumn} {$orderDir}{$limit}";
 
@@ -2321,11 +2336,20 @@ Class ThingsConnectReportModel extends CI_Model
                 GROUP BY line_id, customer_label_customer_label
             ),
 
+            /* When cus_shift is blank/NULL, infer A (09:00-21:00) / B (21:00-09:00)
+               from scan time-of-day so the row can join shift windows and close.
+               A real non-blank cus_shift from source data always takes priority. */
             scan_data_raw AS
             (
                 SELECT
                     id,
-                    cus_shift,
+                    COALESCE(
+                        NULLIF(TRIM(cus_shift), ''),
+                        CASE
+                            WHEN TIME(scan_time) >= '09:00:00' AND TIME(scan_time) < '21:00:00' THEN 'A'
+                            ELSE 'B'
+                        END
+                    ) AS cus_shift,
                     line_id,
                     CASE
                         WHEN raw_line_name LIKE '%\\_%' ESCAPE '\\\\'
@@ -2407,6 +2431,26 @@ Class ThingsConnectReportModel extends CI_Model
                         ELSE TIMESTAMP(DATE_ADD(sw_shift_date, INTERVAL 1 DAY), sw_end_time_raw)
                     END AS shift_end_dt
                 FROM shift_windows
+                WHERE sw_end_time_raw IS NOT NULL
+            ),
+
+            scan_data_with_shift_end AS
+            (
+                SELECT
+                    sd.*,
+                    COALESCE(
+                        sw.shift_end_dt,
+                        CASE
+                            WHEN sd.cus_shift = 'A' THEN TIMESTAMP(sd.shift_instance_date, '21:00:00')
+                            WHEN sd.cus_shift = 'B' THEN TIMESTAMP(DATE_ADD(sd.shift_instance_date, INTERVAL 1 DAY), '09:00:00')
+                            ELSE NULL
+                        END
+                    ) AS effective_shift_end_dt
+                FROM scan_data sd
+                LEFT JOIN shift_windows_final sw
+                    ON sw.sw_line_name  = CONCAT(sd.section, ' ', sd.line_name)
+                   AND sw.sw_shift_name = CONCAT('Shift-', sd.cus_shift)
+                   AND sw.sw_shift_date = sd.shift_instance_date
             ),
 
             loss_data AS
@@ -2416,35 +2460,45 @@ Class ThingsConnectReportModel extends CI_Model
                     sd.shift_instance_date AS Production_date,
                     sd.cus_shift, sd.section, sd.line_name, sd.model, sd.customer_label,
                     sd.scan_time AS loss_start_time,
-                    sd.next_scan_time AS loss_end_time,
-                    TIMESTAMPDIFF(SECOND, sd.scan_time, sd.next_scan_time) AS loss_seconds,
+
                     CASE
-                        WHEN sd.cus_shift != sd.next_cus_shift
-                             OR sd.shift_instance_date != sd.next_shift_instance_date
-                        THEN 1 ELSE 0
-                    END AS is_shift_change
-                FROM scan_data sd
-                WHERE sd.next_scan_time IS NOT NULL
+                        WHEN sd.next_scan_time IS NOT NULL
+                             AND sd.cus_shift = sd.next_cus_shift
+                             AND sd.shift_instance_date = sd.next_shift_instance_date
+                        THEN sd.next_scan_time
+                        ELSE LEAST(
+                                DATE_ADD(NOW(), INTERVAL 330 MINUTE),
+                                COALESCE(sd.effective_shift_end_dt, DATE_ADD(NOW(), INTERVAL 330 MINUTE))
+                             )
+                    END AS loss_end_time,
 
-                UNION ALL
+                    CASE
+                        WHEN sd.next_scan_time IS NOT NULL
+                             AND sd.cus_shift = sd.next_cus_shift
+                             AND sd.shift_instance_date = sd.next_shift_instance_date
+                        THEN TIMESTAMPDIFF(SECOND, sd.scan_time, sd.next_scan_time)
+                        ELSE TIMESTAMPDIFF(
+                                SECOND, sd.scan_time,
+                                LEAST(
+                                    DATE_ADD(NOW(), INTERVAL 330 MINUTE),
+                                    COALESCE(sd.effective_shift_end_dt, DATE_ADD(NOW(), INTERVAL 330 MINUTE))
+                                )
+                             )
+                    END AS loss_seconds,
 
-                SELECT
-                    sd.id,
-                    sd.shift_instance_date AS Production_date,
-                    sd.cus_shift, sd.section, sd.line_name, sd.model, sd.customer_label,
-                    sd.scan_time AS loss_start_time,
-                    LEAST(DATE_ADD(NOW(), INTERVAL 330 MINUTE), sw.shift_end_dt) AS loss_end_time,
-                    TIMESTAMPDIFF(
-                        SECOND, sd.scan_time,
-                        LEAST(DATE_ADD(NOW(), INTERVAL 330 MINUTE), sw.shift_end_dt)
-                    ) AS loss_seconds,
-                    0 AS is_shift_change
-                FROM scan_data sd
-                LEFT JOIN shift_windows_final sw
-                    ON sw.sw_line_name  = CONCAT(sd.section, ' ', sd.line_name)
-                   AND sw.sw_shift_name = CONCAT('Shift-', sd.cus_shift)
-                   AND sw.sw_shift_date = sd.shift_instance_date
-                WHERE sd.next_scan_time IS NULL
+                    CASE
+                        WHEN sd.next_scan_time IS NOT NULL
+                             AND sd.cus_shift = sd.next_cus_shift
+                             AND sd.shift_instance_date = sd.next_shift_instance_date
+                        THEN 0
+                        WHEN sd.effective_shift_end_dt IS NULL
+                        THEN 1
+                        WHEN DATE_ADD(NOW(), INTERVAL 330 MINUTE) < sd.effective_shift_end_dt
+                        THEN 1
+                        ELSE 0
+                    END AS is_open
+
+                FROM scan_data_with_shift_end sd
             ),
 
             break_windows AS
@@ -2492,7 +2546,6 @@ Class ThingsConnectReportModel extends CI_Model
             ) bw ON TRUE
 
             WHERE ld.loss_seconds > 300
-              AND ld.is_shift_change = 0
               AND (ld.loss_seconds - COALESCE(bw.overlap_seconds, 0)) > 300
               {$outerFilter}
             {$orderSql}
@@ -2626,6 +2679,28 @@ SQL;
                 GROUP BY line, Laser_wip
             ),
 
+            /* When cus_shift is blank/NULL, infer A (09:00-21:00) / B (21:00-09:00)
+               from scan time-of-day so the row can join shift windows and close.
+               A real non-blank cus_shift from source data always takes priority. */
+            scan_data_backfilled AS
+            (
+                SELECT
+                    id,
+                    line_id,
+                    customer_label,
+                    scan_time,
+                    COALESCE(
+                        NULLIF(TRIM(cus_shift), ''),
+                        CASE
+                            WHEN TIME(scan_time) >= '09:00:00' AND TIME(scan_time) < '21:00:00' THEN 'A'
+                            ELSE 'B'
+                        END
+                    ) AS cus_shift,
+                    line_name,
+                    model
+                FROM scan_data_dedup
+            ),
+
             scan_data AS
             (
                 SELECT
@@ -2656,7 +2731,7 @@ SQL;
                         END
                     ) OVER w AS next_shift_instance_date
 
-                FROM scan_data_dedup sd
+                FROM scan_data_backfilled sd
                 LEFT JOIN shift_start_lookup swl
                     ON swl.line_name  = sd.line_name
                    AND swl.shift_name = CONCAT('Shift-', sd.cus_shift)
@@ -2689,8 +2764,38 @@ SQL;
                         ELSE TIMESTAMP(DATE_ADD(sb_shift_date, INTERVAL 1 DAY), sb_end_time_raw)
                     END AS effective_shift_end_dt
                 FROM shift_bounds
+                WHERE sb_end_time_raw IS NOT NULL
             ),
 
+            scan_data_with_shift_end AS
+            (
+                SELECT
+                    sd.*,
+                    COALESCE(
+                        sb.effective_shift_end_dt,
+                        CASE
+                            WHEN sd.cus_shift = 'A' THEN TIMESTAMP(sd.shift_instance_date, '21:00:00')
+                            WHEN sd.cus_shift = 'B' THEN TIMESTAMP(DATE_ADD(sd.shift_instance_date, INTERVAL 1 DAY), '09:00:00')
+                            ELSE NULL
+                        END
+                    ) AS resolved_shift_end_dt,
+                    CASE
+                        WHEN sd.next_scan_time IS NOT NULL
+                             AND sd.cus_shift = sd.next_cus_shift
+                             AND sd.shift_instance_date = sd.next_shift_instance_date
+                        THEN sd.next_scan_time
+                        ELSE DATE_ADD(NOW(), INTERVAL 330 MINUTE)
+                    END AS raw_candidate_end_dt
+                FROM scan_data sd
+                LEFT JOIN shift_bounds_final sb
+                    ON sb.sb_line_name  = sd.line_name
+                   AND sb.sb_shift_name = CONCAT('Shift-', sd.cus_shift)
+                   AND sb.sb_shift_date = sd.shift_instance_date
+            ),
+
+            /* Shift-end cap applies every time: a loss cannot end after its
+               configured (or default A/B) shift end, even if the next scan
+               arrived a few minutes late. */
             loss_data AS
             (
                 SELECT
@@ -2698,41 +2803,33 @@ SQL;
                     sd.shift_instance_date AS Production_date,
                     sd.cus_shift, sd.line_name, sd.model, sd.customer_label,
                     sd.scan_time AS loss_start_time,
-                    sd.next_scan_time AS loss_end_time,
-                    TIMESTAMPDIFF(SECOND, sd.scan_time, sd.next_scan_time) AS loss_seconds,
-                    CASE
-                        WHEN sd.cus_shift != sd.next_cus_shift
-                             OR sd.shift_instance_date != sd.next_shift_instance_date
-                        THEN 1 ELSE 0
-                    END AS is_shift_change
-                FROM scan_data sd
-                WHERE sd.next_scan_time IS NOT NULL
 
-                UNION ALL
-
-                SELECT
-                    sd.id,
-                    sd.shift_instance_date AS Production_date,
-                    sd.cus_shift, sd.line_name, sd.model, sd.customer_label,
-                    sd.scan_time AS loss_start_time,
                     LEAST(
-                        DATE_ADD(NOW(), INTERVAL 330 MINUTE),
-                        COALESCE(sb.effective_shift_end_dt, DATE_ADD(NOW(), INTERVAL 330 MINUTE))
+                        sd.raw_candidate_end_dt,
+                        COALESCE(sd.resolved_shift_end_dt, sd.raw_candidate_end_dt)
                     ) AS loss_end_time,
+
                     TIMESTAMPDIFF(
                         SECOND, sd.scan_time,
                         LEAST(
-                            DATE_ADD(NOW(), INTERVAL 330 MINUTE),
-                            COALESCE(sb.effective_shift_end_dt, DATE_ADD(NOW(), INTERVAL 330 MINUTE))
+                            sd.raw_candidate_end_dt,
+                            COALESCE(sd.resolved_shift_end_dt, sd.raw_candidate_end_dt)
                         )
                     ) AS loss_seconds,
-                    0 AS is_shift_change
-                FROM scan_data sd
-                LEFT JOIN shift_bounds_final sb
-                    ON sb.sb_line_name  = sd.line_name
-                   AND sb.sb_shift_name = CONCAT('Shift-', sd.cus_shift)
-                   AND sb.sb_shift_date = sd.shift_instance_date
-                WHERE sd.next_scan_time IS NULL
+
+                    CASE
+                        WHEN sd.next_scan_time IS NOT NULL
+                             AND sd.cus_shift = sd.next_cus_shift
+                             AND sd.shift_instance_date = sd.next_shift_instance_date
+                        THEN 0
+                        WHEN sd.resolved_shift_end_dt IS NULL
+                        THEN 1
+                        WHEN DATE_ADD(NOW(), INTERVAL 330 MINUTE) < sd.resolved_shift_end_dt
+                        THEN 1
+                        ELSE 0
+                    END AS is_open
+
+                FROM scan_data_with_shift_end sd
             ),
 
             break_windows AS
@@ -2773,8 +2870,11 @@ SQL;
                 ld.cus_shift,
                 ld.line_name,
                 ld.model,
-                ld.loss_start_time,
-                ld.loss_end_time,
+                DATE_FORMAT(ld.loss_start_time, '%Y-%m-%d %H:%i:%s') AS loss_start_time,
+                CASE
+                    WHEN ld.is_open = 1 THEN NULL
+                    ELSE DATE_FORMAT(ld.loss_end_time, '%Y-%m-%d %H:%i:%s')
+                END AS loss_end_time,
                 CAST(SEC_TO_TIME(GREATEST(0, ld.loss_seconds - COALESCE(bw.overlap_seconds, 0))) AS CHAR) AS loss_time
             ") . "
             FROM loss_data ld
@@ -2799,7 +2899,6 @@ SQL;
             ) bw ON TRUE
 
             WHERE ld.loss_seconds > 300
-              AND ld.is_shift_change = 0
               AND (ld.loss_seconds - COALESCE(bw.overlap_seconds, 0)) > 300
               {$outerFilter}
             " . ($isTotal ? "" : "ORDER BY {$orderColumn} {$orderDir}{$limit}");
