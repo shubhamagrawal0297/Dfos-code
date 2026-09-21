@@ -1232,6 +1232,19 @@ if ($mainform_data->is_secondary == 1) {
         color: #0f172a;
         line-height: 1.3;
     }
+    .std-excel-card__title .std-excel-required,
+    .std-excel-file-label .std-excel-required {
+        color: #dc2626;
+        margin-left: 2px;
+        font-weight: 700;
+    }
+    .std-excel-file-label {
+        display: block;
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+    }
     .std-excel-card__sub {
         margin: 4px 0 0;
         font-size: 13px;
@@ -2088,7 +2101,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
                 <div>
-                    <h5 class="std-excel-card__title">Standard Excel Upload</h5>
+                    <h5 class="std-excel-card__title">Standard Excel Upload <span class="std-excel-required" aria-hidden="true">*</span></h5>
                     <p class="std-excel-card__sub">Upload the question Excel file using the sample template. Drag and drop or browse to select an .xlsx file.</p>
                 </div>
             </div>
@@ -2097,6 +2110,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="form-group m-form__group mb-0">
+                        <label class="std-excel-file-label" for="standard_excel_input">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
                         <?php pqcs_render_upload_zone('standard_excel_input', 'question_excel_file'); ?>
                     </div>
                     <div class="std-excel-card__footer">
@@ -2121,7 +2135,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
                 <div>
-                    <h5 class="std-excel-card__title">Standard Excel Upload</h5>
+                    <h5 class="std-excel-card__title">Standard Excel Upload <span class="std-excel-required" aria-hidden="true">*</span></h5>
                     <p class="std-excel-card__sub">Upload the question Excel file using the sample template. Drag and drop or browse to select an .xlsx file.</p>
                 </div>
             </div>
@@ -2130,6 +2144,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="form-group mb-0">
+                        <label class="std-excel-file-label" for="standard_excel_input_alt">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
                         <?php pqcs_render_upload_zone('standard_excel_input_alt', 'question_excel_file'); ?>
                     </div>
                     <div class="std-excel-card__footer">
