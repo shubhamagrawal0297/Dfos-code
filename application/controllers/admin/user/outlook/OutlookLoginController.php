@@ -95,7 +95,7 @@ class OutlookLoginController extends CI_Controller {
             'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
             'useragent' => $_SERVER['HTTP_USER_AGENT'],
-            'selected_theme' => $login_data->theme_type, //@bhavesh@15072025- Add selected theme in session data
+            'selected_theme' => $this->User->ensureThemeTypeIsNewUi($login_data), //@bhavesh@15072025 //@mitesh@19092026#ForceThemeType2
          );
         
         //@kiran@25112024 - VAPT Session fixation issue resolved
@@ -234,7 +234,7 @@ class OutlookLoginController extends CI_Controller {
             'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
             'useragent' => $_SERVER['HTTP_USER_AGENT'],
-            'selected_theme' => $login_data->theme_type, //@bhavesh@15072025- Add selected theme in session data
+            'selected_theme' => $this->User->ensureThemeTypeIsNewUi($login_data), //@bhavesh@15072025 //@mitesh@19092026#ForceThemeType2
         );
         //@kiran@25112024 - VAPT Session fixation issue resolved
         $this->session->sess_regenerate(TRUE);
