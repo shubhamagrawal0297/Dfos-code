@@ -261,19 +261,52 @@ class PqcsMasterFormModel extends CI_Model {
     /**
      * A vendor code can match both a live and a soft deleted module, so deleted ones are excluded
      * to keep the generated forms and the module_id sent to the bot on the live module.
+     * Match on vendor code prefix only (not "vendor - ") so NBSP/odd spacing in module_name still resolve.
      *
      * @return object|null
      */
     public function resolveModule($vendorCode) {
-        return $this->db->select('module_id, module_name')
+        $vendorCode = trim((string) $vendorCode);
+        if ($vendorCode === '') {
+            return null;
+        }
+
+        //@mitesh@21092026#PqcsVendorModuleMatch - match module_name by vendor code only
+        $modules = $this->db->select('module_id, module_name')
             ->from('modules')
-            ->like('module_name', $vendorCode . ' - ', 'after')
+            ->like('module_name', $vendorCode, 'after')
             ->where('module_department', self::MODULE_DEPARTMENT)
             ->where('deleted_at', '0000-00-00 00:00:00')
             ->order_by('module_id', 'ASC')
-            ->limit(1)
             ->get()
-            ->row();
+            ->result();
+
+        foreach ($modules as $module) {
+            if ($this->moduleNameMatchesVendor($module->module_name, $vendorCode)) {
+                return $module;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * True when module_name starts with the vendor code and the next character is not a digit
+     * (so 100844 does not match a module named 1008441...).
+     */
+    private function moduleNameMatchesVendor($moduleName, $vendorCode) {
+        $vendorCode = trim((string) $vendorCode);
+        if ($vendorCode === '') {
+            return false;
+        }
+
+        $name = str_replace(array("\xC2\xA0", "\xA0"), ' ', (string) $moduleName);
+        if (strpos($name, $vendorCode) !== 0) {
+            return false;
+        }
+
+        $next = substr($name, strlen($vendorCode), 1);
+        return $next === '' || $next === false || !ctype_digit($next);
     }
 
     /**
@@ -341,6 +374,7 @@ class PqcsMasterFormModel extends CI_Model {
             return array();
         }
 
+        //@mitesh@21092026#PqcsVendorModuleMatch - match module_name by vendor code only
         $this->db->select('module_id, module_name')
             ->from('modules')
             ->where('module_department', self::MODULE_DEPARTMENT)
@@ -349,9 +383,9 @@ class PqcsMasterFormModel extends CI_Model {
 
         foreach (array_values($vendorCodes) as $index => $vendorCode) {
             if ($index === 0) {
-                $this->db->like('module_name', $vendorCode . ' - ', 'after');
+                $this->db->like('module_name', $vendorCode, 'after');
             } else {
-                $this->db->or_like('module_name', $vendorCode . ' - ', 'after');
+                $this->db->or_like('module_name', $vendorCode, 'after');
             }
         }
 
@@ -362,10 +396,14 @@ class PqcsMasterFormModel extends CI_Model {
 
         $moduleIdByVendor = array();
         foreach ($modules as $module) {
-            $vendorCode = trim(explode(' - ', $module->module_name)[0]);
-            //First hit wins so this matches the single row lookup ordered by module_id
-            if ($vendorCode !== '' && !isset($moduleIdByVendor[$vendorCode])) {
-                $moduleIdByVendor[$vendorCode] = (int) $module->module_id;
+            foreach ($vendorCodes as $vendorCode) {
+                // First hit wins so this matches the single row lookup ordered by module_id
+                if (isset($moduleIdByVendor[$vendorCode])) {
+                    continue;
+                }
+                if ($this->moduleNameMatchesVendor($module->module_name, $vendorCode)) {
+                    $moduleIdByVendor[$vendorCode] = (int) $module->module_id;
+                }
             }
         }
 
