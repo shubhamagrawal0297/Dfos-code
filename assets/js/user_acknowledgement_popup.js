@@ -26,7 +26,8 @@
 
     function ackHeaders() {
         return {
-            Authorization: cfg.token
+            Authorization: String(cfg.token || '').trim(),
+            Accept: 'application/json'
         };
     }
 
@@ -64,19 +65,29 @@
         return extractJsonObject((jqXhr && jqXhr.responseText) ? jqXhr.responseText : payload);
     }
 
-    function isAckSuccess(payload) {
+    function isAckRejectedStatus(status) {
+        return status === 'error' || status === 'invalid' || status === 'incomplete' || status === false;
+    }
+
+    function isAckAccepted(payload) {
         if (!payload) {
+            return false;
+        }
+        if (payload.is_acknowledged === false || Number(payload.is_acknowledged) === 0) {
             return false;
         }
         if (payload.is_acknowledged === true || Number(payload.is_acknowledged) === 1) {
             return true;
+        }
+        if (isAckRejectedStatus(payload.status)) {
+            return false;
         }
         var status = payload.status;
         return status === 'success' || status === true || Number(status) === 1;
     }
 
     function shouldRetryRequest(payload, jqXhr) {
-        if (isAckSuccess(payload)) {
+        if (isAckAccepted(payload)) {
             return false;
         }
         var httpStatus = jqXhr ? jqXhr.status : 0;
@@ -118,13 +129,13 @@
         $checkbox.prop('checked', false);
         isSubmitting = false;
         syncSubmitButton();
-        $overlay.addClass('is-open').attr('aria-hidden', 'false');
+        $overlay.addClass('is-open').attr('aria-hidden', 'false').css('display', 'flex');
         $('body').addClass('ack-popup-open');
     }
 
     function closePopup() {
         isSubmitting = false;
-        $overlay.removeClass('is-open').attr('aria-hidden', 'true');
+        $overlay.removeClass('is-open').attr('aria-hidden', 'true').css('display', 'none');
         $('body').removeClass('ack-popup-open');
     }
 
@@ -133,72 +144,73 @@
         syncSubmitButton();
     }
 
-    function finishSubmit(payload, jqXhr) {
-        if (isAckSuccess(parseAckPayload(payload, jqXhr))) {
-            closePopup();
-            return true;
-        }
-        return false;
-    }
-
-    function checkStatus() {
-        $.ajax({
-            url: site_url + 'api/v4/user/acknowledgement/status/check',
+    function ackAjax(url, data) {
+        return $.ajax({
+            url: url,
             type: 'POST',
             dataType: 'text',
+            timeout: 25000,
             headers: ackHeaders(),
-            data: {
-                user_id: cfg.userId
-            },
-            success: function (raw, _status, jqXhr) {
-                var response = parseAckPayload(raw, jqXhr);
-                var row = response ? getAckRow(response.Root) : null;
-                if (!response || response.is_acknowledged !== false || !row) {
-                    return;
-                }
-                openPopup(row);
-            }
+            data: data
         });
     }
 
-    function postUpdate() {
-        return $.ajax({
-            url: site_url + 'api/v4/user/acknowledgement/update',
-            type: 'POST',
-            dataType: 'text',
-            headers: ackHeaders(),
-            data: {
-                user_id: cfg.userId,
-                acknowledgement_id: acknowledgementId,
-                activity_status: 1
+    function checkStatus() {
+        ackAjax(site_url + 'api/v4/user/acknowledgement/status/check', {
+            user_id: cfg.userId
+        }).done(function (raw, _status, jqXhr) {
+            var response = parseAckPayload(raw, jqXhr);
+            var row = response ? getAckRow(response.Root) : null;
+            if (!response || response.is_acknowledged !== false || !row) {
+                return;
             }
+            openPopup(row);
+        });
+    }
+
+    function confirmClosedByStatus() {
+        ackAjax(site_url + 'api/v4/user/acknowledgement/status/check', {
+            user_id: cfg.userId
+        }).done(function (raw, _status, jqXhr) {
+            var response = parseAckPayload(raw, jqXhr);
+            if (isAckAccepted(response)) {
+                closePopup();
+                return;
+            }
+            unlockSubmit();
+        }).fail(function () {
+            unlockSubmit();
         });
     }
 
     function handleUpdateResponse(raw, jqXhr, isRetry) {
-        if (finishSubmit(raw, jqXhr)) {
+        if (isAckAccepted(parseAckPayload(raw, jqXhr))) {
+            closePopup();
             return;
         }
         if (!isRetry && shouldRetryRequest(parseAckPayload(raw, jqXhr), jqXhr)) {
             sendUpdate(true);
             return;
         }
-        unlockSubmit();
+        confirmClosedByStatus();
     }
 
     function sendUpdate(isRetry) {
-        postUpdate()
-            .done(function (raw, _status, jqXhr) {
-                handleUpdateResponse(raw, jqXhr, isRetry);
-            })
-            .fail(function (jqXhr) {
-                handleUpdateResponse(null, jqXhr, isRetry);
-            });
+        ackAjax(site_url + 'api/v4/user/acknowledgement/update', {
+            user_id: cfg.userId,
+            acknowledgement_id: acknowledgementId,
+            activity_status: 1
+        }).done(function (raw, _status, jqXhr) {
+            handleUpdateResponse(raw, jqXhr, isRetry);
+        }).fail(function (jqXhr) {
+            handleUpdateResponse(null, jqXhr, isRetry);
+        });
     }
 
     function submitAcknowledgement(event) {
         if (event) {
             event.preventDefault();
+            event.stopPropagation();
         }
         if (isSubmitting || acknowledgementId < 1 || !$checkbox.is(':checked')) {
             return;
@@ -209,8 +221,8 @@
         sendUpdate(false);
     }
 
-    $checkbox.on('change input click', syncSubmitButton);
-    $submit.on('click', submitAcknowledgement);
+    $(document).on('change input click', '#ackPopupCheckbox', syncSubmitButton);
+    $(document).on('click', '#ackPopupSubmit', submitAcknowledgement);
 
     document.addEventListener('keydown', function (event) {
         if (!$overlay.hasClass('is-open')) {

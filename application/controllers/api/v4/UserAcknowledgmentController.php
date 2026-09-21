@@ -117,7 +117,7 @@ class UserAcknowledgmentController extends REST_Controller
         try {
             $decodedToken = $this->validateAcknowledgementApiRequest(array('user_id', 'acknowledgement_id'));
             $user_id = (int) $decodedToken->user_id;
-            $acknowledgement_id = (int) $this->input->post('acknowledgement_id');
+            $acknowledgement_id = (int) $this->postedAckValue('acknowledgement_id');
 
             $acknowledgement = $this->getLatestActiveAcknowledgement($acknowledgement_id);
             if (empty($acknowledgement)) {
@@ -142,14 +142,11 @@ class UserAcknowledgmentController extends REST_Controller
             }
 
             $activity_status = $this->getPostedActivityStatus();
-            $insert_id = $this->Sitefunction->insertData('user_acknowledgement_activity', array(
-                'acknowledgement_id' => (int) $acknowledgement->id,
-                'user_id' => $user_id,
-                'activity_status' => $activity_status,
-                'created_at' => CURRENT_DATETIME,
-                'updated_at' => CURRENT_DATETIME,
-                'deleted_at' => '0000-00-00 00:00:00'
-            ));
+            $insert_id = $this->saveUserAcknowledgementActivity(
+                $user_id,
+                (int) $acknowledgement->id,
+                $activity_status
+            );
 
             $response = [
                 'status' => 'success',
@@ -180,6 +177,7 @@ class UserAcknowledgmentController extends REST_Controller
         if ($requiredFields === null) {
             $requiredFields = array('user_id');
         }
+        $this->hydrateAckPostFields($requiredFields);
         $param_error = $this->authorizationcheck->checkRequiredParameters($requiredFields, 'post');
         if ($param_error) {
             $this->response($param_error, 403);
@@ -253,11 +251,63 @@ class UserAcknowledgmentController extends REST_Controller
      */
     private function getPostedActivityStatus()
     {
-        $activity_status = $this->input->post('activity_status');
+        $activity_status = $this->postedAckValue('activity_status');
         if ((int) $activity_status === 0) {
             return 0;
         }
         return 1;
+    }
+
+    /**
+     * Read a POST field from REST args first, then CI input.
+     */
+    private function postedAckValue($key)
+    {
+        $fromRest = $this->post($key);
+        if ($fromRest !== false && $fromRest !== null && $fromRest !== '') {
+            return $fromRest;
+        }
+        return $this->input->post($key);
+    }
+
+    /**
+     * Copy REST body fields into $_POST so checkAuthorization can read user_id.
+     */
+    private function hydrateAckPostFields($fields)
+    {
+        foreach ($fields as $field) {
+            if ($this->input->post($field)) {
+                continue;
+            }
+            $fromRest = $this->post($field);
+            if ($fromRest === false || $fromRest === null || $fromRest === '') {
+                continue;
+            }
+            $_POST[$field] = $fromRest;
+        }
+    }
+
+    /**
+     * Insert the user acknowledgement row without leaking a DB HTML error page.
+     */
+    private function saveUserAcknowledgementActivity($user_id, $acknowledgement_id, $activity_status)
+    {
+        $prevDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        $insert_id = $this->Sitefunction->insertData('user_acknowledgement_activity', array(
+            'acknowledgement_id' => $acknowledgement_id,
+            'user_id' => $user_id,
+            'activity_status' => $activity_status,
+            'created_at' => CURRENT_DATETIME,
+            'updated_at' => CURRENT_DATETIME
+        ));
+        $error = $this->db->error();
+        $this->db->db_debug = $prevDebug;
+
+        if (!empty($error['code'])) {
+            throw new Exception('Failed to save acknowledgement');
+        }
+        return $insert_id;
     }
 
     /**
