@@ -60,6 +60,11 @@ if (!function_exists('ttTransferUserLabel')) {
         color: #64748b;
         margin-bottom: 8px;
     }
+    .tt-field label .tt-required {
+        color: #dc2626;
+        margin-left: 2px;
+        font-weight: 700;
+    }
     .tt-field select {
         width: 100%;
         height: 42px;
@@ -482,8 +487,8 @@ if (!function_exists('ttTransferUserLabel')) {
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <div class="tt-form-grid">
                         <div class="tt-field tt-field--modules">
-                            <label for="filter_module_id">Module</label>
-                            <select name="filter_module_id[]" id="filter_module_id" multiple="multiple" data-placeholder="Select one or more modules">
+                            <label for="filter_module_id">Module <span class="tt-required" aria-hidden="true">*</span></label>
+                            <select name="filter_module_id[]" id="filter_module_id" multiple="multiple" required data-placeholder="Select one or more modules" aria-required="true">
                                 <?php foreach ($modules as $module) :
                                     $moduleLabel = $module->module_name . ' (ID: ' . (int) $module->module_id . ')';
                                 ?>
@@ -499,8 +504,8 @@ if (!function_exists('ttTransferUserLabel')) {
                             <span class="tt-field-hint">Optional. Leave blank to transfer all forms in the selected module(s). Only active main forms are listed. Linked secondary forms for a selected main form are included automatically.</span>
                         </div>
                         <div class="tt-field">
-                            <label for="from_user_id">From User</label>
-                            <select name="from_user_id" id="from_user_id" required data-placeholder="Search by name or user ID">
+                            <label for="from_user_id">From User <span class="tt-required" aria-hidden="true">*</span></label>
+                            <select name="from_user_id" id="from_user_id" required data-placeholder="Search by name or user ID" aria-required="true">
                                 <option value=""></option>
                                 <?php foreach ($fromUsers as $user) : ?>
                                     <option value="<?= (int) $user->user_id ?>"><?= htmlspecialchars(ttTransferUserLabel($user, true), ENT_QUOTES, 'UTF-8') ?></option>
@@ -508,8 +513,8 @@ if (!function_exists('ttTransferUserLabel')) {
                             </select>
                         </div>
                         <div class="tt-field">
-                            <label for="to_user_id">To User</label>
-                            <select name="to_user_id" id="to_user_id" required data-placeholder="Search by name or user ID">
+                            <label for="to_user_id">To User <span class="tt-required" aria-hidden="true">*</span></label>
+                            <select name="to_user_id" id="to_user_id" required data-placeholder="Search by name or user ID" aria-required="true">
                                 <option value=""></option>
                                 <?php foreach ($toUsers as $user) : ?>
                                     <option value="<?= (int) $user->user_id ?>"><?= htmlspecialchars(ttTransferUserLabel($user, false), ENT_QUOTES, 'UTF-8') ?></option>
@@ -588,6 +593,21 @@ if (!function_exists('ttTransferUserLabel')) {
         placeholder: 'Search by name or user ID',
         allowClear: true,
         width: '100%'
+    };
+    var toUserSelect2Options = {
+        placeholder: 'Search by name or user ID',
+        allowClear: true,
+        width: '100%',
+        //@mitesh@18092026#TaskTransferSameUser - Do not show disabled (From User) options in To User dropdown
+        templateResult: function (data) {
+            if (!data.id) {
+                return data.text;
+            }
+            if ($(data.element).prop('disabled')) {
+                return null;
+            }
+            return data.text;
+        }
     };
 
     function selectedText($el) {
@@ -765,7 +785,7 @@ if (!function_exists('ttTransferUserLabel')) {
         if ($el.hasClass('select2-hidden-accessible')) {
             $el.select2('destroy');
         }
-        $el.select2(userSelect2Options);
+        $el.select2($el.attr('id') === 'to_user_id' ? toUserSelect2Options : userSelect2Options);
     }
 
     function fillUserSelect($el, users, isFrom) {
@@ -779,9 +799,37 @@ if (!function_exists('ttTransferUserLabel')) {
         initUserSelect2($el);
     }
 
+    //@mitesh@18092026#TaskTransferSameUser - Hide From User from To User list so both cannot be the same
+    function syncToUserExclusion() {
+        var fromUserId = String($('#from_user_id').val() || '');
+        var $to = $('#to_user_id');
+        var toUserId = String($to.val() || '');
+        var clearToUser = (fromUserId !== '' && toUserId === fromUserId);
+
+        $to.find('option').each(function () {
+            var optionValue = String($(this).attr('value') || '');
+            if (optionValue === '') {
+                $(this).prop('disabled', false);
+                return;
+            }
+            $(this).prop('disabled', fromUserId !== '' && optionValue === fromUserId);
+        });
+
+        if (clearToUser) {
+            $to.val('');
+        }
+
+        //@mitesh@18092026#TaskTransferSameUser - Re-init Select2 so disabled flags refresh (avoids stale gray options)
+        initUserSelect2($to);
+        if (clearToUser) {
+            $to.trigger('change');
+        }
+    }
+
     function resetUserSelects() {
         fillUserSelect($('#from_user_id'), [], true);
         fillUserSelect($('#to_user_id'), [], false);
+        syncToUserExclusion();
     }
 
     function reloadUsersForModule() {
@@ -814,6 +862,7 @@ if (!function_exists('ttTransferUserLabel')) {
             }
             fillUserSelect($('#from_user_id'), res.from_users, true);
             fillUserSelect($('#to_user_id'), res.to_users, false);
+            syncToUserExclusion();
             fillFormSelect(res.forms);
         }).fail(function () {
             resetUserSelects();
@@ -877,7 +926,9 @@ if (!function_exists('ttTransferUserLabel')) {
     initUserSelect2($('#to_user_id'));
 
     $('#from_user_id, #to_user_id, #filter_form_id').on('change', resetPreview);
+    $('#from_user_id').on('change', syncToUserExclusion);
     $('#filter_module_id').on('change', reloadUsersForModule);
+    syncToUserExclusion();
 
     $('#previewTransferBtn').on('click', function () {
         var fromUserId = $('#from_user_id').val();
