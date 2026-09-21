@@ -466,7 +466,11 @@ class PqcsMasterFormModel extends CI_Model {
             );
         }
 
-        $this->db->where('id', $rowId)->update(self::TABLE, array('is_workflow_created' => 1));
+        //@mitesh@21092026#PqcsUpdatedAtIst - set PHP IST time; MySQL ON UPDATE CURRENT_TIMESTAMP is UTC
+        $this->db->where('id', $rowId)->update(self::TABLE, array(
+            'is_workflow_created' => 1,
+            'updated_at' => CURRENT_DATETIME,
+        ));
 
         return array(
             'status' => 'created',
@@ -538,9 +542,11 @@ class PqcsMasterFormModel extends CI_Model {
             return;
         }
 
+        //@mitesh@21092026#PqcsUpdatedAtIst - set PHP IST time; MySQL ON UPDATE CURRENT_TIMESTAMP is UTC
         $this->db->where('id', (int) $rowId)->update(self::TABLE, array(
             'run_status' => 1,
             'run_log' => (string) $message,
+            'updated_at' => CURRENT_DATETIME,
         ));
     }
 
