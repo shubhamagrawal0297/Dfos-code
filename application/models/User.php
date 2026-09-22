@@ -94,6 +94,11 @@ class User extends CI_Model
         if (!$is_admin):
             $this->db->where_in("u.user_role", [3, 4, 5, 6, 7, 8]);
         endif;
+
+        // Prefer active companies (0) when the same email exists across multiple companies.
+        $this->db->order_by('c.company_status', 'ASC');
+        $this->db->order_by('u.user_id', 'ASC');
+        
         $res = $this->db->get();
 
         if (!$res->num_rows() > 0) {
@@ -738,6 +743,37 @@ class User extends CI_Model
         $token = AUTHORIZATION::generateToken($tokenData);
         $res = $this->db->query("UPDATE users SET Authorization = '" . $token . "' WHERE user_id = '" . $tokenData['user_id'] . "'");
         return $token;
+    }
+
+    /**
+     * IT Admin: one active session per email — clear JWT and push tokens on all company rows.
+     */
+    public function invalidateItAdminSessionsByEmail($email)
+    {
+        if (empty($email)) {
+            return;
+        }
+
+        $this->db->where('email', $email)
+                 ->where('user_role', 7)
+                 ->where('deleted_at', '0000-00-00 00:00:00')
+                 ->update('users', [
+                     'Authorization'  => '',
+                     'device_android' => '',
+                     'device_iphone'  => '',
+                 ]);
+    }
+
+    /**
+     * IT Admin login: clear existing sessions on all company rows before issuing a new token.
+     */
+    public function clearItAdminSessionsBeforeLogin($userData)
+    {
+        if (empty($userData->email) || (int) ($userData->user_role ?? 0) !== 7) {
+            return;
+        }
+
+        $this->invalidateItAdminSessionsByEmail($userData->email);
     }
 
     public function validateIsWebViewCall($arg)

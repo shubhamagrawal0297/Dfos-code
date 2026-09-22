@@ -676,6 +676,13 @@ $this->load->view("layout/header");
     .dataTables_wrapper{
 		margin-top:0 !important;
 	}
+
+    /* Hide Enable OTP Login column from company list table */
+    #sample_1 th.col-otp-login-hidden,
+    #sample_1 td.col-otp-login-hidden,
+    #sample_1_wrapper .dataTables_scrollHead th.col-otp-login-hidden {
+        display: none !important;
+    }
 </style>
 <div class="m-content">
 	<div class="row">
@@ -745,7 +752,7 @@ $this->load->view("layout/header");
 								<th class="text-center">Enable Email</th>
                                 <th class="text-center">Enable Insight</th>
 								<th class="text-center">Enable Schedule</th>
-								<th class="text-center">Enable OTP Login</th>
+								<th class="text-center col-otp-login-hidden">Enable OTP Login</th>
 								<th class="text-center">Action</th>
 							</tr>
 						</thead>
@@ -852,7 +859,7 @@ $this->load->view("layout/header");
 										</label>
 									</span>
 								</td>
-								<td class="text-center">
+								<td class="text-center col-otp-login-hidden">
 									<span class="m-switch m-switch--outline m-switch--warning">
 										<label class="mb-0">
 											<input type="checkbox" class="is_mobile_otp_login" name="is_mobile_otp_login" rel="<?=$value->company_id;?>" <?=(!empty($value->is_mobile_otp_login) && (int) $value->is_mobile_otp_login === 1) ? 'checked="checked"' : '';?>>
