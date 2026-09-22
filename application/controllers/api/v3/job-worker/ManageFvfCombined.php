@@ -813,9 +813,49 @@ class ManageFvfCombined extends REST_Controller {
         */
 
         //@mitesh@17022026#CustomQueryTable
-        $query = $this->Sitefunction->fetchDataSingleRow('custom_query',['id'=>1])->query_string;
-        $query = $this->db->query($query);
+        $sql = $this->resolveMissedAuditsSql();
+        $query = $this->db->query($sql);
         return $query->result_array();
+    }
+
+    private function resolveMissedAuditsSql()
+    {
+        $custom = $this->Sitefunction->fetchDataSingleRow('custom_query', array('id' => 1));
+        $sql = '';
+        if ($custom && !empty($custom->query_string)) {
+            $sql = (string) $custom->query_string;
+        }
+
+        if ($sql === '' || $this->isSlowMissedAuditsCte($sql)) {
+            return $this->optimizedMissedAuditsSql();
+        }
+
+        return $sql;
+    }
+
+    private function isSlowMissedAuditsCte($sql)
+    {
+        return stripos($sql, 'WITH cte1') !== false;
+    }
+
+    private function optimizedMissedAuditsSql()
+    {
+        return "SELECT a.fvf_main_audit_id AS audit_id
+FROM form_via_form_main_audits a
+WHERE a.deleted_at = '0000-00-00 00:00:00'
+AND EXISTS (
+    SELECT 1
+    FROM form_via_form_main_audit_answers ans
+    WHERE ans.fvf_main_audit_id = a.fvf_main_audit_id
+      AND ans.deleted_at = '0000-00-00 00:00:00'
+)
+AND NOT EXISTS (
+    SELECT 1
+    FROM fvf_combined c
+    WHERE c.audit_id = a.fvf_main_audit_id
+      AND c.deleted_at = '0000-00-00 00:00:00'
+)
+ORDER BY a.fvf_main_audit_id DESC";
     }
     
 }

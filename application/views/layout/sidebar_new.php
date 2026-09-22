@@ -547,6 +547,19 @@ if($module_id){
                                 <!-- @bhavesh11012026 End  -->
                             <?php endif; ?>
 
+                            <?php if ($user_role == 7) : ?>
+                                <!-- @mitesh@22092026#ManageFvfCombinedJobs -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/settings/manage-fvf-combined'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/task-square-active.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">Manage FVF Combined</span>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+
                             <?php if ($user_role == 2) : ?>
                             <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                 <a href="<?= site_url('admin/settings/announcements'); ?>" class="m-menu__link ">

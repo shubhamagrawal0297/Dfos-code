@@ -277,6 +277,7 @@ Class UserPersona extends CI_Model
             'admin/bot_api_builder',
             'admin/builder',
             'admin/pqcs/vendor-material',
+            'admin/settings/manage-fvf-combined',
             'admin/settings/manage_highlights',
         );
     }

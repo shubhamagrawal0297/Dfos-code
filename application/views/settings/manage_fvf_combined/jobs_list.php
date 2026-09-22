@@ -1,0 +1,675 @@
+<?php
+$this->load->view('layout/header');
+?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/datatable_custom.css">
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
+<style>
+    .sf-flow-page #sample_1 > thead,
+    .sf-flow-page #sample_1 thead th,
+    .sf-flow-page .dataTables_scrollHead thead th {
+        background: #f8fafc !important;
+        color: #475569 !important;
+        border-color: #e2e8f0 !important;
+    }
+    .sf-flow-table-area--loading .sf-flow-table-skeleton { display: block; }
+    .sf-flow-table-area--loading #sample_1,
+    .sf-flow-table-area--loading #sample_1_wrapper,
+    .sf-flow-table-area--loading .dataTables_wrapper {
+        visibility: hidden !important;
+        position: absolute !important;
+        width: 0 !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        pointer-events: none;
+    }
+    .sf-flow-table-skeleton {
+        display: none;
+        padding: 20px;
+        min-height: 320px;
+        background: #fff;
+    }
+    .sf-flow-table-skeleton__row {
+        height: 48px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+        background-size: 200% 100%;
+        animation: sf-flow-shimmer 1.4s ease-in-out infinite;
+    }
+    @keyframes sf-flow-shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+    .sf-status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+    .sf-status-badge--active { background: #dcfce7; color: #166534; }
+    .sf-status-badge--inactive { background: #fee2e2; color: #991b1b; }
+    .sf-status-badge--pending { background: #e2e8f0; color: #334155; }
+    .sf-status-badge--processing { background: #dbeafe; color: #1d4ed8; }
+    .sf-status-badge--queued { background: #fef3c7; color: #92400e; }
+    .sf-status-badge--unknown { background: #f1f5f9; color: #64748b; }
+    .fvf-jobs-filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px;
+        width: 100%;
+    }
+    .fvf-jobs-filter-row .form-group {
+        margin-bottom: 0;
+        min-width: 160px;
+    }
+    .fvf-jobs-filter-row .form-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 4px;
+    }
+    .fvf-jobs-filter-row .form-control {
+        height: 38px;
+        border-radius: 8px;
+    }
+    .fvf-jobs-utility-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+        flex-basis: 100%;
+        margin-top: 4px;
+        padding-top: 12px;
+        border-top: 1px solid #e2e8f0;
+    }
+    .fvf-jobs-utility-row .sf-action-btn {
+        margin: 0 !important;
+    }
+    #fvf_audit_id_input {
+        margin-top: 12px;
+        height: 38px;
+        border-radius: 8px;
+        text-align: left;
+    }
+    .fvf-payload-pre {
+        text-align: left;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 220px;
+        overflow: auto;
+        background: #f8fafc;
+        color: #1e293b;
+        border: 1px solid #e2e8f0;
+        padding: 10px 12px;
+        margin: 8px 0 0;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 1.45;
+    }
+    .fvf-payload-swal.swal2-popup {
+        width: 460px !important;
+        padding: 20px 20px 16px;
+        border-radius: 16px;
+    }
+    .fvf-payload-swal .swal2-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1f2937;
+        padding: 0;
+        margin: 0 0 4px;
+    }
+    .fvf-payload-swal .swal2-content {
+        margin: 0;
+        padding: 0;
+    }
+    .fvf-payload-swal .swal2-actions {
+        margin: 14px 0 0;
+    }
+    .fvf-rerun-swal.swal2-popup {
+        width: 380px !important;
+        padding: 22px 22px 18px;
+    }
+    .fvf-run-loader {
+        width: 36px;
+        height: 36px;
+        margin: 0 auto 14px;
+        border: 3px solid #dbeafe;
+        border-top-color: #1E6BAD;
+        border-radius: 50%;
+        animation: fvf-run-spin 0.8s linear infinite;
+    }
+    @keyframes fvf-run-spin {
+        to { transform: rotate(360deg); }
+    }
+    .fvf-running-swal .swal2-actions {
+        display: none !important;
+    }
+    .sf-flow-page.manage-fvf-jobs-page .sf-flow-table-area {
+        --sf-flow-row-gutter: 18px;
+    }
+    .sf-flow-page.manage-fvf-jobs-page .dataTables_wrapper {
+        margin-top: 0 !important;
+    }
+    .sf-flow-page.manage-fvf-jobs-page .sf-flow-table-main > .d-flex {
+        justify-content: flex-start !important;
+        padding: 18px 20px 16px var(--sf-flow-row-gutter, 18px) !important;
+        margin: 0 !important;
+    }
+    .sf-flow-page.manage-fvf-jobs-page #sample_1_filter,
+    .sf-flow-page.manage-fvf-jobs-page .sf-flow-table-main .dataTables_filter {
+        float: none !important;
+        text-align: left !important;
+        margin: 0 !important;
+    }
+    .sf-flow-page.manage-fvf-jobs-page #sample_1_filter input[type="search"],
+    .sf-flow-page.manage-fvf-jobs-page .dataTables_filter input[type="search"] {
+        padding: 0 16px 0 44px !important;
+        margin-left: 0 !important;
+        background-image: url("<?= site_url(); ?>assets/image_used/Search.svg") !important;
+        background-repeat: no-repeat !important;
+        background-position: 16px center !important;
+        background-size: 16px 16px !important;
+    }
+    .manage-fvf-jobs-page th.fvf-job-actions-col,
+    .manage-fvf-jobs-page td.fvf-job-actions-col {
+        position: sticky;
+        left: 0;
+        z-index: 3;
+        min-width: 118px;
+        width: 118px;
+        background: #ffffff !important;
+        box-shadow: 6px 0 8px -4px rgba(15, 23, 42, 0.18);
+    }
+    .manage-fvf-jobs-page thead th.fvf-job-actions-col,
+    .manage-fvf-jobs-page .dataTables_scrollHead th.fvf-job-actions-col {
+        z-index: 5;
+        background: #f8fafc !important;
+    }
+    .manage-fvf-jobs-page td.fvf-job-actions-col .sf-flow-actions {
+        justify-content: flex-start;
+        gap: 4px;
+        white-space: nowrap;
+    }
+    .manage-fvf-jobs-page #sample_1,
+    .manage-fvf-jobs-page .dataTables_scrollHead table,
+    .manage-fvf-jobs-page .dataTables_scrollBody table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+</style>
+
+<div class="m-content sf-flow-page manage-fvf-jobs-page">
+    <div class="m-portlet m-portlet--mobile bg-white rounded-12 sf-list-page-header-card">
+        <div class="m-portlet__head sf-list-page-head">
+            <div class="m-portlet__head-caption sf-list-page-head__inner">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text sf-page-head">
+                        <span class="sf-page-head__icon">
+                            <img src="<?= site_url(); ?>assets/image_used/task-square-active.svg" alt="">
+                        </span>
+                        <span class="sf-page-head__text">Manage FVF Combined</span>
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <?php $this->load->view('layout/flash_messages'); ?>
+
+    <div class="sf-flow-toolbar" id="sf_flow_toolbar">
+        <div class="sf-flow-toolbar__card">
+            <div class="sf-flow-toolbar__top sf-flow-toolbar__content">
+                <div class="fvf-jobs-filter-row">
+                    <div class="form-group">
+                        <label class="form-label" for="fvf_from_date">From date</label>
+                        <input type="date" class="form-control" id="fvf_from_date" value="<?= htmlspecialchars($from_date, ENT_QUOTES, 'UTF-8'); ?>">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="fvf_to_date">To date</label>
+                        <input type="date" class="form-control" id="fvf_to_date" value="<?= htmlspecialchars($to_date, ENT_QUOTES, 'UTF-8'); ?>">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="fvf_status">Status</label>
+                        <select class="form-control" id="fvf_status">
+                            <option value="">All status</option>
+                            <?php foreach ($statuses as $status) : ?>
+                                <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars(ucfirst($status), ENT_QUOTES, 'UTF-8'); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group fvf-jobs-filter-actions">
+                        <button type="button" class="sf-action-btn" id="fvf_filter_btn">
+                            <span>Filter</span>
+                        </button>
+                        <button type="button" class="sf-action-btn" id="fvf_reset_btn">
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="fvf-jobs-utility-row">
+                    <button type="button" class="sf-action-btn" id="fvf_process_audit_btn">
+                        <span>Process Audit</span>
+                    </button>
+                    <button type="button" class="sf-action-btn" id="fvf_failed_jobs_btn">
+                        <span>Process Failed Jobs</span>
+                    </button>
+                    <button type="button" class="sf-action-btn" id="fvf_missed_audits_btn">
+                        <span>Process Missed Audits</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="m-portlet m-portlet--mobile rounded-12">
+                <div class="m-portlet__body sf-flow-table-area sf-flow-table-area--loading" id="sf_flow_table_container">
+                    <div id="sf_flow_table_skeleton" class="sf-flow-table-skeleton" aria-hidden="true">
+                        <?php for ($i = 0; $i < 8; $i++) : ?>
+                            <div class="sf-flow-table-skeleton__row"></div>
+                        <?php endfor; ?>
+                    </div>
+                    <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th class="fvf-job-actions-col">Actions</th>
+                                <th>Job ID</th>
+                                <th>Job Type</th>
+                                <th>Reference</th>
+                                <th>Call From</th>
+                                <th>API URL</th>
+                                <th>Status</th>
+                                <th>Attempts</th>
+                                <th>Created At</th>
+                                <th>Updated At</th>
+                                <th>Payload</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php $this->load->view('layout/footer'); ?>
+<?php $this->load->view('layout/newDesignJsCss'); ?>
+<?php $this->load->view('layout/DatatableJsCss'); ?>
+
+<script>
+(function() {
+    var csrf_name = '<?= $this->security->get_csrf_token_name(); ?>';
+    var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+    var defaultFromDate = '<?= htmlspecialchars($from_date, ENT_QUOTES, 'UTF-8'); ?>';
+    var defaultToDate = '<?= htmlspecialchars($to_date, ENT_QUOTES, 'UTF-8'); ?>';
+
+    function hideSfFlowTableSkeleton() {
+        $('#sf_flow_table_container').removeClass('sf-flow-table-area--loading');
+    }
+
+    function wrapSfDataTableFooter(tableSelector) {
+        var $wrapper = $(tableSelector).closest('.dataTables_wrapper');
+        if (!$wrapper.length) {
+            return;
+        }
+
+        var $scroll = $wrapper.children('.dataTables_scroll').first();
+        if ($scroll.length && !$scroll.parent().hasClass('sf-dt-table-panel')) {
+            $scroll.wrap('<div class="sf-dt-table-panel"></div>');
+        }
+
+        var $main = $wrapper.children('.sf-flow-table-main').first();
+        if (!$main.length) {
+            $main = $('<div class="sf-flow-table-main"></div>');
+            $wrapper.prepend($main);
+        }
+
+        $wrapper.children('.d-flex').appendTo($main);
+        $wrapper.children('.sf-dt-table-panel').appendTo($main);
+
+        var $footer = $wrapper.children('.sf-dt-footer').first();
+        if (!$footer.length) {
+            $footer = $('<div class="sf-dt-footer" aria-label="Table pagination"></div>');
+            $wrapper.append($footer);
+        }
+
+        var $meta = $footer.children('.sf-dt-footer__meta').first();
+        if (!$meta.length) {
+            $meta = $('<div class="sf-dt-footer__meta"></div>');
+            $footer.prepend($meta);
+        }
+
+        $wrapper.children('.dataTables_length').appendTo($meta);
+        $wrapper.children('.dataTables_info').appendTo($meta);
+        $wrapper.children('.dataTables_paginate').appendTo($footer);
+        $wrapper.find('.dataTables_processing').appendTo(
+            $main.find('.sf-dt-table-panel').first().length
+                ? $main.find('.sf-dt-table-panel').first()
+                : $main
+        );
+    }
+
+    function datesAreValid() {
+        var fromDate = $('#fvf_from_date').val();
+        var toDate = $('#fvf_to_date').val();
+        if (!fromDate || !toDate) {
+            Swal.fire({ icon: 'error', title: 'Invalid dates', text: 'Please select both From and To dates.' });
+            return false;
+        }
+        if (fromDate > toDate) {
+            Swal.fire({ icon: 'error', title: 'Invalid dates', text: 'From date cannot be greater than To date.' });
+            return false;
+        }
+        return true;
+    }
+
+    var table = $('#sample_1').DataTable({
+        order: [],
+        dom: '<"d-flex justify-content-between align-items-center"f>rtlip',
+        scrollX: true,
+        language: {
+            search: '',
+            searchPlaceholder: 'Search',
+            lengthMenu: '_MENU_ items per page',
+            info: '_START_ - _END_ of _TOTAL_ items'
+        },
+        pageLength: 10,
+        lengthMenu: [10, 50, 100, 200, 500],
+        processing: true,
+        serverSide: true,
+        ordering: false,
+        serverMethod: 'post',
+        ajax: {
+            url: site_url + 'admin/settings/manage-fvf-combined/list-filter',
+            data: function(d) {
+                d[csrf_name] = csrf_token;
+                d.from_date = $('#fvf_from_date').val();
+                d.to_date = $('#fvf_to_date').val();
+                d.status = $('#fvf_status').val();
+            }
+        },
+        initComplete: function() {
+            var $searchInput = $('#sample_1_filter input[type="search"]');
+            $('#sample_1_filter img').remove();
+            $searchInput.attr('placeholder', 'Search');
+            hideSfFlowTableSkeleton();
+            wrapSfDataTableFooter('#sample_1');
+        },
+        drawCallback: function() {
+            hideSfFlowTableSkeleton();
+            wrapSfDataTableFooter('#sample_1');
+        },
+        columns: [
+            { data: 'actions', orderable: false, searchable: false, className: 'fvf-job-actions-col' },
+            { data: 'id' },
+            { data: 'job_type' },
+            { data: 'reference' },
+            { data: 'call_from' },
+            { data: 'api_url' },
+            { data: 'status_html' },
+            { data: 'attempts' },
+            { data: 'created_at' },
+            { data: 'updated_at' },
+            { data: 'payload_raw', visible: false }
+        ]
+    });
+
+    $('#fvf_filter_btn').on('click', function() {
+        if (!datesAreValid()) {
+            return;
+        }
+        table.ajax.reload();
+    });
+
+    $('#fvf_reset_btn').on('click', function() {
+        $('#fvf_from_date').val(defaultFromDate);
+        $('#fvf_to_date').val(defaultToDate);
+        $('#fvf_status').val('');
+        table.ajax.reload();
+    });
+
+    function getRowData($btn) {
+        var $tr = $btn.closest('tr');
+        if ($tr.hasClass('child')) {
+            $tr = $tr.prev();
+        }
+        return table.row($tr).data() || {};
+    }
+
+    function formatPayload(payload) {
+        if (payload == null || payload === '') {
+            return 'No payload';
+        }
+        if (typeof payload === 'object') {
+            try {
+                return JSON.stringify(payload, null, 2);
+            } catch (err) {
+                return String(payload);
+            }
+        }
+        return String(payload);
+    }
+
+    function escapeHtml(value) {
+        return $('<div>').text(value).html();
+    }
+
+    $('#sample_1').on('click', '.fvf-job-payload-btn', function() {
+        var payloadText = formatPayload(getRowData($(this)).payload_raw);
+        Swal.fire({
+            title: 'Job payload',
+            html: '<pre class="fvf-payload-pre">' + escapeHtml(payloadText) + '</pre>',
+            confirmButtonText: 'Close',
+            confirmButtonColor: '#1E6BAD',
+            customClass: { popup: 'sf-status-swal sf-status-swal-result fvf-payload-swal' }
+        });
+    });
+
+    $('#sample_1').on('click', '.fvf-job-rerun-btn', function() {
+        var jobId = $(this).data('id');
+        Swal.fire({
+            html: '<div class="sf-status-popup">'
+                + '<h3 class="sf-status-popup__title">Re-run job?</h3>'
+                + '<p class="sf-status-popup__text">Job ID ' + jobId + ' will be queued again. The existing worker will pick it up.</p>'
+                + '</div>',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, re-run',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#1E6BAD',
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal' }
+        }).then(function(result) {
+            if (!result.value) {
+                return;
+            }
+            var postData = { job_id: jobId };
+            postData[csrf_name] = csrf_token;
+            $.ajax({
+                type: 'POST',
+                url: site_url + 'admin/settings/manage-fvf-combined/rerun',
+                data: postData,
+                dataType: 'json',
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Queued',
+                            text: response.message,
+                            customClass: { popup: 'sf-status-swal sf-status-swal-result' }
+                        }).then(function() {
+                            table.ajax.reload(null, false);
+                        });
+                        return;
+                    }
+                    Swal.fire({ icon: 'error', title: 'Error', text: response.message });
+                },
+                error: function() {
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'Unable to re-run this job.' });
+                }
+            });
+        });
+    });
+
+    function utilityUrl(action, auditId) {
+        if (action === 'process_audit') {
+            return site_url + 'api/v3/queue-job-worker/' + auditId;
+        }
+        if (action === 'failed_jobs') {
+            return site_url + 'api/v3/cronjob/manage-failed-jobs-fvf-combined?is_manual=1';
+        }
+        return site_url + 'api/v3/queue-job-worker/process-missed-audits';
+    }
+
+    function utilitySuccessMessage(action, auditId) {
+        if (action === 'process_audit') {
+            return 'Audit ID ' + auditId + ' processed successfully.';
+        }
+        if (action === 'failed_jobs') {
+            return 'Failed jobs processed successfully.';
+        }
+        return 'Missed audits processed successfully.';
+    }
+
+    function confirmUtility(title, text, onConfirm) {
+        Swal.fire({
+            html: '<div class="sf-status-popup">'
+                + '<h3 class="sf-status-popup__title">' + escapeHtml(title) + '</h3>'
+                + '<p class="sf-status-popup__text">' + text + '</p>'
+                + '</div>',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, run',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#1E6BAD',
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal' }
+        }).then(function(result) {
+            if (result.value) {
+                onConfirm();
+            }
+        });
+    }
+
+    function runUtility(action, auditId) {
+        Swal.fire({
+            html: '<div class="sf-status-popup">'
+                + '<div class="fvf-run-loader" aria-hidden="true"></div>'
+                + '<h3 class="sf-status-popup__title">Running...</h3>'
+                + '<p class="sf-status-popup__text">Please wait. This can take some time.</p>'
+                + '</div>',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal fvf-running-swal' }
+        });
+
+        var postData = { action: action };
+        if (auditId) {
+            postData.audit_id = auditId;
+        }
+        postData[csrf_name] = csrf_token;
+
+        $.ajax({
+            type: 'POST',
+            url: site_url + 'admin/settings/manage-fvf-combined/run-utility',
+            data: postData,
+            dataType: 'json',
+            timeout: 90000,
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire({
+                        html: '<div class="sf-status-popup">'
+                            + '<h3 class="sf-status-popup__title">Success</h3>'
+                            + '<p class="sf-status-popup__text">' + escapeHtml(response.message || utilitySuccessMessage(action, auditId)) + '</p>'
+                            + '</div>',
+                        confirmButtonText: 'Close',
+                        confirmButtonColor: '#1E6BAD',
+                        customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal' }
+                    }).then(function() {
+                        table.ajax.reload(null, false);
+                    });
+                    return;
+                }
+                Swal.fire({
+                    title: 'Error',
+                    html: '<p class="sf-status-popup__text">' + escapeHtml(response.message || 'Unable to run this URL.') + '</p>',
+                    confirmButtonText: 'Close',
+                    customClass: { popup: 'sf-status-swal sf-status-swal-result fvf-rerun-swal' }
+                });
+            },
+            error: function(xhr, status) {
+                var errorText = status === 'timeout'
+                    ? 'The request timed out. Please try again.'
+                    : 'Unable to run this URL.';
+                Swal.fire({
+                    title: 'Error',
+                    html: '<p class="sf-status-popup__text">' + errorText + '</p>',
+                    confirmButtonText: 'Close',
+                    customClass: { popup: 'sf-status-swal sf-status-swal-result fvf-rerun-swal' }
+                });
+            }
+        });
+    }
+
+    $('#fvf_process_audit_btn').on('click', function() {
+        Swal.fire({
+            html: '<div class="sf-status-popup">'
+                + '<h3 class="sf-status-popup__title">Process audit?</h3>'
+                + '<p class="sf-status-popup__text">This will run the current domain URL:<br>'
+                + escapeHtml(utilityUrl('process_audit', '{audit_id}')) + '</p>'
+                + '<input type="number" id="fvf_audit_id_input" class="form-control" min="1" placeholder="Enter Audit ID">'
+                + '</div>',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, run',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#1E6BAD',
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal' },
+            preConfirm: function() {
+                var auditId = parseInt($.trim($('#fvf_audit_id_input').val()), 10);
+                if (!auditId || auditId < 1) {
+                    Swal.showValidationMessage('Please enter a valid audit ID.');
+                    return false;
+                }
+                return auditId;
+            }
+        }).then(function(result) {
+            if (!result.value) {
+                return;
+            }
+            runUtility('process_audit', result.value);
+        });
+    });
+
+    $('#fvf_failed_jobs_btn').on('click', function() {
+        confirmUtility(
+            'Process failed jobs?',
+            'This will run:<br>' + escapeHtml(utilityUrl('failed_jobs')) + '<br><br>All pending/failed jobs will be processed on this domain.',
+            function() {
+                runUtility('failed_jobs');
+            }
+        );
+    });
+
+    $('#fvf_missed_audits_btn').on('click', function() {
+        confirmUtility(
+            'Process missed audits?',
+            'This will run:<br>' + escapeHtml(utilityUrl('missed_audits')) + '<br><br>If none are found, this will finish immediately.',
+            function() {
+                runUtility('missed_audits');
+            }
+        );
+    });
+})();
+</script>
