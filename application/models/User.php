@@ -1590,6 +1590,23 @@ class User extends CI_Model
         }
     }
 
+    //@mitesh@19092026#ForceThemeType2 - theme_type must always be 2; heal DB if still on old UI
+    public function ensureThemeTypeIsNewUi($login_data)
+    {
+        $themeType = isset($login_data->theme_type) ? (int) $login_data->theme_type : 0;
+        if ($themeType === 2) {
+            return 2;
+        }
+
+        $userId = isset($login_data->user_id) ? (int) $login_data->user_id : 0;
+        if ($userId > 0) {
+            $this->db->where('user_id', $userId)->update('users', ['theme_type' => 2]);
+        }
+
+        $login_data->theme_type = 2;
+        return 2;
+    }
+
     public function process_login($login_data)
     {
         $login_data = (object) $login_data;
@@ -1625,7 +1642,7 @@ class User extends CI_Model
             "token" => $login_data->Authorization,
             'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
             "last_password_update" => $login_data->password_updated_at, //@kiran@23092024#usersessionlogout
-            'selected_theme' => $login_data->theme_type, //@bhavesh@15072025- Add selected theme in session data
+            'selected_theme' => $this->ensureThemeTypeIsNewUi($login_data), //@bhavesh@15072025- Add selected theme in session data //@mitesh@19092026#ForceThemeType2
             // @gunjan@10092024 - #vaptreport - Application is Vulnerable to Session Fixation
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
             'useragent' => $_SERVER['HTTP_USER_AGENT'],

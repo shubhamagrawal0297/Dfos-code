@@ -10427,13 +10427,29 @@ class FormViaFormMainQuestionController extends CI_Controller
     //@mitesh@20012026#PQCS_Material_Vendor_validation
     public function validatePQCSMaterialVendor($worksheet,$fvf_main_form_id,$fvf_main_form_name)
     {
+        //@mitesh@18092026#PqcsPartNameExact - use DB form name so POST cannot alter special chars; exact part-name match
+        $formRow = $this->db->select('fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', (int) $fvf_main_form_id)
+            ->get()
+            ->row();
+        if ($formRow && isset($formRow->fvf_main_form_name) && $formRow->fvf_main_form_name !== '') {
+            $fvf_main_form_name = $formRow->fvf_main_form_name;
+        }
+
         $cellAddress = 'B3';
-        $partNumberCellValue = trim($worksheet->getCell($cellAddress)->getValue());
+        $partNumberCellValue = trim($this->pqcsExcelCellPlainText($worksheet, $cellAddress));
         $partNumbers = array_map('trim', explode(',', $partNumberCellValue)); //B3 value could be comma seperated
 
         $cellAddress = 'B2';
-        $partNameCellValue = trim($worksheet->getCell($cellAddress)->getValue());
-        $partNames = array_map('trim', explode(',', $partNameCellValue)); //B2 value could be comma seperated
+        //@mitesh@18092026#PqcsPartNameExact - B2: multiple part names separated by ';' (so commas inside a name stay intact)
+        $partNameCellValue = $this->pqcsExcelCellPlainText($worksheet, $cellAddress);
+        if (strpos($partNameCellValue, ';') !== false) {
+            $partNames = array_map('trim', explode(';', $partNameCellValue));
+        } else {
+            // Single part name: exact match including spaces (no trim)
+            $partNames = [$partNameCellValue];
+        }
 
         $parts = explode("_",$fvf_main_form_name);
 
@@ -10456,12 +10472,12 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         if(isset($parts[3]) && $parts[3] != "")
         {
-            $partName = preg_replace('/\s+/', '', trim($parts[3]));
+            //@mitesh@18092026#PqcsPartNameExact - strict exact match including spaces
+            $partName = (string) $parts[3];
 
             foreach($partNames as $partNameVal)
             {
-                $partNameVal = preg_replace('/\s+/', '', trim($partNameVal));
-                if($partNameVal == $partName)
+                if((string) $partNameVal === $partName)
                 {
                     $partNameMatched = true;
                 }   
@@ -10508,6 +10524,19 @@ class FormViaFormMainQuestionController extends CI_Controller
             // exit;
             $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
         }   
+    }
+
+    //@mitesh@18092026#PqcsPartNameExact
+    private function pqcsExcelCellPlainText($worksheet, $cellAddress)
+    {
+        $value = $worksheet->getCell($cellAddress)->getValue();
+        if ($value instanceof \PhpOffice\PhpSpreadsheet\RichText\RichText) {
+            return $value->getPlainText();
+        }
+        if ($value === null) {
+            return '';
+        }
+        return (string) $value;
     }
 
     //@mitesh@13022026 - Create missing npd pqcs forms
