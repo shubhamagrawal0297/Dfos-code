@@ -70,7 +70,7 @@ class BMWController extends CI_Controller
             $dirc = $year.$month;
             $sign_dir = IMAGES_UPLOAD_DISPLAY_PATH."bmw_signature/".$dirc."/";
             if (!file_exists($sign_dir)) {
-                mkdir($sign_dir, 0777, true);
+                mkdir($sign_dir, DIR_WRITE_MODE, true);
             }
             $file = $_FILES['signature']['tmp_name'];
             if(!empty($file)){

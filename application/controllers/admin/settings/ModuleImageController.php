@@ -38,7 +38,7 @@ class ModuleImageController extends CI_Controller {
             
             // Ensure the directory exists, create it if not
             if (!is_dir($upload_path)) {
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             }
             // echo '<pre>';print_r($upload_path);exit;

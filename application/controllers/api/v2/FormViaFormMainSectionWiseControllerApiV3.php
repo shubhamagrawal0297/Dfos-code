@@ -2113,7 +2113,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $upload_path = ANSWER_IMAGE_PATH . $year . '/' . $month . '/';
                     
                     if (!is_dir($upload_path)) :
-                        mkdir($upload_path, 0777, true);
+                        mkdir($upload_path, DIR_WRITE_MODE, true);
                         $this->ImageUpload->createIndexHtml($upload_path);
                     endif;
     
@@ -2151,7 +2151,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $upload_path = ANSWER_IMAGE_PATH . $year . '/' . $month . '/';
                     
                     if (!is_dir($upload_path)) :
-                        mkdir($upload_path, 0777, true);
+                        mkdir($upload_path, DIR_WRITE_MODE, true);
                         $this->ImageUpload->createIndexHtml($upload_path);
                     endif;
     

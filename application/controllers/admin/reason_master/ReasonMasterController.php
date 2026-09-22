@@ -1028,7 +1028,7 @@ class ReasonMasterController extends CI_Controller
         /* QR Code*/
         $imagedir = QR_CODE_PATH."models/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
         $image_name = "model_qr_".$model_id .".png";
         $codeContents = "";
@@ -1066,7 +1066,7 @@ class ReasonMasterController extends CI_Controller
             /* QR Code*/
             $imagedir = QR_CODE_PATH."models/";
             if (!file_exists($imagedir)) {
-                mkdir($imagedir, 0777, true);
+                mkdir($imagedir, DIR_WRITE_MODE, true);
             }
             $image_name = "model_sap_qr_".$model_id .".png";
             $codeContents = $model_sap_code;

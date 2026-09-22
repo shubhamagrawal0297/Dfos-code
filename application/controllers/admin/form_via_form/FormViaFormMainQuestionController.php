@@ -5502,7 +5502,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                     // Create folder recursively if not exists
                     if (!is_dir($uploadPath)) {
-                        mkdir($uploadPath, 0777, true);
+                        mkdir($uploadPath, DIR_WRITE_MODE, true);
                     }
                     // Configure upload
                     $config['upload_path'] = $uploadPath;
@@ -6579,7 +6579,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                             if (file_exists($imagePath)) {
                                                 /* 2. Create destination directory if not exists */
                                                 if (!is_dir($newDir)) {
-                                                    mkdir($newDir, 0777, true);
+                                                    mkdir($newDir, DIR_WRITE_MODE, true);
                                                 }
 
                                                 /* 3. Copy file */
@@ -7326,7 +7326,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 // Create folder recursively if not exists
                 if (!is_dir($uploadPath)) {
-                    mkdir($uploadPath, 0777, true);
+                    mkdir($uploadPath, DIR_WRITE_MODE, true);
                 }
                 // Configure upload
                 $config['upload_path'] = $uploadPath;

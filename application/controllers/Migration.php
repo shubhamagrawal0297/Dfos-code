@@ -26,7 +26,7 @@ class Migration extends CI_Controller {
 
         // Check if the migrations folder exists
         if (!is_dir(APPPATH . "migrations")) {
-            mkdir(APPPATH . "migrations", 0777, true);
+            mkdir(APPPATH . "migrations", DIR_WRITE_MODE, true);
         }
 
         // Generate the migration class template
