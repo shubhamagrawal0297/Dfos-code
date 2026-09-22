@@ -663,7 +663,8 @@ Class FormViaFormWorkFlowModel extends CI_Model
     */
     public function getIfBlockWorkflowListNew($array_arg){
         //get all if block assign userlist #12june2023
-        $this->db->select("*,(SELECT GROUP_CONCAT(firstname,' ',lastname) AS fbd FROM users WHERE  FIND_IN_SET (user_id,if_block_users)) AS assigned_user,if_block_users");
+        //@mitesh@19092026#IfBlockListMemory - avoid FIND_IN_SET subquery per row (OOM on large connectors)
+        $this->db->select('*');
         $this->db->where("connector_id",$array_arg->fvf_node_connector_id);
         $this->db->where("deleted_at",null); //@kiran@12112025#ifblocksoftdelete
         $res = $this->db->get("form_via_form_if_blocks");
@@ -671,28 +672,30 @@ Class FormViaFormWorkFlowModel extends CI_Model
         if ($res->num_rows() > 0){
             
             $data = $res->result();
-            foreach ($data as $value) {
-                $uid = $value->unique_id;
-                if($value->left_form_type == "1" || $value->left_form_type == "3"){
-                    $res_main_form = $this->db->query("SELECT fvf_main_form_name as question_form_name FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$value->left_form_id."'");
-                    $value->question_form_name = $res_main_form->row() ? $res_main_form->row()->question_form_name : "";
+            $userNameMap = $this->buildIfBlockUserNameMap($data);
+            $questionMetaMap = $this->buildIfBlockQuestionMetaMap($data);
 
-                    $res_main = $this->db->query("SELECT fvf_main_field_name as question_name,fvf_main_field_type FROM form_via_form_main_fields WHERE fvf_main_field_id = '".$value->question_id."'");
-                    $value->question_name = $res_main->row() ? $res_main->row()->question_name : "";
+            $result = array();
+            foreach ($data as $value) {
+                $value->assigned_user = $this->resolveIfBlockAssignedUserNames($value->if_block_users, $userNameMap);
+
+                if($value->left_form_type == "1" || $value->left_form_type == "3"){
+                    $metaKey = 'main_' . $value->question_id;
+                    $formKey = 'main_form_' . $value->left_form_id;
+                    $value->question_form_name = isset($questionMetaMap[$formKey]) ? $questionMetaMap[$formKey] : "";
+                    $value->question_name = isset($questionMetaMap[$metaKey]) ? $questionMetaMap[$metaKey] : "";
                 }
 
                 if($value->left_form_type == "2"){
-
-                    $res_sub_form = $this->db->query("SELECT fvf_sub_form_name as question_form_name FROM form_via_form_sub_forms WHERE fvf_sub_form_id = '".$value->left_form_id."'");
-                    $value->question_form_name = $res_sub_form->row() ? $res_sub_form->row()->question_form_name : "";
-                    
-                    $res_sub = $this->db->query("SELECT fvf_sub_field_name as question_name,fvf_sub_field_type FROM form_via_form_sub_fields WHERE fvf_sub_field_id = '".$value->question_id."'");
-                    $value->question_name = $res_sub->row() ? $res_sub->row()->question_name : "";
+                    $metaKey = 'sub_' . $value->question_id;
+                    $formKey = 'sub_form_' . $value->left_form_id;
+                    $value->question_form_name = isset($questionMetaMap[$formKey]) ? $questionMetaMap[$formKey] : "";
+                    $value->question_name = isset($questionMetaMap[$metaKey]) ? $questionMetaMap[$metaKey] : "";
                 }
                 $result[] = $value;
-                
             }
 
+            $result1 = array();
             foreach ($result as  $value) {
                 $result1[$value->unique_id][] = $value;
             }
@@ -701,6 +704,119 @@ Class FormViaFormWorkFlowModel extends CI_Model
         }else{
             return "";
         }
+    }
+
+    //@mitesh@19092026#IfBlockListMemory
+    private function buildIfBlockUserNameMap($data)
+    {
+        $allUserIds = array();
+        foreach ($data as $value) {
+            if (empty($value->if_block_users)) {
+                continue;
+            }
+            foreach (explode(',', $value->if_block_users) as $uid) {
+                $uid = trim($uid);
+                if ($uid !== '' && ctype_digit($uid)) {
+                    $allUserIds[$uid] = true;
+                }
+            }
+        }
+
+        if (empty($allUserIds)) {
+            return array();
+        }
+
+        $this->db->select("user_id, CONCAT(firstname, ' ', lastname) AS full_name", false);
+        $this->db->where_in('user_id', array_map('intval', array_keys($allUserIds)));
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $rows = $this->db->get('users')->result();
+
+        $map = array();
+        foreach ($rows as $row) {
+            $map[(string) $row->user_id] = $row->full_name;
+        }
+        return $map;
+    }
+
+    //@mitesh@19092026#IfBlockListMemory
+    private function resolveIfBlockAssignedUserNames($ifBlockUsers, $userNameMap)
+    {
+        if ($ifBlockUsers === null || $ifBlockUsers === '') {
+            return '';
+        }
+
+        $names = array();
+        foreach (explode(',', $ifBlockUsers) as $uid) {
+            $uid = trim($uid);
+            if ($uid !== '' && isset($userNameMap[$uid])) {
+                $names[] = $userNameMap[$uid];
+            }
+        }
+        return implode(',', $names);
+    }
+
+    //@mitesh@19092026#IfBlockListMemory
+    private function buildIfBlockQuestionMetaMap($data)
+    {
+        $mainQuestionIds = array();
+        $mainFormIds = array();
+        $subQuestionIds = array();
+        $subFormIds = array();
+
+        foreach ($data as $value) {
+            if ($value->left_form_type == "1" || $value->left_form_type == "3") {
+                if (!empty($value->question_id)) {
+                    $mainQuestionIds[(int) $value->question_id] = true;
+                }
+                if (!empty($value->left_form_id)) {
+                    $mainFormIds[(int) $value->left_form_id] = true;
+                }
+            }
+            if ($value->left_form_type == "2") {
+                if (!empty($value->question_id)) {
+                    $subQuestionIds[(int) $value->question_id] = true;
+                }
+                if (!empty($value->left_form_id)) {
+                    $subFormIds[(int) $value->left_form_id] = true;
+                }
+            }
+        }
+
+        $map = array();
+
+        if (!empty($mainFormIds)) {
+            $this->db->select('fvf_main_form_id, fvf_main_form_name');
+            $this->db->where_in('fvf_main_form_id', array_keys($mainFormIds));
+            foreach ($this->db->get('form_via_form_main_forms')->result() as $row) {
+                $map['main_form_' . $row->fvf_main_form_id] = $row->fvf_main_form_name;
+            }
+        }
+
+        if (!empty($mainQuestionIds)) {
+            $this->db->select('fvf_main_field_id, fvf_main_field_name');
+            $this->db->where_in('fvf_main_field_id', array_keys($mainQuestionIds));
+            foreach ($this->db->get('form_via_form_main_fields')->result() as $row) {
+                $map['main_' . $row->fvf_main_field_id] = $row->fvf_main_field_name;
+            }
+        }
+
+        if (!empty($subFormIds)) {
+            $this->db->select('fvf_sub_form_id, fvf_sub_form_name');
+            $this->db->where_in('fvf_sub_form_id', array_keys($subFormIds));
+            foreach ($this->db->get('form_via_form_sub_forms')->result() as $row) {
+                $map['sub_form_' . $row->fvf_sub_form_id] = $row->fvf_sub_form_name;
+            }
+        }
+
+        if (!empty($subQuestionIds)) {
+            $this->db->select('fvf_sub_field_id, fvf_sub_field_name');
+            $this->db->where_in('fvf_sub_field_id', array_keys($subQuestionIds));
+            foreach ($this->db->get('form_via_form_sub_fields')->result() as $row) {
+                $map['sub_' . $row->fvf_sub_field_id] = $row->fvf_sub_field_name;
+            }
+        }
+
+        return $map;
     }
     public function getWorkflowMaterialResourceUserAnsOptions($ids,$answer_type){
         if(!$ids){return array(); }

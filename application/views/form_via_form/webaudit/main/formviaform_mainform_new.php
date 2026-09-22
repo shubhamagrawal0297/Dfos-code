@@ -69,9 +69,83 @@ foreach ($form_list as $key => $value_f) {
 		'last_audited_date' => $value_f->last_audited_date, 
 		'is_lastsubmitdate_show' => $value_f->is_lastsubmitdate_show, 
 		'last_audited_date' => $value_f->last_audited_date,
+		'workflow_approve_status' => $value_f->workflow_approve_status ?? '',
+		'uat_status_text' => $value_f->uat_status_text ?? 'Under UAT',
 	);
 } ?>
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
+<style>
+    .section-list-container .questions-name > a {
+        display: block;
+        min-width: 0;
+        max-width: 100%;
+    }
+    .section-list-container .questions-name .question {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+    }
+    .section-list-container .questions-name .question img {
+        flex-shrink: 0;
+    }
+    .section-list-container .questions-name .question .form-name,
+    .section-list-container .questions-name .question .full-name {
+        display: block;
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto !important;
+        max-width: none !important;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: clip;
+    }
+    .section-list-container .questions-name .question .form-name .form-name-marquee,
+    .section-list-container .questions-name .question .full-name .form-name-marquee {
+        display: inline-block;
+        white-space: nowrap;
+        will-change: transform;
+        animation-name: form-name-marquee;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+        animation-delay: 0s;
+        animation-fill-mode: none;
+    }
+    @keyframes form-name-marquee {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            transform: translateX(var(--marquee-shift, 0px));
+        }
+    }
+    .form-meta-right {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+    }
+    .last-submit-wrap {
+        white-space: nowrap;
+    }
+    .form-uat-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        background-color: #F59E0B !important;
+        color: #FFFFFF !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+</style>
 <div class="m-content">
     <div class="m-portlet m-portlet--mobile bg-white rounded-12">
         <div class="m-portlet__head">
@@ -114,11 +188,21 @@ foreach ($form_list as $key => $value_f) {
 										<img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" />
 										<span class="<?=(($value['last_audited_date'] && $value['is_lastsubmitdate_show'] == 1))? 'form-name':'full-name'?>"><strong title="<?=$value['fvf_main_form_name'];?>"><?=$value['fvf_main_form_name'];?></strong>
 										</span>
-										<?php if($value['last_audited_date'] && $value['is_lastsubmitdate_show'] == 1):?>
-											<span style="float:right;padding-top: 0.7rem">
-												<strong class="last-submit-date">Last Submitted On :</strong> <span style="color:#45464E"><?=date("d/m/Y, h:i A",strtotime($value['last_audited_date']));?></span>
+										<?php if(
+											(isset($value['workflow_approve_status']) && $value['workflow_approve_status'] == 15)
+											|| ($value['last_audited_date'] && $value['is_lastsubmitdate_show'] == 1)
+										): ?>
+											<span class="form-meta-right">
+												<?php if($value['last_audited_date'] && $value['is_lastsubmitdate_show'] == 1): ?>
+													<span class="last-submit-wrap">
+														<strong class="last-submit-date">Last Submitted On :</strong> <span style="color:#45464E"><?=date("d/m/Y, h:i A",strtotime($value['last_audited_date']));?></span>
+													</span>
+												<?php endif; ?>
+												<?php if(isset($value['workflow_approve_status']) && $value['workflow_approve_status'] == 15): ?>
+													<span class="form-uat-badge"><?= htmlspecialchars($value['uat_status_text'] ?? 'Under UAT'); ?></span>
+												<?php endif; ?>
 											</span>
-										<?php endif;?>
+										<?php endif; ?>
 									</div>
 								</a>
 							</div>
@@ -140,6 +224,30 @@ foreach ($form_list as $key => $value_f) {
 <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
 <?php $this->load->view('layout/cdn/datatable_pageloadmore'); ?>
 <script type="text/javascript">
+
+	function initFormNameMarquee(wrapEl) {
+		if (!wrapEl || wrapEl.querySelector('.form-name-marquee')) {
+			return;
+		}
+		var overflowPx = wrapEl.scrollWidth - wrapEl.clientWidth;
+		if (overflowPx <= 0) {
+			return;
+		}
+		var inner = document.createElement('span');
+		inner.className = 'form-name-marquee';
+		inner.style.setProperty('--marquee-shift', '-' + overflowPx + 'px');
+		inner.style.animationDuration = Math.max(4, Math.round(overflowPx / 40)) + 's';
+		while (wrapEl.firstChild) {
+			inner.appendChild(wrapEl.firstChild);
+		}
+		wrapEl.appendChild(inner);
+	}
+
+	function applyFormNameMarquee() {
+		$('.section-list-container .question .form-name, .section-list-container .question .full-name').each(function() {
+			initFormNameMarquee(this);
+		});
+	}
 
 	$(document).ajaxStart(function () {
 		$("#loading_ajax").hide(); //Hide the loader manually 
@@ -216,6 +324,7 @@ foreach ($form_list as $key => $value_f) {
 					}
 					hasMoreData = !!data.is_more_data;
 					isLoading = false;
+					applyFormNameMarquee();
 				}
 				else {
 					if (reset) {
@@ -232,6 +341,8 @@ foreach ($form_list as $key => $value_f) {
 		});
 
 	}
+
+	applyFormNameMarquee();
  
     $(document).on('click', '.resetFilter', function(){
         $('#sample_1').DataTable().destroy();

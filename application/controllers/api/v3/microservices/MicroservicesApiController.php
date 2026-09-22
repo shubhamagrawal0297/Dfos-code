@@ -328,7 +328,8 @@ class MicroservicesApiController extends REST_Controller
                         $formName = 'P_' . $moduleName . '_' . $answerData->new_form_name; //@mitesh@18032026#PQCSLinkage
 
                         //@gunjan@18122024 - Remove special characters from $formName
-                        $formName = preg_replace('/[^A-Za-z0-9\-_]/', '', $formName); //@mitesh@18032026#PQCSLinkage - eeps letters, numbers, and dashes and underscore
+                        //@mitesh@17092026#FormNameAppendKeepAllChars - allow all special chars; only collapse 2+ spaces to one
+                        $formName = preg_replace('/ {2,}/', ' ', $formName);
 
                         //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
                         // Fetch data to check if form name already exists
@@ -1126,7 +1127,7 @@ class MicroservicesApiController extends REST_Controller
                 if ($decodedToken) {
 
                     $update_data = array(
-                        $field => $value,
+                        $field => $this->blankToNullIfAllowed($table, $field, $value),
                     );
                     $this->Sitefunction->updateData($table, $condField, $condValue, $update_data);
                     // echo  $this->db->last_query();
@@ -1360,5 +1361,30 @@ class MicroservicesApiController extends REST_Controller
             ]);
         }
         
+    }
+
+    private function blankToNullIfAllowed($table, $field, $value)
+    {
+        if (!is_string($value) || trim($value) !== '') {
+            return $value;
+        }
+        if ($this->columnAllowsNull($table, $field)) {
+            return null;
+        }
+        return '';
+    }
+
+    private function columnAllowsNull($table, $field)
+    {
+        if ($table === '' || $field === '') {
+            return false;
+        }
+        $sql = 'SHOW COLUMNS FROM ' . $this->db->protect_identifiers($table, true, null, false)
+            . ' LIKE ' . $this->db->escape($field);
+        $query = $this->db->query($sql);
+        if (!$query || $query->num_rows() === 0) {
+            return false;
+        }
+        return strtoupper((string) $query->row()->Null) === 'YES';
     }
 }

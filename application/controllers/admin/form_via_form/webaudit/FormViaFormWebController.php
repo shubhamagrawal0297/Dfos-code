@@ -251,6 +251,8 @@ class FormViaFormWebController extends CI_Controller
                         'last_audited_date' => $value_f->last_audited_date, 
                         'is_lastsubmitdate_show' => $value_f->is_lastsubmitdate_show, 
                         'last_audited_date' => $value_f->last_audited_date,
+                        'workflow_approve_status' => $value_f->workflow_approve_status ?? '',
+                        'uat_status_text' => $value_f->uat_status_text ?? 'Under UAT',
                     );
                 }
                 $data['req_data'] = $req_data;

@@ -1619,7 +1619,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         <form id="upload_form" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                            <input type="hidden" name="fvf_main_form_name" value="<?= $form_data->fvf_main_form_name; ?>">
+                            <input type="hidden" name="fvf_main_form_name" value="<?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?>">
                             <input type="hidden" name="file_type" value="PQCS1">
                             <div class="m-portlet__body">
                                 <div class="form-group m-form__group mb-0">
@@ -1700,7 +1700,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                            <input type="hidden" name="fvf_main_form_name" value="<?= $form_data->fvf_main_form_name; ?>">
+                            <input type="hidden" name="fvf_main_form_name" value="<?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?>">
                             <input type="hidden" name="file_type" value="PQCS2">
                             <div class="m-portlet__body">
                                 <div class="form-group m-form__group mb-0">

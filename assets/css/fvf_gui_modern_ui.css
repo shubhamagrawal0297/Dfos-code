@@ -2508,6 +2508,18 @@ button.dt-button.buttons-excel:hover:not(.disabled) {
     color: #BE123C !important;
 }
 
+.sf-flow-page .btn.btn-status.uat-color,
+.btn.btn-status.uat-color,
+.uat-color {
+    background-color: #F59E0B !important;
+    color: #FFFFFF !important;
+}
+
+.form-uat-badge {
+    background-color: #F59E0B !important;
+    color: #FFFFFF !important;
+}
+
 /* Version pill */
 .sf-flow-page .display_version,
 .sf-flow-page a.display_version {

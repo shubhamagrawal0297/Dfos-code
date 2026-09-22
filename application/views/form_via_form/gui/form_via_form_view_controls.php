@@ -227,7 +227,7 @@ $this->load->view("layout/header");
                                         <?= ($open_url_status == '1' ? '' : 'style="display:none;"'); ?>>
                                         Click here to copy open url
                                     </button>
-                                    <!-- <a target="_blank" rel="noopener noreferrer" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
+                                    <!-- <a target="_blank" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
                                                            Click to render open url
                                                          </a> -->
                                 </div>
@@ -620,6 +620,13 @@ $this->load->view("layout/header");
                                             Hold
                                             <span></span>
                                         </label>
+                                        <!-- @Nilesh@17092026#UATStatus commented due to UAT status not implemented in mobile app side -->
+                                        <!-- <label class="m-radio d-block mb-1">
+                                            <input type="radio" name="workflow_status" value="15"
+                                                <?= $workflow_approve_status == 15 ? 'checked' : '' ?>>
+                                            UAT
+                                            <span></span>
+                                        </label> -->
                                     </div>
                                 </div>
                             </div>

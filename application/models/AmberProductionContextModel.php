@@ -269,7 +269,7 @@ class AmberProductionContextModel extends CI_Model
                     'machine_id'         => $machineId,
                     'machine_name'       => $row->location_name,
                     'mould_id'           => (int) $row->mould_id,
-                    'product_code'       => $row->sap_code,
+                    'product_code'       => $row->sap_code ?? null,
                     'product_name'       => $row->mould_name,
                     'batch_number'       => null,
                     'work_order_id'      => null,
@@ -279,8 +279,8 @@ class AmberProductionContextModel extends CI_Model
                     'planned_end'        => $plannedEnd,
                     'actual_end'         => null,
                     'status'             => $status,
-                    'planned_quantity'   => $row->total_plan_production,
-                    'actual_quantity'    => $actualQty,
+                    'planned_quantity'   => $this->toIntegerQuantity($row->total_plan_production ?? null), // (int) $row->total_plan_production,
+                    'actual_quantity'    => $this->toIntegerQuantity($actualQty ?? null), // $actualQty,
                     'plan_row_id'        => (int) $row->id,
                 ]);
             }
@@ -375,7 +375,7 @@ class AmberProductionContextModel extends CI_Model
                     'machine_id'         => $machineId,
                     'machine_name'       => $row->location_name,
                     'mould_id'           => (int) $row->mould_id,
-                    'product_code'       => $row->sap_code,
+                    'product_code'       => $row->sap_code ?? null,
                     'product_name'       => $row->mould_name,
                     'batch_number'       => null,
                     'work_order_id'      => null,
@@ -385,8 +385,8 @@ class AmberProductionContextModel extends CI_Model
                     'planned_end'        => $plannedEnd,
                     'actual_end'         => $actualEnd,
                     'status'             => $status,
-                    'planned_quantity'   => $row->total_plan_production,
-                    'actual_quantity'    => $actualQty,
+                    'planned_quantity'   => $this->toIntegerQuantity($row->total_plan_production ?? null), // (int) $row->total_plan_production,
+                    'actual_quantity'    => $this->toIntegerQuantity($actualQty ?? null), // $actualQty,
                     'plan_row_id'        => (int) $row->id,
                 ]);
             }
@@ -472,7 +472,7 @@ class AmberProductionContextModel extends CI_Model
                         'machine_id'         => (int) $row->machine_id,
                         'machine_name'       => $row->machine_name,
                         'mould_id'           => (int) $row->model_id,
-                        'product_code'       => $sap ?: (string) $row->model_id,
+                        'product_code'       => $sap ?? null,
                         'product_name'       => $row->model_name,
                         'batch_number'       => null,
                         'work_order_id'      => null,
@@ -482,8 +482,8 @@ class AmberProductionContextModel extends CI_Model
                         'planned_end'        => $row->endtime_working,
                         'actual_end'         => $row->endtime_working,
                         'status'             => $status,
-                        'planned_quantity'   => $row->plan_production,
-                        'actual_quantity'    => $row->actual_production,
+                        'planned_quantity'   => $this->toIntegerQuantity($row->plan_production ?? null), // (int) $row->plan_production,
+                        'actual_quantity'    => $this->toIntegerQuantity($row->actual_production ?? null), // $row->actual_production,
                         'plan_row_id'        => 0,
                     ]);
                 }
@@ -643,7 +643,8 @@ class AmberProductionContextModel extends CI_Model
             'plant_id'          => $data['plant_id'],
             'machine_group_id'  => $machineGroupId,
             'machine_id'        => $data['machine_id'],
-            'product_code'      => (string) ($data['product_code'] ?: ($data['mould_id'] ?: 'UNKNOWN')),
+            'product_code'      => (string) ($data['product_code'] ?? $data['mould_id'] ?? ''),
+            // 'product_code'      => (string) ($data['product_code'] ?: ($data['mould_id'] ?: null)),
             'product_name'      => $data['product_name'] ?: null,
             'batch_number'      => $data['batch_number'],
             'work_order_id'     => $data['work_order_id'],
@@ -653,10 +654,19 @@ class AmberProductionContextModel extends CI_Model
             'planned_end'       => $data['planned_end'] ? $this->toUtcIso8601($data['planned_end']) : null,
             'actual_end'        => $data['actual_end'] ? $this->toUtcIso8601($data['actual_end']) : null,
             'status'            => $data['status'],
-            'planned_quantity'  => $data['planned_quantity'] !== null ? (float) $data['planned_quantity'] : null,
-            'actual_quantity'   => $data['actual_quantity'] !== null ? (float) $data['actual_quantity'] : null,
+            'planned_quantity'  => $this->toIntegerQuantity($data['planned_quantity'] ?? null),
+            'actual_quantity'   => $data['actual_quantity'] !== null ? (int) $data['actual_quantity'] : null,
             'quantity_unit'     => (string) ($this->productionConfig['quantity_unit'] ?? 'units'),
         ];
+    }
+
+    private function toIntegerQuantity($value)
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return round((int) $value);
     }
 
     private function buildProductionRunId($plantId, $moduleId, $machineId, $mouldId, $startLocal, $planRowId)
@@ -796,7 +806,7 @@ class AmberProductionContextModel extends CI_Model
             ->get()
             ->row();
 
-        return !empty($row->sap_code) ? (string) $row->sap_code : null;
+        return $row->sap_code ?? null;
     }
 
     private function plantIdForCompany($companyId)

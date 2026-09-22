@@ -484,6 +484,7 @@ class CompanyController extends CI_Controller {
         }else{
             $insert_company['created_at'] = CURRENT_DATETIME;
             $insert_company['company_logo'] = $insert_company['company_logo'] ? $insert_company['company_logo'] : $company_logo;
+            $insert_company['is_schedule_fun'] = 1; //@Nilesh@11092026: Added is_schedule_fun = 1 for new company
             $company_id = $this->Sitefunction->insertData("companies",$insert_company);
         }
 

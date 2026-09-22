@@ -444,6 +444,10 @@ class FormViaFormGuiController extends CI_Controller
         //@kiran@24022026#newvapt2026 - check workflow access
         $this->UrlAccessModel->validateFormAccess(0,'create');
 
+        if (empty($_POST['main_node']) || !is_array($_POST['main_node'])) {
+            $this->echoFlowyCommitError('Please add a main form and fill the required details before committing.');
+        }
+
         foreach ($_POST['main_node'] as $key => $value) {
             //checking main form assign user
             $connector = $this->input->post("connector");
@@ -525,8 +529,7 @@ class FormViaFormGuiController extends CI_Controller
             // end@maulik
             //@kiran@05022024-main-form-name required
             if (!$fvf_main_form_name) {
-                $this->session->set_flashdata('error', 'Checksheet name required');
-                redirect($_SERVER['HTTP_REFERER']);
+                $this->echoFlowyCommitError('Checksheet name required');
             }
 
             //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
@@ -867,8 +870,7 @@ class FormViaFormGuiController extends CI_Controller
                         
                         // @Maulik 14-05-24 checking for main form and secondary form name can;t be the same
                         if($fvf_main_form_name === $secondaryFormName){
-                            $this->session->set_flashdata('error',  'Main form and secondary form name should be different.');
-                            redirect($_SERVER['HTTP_REFERER'], 'refresh');
+                            $this->echoFlowyCommitError('Main form and secondary form name should be different.');
                         }
 
                         //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
@@ -1325,8 +1327,7 @@ class FormViaFormGuiController extends CI_Controller
                     $already = $this->Sitefunction->checkAlreadyExitsName($array_arg_check);
 
                     if ($already != '') {
-                        $this->session->set_flashdata('error', 'Name is already exits subform. ' . $array_arg_check['fvf_sub_form_name']);
-                        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+                        $this->echoFlowyCommitError('Name is already exits subform. ' . $array_arg_check['fvf_sub_form_name']);
                     }
 
                     //$sub_form_update_dataArray['order_sequence'] = $this->FormViaFormSubModel->getOrderSequenceNumberSubForm($inserted_id);
@@ -1391,8 +1392,7 @@ class FormViaFormGuiController extends CI_Controller
                     $already = $this->Sitefunction->checkAlreadyExitsName($array_arg_check);
 
                     if ($already != '') {
-                        $this->session->set_flashdata('error', 'Name is already exits.');
-                        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+                        $this->echoFlowyCommitError('Name is already exits.');
                     }
                     $sub_form_dataArray['order_sequence'] = $this->FormViaFormSubModel->getOrderSequenceNumberSubForm($inserted_id);
 
@@ -2788,4 +2788,10 @@ class FormViaFormGuiController extends CI_Controller
             WHERE fvf_main_form_id =" . $secFormId);
     }
     //end@mitesh@25052026#FlowyChanges
+
+    private function echoFlowyCommitError($message)
+    {
+        echo 'flowy_error::' . $message;
+        exit();
+    }
 }
