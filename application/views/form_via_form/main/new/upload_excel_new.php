@@ -2151,7 +2151,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.5.1.min.js"></script>
 <script>
 /* //@mitesh@11082026#PqcsUploadProgressFix - Upload bytes map to 0–90%; 100% only when AJAX finishes (server processing) */
 function pqcsShowUploadProgress(barId, percentComplete, options) {
@@ -2600,6 +2600,5 @@ function showSweetAlert(url) {
     });
 })(jQuery);
 </script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<?php $this->load->view('layout/cdn/toastr'); ?>
  

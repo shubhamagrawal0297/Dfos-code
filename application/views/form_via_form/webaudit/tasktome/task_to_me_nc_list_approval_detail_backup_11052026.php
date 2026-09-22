@@ -429,13 +429,7 @@
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
-<!-- DataTables -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css" integrity="sha384-cya1SKeBBe5YTpHgx4WoICmzqkoHTxoGqjPySUq2nLksbJ/JiKXX2RmhyLz6jwST" crossorigin="anonymous">
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js" integrity="sha384-Udt767MMeKelGRBxaCfxX88YDLbViYdQ7T/gkRoB197Jf+OviZ+lsaRAOpS/MIjf" crossorigin="anonymous"></script>
-
-<!-- FixedColumns -->
-<link rel="stylesheet" href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.dataTables.min.css" integrity="sha384-tKWqqTLnePcBHSKqbdHx/+y/kdZNlzJyZSw6wDuiRyjyWlBYSCTRwd0yL61mhevE" crossorigin="anonymous">
-<script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js" integrity="sha384-oy+aI0ZjNvzBhXO/M3chZtFBnOxe0qzuacHTxZWDbolJkCYzsArnLUq6PlFfO1i7" crossorigin="anonymous"></script>
+<?php $this->load->view('layout/cdn/datatable_fixedcolumns'); ?>
 
 <script>
 	//$('#approveAudit').on('click', function(e) {
