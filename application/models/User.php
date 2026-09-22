@@ -94,6 +94,11 @@ class User extends CI_Model
         if (!$is_admin):
             $this->db->where_in("u.user_role", [3, 4, 5, 6, 7, 8]);
         endif;
+
+        // Prefer active companies (0) when the same email exists across multiple companies.
+        $this->db->order_by('c.company_status', 'ASC');
+        $this->db->order_by('u.user_id', 'ASC');
+        
         $res = $this->db->get();
 
         if (!$res->num_rows() > 0) {
