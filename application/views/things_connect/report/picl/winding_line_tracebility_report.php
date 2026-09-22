@@ -660,8 +660,11 @@ $this->load->view("layout/header");
 
 	.sf-dt-page #sample_1 tbody td.sf-dt-line-name,
 	.sf-dt-page #sample_1 thead th.sf-dt-line-name,
-	.sf-dt-page .dataTables_scrollHead thead th.sf-dt-line-name {
+	.sf-dt-page .dataTables_scrollHead thead th.sf-dt-line-name,
+	.sf-dt-page .dataTables_scrollBody tbody td.sf-dt-line-name {
 		white-space: nowrap !important;
+		min-width: 160px !important;
+		max-width: none !important;
 	}
 
 	.sf-dt-page #sample_1 tbody tr:hover td {
@@ -1213,7 +1216,13 @@ $this->load->view("layout/header");
 				},
 				{ data: 'Production_date' },
 				{ data: 'cus_shift' },
-				{ data: 'line_name', className: 'sf-dt-line-name' },
+				{
+					data: 'line_name',
+					className: 'sf-dt-line-name',
+					createdCell: function(td) {
+						td.style.setProperty('white-space', 'nowrap', 'important');
+					}
+				},
 				{ data: 'model' },
 				{ data: 'loss_start_time' },
 				{ data: 'loss_end_time' },
