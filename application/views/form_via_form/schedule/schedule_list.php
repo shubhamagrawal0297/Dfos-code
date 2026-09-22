@@ -205,7 +205,7 @@ $this->load->view("layout/header");
                                 </div>
                             </div>
                             <!-- end -->
-                            <div class="col-md-8 mt-2" style="display: flex;">
+                            <div class="col-md-12 mt-3" style="display: flex;">
                                 <div class="form-group ml-3">
                                     <div class="m-checkbox-inline mt-1">
                                         <label for="is_allow_once" class="m-checkbox m-checkbox--brand">
@@ -230,9 +230,17 @@ $this->load->view("layout/header");
                                         </label>
                                     </div>
                                 </div>
+                                <div class="form-group ml-3">
+                                    <div class="m-checkbox-inline mt-1">
+                                        <label for="is_allow_previous_day_schedule" class="m-checkbox m-checkbox--brand">
+                                            <input type="checkbox" name="is_allow_previous_day_schedule" id="is_allow_previous_day_schedule" value="1"> <strong>Allow Previous Day Schedule</strong>
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </div>
                             </div>
                             <!-- overdue reminder check users #vipin@06Apr2023-->
-                            <div class="col-md-4  mt-2" id="overdue_reminder_users_show">
+                            <div class="col-md-12  mt-2" id="overdue_reminder_users_show">
                                 <div class="form-group m-form__group row">
                                     <label class="form-label"><strong>Overdue Reminder Users<span id="alert">*</span></strong></label>
                                     <select class="form-control m-select2" id="overdue_reminder_users" name="fvf_overdue_reminder_users[]" multiple="" required style="width: 100%;" >
@@ -302,7 +310,12 @@ $this->load->view("layout/header");
                                             <span></span>
                                         </label>
                                     </div>
-
+                                    <div class="m-checkbox-inline mt-1 ml-3">
+                                        <label for="is_allow_previous_day_schedule" class="m-checkbox m-checkbox--brand">
+                                            <input type="checkbox" name="is_allow_previous_day_schedule" id="is_allow_previous_day_schedule" <?= (!empty($edit_data->is_allow_previous_day_schedule) ? 'checked' : '') ?> value="1"> <strong>Allow Previous Day Schedule</strong>
+                                            <span></span>
+                                        </label>
+                                    </div>
                                 </div>
                                 
                                 <div class="form-group m-form__group row" id="overdue_reminder_users_show">
