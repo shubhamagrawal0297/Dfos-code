@@ -786,7 +786,7 @@ class OPDDashboardController extends CI_Controller
 	        $dompdf->setPaper('A4', 'landscape');
 	        $dompdf->render();
 	        $curr_time = strtotime(CURRENT_DATETIME);
-            $pdf_name = 'PatientsVisitHistory_'.$curr_time.rand(5,50).".pdf";
+            $pdf_name = 'PatientsVisitHistory_' . $curr_time . random_int(5, 50) . ".pdf";
 			$dompdf->stream($pdf_name);
 			
 		}
