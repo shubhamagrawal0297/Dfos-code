@@ -2501,27 +2501,29 @@ Class ThingsConnectReportModel extends CI_Model
                 FROM scan_data_with_shift_end sd
             ),
 
+            /* All submitted breaks for a line/shift/date, not only the
+               latest deduped row. DISTINCT avoids counting the same window twice. */
             break_windows AS
             (
-                SELECT
+                SELECT DISTINCT
                     line_name AS bw_line_name, shift_name AS bw_shift_name, DATE(shift_date) AS bw_shift_date,
                     TIMESTAMP(DATE(shift_date), break_start_time) AS break_start_dt,
                     CASE
                         WHEN break_end_time >= break_start_time THEN TIMESTAMP(DATE(shift_date), break_end_time)
                         ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), break_end_time)
                     END AS break_end_dt
-                FROM shift_timing_dedup
+                FROM dfos_picl.picl_shift_timing
                 WHERE break_start_time IS NOT NULL AND break_start_time <> '00:00:00'
                   AND break_end_time   IS NOT NULL AND break_end_time   <> '00:00:00'
-                UNION ALL
-                SELECT
+                UNION
+                SELECT DISTINCT
                     line_name, shift_name, DATE(shift_date),
                     TIMESTAMP(DATE(shift_date), ot_break_start_time),
                     CASE
                         WHEN ot_break_end_time >= ot_break_start_time THEN TIMESTAMP(DATE(shift_date), ot_break_end_time)
                         ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), ot_break_end_time)
                     END
-                FROM shift_timing_dedup
+                FROM dfos_picl.picl_shift_timing
                 WHERE ot_break_start_time IS NOT NULL AND ot_break_start_time <> '00:00:00'
                   AND ot_break_end_time   IS NOT NULL AND ot_break_end_time   <> '00:00:00'
             )
@@ -2832,9 +2834,11 @@ SQL;
                 FROM scan_data_with_shift_end sd
             ),
 
+            /* All submitted winding breaks for a line/shift/date, not only
+               the latest deduped row. DISTINCT avoids counting the same window twice. */
             break_windows AS
             (
-                SELECT
+                SELECT DISTINCT
                     line_name AS bw_line_name,
                     shift_name AS bw_shift_name,
                     DATE(shift_date) AS bw_shift_date,
@@ -2844,13 +2848,13 @@ SQL;
                         THEN TIMESTAMP(DATE(shift_date), break_end_time)
                         ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), break_end_time)
                     END AS break_end_dt
-                FROM shift_timing_dedup
+                FROM dfos_picl.picl_shift_timing_winding
                 WHERE break_start_time IS NOT NULL AND break_start_time <> '00:00:00'
                   AND break_end_time   IS NOT NULL AND break_end_time   <> '00:00:00'
 
-                UNION ALL
+                UNION
 
-                SELECT
+                SELECT DISTINCT
                     line_name, shift_name, DATE(shift_date),
                     TIMESTAMP(DATE(shift_date), ot_break_start_time),
                     CASE
@@ -2858,7 +2862,7 @@ SQL;
                         THEN TIMESTAMP(DATE(shift_date), ot_break_end_time)
                         ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), ot_break_end_time)
                     END
-                FROM shift_timing_dedup
+                FROM dfos_picl.picl_shift_timing_winding
                 WHERE ot_break_start_time IS NOT NULL AND ot_break_start_time <> '00:00:00'
                   AND ot_break_end_time   IS NOT NULL AND ot_break_end_time   <> '00:00:00'
             )
