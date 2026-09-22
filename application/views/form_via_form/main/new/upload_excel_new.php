@@ -1375,10 +1375,10 @@ if (!function_exists('pqcs_render_upload_zone')) {
             if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
             {
             ?>
-                <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
+                <!-- @mitesh@14042025#DeletePQCSWorkFlow //@mitesh@22092026#NpdDeletePqcsDraftStatus - NPD label -->
                 <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="pqcs-delete-btn delete-pqcs">
                     <span class="pqcs-delete-btn__icon" aria-hidden="true">✕</span>
-                    Delete
+                    Delete NPD PQCS
                 </a>
             <?php
             }

@@ -9548,7 +9548,17 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
                 $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
                 $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
-                $this->db->query("UPDATE form_via_form_main_forms SET pqcs_confirmation = 0,workflow_approve_status=3 WHERE fvf_main_form_id='" . $formId . "'");
+                //@mitesh@22092026#NpdDeletePqcsDraftStatus - NPD module (dept 13; QA 70/71) -> NPD Draft (10); dept 2 PQCS stays Draft (3)
+                $draftStatus = 3; #3 = Draft
+                $moduleDeptRow = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "')")->row();
+                $moduleDepartment = ($moduleDeptRow && isset($moduleDeptRow->module_department)) ? (int) $moduleDeptRow->module_department : 0;
+                if (
+                    ($_SERVER['HTTP_HOST'] === HERO_URL && $moduleDepartment === 13)
+                    || ($_SERVER['HTTP_HOST'] === 'qa.dfos.co' && in_array($moduleDepartment, array(70, 71), true))
+                ) {
+                    $draftStatus = 10; #10 = NPD Draft
+                }
+                $this->db->query("UPDATE form_via_form_main_forms SET pqcs_confirmation = 0,workflow_approve_status=" . (int) $draftStatus . " WHERE fvf_main_form_id='" . $formId . "'");
                 $this->db->query("UPDATE form_via_form_main_forms SET pqcs_linked_with = NULL,workflow_approve_status = previous_workflow_status WHERE pqcs_linked_with='" . $formId . "'"); //Delete all linkages with this form
 
 
