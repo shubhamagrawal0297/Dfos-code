@@ -589,12 +589,11 @@ $this->load->view("layout/header");
 		border-bottom: 1px solid var(--sf-dt-border) !important;
 		font-size: 12px !important;
 		font-weight: 700 !important;
-		letter-spacing: 0.02em;
+		letter-spacing: 0.04em;
 		text-transform: uppercase !important;
-		padding: 12px 10px !important;
+		padding: 14px 16px !important;
 		vertical-align: middle !important;
-		white-space: nowrap !important;
-		text-align: left !important;
+		white-space: nowrap;
 	}
 
 	.sf-dt-page .dataTable > thead {
@@ -647,18 +646,21 @@ $this->load->view("layout/header");
 	}
 
 	.sf-dt-page #sample_1 tbody td {
-		white-space: nowrap !important;
+		max-width: 500px;
+		min-width: 100px;
+		white-space: normal;
 		vertical-align: middle !important;
-		padding: 12px 10px !important;
+		padding: 14px 16px !important;
 		border-top: none !important;
 		border-bottom: 1px solid #eef2f7 !important;
 		color: #334155 !important;
 		font-size: 14px;
 		background: transparent !important;
-		text-align: left !important;
 	}
 
-	.sf-dt-page #sample_1 tbody td.sf-dt-line-name {
+	.sf-dt-page #sample_1 tbody td.sf-dt-line-name,
+	.sf-dt-page #sample_1 thead th.sf-dt-line-name,
+	.sf-dt-page .dataTables_scrollHead thead th.sf-dt-line-name {
 		white-space: nowrap !important;
 	}
 
@@ -681,11 +683,9 @@ $this->load->view("layout/header");
 		color: #1e293b !important;
 		font-weight: 700 !important;
 		font-size: 13px !important;
-		padding: 12px 10px !important;
+		padding: 14px 16px !important;
 		border-top: 1px solid var(--sf-dt-border) !important;
 		border-bottom: none !important;
-		text-align: left !important;
-		white-space: nowrap !important;
 	}
 
 	.sf-dt-page table#sample_1 > thead th#actionCol {
@@ -866,20 +866,6 @@ $this->load->view("layout/header");
 </div>
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-<style type="text/css">
-	.sf-dt-page #sample_1 thead th,
-	.sf-dt-page #sample_1 tbody td,
-	.sf-dt-page #sample_1 tfoot th,
-	.sf-dt-page .dataTables_wrapper table.dataTable thead th,
-	.sf-dt-page .dataTables_wrapper table.dataTable tbody td,
-	.sf-dt-page .dataTables_wrapper table.dataTable tfoot th,
-	.sf-dt-page .dataTables_scrollHead table thead th,
-	.sf-dt-page .dataTables_scrollBody table tbody td,
-	.sf-dt-page .dataTables_scrollFoot table tfoot th {
-		text-align: left !important;
-		white-space: nowrap !important;
-	}
-</style>
 <script type="text/javascript">
 	function wrapSfDtDataTableFooter(tableSelector) {
 		var $wrapper = $(tableSelector).closest('.dataTables_wrapper');
@@ -1196,9 +1182,6 @@ $this->load->view("layout/header");
 			processing: true,
 			serverSide: true,
 			ordering: false,
-			columnDefs: [
-				{ targets: '_all', className: 'dt-left' }
-			],
 			serverMethod: 'post',
 			ajax: {
 				url: site_url + 'admin/winding/line/tracebility/report/filter',
@@ -1230,7 +1213,7 @@ $this->load->view("layout/header");
 				},
 				{ data: 'Production_date' },
 				{ data: 'cus_shift' },
-				{ data: 'line_name', className: 'sf-dt-line-name dt-left' },
+				{ data: 'line_name', className: 'sf-dt-line-name' },
 				{ data: 'model' },
 				{ data: 'loss_start_time' },
 				{ data: 'loss_end_time' },
