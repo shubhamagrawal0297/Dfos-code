@@ -114,7 +114,7 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
 
         <div class="m-portlet__body">
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/bot_external_api/store" id="bot_external_api_forms" enctype="multipart/form-data" autocomplete="off">
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="edit_file" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" />
                 <input type="hidden" name="dag_run_id" value="<?= isset($edit_data) ? $edit_data->dag_run_id : ''; ?>" />
 

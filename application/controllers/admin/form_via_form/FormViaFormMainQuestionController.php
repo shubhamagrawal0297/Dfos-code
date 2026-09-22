@@ -7,6 +7,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing; //@mitesh@04022026#PFD_validation_pqcs1
 
 if (file_exists(FCPATH . 'vendor/autoload.php')) {
     require FCPATH . 'vendor/autoload.php';
@@ -17,6 +18,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 {
 
     protected $module_name;
+    protected $department;
     public function __construct()
     {
         parent::__construct();
@@ -35,6 +37,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         $this->module_name = $this->session->userdata("is_user_logged_in")['module_name'];
         $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
+        $this->department = isset($this->session->userdata("is_user_logged_in")['department']) ? $this->session->userdata("is_user_logged_in")['department'] : "";
         $this->group_id = $this->session->userdata("is_user_logged_in")['group_id'];
     }
 
@@ -119,7 +122,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         $question_nc = $this->input->post("question_nc");
         $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
         $question_not_audited = $this->input->post("question_not_audited");//@mitesh@24022026#NotAuditedButton
-        $question_rnc = $this->input->post("question_rnc"); //@Nilesh@19032026#RNC Audit Button label
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -302,7 +304,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
                     "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
                     "fvf_main_field_not_audited_name" => $question_not_audited[$key][$qkey],//@mitesh@24022026#NotAuditedButton
-                    "fvf_main_field_rnc_name" => $question_rnc[$key][$qkey], //@Nilesh@19032026#RNC Audit Button label
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -574,7 +575,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_nc_name" => $question_nc[$key][$qkey],
                     "fvf_main_field_na_name" => $question_na[$key][$qkey],//@mitesh@19022026#NaLabelDynamic
                     "fvf_main_field_not_audited_name" => $question_not_audited[$key][$qkey],//@mitesh@24022026#NotAuditedButton
-                    "fvf_main_field_rnc_name" => $question_rnc[$key][$qkey], //@Nilesh@19032026#RNC Audit Button label
                     "fvf_main_field_mask_name" => $question_mask[$key][$qkey],
 
                     "fvf_main_question_specification_first" => $question_specification1[$key][$qkey],
@@ -1349,6 +1349,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         // @Nilesh@23032026#check form type is secondary form
         $is_secondary_status = $this->input->get('is_secondary');
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         // @maulik@18102024 - get linked_main_form,is_informationform column
         $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_secondary,workflow_approve_status,linked_main_form,is_informationform")[0] ?? "";
 
@@ -1366,15 +1369,14 @@ class FormViaFormMainQuestionController extends CI_Controller
         $data['assigned_user'] = $this->User->getUserdataFromIds($mainform1->assigned_users);
         //@end
 
-        
-
         $data['is_secondary_status'] = $is_secondary_status; //@Nilesh@23032026##- secondary form view type pass
-        $data['linked_main_form'] = $mainform->linked_main_form ?? 0; //@Nilesh@23032026##-linked main form id 
+        $data['linked_main_form'] = $mainform->linked_main_form ?? 0; //@Nilesh@23032026##-linked main form id
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['mainform_data'] = $mainform;
-
         $forms = $this->Sitefunction->fetchData("form_via_form_main_forms", array("module_id" => $this->module_id, "deleted_at" => "0000-00-00 00:00:00", "flowdata !=" => ""), "fvf_main_form_id,fvf_main_form_name") ?? array();
         $data['forms'] = $forms;
+        //print_r($data);
+
         $data['global_tags'] = $this->FormViaFormMainModel->globalTagsForChecksheet(array("fvf_main_form_id" => $fvf_main_form_id, "module_id" => $this->module_id));
 
         //@kiran@20022026 - Improvement - Add user-persona specific checks in new table UI question screen
@@ -1385,7 +1387,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         ));
         $data['allowQuestionCreation'] = $allowQuestionCreation;
         //end@kiran@20022026
-         
+
         //@bhavesh@01092025 - New design for section questions
         if($this->selected_theme == 2){
             $this->load->view('form_via_form/main/new/form_via_form_main_field_sections_new', $data);
@@ -1537,6 +1539,10 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->session->set_flashdata('error', 'Delete error.');
             redirect($_SERVER['HTTP_REFERER']);
         }
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($section_data->fvf_main_form_id);
+
         $is_deleted = $this->FormViaFormMainModel->deleteQuestionsFromSection($fvf_section_id, $section_data->fvf_main_form_id);
         $delete_section = array("deleted_at" => CURRENT_DATETIME);
         $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $fvf_section_id, $delete_section);
@@ -1966,6 +1972,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         endif;
         //End
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         //added is_checksheet_display_type,is_checksheet_question,checksheet_masking_name #vipin@27mar2023
         //added fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time #vipin@04Apr2023
         //added is_enable_deep_link,android_package,ios_package,web_package,android_screen_package  #vipin@21Apr2023
@@ -1979,8 +1988,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         // add is_min_max_sku #Vipin@29March2024
         // add answer_prefix #Maulik@01April2024
         // @Nilesh@01062026##-is_watermark_datetime,is_watermark_location added.
-
-        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing,form_hidden_questions,is_checksheet_offline,show_auditqr_dynamicdata,enable_conditional_sections,sap_id,allow_main_auditor_secondary_edit,is_audit_question_flag_count,is_watermark_datetime,is_watermark_location,is_sectionwise_score_detail")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
+        //@mitesh@05052026#PreviewMandatoryFlag
+        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing,form_hidden_questions,is_checksheet_offline,show_auditqr_dynamicdata,enable_conditional_sections,sap_id,allow_main_auditor_secondary_edit,is_preview_mandatory,is_audit_question_flag_count,is_watermark_datetime,is_watermark_location,is_sectionwise_score_detail")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
 
         // @Nilesh@29052026 - Added is_audit_question_flag_count column to show count of questions with flag in audit detail card
         //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard - Added form_hidden_questions column in select query
@@ -2265,6 +2274,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         endif;
         //End
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status,is_section_wise_audit,is_section_show")[0] ?? "";
 
         $data['fvf_main_form_id'] = $fvf_main_form_id;
@@ -2454,7 +2466,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         $question_nc = $this->input->post("question_nc");
         $question_na = $this->input->post("question_na");//@mitesh@19022026#NaLabelDynamic
         $question_not_audited = $this->input->post("question_not_audited");//@mitesh@24022026#NotAuditedButton
-        $question_rnc = $this->input->post("question_rnc");//@Nilesh@19032026#RNCAudit button Label
         $show_external_view_flag = $this->input->post("show_external_view_flag");
         $image_attachment = $this->input->post("image_attachment");
         $question_name_edit = $this->input->post("question_name_edit");
@@ -2752,7 +2763,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "fvf_main_field_nc_name" => $question_nc[$qkey],
                 "fvf_main_field_na_name" => $question_na[$qkey],//@mitesh@19022026#NaLabelDynamic
                 "fvf_main_field_not_audited_name" => $question_not_audited[$qkey],//@mitesh@24022026#NotAuditedButton
-                "fvf_main_field_rnc_name" => $question_rnc[$qkey], //@Nilesh@19032026#RNC Audit Button label
                 "fvf_main_field_mask_name" => $question_mask[$qkey],
 
                 "fvf_main_question_specification_first" => $question_specification1[$qkey] ? $question_specification1[$qkey] : '',
@@ -4467,11 +4477,15 @@ class FormViaFormMainQuestionController extends CI_Controller
         try
         {
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+            $fvf_main_form_name = $this->input->post("fvf_main_form_name");
 
             //echo site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list';exit;die;
             if (!isset($_FILES["question_excel_file"]["name"])) {
-                $this->session->set_flashdata('error', 'Please select excel file.');
-                redirect($_SERVER['HTTP_REFERER']);
+                //$this->session->set_flashdata('error', 'Please select excel file.');
+                //redirect($_SERVER['HTTP_REFERER']);
+                
+                $errorMessage = 'Please select excel file.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             // Get linked form id against main form id
@@ -4480,9 +4494,12 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             if(!$linkedFormID)
             {
-                $this->session->set_flashdata('error', 'Please upload information form questions using standard excel upload'); //echo "last555";
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Please upload information form questions using standard excel upload'); //echo "last555";
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Please upload information form questions using standard excel upload';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             // Check entry in audit table for linked form
@@ -4492,7 +4509,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $path = $_FILES["question_excel_file"]["tmp_name"];
 
             // ini_set('display_startup_errors', '1');
-
+            // error_reporting(E_ALL);
             // $this->load->library("SpreadsheetLib");
 
             $sheet_name = 'PQCS_1';
@@ -4502,22 +4519,47 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             if(!$worksheet)
             {
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
+            // //@mitesh@04022026#PFD_validation_pqcs1
+            // $imageFound = false;
+            // foreach ($worksheet->getDrawingCollection() as $drawing) {
+            //     $drawingCell = $drawing->getCoordinates(); // e.g. B10
+                
+            //     if ($this->cellInFixedRange($drawingCell, 'A7', 'F26')) {
+            //         $imageFound = true;
+            //         break;
+            //     }
+            // }
+
+            // if (!$imageFound) {
+            //      $this->session->set_flashdata('error', 'PFD is missing in the Excel file.');
+            //     echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            //     exit;
+            // }
+            // //end@mitesh@04022026#PFD_validation_pqcs1
+
             //@mitesh@20012026#PQCS_Material_Vendor_validation
-            $this->validatePQCSMaterialVendor($worksheet,$fvf_main_form_id);
+            $this->validatePQCSMaterialVendor($worksheet,$fvf_main_form_id,$fvf_main_form_name);
 
             if (!$object->sheetNameExists($sheet_name)) {
                 //throw new Exception("Sheet '{$sheet_name}' not found in the Excel file.");
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file.'); //echo "last555";
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file.'); //echo "last555";
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Sheet ' . $sheet_name . ' not found in the Excel file.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
-            $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+            //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+            $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); // Last column with data
 
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
@@ -4538,9 +4580,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             // validation to check first cell must be A and it should not be blank
             //if($worksheet->getCell($first_filled_column.'1')->getValue()=='' || $first_filled_column!='A' )
             if ($worksheet->getCell('A1')->getValue() == '' || $first_filled_column != 'A') {
-                $this->session->set_flashdata('error', 'Sheet must be start with A1 column and it cannot be blank and cannot be merged'); //echo "last555";
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Sheet must be start with A1 column and it cannot be blank and cannot be merged'); //echo "last555";
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Sheet must be start with A1 column and it cannot be blank and cannot be merged';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
             // validation to check column start with column A and ends with column S
             // if($first_filled_column!='A' || $highestColumn!='T')
@@ -4554,117 +4599,159 @@ class FormViaFormMainQuestionController extends CI_Controller
             $endCell = 'F3';
 
             if ($this->isAnyCellMerged($worksheet, $startCell, $endCell, $path, $sheet_name)) {
-                $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $startCell . ':' . $endCell);
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $startCell . ':' . $endCell);
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'There is a merged cell within the range ' . $startCell . ':' . $endCell;
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             //@gunjan@06082025 - Added validation for Modle,Part Name, Part No, Class, Rev No, Source, Critical Grade, Rev Date, Location 
             $modelValue = $worksheet->getCell('B1')->getValue();
             if (empty($modelValue)) {
                 // Handle error: B1 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row B1 cannot be blank in column B for Model.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Row B1 cannot be blank in column B for Model.');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Row B1 cannot be blank in column B for Model.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             $partName = $worksheet->getCell('B2')->getValue();
             if (empty($partName)) {
                 // Handle error: B2 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row B2 cannot be blank in column B for Part Name.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Row B2 cannot be blank in column B for Part Name.');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Row B2 cannot be blank in column B for Part Name.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             $partNo = $worksheet->getCell('B3')->getValue();
             if (empty($partNo)) {
                 // Handle error: B3 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row B3 cannot be blank in column B for Part No.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Row B3 cannot be blank in column B for Part No.');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Row B3 cannot be blank in column B for Part No.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             $class = $worksheet->getCell('D1')->getValue();
             if (empty($class)) {
                 // Handle error: D1 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row D1 cannot be blank in column D for Class.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Row D1 cannot be blank in column D for Class.');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Row D1 cannot be blank in column D for Class.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             $revNo = $worksheet->getCell('D2')->getValue();
             if (empty($revNo)) {
                 // Handle error: D2 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row D2 cannot be blank in column D for Revision No.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Row D2 cannot be blank in column D for Revision No.');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+                
+                $errorMessage = 'Error: Row D2 cannot be blank in column D for Revision No.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             $source = $worksheet->getCell('D3')->getValue();
             if (empty($source)) {
                 // Handle error: D3 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row D3 cannot be blank in column D for Source');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Row D3 cannot be blank in column D for Source');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Row D3 cannot be blank in column D for Source';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             $criticalGrade = $worksheet->getCell('F1')->getValue();
             if (empty($criticalGrade)) {
                 // Handle error: F1 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row F1 cannot be blank in column F for Critical grade');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Row F1 cannot be blank in column F for Critical grade');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Row F1 cannot be blank in column F for Critical grade';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             $revDate = $worksheet->getCell('F2')->getValue();
             if (empty($revDate)) {
                 // Handle error: F2 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row F2 cannot be blank in column F for Rev Date');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Row F2 cannot be blank in column F for Rev Date');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Row F2 cannot be blank in column F for Rev Date';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             $location = $worksheet->getCell('F3')->getValue();
             if (empty($location)) {
                 // Handle error: F3 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row F3 cannot be blank in column F for Location');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Row F3 cannot be blank in column F for Location');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Row F3 cannot be blank in column F for Location';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
             //@gunjan@06082025 - end
 
             $cellValue = $worksheet->getCell('F2')->getValue();
             if (!empty($cellValue) && !is_numeric($cellValue)) {
                 // Handle error: Not a valid date in column F
-                $this->session->set_flashdata('error', 'Error: Row F2 does not contain a valid date in column F.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Row F2 does not contain a valid date in column F.');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Row F2 does not contain a valid date in column F.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             $cellValue1 = $worksheet->getCell('P4')->getValue();
             if (!empty($cellValue1) && !is_numeric($cellValue1)) {
                 // Handle error: Not a valid date in column F
-                $this->session->set_flashdata('error', 'Error: Cell P4 does not contain a valid date in column P.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Cell P4 does not contain a valid date in column P.');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Cell P4 does not contain a valid date in column P.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             //Validation to check Revision history Serial no 
             $revisionSerialNo = $worksheet->getCell('G7')->getValue();
             if ($revisionSerialNo == '' || !is_numeric($revisionSerialNo)) {
                 // Handle error: Not a valid date in column F
-                $this->session->set_flashdata('error', 'Error: Revison history serial no(G7 cell) can not be blank. Kindly enter one numeric value.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Revison history serial no(G7 cell) can not be blank. Kindly enter one numeric value.');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Revison history serial no(G7 cell) can not be blank. Kindly enter one numeric value.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             //Validation to check Part Purchase Serial no 
             $partPurchaseSerialNo = $worksheet->getCell('K7')->getValue();
             if ($partPurchaseSerialNo == '' || !is_numeric($partPurchaseSerialNo)) {
                 // Handle error: Not a valid date in column F
-                $this->session->set_flashdata('error', 'Error: Part Purchase serial no(K7 cell) can not be blank. Kindly enter one numeric value.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Part Purchase serial no(K7 cell) can not be blank. Kindly enter one numeric value.');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Part Purchase serial no(K7 cell) can not be blank. Kindly enter one numeric value.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             // Validation to check date column for revision history 
@@ -4693,9 +4780,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                 if ($columnI_value != '') {
                     if (!is_numeric($columnI_value)) {
                         // Handle error: Not a valid date in column I for revision history
-                        $this->session->set_flashdata('error', 'Error: Revision History date not contain a valid date in column I.');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
+                        // $this->session->set_flashdata('error', 'Error: Revision History date not contain a valid date in column I.');
+                        // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                        // exit;
+
+                        $errorMessage = 'Error: Revision History date not contain a valid date in column I.';
+                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                     }
                 }
             }
@@ -4707,9 +4797,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             $revisionEndCell = 'J' . $revisionCell;
 
             if ($this->isAnyCellMerged($worksheet, $revisionStartCell, $revisionEndCell, $path, $sheet_name)) {
-                $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $revisionStartCell . ':' . $revisionEndCell . ' for Revision History'); //echo "last555";
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $revisionStartCell . ':' . $revisionEndCell . ' for Revision History'); //echo "last555";
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'There is a merged cell within the range ' . $revisionStartCell . ':' . $revisionEndCell . ' for Revision History';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
             //@end 
 
@@ -4733,9 +4826,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $getEmptyCellNo = 'K' . $row;
                     $getCellNo = $row + '3';  // get complaint handling serial no cell
                     if ($worksheet->getCell('K' . $getCellNo)->getValue() != '1') {
-                        $this->session->set_flashdata('error', 'Error: Only one space is allowed before Complaint Handling and Serial no must be numeric.');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
+                        // $this->session->set_flashdata('error', 'Error: Only one space is allowed before Complaint Handling and Serial no must be numeric.');
+                        // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                        // exit;
+
+                        $errorMessage = 'Error: Only one space is allowed before Complaint Handling and Serial no must be numeric.';
+                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                     }
 
                     // validation to check complaint handling date
@@ -4758,9 +4854,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         if ($columnI_value != '') {
                             if (!is_numeric($columnI_value)) {
                                 // Handle error: Not a valid date in column I for revision history
-                                $this->session->set_flashdata('error', 'Error: Complaint History date not contain a valid date in column L.');
-                                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                                exit;
+                                // $this->session->set_flashdata('error', 'Error: Complaint History date not contain a valid date in column L.');
+                                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                                // exit;
+
+                                $errorMessage = 'Error: Complaint History date not contain a valid date in column L.';
+                                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                             }
                         }
                     }
@@ -4770,9 +4869,12 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 //@gunjan-@20092024 - Add validation for blank rowbefore Complaint Handling
                 if ($worksheet->getCell('K' . $row)->getValue() == 'COMPLAINT HANDLING') {
-                    $this->session->set_flashdata('error', 'Error: One blank row is required before Complaint Handling.');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
+                    // $this->session->set_flashdata('error', 'Error: One blank row is required before Complaint Handling.');
+                    // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                    // exit;
+
+                    $errorMessage = 'Error: One blank row is required before Complaint Handling.';
+                    $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                 }
                 //@end
 
@@ -4786,9 +4888,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             $complaintEndCell = 'M' . $complaintCell;
 
             if ($this->isAnyCellMerged($worksheet, $complaintStartCell, $complaintEndCell, $path, $sheet_name)) {
-                $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $complaintStartCell . ':' . $complaintEndCell . ' for complaint Handling');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $complaintStartCell . ':' . $complaintEndCell . ' for complaint Handling');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'There is a merged cell within the range ' . $complaintStartCell . ':' . $complaintEndCell . ' for complaint Handling';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
             //@end 
 
@@ -4798,9 +4903,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             $partPurchaseEndCell = 'S' . $partPurchaseCell;
 
             if ($this->isAnyCellMerged($worksheet, $partPurchaseStartCell, $partPurchaseEndCell, $path, $sheet_name)) {
-                $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $partPurchaseStartCell . ':' . $partPurchaseEndCell . ' for Part Purchase');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $partPurchaseStartCell . ':' . $partPurchaseEndCell . ' for Part Purchase');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'There is a merged cell within the range ' . $partPurchaseStartCell . ':' . $partPurchaseEndCell . ' for Part Purchase';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             $sheet = $object->getActiveSheet();
@@ -4817,9 +4925,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
             // Handle validation result
             if ($hasHiddenRows) {
-                $this->session->set_flashdata('error', 'Error: Excel file contains hidden rows or columns.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                // $this->session->set_flashdata('error', 'Error: Excel file contains hidden rows or columns.');
+                // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                // exit;
+
+                $errorMessage = 'Error: Excel file contains hidden rows or columns.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
             //@end
 
@@ -5370,7 +5481,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 //die;
                 $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID, "deleted_at" => "0000-00-00 00:00:00"));
                 $auditID = $auditIDDetails['0']->fvf_main_audit_id;
-                $this->session->set_flashdata('success', 'Excel Imported Successfully'); //echo "last555";
+                //$this->session->set_flashdata('success', 'Excel Imported Successfully'); //echo "last555";
                 $backUrl = site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id; //@gunjan@23052025 - Added redirection url
                 //redirect(site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list');exit;
 
@@ -5409,39 +5520,47 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $uploadData = $this->upload->data();
                 }
 
+                $redirectionUrl = site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=pqcs_upload&backUrl=' . $backUrl;
+                // echo site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=pqcs_upload&backUrl=' . $backUrl;
+                // exit;
 
-
-                echo site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=pqcs_upload&backUrl=' . $backUrl;
-                exit;
+                $errorMessage = 'PQCS1 Imported Successfully';
+                $this->returnResponseExcelUpload($fvf_main_form_id,true,$errorMessage,$redirectionUrl);
             } else {
-                $this->session->set_flashdata('error', 'Something went wrong');
-                echo $_SERVER['HTTP_REFERER'];
+                // $this->session->set_flashdata('error', 'Something went wrong');
+                // echo $_SERVER['HTTP_REFERER'];
                 //redirect($_SERVER['HTTP_REFERER']);
+
+                $errorMessage = 'Something went wrong';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
         }
         catch (\PhpOffice\PhpSpreadsheet\Reader\Exception $e) {
-
             log_message('error', 'Excel Read Error: ' . $e->getMessage());
-            $this->session->set_flashdata('error', 'Invalid or corrupted Excel file.');
-            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-            exit;
+            // $this->session->set_flashdata('error', 'Invalid or corrupted Excel file.');
+            // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            // exit;
 
+            $errorMessage = 'Excel Read Error: ' . $e->getMessage();
+            $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
         }
         catch (\mysqli_sql_exception $e) {
-
             log_message('error', 'DB Error: ' . $e->getMessage());
-            $this->session->set_flashdata('error', 'Database error occurred. Please try again.');
-            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-            exit;
+            // $this->session->set_flashdata('error', 'Database error occurred. Please try again.');
+            // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            // exit;
 
+            $errorMessage = 'Database error occurred. Please try again.';
+            $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
         }
         catch (Exception $e) {
-
             log_message('error', 'PQCS Upload Error: ' . $e->getMessage());
-            $this->session->set_flashdata('error', $e->getMessage());
-            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-            exit;
+            // $this->session->set_flashdata('error', $e->getMessage());
+            // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            // exit;
 
+            $errorMessage = 'PQCS Upload Error: ' . $e->getMessage();
+            $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
         }
     }
 
@@ -5456,14 +5575,34 @@ class FormViaFormMainQuestionController extends CI_Controller
         endif;
         //End
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($formId, 'excel_upload'); //@mitesh@10092026#ExcelUploadHiddenHead
+
         // if($_SERVER['HTTP_HOST'] == HERO_URL)
         // {
         //@gunjan@24062024-Get linked form id and check if audit is done against linked form or not
-        $form_via_form_main_form = $this->db->query("SELECT *  FROM form_via_form_main_forms WHERE fvf_main_form_id =$formId ")->result();
+        $form_via_form_main_form = $this->db->query("SELECT *  FROM form_via_form_main_forms WHERE fvf_main_form_id =$formId ")->row();
+        
+        //@mitesh17032026#PQCSLinkage
+        if($form_via_form_main_form->module_id != $this->module_id)
+        {
+            if($this->selected_theme == 2)
+            {
+                $redirectionUrl = 'admin/dashboard/new?clear=1';
+            }
+            else
+            {
+                $redirectionUrl = 'admin/dashboard?clear=1';
+            }
 
-        $is_informationform = $form_via_form_main_form[0]->is_informationform; 
-        $module_id = $form_via_form_main_form[0]->module_id;
-        $company_id = $form_via_form_main_form[0]->company_id;
+            redirect(site_url($redirectionUrl));
+
+            //$url = site_url('admin/module/dashboard/selection').'?module_id='.$form_via_form_main_form->module_id;
+            //redirect($url);
+        }
+        $is_informationform = $form_via_form_main_form->is_informationform; 
+        $module_id = $form_via_form_main_form->module_id;
+        $company_id = $form_via_form_main_form->company_id;
 
         $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $formId . "' and is_informationform='1' order by fvf_main_form_id desc limit 1)")->result();
         $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
@@ -5476,8 +5615,12 @@ class FormViaFormMainQuestionController extends CI_Controller
         $assignPQCS = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "' )")->result();
         $modDept = $assignPQCS[0]->module_department;
         // @maulik@06092024 - hide standard excel upload div in hero url
-        $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->result();
+        $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
 
+        $user = "Select department from users where user_id = ".$this->user_id;
+        $user = $this->db->query($user)->row();
+        $this->department = $user->department;
+        
         // end
         $data = [
             'fvf_main_form_id' => $formId,
@@ -5488,7 +5631,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             'mainFormAuditCount' => $getMainFormAuditCount,
             'auditId' => $getAuditId[0]->fvf_main_audit_id,
             'modDept' => $modDept,
-            'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status
+            'workflowApproveStatus' => $workflowApproveStatus->workflow_approve_status,
+            'department' => $this->department,
+            'form_data'=>$form_via_form_main_form
         ];
 
         //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero
@@ -5501,12 +5646,150 @@ class FormViaFormMainQuestionController extends CI_Controller
         $data['staticReports'] = $staticReports;
         //end@kiran
 
-        //@bhavesh@01092025 - New design for section questions
-        if($this->selected_theme == 2){
-            $this->load->view('form_via_form/main/new/upload_excel_new', $data);
-        } else {
-            $this->load->view('form_via_form/main/new/upload_excel', $data);
+        $isScpUser = $_SERVER['HTTP_HOST'] == 'devn.dfos.co' ? true : false; //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
+        $data['isScpUser'] = $isScpUser;
+        $data['isScp2User'] = $isScpUser;
+        
+        //@mitesh@05022026#AllowScpUserToUploadPQCSExcel - Query suggested by Shivam Rastogi to get scp user against selected module
+        if($_SERVER['HTTP_HOST'] == HERO_URL){
+            echo $module_id;
+            //@mitesh@17092026#ScpMappingSkipDeleted - ignore soft-deleted answers; use latest active mapping
+            $getScpUser = $this->db->query("SELECT 
+                                        t.fvf_main_audit_id,
+                                        t.module_id,
+                                        t.scp1_user_id,
+                                        u.email as scp1_email,
+                                        CONCAT(u.firstname,' ',u.lastname) AS scp1_user_name,
+                                        t.scp2_user_id
+                                    FROM (
+                                        SELECT 
+                                            f.fvf_main_audit_id,
+                                            MAX(CASE WHEN f.fvf_main_field_id = 5450821 THEN f.fvf_main_field_option_id END) AS module_id,
+                                            MAX(CASE WHEN f.fvf_main_field_id = 5450822 THEN f.fvf_main_field_option_id END) AS scp1_user_id,
+                                            MAX(CASE WHEN f.fvf_main_field_id = 5450823 THEN f.fvf_main_field_option_id END) AS scp2_user_id
+                                        FROM form_via_form_main_audit_answers f 
+                                        WHERE f.fvf_main_form_id = 75656
+                                        AND f.deleted_at = '0000-00-00 00:00:00'
+                                        GROUP BY f.fvf_main_audit_id
+                                    ) t
+                                    LEFT JOIN users u ON u.user_id = t.scp1_user_id
+                                    WHERE t.module_id = {$module_id}
+                                    AND t.scp1_user_id IS NOT NULL
+                                    ORDER BY t.fvf_main_audit_id DESC
+                                    LIMIT 1")->row();
+            $data['scp_user_data'] = $getScpUser;  
+            if(!empty($getScpUser) && $getScpUser->scp1_user_id == $this->user_id)
+            {
+                $data['isScpUser'] = true;
+            }
+            if(!empty($getScpUser) && $getScpUser->scp2_user_id == $this->user_id)
+            {
+                $data['isScp2User'] = true;
+            }
+
+            if($data['isScpUser'] && $form_via_form_main_form->pqcs_confirmation)
+            {
+                $data['linkedPqcs'] = []; 
+                $linkedPqcs = $this->db->query("SELECT GROUP_CONCAT(f.fvf_main_form_id) as fvf_main_form_id 
+                                            FROM form_via_form_main_forms f 
+                                            WHERE f.pqcs_linked_with = $formId
+                                            AND f.clone_reference_id = 0
+                                            ;
+                                        ")->row();
+                if($linkedPqcs)
+                {
+                    $linkedPqcs = explode(',',$linkedPqcs->fvf_main_form_id);
+                    if($linkedPqcs)
+                    {
+                        $data['linkedPqcs'] = $linkedPqcs;
+                    }
+                }
+                //1=Accepted,2=Rejected,7=Master File,8=Hidden
+                $query = "SELECT 
+                    f.fvf_main_form_id,
+                    f.fvf_main_form_name,
+                    f.workflow_approve_status,
+                    f.pqcs_linked_with,
+                    CASE 
+                        WHEN f.workflow_approve_status = 13 THEN lf.fvf_main_form_name
+                        ELSE NULL
+                    END AS pqcs_linked_form_name,
+
+                    EXISTS(
+                        SELECT 1 
+                        FROM form_via_form_main_fields mf 
+                        WHERE mf.fvf_main_form_id = f.fvf_main_form_id
+                        AND mf.deleted_at = '0000-00-00 00:00:00'
+                    ) AS pqcs2_uploaded,
+
+                    EXISTS(
+                        SELECT 1
+                        FROM form_via_form_main_forms pqcs1
+                        JOIN form_via_form_main_audits a 
+                            ON a.fvf_main_form_id = pqcs1.fvf_main_form_id
+                        WHERE pqcs1.linked_main_form = f.fvf_main_form_id
+                        AND pqcs1.is_informationform = 1
+                    ) AS pqcs1_uploaded
+
+                FROM form_via_form_main_forms f
+                LEFT JOIN form_via_form_main_forms lf 
+                    ON lf.fvf_main_form_id = f.pqcs_linked_with
+
+                WHERE f.workflow_approve_status NOT IN (2,7,8)
+                AND f.deleted_at = '0000-00-00 00:00:00'
+                AND f.fvf_main_form_id != $formId
+                AND (f.clone_reference_id IS NULL OR f.clone_reference_id = 0)
+                AND (f.parent_form_id IS NULL OR f.parent_form_id = 0)
+                AND f.module_id = {$this->module_id}
+
+                ORDER BY f.fvf_main_form_id DESC";
+
+                $data['link_pqcs'] = $this->db->query($query)->result();
+                // echo "<pre>";
+                // print_r($data['link_pqcs']);
+                // print_r($linkedPqcs);
+                // die;
+
+                if($workflowApproveStatus->workflow_approve_status != 4 && $workflowApproveStatus->workflow_approve_status != 1 && $workflowApproveStatus->workflow_approve_status != 5) //1=Accepted, 4=Sent for acceptance, 5=Pending at Approver 1
+                {
+                    $data['sentForAcceptance'] = $this->Sitefunction->fetchDataSingleRow(
+                        "modules_url",
+                        "module_id = " . $this->module_id . " AND FIND_IN_SET(99, is_button_location) > 0 AND title='Send for Acceptance'"
+                    );
+                }
+            }
         }
+
+        $data['processFlowDiagramUploaded'] = true;
+        $pqcs1MainForm = $this->db->query("SELECT f.* FROM form_via_form_main_forms f WHERE f.linked_main_form = $formId")->row();
+        $pqcs1MainFormId = $pqcs1MainForm->fvf_main_form_id;
+        if($pqcs1MainFormId)
+        {
+            $checkAudited = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $pqcs1MainFormId, 'deleted_at' => '0000-00-00 00:00:00'), "fvf_main_audit_id,is_draft_save")[0] ?? false;
+            if($checkAudited && $checkAudited->is_draft_save == 1)
+            {
+                $data['processFlowDiagramUploaded'] = false;
+                $informationForm = $pqcs1MainForm;
+                $info_audit_url = site_url() . "admin/web/formviaform/main/formfields/" . $informationForm->fvf_main_form_id . "?redirect=workflow_list";//New Audit
+                if ($checkAudited->is_draft_save == 1) {//Draft
+                    $info_audit_url = site_url() . "admin/web/formviaform/main/draft/section/list/" . $informationForm->fvf_main_form_id . "/" . $checkAudited->fvf_main_audit_id . "?is_informationform=1&redirect=pqcs_upload"; //@gunjan@050620252 - rename redirect=workflow_list with redirect=pqcs_upload
+                } elseif ($checkAudited) {//Audit Detail
+                    $info_audit_url = site_url() . "admin/web/formviaform/main/auditedform/list/detail/" . $checkAudited->fvf_main_audit_id . "?is_informationform=1";
+                } elseif (!$checkAudited && $informationForm->is_section_wise_audit == 1) {//Section Audit
+                    $info_audit_url = site_url() . "admin/web/formviaform/main/section/{$informationForm->fvf_main_form_id}?is_informationform=1&redirect=workflow_list";
+                }
+
+                $data['pqcs1_url'] = $info_audit_url;
+            }
+        }
+
+        $this->load->view('form_via_form/main/new/upload_excel_new', $data);
+        //@bhavesh@01092025 - New design for section questions
+        // if($this->selected_theme == 2){
+        //     $this->load->view('form_via_form/main/new/upload_excel_new', $data);
+        // } else {
+        //     $this->load->view('form_via_form/main/new/upload_excel', $data);
+        // }
         
         // }
         // else
@@ -5515,36 +5798,98 @@ class FormViaFormMainQuestionController extends CI_Controller
         // }
     }
 
+    //@mitesh@16092026#MismatchPqcsViewReport - view/download only (no upload/delete); same report/file URLs as upload_excel_new
+    function viewMismatchPqcs($formId)
+    {
+        $isAdmin = $this->User->checkModuleAdmin();
+        if (!$isAdmin) {
+            show_error('Access Denied', 403);
+            die;
+        }
+
+        $this->UrlAccessModel->validateFormAccess($formId, 'mismatch_pqcs_view');
+
+        $formId = (int) $formId;
+        $form_via_form_main_form = $this->db->query("SELECT * FROM form_via_form_main_forms WHERE fvf_main_form_id = {$formId}")->row();
+        if (!$form_via_form_main_form) {
+            show_404();
+            return;
+        }
+
+        if ((int) $form_via_form_main_form->module_id !== (int) $this->module_id) {
+            $redirectionUrl = ($this->selected_theme == 2) ? 'admin/dashboard/new?clear=1' : 'admin/dashboard?clear=1';
+            redirect(site_url($redirectionUrl));
+            return;
+        }
+
+        $cloneRef = (int) $form_via_form_main_form->clone_reference_id;
+        if ($cloneRef <= 0) {
+            show_404();
+            return;
+        }
+        $refForm = $this->db->select('fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', $cloneRef)
+            ->get()
+            ->row();
+        if (!$refForm || strcasecmp(trim($refForm->fvf_main_form_name), 'Mismatch PQCS') !== 0) {
+            show_404();
+            return;
+        }
+
+        $module_id = $form_via_form_main_form->module_id;
+        $company_id = $form_via_form_main_form->company_id;
+
+        $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $formId . "' and is_informationform='1' order by fvf_main_form_id desc limit 1)")->result();
+        $linkedFormID = !empty($linkedFormResult[0]->fvf_main_form_id) ? $linkedFormResult[0]->fvf_main_form_id : 0;
+        $getAuditCount = 0;
+        $auditId = 0;
+        if ($linkedFormID) {
+            $getAuditCount = $this->db->query("SELECT * FROM form_via_form_main_audits WHERE deleted_at='0000-00-00 00:00:00' AND fvf_main_form_id='" . $linkedFormID . "'")->num_rows();
+            $getAuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $linkedFormID . "' AND deleted_at = '0000-00-00 00:00:00'")->result();
+            $auditId = !empty($getAuditId[0]->fvf_main_audit_id) ? $getAuditId[0]->fvf_main_audit_id : 0;
+        }
+
+        if ((int) $getAuditCount <= 0 || !$auditId) {
+            $back = $this->input->get('redirect');
+            redirect($back ? urldecode($back) : site_url('admin/formviaform/gui/flow?reference_form_id=' . $cloneRef));
+            return;
+        }
+
+        $getMainFormAuditCount = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id='" . $formId . "' AND deleted_at = '0000-00-00 00:00:00'")->num_rows();
+        $assignPQCS = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "' )")->result();
+        $modDept = !empty($assignPQCS[0]->module_department) ? $assignPQCS[0]->module_department : 0;
+        $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
+
+        $user = $this->db->query("Select department from users where user_id = " . $this->user_id)->row();
+        $this->department = isset($user->department) ? $user->department : "";
+
+        $data = [
+            'fvf_main_form_id' => $formId,
+            'company_id' => $company_id,
+            'module_id' => $module_id,
+            'auditCount' => $getAuditCount,
+            'mainFormAuditCount' => $getMainFormAuditCount,
+            'auditId' => $auditId,
+            'modDept' => $modDept,
+            'workflowApproveStatus' => $workflowApproveStatus ? $workflowApproveStatus->workflow_approve_status : 0,
+            'department' => $this->department,
+            'form_data' => $form_via_form_main_form,
+            'staticReports' => $this->pqcsStaticReports([
+                'fvf_main_form_id' => $formId,
+                'auditId' => $auditId
+            ])
+        ];
+
+        $this->load->view('form_via_form/main/new/mismatch_pqcs_view', $data);
+    }
+    //end@mitesh@16092026
+
     //@kiran@20112025#heronewurlchanges - PQCS bold Report Static Links Hero
     function pqcsStaticReports($arg)
     {
-        $auditId = $arg['auditId'];
-        $fvf_main_form_id = $arg['fvf_main_form_id'];
-        $heroUrl = HERO_URL; // Assuming HERO_URL is defined as a constant
-        $boldReportSite1URL = "https://xreport.dfos.co/reporting/site/site1";
-        
-        if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
-        {
-            $boldReportSite1URL = "https://dfosreport.heromotocorp.com/reporting/site/site1";
-
-            $reportUrls = [
-                "npd_pqcs1" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/84cc1323-11f3-4560-95e2-85b08b545508/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
-                "npd_pqcs2" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/f363e469-ae77-4bfb-b4d5-a0fd19d8db21/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
-                "hero_pqcs1_sample" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/052d12fb-52e5-4b9f-9344-447f0984e069/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
-                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/e9724f89-7d43-4b18-bb0f-5b5307542b37/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}"
-            ];
-        }
-        else
-        {
-            $reportUrls = [
-                "npd_pqcs1" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
-                "npd_pqcs2" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
-                "hero_pqcs1_sample" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
-                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/dfos/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}"
-            ];
-        }
-
-        return $reportUrls;
+        //@mitesh@16092026#MismatchPqcsViewReport - reuse shared builder (URLs unchanged)
+        return $this->FormViaFormMainModel->pqcsStaticReports($arg);
     }
     //end@kiran@20112025
 
@@ -5574,6 +5919,31 @@ class FormViaFormMainQuestionController extends CI_Controller
         return $jsonData;
     }
 
+    public function returnResponseExcelUpload($fvf_main_form_id,$status,$message='',$url='')
+    {
+        $url = $url?$url:site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+
+        if($message)
+        {
+            // $this->session->set_flashdata('error', $message);
+        }
+
+        $response = [
+            'status'=>$status,
+            'message'=>$message,
+            'url'=>$url
+        ];
+
+        echo json_encode($response);
+        die;
+    }
+
+    //@mitesh@17092026#PqcsLegendsEofMerge - EOF is empty merged row A:U (template), not A:{highestDataColumn}
+    private function isPqcsLegendsEndMergedRow($worksheet, $row)
+    {
+        return array_key_exists('A' . $row . ':U' . $row, $worksheet->getMergeCells());
+    }
+
     public function processExcel()
     {
         /*
@@ -5590,6 +5960,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         if ($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') {
 
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+            $fvf_main_form_name = $this->input->post("fvf_main_form_name");
 
             #Update main form flags => is_section_wise_audit and is_section_show
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, array(
@@ -5598,9 +5969,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             ));
 
             if (!isset($_FILES["question_excel_file"]["name"]) || !$_FILES["question_excel_file"]["name"]) {
-                $this->session->set_flashdata('error', 'Please select excel file.');
-                //redirect($_SERVER['HTTP_REFERER']);
-                echo $_SERVER['HTTP_REFERER'];
+                $errorMessage = 'Please select excel file.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage,$_SERVER['HTTP_REFERER']);
             }
 
             //@gunjan@16072024 - Validation added for PQCS1 and PQCS2 sheetname.
@@ -5616,30 +5986,28 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             if(!$worksheet)
             {
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name2 . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $errorMessage = 'Sheet ' . $sheet_name2 . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
             else if(!$worksheet1)
             {
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $errorMessage = 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             //@mitesh@20012026#PQCS_Material_Vendor_validation
-            $this->validatePQCSMaterialVendor($worksheet1,$fvf_main_form_id);
+            $this->validatePQCSMaterialVendor($worksheet1,$fvf_main_form_id,$fvf_main_form_name);
 
             //@gunjan@25072024 - Validation for  PQCS 2 starts here
             if (!$object->sheetNameExists($sheet_name) && !$object->sheetNameExists($sheet_name2)) {
                 //throw new Exception("Sheet '{$sheet_name}' not found in the Excel file.");
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' and ' . $sheet_name2 . ' not found in the Excel file.'); //echo "last555";
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $errorMessage = 'Sheet ' . $sheet_name . ' and ' . $sheet_name2 . ' not found in the Excel file.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
             
             if(!empty($worksheet)){
-                $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+                //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+                $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); // Last column with data
             }
 
             // Iterate through columns to find the first filled column
@@ -5648,17 +6016,16 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             for ($col = 1; $col <= $highestColumnIndex; $col++) { // Start from 1-based index
                 $columnLetter = Coordinate::stringFromColumnIndex($col); // Convert index to column letter
-                $cellValue = $worksheet->getCell($columnLetter . '1')->getFormattedValue(); // Use getCell with coordinate
+                $cellValue = trim($worksheet->getCell($columnLetter . '1')->getFormattedValue()); // Use getCell with coordinate
                 if (!empty($cellValue)) {
                     $first_filled_column = $columnLetter; // Set first filled column
                     break;
                 }
             }
             // validation to check first cell must be A and it should not be blank
-            if ($worksheet->getCell('A1')->getFormattedValue() == '') {
-                $this->session->set_flashdata('error', 'Sheet must be start with A1 column and it cannot be blank');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+            if (trim($worksheet->getCell('A1')->getFormattedValue()) == '') {
+                $errorMessage = 'Sheet must be start with A1 column and it cannot be blank';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
             // validation to check column start with column A and ends with column S
             // if($first_filled_column!='C' || $highestColumn!='U')
@@ -5667,10 +6034,15 @@ class FormViaFormMainQuestionController extends CI_Controller
             //     echo site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id;exit;
             // }
 
+            // $isMerged = array_key_exists('A10:U10', $worksheet->getMergeCells());
+            // echo "<pre>";
+            // print_r($worksheet->getMergeCells());
+            // echo "IsMerged = ".($isMerged?'Yes':'No');exit;
+
             $highestRow = 0;
             // Iterate through the rows to find the highest row number in column K
             foreach ($worksheet->getRowIterator() as $row) {
-                $cellValue = $worksheet->getCell('A' . $row->getRowIndex())->getFormattedValue();
+                $cellValue = trim($worksheet->getCell('A' . $row->getRowIndex())->getFormattedValue());
 
                 // Check if the cell in column G(Serial No) is not empty and the row number is higher than current highest
                 if (!empty($cellValue) && $row->getRowIndex() > $highestRow) {
@@ -5680,62 +6052,216 @@ class FormViaFormMainQuestionController extends CI_Controller
             // Start processing from row 7 in column K to check validation for spacing after part purchase
             for ($row = 7; $row <= $highestRow; $row++) {
                 // Get value of column K in the current row
-                $serialNo_value = $worksheet->getCell('A' . $row)->getFormattedValue();
+                $serialNo_value = trim($worksheet->getCell('A' . $row)->getFormattedValue());
 
                 // Check if column K value is blank or null
                 if (empty($serialNo_value)) {
                     $getEmptyCellNo = 'A' . $row;
                     $getCellNo = $row + '1';  // get complaint handling serial no cell
-                    if ($worksheet->getCell('A' . $getCellNo)->getFormattedValue() == '') {
-                        $this->session->set_flashdata('error', 'Error: Only one blank row is allowed before lengends row.');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
+                    if (trim($worksheet->getCell('A' . $getCellNo)->getFormattedValue()) == '') {
+                        // $errorMessage = 'Error: Only one blank row is allowed before lengends row.';
+                        // $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                     }
                     //@end
-                    break; // Exit the loop if column K value is blank
+                    //break; // Exit the loop if column K value is blank
                 }
+
+                //@mitesh@17092026#PqcsLegendsEofMerge - stop at empty merged A:U (template EOF), ignore extra sheet columns
+                $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                //log_message('error',"Outer - Checking merged row for = ".'A'.$row.':U'.$row);
+                if($isMerged)
+                {
+                    //log_message('error',"Outer - breaking for = ".'A'.$row.':U'.$row);    
+                    break;
+                }
+
                 // validation to check complaint handling date
                 for ($row1 = $row; $row1 <= $highestRow; $row1++) {
+
+                    //log_message('error',"Inner - Checking merged row for = ".'A'.$row1.':U'.$row1);
+                    $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row1);
+                    if($isMerged)
+                    {
+                        //log_message('error',"Inner - Breaking for = ".'A'.$row1.':U'.$row1);
+                        break;
+                    }
+                    // echo "<pre>";
+                    // print_r($worksheet->getMergeCells());
+                    // echo "IsMerged = ".($isMerged?'Yes':'No');exit;
+
                     // Get value of column I in the current row
-                    $processName_value = $worksheet->getCell('C' . $row1)->getFormattedValue(); //get Process name values from column H
-                    $serialNo_value = $worksheet->getCell('A' . $row1)->getFormattedValue(); //get sequence of process values from column H
-                    $controlItem_value = $worksheet->getCell('H' . $row1)->getFormattedValue(); //get control unit values from column H
-                    $controlItem_value2 = $worksheet->getCell('O' . $row1)->getFormattedValue(); //get control unit values from column O
-                    $importantItem_value = $worksheet->getCell('F' . $row1)->getFormattedValue(); //get Important Item values from column O
+                    $processName_value = trim($worksheet->getCell('C' . $row1)->getFormattedValue()); //get Process name values from column H
+                    $serialNo_value = trim($worksheet->getCell('A' . $row1)->getFormattedValue()); //get sequence of process values from column H
+                    $machineName_value = trim($worksheet->getCell('B' . $row1)->getFormattedValue()); //get sequence of process values from column H
+                    
+                    $controlItem_value = trim($worksheet->getCell('H' . $row1)->getFormattedValue()); //get control unit values from column H
+                    $controlItem_value2 = trim($worksheet->getCell('O' . $row1)->getFormattedValue()); //get control unit values from column O
+                    
+                    //@mitesh@05022026#PQCSCallValueValidation
+                    $sepcified_value = trim($worksheet->getCell('I' . $row1)->getFormattedValue()); //get specified values from column I
+                    $sepcified_value2 = trim($worksheet->getCell('P' . $row1)->getFormattedValue()); //get specified values from column P
+                    
+                    $inspected_by_value = trim($worksheet->getCell('J' . $row1)->getFormattedValue()); //get inspected by values from column J
+                    $inspected_by_value2 = trim($worksheet->getCell('Q' . $row1)->getFormattedValue()); //get inspected by values from column Q
+                    
+                    $inspected_method_value = trim($worksheet->getCell('K' . $row1)->getFormattedValue()); //get inspected method values from column K
+                    $inspected_method_value2 = trim($worksheet->getCell('R' . $row1)->getFormattedValue()); //get inspected method values from column R
+                    
+                    $inspection_frequency_value = trim($worksheet->getCell('L' . $row1)->getFormattedValue()); //get inspection frequency values from column L
+                    $inspection_frequency_value2 = trim($worksheet->getCell('S' . $row1)->getFormattedValue()); //get inspection frequency values from column S
+                    
+                    $data_from_value = trim($worksheet->getCell('M' . $row1)->getFormattedValue()); //get data from values from column M
+                    $data_from_value2 = trim($worksheet->getCell('T' . $row1)->getFormattedValue()); //get data from values from column T
+                    //end@mitesh@05022026#PQCSCallValueValidation
+                    
+                    $importantItem_value = strtolower(trim($worksheet->getCell('F' . $row1)->getFormattedValue())); //get Important Item values from column F
+                    $importantItem_value2 = strtolower(trim($worksheet->getCell('N' . $row1)->getFormattedValue())); //get Important Item values from column N
+
+                    //Entire row empty validation
+                    $isRowEmpty = true;
+
+                    foreach (range('A', 'U') as $col) {
+
+                        $value = trim((string)$worksheet
+                            ->getCell($col . $row1)
+                            ->getFormattedValue());
+
+                        if ($value !== '') {
+                            $isRowEmpty = false;
+                        }
+                    }
+
+                    if($isRowEmpty)
+                    {
+                        continue;
+                    }
+                    //Entire row empty validation ends here
 
                     // Check if column A(sequence of process) and C(Process name) value is blank or null. If both colum are null then it will count the blank rows
-                    if (empty($serialNo_value) && empty($processName_value)) {
-                        break; // Exit the loop if column A and C value is blank
-                    }
+                    //if (empty($serialNo_value) && empty($processName_value)) {
+                        // break; // Exit the loop if column A and C value is blank
+                        //log_message("error",'Inner - Skipping for = '.'A'.$row1.':'.$highestColumn.$row1);
+                        //continue;
+                    //}
+                    
                     // Handle error: validation to check Sequence of process value
                     if (empty($serialNo_value)) {
-                        $this->session->set_flashdata('error', 'Error: Sequence of process is mandatory it cannot be blank in between at column A.');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
+                        $errorMessage = 'Error: Sequence of process is mandatory it cannot be blank in between at column A, in Row '.$row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                     }
+                    // else if($serialNo_value && empty($machineName_value)) //@mitesh@09052026#Machine name mandatory removed
+                    // {
+                    //     $errorMessage = 'Error: Machine name is mandatory it cannot be blank at column B, in Row '.$row1 . " & Is Merged = ".($isMerged?'Yes':'No')." & serialNo_value = ".$serialNo_value;
+                    //     $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+                    // }
 
                     // Handle error: validation to check Process Name value
                     if (empty($processName_value)) {
-                        $this->session->set_flashdata('error', 'Error: Process name cannot be blank at column C.');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
-                    }
-
-                    // Handle error: validation to check Control Items value
-                    if (empty($controlItem_value) && empty($controlItem_value2)) {
-                        $this->session->set_flashdata('error', 'Error: Control Item cannot be blank.Atleast one control item must be fill at column H or column O');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
+                        $errorMessage = 'Error: Process name cannot be blank at column C, in Row '.$row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                     }
 
                     // Handle error: validation to check Important Items value
                     if ($importantItem_value != '') {
-                        if ($importantItem_value != 'CTQ' && $importantItem_value != 'CTP' && $importantItem_value != 'P' && $importantItem_value != 'CTS') {
-                            $this->session->set_flashdata('error', 'Error: Invalid Important Items value at column F');
-                            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                            exit;
+                        if ($importantItem_value != 'ctq' && $importantItem_value != 'ctp' && $importantItem_value != 'p' && $importantItem_value != 'cts') {
+                            $errorMessage = 'Error: Invalid Important Items value at column F, in Row '.$row1;
+                            $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
                         }
                     }
+                    if ($importantItem_value2 != '') {
+                        if ($importantItem_value2 != 'ctq' && $importantItem_value2 != 'ctp' && $importantItem_value2 != 'p' && $importantItem_value2 != 'cts') {
+                            $errorMessage = 'Error: Invalid Important Items value at column N, in Row '.$row1;
+                            $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+                        }
+                    }
+
+                    /*
+                    // Handle error: validation to check Control Items value
+                    if (empty($controlItem_value) && empty($controlItem_value2)) {
+                        $errorMessage = 'Error: Control Item cannot be blank. Atleast one control item must be fill at column H or column O, in Row '.$row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+                    }
+
+                    //@mitesh@05022026#PQCSCallValueValidation
+                    if (empty($sepcified_value) && empty($sepcified_value2)) {
+                        $errorMessage =  'Error: Specified Value cannot be blank. Atleast one specified value must be fill at column I or column P, in Row '.$row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+                    }
+
+                    if (empty($inspected_by_value) && empty($inspected_by_value2)) {
+                        $errorMessage =  'Error: Inspected By cannot be blank. Atleast one inspected by must be fill at column J or column Q, in Row '.$row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+                    }
+
+                    if (empty($inspected_method_value) && empty($inspected_method_value2)) {
+                        $errorMessage =  'Error: Inspected Method cannot be blank. Atleast one inspected method must be fill at column K or column R, in Row '.$row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+                    }
+
+                    if (empty($inspection_frequency_value) && empty($inspection_frequency_value2)) {
+                        $errorMessage =  'Error: Inspection Frequency cannot be blank. Atleast one inspection frequency must be fill at column L or column S, in Row '.$row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+                    }
+
+                    if (empty($data_from_value) && empty($data_from_value2)) {
+                        $errorMessage = 'Error: Data From cannot be blank. Atleast one data from must be fill at column M or column T, in Row '.$row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+                    }
+                    */
+
+                    //if any value is partially filled in either of QUALITY CHARACTERISTICS or 
+                    // CONTROL OF MANUFACTURING CONDITIONS section then you will get the validation error - @mitesh@27032026
+                    if((empty($controlItem_value) || empty($sepcified_value) || empty($inspected_by_value) || empty($inspected_method_value) || empty($inspection_frequency_value) || empty($data_from_value)) && (empty($controlItem_value2) || empty($sepcified_value2) || empty($inspected_by_value2) || empty($inspected_method_value2) || empty($inspection_frequency_value2) || empty($data_from_value2)))    
+                    {
+                        $errorMessage = 'Error: At least Quality Characteristics Or Control of Manufacturing Conditions values must be filled in single row, Check Row '.$row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+                    }
+                    
+                    $fields = [
+                        $controlItem_value,
+                        $sepcified_value,
+                        $inspected_by_value,
+                        $inspected_method_value,
+                        $inspection_frequency_value,
+                        $data_from_value
+                    ];
+
+                    $filledCount = 0;
+
+                    foreach ($fields as $field) {
+                        if (!empty($field)) {
+                            $filledCount++;
+                        }
+                    }
+
+                    if ($filledCount > 0 && $filledCount < count($fields)) {
+                        $errorMessage = 'Error: Please fill all the values of Quality Characteristics in row ' . $row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id, false, $errorMessage);
+                    }
+
+                    $fields = [
+                        $controlItem_value2,
+                        $sepcified_value2,
+                        $inspected_by_value2,
+                        $inspected_method_value2,
+                        $inspection_frequency_value2,
+                        $data_from_value2
+                    ];
+
+                    $filledCount = 0;
+
+                    foreach ($fields as $field) {
+                        if (!empty($field)) {
+                            $filledCount++;
+                        }
+                    }
+
+                    if ($filledCount > 0 && $filledCount < count($fields)) {
+                        $errorMessage = 'Error: Please fill all the values of Control of Manufacturing Conditions in row ' . $row1;
+                        $this->returnResponseExcelUpload($fvf_main_form_id, false, $errorMessage);
+                    }
+                    
+                    //end@mitesh@05022026#PQCSCallValueValidation
                 }
             }
             //@end
@@ -5745,9 +6271,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             $EndCell = 'U' . $cell;
 
             if ($this->isAnyCellMerged($worksheet, $StartCell, $EndCell, $path, $sheet_name2)) {
-                $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $StartCell . ':' . $EndCell);
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $errorMessage =  'There is a merged cell within the range ' . $StartCell . ':' . $EndCell;
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
             // ini_set('display_startup_errors', '1');
             $sheet = $object->getActiveSheet();
@@ -5764,9 +6289,25 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
             // Handle validation result
             if ($hasHiddenRows) {
-                $this->session->set_flashdata('error', 'Error: Excel file contains hidden rows or columns.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $errorMessage = 'Error: Excel file contains hidden rows or columns.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+            }
+
+            $pqcs1MainFormId = $this->db->query("SELECT f.fvf_main_form_id FROM form_via_form_main_forms f WHERE f.linked_main_form = $fvf_main_form_id")->row();
+            $pqcs1MainFormId = $pqcs1MainFormId->fvf_main_form_id;
+            if($pqcs1MainFormId)
+            {
+                $checkAudited = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $pqcs1MainFormId, 'deleted_at' => '0000-00-00 00:00:00'), "fvf_main_audit_id,is_draft_save")[0] ?? false;
+                if($checkAudited && $checkAudited->is_draft_save == 1)
+                {
+                    $errorMessage = 'Error: Please upload the Process Flow Diagram in PQCS1 first';
+                    $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+                }
+            }
+            else
+            {
+                $errorMessage = 'Error: Please upload PQCS1 - Information form first.';
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             $this->db->trans_start();
@@ -5777,6 +6318,70 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 $generalSectionName = "General Details";
                 $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id);
+
+                //Add Api answer type question first
+                $data = new stdClass();
+                $data->fvf_main_form_id = $fvf_main_form_id;
+                $data->section_id = $sectionID;
+                $data->fieldType = "Api";
+                $data->qvalue = 'Select Part Number';
+                $data->queSpec1 = "";
+                $data->queSpec2 = "";
+                $data->queSpec3 = "";
+                $data->queSpec4 = "";
+                $data->mainFieldInfo1 = "";
+                $data->mainFieldInfo2 = "";
+                $data->mainFieldInfo3 = "";
+                $data->mainFieldInfo4 = "";
+                $data->mainFieldInfo5 = "";
+                $data->criticalPointMapping = 0;
+                $data->is_na = 0;
+                $data->is_answer_remark = 0;//Enable Remark
+                $data->image_attachment = 0;
+                $data->show_external_view_flag = 0;
+                $data->is_improvement = 0;
+                $data->is_number_value = 0;
+                $data->is_rnc = 0;
+                $data->is_info_display_view = '';
+                #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
+                $data->is_question_json = $this->getQuestionJson($data);
+                $data->api_url = site_url('api/v6/custom/data/Pqcs_linked_with_form_20260902_174454').'?form_id='.$fvf_main_form_id;
+                $data->api_param_name = 'form';
+                $data->api_view_type = 1;
+                $this->insertQuestion($data);
+                //end api answer type question
+
+                //Add NO answer type question at second position for remark
+                $data = new stdClass();
+                $data->fvf_main_form_id = $fvf_main_form_id;
+                $data->section_id = $sectionID;
+                $data->fieldType = "no_answer_type";
+                $data->qvalue = 'Remark';
+                $data->queSpec1 = "";
+                $data->queSpec2 = "";
+                $data->queSpec3 = "";
+                $data->queSpec4 = "";
+                $data->mainFieldInfo1 = "If audit is scheduled for different part, and you're auditing for another part.";
+                $data->mainFieldInfo2 = "REMARK MUST BE FILLED.";
+                $data->mainFieldInfo3 = "";
+                $data->mainFieldInfo4 = "";
+                $data->mainFieldInfo5 = "";
+                $data->criticalPointMapping = 0;
+                $data->is_na = 0;
+                $data->is_answer_remark = 1;//Enable Remark
+                $data->image_attachment = 1;
+                $data->show_external_view_flag = 0;
+                $data->is_improvement = 0;
+                $data->is_number_value = 0;
+                $data->is_rnc = 0;
+                $data->is_info_display_view = 1;
+                #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
+                $data->is_question_json = '{"info1": {"flag": 1, "color": "#f72222"}, "info2": {"flag": 1, "color": "#ff0000"}, "info3": {"flag": 0, "color": "#000000"}, "info4": {"flag": 0, "color": "#000000"}, "info5": {"flag": 0, "color": "#000000"}, "speci1": {"flag": 0, "color": "#000000"}, "speci2": {"flag": 0, "color": "#000000"}, "speci3": {"flag": 0, "color": "#000000"}, "speci4": {"flag": 0, "color": "#000000"}, "speci5": {"flag": 0, "color": "#000000"}}';
+                $data->api_url = null;
+                $data->api_param_name = null;
+                $data->api_view_type = null;
+                $this->insertQuestion($data);
+                //end api answer type question
 
                 $generalSectionQuestion = $this->getGeneralSectionQuestion();
                 foreach ($generalSectionQuestion as $question) {
@@ -5816,7 +6421,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 */
 
                 $QAVChecklistSectionName = "QAV Checklist";
-                $sectionID = $this->getSectionId($QAVChecklistSectionName, $fvf_main_form_id);
+                $sectionID = $this->getSectionId($QAVChecklistSectionName, $fvf_main_form_id,false,"",true,"Mark section as NA");
 
                 $generalSectionQuestion = $this->getQAVChecklistQuestion();
                 foreach ($generalSectionQuestion as $question) {
@@ -5836,12 +6441,16 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $data->mainFieldInfo5 = "";
                     $data->criticalPointMapping = 0;
                     $data->is_na = 1;
+                    $data->fvf_main_field_na_name = "Not Applicable";//@mitesh@25022026
+                    $data->is_not_audited = 1;//@mitesh@25022026
+                    $data->fvf_main_field_not_audited_name = "Not Audited";//@mitesh@25022026
                     $data->is_answer_remark = 1;
                     $data->image_attachment = 1;
                     $data->show_external_view_flag = 1;
                     $data->is_improvement = 0;
                     $data->is_number_value = 0;
-                    $data->is_rnc = 0;
+                    $data->is_rnc = 1; //@mitesh@25022026
+                    $data->fvf_main_field_rnc_name = "Repeated NC";
                     $data->is_info_display_view = '';
                     #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
                     $data->is_question_json = $this->getQuestionJson($data);
@@ -5849,20 +6458,29 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                     $staticFieldType = "Dropdown";
                     $staticRadioAnswers = [
-                        "Yes" => [
+                        "OK" => [  //@mitesh@11022025#Yes replaced with OK
                             'question' => [],
                             'is_notok_flag' => null,
                             'is_option_remark_required' => 0,
                             'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                             'is_color_flag' => '#86B953' #mitesh16072024 - Color hex code
                         ],
-                        "No" => [
+                        "NG" => [ //@mitesh@11022025#No replaced with NG
                             'question' => [],
-                            'is_notok_flag' => null,
+                            'is_notok_flag' => 1,
                             'is_option_remark_required' => 1,
                             'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                            'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
-                        ]
+                            'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                            //'nc_form'=>'PQCS_NG_CAPA_FORM'
+                        ],
+                        "OK - OPFI" => [
+                            'question' => [],
+                            'is_notok_flag' => 1,
+                            'is_option_remark_required' => 1,
+                            'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                            'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                            //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                        ],
                     ];
 
                     #Save Dropdown Answers
@@ -5877,10 +6495,129 @@ class FormViaFormMainQuestionController extends CI_Controller
                 #### End - Save QAV Checklist
                 */
 
-                //$path = $_FILES["question_excel_file"]["tmp_name"];
+                //@mitesh@04022026#CopyPqcs1SectionQuestion
+            
+                if(false) // @mitesh@02042026#CopyPqcs1SectionQuestionRemoved
+                {
+                    //Step 1 : Get Information Form Id
 
-                //$this->load->library("SpreadsheetLib");
-                //$object = IOFactory::load($path);
+                    if($pqcs1MainFormId)
+                    {
+                        $staticFieldType = "Dropdown";
+
+                        $staticDropDownAnswers = [
+                            "OK" => [
+                                'question' => [],
+                                'is_notok_flag' => null,
+                                'is_option_remark_required' => 0,
+                                'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                'is_color_flag' => '#86B953' #mitesh16072024 - Color hex code
+                            ],
+                            "NG" => [
+                                'question' => [],
+                                'is_notok_flag' => 1,
+                                'is_option_remark_required' => 1,
+                                'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                                //'nc_form'=>'PQCS_NG_CAPA_FORM'
+                            ],
+                            "OK - OPFI" => [
+                                'question' => [],
+                                'is_notok_flag' => 1,
+                                'is_option_remark_required' => 1,
+                                'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                                //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                            ],
+                        ];
+                        
+                        $pqcs1AuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $pqcs1MainFormId . "' AND deleted_at = '0000-00-00 00:00:00'")->row();
+                        if($pqcs1AuditId)
+                        {
+                            $pqcs1AuditId = $pqcs1AuditId->fvf_main_audit_id;
+                        }
+                        else
+                        {
+                            $pqcs1AuditId = 0;
+                        }
+
+                        // Step 2 : Get Sections
+                        $pqcs1Sections = $this->db->query("SELECT f.fvf_section_id,f.fvf_section_name FROM form_via_form_main_sections f WHERE f.fvf_main_form_id = $pqcs1MainFormId AND f.fvf_section_name NOT LIKE 'RAW MATERIAL%'")->result();
+
+                        //Step 3
+                        foreach($pqcs1Sections as $pqcsSection)
+                        {
+                            $sectionID = $this->getSectionId($pqcsSection->fvf_section_name, $fvf_main_form_id,false,"",true,"Mark section as NA");
+                            if($sectionID)
+                            {
+                                $pqcs1SectionQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_section_id = {$pqcsSection->fvf_section_id}")->result();
+                                foreach ($pqcs1SectionQuestions as $pqcs1SectionQuestion) {
+                                    $pqcs1AuditAnswer = $this->db->query("SELECT answer,answer_image,created_at FROM form_via_form_main_audit_answers WHERE fvf_main_field_id = {$pqcs1SectionQuestion->fvf_main_field_id} AND fvf_main_audit_id = {$pqcs1AuditId}")->row();
+                                    $data = clone $pqcs1SectionQuestion; // clone to avoid reference issues
+                                    if($pqcs1AuditAnswer)
+                                    {
+                                        $data->is_info_display_view = 1;
+                                        $infoData["info1"] = array(
+                                            'color' => "#000000",
+                                            'flag' => 1
+                                        );
+                                        $data->is_question_json = json_encode($infoData);         
+                                        $data->fvf_main_field_info = $pqcs1AuditAnswer->answer;
+                                        if($pqcs1AuditAnswer->answer_image)
+                                        {
+                                            $imagePath = FCPATH . "uploads/form_via_form/answer_images/"
+                                                    . date('Y/m', strtotime($pqcs1AuditAnswer->created_at)) . "/"
+                                                    . $pqcs1AuditAnswer->answer_image;
+
+                                            $newDir  = FCPATH . "uploads/form_via_form/question_image/";
+                                            $newPath = $newDir . $pqcs1AuditAnswer->answer_image;
+
+                                            log_message("info", "Image Path: " . $imagePath);
+                                            log_message("info", "New Path: " . $newPath);
+
+                                            /* 1. Check source file */
+                                            if (file_exists($imagePath)) {
+                                                /* 2. Create destination directory if not exists */
+                                                if (!is_dir($newDir)) {
+                                                    mkdir($newDir, 0777, true);
+                                                }
+
+                                                /* 3. Copy file */
+                                                if (copy($imagePath, $newPath)) {
+                                                    $data->fvf_main_field_image = $pqcs1AuditAnswer->answer_image;
+                                                    log_message("info", "Image copied successfully");
+                                                } else {
+                                                    log_message("error", "Failed to copy image");
+                                                }
+                                            }
+                                        }
+                                    }
+                                    // 🔴 IMPORTANT: remove primary key
+                                    unset($data->fvf_main_field_id);
+                                    // Set new values
+                                    $data->fvf_main_form_id = $fvf_main_form_id;
+                                    $data->fvf_section_id  = $sectionID;
+                                    $data->fvf_main_field_type  = $staticFieldType;
+                                    $data->image_attachment = 1;
+                                    $data->image_attachment_mandatory = 0;
+                                    
+                                    // ✅ Direct insert
+                                    $this->db->insert('form_via_form_main_fields', $data);
+                                    $questionID = $this->db->insert_id();
+
+                                    #Save Dropdown Answers
+                                    $queAnswer = new stdClass();
+                                    $queAnswer->questionId = $questionID;
+                                    $queAnswer->fieldType = $staticFieldType;
+                                    $queAnswer->answerOption = $staticDropDownAnswers;
+
+                                    $this->insertQuestionAnswer($queAnswer);
+                                }
+                            }
+                        }
+                    }
+                    //end@mitesh@04022026#CopyPqcs1SectionQuestion
+                }
 
                 /*
                 #### Tier-II Supplier Confirmation - Start -10062024
@@ -5908,15 +6645,25 @@ class FormViaFormMainQuestionController extends CI_Controller
                     ],
                     "NG" => [
                         'question' => [],
-                        'is_notok_flag' => null,
+                        'is_notok_flag' => 1,
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                        'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
-                    ]
+                        'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                        //'nc_form'=>'PQCS_NG_CAPA_FORM'
+                    ],
+                    "OK - OPFI" => [
+                        'question' => [],
+                        'is_notok_flag' => 1,
+                        'is_option_remark_required' => 1,
+                        'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                        'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                        //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                    ],
                 ];
 
                 $sectionName = "Tier-II Supplier Confirmation";
-                $sectionID = $this->getSectionId($sectionName, $fvf_main_form_id);
+                // $sectionID = $this->getSectionId($sectionName, $fvf_main_form_id,false,"",true,"Mark section as NA");
+                $sectionID = $this->getSectionId($sectionName, $fvf_main_form_id,false,"",false,"");
                 //$worksheet = $object->getSheet(0); // Index 1 represents the second sheet
                 $sheet_name = 'PQCS_1';
                 $worksheet = $object->getSheetByName($sheet_name);
@@ -5960,9 +6707,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $data->queSpec2 = "";
                             $data->queSpec4 = "";
 
-                            $data->is_na = 0;
+                            $data->is_na = 1;
                             $data->is_answer_remark = 0;
-                            $data->image_attachment = 1;
+                            $data->image_attachment = 0;
+                            $data->enable_attachment = 2; //@mitesh@11022026#EnableAttachmentForTierIISupplierConfirmation
+                            $data->is_repeat_question = 1; //@mitesh@11022026#RepeatQuestionForTierIISupplierConfirmation
+                            $data->repeat_question_label = "Repeat Question"; //@mitesh@11022026#RepeatQuestionForTierIISupplierConfirmation
                             $data->show_external_view_flag = 0;
 
                             $data->is_improvement = 0;
@@ -6091,20 +6841,66 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'is_notok_flag' => 1,
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                        'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                        'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                        //'nc_form'=>'PQCS_NG_CAPA_FORM'
                     ],
                     "OK - OPFI" => [
                         'question' => [
-                            'question_name' => 'Category of NCs',
-                            'answer_type' => 'Checkbox',
-                            'answer_values' => $staticCheboxValues,
-                            'is_notok_flag' => 1
+                            /*
+                            [
+                                'question_name' => 'Category of NCs',
+                                'answer_type' => 'Checkbox',
+                                'answer_values' => $staticCheboxValues,
+                                'is_notok_flag' => 1
+                            ],
+                            */
+                            /*
+                            [
+                                'question_name' => 'Feasibility Study',
+                                'answer_type' => 'Textbox',
+                                'answer_values' => [],
+                                'is_notok_flag' => 0
+                            ],
+                            [
+                                'question_name' => 'Feasibility Status',
+                                'answer_type' => 'Dropdown',
+                                'answer_values' => 
+                                [
+                                    'Yes'=>[
+                                        'question_name' => 'Target Date',
+                                        'answer_type' => 'Date',
+                                        'answer_values' => [],
+                                        'is_notok_flag' => 0
+                                    ],
+                                    'No'=>[]
+                                ],
+                                'is_notok_flag' => 0
+                            ]
+                            */
                         ],
                         'is_notok_flag' => 1,
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                        'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
-                    ]
+                        'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                        //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                    ],
+                    /*
+                    //@mitesh@17022026-Two more options added (Not Audited, Not Applicable)
+                    "Not Audited" => [
+                        'question' => [],
+                        'is_notok_flag' => null,
+                        'is_option_remark_required' => 1,
+                        'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                        'is_color_flag' => '#ea66ba' #mitesh16072024 - Color hex code
+                    ],
+                    "Not Applicable" => [
+                        'question' => [],
+                        'is_notok_flag' => null,
+                        'is_option_remark_required' => 0,
+                        'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                        'is_color_flag' => '#7e7cfe' #mitesh16072024 - Color hex code
+                    ],
+                    */
                 ];
 
                 $chunkSize = 100;  // Set the chunk size (number of rows to process at a time)
@@ -6120,9 +6916,21 @@ class FormViaFormMainQuestionController extends CI_Controller
                         //for ($row = 7; $row <= $highestRow; $row++) #For - QUALITY CHARACTERISTICS- Part 1
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
+                        
+                        //@mitesh@17092026#PqcsLegendsEofMerge
+                        $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                        //log_message('error',"Chunk - Checking merged row for = ".'A'.$row.':U'.$row);
+                        if($isMerged)
+                        {
+                            //log_message('error',"Chunk - breaking for = ".'A'.$row.':U'.$row);    
+                            break;
+                        }
+                        
                         $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getFormattedValue() ?? '');
                         if (!$processName) {
-                            break;
+                            // break;
+                            //log_message("error",'Data Insertion - Skipping for = '.'A'.$row.':'.$highestColumn.$row);
+                            continue;
                         }
 
                         $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getFormattedValue() ?? '');
@@ -6132,7 +6940,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         }
 
                         if ($currentProcessName != $processName) {
-                            $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
+                            $sectionID = $this->getSectionId($processName, $fvf_main_form_id,false,"",true,"Mark section as NA");
                         }
 
                         $question_1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_1) . $row)->getFormattedValue() ?? '');
@@ -6158,6 +6966,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getFormattedValue() ?? '');
 
                         $data->is_na = 1;
+                        $data->fvf_main_field_na_name = "Not Applicable";//@mitesh@25022026
+                        $data->is_not_audited = 1;//@mitesh@25022026
+                        $data->fvf_main_field_not_audited_name = "Not Audited";//@mitesh@25022026
                         $data->is_answer_remark = 1;
                         $data->image_attachment = 1;
                         $data->show_external_view_flag = 1;
@@ -6166,6 +6977,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $data->is_number_value = 2; #0=Default-Nothing, 1=Number, 2=Alphanumeric
                         $data->number_value_label = "Actual Value"; //FRD 302000 @mitesh@05092024
                         $data->is_rnc = 1;
+                        $data->fvf_main_field_rnc_name = "Repeated NC";
                         $data->is_info_display_view = 1;
 
                         if ($question_1) {
@@ -6219,9 +7031,21 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // for ($row = 7; $row <= $highestRow; $row++) # For - CONTROL OF MANUFACTURING CONDITIONS
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
+                        
+                        //@mitesh@17092026#PqcsLegendsEofMerge
+                        $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                        //log_message('error',"Chunk Part 2 - Checking merged row for = ".'A'.$row.':U'.$row);
+                        if($isMerged)
+                        {
+                            //log_message('error',"Chunk Part 2 - breaking for = ".'A'.$row.':U'.$row);    
+                            break;
+                        }
+                        
                         $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getFormattedValue() ?? '');
                         if (!$processName) {
-                            break;
+                            // break;
+                            //log_message("error",'Data Insertion 2 - Skipping for = '.'A'.$row.':'.$highestColumn.$row);
+                            continue;
                         }
 
                         $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getFormattedValue() ?? '');
@@ -6231,7 +7055,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         }
 
                         if ($currentProcessName != $processName) {
-                            $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
+                            $sectionID = $this->getSectionId($processName, $fvf_main_form_id,false,"",true,"Mark section as NA");
                         }
 
                         $question_2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_2) . $row)->getFormattedValue() ?? '');
@@ -6251,6 +7075,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getFormattedValue() ?? '');
 
                         $data->is_na = 1;
+                        $data->fvf_main_field_na_name = "Not Applicable";//@mitesh@25022026
+                        $data->is_not_audited = 1;//@mitesh@25022026
+                        $data->fvf_main_field_not_audited_name = "Not Audited";//@mitesh@25022026
                         $data->is_answer_remark = 1;
                         $data->image_attachment = 1;
                         $data->show_external_view_flag = 1;
@@ -6259,6 +7086,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $data->is_number_value = 2; #0=Default-Nothing, 1=Number, 2=Alphanumeric
                         $data->number_value_label = "Actual Value"; //FRD 302000 @mitesh@05092024
                         $data->is_rnc = 1;
+                        $data->fvf_main_field_rnc_name = "Repeated NC";
                         $data->is_info_display_view = 1;
 
                         if ($question_2) {
@@ -6302,7 +7130,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 */
 
                 $generalSectionName = "General Highlights";
-                $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id);
+                // $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id,false,"",true,"Mark section as NA");
+                $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id,false,"",false,"");
 
                 $generalSectionQuestion = $this->getGeneralHighlightQuestion();
                 foreach ($generalSectionQuestion as $question) {
@@ -6323,12 +7152,15 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $data->criticalPointMapping = 0; //Updated with 0 on 16072025 as confirmed with Shivam Rastogi //Enable Critical Point Mapping Check - FRD 302000 @mitesh@05092024 
                     $data->is_na = 0;
                     $data->is_answer_remark = 1;
-                    $data->image_attachment = 1; //Enable Image Attachment Check - FRD 302000 @mitesh@05092024
+                    $data->image_attachment = 0; //Enable Image Attachment Check - FRD 302000 @mitesh@05092024
+                    $data->enable_attachment = 2; //@mitesh@11022026#EnableAttachmentForGeneralHeighlights => 2 = Enable Attachment for with Non mandatory
                     $data->show_external_view_flag = 1;
                     $data->is_improvement = 0;
                     $data->is_number_value = 0;
                     $data->is_rnc = 0;
                     $data->is_info_display_view = '';
+                    $data->is_repeat_question = 1; //@mitesh@11022026#RepeatQuestionForGeneralHeighlights
+                    $data->repeat_question_label = "Repeat Question"; //@mitesh@11022026#RepeatQuestionForGeneralHeighlights
                     #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
                     $data->is_question_json = $this->getQuestionJson($data);
                     $questionID = $this->insertQuestion($data);
@@ -6353,6 +7185,13 @@ class FormViaFormMainQuestionController extends CI_Controller
                         if($question['question_name'] == 'Critical Point')
                         {
                             $staticDropDownAnswers = [
+                            "OK" => [
+                                'question' => [],
+                                'is_notok_flag' => null,
+                                'is_option_remark_required' => 0,
+                                'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
+                            ],
                             "NG" => [
                                 //@gunjan@01092025 - Relation question is not required for Critical Point question
                                 // 'question' => [
@@ -6363,20 +7202,36 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'is_notok_flag' => 1,
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                                'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                                //'nc_form'=>'PQCS_NG_CAPA_FORM'
                             ],
-                            "Not Needed" => [
+                            "OK - OPFI" => [
                                 'question' => [],
-                                'is_notok_flag' => null,
-                                'is_option_remark_required' => 0,
+                                'is_notok_flag' => 1,
+                                'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
-                            ]
+                                'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                                //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                            ],
+                            // "Not Needed" => [
+                            //     'question' => [],
+                            //     'is_notok_flag' => null,
+                            //     'is_option_remark_required' => 0,
+                            //     'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                            //     'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
+                            // ]
                         ];
                         }
                         else{
                             $staticDropDownAnswers = [
-                                "Yes" => [
+                                "OK" => [ //@mitesh@11022025#No replaced with NG
+                                    'question' => [],
+                                    'is_notok_flag' => null,
+                                    'is_option_remark_required' => 0,
+                                    'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                    'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
+                                ],
+                                "NG" => [ //@mitesh@11022025#Yes replaced with OK
                                     'question' => [
                                         'question_name' => 'IPPT Conditions',
                                         'answer_type' => 'Checkbox',
@@ -6385,15 +7240,17 @@ class FormViaFormMainQuestionController extends CI_Controller
                                     'is_notok_flag' => 1,
                                     'is_option_remark_required' => 1,
                                     'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                    'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                                    'is_color_flag' => '#ff7d7d', #mitesh16072024 - Color hex code
+                                    //'nc_form'=>'PQCS_NG_CAPA_FORM'
                                 ],
-                                "No" => [
+                                "OK - OPFI" => [
                                     'question' => [],
-                                    'is_notok_flag' => null,
-                                    'is_option_remark_required' => 0,
+                                    'is_notok_flag' => 1,
+                                    'is_option_remark_required' => 1,
                                     'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                                    'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
-                                ]
+                                    'is_color_flag' => '#fce49c', #mitesh16072024 - Color hex code
+                                    //'nc_form'=>'PQCS_OK-OPFI_CAPA_FORM'
+                                ],
                             ];
                         }
                         //@end
@@ -6413,7 +7270,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 #### End - Save General Section
                 */
                 //echo "Done";die;
-                $this->session->set_flashdata('success', 'Excel Imported Successfully');
+                //$this->session->set_flashdata('success', 'Excel Imported Successfully');
 
                 //start@mitesh@18082025#PQCS_Create_Checksheet - Create New Checksheet if fvf_main_question_specification_fifth contains "CTQ/CTP"
                 //Get all the question which fvf_main_question_specification_fifth (Question Specification 5th) contains "CTQ/CTP"
@@ -6446,10 +7303,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                 if ($this->db->trans_status() === FALSE) {
                     throw new Exception("Transaction failed. Changes rolled back.");
                 }
+
             } catch (Exception $e) {
                 $this->db->trans_rollback();
                 log_message('error', "Excel Import failed : " . $e->getMessage());
-                $this->session->set_flashdata('error', 'Excel Imported failed. Error - ' . $e->getMessage());
+                $errorMessage = 'Excel Imported failed. Error - ' . $e->getMessage();
+                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
 
             //@uditprajapati@22072025 - upload excel file
@@ -6488,11 +7347,13 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             //redirect(site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id);
             $backUrl = site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id; //@gunjan@23052025 - Added redirection url
-            echo site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id . '?backUrl=' . $backUrl;
-            exit;
+            $url =  site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id . '?backUrl=' . $backUrl;
+            $message = "Excel Imported Successfully";
+            $this->returnResponseExcelUpload($fvf_main_form_id,true,$message,$url);
+
         } else {
-            echo $_SERVER['HTTP_REFERER'];
-            //redirect($_SERVER['HTTP_REFERER']);
+            $message = "Unauthorized Access";
+            $this->returnResponseExcelUpload($fvf_main_form_id,false,$message);
         }
     }
 
@@ -6546,7 +7407,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 exit;
             }
 
-            $highestColumn = $worksheet->getHighestColumn(); // Last column with data
+            //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+            $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); // Last column with data
 
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
@@ -6928,7 +7790,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'is_option_remark_required' => 1,
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
-                    ],
+                    ]
                     /*
                     * * OK - OPFI option commented as per requirement @mitesh@02092025
                     *
@@ -7239,22 +8101,22 @@ class FormViaFormMainQuestionController extends CI_Controller
                 'question_name' => 'Auditees Name',
                 'question_type' => 'Textbox',
             ],
-            [
-                'question_name' => "Auditee's Position",
-                'question_type' => 'Textbox',
-            ],
+            // [
+            //     'question_name' => "Auditee's Position",
+            //     'question_type' => 'Textbox',
+            // ],
             [
                 'question_name' => 'Auditor Name',
                 'question_type' => 'Textbox',
             ],
-            [
-                'question_name' => "Auditor's Position",
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Objective',
-                'question_type' => 'Textbox',
-            ],
+            // [
+            //     'question_name' => "Auditor's Position",
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Objective',
+            //     'question_type' => 'Textbox',
+            // ],
         ];
         return $question;
     }
@@ -7347,6 +8209,18 @@ class FormViaFormMainQuestionController extends CI_Controller
                 'question_name' => 'Quality Gate Inspection Check',
                 'question_type' => 'Dropdown',
             ],
+            [
+                'question_name' => 'Is the final product traceable upto raw material/BOP?',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => "Is the BOP traceable to the supplier's date of manufacturing and dispatch?",
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => "Are traceability records maintained?",
+                'question_type' => 'Dropdown',
+            ]
         ];
         return $question;
     }
@@ -7356,7 +8230,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     {
         $question = [
             [
-                'question_name' => 'Critical Point',
+                'question_name' => 'Other Observations',//@mitesh@09052026-Changed from Critical Point to Other Observations
                 //'question_type' => 'Textbox', @gunjan@07082025 - code commented by gunjan
                 'question_type' => 'Dropdown', // @gunjan@07082025 - Added answer type dropdown in place 
             ],
@@ -7440,7 +8314,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     }
     //@end
 
-    public function getSectionId($processName, $fvf_main_form_id, $isRepeatSection = false, $repeatSectionLabel = "")
+    public function getSectionId($processName, $fvf_main_form_id, $isRepeatSection = false, $repeatSectionLabel = "", $isSectionNa = false, $sectionNaLabel= "")
     {
         $processName = trim($processName);
 
@@ -7466,6 +8340,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $insertSection['is_repeat_label'] = $repeatSectionLabel;
             }
 
+            if($isSectionNa){
+                $insertSection['is_section_na'] = 1;
+                $insertSection['section_na_label'] = $sectionNaLabel;
+            }
+
             $sectionID = $this->Sitefunction->insertData(
                 "form_via_form_main_sections",
                 $insertSection
@@ -7488,6 +8367,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             "fvf_main_field_name" => trim($data->qvalue),
             "fvf_main_field_info" => $data->mainFieldInfo1,
             "fvf_main_field_nc_name" => "",
+            "fvf_main_field_na_name" => isset($data->fvf_main_field_na_name) ? $data->fvf_main_field_na_name : "", //@mitesh@25022026
+            "is_not_audited" => isset($data->is_not_audited) ? $data->is_not_audited : 0, //@mitesh@25022026
+            "fvf_main_field_not_audited_name" => isset($data->fvf_main_field_not_audited_name) ? $data->fvf_main_field_not_audited_name : "", //@mitesh@25022026
             "fvf_main_field_mask_name" => "",
 
             "fvf_main_question_specification_first" => $data->queSpec1,
@@ -7519,12 +8401,13 @@ class FormViaFormMainQuestionController extends CI_Controller
             "is_nc_flag" => 0,
             "is_improvement" => $data->is_improvement, //change-23may
             "is_rnc" => $data->is_rnc, //change-23may
+            "fvf_main_field_rnc_name" => isset($data->fvf_main_field_rnc_name)?$data->fvf_main_field_rnc_name:'RNC', //@mitesh@26032026
             "is_task_completion_image_required" => 0,
             "is_dynamic_completion_date" => 0,
             "is_autofill_answer" => 0,
             "is_value" => NULL,
-            "api_url" => NULL,
-            "api_param_name" => NULL,
+            "api_url" => isset($data->api_url)?$data->api_url:NULL,
+            "api_param_name" => isset($data->api_param_name)?$data->api_param_name:NULL,
             "api_parameters" => '',
             "fvf_max_question_number" => '',
             "is_displayIn_QR" => NULL,
@@ -7551,7 +8434,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "is_number_value" => $data->is_number_value, //Change-23May,
             "number_value_label" => isset($data->number_value_label) ? $data->number_value_label : '', //Change as per FRD 302000 @mitesh@05092024
             "is_info_display_view" => $data->is_info_display_view, //Change-23May
-            "api_view_type" => '',
+            "api_view_type" => isset($data->api_view_type)?$data->api_view_type:NULL,
             "number_min_range" => NULL,
             "number_max_range" => NULL,
             "is_remark_outrange" => 0,
@@ -7576,6 +8459,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             "qr_linked_question_id" => '',
             "radio_viewtype" => 0,
             "is_outrange_nc_enabled" => 0, //@kiran@25072025-Default off outrange NC flag
+            "is_repeat_question" => isset($data->is_repeat_question) ? $data->is_repeat_question : 0, //@mitesh@11022026#RepeatQuestionForGeneralHeighlights
+            "repeat_question_label" => isset($data->repeat_question_label) ? $data->repeat_question_label : NULL, //@mitesh@11022026#RepeatQuestionForGeneralHeighlights
+            "enable_attachment" => isset($data->enable_attachment) ? $data->enable_attachment : 0, //@mitesh@11022026#EnableAttachmentForGeneralHeighlights
             "created_at" => CURRENT_DATETIME
         );
 
@@ -7595,6 +8481,11 @@ class FormViaFormMainQuestionController extends CI_Controller
         $answersArray = $queAnswer->answerOption;
 
         foreach ($answersArray as $dKey => $dvalue) {
+            $ncFormId = null;
+            if(isset($dvalue['nc_form']) && $dvalue['nc_form'])
+            {
+                $ncFormId = $this->getNcFormId($dvalue['nc_form']);
+            }
             $insertOption = array(
                 "fvf_main_field_option_name" => trim($dKey),
                 "fvf_main_field_type" => $queAnswer->fieldType,
@@ -7604,36 +8495,27 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "is_color_flag" => isset($dvalue['is_color_flag']) ? $dvalue['is_color_flag'] : 0,
                 "fvf_main_field_option_value" => null,
                 "is_option_remark_required" => isset($dvalue['is_option_remark_required']) ? $dvalue['is_option_remark_required'] : 0,
+                "option_nc_form_id" => $ncFormId,
                 "created_at" => CURRENT_DATETIME
             );
 
             $insertedOption = $this->Sitefunction->insertData("form_via_form_main_field_options", $insertOption);
 
-            if ($dvalue['question']) {
+            if (isset($dvalue['question']) && !empty($dvalue['question'])) {
                 foreach ($dvalue as $fvfKey => $fvfMainOptQue) {
                     if ($fvfKey == 'question') {
-                        $insertQuestion = array(
-                            "question_id" => $queAnswer->questionId,
-                            "option_id" => $insertedOption,
-                            "opt_question_name" => $fvfMainOptQue['question_name'],
-                            "answer_type" => $fvfMainOptQue['answer_type'],
-                            "scoring_min_range" => "",
-                            "scoring_max_range" => "",
-                            "scoring_step_range" => "",
-                            "opt_question_status" => 0,
-                            "image_attachment_mandatory" => 0,
-                        );
-
-                        $fvfMainOptQueId = $this->Sitefunction->insertData("form_via_form_main_fields_opt_questions", $insertQuestion);
-
-                        foreach ($fvfMainOptQue['answer_values'] as $answer) {
-                            $insertAnswer = array(
-                                "ans_opt_question_name" => $answer,
-                                "ans_opt_question_value" => 0,
-                                "answer_type" => $fvfMainOptQue['answer_type'],
-                                "opt_question_id" => $fvfMainOptQueId
-                            );
-                            $inserted_option = $this->Sitefunction->insertData("form_via_form_main_fields_opt_question_options", $insertAnswer);
+                        //log_message("error","PQCS2:A = ".json_encode($fvfMainOptQue));
+                        if(isset($fvfMainOptQue[0]) && is_array($fvfMainOptQue[0]))
+                        {
+                            foreach($fvfMainOptQue as $singleQuestion)
+                            {
+                                //log_message("error","PQCS2:B = ".json_encode($singleQuestion));
+                                $this->addHiddenQuestionOptions($queAnswer,$insertedOption,$singleQuestion);
+                            }
+                        }
+                        else
+                        {
+                            $this->addHiddenQuestionOptions($queAnswer,$insertedOption,$fvfMainOptQue);
                         }
                     }
                 }
@@ -7643,6 +8525,42 @@ class FormViaFormMainQuestionController extends CI_Controller
         return true;
     }
     ##End of Code by Mitesh Panchal 08 April 2024
+
+    public function addHiddenQuestionOptions($queAnswer,$insertedOption,$fvfMainOptQue,$level=2,$inserted_option=NULL)
+    {
+        //log_message("error","PQCS2:C = ".json_encode($fvfMainOptQue));
+        $insertQuestion = array(
+            "question_id" => $queAnswer->questionId,
+            "option_id" => $level==2?$insertedOption:NULL,
+            "rel_opt_question_id" => $level==3?$insertedOption:NULL,
+            "rel_option_id" => $level==3?$inserted_option:NULL,
+            "opt_question_name" => $fvfMainOptQue['question_name'],
+            "answer_type" => $fvfMainOptQue['answer_type'],
+            "scoring_min_range" => "",
+            "scoring_max_range" => "",
+            "scoring_step_range" => "",
+            "opt_question_status" => 0,
+            "image_attachment_mandatory" => 0,
+        );
+
+        $fvfMainOptQueId = $this->Sitefunction->insertData("form_via_form_main_fields_opt_questions", $insertQuestion);
+
+        foreach ($fvfMainOptQue['answer_values'] as $answer=>$nextLevelQuestion) {
+            $insertAnswer = array(
+                "ans_opt_question_name" => is_string($answer)?$answer:$nextLevelQuestion,
+                "ans_opt_question_value" => 0,
+                "answer_type" => $fvfMainOptQue['answer_type'],
+                "opt_question_id" => $fvfMainOptQueId
+            );
+            $inserted_option = $this->Sitefunction->insertData("form_via_form_main_fields_opt_question_options", $insertAnswer);
+
+            //3rd level hidden question
+            if(!empty($nextLevelQuestion) && is_array($nextLevelQuestion)){
+                //log_message("error","PQCS2:D = ".json_encode($nextLevelQuestion));
+                $this->addHiddenQuestionOptions($queAnswer,$fvfMainOptQueId,$nextLevelQuestion,3,$inserted_option);
+            }
+        }
+    }
 
     public function PqcsNdpExcelUpload()
     {
@@ -7693,7 +8611,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 exit;
             }
 
-            $highestColumn = $worksheet->getHighestColumn(); //last column with data
+            //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
+            $highestColumn = $worksheet->getHighestDataColumn() ?: $worksheet->getHighestColumn(); //last column with data
 
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
@@ -8606,7 +9525,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
 
-            if ($workflowApproveStatus->workflow_approve_status == 10 || $workflowApproveStatus->workflow_approve_status == 3) #3 = Draft, 10 = NPD Draft
+            if ($workflowApproveStatus->workflow_approve_status != 1 && $workflowApproveStatus->workflow_approve_status != 2) #1 = Approved, 2 = Reject
             {
                 $this->db->trans_start(); #StartTransaction
 
@@ -8614,10 +9533,46 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
                 $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
                 $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
+                $this->db->query("UPDATE form_via_form_main_forms SET pqcs_confirmation = 0,workflow_approve_status=3 WHERE fvf_main_form_id='" . $formId . "'");
+                $this->db->query("UPDATE form_via_form_main_forms SET pqcs_linked_with = NULL,workflow_approve_status = previous_workflow_status WHERE pqcs_linked_with='" . $formId . "'"); //Delete all linkages with this form
+
 
                 //@mitesh@16122025#ProcessQueueForFvfCombined
                 $this->Sitefunction->addQueueForDeleteCompany($linkedFormID,'main_form_id');
                 //end@mitesh@16122025#ProcessQueueForFvfCombined
+
+                //@mitesh@24082026#DeletePqcsSentForAcceptanceAudits
+                // Main Form ID -> aa.fvf_main_field_option_id (global_tag_id = 210) -> fvf_main_audit_id
+                $pqcsMainFormId = (int) $formId;
+                if ($pqcsMainFormId > 0) {
+                    $sentForAcceptanceAudits = $this->db->query("
+                        SELECT DISTINCT a.fvf_main_audit_id
+                        FROM form_via_form_main_fields ff
+                        INNER JOIN form_via_form_main_audit_answers aa
+                            ON ff.fvf_main_field_id = aa.fvf_main_field_id
+                        INNER JOIN form_via_form_main_audits a
+                            ON aa.fvf_main_audit_id = a.fvf_main_audit_id
+                        WHERE ff.global_tag_id = 210
+                            AND aa.fvf_main_field_option_id = '" . $pqcsMainFormId . "'
+                            AND ff.deleted_at = '0000-00-00 00:00:00'
+                            AND aa.deleted_at = '0000-00-00 00:00:00'
+                            AND a.deleted_at = '0000-00-00 00:00:00'
+                    ")->result();
+
+                    if (!empty($sentForAcceptanceAudits)) {
+                        foreach ($sentForAcceptanceAudits as $auditRow) {
+                            $acceptanceAuditId = (int) $auditRow->fvf_main_audit_id;
+                            if ($acceptanceAuditId <= 0) {
+                                continue;
+                            }
+
+                            $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_audit_id = '" . $acceptanceAuditId . "'");
+                            $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_audit_id = '" . $acceptanceAuditId . "'");
+                            $this->Sitefunction->addQueueForDeleteCompany($acceptanceAuditId, 'audit_id');
+                        }
+                    }
+                }
+                //end@mitesh@24082026#DeletePqcsSentForAcceptanceAudits
 
                 // -- Step 1: Update form_via_form_main_fields_opt_questions
                 $query = "UPDATE form_via_form_main_fields_opt_questions
@@ -9455,22 +10410,74 @@ class FormViaFormMainQuestionController extends CI_Controller
     }
 
     //@mitesh@20012026#PQCS_Material_Vendor_validation
-    public function validatePQCSMaterialVendor($worksheet,$fvf_main_form_id)
+    public function validatePQCSMaterialVendor($worksheet,$fvf_main_form_id,$fvf_main_form_name)
     {
-        $cellAddress = 'B3';
-        $cellValue = trim($worksheet->getCell($cellAddress)->getValue());
+        //@mitesh@18092026#PqcsPartNameExact - use DB form name so POST cannot alter special chars; exact part-name match
+        $formRow = $this->db->select('fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', (int) $fvf_main_form_id)
+            ->get()
+            ->row();
+        if ($formRow && isset($formRow->fvf_main_form_name) && $formRow->fvf_main_form_name !== '') {
+            $fvf_main_form_name = $formRow->fvf_main_form_name;
+        }
 
-        $materials = array_map('trim', explode(',', $cellValue));
-        
-        if (empty($materials)) {
+        $cellAddress = 'B3';
+        $partNumberCellValue = trim($this->pqcsExcelCellPlainText($worksheet, $cellAddress));
+        $partNumbers = array_map('trim', explode(',', $partNumberCellValue)); //B3 value could be comma seperated
+
+        $cellAddress = 'B2';
+        //@mitesh@18092026#PqcsPartNameExact - B2: multiple part names separated by ';' (so commas inside a name stay intact)
+        $partNameCellValue = $this->pqcsExcelCellPlainText($worksheet, $cellAddress);
+        if (strpos($partNameCellValue, ';') !== false) {
+            $partNames = array_map('trim', explode(';', $partNameCellValue));
+        } else {
+            // Single part name: exact match including spaces (no trim)
+            $partNames = [$partNameCellValue];
+        }
+
+        $parts = explode("_",$fvf_main_form_name);
+
+        $partNameMatched = false;
+        $partNumberMatched = false;
+
+        if(isset($parts[2]) && $parts[2] != "")
+        {
+            $partNumber = trim($parts[2]);
+
+            foreach($partNumbers as $partNum)
+            {
+                $partNum = trim($partNum);
+                if($partNum == $partNumber)
+                {
+                    $partNumberMatched = true;
+                }   
+            }
+        }
+
+        if(isset($parts[3]) && $parts[3] != "")
+        {
+            //@mitesh@18092026#PqcsPartNameExact - strict exact match including spaces
+            $partName = (string) $parts[3];
+
+            foreach($partNames as $partNameVal)
+            {
+                if((string) $partNameVal === $partName)
+                {
+                    $partNameMatched = true;
+                }   
+            }
+        }
+
+        if (empty($partNumbers)) {
             return false;
         }
 
-        $totalMaterial = count($materials);
+        $totalMaterial = count($partNumbers);
 
-        $whereInString = '"' . implode('","', $materials) . '"';
+        $whereInString = '"' . implode('","', $partNumbers) . '"';
 
-        $parts = explode('-', $this->module_name);
+        $parts = explode(' - ', $this->module_name);
         $number = trim($parts[0]);
 
         $query = "SELECT COUNT(DISTINCT p.material) AS is_valid FROM pqcs_vendor_material_validation p WHERE p.scp_vendor = '$number' AND p.material IN ($whereInString) AND p.status = 1 AND p.deleted_at IS NULL";
@@ -9478,17 +10485,43 @@ class FormViaFormMainQuestionController extends CI_Controller
         
         $result = $this->db->query($query);
 
-        if($result->row()->is_valid == $totalMaterial)
+        if($result->row()->is_valid == $totalMaterial && $partNameMatched && $partNumberMatched)
         {
             return true;
         }
+        else if(!$partNameMatched)
+        {
+            $errorMessage = 'Part name does not exist in PQCS Form Name. Please check and try again';
+            //$this->session->set_flashdata('error', $errorMessage);
+            $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+        }
+        else if(!$partNumberMatched)
+        {
+            $errorMessage = 'Part number does not exist in PQCS Form Name. Please check and try again';
+            //$this->session->set_flashdata('error', $errorMessage);
+            $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+        }
         else
         {
-            $this->session->set_flashdata('error', 'Vendor code '.$number.' does not have material ' . $cellValue . ' in the database.');
-            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-            exit;
+            $errorMessage = 'Vendor code '.$number.' does not have material ' . $cellValue . ' in the database.';
+            //$this->session->set_flashdata('error', $errorMessage);
+            // echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            // exit;
+            $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+        }   
+    }
+
+    //@mitesh@18092026#PqcsPartNameExact
+    private function pqcsExcelCellPlainText($worksheet, $cellAddress)
+    {
+        $value = $worksheet->getCell($cellAddress)->getValue();
+        if ($value instanceof \PhpOffice\PhpSpreadsheet\RichText\RichText) {
+            return $value->getPlainText();
         }
-        
+        if ($value === null) {
+            return '';
+        }
+        return (string) $value;
     }
 
     //@mitesh@13022026 - Create missing npd pqcs forms
@@ -9597,4 +10630,57 @@ ORDER BY f1.module_id ASC";
             }
         }
     }
+
+    public function pqcsConfirmation()
+    {
+        $status = false;
+        $message = 'Generate name details are not found! Please check and try again';
+        
+        $formId = $this->input->post('fvf_main_form_id');
+        $confirmation = $this->input->post('pqcs_confirmation');
+
+        //Call Generate Name API here - //@mitesh17032026#PQCSLinkage
+        $url = site_url() . 'api/v3/formNameAppend?module_id=' . $this->module_id . '&form_id=' . $formId;
+
+        $ch = curl_init();
+
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_VERBOSE, true);
+
+        $response = curl_exec($ch);
+
+        $curl_error = curl_error($ch);
+        curl_close($ch);
+        if ($curl_error) {
+            $message = "There is issue with Generate name (".$curl_error.")";
+        } else {
+            $status = true;
+            $this->db->where('fvf_main_form_id',$formId);
+            $this->db->update('form_via_form_main_forms',['pqcs_confirmation'=>$confirmation]);
+
+            $message = "PQCS confirmation has been completed successfull along with generate name.";
+        }
+
+        $this->session->set_flashdata($status?'success':'error', $message);
+        $url = site_url() . 'admin/formviaform/main/field/excel-upload/' . $formId;
+        redirect($url);
+    }
+
+    //@mitesh@22042026#NCFormId
+    public function getNcFormId($globalTagName)
+    {
+        $this->db->select('f.fvf_main_form_id');
+        $this->db->from('form_via_form_main_forms f');
+        $this->db->join('global_tags g', 'g.global_tag_id = f.global_tag_id');
+        
+        $this->db->where('g.global_tag_name', $globalTagName);
+        $this->db->where('f.module_id', $this->module_id);
+        $this->db->where("FIND_IN_SET(".$this->module_id.", g.module_id) >", 0, false);
+
+        $query = $this->db->get()->row();
+
+        return $query ? $query->fvf_main_form_id : null;
+    }
+
 }

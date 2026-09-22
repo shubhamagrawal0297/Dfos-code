@@ -101,6 +101,7 @@
           	<!-- send mail excel -->
           	<hr>
           	<form method="post" action="<?=site_url();?>admin/formviaform/pm-schedule-report/send-excel-mail">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
           		<div class="row mb-3">
           			<div class="col-md-2">
 						<label><?=$infra_label->plant;?></label>

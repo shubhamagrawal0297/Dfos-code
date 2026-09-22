@@ -681,6 +681,8 @@ class OPDDashboardController extends CI_Controller
 							// <tr>
 			// </tr>
 						// </table>
+			// error_reporting(E_ALL);
+			// ini_set('display_errors', '1');
 			/*<img src="'.base_url("assets/image_used/favicon.png").'" width="100" height="100"/>*/
 			$patient_visits = $this->Sitefunction->getIdWiseDataAllData("opd_patient_visits","employee_id",$employee_id);
 			$html = '';
@@ -784,7 +786,7 @@ class OPDDashboardController extends CI_Controller
 	        $dompdf->setPaper('A4', 'landscape');
 	        $dompdf->render();
 	        $curr_time = strtotime(CURRENT_DATETIME);
-            $pdf_name = 'PatientsVisitHistory_'.$curr_time.random_int(5,50).".pdf";
+            $pdf_name = 'PatientsVisitHistory_'.$curr_time.rand(5,50).".pdf";
 			$dompdf->stream($pdf_name);
 			
 		}
@@ -899,7 +901,7 @@ class OPDDashboardController extends CI_Controller
                             // $already = $this->CommonConnectionModel->checkAlreadyInserted("users",'email',addslashes($data[2]),"company_id",$company_id);
                         	$already = "";
                             if($already ==''){
-                                $password = $this->Sitefunction->encrypt(addslashes($data[5]));
+                                $password = $this->Sitefunction->hashPassword(addslashes($data[5]));
                                 $insert_user = array(
                                     "department_id"=>addslashes($data[0]),
                                     "employee_id_no"=>addslashes($data[1]),

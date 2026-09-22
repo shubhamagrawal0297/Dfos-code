@@ -281,7 +281,7 @@ $this->load->view("layout/header");
 
 				<form class="m-login__form m-form" action="<?=site_url();?>admin/computervision/inserts" method="post" id="registerForm" novalidate>
 
-          <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+          <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 					<?php if(isset($device_id)) { ?>
                         <input type="hidden" name="device_id" value="<?=$device_id;?>">
@@ -681,7 +681,7 @@ $this->load->view("layout/header");
 							
 								<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/gateway/gatewayinserts">
 
-                  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 								<?php if(isset($gateway_id)) { ?>
 									<input type="hidden" name="gateway_id" value="<?=$gateway_id;?>">

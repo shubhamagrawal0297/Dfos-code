@@ -99,7 +99,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
          </div>
          <div class="col-md-6">
             <form class="m-form m-form--fit m-form--label-align-right" method="post" id="emailSendForm"  enctype="multipart/form-data" novalidate>
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <div class="col-md-12">
                     <div class="form-group m-form__group" id="selectUserDiv">
                       <label for="example-text-input" class="form-label">

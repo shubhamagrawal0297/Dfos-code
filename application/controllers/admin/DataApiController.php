@@ -1640,7 +1640,7 @@ PHP;
 
         endforeach;
         
-        $this->load->view("module/module_new/data_api", ["api_files" => $api_files, "edit_data" => $editData ]);
+        $this->load->view("module/module_new/data_api_builder", ["api_files" => $api_files, "edit_data" => $editData ]);
     }
 
     public function botExternalAPI()
@@ -1881,7 +1881,7 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
                 if($_SERVER['HTTP_HOST'] == HERO_URL){
@@ -2058,7 +2058,7 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
                 if($_SERVER['HTTP_HOST'] == HERO_URL){
@@ -2161,7 +2161,7 @@ PHP;
 
         // Validate DAG creation using curl (check if DAG exists)
         try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
                 if($_SERVER['HTTP_HOST'] == HERO_URL){
@@ -2292,7 +2292,7 @@ PHP;
 
         // Validate DAG creation using curl (check if DAG exists)
         try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
                 if($_SERVER['HTTP_HOST'] == HERO_URL){
@@ -2354,11 +2354,11 @@ PHP;
     }
     // @bhavesh@18092025 - End Data API
 
-    // @mitesh@11012026 - Query builder - Start
+    // @bhavesh@11012026 - Query builder - Start
     public function queryBuilderView()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]);
-
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
+        
         $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
         
         $this->load->view("module/module_new/query_builder", $data);
@@ -2396,9 +2396,49 @@ PHP;
         }
     }
 
+    // Validate and sanitize form IDs
+    function validate_form_id($id) {
+        if (!is_numeric($id) || $id <= 0) {
+            return false;
+        }
+        // Verify the ID exists in database
+        $query = $this->db->select('fvf_main_form_id')
+                        ->from('form_via_form_main_forms')
+                        ->where('fvf_main_form_id', $id)
+                        ->where('deleted_at', '0000-00-00 00:00:00')
+                        ->get();
+        return $query->num_rows() > 0 ? intval($id) : false;
+    }
+
+    // Validate and sanitize array of form IDs
+    function validate_form_ids_array($ids) {
+        if (empty($ids) || !is_array($ids)) {
+            return [];
+        }
+        
+        $validIds = [];
+        foreach ($ids as $id) {
+            $validId =  $this->validate_form_id($id);
+            if ($validId !== false) {
+                $validIds[] = $validId;
+            }
+        }
+        return $validIds;
+    }
+    // Validate and sanitize form type
+    function validate_form_type($type) {
+        $allowedTypes = ['audit', 'schedule'];
+        return in_array($type, $allowedTypes) ? $type : 'audit';
+    }
+
     public function generateQuery()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]);
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
+
+        // Verify AJAX request
+        if (!$this->input->is_ajax_request()) {
+            return $this->jsonResponse('error', 'Invalid request');
+        }
 
         if ($this->input->is_ajax_request()) {
 
@@ -2408,6 +2448,20 @@ PHP;
             $identify_by        = $this->input->post('identify_by');
             $suffix             = $this->input->post('suffix');
             $form_type          = $this->input->post('form_type'); // 'audit' or 'schedule'
+            
+            // Validate all inputs
+            $mainFormId = $this->validate_form_id($mainFormId);
+            if (!$mainFormId) {
+                http_response_code(400);
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'Invalid main form ID' 
+                ]);
+                return;
+            }
+            $secondaryFormId = $this->validate_form_ids_array($secondaryFormId);
+            $form_type = $this->validate_form_type($form_type);
 
             $suffix = !empty($suffix) ? '_' . trim($suffix, '_') : '';
             $secondaryFormIds = [];   
@@ -2418,6 +2472,8 @@ PHP;
                 $mainForm = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$mainFormId);
                 $mainFormName = $mainForm->fvf_main_form_name;
                 if(empty($mainFormName)){
+                    http_response_code(404);
+                    header('Content-Type: application/json');
                     echo json_encode([
                         'status' => 'error',
                         'message' => 'Main form not found for the selected schedule form.'
@@ -2449,6 +2505,8 @@ PHP;
                 }
                 
                 if(empty($questionList)){
+                    http_response_code(404);
+                    header('Content-Type: application/json');
                     echo json_encode([
                         'status' => 'error',
                         'message' => 'Data not found in the table. Pls do at least one submission for each form of the workflow.'
@@ -2538,6 +2596,8 @@ PHP;
                         $questionListSecondary = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
                         
                         if(empty($questionListSecondary)){
+                            http_response_code(404);
+                            header('Content-Type: application/json');
                             echo json_encode([
                                 'status' => 'error',
                                 'message' => 'No questions found for the selected secondary form: '.$secFormName
@@ -2609,6 +2669,8 @@ PHP;
                     //$query .= "\n";
                 }
 
+                http_response_code(200);
+                header('Content-Type: application/json');
                 echo json_encode([
                     'status' => 'success',
                     'query'  => trim($query)
@@ -2631,6 +2693,8 @@ PHP;
                 }
                 
                 if(empty($questionList)){
+                    http_response_code(404);
+                    header('Content-Type: application/json');
                     echo json_encode([
                         'status' => 'error',
                         'message' => 'Data not found in the table. Pls do at least one submission for each form of the workflow.' //'No questions found for the selected form.'
@@ -2787,6 +2851,8 @@ PHP;
                 //echo '<pre>'; print_r($query);die;
                 // @Nilesh@23012025#remove ORDER BY audit_id & add suffix to all selected variable name
 
+                http_response_code(200);
+                header('Content-Type: application/json');
                 echo json_encode([
                     'status' => 'success',
                     'query'  => trim($query)
@@ -2794,6 +2860,8 @@ PHP;
             }
 
         } else {
+            http_response_code(400);
+            header('Content-Type: application/json');
             echo json_encode([
                 'status' => 'error',
                 'message' => 'Invalid request'
@@ -2803,7 +2871,7 @@ PHP;
 
     public function runQuery()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]);
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
 
         $this->ci =& get_instance();
         $this->db = $this->ci->load->database('queryBuilderRun', TRUE);
@@ -2934,6 +3002,7 @@ PHP;
         if(in_array($filename, array('ems', 'filter', 'iot'))) {
             $this->UrlAccessModel->canAcessSettings([2,7]); 
         }
+        
 
         // 1. Check if user is logged in
         // Adjust 'is_logged_in' to whatever key you use in your session

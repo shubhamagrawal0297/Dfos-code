@@ -41,7 +41,7 @@ $this->load->view("layout/header");
 		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
 			<form class="m-login__form m-form" action="<?= site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-				<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="location_id" value="<?= $location_id; ?>">
 				<div class="m-portlet__body">
 
@@ -196,7 +196,7 @@ $this->load->view("layout/header");
 								<td><?= (!empty($moulddata) ? $moulddata->mould_name : ''); ?></td>
 								<td>
 									<?php if ($qr_code != "") : ?>
-										<a href="<?= $qr_code; ?>" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="<?= $qr_code; ?>" width="30"></a>
+										<a href="<?= $qr_code; ?>" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="<?= $qr_code; ?>" width="30"></a>
 									<?php endif; ?>
 								</td>
 								<!-- <td><?= $row->total_plan_production; ?></td>
@@ -303,6 +303,7 @@ $this->load->view("layout/header");
 			</div>
 			<div class="modal-body">
 				<form method="post" action="<?= site_url('admin/settings/digital_twin/DigitaltwinController/extend_plan'); ?>">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<input type="hidden" name="planning_id" id="planning_id" value="">
 					<div class="m-portlet__body">
 						<div class="row">
@@ -355,6 +356,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body">
 				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
 					<input type="hidden" id="status_input" name="status" value="" >
 					<div class="m-portlet__body">

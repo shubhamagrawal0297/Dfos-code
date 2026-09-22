@@ -31,6 +31,7 @@
 		<div class="m-portlet__body">
 			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url('admin/data_model/DataModelController/uploadDataModelTagsCSV'); ?>" id="userInsert" novalidate enctype="multipart/form-data">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" value="<?=$data_model_id;?>" id="data_model_id" name="data_model_id">
 				<div class="m-portlet__body">
 					<div class="row">

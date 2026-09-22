@@ -514,7 +514,7 @@ if (!$isQuestionCreationAvailable):
                         </div>
                     </div>
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <input type="hidden" name="section_id" value="<?= $section_data->fvf_section_id; ?>">
                     
@@ -2708,7 +2708,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     }
                                                                                                     ?>
 
-                                                                                                    <span style="float: none;<?= $is_display_p ?>" id="viewExcelIcon<?= $qvalue->question_id ?>"><a href="<?=$question_excel?>" target="_blank" rel="noopener noreferrer"> (View Excel)</a></span>
+                                                                                                    <span style="float: none;<?= $is_display_p ?>" id="viewExcelIcon<?= $qvalue->question_id ?>"><a href="<?=$question_excel?>" target="_blank"> (View Excel)</a></span>
                                                                                                     <span style="float: right;<?= $is_display_p ?>" id="removeExcelIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeExcel('<?= $qvalue->fvf_main_field_excel ?>','<?= $qvalue->question_id ?>')">Remove Excel</a></span>
                                                                                                     <input class="form-control m-input" accept=".xlsx,.xls" type="file" value="" name="question_excel[<?= $qvalue->question_id ?>]" id="questionInfoExcel<?= $qvalue->question_id ?>">
 

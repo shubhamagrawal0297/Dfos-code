@@ -889,7 +889,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //end
             
             $auditor_signature = '';
-            if($_FILES['auditor_signature'] && $_FILES['auditor_signature']['tmp_name']){
+            if (!empty($_FILES['auditor_signature']['tmp_name'])) {
                 $pathext = $_FILES['auditor_signature']['name'];
                 $ext = pathinfo($pathext, PATHINFO_EXTENSION);
                 $signature_image_name = strtotime(CURRENT_DATETIME).".".$ext;
@@ -1249,6 +1249,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
                         //@mitesh@27072026#OptionIdValidation - Allow only numeric or comma-separated numeric option ids
                         $value->fvf_main_field_option_id = $this->sanitizeMainFieldOptionId($value->fvf_main_field_option_id ?? null);
+
+                        //@mitesh@17092026#PhpFpmMaxInputVars - If POST truncated (PHP-FPM default max_input_vars=1000), backfill name/type from master field row
+                        $this->fillMissingMainFieldMetaFromDb($value);
 
                         $insert_ar = array(
                             "user_id"=>$answer_user_id,
@@ -2339,6 +2342,36 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             'deleted_at' => CURRENT_DATETIME,
             'updated_at' => CURRENT_DATETIME,
         ]);
+    }
+
+    //@mitesh@17092026#PhpFpmMaxInputVars - Restore fvf_main_field_name / fvf_main_field_type from form_via_form_main_fields when POST omitted them
+    private function fillMissingMainFieldMetaFromDb($value)
+    {
+        if (empty($value) || empty($value->fvf_main_field_id)) {
+            return;
+        }
+
+        $needsName = ($value->fvf_main_field_name === null || $value->fvf_main_field_name === '');
+        $needsType = ($value->fvf_main_field_type === null || $value->fvf_main_field_type === '');
+        if (!$needsName && !$needsType) {
+            return;
+        }
+
+        $fieldRow = $this->Sitefunction->fetchDataSingleRow(
+            'form_via_form_main_fields',
+            array('fvf_main_field_id' => $value->fvf_main_field_id),
+            'fvf_main_field_name,fvf_main_field_type'
+        );
+        if (!$fieldRow) {
+            return;
+        }
+
+        if ($needsName && !empty($fieldRow->fvf_main_field_name)) {
+            $value->fvf_main_field_name = $fieldRow->fvf_main_field_name;
+        }
+        if ($needsType && !empty($fieldRow->fvf_main_field_type)) {
+            $value->fvf_main_field_type = $fieldRow->fvf_main_field_type;
+        }
     }
 
 }

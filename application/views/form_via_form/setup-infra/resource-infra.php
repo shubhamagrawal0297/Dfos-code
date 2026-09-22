@@ -86,7 +86,7 @@ if($fvf_main_areas){
             <div class="m-portlet m-portlet--tab">
                 <h4 class="form-heading">Setup <?=$infra_label->resource;?> Infra</h4>
                 <form class="" method="post" action="<?=site_url();?>admin/formviaform/main/field/setup-infra-new/store-resource">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <input type="hidden" name="fvf_main_areas" value="<?= $fvf_main_areas; ?>">
                     <input type="hidden" name="fvf_main_lines" value="<?= $fvf_main_lines; ?>">

@@ -1,6 +1,24 @@
 
+# Deny access to sensitive files exposed at webroot - VAPT
+<FilesMatch "(^error_log$|^php\.ini$|^\.user\.ini$|\.ini$|\.log$)">
+    <IfModule authz_core_module>
+        Require all denied
+    </IfModule>
+    <IfModule !authz_core_module>
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
 <IfModule mod_headers.c>
     Header set Access-Control-Allow-Origin "*"
+    # Override /etc/apache2/conf-available/security.conf CSP so inline scripts (site_url) and CDN assets can load
+    # Enabled only for devn.dfos.co
+    <IfModule mod_setenvif.c>
+        SetEnvIf Host "(?i)^devn\.dfos\.co(:[0-9]+)?$" APPLY_DEVN_CSP
+    </IfModule>
+    Header always unset Content-Security-Policy env=APPLY_DEVN_CSP
+    Header unset Content-Security-Policy env=APPLY_DEVN_CSP
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-ancestors 'self';" env=APPLY_DEVN_CSP
 </IfModule>
 <IfModule mod_env.c>
     SetEnv CI_ENV production
@@ -31,6 +49,16 @@ RewriteRule ^(.*)$ index.php/$1 [L]
 #RewriteCond %{HTTPS} off
 #RewriteCond %{SERVER_PORT} 80
 #RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Block direct IP access entirely - bhavesh30032026 - VAPT
+RewriteCond %{HTTP_HOST} ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$
+RewriteRule ^ - [F,L]
+
+# Deny access to vendor directory - bhavesh30032026 - VAPT
+RewriteRule ^vendor/ - [F,L]
+
+# Deny access to .git directory - VAPT
+RewriteRule ^\.git - [F,L]
 </IfModule>
 
 # php -- BEGIN cPanel-generated handler, do not edit
@@ -41,6 +69,8 @@ RewriteRule ^(.*)$ index.php/$1 [L]
 # Manual editing of this file may result in unexpected behavior.
 # To make changes to this file, use the cPanel MultiPHP INI Editor (Home >> Software >> MultiPHP INI Editor)
 # For more information, read our documentation (https://go.cpanel.net/EA4ModifyINI)
+# NOTE: php_value below applies only to mod_php / lsapi.
+# PHP-FPM ignores these — use .user.ini and/or /etc/php/*/fpm/pool.d/www.conf instead.
 <IfModule php7_module>
    php_value max_execution_time 2500
    php_value max_input_time 25252
@@ -51,6 +81,16 @@ RewriteRule ^(.*)$ index.php/$1 [L]
    php_value post_max_size 150M
    php_value session.gc_maxlifetime 1440
    php_value session.save_path "/var/cpanel/php/sessions/ea-php70"
+   php_flag zlib.output_compression Off
+</IfModule>
+<IfModule mod_php.c>
+   php_value max_execution_time 2500
+   php_value max_input_time 25252
+   php_flag display_errors Off
+   php_value max_input_vars 12000
+   php_value memory_limit 1024M
+   php_value upload_max_filesize 500M
+   php_value post_max_size 150M
    php_flag zlib.output_compression Off
 </IfModule>
 <IfModule lsapi_module>

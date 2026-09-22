@@ -82,6 +82,7 @@
                 </div>
             </div>
             <form method="post" action="<?=site_url('admin/formviaform/main/field/customized-ui/save')?>">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <div class="m-portlet__body pt-0">
                     <table id="questionsTable" class="table-bordered display nowrap hidden dataTable no-footer">
                         <thead>

@@ -126,7 +126,7 @@ if ($mainform_data->is_secondary == '1') {
                             <strong>Form-Logo</strong>
                             <input type="file" accept="image/*" name="form_logo" value=""> -->
                             <?php if ($mainform_data->form_logo) : ?>
-                                <a href="<?= site_url() . "uploads/form_via_form/form_logo/" . $mainform_data->form_logo; ?>" target="_blank" rel="noopener noreferrer">View Logo</a>
+                                <a href="<?= site_url() . "uploads/form_via_form/form_logo/" . $mainform_data->form_logo; ?>" target="_blank">View Logo</a>
                                 | <a href="javascript::void" onclick="$('#form_logo_name').val('');$(this).remove();">Remove-Logo</a>
                             <?php endif; ?>
                         </div>
@@ -134,7 +134,7 @@ if ($mainform_data->is_secondary == '1') {
                 </div>
             </div>
             <div class="m-portlet__body p-4">
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                 <!-- <div class="col-12 row " style="<?= $display; ?>">
                     <div class="form-group m-form__group pt-4 col-md-12">
@@ -142,7 +142,7 @@ if ($mainform_data->is_secondary == '1') {
                         <strong>Form-Logo</strong>
                         <input type="file" class="form-control m-input" accept="image/*" name="form_logo" value="">
                         <?php if ($mainform_data->form_logo) : ?>
-                            <a href="<?= site_url() . "uploads/form_via_form/form_logo/" . $mainform_data->form_logo; ?>" target="_blank" rel="noopener noreferrer">View Logo</a>
+                            <a href="<?= site_url() . "uploads/form_via_form/form_logo/" . $mainform_data->form_logo; ?>" target="_blank">View Logo</a>
                             | <a href="javascript::void" onclick="$('#form_logo_name').val('');$(this).remove();">Remove-Logo</a>
                         <?php endif; ?>
                     </div>
@@ -695,6 +695,21 @@ if ($mainform_data->is_secondary == '1') {
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
+
+                    <!-- //@mitesh@05052026#PreviewMandatoryFlag -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning ">
+                            <label>
+                                <input type="checkbox" name="is_preview_mandatory" <?= $mainform_data->is_preview_mandatory == '1' ? 'checked' : ''; ?>>
+                                <span></span> 
+                            </label>
+                        </span>
+                        <span class="switch-label">Enforce Preview Before Final Audit Submit</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="Enforce preview if user is submitting the final section">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <!-- //end@mitesh@05052026#PreviewMandatoryFlag -->
                     <!--@Nilesh@29052026##show RNC & NA button base on Question count flag  -->
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex"  >
                         <span class="m-switch m-switch--outline m-switch--warning">
@@ -869,7 +884,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/question/assign">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <div class="row">
@@ -937,7 +952,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/hidden-question/assign">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <div class="row">
@@ -1003,7 +1018,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url('admin/form_via_form/FormViaFormMainQuestionController/checksheetSubmissionAdd'); ?>">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <!-- <div class="col-md-12"> -->
@@ -1069,7 +1084,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/imagequestion/assign">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body pb-0">
                         <div class="row">
@@ -1124,7 +1139,7 @@ if ($mainform_data->is_secondary == '1') {
 
         <!-- <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <div class="col-12 row">
@@ -1170,7 +1185,7 @@ if ($mainform_data->is_secondary == '1') {
                 <div class="row">
                     <div class="col-md-4 pr-0" style="border-right: 1px solid lightgrey;">
                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncusers/store">
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <div class="m-portlet__body">
                                 <div class="row">
@@ -1213,7 +1228,7 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
                     <div class="col-md-4 pl-0 pr-0" style="border-right: 1px solid lightgrey;">
                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncapprovers/store">
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <div class="m-portlet__body">
                                 <div class="row">
@@ -1266,7 +1281,7 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
                     <div class="col-md-4 pl-0">
                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncform/store">
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <div class="m-portlet__body pb-2">
                                 <div class="row">
@@ -1322,7 +1337,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/global-tag-store">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body" style="padding-left: 30px;padding-right: 30px;padding-top: 22px;padding-bottom: 36px;">
                         <div class="row">
@@ -1391,7 +1406,9 @@ if ($mainform_data->is_secondary == '1') {
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
-<?php $this->load->view('layout/cdn/toastr'); ?>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 
 <!-- New Design Script -->

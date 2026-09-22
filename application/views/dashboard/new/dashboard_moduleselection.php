@@ -2,8 +2,9 @@
 $this->load->view("layout/header");
 //$this->load->view("dashboard/dashboardmodule.css");
 ?>
-<?php $this->load->view('layout/cdn/bootstrap5_css'); ?>
-<?php $this->load->view('layout/cdn/tailwind'); ?>
+<link rel="stylesheet" href="<?= site_url(); ?>assets/login/css/bootstrap.min.css" />
+<script src="<?= site_url(); ?>assets/login/js/bootstrap.bundle.min.js"></script>
+<script src="<?= site_url(); ?>assets/login/js/tailwindcss_cdn.js"></script>
 
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/normalize.css" />
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/demo.css" />
@@ -177,7 +178,7 @@ $this->load->view("layout/header");
                                             <!-- Modal content -->
                                             <div class="modal-body">
                                                 <form class="m-form m-form--fit m-form--label-align-right module-add-form" id="datanew" method="post" action="<?= site_url(); ?>admin/dashboard/module_add" enctype="multipart/form-data">
-                                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                     <input type="hidden" name="company_id" value="<?= $company_id; ?>">
 
                                                     <div class="m-portlet__body">

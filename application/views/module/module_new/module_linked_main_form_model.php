@@ -1,5 +1,6 @@
 <form action="<?= site_url(); ?>admin/module/ModuleController/linkedExternalForm" method="post">
     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
     <div class="m-portlet__body">
         <div class="row">
             <div class="col-md-12">

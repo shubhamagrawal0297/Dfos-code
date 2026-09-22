@@ -12,7 +12,7 @@
 	}
 </style>
 <form id="limitForm" name="limitForm" method="post" action="<?=site_url();?>admin/computervision/ComputerVisionController/tagControlLimitStore">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <?php 
     $tag_limitControl = $this->Sitefunction->getIdWiseData("analog_control_limits","tag_id",$tag_id);
     // print_r($tag_limitControl);

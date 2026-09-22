@@ -125,6 +125,7 @@
 <div class="table-view">
     <div class="m-portlet m-portlet--mobile">
         <form id="controlsForm" action="<?= site_url() ?>admin/user-persona/save-controls" method="POST">
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             <div class="m-portlet__body" style="overflow-x: auto;">
                 <table id="sample_1" class="dataTable table-bordered display nowrap resourceTbl" style="width:100%">
                     <input type="hidden" name="group_id" value="<?= $group_id ?>">

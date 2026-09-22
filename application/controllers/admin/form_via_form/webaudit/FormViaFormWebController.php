@@ -251,6 +251,8 @@ class FormViaFormWebController extends CI_Controller
                         'last_audited_date' => $value_f->last_audited_date, 
                         'is_lastsubmitdate_show' => $value_f->is_lastsubmitdate_show, 
                         'last_audited_date' => $value_f->last_audited_date,
+                        'workflow_approve_status' => $value_f->workflow_approve_status ?? '',
+                        'uat_status_text' => $value_f->uat_status_text ?? 'Under UAT',
                     );
                 }
                 $data['req_data'] = $req_data;
@@ -1756,9 +1758,16 @@ class FormViaFormWebController extends CI_Controller
 
             $url = site_url() . "api/v2/formviaform/tempimage/upload";
             $post_data = array("user_id" => $this->user_id, "audit_temp_image" => $answer_image, "date" => $date, "is_open_url" => $is_open_url);
-            $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
+            $api_result = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, 'return');
 
-            if ($api_response) {
+            if (!empty($api_result->status) && $api_result->status === 'success' && !empty($api_result->Root)) {
+                $api_response = $api_result->Root;
+                $api_response->csrf_token = $this->security->get_csrf_hash();
+            } else {
+                $api_response = (object) array(
+                    'status' => !empty($api_result->status) ? $api_result->status : 'error',
+                    'message' => !empty($api_result->message) ? $api_result->message : 'Something went wrong while uploading image',
+                );
                 $api_response->csrf_token = $this->security->get_csrf_hash();
             }
             print_r(json_encode($api_response));

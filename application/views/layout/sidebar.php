@@ -110,6 +110,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 	//$external_report = $this->Sitefunction->getIdWiseDataAllData("tbl_external_reports","company_id",$this->company_id);
 	$query_string_status = false;
+	$this->db->where("deleted_at", "0000-00-00 00:00:00"); //@mitesh@01092026#HideSoftDeletedExternalReports
 	if (empty($module_id)) {
 		$query_string_status = true;
 		$this->db->where("company_id", $company_id);

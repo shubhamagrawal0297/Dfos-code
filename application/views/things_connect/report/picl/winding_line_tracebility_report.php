@@ -892,6 +892,56 @@ $this->load->view("layout/header");
 		$wrapper.children('.dataTables_paginate').appendTo($footer);
 	}
 
+	function parseLossTimeToSeconds(timeStr) {
+		if (timeStr == null || timeStr === '') {
+			return 0;
+		}
+		var parts = String(timeStr).trim().split(':');
+		if (parts.length < 3) {
+			return 0;
+		}
+		var hours = parseInt(parts[0], 10) || 0;
+		var minutes = parseInt(parts[1], 10) || 0;
+		var seconds = parseFloat(parts[2]) || 0;
+		return Math.round((hours * 3600) + (minutes * 60) + seconds);
+	}
+
+	function formatSecondsAsLossTime(totalSeconds) {
+		totalSeconds = Math.round(Number(totalSeconds) || 0);
+		if (totalSeconds < 0) {
+			totalSeconds = 0;
+		}
+		var hours = Math.floor(totalSeconds / 3600);
+		var minutes = Math.floor((totalSeconds % 3600) / 60);
+		var seconds = totalSeconds % 60;
+		return String(hours).padStart(2, '0') + ':' +
+			String(minutes).padStart(2, '0') + ':' +
+			String(seconds).padStart(2, '0');
+	}
+
+	function updateTotalLossTimeFooter(api, rows, columnIndex) {
+		if (!api) {
+			return;
+		}
+		var totalSeconds = 0;
+		var i;
+		var rowCount = rows && rows.length ? rows.length : 0;
+		for (i = 0; i < rowCount; i++) {
+			totalSeconds += parseLossTimeToSeconds(rows[i] ? rows[i].loss_time : '');
+		}
+		var html = formatSecondsAsLossTime(totalSeconds);
+		$(api.column(columnIndex).footer()).html(html);
+		$(api.table().container()).find('.dataTables_scrollFootInner tfoot tr:first th').eq(columnIndex).html(html);
+	}
+
+	function refreshTotalLossTimeFooter(tableSelector, columnIndex) {
+		if (!$.fn.dataTable.isDataTable(tableSelector)) {
+			return;
+		}
+		var api = $(tableSelector).DataTable();
+		updateTotalLossTimeFooter(api, api.rows({ page: 'current' }).data(), columnIndex);
+	}
+
 	function initLineSelect2() {
 		var $line = $('#line_id');
 		if (!$line.length) {
@@ -955,14 +1005,14 @@ $this->load->view("layout/header");
 
 	var fromDateVal = $('#fromdate').val();
 	var toDateVal = $('#todate').val();
-	var start = fromDateVal ? (fromDateVal.includes('-') ? moment(fromDateVal, 'DD-MM-YYYY') : moment(fromDateVal, 'MM/DD/YYYY')) : moment().set('hour', 0).set('minute', 0).set('second', 0);
-	var end = toDateVal ? (toDateVal.includes('-') ? moment(toDateVal, 'DD-MM-YYYY') : moment(toDateVal, 'MM/DD/YYYY')) : moment().set('hour', 23).set('minute', 59).set('second', 59);
+	var start = fromDateVal ? (fromDateVal.includes('-') ? moment(fromDateVal, 'DD-MM-YYYY') : moment(fromDateVal, 'MM/DD/YYYY')) : moment().subtract('days');
+	var end = toDateVal ? (toDateVal.includes('-') ? moment(toDateVal, 'DD-MM-YYYY') : moment(toDateVal, 'MM/DD/YYYY')) : moment().set('hour', 23);
 	var windingTable;
 
 	function cb(start, end) {
 		$('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
-		$('#fromdate').val(start.format('MM/DD/YYYY'));
-		$('#todate').val(end.format('MM/DD/YYYY'));
+		$('#fromdate').attr('value', start.format('MM/DD/YYYY'));
+		$('#todate').attr('value', end.format('MM/DD/YYYY'));
 	}
 
 	$('#datepicker_todate').daterangepicker({
@@ -978,8 +1028,8 @@ $this->load->view("layout/header");
 	cb(start, end);
 
 	$('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
-	$('#fromdate').val(start.format('MM/DD/YYYY'));
-	$('#todate').val(end.format('MM/DD/YYYY'));
+	$('#fromdate').attr('value', start.format('MM/DD/YYYY'));
+	$('#todate').attr('value', end.format('MM/DD/YYYY'));
 
 	$(document).on('click', '.applydatefilter', function(e) {
 		e.preventDefault();
@@ -1125,6 +1175,7 @@ $this->load->view("layout/header");
 					setupSfDtToolbar();
 					if ($.fn.dataTable.isDataTable('#sample_1')) {
 						$('#sample_1').DataTable().columns.adjust();
+						refreshTotalLossTimeFooter('#sample_1', 7);
 					}
 				}
 			},
@@ -1157,36 +1208,8 @@ $this->load->view("layout/header");
 					}
 				}
 			],
-			footerCallback: function(row, data, start, end, display) {
-				var api = this.api();
-
-				var timeToSeconds = function(timeStr) {
-					if (!timeStr || typeof timeStr !== 'string') return 0;
-					var parts = timeStr.split(':');
-					if (parts.length < 3) return 0;
-					var hours = parseInt(parts[0], 10) || 0;
-					var minutes = parseInt(parts[1], 10) || 0;
-					var seconds = parseInt(parts[2], 10) || 0;
-					return (hours * 3600) + (minutes * 60) + seconds;
-				};
-
-				var secondsToTime = function(totalSeconds) {
-					var hours = Math.floor(totalSeconds / 3600);
-					var minutes = Math.floor((totalSeconds % 3600) / 60);
-					var seconds = totalSeconds % 60;
-					return hours.toString().padStart(2, '0') + ':' +
-						minutes.toString().padStart(2, '0') + ':' +
-						seconds.toString().padStart(2, '0');
-				};
-
-				var totalSeconds = api
-					.column(7, { page: 'current' })
-					.data()
-					.reduce(function(accumulator, currentValue) {
-						return accumulator + timeToSeconds(currentValue);
-					}, 0);
-
-				$(api.column(7).footer()).html(secondsToTime(totalSeconds));
+			footerCallback: function(row, data) {
+				updateTotalLossTimeFooter(this.api(), data || [], 7);
 			},
 			initComplete: function() {
 				wrapSfDtDataTableFooter('#sample_1');
@@ -1197,11 +1220,13 @@ $this->load->view("layout/header");
 					setupSfDtToolbar();
 					if ($.fn.dataTable.isDataTable('#sample_1')) {
 						$('#sample_1').DataTable().columns.adjust();
+						refreshTotalLossTimeFooter('#sample_1', 7);
 					}
 				}, 50);
 			},
 			drawCallback: function() {
 				wrapSfDtDataTableFooter('#sample_1');
+				refreshTotalLossTimeFooter('#sample_1', 7);
 				if (!$('.sf-dt-page .sf-flow-table-area').hasClass('is-loading')) {
 					setupSfDtToolbar();
 				}

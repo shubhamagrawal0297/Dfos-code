@@ -2076,6 +2076,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $fvf_main_ans_id = $this->input->post("fvf_main_ans_id");
         $sentForApproval = $this->input->post("sentForApproval"); //Sent for approval flag when NC audit is sent for approval fro NC audit Tab
         $is_remark_checked = $this->input->post("is_remark_checked"); // is_remark_checked flag is 2 which means audit is closed after approve or reject
+        $rejection_remark = $this->input->post("rejection_remark"); //@mitesh@06042026#RejectRemarkForNCAudit
 
         if(!$nc_approve_status || !$user_id || !$fvf_main_ans_id){
             $status = 'incomplete';
@@ -2131,12 +2132,15 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $approve_status_name  = $nc_approve_status == 1 ? "NC Approved" : ($nc_approve_status == 3 ? "NC Return" : "NC Rejected");
 
             if($nc_approve_status == 3 || $nc_approve_status == 2){ //@gunjan@10082024 - enabled task pending flow for Nc reject
-                $update_nc = array("task_status"=>1,"is_remark_checked" => 3); //@gunjan@13082024 - add is_remark_checked=3 while returning or rejecting NC form for approval status
+                $update_nc = array(
+                    "task_status"=>1,
+                    "is_remark_checked" => 3,
+                    "rejection_remark" => $rejection_remark //@mitesh@06042026#RejectRemarkForNCAudit
+                ); //@gunjan@13082024 - add is_remark_checked=3 while returning or rejecting NC form for approval status
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$update_nc);
                 $this->db->query("delete FROM form_via_form_nc_approvers where fvf_main_ans_id = $fvf_main_ans_id"); //@gunjan@12082024 - Audit status is deleted when user reject and add new form to activate sent for approval option.
             }
             
-
             //@kiran@11072024#botforbuttonNew - Button BOT on NC approval
             $this->load->model("v3/BotModel");
             $ansData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",["fvf_main_ans_id"=>$fvf_main_ans_id],"fvf_main_form_id,fvf_main_audit_id")[0] ?? false;

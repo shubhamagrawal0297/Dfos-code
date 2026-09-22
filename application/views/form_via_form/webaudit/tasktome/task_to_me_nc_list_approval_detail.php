@@ -8,10 +8,62 @@ $data = !empty($nc_list) ? $nc_list[0] : null;
 if (!function_exists('ttm_nc_status_text_color')) {
     function ttm_nc_status_text_color($backgroundColor)
     {
-        $normalized = strtolower(ltrim(trim((string) $backgroundColor), '#'));
-        $greenBackgrounds = ['28a745', '198754', '10b981', '059669', '2e7d32', '4caf50'];
+        // UI-only helper: pick a readable text color based on background luminance.
+        $color = strtolower(ltrim(trim((string) $backgroundColor), '#'));
+        if (!preg_match('/^[0-9a-f]{6}$/', $color)) {
+            return '#111827';
+        }
 
-        return in_array($normalized, $greenBackgrounds, true) ? '#ffffff' : '#111827';
+        $r = hexdec(substr($color, 0, 2));
+        $g = hexdec(substr($color, 2, 2));
+        $b = hexdec(substr($color, 4, 2));
+
+        $luminance = (0.2126 * $r + 0.7152 * $g + 0.0722 * $b) / 255;
+        return $luminance > 0.65 ? '#111827' : '#ffffff';
+    }
+}
+
+if (!function_exists('ttm_nc_status_soft_bg')) {
+    function ttm_nc_status_soft_bg($backgroundColor, $mixWithWhite = 0.82)
+    {
+        // UI-only helper: wash a solid status color into a light transparent tint.
+        $color = strtolower(ltrim(trim((string) $backgroundColor), '#'));
+        if (!preg_match('/^[0-9a-f]{6}$/', $color)) {
+            return '#F1F5F9';
+        }
+
+        $r = hexdec(substr($color, 0, 2));
+        $g = hexdec(substr($color, 2, 2));
+        $b = hexdec(substr($color, 4, 2));
+        $t = max(0, min(1, (float) $mixWithWhite));
+
+        $nr = (int) round($r + (255 - $r) * $t);
+        $ng = (int) round($g + (255 - $g) * $t);
+        $nb = (int) round($b + (255 - $b) * $t);
+
+        return sprintf('#%02x%02x%02x', $nr, $ng, $nb);
+    }
+}
+
+if (!function_exists('ttm_nc_status_soft_text')) {
+    function ttm_nc_status_soft_text($backgroundColor)
+    {
+        // UI-only helper: darker readable text for light tinted status pills.
+        $color = strtolower(ltrim(trim((string) $backgroundColor), '#'));
+        if (!preg_match('/^[0-9a-f]{6}$/', $color)) {
+            return '#334155';
+        }
+
+        $r = hexdec(substr($color, 0, 2));
+        $g = hexdec(substr($color, 2, 2));
+        $b = hexdec(substr($color, 4, 2));
+
+        // Blend toward a dark slate so text stays readable on soft backgrounds.
+        $nr = (int) round($r * 0.35);
+        $ng = (int) round($g * 0.35);
+        $nb = (int) round($b * 0.35);
+
+        return sprintf('#%02x%02x%02x', $nr, $ng, $nb);
     }
 }
 
@@ -104,28 +156,40 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         margin-left: auto;
     }
 
-    .ttm-nc-approval-tabular-page .nc-detail-action-report-btn,
-    .ttm-nc-approval-tabular-page .nc-detail-dynamic-btn {
+    .ttm-nc-approval-tabular-page .ttm-nc-detail-header__actions .nc-detail-action-report-btn,
+    .ttm-nc-approval-tabular-page .ttm-nc-detail-header__actions .nc-detail-dynamic-btn,
+    .ttm-nc-approval-tabular-page .ttm-nc-detail-header__actions .activity-detail-back-btn {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
+        min-height: 38px;
         height: 38px;
-        padding: 0 14px;
-        border-radius: 9px;
-        border: 1.5px solid #5570F1;
-        background: #5570F1;
-        color: #fff;
-        font-size: 13.5px;
-        font-weight: 500;
-        text-decoration: none;
+        border-radius: 10px;
+        border: 1.5px solid #E2E2E2 !important;
+        background: transparent !important;
+        box-shadow: none;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+        flex-shrink: 0;
+        padding: 8px 16px !important;
+        width: auto !important;
+        gap: 8px;
+        color: #757575 !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
         white-space: nowrap;
     }
 
-    .ttm-nc-approval-tabular-page .nc-detail-action-report-btn:hover,
-    .ttm-nc-approval-tabular-page .nc-detail-dynamic-btn:hover {
-        background: #4461E8;
-        border-color: #4461E8;
-        color: #fff;
-        text-decoration: none;
+    .ttm-nc-approval-tabular-page .ttm-nc-detail-header__actions .nc-detail-action-report-btn:hover,
+    .ttm-nc-approval-tabular-page .ttm-nc-detail-header__actions .nc-detail-dynamic-btn:hover,
+    .ttm-nc-approval-tabular-page .ttm-nc-detail-header__actions .activity-detail-back-btn:hover {
+        background: #F8F8F8 !important;
+        border-color: #BDBDBD !important;
+        color: #424242 !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+        text-decoration: none !important;
     }
 
     .ttm-nc-approval-tabular-page .sf-flow-table-area {
@@ -136,21 +200,72 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         border: none;
         border-radius: 0;
         box-shadow: none;
+        margin-bottom: var(--sf-flow-section-gap, 18px);
     }
 
     .ttm-nc-approval-tabular-page .sf-flow-table-area .dataTables_wrapper {
+        display: flex;
+        flex-direction: column;
         gap: var(--sf-flow-section-gap, 18px);
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
     }
 
-    .ttm-nc-approval-tabular-page .sf-dt-table-panel,
+    .ttm-nc-approval-tabular-page .sf-flow-table-main {
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-flow-table-main > .sf-flow-table-toolbar,
+    .ttm-nc-approval-tabular-page .sf-flow-table-main > .d-flex {
+        display: flex !important;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 14px 18px;
+        margin: 0 !important;
+        padding: 18px 20px 16px var(--sf-flow-row-gutter, 12px);
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-table-panel {
+        border: none !important;
+        border-radius: 0;
+        background: #ffffff;
+        box-shadow: none;
+        overflow: visible;
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
     .ttm-nc-approval-tabular-page .sf-dt-table-panel .dataTables_scroll,
     .ttm-nc-approval-tabular-page .sf-dt-table-panel .dataTables_scrollBody {
         border: none !important;
         box-shadow: none;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-table-panel .dataTables_scrollBody {
+        overflow-x: auto !important;
+        overflow-y: auto !important;
     }
 
     .ttm-nc-approval-tabular-page .sf-dt-table-panel table.dataTable {
         border: none !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
     }
 
     .ttm-nc-approval-tabular-page #sample_1 > thead,
@@ -158,7 +273,18 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
     .ttm-nc-approval-tabular-page .dataTables_scrollHead thead th {
         background: #f8fafc !important;
         color: #475569 !important;
-        border-color: #e2e8f0 !important;
+        border: none !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding: 13px 16px !important;
+        vertical-align: middle;
+    }
+
+    .ttm-nc-approval-tabular-page .dataTables_scrollBody thead th {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        line-height: 0;
     }
 
     .ttm-nc-approval-tabular-page #sample_1 thead th.th-status,
@@ -166,14 +292,21 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         text-align: center;
     }
 
+    .ttm-nc-approval-tabular-page #sample_1 thead th:first-child,
+    .ttm-nc-approval-tabular-page .dataTables_scrollHead thead th:first-child {
+        text-align: center !important;
+    }
+
     .ttm-nc-approval-tabular-page table.dataTable tbody td {
-        padding: 14px 12px !important;
+        padding: 14px 16px !important;
         font-size: 13px;
         font-weight: 400;
         color: #374151;
         line-height: 1.5;
-        vertical-align: top;
-        border-color: #eef2f7 !important;
+        vertical-align: top !important;
+        background: #ffffff !important;
+        border: none !important;
+        border-bottom: 1px solid #eef2f7 !important;
     }
 
     .ttm-nc-approval-tabular-page table.dataTable tbody td.td-checkbox {
@@ -181,7 +314,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         min-width: 56px;
         max-width: 56px;
         text-align: center;
-        vertical-align: middle;
+        vertical-align: middle !important;
     }
 
     .ttm-nc-approval-tabular-page table.dataTable tbody td.td-question,
@@ -209,12 +342,24 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
 
     .ttm-nc-approval-tabular-page table.dataTable tbody td.td-status {
         text-align: center;
-        vertical-align: middle;
+        vertical-align: middle !important;
         white-space: nowrap;
     }
 
     .ttm-nc-approval-tabular-page table.dataTable tbody td.td-status .ttm-nc-status-pill {
         margin: 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 26px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        box-shadow: none;
     }
 
     .ttm-nc-approval-tabular-page table.dataTable tbody tr:hover td {
@@ -225,12 +370,76 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         filter: brightness(0.98);
     }
 
+    /* Flow-style checkbox (m-checkbox) */
+    .ttm-nc-approval-tabular-page .sf-id-cell {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: 0 !important;
+        padding: 0;
+        min-height: 28px;
+        width: 100%;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-id-cell .m-checkbox-list,
+    .ttm-nc-approval-tabular-page td.td-checkbox .m-checkbox-list {
+        margin: 0;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-id-cell .m-checkbox,
+    .ttm-nc-approval-tabular-page td.td-checkbox .m-checkbox {
+        margin: 0;
+        padding-left: 24px;
+        min-height: 22px;
+        line-height: 22px;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-id-cell .m-checkbox > span,
+    .ttm-nc-approval-tabular-page td.td-checkbox .m-checkbox > span {
+        top: 0 !important;
+        margin: 0 !important;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        height: 20px;
+        width: 20px;
+        background: #fff;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-id-cell .m-checkbox > input:checked ~ span,
+    .ttm-nc-approval-tabular-page td.td-checkbox .m-checkbox > input:checked ~ span {
+        background: #3b82f6;
+        border-color: #3b82f6;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-id-cell .m-checkbox > input:checked ~ span:after,
+    .ttm-nc-approval-tabular-page td.td-checkbox .m-checkbox > input:checked ~ span:after {
+        border-color: #fff !important;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-id-cell .rowCheckbox,
+    .ttm-nc-approval-tabular-page .sf-id-cell .selectAllCheckbox,
+    .ttm-nc-approval-tabular-page td.td-checkbox .rowCheckbox {
+        transform: none !important;
+        margin: 0 !important;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-id-cell__label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+    }
+
     .ttm-nc-approval-tabular-page .ttm-nc-bulk-actions {
         display: none;
         align-items: center;
         justify-content: flex-end;
         gap: 10px;
-        margin-top: 18px;
+        margin-top: 0;
         padding: 16px 18px;
         background: #ffffff;
         border: 1px solid #e2e8f0;
@@ -249,46 +458,219 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         min-width: 120px;
         height: 40px;
         padding: 0 20px;
-        border-radius: 9px;
-        border: none;
+        border-radius: 10px;
         font-size: 14px;
         font-weight: 600;
         cursor: pointer;
-        transition: all 0.18s ease;
+        box-shadow: none;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .ttm-nc-approval-tabular-page .ttm-nc-bulk-btn--approve {
-        background: #10B981;
-        color: #fff;
-        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.24);
+        background: #E8F7EE;
+        border: 1.5px solid #A7E0BF;
+        color: #2F8C56;
     }
 
     .ttm-nc-approval-tabular-page .ttm-nc-bulk-btn--approve:hover {
-        background: #059669;
+        background: #D8F0E2;
+        border-color: #2F8C56;
+        color: #1F6B40;
+        box-shadow: 0 2px 6px rgba(47, 140, 86, 0.16);
     }
 
     .ttm-nc-approval-tabular-page .ttm-nc-bulk-btn--reject {
-        background: #EF4444;
-        color: #fff;
-        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.22);
+        background: #FDEAE9;
+        border: 1.5px solid #F5C2BF;
+        color: #C13C36;
     }
 
     .ttm-nc-approval-tabular-page .ttm-nc-bulk-btn--reject:hover {
-        background: #DC2626;
+        background: #F9DADA;
+        border-color: #C13C36;
+        color: #9F2D28;
+        box-shadow: 0 2px 6px rgba(193, 60, 54, 0.14);
     }
 
-    .ttm-nc-approval-tabular-page .dataTables_wrapper > .d-flex {
+    /* Footer card */
+    .ttm-nc-approval-tabular-page .sf-dt-footer {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        width: 100%;
+        margin: 0;
+        padding: 14px 18px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        box-sizing: border-box;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer__meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        min-width: 0;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_length,
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_info {
+        display: block !important;
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        text-align: left;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_length label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        font-size: 13px;
+        font-weight: 500;
+        color: #64748b;
+        white-space: nowrap;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_length select {
+        width: auto !important;
+        min-width: 68px;
+        height: 36px !important;
+        margin: 0 !important;
+        padding: 0 30px 0 12px !important;
+        border: 1px solid #dbe3ee !important;
+        border-radius: 8px !important;
+        background-color: #fff !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 10px center !important;
+        background-size: 12px !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        font-size: 14px !important;
+        font-weight: 600;
+        color: #334155 !important;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_info {
+        position: relative;
+        padding-left: 18px !important;
+        font-size: 13px;
+        font-weight: 500;
+        color: #64748b !important;
+        line-height: 1.4;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_info::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        width: 1px;
+        height: 22px;
+        background: #dbe3ee;
+        transform: translateY(-50%);
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_paginate {
+        display: inline-flex !important;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        float: none !important;
+        margin: 0 0 0 auto !important;
+        padding: 0 !important;
+        text-align: right;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_paginate .paginate_button {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px !important;
+        height: 36px !important;
+        padding: 0 12px !important;
+        margin: 0 !important;
+        border: 1px solid #dbe3ee !important;
+        border-radius: 8px !important;
+        background: #fff !important;
+        background-image: none !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+        color: #475569 !important;
+        font-size: 14px !important;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none !important;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_paginate .paginate_button.previous,
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_paginate .paginate_button.next {
+        min-width: 36px !important;
+        padding: 0 !important;
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_paginate .paginate_button.current,
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_paginate .paginate_button.current:hover {
+        background: #ffffff !important;
+        border-color: #dbe3ee !important;
+        color: #2563eb !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_paginate .paginate_button:hover:not(.disabled):not(.current) {
+        background: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+        color: #1e293b !important;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_paginate .paginate_button.disabled,
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_paginate .paginate_button.disabled:hover {
+        opacity: 0.42;
+        cursor: not-allowed;
+        background: #f8fafc !important;
+        border-color: #e2e8f0 !important;
+        color: #94a3b8 !important;
+        box-shadow: none !important;
+    }
+
+    .ttm-nc-approval-tabular-page .sf-dt-footer .dataTables_paginate .ellipsis {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 36px;
+        padding: 0 4px;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    /* Search toolbar */
+    .ttm-nc-approval-tabular-page .dataTables_wrapper > .d-flex,
+    .ttm-nc-approval-tabular-page .sf-flow-table-main > .sf-flow-table-toolbar {
         justify-content: flex-start !important;
         align-items: center !important;
-        padding-left: var(--sf-flow-row-gutter, 12px) !important;
     }
 
-    .ttm-nc-approval-tabular-page .dataTables_wrapper .dataTables_filter {
+    .ttm-nc-approval-tabular-page .dataTables_wrapper .dataTables_filter,
+    .ttm-nc-approval-tabular-page .sf-flow-table-main .dataTables_filter {
         float: none !important;
         margin: 0 !important;
         text-align: left !important;
     }
 
+    .ttm-nc-approval-tabular-page .dataTables_wrapper .dataTables_filter label,
     .ttm-nc-approval-tabular-page #sample_1_filter label {
         position: relative !important;
         display: block !important;
@@ -297,6 +679,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         margin: 0 !important;
     }
 
+    .ttm-nc-approval-tabular-page .dataTables_wrapper .dataTables_filter img,
     .ttm-nc-approval-tabular-page #sample_1_filter img {
         display: none !important;
     }
@@ -412,18 +795,34 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                             <div class="sf-flow-table-skeleton__row"></div>
                             <div class="sf-flow-table-skeleton__row"></div>
                         </div>
-                        <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+                        <table id="sample_1" class="nclist_datatable display nowrap" style="width:100%">
                             <thead>
                                 <tr>
                                     <th>
                                         <div class="sf-id-cell sf-id-cell--head">
+                                            <div class="m-checkbox-list">
+                                                <label class="m-checkbox m-checkbox--brand">
+                                                    <input type="checkbox" name="" class="selectAllCheckbox" id="selectAll" title="Select All">
+                                                    <span></span>
+                                                </label>
+                                            </div>
                                             <span class="sf-id-cell__label">Select</span>
                                         </div>
                                     </th>
                                     <th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
+                                    <?php
+                                    //@mitesh@11022026#AnswerRemarkColumn
+                                    if ($_SERVER['HTTP_HOST'] == HERO_URL) {
+                                        ?>
+                                        <th>Process No</th>
+                                        <?php
+                                    }
+                                    ?>
                                     <?php if ($data && $data->answer !== '') { ?>
                                         <th><?= $dynamic_labels->app_answer ? $dynamic_labels->app_answer : 'Answer';  ?></th>
                                     <?php } ?>
+                                    <!-- @mitesh@10022026#AnswerRemarkColumn -->
+                                    <th><?= ($_SERVER['HTTP_HOST'] == HERO_URL) ? 'NC Observation' : 'Answer Remark'; ?></th>
                                     <?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
                                         <th><?= $dynamic_labels->submitted_by_list ?></th>
                                     <?php } ?>
@@ -475,14 +874,31 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                     ?>color:black;">
                                         <td class="td-checkbox">
                                             <?php if ($data->show_checkbox == 1) { ?>
-                                                <input type="checkbox" name="approveAudit[]" id="approveAudit<?= $i ?>" onclick="checkBox()" value="<?php echo $data->answer_id; ?>">
+                                                <div class="m-checkbox-list">
+                                                    <label class="m-checkbox m-checkbox--brand">
+                                                        <input type="checkbox" name="approveAudit[]" class="rowCheckbox" id="approveAudit<?= $i ?>" onclick="checkBox()" value="<?php echo $data->answer_id; ?>">
+                                                        <span></span>
+                                                    </label>
+                                                </div>
                                             <?php } ?>
                                             <input type="hidden" name="userId" value="<?php echo $data->user_id; ?>">
                                         </td>
                                         <td class="td-question"><?= $data->question_name ?></td>
+                                        <?php
+                                        if ($_SERVER['HTTP_HOST'] == HERO_URL) {
+                                            $sectionName = $data->fvf_section_name ?? '';
+                                            $sectionName = explode("-", $sectionName);
+                                            $processNo = isset($sectionName[0]) ? trim($sectionName[0]) : "-";
+                                            ?>
+                                            <td><?= is_numeric($processNo) ? $processNo : '-'; ?></td>
+                                            <?php
+                                        }
+                                        ?>
                                         <?php if ($data->answer !== '') { ?>
                                             <td class="td-answer"><?= $data->answer ?></td>
                                         <?php } ?>
+                                        <!-- @mitesh@10022026-#AnswerRemarkColumn -->
+                                        <td class="td-wrap"><?= $data->answer_remark ?? ''; ?></td>
                                         <?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
                                             <td><?= $data->audited_by ?></td>
                                         <?php } ?>
@@ -500,8 +916,13 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                                 $statusText = 'Pending';
                                                 $backgroundColor = '#ffc107';
                                             } elseif ($data->task_status == 2) {
-                                                $statusText = 'Completed';
-                                                $backgroundColor = '#28a745';
+                                                if ($_SERVER['HTTP_HOST'] == HERO_URL) {
+                                                    $statusText = 'Submitted';
+                                                    $backgroundColor = '#90ee90';
+                                                } else {
+                                                    $statusText = 'Completed';
+                                                    $backgroundColor = '#28a745';
+                                                }
                                             }
                                         }
                                         if ($data->is_remark_checked == 1) {
@@ -526,9 +947,12 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                             $approveStatusbackgroundColor = '#ffc107';
                                         }
 
-                                        $closureStatusTextColor = ttm_nc_status_text_color($backgroundColor);
-                                        $sentForApprovalStatusTextColor = ttm_nc_status_text_color($sentForApprovalStatusbackgroundColor);
-                                        $approveStatusTextColor = ttm_nc_status_text_color($approveStatusbackgroundColor);
+                                        $closureStatusTextColor = ttm_nc_status_soft_text($backgroundColor);
+                                        $sentForApprovalStatusTextColor = ttm_nc_status_soft_text($sentForApprovalStatusbackgroundColor);
+                                        $approveStatusTextColor = ttm_nc_status_soft_text($approveStatusbackgroundColor);
+                                        $closureStatusSoftBg = ttm_nc_status_soft_bg($backgroundColor);
+                                        $sentForApprovalStatusSoftBg = ttm_nc_status_soft_bg($sentForApprovalStatusbackgroundColor);
+                                        $approveStatusSoftBg = ttm_nc_status_soft_bg($approveStatusbackgroundColor);
                                         ?>
                                         <?php $i = 0;
                                         for ($k = 1; $k <= $questionNumRows; $k++) {
@@ -541,13 +965,13 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                             <?php $i++;
                                         } ?>
                                         <td class="td-status">
-                                            <span class="btn btn-status ttm-nc-status-pill" style="background-color: <?= $backgroundColor; ?>; color: <?= $closureStatusTextColor; ?>;"><?= $statusText; ?></span>
+                                            <span class="btn btn-status ttm-nc-status-pill" style="background-color: <?= $closureStatusSoftBg; ?>; color: <?= $closureStatusTextColor; ?>;"><?= $statusText; ?></span>
                                         </td>
                                         <td class="td-status">
-                                            <span class="btn btn-status ttm-nc-status-pill" style="background-color: <?= $sentForApprovalStatusbackgroundColor; ?>; color: <?= $sentForApprovalStatusTextColor; ?>;"><?= $sentForApprovalStatus; ?></span>
+                                            <span class="btn btn-status ttm-nc-status-pill" style="background-color: <?= $sentForApprovalStatusSoftBg; ?>; color: <?= $sentForApprovalStatusTextColor; ?>;"><?= $sentForApprovalStatus; ?></span>
                                         </td>
                                         <td class="td-status">
-                                            <span class="btn btn-status ttm-nc-status-pill" style="background-color: <?= $approveStatusbackgroundColor; ?>; color: <?= $approveStatusTextColor; ?>;"><?= $approveStatus; ?></span>
+                                            <span class="btn btn-status ttm-nc-status-pill" style="background-color: <?= $approveStatusSoftBg; ?>; color: <?= $approveStatusTextColor; ?>;"><?= $approveStatus; ?></span>
                                         </td>
                                     </tr>
                                     <?php $i++;
@@ -577,7 +1001,7 @@ function wrapNcApprovalDataTableFooter(tableSelector) {
         return;
     }
 
-    var $scroll = $wrapper.children('.dataTables_scroll').first();
+    var $scroll = $wrapper.find('.dataTables_scroll').first();
     if ($scroll.length && !$scroll.parent().hasClass('sf-dt-table-panel')) {
         $scroll.wrap('<div class="sf-dt-table-panel"></div>');
     }
@@ -589,7 +1013,9 @@ function wrapNcApprovalDataTableFooter(tableSelector) {
     }
 
     $wrapper.children('.d-flex').appendTo($main);
+    $wrapper.children('.sf-flow-table-toolbar').appendTo($main);
     $wrapper.children('.sf-dt-table-panel').appendTo($main);
+    $main.find('> .sf-dt-table-panel').appendTo($main);
 
     var $footer = $wrapper.children('.sf-dt-footer').first();
     if (!$footer.length) {
@@ -597,15 +1023,25 @@ function wrapNcApprovalDataTableFooter(tableSelector) {
         $wrapper.append($footer);
     }
 
+    var $length = $wrapper.find('.dataTables_length').first();
+    var $info = $wrapper.find('.dataTables_info').first();
+    var $paginate = $wrapper.find('.dataTables_paginate').first();
+
     var $meta = $footer.children('.sf-dt-footer__meta').first();
     if (!$meta.length) {
         $meta = $('<div class="sf-dt-footer__meta"></div>');
         $footer.prepend($meta);
     }
 
-    $wrapper.children('.dataTables_length').appendTo($meta);
-    $wrapper.children('.dataTables_info').appendTo($meta);
-    $wrapper.children('.dataTables_paginate').appendTo($footer);
+    if ($length.length) {
+        $length.appendTo($meta);
+    }
+    if ($info.length) {
+        $info.appendTo($meta);
+    }
+    if ($paginate.length) {
+        $paginate.appendTo($footer);
+    }
 }
 
 function syncNcApprovalTableHorizontalScroll(tableSelector) {
@@ -639,10 +1075,50 @@ function hideNcApprovalTableSkeleton() {
 }
 
 function checkBox() {
-    $('#approvalButton').show();
-    $('#rejectButton').show();
-    $('#ttmNcBulkActions').addClass('is-visible');
+    //@bhavesh-25022026 Select-all sync for approval tabular view
+    if ($.fn.DataTable.isDataTable('#sample_1')) {
+        var visibleRows = $('#sample_1').DataTable().rows({ page: 'current' }).nodes();
+        var getCheckedBoxes = $(visibleRows).find('input.rowCheckbox').filter(':checked').length;
+        var visibleCheckboxes = $(visibleRows).find('input.rowCheckbox').length;
+        var $selectAll = $('#selectAll');
+        var $selectAllWrap = $selectAll.closest('.m-checkbox');
+
+        if (visibleCheckboxes === 0) {
+            $selectAll.hide();
+            if ($selectAllWrap.length) {
+                $selectAllWrap.hide();
+            }
+        } else {
+            $selectAll.show();
+            if ($selectAllWrap.length) {
+                $selectAllWrap.show();
+            }
+        }
+
+        if (getCheckedBoxes === 0) {
+            $('#approvalButton').hide();
+            $('#rejectButton').hide();
+            $('#ttmNcBulkActions').removeClass('is-visible');
+        } else {
+            $('#approvalButton').show();
+            $('#rejectButton').show();
+            $('#ttmNcBulkActions').addClass('is-visible');
+        }
+
+        var total = $('input.rowCheckbox', visibleRows).length;
+        var checked = $('input.rowCheckbox:checked', visibleRows).length;
+        $selectAll.prop('checked', total > 0 && total === checked);
+    } else {
+        $('#approvalButton').show();
+        $('#rejectButton').show();
+        $('#ttmNcBulkActions').addClass('is-visible');
+    }
 }
+
+$('#selectAll').click(function() {
+    $('.rowCheckbox').prop('checked', this.checked);
+    checkBox();
+});
 
 var dynamicLabel = JSON.parse('<?= json_encode($dynamic_labels); ?>');
 
@@ -759,15 +1235,26 @@ window.addEventListener('pageshow', function() {
             scrollX: true,
             scrollCollapse: true,
             autoWidth: false,
-            dom: '<"d-flex justify-content-start align-items-center"f>rtlip',
+            dom: '<"sf-flow-table-main"<"sf-flow-table-toolbar"f><"sf-dt-table-panel"t>>' +
+                 '<"sf-dt-footer"lip>',
             buttons: [],
             pageLength: 10,
+            lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
             lengthChange: true,
+            pagingType: 'full_numbers',
             language: {
                 search: '',
-                searchPlaceholder: 'Search',
-                lengthMenu: '_MENU_ items per page',
-                info: '_START_ - _END_ of _TOTAL_ items'
+                searchPlaceholder: 'Search records...',
+                lengthMenu: 'Show _MENU_',
+                info: '_START_ to _END_ of _TOTAL_ entries',
+                infoEmpty: '0 entries',
+                infoFiltered: '(filtered from _MAX_)',
+                paginate: {
+                    first: '«',
+                    last: '»',
+                    previous: '‹',
+                    next: '›'
+                }
             },
             initComplete: function() {
                 wrapNcApprovalDataTableFooter('#sample_1');
@@ -779,17 +1266,19 @@ window.addEventListener('pageshow', function() {
                 $filter.find('img').remove();
 
                 var $searchInput = $filter.find('input[type="search"]');
-                $searchInput.attr('placeholder', 'Search');
+                $searchInput.attr('placeholder', 'Search records...');
 
                 this.api().columns.adjust();
                 syncNcApprovalTableHorizontalScroll('#sample_1');
                 hideNcApprovalTableSkeleton();
+                checkBox();
             },
             drawCallback: function() {
                 wrapNcApprovalDataTableFooter('#sample_1');
                 this.api().columns.adjust();
                 syncNcApprovalTableHorizontalScroll('#sample_1');
                 hideNcApprovalTableSkeleton();
+                checkBox();
             }
         });
 
