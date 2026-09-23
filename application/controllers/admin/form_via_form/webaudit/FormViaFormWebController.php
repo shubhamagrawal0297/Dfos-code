@@ -2207,7 +2207,10 @@ class FormViaFormWebController extends CI_Controller
                 $post_data['created_on'] = $created_on;
             }
             $url = site_url() . "api/v2/formviaform/schedule/remarkstore";
-            $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
+            $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, true);
+            if (is_object($api_response) && isset($api_response->status) && $api_response->status === 'success') {
+                $this->session->set_flashdata('success', 'Remark added successfully.');
+            }
             redirect($_SERVER['HTTP_REFERER']);
         }
 

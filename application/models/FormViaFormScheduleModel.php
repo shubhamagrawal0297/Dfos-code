@@ -1027,6 +1027,8 @@ Class FormViaFormScheduleModel extends CI_Model
             $value->is_allow_once_name = $value->is_allow_once ? "Yes" : "No";
             $value->is_not_planned = $value->is_not_planned ? "Yes" : "No";
 
+            $value->fvf_schedule_frequency_days = htmlspecialchars((string)$value->fvf_schedule_frequency_days, ENT_QUOTES, 'UTF-8');
+            $value->fvf_schedule_frequency_daily = htmlspecialchars((string)$value->fvf_schedule_frequency_daily, ENT_QUOTES, 'UTF-8');
             $value->fvf_schedule_frequency_name = $value->fvf_schedule_frequency == 'Custom' ? $value->fvf_schedule_frequency." - (".$value->fvf_schedule_frequency_days." Days)" : $value->fvf_schedule_frequency;
             
             //@kiran@10112025#scheduledayselection - 397874
