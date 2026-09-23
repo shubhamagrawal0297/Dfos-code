@@ -706,6 +706,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@16092025#isrepeatquestion- Repeat Question Button - Store repeat section index in case of section repeated from audit detail screen
             $section_repeat_id_repeatqn = trim($this->input->post("section_repeat_id"));
             //end@kiran
+
+            $fvf_schedule_interval_id = trim($this->input->post("fvf_schedule_interval_id")); //@kiran@22092026 - This is the interval ID for the schedule. This will be used to identify the interval for the schedule. pass same parameter in submit api
             
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json || !$module_id)
             {
@@ -1110,7 +1112,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 
                 if($fvf_schedule_id):
                     $this->load->model('FormViaFormScheduleModel');
-                    $arg_int = array("audit_id"=>$fvf_main_audit_id,"fvf_schedule_id"=>$fvf_schedule_id,"user_id"=>$user_id,"date"=>date('Y-m-d'));
+                    $arg_int = array("audit_id"=>$fvf_main_audit_id,"fvf_schedule_id"=>$fvf_schedule_id,"user_id"=>$user_id,"date"=>date('Y-m-d'),"fvf_schedule_interval_id"=>$fvf_schedule_interval_id);
                     $this->FormViaFormScheduleModel->updateScheduleIntervalStatus($arg_int);
                 endif;   
             }
