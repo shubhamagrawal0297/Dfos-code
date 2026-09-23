@@ -18,7 +18,7 @@
 		<meta http-equiv="Cache-Control" content="no-cache" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 		<!--begin::Web font -->
-		<script src="<?= base_url('assets/externaljscss/jquery/webfont.js') ?>"></script>
+		<script src="<?= site_url(); ?>assets/externaljscss/jquery/webfont.js"></script>
 		<script>
           WebFont.load({
             google: {"families":["Montserrat:300,400,500,600,700","Roboto:300,400,500,600,700"]},
@@ -1446,8 +1446,8 @@ data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout
 
 
 
-<link rel="stylesheet" type="text/css" href="<?= base_url('assets/externaljscss/jquery/bootstrap-slider.css') ?>">
-<script type="text/javascript" src="<?= base_url('assets/externaljscss/jquery/bootstrap-slider.js') ?>"></script>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.css">
+<script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.js"></script>
 
 <script type="text/javascript">
 	/*$('.DynamicSelect').select2({
@@ -1813,7 +1813,7 @@ data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout
 </script>
 
 <!-- Signature -->
-<script type="text/javascript" src="<?= base_url('assets/js/signaturepad/signature_pad.min.js') ?>"></script>
+<script type="text/javascript" src="<?= site_url(); ?>assets/js/signaturepad/signature_pad.min.js"></script>
 <script type="text/javascript">
 	var signaturePad = new SignaturePad(document.getElementById('signature-pad'));
 	var saveButton = document.getElementById('save_signature');

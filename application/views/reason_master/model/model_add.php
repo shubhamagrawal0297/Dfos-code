@@ -131,7 +131,7 @@ $this->load->view("layout/header");
 										<input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload">
 									</label>
 									<?php if (!empty($edit_data->model_image)) : ?>
-										<a href="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" target="_blank">
+										<a href="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" target="_blank" rel="noopener noreferrer">
 											<img src="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" width="100px">
 										</a>
 									<?php endif; ?>

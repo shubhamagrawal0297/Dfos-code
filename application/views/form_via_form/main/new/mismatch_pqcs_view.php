@@ -181,7 +181,7 @@ $showPqcs2 = ((int) $mainFormAuditCount > 0);
                 <p class="pqcs-step-card__sub">View or download the PQCS 1 file.</p>
             </div>
             <div class="pqcs-step-card__actions">
-                <a href="<?= $staticReports['hero_pqcs1_sample']; ?>" target="_blank" class="btn btn-success">
+                <a href="<?= $staticReports['hero_pqcs1_sample']; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success">
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                     Report
                 </a>
@@ -190,7 +190,7 @@ $showPqcs2 = ((int) $mainFormAuditCount > 0);
                 if (file_exists($file_path)) {
                     $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
                     ?>
-                    <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">
+                    <a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="<?= $file_url ?>">
                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                         Download
                     </a>
@@ -210,7 +210,7 @@ $showPqcs2 = ((int) $mainFormAuditCount > 0);
                 <p class="pqcs-step-card__sub">View or download the PQCS 2 file.</p>
             </div>
             <div class="pqcs-step-card__actions">
-                <a href="<?= $staticReports['PQCS_2_Satyam_Auto']; ?>" target="_blank" class="btn btn-success">
+                <a href="<?= $staticReports['PQCS_2_Satyam_Auto']; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success">
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                     Report
                 </a>
@@ -218,7 +218,7 @@ $showPqcs2 = ((int) $mainFormAuditCount > 0);
                 $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
                 if (file_exists($file2_path)) {
                     $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
-                    echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Download</a>';
+                    echo '<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="' . $file2_url . '"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Download</a>';
                 }
                 ?>
             </div>
@@ -234,7 +234,7 @@ $showPqcs2 = ((int) $mainFormAuditCount > 0);
                 <p class="pqcs-step-card__sub">Open the combined PQCS report.</p>
             </div>
             <div class="pqcs-step-card__actions">
-                <a href="<?= $staticReports['pqcs_combined_report']; ?>" target="_blank" class="btn btn-success pqcs-combined-report">
+                <a href="<?= $staticReports['pqcs_combined_report']; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success pqcs-combined-report">
                     Combined Report
                 </a>
             </div>

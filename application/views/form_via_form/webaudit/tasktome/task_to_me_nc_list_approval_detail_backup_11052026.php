@@ -161,7 +161,7 @@
 						if(in_array($modDept, [2]))
 						{
 							?>
-							<a style="float: right;margin-bottom: 25px;" target="_blank" type="button" class="btn btn-primary text-white" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
+							<a style="float: right;margin-bottom: 25px;" target="_blank" rel="noopener noreferrer" type="button" class="btn btn-primary text-white" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
 							<?php
 						}
 					}
@@ -377,7 +377,7 @@
 											$ans = $details->answer;
 											if($details->fvf_main_field_type == 'Attachment')
 											{
-												$ans = '<a href="'.base_url().'uploads/form_via_form/answertype_attachment/'.$ans.'" target="_blank">View '.$details->fvf_main_field_name.'</a>';
+												$ans = '<a href="'.base_url().'uploads/form_via_form/answertype_attachment/'.$ans.'" target="_blank" rel="noopener noreferrer">View '.$details->fvf_main_field_name.'</a>';
 											}
 										} 
 										else 
