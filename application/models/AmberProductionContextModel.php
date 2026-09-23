@@ -399,7 +399,7 @@ class AmberProductionContextModel extends CI_Model
     {
         $unique = [];
         foreach ($runs as $run) {
-            $key = $run['production_run_id'] ?? md5(json_encode($run));
+            $key = $run['production_run_id'] ?? hash('sha256', json_encode($run));
             $unique[$key] = $run;
         }
 
