@@ -755,12 +755,12 @@ if($module_id){
                     // API endpoint
                     $chatUrl = "https://chat.dfos.co/manufacturing_agentic_intelligence/login";
                 } ?>
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="javascript:void(0)" class="m-menu__link" id="redirectDfosChatAiUrl">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/ai-technology.png" alt="DFOS Chat AI" class="m-menu__link-icon m-menu__link-icon-img" style="width: 30px;">
                         <span class="m-menu__link-text" style="margin-top: 6px">Df-OS Chat AI</span>
                     </a>
-                </li>
+                </li>-->
                 <form id="clientRedirectDfosChat" method="get" target="_blank" action="<?=$chatUrl;?>" style="display: none;">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />

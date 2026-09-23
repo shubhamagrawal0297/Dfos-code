@@ -94,6 +94,11 @@ class User extends CI_Model
         if (!$is_admin):
             $this->db->where_in("u.user_role", [3, 4, 5, 6, 7, 8]);
         endif;
+
+        // Prefer active companies (0) when the same email exists across multiple companies.
+        $this->db->order_by('c.company_status', 'ASC');
+        $this->db->order_by('u.user_id', 'ASC');
+        
         $res = $this->db->get();
 
         if (!$res->num_rows() > 0) {
@@ -738,6 +743,37 @@ class User extends CI_Model
         $token = AUTHORIZATION::generateToken($tokenData);
         $res = $this->db->query("UPDATE users SET Authorization = '" . $token . "' WHERE user_id = '" . $tokenData['user_id'] . "'");
         return $token;
+    }
+
+    /**
+     * IT Admin: one active session per email — clear JWT and push tokens on all company rows.
+     */
+    public function invalidateItAdminSessionsByEmail($email)
+    {
+        if (empty($email)) {
+            return;
+        }
+
+        $this->db->where('email', $email)
+                 ->where('user_role', 7)
+                 ->where('deleted_at', '0000-00-00 00:00:00')
+                 ->update('users', [
+                     'Authorization'  => '',
+                     'device_android' => '',
+                     'device_iphone'  => '',
+                 ]);
+    }
+
+    /**
+     * IT Admin login: clear existing sessions on all company rows before issuing a new token.
+     */
+    public function clearItAdminSessionsBeforeLogin($userData)
+    {
+        if (empty($userData->email) || (int) ($userData->user_role ?? 0) !== 7) {
+            return;
+        }
+
+        $this->invalidateItAdminSessionsByEmail($userData->email);
     }
 
     public function validateIsWebViewCall($arg)
@@ -1559,6 +1595,23 @@ class User extends CI_Model
         }
     }
 
+    //@mitesh@19092026#ForceThemeType2 - theme_type must always be 2; heal DB if still on old UI
+    public function ensureThemeTypeIsNewUi($login_data)
+    {
+        $themeType = isset($login_data->theme_type) ? (int) $login_data->theme_type : 0;
+        if ($themeType === 2) {
+            return 2;
+        }
+
+        $userId = isset($login_data->user_id) ? (int) $login_data->user_id : 0;
+        if ($userId > 0) {
+            $this->db->where('user_id', $userId)->update('users', ['theme_type' => 2]);
+        }
+
+        $login_data->theme_type = 2;
+        return 2;
+    }
+
     public function process_login($login_data)
     {
         $login_data = (object) $login_data;
@@ -1594,7 +1647,7 @@ class User extends CI_Model
             "token" => $login_data->Authorization,
             'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
             "last_password_update" => $login_data->password_updated_at, //@kiran@23092024#usersessionlogout
-            'selected_theme' => $login_data->theme_type, //@bhavesh@15072025- Add selected theme in session data
+            'selected_theme' => $this->ensureThemeTypeIsNewUi($login_data), //@bhavesh@15072025- Add selected theme in session data //@mitesh@19092026#ForceThemeType2
             // @gunjan@10092024 - #vaptreport - Application is Vulnerable to Session Fixation
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
             'useragent' => $_SERVER['HTTP_USER_AGENT'],
