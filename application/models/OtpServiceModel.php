@@ -799,7 +799,8 @@ class OtpServiceModel extends CI_Model
             'selected_module_detail'  => $selectedModuleDetail,
             'selected_module_id'      => (string) (isset($user->selected_module_id) ? (int) $user->selected_module_id : 0),
             'site_id'                 => (string) (isset($user->site_id) ? (int) $user->site_id : 0),
-            'theme_type'              => (string) (isset($user->theme_type) ? (int) $user->theme_type : 0),
+            //@mitesh@19092026#ForceThemeType2
+            'theme_type'              => (string) $this->User->ensureThemeTypeIsNewUi($user),
             'user_avatar'             => (string) $userAvatar,
             'user_id'                 => (string) (isset($user->user_id) ? (int) $user->user_id : 0),
             'user_role'               => (string) (isset($user->user_role) ? (int) $user->user_role : 0),

@@ -105,10 +105,12 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
 //@mitesh@22122025 - Default value will be selected in date and time related fields
 if ($value->fvf_main_field_type == "DateTime") {
-    //echo $value->answer_object->answer;
-    $queAnswer = ($is_draft_call || $is_audit_edit) ? ($value->answer_object->answer ?? date("Y-m-d H:i")) : ($is_clone_call ? $value->answer_object->answer : date("Y-m-d H:i"));
+    // Auto-select current datetime only when is_defaultdate_selected = 1; otherwise leave blank for manual entry
+    $showDefaultSelectedDateTime = isset($value->is_defaultdate_selected) ? $value->is_defaultdate_selected : true;
+    $defaultDateTimeValue = $showDefaultSelectedDateTime ? date("Y-m-d H:i") : "";
+    $queAnswer = ($is_draft_call || $is_audit_edit) ? ($value->answer_object->answer ?? $defaultDateTimeValue) : ($is_clone_call ? $value->answer_object->answer : $defaultDateTimeValue);
     //@kiran@02032026#secondsselectionhide // Change format from HH:MM:SS to HH:MM
-    if($queAnswer){
+    if ($queAnswer) {
         $queAnswer = date('Y-m-d H:i', strtotime($queAnswer));
     }
     //end@kiran
