@@ -89,6 +89,88 @@ $this->load->view('layout/header');
     .fvf-jobs-utility-row .sf-action-btn {
         margin: 0 !important;
     }
+    .fvf-missed-progress {
+        width: 100%;
+        flex-basis: 100%;
+        margin-top: 8px;
+        padding: 12px 14px;
+        border: 1px solid #dbeafe;
+        background: #f8fbff;
+        border-radius: 10px;
+    }
+    .fvf-missed-progress[hidden] {
+        display: none !important;
+    }
+    .fvf-missed-progress__toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+        border: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        background: transparent;
+        cursor: pointer;
+        text-align: left;
+        appearance: none;
+        -webkit-appearance: none;
+    }
+    .fvf-missed-progress__toggle:focus,
+    .fvf-missed-progress__toggle:focus-visible,
+    .fvf-missed-progress__toggle:active {
+        border: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+    .fvf-missed-progress__title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #1e3a5f;
+        margin: 0;
+    }
+    .fvf-missed-progress__chevron {
+        color: #1e3a5f;
+        transition: transform 0.2s ease;
+    }
+    .fvf-missed-progress.is-collapsed .fvf-missed-progress__chevron {
+        transform: rotate(-90deg);
+    }
+    .fvf-missed-progress.is-collapsed .fvf-missed-progress__body {
+        display: none;
+    }
+    .fvf-missed-progress__body {
+        margin-top: 8px;
+    }
+    .fvf-missed-progress__text {
+        font-size: 12px;
+        color: #334155;
+        margin: 0 0 8px;
+    }
+    .fvf-missed-progress__bar {
+        height: 8px;
+        border-radius: 999px;
+        background: #e2e8f0;
+        overflow: hidden;
+    }
+    .fvf-missed-progress__bar-fill {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: #1E6BAD;
+        border-radius: 999px;
+        transition: width 0.3s ease;
+    }
+    .fvf-missed-progress__ids {
+        margin-top: 8px;
+        max-height: 72px;
+        overflow: auto;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #475569;
+        word-break: break-word;
+    }
     #fvf_audit_id_input {
         margin-top: 12px;
         height: 38px;
@@ -211,7 +293,7 @@ $this->load->view('layout/header');
                         <span class="sf-page-head__icon">
                             <img src="<?= site_url(); ?>assets/image_used/task-square-active.svg" alt="">
                         </span>
-                        <span class="sf-page-head__text">Manage FVF Combined</span>
+                        <span class="sf-page-head__text">Manage Supervisor Jobs</span>
                     </h3>
                 </div>
             </div>
@@ -260,6 +342,19 @@ $this->load->view('layout/header');
                     <button type="button" class="sf-action-btn" id="fvf_missed_audits_btn">
                         <span>Process Missed Audits</span>
                     </button>
+                    <div id="fvf_missed_progress" class="fvf-missed-progress is-collapsed" hidden>
+                        <button type="button" class="fvf-missed-progress__toggle" id="fvf_missed_progress_toggle" aria-expanded="false">
+                            <span class="fvf-missed-progress__title">Missed audits run</span>
+                            <i class="fa fa-chevron-down fvf-missed-progress__chevron" aria-hidden="true"></i>
+                        </button>
+                        <div class="fvf-missed-progress__body" id="fvf_missed_progress_body">
+                            <p class="fvf-missed-progress__text" id="fvf_missed_progress_text"></p>
+                            <div class="fvf-missed-progress__bar" aria-hidden="true">
+                                <span class="fvf-missed-progress__bar-fill" id="fvf_missed_progress_bar"></span>
+                            </div>
+                            <div class="fvf-missed-progress__ids" id="fvf_missed_progress_ids"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -595,8 +690,13 @@ $this->load->view('layout/header');
                         confirmButtonColor: '#1E6BAD',
                         customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal' }
                     }).then(function() {
-                        table.ajax.reload(null, false);
+                        if (action !== 'missed_audits') {
+                            table.ajax.reload(null, false);
+                        }
                     });
+                    if (action === 'missed_audits') {
+                        refreshMissedAuditsProgress(true);
+                    }
                     return;
                 }
                 Swal.fire({
@@ -665,11 +765,124 @@ $this->load->view('layout/header');
     $('#fvf_missed_audits_btn').on('click', function() {
         confirmUtility(
             'Process missed audits?',
-            'This will run:<br>' + escapeHtml(utilityUrl('missed_audits')) + '<br><br>If none are found, this will finish immediately.',
+            'This will run:<br>' + escapeHtml(utilityUrl('missed_audits')) + '<br><br>If none are found, this will finish immediately. Progress will show below the button.',
             function() {
                 runUtility('missed_audits');
             }
         );
     });
+
+    var missedProgressTimer = null;
+    var missedPanelExpanded = false;
+    var lastMissedStatus = '';
+
+    function setMissedPanelExpanded(expanded) {
+        missedPanelExpanded = !!expanded;
+        $('#fvf_missed_progress').toggleClass('is-collapsed', !missedPanelExpanded);
+        $('#fvf_missed_progress_toggle').attr('aria-expanded', missedPanelExpanded ? 'true' : 'false');
+    }
+
+    function missedProgressLabel(status) {
+        if (status === 'processing') {
+            return 'Processing';
+        }
+        if (status === 'done') {
+            return 'Completed';
+        }
+        if (status === 'failed') {
+            return 'Failed';
+        }
+        return 'Idle';
+    }
+
+    function renderMissedAuditsProgress(progress) {
+        if (!progress || !progress.total) {
+            $('#fvf_missed_progress').attr('hidden', true);
+            return;
+        }
+
+        var processed = progress.processed || 0;
+        var total = progress.total || 0;
+        var inCombined = progress.in_combined || 0;
+        var percent = total > 0 ? Math.min(100, Math.round((processed / total) * 100)) : 0;
+        var text = missedProgressLabel(progress.status)
+            + ': ' + processed + ' of ' + total + ' processed'
+            + ' · ' + inCombined + ' written to FVF Combined';
+        if (progress.status === 'processing') {
+            if (progress.current_audit_id) {
+                text += ' · current audit ' + progress.current_audit_id;
+            }
+            if (progress.started_at) {
+                text += ' · started ' + progress.started_at;
+            }
+        } else {
+            var lastRun = progress.finished_at || progress.updated_at || progress.started_at;
+            if (lastRun) {
+                text += ' · last run ' + lastRun;
+            }
+        }
+
+        $('#fvf_missed_progress_text').text(text);
+        $('#fvf_missed_progress_bar').css('width', percent + '%');
+        $('#fvf_missed_progress_ids').text(
+            progress.audit_ids && progress.audit_ids.length
+                ? 'Audit IDs: ' + progress.audit_ids.join(', ')
+                : ''
+        );
+        $('#fvf_missed_progress').removeAttr('hidden');
+        if (progress.status === 'processing' && lastMissedStatus !== 'processing') {
+            setMissedPanelExpanded(true);
+        }
+        if (progress.status !== 'processing' && lastMissedStatus === 'processing') {
+            setMissedPanelExpanded(false);
+        }
+        if (lastMissedStatus === '' && progress.status !== 'processing') {
+            setMissedPanelExpanded(false);
+        }
+        lastMissedStatus = progress.status || '';
+    }
+
+    function refreshMissedAuditsProgress(keepPolling) {
+        $.ajax({
+            type: 'GET',
+            url: site_url + 'admin/settings/manage-fvf-combined/missed-audits-status',
+            dataType: 'json',
+            global: false,
+            success: function(response) {
+                var progress = response && response.progress ? response.progress : null;
+                renderMissedAuditsProgress(progress);
+                if (keepPolling && progress && progress.status === 'processing') {
+                    startMissedAuditsPolling();
+                    return;
+                }
+                if (progress && progress.status !== 'processing') {
+                    stopMissedAuditsPolling();
+                }
+            }
+        });
+    }
+
+    function startMissedAuditsPolling() {
+        if (missedProgressTimer) {
+            return;
+        }
+        missedProgressTimer = setInterval(function() {
+            refreshMissedAuditsProgress(true);
+        }, 4000);
+    }
+
+    function stopMissedAuditsPolling() {
+        if (!missedProgressTimer) {
+            return;
+        }
+        clearInterval(missedProgressTimer);
+        missedProgressTimer = null;
+    }
+
+    $('#fvf_missed_progress_toggle').on('click', function() {
+        setMissedPanelExpanded(!missedPanelExpanded);
+    });
+
+    refreshMissedAuditsProgress(true);
 })();
 </script>

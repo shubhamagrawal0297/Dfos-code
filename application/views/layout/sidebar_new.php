@@ -555,7 +555,7 @@ if($module_id){
                                             <img class="" src="<?= site_url()?>assets/image_used/task-square-active.svg" />
                                             <span></span>
                                         </i>
-                                        <span class="m-menu__link-text">Manage FVF Combined</span>
+                                        <span class="m-menu__link-text">Manage Supervisor Jobs</span>
                                     </a>
                                 </li>
                             <?php endif; ?>

@@ -24,6 +24,73 @@ class ManageFvfCombinedJobsModel extends CI_Model
         return in_array($status, self::RERUN_STATUSES, true);
     }
 
+    public function isDone($status)
+    {
+        return $status === 'done';
+    }
+
+    public function getCombinedDetails($job)
+    {
+        $source = $this->combinedSource($job);
+        $columns = array();
+        if ($this->db->table_exists($source['table'])) {
+            $columns = $this->db->list_fields($source['table']);
+        }
+
+        $rows = array();
+        if ($source['id'] > 0 && !empty($columns)) {
+            $rows = $this->db
+                ->where($source['column'], $source['id'])
+                ->order_by('id', 'ASC')
+                ->get($source['table'])
+                ->result_array();
+        }
+
+        return array(
+            'table' => $source['table'],
+            'column' => $source['column'],
+            'id' => $source['id'],
+            'label' => $source['label'],
+            'columns' => $columns,
+            'rows' => $rows,
+        );
+    }
+
+    private function combinedSource($job)
+    {
+        $payload = json_decode($job->payload, true);
+        if (!is_array($payload)) {
+            $payload = array();
+        }
+
+        if ($job->job_type === 'manage_fvf_schedule_combined') {
+            return array(
+                'table' => 'fvf_schedule_combined',
+                'column' => 'fvf_schedule_id',
+                'id' => $this->payloadInt($payload, array('fvf_schedule_id', 'schedule_id')),
+                'label' => 'Schedule',
+            );
+        }
+
+        return array(
+            'table' => 'fvf_combined',
+            'column' => 'audit_id',
+            'id' => $this->payloadInt($payload, array('audit_id')),
+            'label' => 'Audit',
+        );
+    }
+
+    private function payloadInt($payload, $keys)
+    {
+        foreach ($keys as $key) {
+            if (!empty($payload[$key]) && (int) $payload[$key] > 0) {
+                return (int) $payload[$key];
+            }
+        }
+
+        return 0;
+    }
+
     public function resetForRerun($jobId)
     {
         $this->db->where('id', (int) $jobId);
@@ -108,6 +175,209 @@ class ManageFvfCombinedJobsModel extends CI_Model
     {
         $sql = $this->missedAuditsExistsSql();
         return $this->db->query($sql)->row() !== null;
+    }
+
+    public function markMissedAuditsStarted(array $auditIds)
+    {
+        $auditIds = $this->normalizeAuditIds($auditIds);
+        $now = date('Y-m-d H:i:s');
+        $this->writeMissedAuditsProgress(array(
+            'status' => 'processing',
+            'total' => count($auditIds),
+            'processed' => 0,
+            'audit_ids' => $auditIds,
+            'processed_ids' => array(),
+            'current_audit_id' => 0,
+            'pid' => 0,
+            'started_at' => $now,
+            'updated_at' => $now,
+            'finished_at' => '',
+            'message' => 'Processing started in the background.',
+        ));
+    }
+
+    public function markMissedAuditsCurrent($auditId)
+    {
+        $run = $this->readMissedAuditsProgress();
+        if (!$run) {
+            return;
+        }
+
+        $run['current_audit_id'] = (int) $auditId;
+        $run['updated_at'] = date('Y-m-d H:i:s');
+        $run['message'] = 'Processing audit ' . (int) $auditId . '.';
+        $this->writeMissedAuditsProgress($run);
+    }
+
+    public function setMissedAuditsPid($pid)
+    {
+        $run = $this->readMissedAuditsProgress();
+        if (!$run) {
+            return;
+        }
+
+        $run['pid'] = (int) $pid;
+        $run['updated_at'] = date('Y-m-d H:i:s');
+        $this->writeMissedAuditsProgress($run);
+    }
+
+    public function isMissedAuditsCliRunning()
+    {
+        $run = $this->readMissedAuditsProgress();
+        $pid = ($run && isset($run['pid'])) ? (int) $run['pid'] : 0;
+        return $pid > 1 && $this->isProcessRunning($pid);
+    }
+
+    private function isProcessRunning($pid)
+    {
+        return is_dir('/proc/' . (int) $pid);
+    }
+
+    public function markMissedAuditsBatch(array $batchIds)
+    {
+        $run = $this->readMissedAuditsProgress();
+        if (!$run) {
+            return;
+        }
+
+        $processedIds = isset($run['processed_ids']) && is_array($run['processed_ids'])
+            ? $this->normalizeAuditIds($run['processed_ids'])
+            : array();
+        foreach ($this->normalizeAuditIds($batchIds) as $auditId) {
+            if (!in_array($auditId, $processedIds, true)) {
+                $processedIds[] = $auditId;
+            }
+        }
+
+        $run['processed_ids'] = $processedIds;
+        $run['processed'] = count($processedIds);
+        $run['updated_at'] = date('Y-m-d H:i:s');
+        $total = isset($run['total']) ? (int) $run['total'] : 0;
+        if ($total > 0 && $run['processed'] >= $total) {
+            $run['status'] = 'done';
+            $run['current_audit_id'] = 0;
+            $run['finished_at'] = $run['updated_at'];
+            $run['message'] = 'All missed audits are processed (' . $run['processed'] . '/' . $total . ').';
+        }
+
+        $this->writeMissedAuditsProgress($run);
+    }
+
+    public function markMissedAuditsDone()
+    {
+        $run = $this->readMissedAuditsProgress();
+        if (!$run) {
+            return;
+        }
+
+        $run['status'] = 'done';
+        $run['current_audit_id'] = 0;
+        $run['updated_at'] = date('Y-m-d H:i:s');
+        $run['finished_at'] = $run['updated_at'];
+        $run['processed'] = isset($run['processed_ids']) && is_array($run['processed_ids'])
+            ? count($run['processed_ids'])
+            : (int) $run['processed'];
+        $run['message'] = 'All missed audits are processed (' . $run['processed'] . '/' . (int) $run['total'] . ').';
+        $this->writeMissedAuditsProgress($run);
+    }
+
+    public function markMissedAuditsFailed($message)
+    {
+        $run = $this->readMissedAuditsProgress();
+        if (!$run) {
+            $run = $this->emptyMissedAuditsProgress();
+        }
+
+        $run['status'] = 'failed';
+        $run['updated_at'] = date('Y-m-d H:i:s');
+        $run['finished_at'] = $run['updated_at'];
+        $run['message'] = (string) $message;
+        $this->writeMissedAuditsProgress($run);
+    }
+
+    public function getMissedAuditsProgress()
+    {
+        $run = $this->readMissedAuditsProgress();
+        if (!$run) {
+            $run = $this->emptyMissedAuditsProgress();
+        }
+
+        $auditIds = isset($run['audit_ids']) && is_array($run['audit_ids'])
+            ? $this->normalizeAuditIds($run['audit_ids'])
+            : array();
+        $inCombined = $this->countAuditsInCombined($auditIds);
+
+        $run['audit_ids'] = $auditIds;
+        $run['in_combined'] = $inCombined;
+        $run['remaining'] = max(0, (int) $run['total'] - $inCombined);
+        return $run;
+    }
+
+    private function emptyMissedAuditsProgress()
+    {
+        return array(
+            'status' => 'idle',
+            'total' => 0,
+            'processed' => 0,
+            'audit_ids' => array(),
+            'processed_ids' => array(),
+            'current_audit_id' => 0,
+            'pid' => 0,
+            'started_at' => '',
+            'updated_at' => '',
+            'finished_at' => '',
+            'message' => '',
+            'in_combined' => 0,
+            'remaining' => 0,
+        );
+    }
+
+    private function countAuditsInCombined(array $auditIds)
+    {
+        if (empty($auditIds)) {
+            return 0;
+        }
+
+        $sql = 'SELECT COUNT(DISTINCT audit_id) AS cnt
+            FROM fvf_combined
+            WHERE deleted_at = ?
+            AND audit_id IN (' . implode(',', $auditIds) . ')';
+        $row = $this->db->query($sql, array('0000-00-00 00:00:00'))->row();
+        return $row ? (int) $row->cnt : 0;
+    }
+
+    private function normalizeAuditIds($auditIds)
+    {
+        $ids = array();
+        foreach ((array) $auditIds as $auditId) {
+            $auditId = (int) $auditId;
+            if ($auditId > 0 && !in_array($auditId, $ids, true)) {
+                $ids[] = $auditId;
+            }
+        }
+        return $ids;
+    }
+
+    private function missedAuditsProgressPath()
+    {
+        return APPPATH . 'logs/fvf_missed_audits_progress.json';
+    }
+
+    private function readMissedAuditsProgress()
+    {
+        $path = $this->missedAuditsProgressPath();
+        if (!is_file($path)) {
+            return null;
+        }
+
+        $json = file_get_contents($path);
+        $data = json_decode((string) $json, true);
+        return is_array($data) ? $data : null;
+    }
+
+    private function writeMissedAuditsProgress(array $data)
+    {
+        file_put_contents($this->missedAuditsProgressPath(), json_encode($data), LOCK_EX);
     }
 
     private function missedAuditsExistsSql()

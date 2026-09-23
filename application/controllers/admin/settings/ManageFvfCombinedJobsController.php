@@ -109,31 +109,50 @@ class ManageFvfCombinedJobsController extends CI_Controller
         $this->jsonResponse(true, $output);
     }
 
-    private function runMissedAuditsUtility($url)
+    public function missedAuditsStatus()
     {
-        if (!$this->fvfJobs->hasMissedAudits()) {
-            $this->jsonResponse(true, 'No missed audits found.');
-            return;
-        }
-
-        if (!$this->startUtilityUrlInBackground($url)) {
-            $this->jsonResponse(false, 'Unable to start missed audits processing.');
-            return;
-        }
-
-        $this->jsonResponse(true, 'Missed audits processing started. It will continue in the background.');
+        $this->ensureItAdminAccess();
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode(array(
+                'success' => true,
+                'progress' => $this->fvfJobs->getMissedAuditsProgress(),
+            )));
     }
 
-    private function startUtilityUrlInBackground($url)
+    public function viewDetails($jobId = 0)
     {
-        if (!function_exists('exec')) {
-            return false;
+        $this->ensureItAdminAccess();
+        $jobId = (int) $jobId;
+        $job = $this->fvfJobs->getById($jobId);
+        if (!$job || !$this->fvfJobs->isDone($job->status)) {
+            show_404();
+            return;
         }
 
-        $command = 'curl -sS --max-time 0 ' . escapeshellarg($url) . ' > /dev/null 2>&1 &';
-        exec($command);
+        $details = $this->fvfJobs->getCombinedDetails($job);
+        $data = array(
+            'job' => $job,
+            'job_type_label' => $this->jobTypeLabel($job->job_type),
+            'details' => $details,
+        );
+        $this->load->view('settings/manage_fvf_combined/job_details', $data);
+    }
 
-        return true;
+    private function runMissedAuditsUtility($url)
+    {
+        $response = $this->callUtilityUrl($url, 30);
+        if ($response['error'] !== '') {
+            $this->jsonResponse(false, $response['error']);
+            return;
+        }
+
+        $output = $this->normalizeUtilityOutput($response['body']);
+        if ($output === '') {
+            $output = 'Request completed.';
+        }
+
+        $this->jsonResponse(true, $output);
     }
 
     private function ensureItAdminAccess()
@@ -146,6 +165,7 @@ class ManageFvfCombinedJobsController extends CI_Controller
         $payload = $this->payloadFields($row['payload']);
         $status = (string) $row['status'];
         $canRerun = $this->fvfJobs->isRerunnable($status);
+        $canViewDetails = $this->fvfJobs->isDone($status);
 
         return array(
             'id' => (int) $row['id'],
@@ -158,7 +178,7 @@ class ManageFvfCombinedJobsController extends CI_Controller
             'created_at' => $this->e($this->formatListingDateTime($row['created_at'])),
             'updated_at' => $this->e($this->formatListingDateTime($row['updated_at'])),
             'payload_raw' => $payload['raw'],
-            'actions' => $this->buildActions((int) $row['id'], $canRerun),
+            'actions' => $this->buildActions((int) $row['id'], $canRerun, $canViewDetails),
         );
     }
 
@@ -244,11 +264,17 @@ class ManageFvfCombinedJobsController extends CI_Controller
         return '<span title="' . $this->e($apiUrl) . '">' . $this->e($display) . '</span>';
     }
 
-    private function buildActions($jobId, $canRerun)
+    private function buildActions($jobId, $canRerun, $canViewDetails)
     {
         $html = '<div class="d-flex sf-flow-actions">';
         $html .= '<button type="button" class="btn action_btn fvf-job-payload-btn" data-id="' . $jobId . '" title="View payload">'
             . '<i class="fa fa-eye"></i></button>';
+
+        if ($canViewDetails) {
+            $detailsUrl = site_url('admin/settings/manage-fvf-combined/view-details/' . $jobId);
+            $html .= '<a class="btn action_btn" href="' . $this->e($detailsUrl) . '" title="View details">'
+                . '<i class="fa fa-list-alt"></i></a>';
+        }
 
         if ($canRerun) {
             $html .= '<button type="button" class="btn action_btn fvf-job-rerun-btn" data-id="' . $jobId . '" title="Re-run job">'
