@@ -21,6 +21,7 @@ class ManageFvfCombinedJobsController extends CI_Controller
         $data['from_date'] = $this->fvfJobs->defaultFromDate();
         $data['to_date'] = $this->fvfJobs->defaultToDate();
         $data['statuses'] = ManageFvfCombinedJobsModel::STATUSES;
+        $data['job_types'] = $this->jobTypeOptions();
         $this->load->view('settings/manage_fvf_combined/jobs_list', $data);
     }
 
@@ -84,6 +85,7 @@ class ManageFvfCombinedJobsController extends CI_Controller
         $this->ensureItAdminAccess();
         $action = trim((string) $this->input->post('action'));
         $auditId = (int) $this->input->post('audit_id');
+
         $url = $this->utilityUrl($action, $auditId);
         if ($url === '') {
             $this->jsonResponse(false, 'Invalid action or audit ID.');
@@ -92,6 +94,11 @@ class ManageFvfCombinedJobsController extends CI_Controller
 
         if ($action === 'missed_audits') {
             $this->runMissedAuditsUtility($url);
+            return;
+        }
+
+        if ($action === 'process_audit') {
+            $this->runProcessAuditUtility($url, $auditId);
             return;
         }
 
@@ -139,6 +146,30 @@ class ManageFvfCombinedJobsController extends CI_Controller
         $this->load->view('settings/manage_fvf_combined/job_details', $data);
     }
 
+    private function runProcessAuditUtility($url, $auditId)
+    {
+        $response = $this->callUtilityUrl($url, $this->utilityTimeout('process_audit'));
+        if ($response['error'] !== '') {
+            $this->jsonResponse(false, 'Unable to process this audit. Please try again.');
+            return;
+        }
+
+        $decoded = json_decode($response['body'], true);
+        if (!is_array($decoded) || !isset($decoded['success'])) {
+            $this->jsonResponse(false, 'Unable to process this audit. Please try again.');
+            return;
+        }
+
+        $message = isset($decoded['message']) ? trim((string) $decoded['message']) : '';
+        if ($message === '') {
+            $message = !empty($decoded['success'])
+                ? 'Audit ID ' . $auditId . ' processed successfully.'
+                : 'Unable to process audit ID ' . $auditId . '.';
+        }
+
+        $this->jsonResponse((bool) $decoded['success'], $message);
+    }
+
     private function runMissedAuditsUtility($url)
     {
         $response = $this->callUtilityUrl($url, 30);
@@ -158,6 +189,9 @@ class ManageFvfCombinedJobsController extends CI_Controller
     private function ensureItAdminAccess()
     {
         $this->UrlAccessModel->canAcessSettings(array(UrlAccessModel::ROLE_IT_ADMIN));
+        if (!$this->UrlAccessModel->hasManageSupervisorJobsAccess()) {
+            $this->UrlAccessModel->redirectToDashboard();
+        }
     }
 
     private function buildRow($row)
@@ -226,6 +260,16 @@ class ManageFvfCombinedJobsController extends CI_Controller
         return (string) $payload[$key];
     }
 
+    private function jobTypeOptions()
+    {
+        $options = array();
+        foreach ($this->fvfJobs->getJobTypes() as $jobType) {
+            $options[$jobType] = $this->jobTypeLabel($jobType);
+        }
+
+        return $options;
+    }
+
     private function jobTypeLabel($jobType)
     {
         if ($jobType === 'manage_fvf_schedule_combined') {
@@ -266,23 +310,29 @@ class ManageFvfCombinedJobsController extends CI_Controller
 
     private function buildActions($jobId, $canRerun, $canViewDetails)
     {
-        $html = '<div class="d-flex sf-flow-actions">';
-        $html .= '<button type="button" class="btn action_btn fvf-job-payload-btn" data-id="' . $jobId . '" title="View payload">'
-            . '<i class="fa fa-eye"></i></button>';
+        $dotsIcon = site_url() . 'assets/image_used/Frame 26086365.svg';
+        $items = '<a class="fvf-job-actions-item fvf-job-payload-btn" href="javascript:void(0)" data-id="' . $jobId . '">'
+            . '<i class="fa fa-eye"></i> View payload</a>';
 
         if ($canViewDetails) {
             $detailsUrl = site_url('admin/settings/manage-fvf-combined/view-details/' . $jobId);
-            $html .= '<a class="btn action_btn" href="' . $this->e($detailsUrl) . '" title="View details">'
-                . '<i class="fa fa-list-alt"></i></a>';
+            $items .= '<a class="fvf-job-actions-item" href="' . $this->e($detailsUrl) . '">'
+                . '<i class="fa fa-list-alt"></i> View details</a>';
         }
 
         if ($canRerun) {
-            $html .= '<button type="button" class="btn action_btn fvf-job-rerun-btn" data-id="' . $jobId . '" title="Re-run job">'
-                . '<i class="fa fa-refresh"></i></button>';
+            $items .= '<a class="fvf-job-actions-item fvf-job-rerun-btn" href="javascript:void(0)" data-id="' . $jobId . '">'
+                . '<i class="fa fa-refresh"></i> Re-run job</a>';
         }
 
-        $html .= '</div>';
-        return $html;
+        return '<div class="fvf-job-actions-menu">'
+            . '<button type="button" class="fvf-job-actions-toggle" aria-haspopup="true" aria-expanded="false">'
+            . '<img src="' . $this->e($dotsIcon) . '" alt="Actions">'
+            . '</button>'
+            . '<div class="fvf-job-actions-panel" hidden>'
+            . $items
+            . '</div>'
+            . '</div>';
     }
 
     private function truncate($value, $limit)
@@ -330,7 +380,7 @@ class ManageFvfCombinedJobsController extends CI_Controller
             if ($auditId < 1) {
                 return '';
             }
-            return $base . 'api/v3/queue-job-worker/' . $auditId;
+            return $base . 'api/v3/queue-job-worker/' . $auditId . '?format=json';
         }
         if ($action === 'failed_jobs') {
             return $base . 'api/v3/cronjob/manage-failed-jobs-fvf-combined?is_manual=1';

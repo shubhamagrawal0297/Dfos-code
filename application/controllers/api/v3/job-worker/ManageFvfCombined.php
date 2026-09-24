@@ -15,6 +15,11 @@ class ManageFvfCombined extends REST_Controller {
     // Entrypoint. Accepts CLI args or GET/POST params
     public function run_get($audit_id)
     {
+        if ($this->input->get('format') === 'json') {
+            $this->runWithJsonResponse($audit_id);
+            return;
+        }
+
         try {
             $this->process_audits([$audit_id]);
             log_message('info', "FVF_Combined: Success - Job with {$audit_id} executed successfully");
@@ -26,6 +31,53 @@ class ManageFvfCombined extends REST_Controller {
             echo false;
             die;
         }
+    }
+
+    //@mitesh@24092026#ManageSupervisorJobsJson
+    private function runWithJsonResponse($audit_id)
+    {
+        $audit_id = (int) $audit_id;
+        if (!$this->auditIdExists($audit_id)) {
+            $this->sendJsonResponse(false, 'This audit ID is not valid.');
+            return;
+        }
+
+        try {
+            $ok = $this->process_audits([$audit_id]);
+            if ($ok) {
+                log_message('info', "FVF_Combined: Success - Job with {$audit_id} executed successfully");
+                $this->sendJsonResponse(true, 'Audit ID ' . $audit_id . ' processed successfully.');
+                return;
+            }
+            $this->sendJsonResponse(false, 'Unable to process audit ID ' . $audit_id . '.');
+        } catch (Exception $e) {
+            log_message('info', "FVF_Combined: Error: " . $e->getMessage());
+            $this->sendJsonResponse(false, 'Unable to process audit ID ' . $audit_id . '.');
+        }
+    }
+
+    private function auditIdExists($audit_id)
+    {
+        if ($audit_id < 1) {
+            return false;
+        }
+
+        $row = $this->db->query(
+            'SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_audit_id = ? LIMIT 1',
+            array($audit_id)
+        )->row();
+
+        return $row !== null;
+    }
+
+    private function sendJsonResponse($success, $message)
+    {
+        header('Content-Type: application/json');
+        echo json_encode(array(
+            'success' => (bool) $success,
+            'message' => $message,
+        ));
+        die;
     }
 
     //@mitesh@13022026

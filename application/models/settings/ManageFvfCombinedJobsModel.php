@@ -144,6 +144,11 @@ class ManageFvfCombinedJobsModel extends CI_Model
             $status = '';
         }
 
+        $jobType = isset($post['job_type']) ? trim((string) $post['job_type']) : '';
+        if ($jobType !== '' && !in_array($jobType, self::JOB_TYPES, true)) {
+            $jobType = '';
+        }
+
         $search = '';
         if (isset($post['search']['value'])) {
             $search = trim((string) $post['search']['value']);
@@ -157,8 +162,30 @@ class ManageFvfCombinedJobsModel extends CI_Model
             'from_datetime' => $fromDate . ' 00:00:00',
             'to_datetime' => $toDate . ' 23:59:59',
             'status' => $status,
+            'job_type' => $jobType,
             'search' => $search,
         );
+    }
+
+    public function getJobTypes()
+    {
+        $rows = $this->db
+            ->distinct()
+            ->select('job_type')
+            ->from($this->table)
+            ->where_in('job_type', self::JOB_TYPES)
+            ->order_by('job_type', 'ASC')
+            ->get()
+            ->result_array();
+
+        $types = array();
+        foreach ($rows as $row) {
+            if (!empty($row['job_type'])) {
+                $types[] = $row['job_type'];
+            }
+        }
+
+        return !empty($types) ? $types : self::JOB_TYPES;
     }
 
     public function defaultFromDate()
@@ -414,6 +441,10 @@ LIMIT 1";
 
         if ($filters['status'] !== '') {
             $this->db->where('status', $filters['status']);
+        }
+
+        if (!empty($filters['job_type'])) {
+            $this->db->where('job_type', $filters['job_type']);
         }
 
         if ($filters['search'] !== '') {

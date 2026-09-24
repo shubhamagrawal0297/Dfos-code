@@ -215,6 +215,15 @@ $this->load->view('layout/header');
         width: 380px !important;
         padding: 22px 22px 18px;
     }
+    .fvf-rerun-swal .swal2-validation-message {
+        margin: 10px 0 0;
+        background: #fef2f2;
+        color: #b91c1c;
+        font-size: 13px;
+    }
+    .fvf-rerun-swal .swal2-validation-message:empty {
+        display: none !important;
+    }
     .fvf-run-loader {
         width: 36px;
         height: 36px;
@@ -261,8 +270,11 @@ $this->load->view('layout/header');
         position: sticky;
         left: 0;
         z-index: 3;
-        min-width: 118px;
-        width: 118px;
+        min-width: 72px;
+        width: 72px;
+        max-width: 72px;
+        text-align: center;
+        overflow: visible;
         background: #ffffff !important;
         box-shadow: 6px 0 8px -4px rgba(15, 23, 42, 0.18);
     }
@@ -271,10 +283,55 @@ $this->load->view('layout/header');
         z-index: 5;
         background: #f8fafc !important;
     }
-    .manage-fvf-jobs-page td.fvf-job-actions-col .sf-flow-actions {
-        justify-content: flex-start;
-        gap: 4px;
+    .manage-fvf-jobs-page .fvf-job-actions-menu {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .manage-fvf-jobs-page .fvf-job-actions-toggle {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        line-height: 1;
+        cursor: pointer;
+    }
+    .manage-fvf-jobs-page .fvf-job-actions-toggle img {
+        width: 20px;
+        height: 20px;
+        margin-top: 2px;
+    }
+    .fvf-job-actions-panel {
+        display: inline-block;
+        width: max-content;
+        min-width: 180px;
+        padding: 6px 0;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+        z-index: 2000;
+    }
+    .fvf-job-actions-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #334155;
+        padding: 8px 14px;
+        text-decoration: none;
         white-space: nowrap;
+    }
+    .fvf-job-actions-item i {
+        width: 14px;
+        text-align: center;
+        color: #64748b;
+    }
+    .fvf-job-actions-item:hover {
+        background: #f8fafc;
+        color: #1e293b;
+        text-decoration: none;
     }
     .manage-fvf-jobs-page #sample_1,
     .manage-fvf-jobs-page .dataTables_scrollHead table,
@@ -320,6 +377,15 @@ $this->load->view('layout/header');
                             <option value="">All status</option>
                             <?php foreach ($statuses as $status) : ?>
                                 <option value="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars(ucfirst($status), ENT_QUOTES, 'UTF-8'); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="fvf_job_type">Job type</label>
+                        <select class="form-control" id="fvf_job_type">
+                            <option value="">All job types</option>
+                            <?php foreach ($job_types as $jobTypeValue => $jobTypeLabel) : ?>
+                                <option value="<?= htmlspecialchars($jobTypeValue, ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars($jobTypeLabel, ENT_QUOTES, 'UTF-8'); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -487,6 +553,7 @@ $this->load->view('layout/header');
                 d.from_date = $('#fvf_from_date').val();
                 d.to_date = $('#fvf_to_date').val();
                 d.status = $('#fvf_status').val();
+                d.job_type = $('#fvf_job_type').val();
             }
         },
         initComplete: function() {
@@ -495,13 +562,15 @@ $this->load->view('layout/header');
             $searchInput.attr('placeholder', 'Search');
             hideSfFlowTableSkeleton();
             wrapSfDataTableFooter('#sample_1');
+            $('#sample_1').closest('.dataTables_wrapper').find('.dataTables_scrollBody').on('scroll', closeFvfJobActionMenus);
         },
         drawCallback: function() {
             hideSfFlowTableSkeleton();
             wrapSfDataTableFooter('#sample_1');
+            closeFvfJobActionMenus();
         },
         columns: [
-            { data: 'actions', orderable: false, searchable: false, className: 'fvf-job-actions-col' },
+            { data: 'actions', orderable: false, searchable: false, className: 'fvf-job-actions-col', width: '72px' },
             { data: 'id' },
             { data: 'job_type' },
             { data: 'reference' },
@@ -526,15 +595,78 @@ $this->load->view('layout/header');
         $('#fvf_from_date').val(defaultFromDate);
         $('#fvf_to_date').val(defaultToDate);
         $('#fvf_status').val('');
+        $('#fvf_job_type').val('');
         table.ajax.reload();
     });
 
-    function getRowData($btn) {
-        var $tr = $btn.closest('tr');
-        if ($tr.hasClass('child')) {
-            $tr = $tr.prev();
+    function closeFvfJobActionMenus() {
+        $('.fvf-job-actions-toggle[aria-expanded="true"]').attr('aria-expanded', 'false');
+        $('.fvf-job-actions-panel').each(function() {
+            var $panel = $(this);
+            var $home = $panel.data('fvfHome');
+            $panel.prop('hidden', true).css({
+                position: '',
+                top: '',
+                left: '',
+                zIndex: '',
+                visibility: '',
+                display: '',
+                width: ''
+            });
+            if ($home && $home.length) {
+                $home.append($panel);
+            }
+        });
+    }
+
+    function openFvfJobActionMenu(toggle) {
+        var $toggle = $(toggle);
+        var $menu = $toggle.closest('.fvf-job-actions-menu');
+        var $panel = $menu.children('.fvf-job-actions-panel');
+        if (!$panel.length) {
+            return;
         }
-        return table.row($tr).data() || {};
+        $toggle.attr('aria-expanded', 'true');
+        $panel.data('fvfHome', $menu);
+        $panel.appendTo(document.body).prop('hidden', false).css({
+            position: 'fixed',
+            display: 'inline-block',
+            width: 'max-content',
+            visibility: 'hidden',
+            top: '0px',
+            left: '0px',
+            zIndex: 2000
+        });
+
+        var rect = toggle.getBoundingClientRect();
+        var menuWidth = Math.min($panel.outerWidth() || 180, 220);
+        var menuHeight = $panel.outerHeight() || 0;
+        var left = rect.left;
+        var top = rect.bottom + 4;
+        if (left + menuWidth > window.innerWidth - 8) {
+            left = Math.max(8, rect.right - menuWidth);
+        }
+        if (top + menuHeight > window.innerHeight - 8) {
+            top = Math.max(8, rect.top - menuHeight - 4);
+        }
+
+        $panel.css({
+            top: top + 'px',
+            left: left + 'px',
+            visibility: 'visible'
+        });
+    }
+
+    function getRowDataByJobId(jobId) {
+        var found = {};
+        table.rows({ page: 'current' }).every(function() {
+            var data = this.data() || {};
+            if (String(data.id) === String(jobId)) {
+                found = data;
+                return false;
+            }
+        });
+        return found;
     }
 
     function formatPayload(payload) {
@@ -555,8 +687,29 @@ $this->load->view('layout/header');
         return $('<div>').text(value).html();
     }
 
-    $('#sample_1').on('click', '.fvf-job-payload-btn', function() {
-        var payloadText = formatPayload(getRowData($(this)).payload_raw);
+    $('#sample_1').on('click', '.fvf-job-actions-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var isOpen = $(this).attr('aria-expanded') === 'true';
+        closeFvfJobActionMenus();
+        if (!isOpen) {
+            openFvfJobActionMenu(this);
+        }
+    });
+
+    $(document).on('click', function(e) {
+        if (!$(e.target).closest('.fvf-job-actions-menu, .fvf-job-actions-panel').length) {
+            closeFvfJobActionMenus();
+        }
+    });
+
+    $(window).on('resize', closeFvfJobActionMenus);
+
+    $(document).on('click', '.fvf-job-payload-btn', function(e) {
+        e.preventDefault();
+        closeFvfJobActionMenus();
+        var jobId = $(this).data('id');
+        var payloadText = formatPayload(getRowDataByJobId(jobId).payload_raw);
         Swal.fire({
             title: 'Job payload',
             html: '<pre class="fvf-payload-pre">' + escapeHtml(payloadText) + '</pre>',
@@ -566,7 +719,9 @@ $this->load->view('layout/header');
         });
     });
 
-    $('#sample_1').on('click', '.fvf-job-rerun-btn', function() {
+    $(document).on('click', '.fvf-job-rerun-btn', function(e) {
+        e.preventDefault();
+        closeFvfJobActionMenus();
         var jobId = $(this).data('id');
         Swal.fire({
             html: '<div class="sf-status-popup">'

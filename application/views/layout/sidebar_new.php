@@ -457,6 +457,7 @@ if($module_id){
                                 </li> -->
                             <?php endif; ?>
                             <?php 
+                            $can_access_manage_supervisor_jobs = false;
                             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                                 $userRole = array(2,7);
                             } else{
@@ -468,6 +469,7 @@ if($module_id){
                                $can_access_external_bot_api = true;
                                $can_access_highlights = false;
                                $can_access_dfos_chat_ai = false;
+                               $can_access_manage_supervisor_jobs = false;
 
                                if($user_role == 7)
                                {
@@ -489,6 +491,10 @@ if($module_id){
                                         if(isset($specialAccessData->can_access_dfos_chat_ai) && $specialAccessData->can_access_dfos_chat_ai == 1)
                                         {
                                             $can_access_dfos_chat_ai = true;
+                                        }
+                                        if(isset($specialAccessData->can_access_manage_supervisor_jobs) && $specialAccessData->can_access_manage_supervisor_jobs == 1)
+                                        {
+                                            $can_access_manage_supervisor_jobs = true;
                                         }
                                     }
                                 }
@@ -547,7 +553,7 @@ if($module_id){
                                 <!-- @bhavesh11012026 End  -->
                             <?php endif; ?>
 
-                            <?php if ($user_role == 7) : ?>
+                            <?php if ($user_role == 7 && !empty($can_access_manage_supervisor_jobs)) : ?>
                                 <!-- @mitesh@22092026#ManageFvfCombinedJobs -->
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/settings/manage-fvf-combined'); ?>" class="m-menu__link ">
