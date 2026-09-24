@@ -6757,9 +6757,15 @@ class DashboardController extends CI_Controller
         }
         //end@Nilesh@22062026
 
-        //@kiran@23022026 - IF logged in user have theme type 1(OLD) then change it to 2(NEW) for dashboard module listing screen Expect Hero server
-        if($this->selected_theme != 2 && $_SERVER['HTTP_HOST'] != HERO_URL){
-            $this->session->set_userdata("theme_type", 2);
+        //@kiran@23022026 - IF logged in user have theme type 1(OLD) then change it to 2(NEW) for dashboard module listing screen
+        //@mitesh@19092026#ForceThemeType2 - include Hero; persist theme_type=2 on users
+        if ($this->selected_theme != 2) {
+            $this->Sitefunction->updateData("users", "user_id", $this->user_id, array("theme_type" => 2));
+            $sessionData = $this->session->userdata("is_user_logged_in");
+            if (is_array($sessionData)) {
+                $sessionData['selected_theme'] = 2;
+                $this->session->set_userdata('is_user_logged_in', $sessionData);
+            }
             $this->selected_theme = 2;
         }
         //end@kiran@23022026
@@ -6945,7 +6951,8 @@ class DashboardController extends CI_Controller
     //@bhavesh@15072025 - New function to set theme for user
     public function setTheme()
     {
-        $theme = $this->input->post('theme');
+        //@mitesh@19092026#ForceThemeType2 - theme_type must always be 2 (new UI); ignore posted old-UI value
+        $theme = 2;
         if ($theme) {
             //echo $this->user_id;die;
             $this->Sitefunction->updateData("users","user_id",$this->user_id,array("theme_type" => $theme, 'created_at' => CURRENT_DATETIME));

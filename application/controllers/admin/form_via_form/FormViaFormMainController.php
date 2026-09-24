@@ -582,6 +582,9 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
         $enable_conditional_sections = $this->input->post("enable_conditional_sections");
 
+        //@mitesh@21092026#ShowUiNumberInActivity
+        $show_ui_number_in_activity = $this->input->post("show_ui_number_in_activity");
+
         //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
         $allow_main_auditor_secondary_edit = $this->input->post("allow_main_auditor_secondary_edit");
         
@@ -670,6 +673,9 @@ class FormViaFormMainController extends CI_Controller
 
             //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
             $array_up['enable_conditional_sections'] = $enable_conditional_sections ? 1 : 0;
+
+            //@mitesh@21092026#ShowUiNumberInActivity
+            $array_up['show_ui_number_in_activity'] = $show_ui_number_in_activity ? 1 : 0;
 
             //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
             $array_up['allow_main_auditor_secondary_edit'] = $allow_main_auditor_secondary_edit ? 1 : 0;

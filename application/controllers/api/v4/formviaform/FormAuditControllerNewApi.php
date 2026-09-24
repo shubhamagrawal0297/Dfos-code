@@ -120,6 +120,8 @@ class FormAuditControllerNewApi extends REST_Controller
                 "fvf_main_form_id" => $fvf_main_form_id,
                 "fvf_main_audit_id" => $fvf_main_audit_id,
                 "fvf_main_form_name" => $auditData->fvf_main_form_name,
+                "checksheet_ui_number" => $auditData->checksheet_ui_number ?? '', //@mitesh@21092026#ShowUiNumberInActivity
+                "show_ui_number_in_activity" => $auditData->show_ui_number_in_activity ?? 0, //@mitesh@21092026#ShowUiNumberInActivity
                 "is_detail_view" => "1",
                 "activity_tabstatus_code" => $getQuestionColor->color_code ?? '',
                 "lastAuditData" => $mainAuditDetail
@@ -250,7 +252,7 @@ class FormAuditControllerNewApi extends REST_Controller
     //@kiran@29-11-2023
     public function getAuditData($fvf_main_audit_id)
     { 
-        $this->db->select('a.*, f.fvf_main_form_name,f.fvf_main_form_id, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,a.module_id,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,'); // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking
+        $this->db->select('a.*, f.fvf_main_form_name,f.fvf_main_form_id, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,a.module_id,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,f.form_unique_number as checksheet_ui_number,f.show_ui_number_in_activity,'); // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking //@mitesh@21092026#ShowUiNumberInActivity
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id', 'left');
         $this->db->join('users u', 'a.user_id = u.user_id', 'left');

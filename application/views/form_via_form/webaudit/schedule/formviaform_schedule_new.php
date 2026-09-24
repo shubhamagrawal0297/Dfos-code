@@ -612,6 +612,9 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         } else {
                             audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
                         }
+                        if (value.fvf_schedule_interval_id) {
+                            audit_url += "&fvf_schedule_interval_id=" + value.fvf_schedule_interval_id;
+                        }
                     }
                     //end@kiran@26082026
 
