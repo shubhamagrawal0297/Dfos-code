@@ -61,6 +61,18 @@
     }
   };
 
+  const unescapeCode = (code) => {
+    const text = String(code || '');
+    if (text.indexOf('\\n') === -1 && text.indexOf('\\r') === -1 && text.indexOf('\\t') === -1) {
+      return text;
+    }
+    return text
+      .replace(/\\r\\n/g, '\n')
+      .replace(/\\n/g, '\n')
+      .replace(/\\r/g, '\n')
+      .replace(/\\t/g, '\t');
+  };
+
   const textareaRows = (code) => {
     const lines = String(code || '').split('\n').length;
     if (lines < 4) return 4;
@@ -85,11 +97,11 @@
       return data.blocks.map((block, index) => ({
         kind: blockKind(block && block.kind),
         title: blockTitle(block, index),
-        code: String(block && block.code ? block.code : ''),
+        code: unescapeCode(block && block.code ? block.code : ''),
       }));
     }
     if (data.code) {
-      return [{ kind: 'variable', title: 'Generated code', code: String(data.code) }];
+      return [{ kind: 'variable', title: 'Generated code', code: unescapeCode(data.code) }];
     }
     return [];
   };
