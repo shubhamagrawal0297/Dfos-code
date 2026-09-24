@@ -3,7 +3,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
 $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 $is_screen = $this->input->get("is_screen");
-// @Nilesh@260826##-added to show score column base on question information
+// @Nilesh@260826##-Score, Total and Percentage columns follow checksheet Total Score flag
 $show_score_column = (is_object($question_information) && isset($question_information->is_total_score) && $question_information->is_total_score == 1);
 // @Nilesh@260826##-end
 ?>
@@ -78,8 +78,11 @@ $show_score_column = (is_object($question_information) && isset($question_inform
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
+										<!-- @Nilesh@240926##-spacer cells for Total and Percentage, same Total Score flag as Score -->
+										<?php if ($show_score_column) : ?>
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
+										<?php endif; ?>
 									<?php endif; ?>
 									<th>Area : <?= $area_name; ?> <?= $resource_name ? " <br> Resource : " . $resource_name : ''; ?> <?= $subresource_name ? " <br> Subresource : " . $subresource_name : ''; ?></th>
 									<th><?= $main_audit->audited_by; ?></th>
@@ -108,8 +111,11 @@ $show_score_column = (is_object($question_information) && isset($question_inform
 										<th class="questiontd">NC marked</th>
 										<th class="questiontd">NC remark</th>
 										<th class="questiontd">Completion Image</th>
+										<!-- @Nilesh@240926##-Total and Percentage follow the same Total Score flag as Score -->
+										<?php if ($show_score_column) : ?>
 										<th class="questiontd">Total</th>
 										<th class="questiontd">Percentage</th>
+										<?php endif; ?>
 									<?php endif; ?>
 								</tr>
 								<?php
@@ -222,8 +228,11 @@ $show_score_column = (is_object($question_information) && isset($question_inform
 														</strong>
 													<?php } ?>
 												</td>
+												<!-- @Nilesh@240926##-Total and Percentage follow the same Total Score flag as Score -->
+												<?php if ($show_score_column) : ?>
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $fvf_max_question_number; ?></td>
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $percentage; ?></td>
+												<?php endif; ?>
 											<?php endif; ?>
 
 											<!-- Edit model -->
@@ -340,8 +349,11 @@ $show_score_column = (is_object($question_information) && isset($question_inform
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
 										<td class="borderremove"></td>
+										<!-- @Nilesh@240926##-spacer cells for Total and Percentage, same Total Score flag as Score -->
+										<?php if ($show_score_column) : ?>
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
+										<?php endif; ?>
 										<th><?= $value->audited_by; ?></th>
 										<th><?= date("d/m/Y h:i A", strtotime($value->created_at)); ?></th>
 									</tr>
@@ -355,8 +367,11 @@ $show_score_column = (is_object($question_information) && isset($question_inform
 										<th class="questiontd">NC marked</th>
 										<th class="questiontd">NC remark</th>
 										<th class="questiontd">Completion Image</th>
+										<!-- @Nilesh@240926##-Total and Percentage follow the same Total Score flag as Score -->
+										<?php if ($show_score_column) : ?>
 										<th class="questiontd">Total</th>
 										<th class="questiontd">Percentage</th>
+										<?php endif; ?>
 									</tr>
 
 									<?php
@@ -402,8 +417,11 @@ $show_score_column = (is_object($question_information) && isset($question_inform
 													</strong>
 												<?php } ?>
 											</td>
+											<!-- @Nilesh@240926##-Total and Percentage follow the same Total Score flag as Score -->
+											<?php if ($show_score_column) : ?>
 											<td><?= $fvf_max_question_number; ?></td>
 											<td><?= $percentage; ?></td>
+											<?php endif; ?>
 
 											<!-- Sub Edit model -->
 											<div class="modal fade" id="auditsubedit<?= $value_q->fvf_sub_ans_id; ?>" tabindex="-1" role="dialog" aria-hidden="true">
