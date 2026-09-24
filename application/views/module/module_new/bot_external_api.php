@@ -422,7 +422,7 @@ $isBotEdit = isset($edit_data) && !empty($edit_data);
         this.submit(); // Proceed with form submission
     });
 </script>
-<script src="<?= site_url('assets/js/dag-code-generator.js'); ?>?v=20260924"></script>
+<script src="<?= site_url('assets/js/dag-code-generator.js'); ?>?v=20260924csrf"></script>
 <script type="text/javascript">
     
     // end@maulik#

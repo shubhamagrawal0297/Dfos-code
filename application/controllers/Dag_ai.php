@@ -362,17 +362,48 @@ INSTRUCTIONS;
 
     private function csrfIsValid(array $request)
     {
-        $expected = (string) $this->security->get_csrf_hash();
+        $expected = $this->expectedCsrfHash();
         if ($expected === '') {
             return false;
         }
 
-        $provided = (string) $this->input->get_request_header('X-CSRF-TOKEN', false);
-        if ($provided === '') {
-            $provided = (string) ($request['csrf_token'] ?? '');
+        foreach ($this->providedCsrfTokens($request) as $provided) {
+            if ($provided !== '' && hash_equals($expected, $provided)) {
+                return true;
+            }
         }
 
-        return $provided !== '' && hash_equals($expected, $provided);
+        return false;
+    }
+
+    private function expectedCsrfHash()
+    {
+        $cookieName = trim((string) $this->config->item('csrf_cookie_name'));
+        $fromCookie = $cookieName === ''
+            ? ''
+            : trim((string) $this->input->cookie($cookieName, false));
+        if ($fromCookie !== '') {
+            return $fromCookie;
+        }
+
+        return trim((string) $this->security->get_csrf_hash());
+    }
+
+    private function providedCsrfTokens(array $request)
+    {
+        $tokenName = trim((string) $this->config->item('csrf_token_name'));
+        if ($tokenName === '') {
+            $tokenName = 'csrf_token';
+        }
+
+        $cookieName = trim((string) $this->config->item('csrf_cookie_name'));
+
+        return [
+            trim((string) $this->input->get_request_header('X-CSRF-TOKEN', false)),
+            trim((string) ($request[$tokenName] ?? '')),
+            trim((string) ($request['csrf_token'] ?? '')),
+            $cookieName === '' ? '' : trim((string) $this->input->cookie($cookieName, false)),
+        ];
     }
 
     private function vectorStoreId()

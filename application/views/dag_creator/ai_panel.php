@@ -1,6 +1,8 @@
 <link rel="stylesheet" href="<?= site_url('assets/css/dag-ai-panel.css'); ?>?v=20260921">
 <script>
 window.DFOS_DAG_AI_URL = <?= json_encode(site_url('api/dag-ai/generate')); ?>;
+window.DFOS_CSRF_COOKIE = <?= json_encode((string) $this->config->item('csrf_cookie_name')); ?>;
+window.DFOS_CSRF_TOKEN_NAME = <?= json_encode((string) $this->config->item('csrf_token_name')); ?>;
 </script>
 <section class="dag-ai-panel">
   <div class="form-group">

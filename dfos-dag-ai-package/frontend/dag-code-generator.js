@@ -14,11 +14,27 @@
     return false;
   };
 
-  const csrfToken = () =>
-    document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
-    || document.querySelector('input[name="_token"]')?.value
-    || document.querySelector('input[name="csrf_token"]')?.value
-    || '';
+  const csrfToken = () => {
+    if (typeof window.getCsrfHash === 'function') {
+      const fromHelper = String(window.getCsrfHash() || '').trim();
+      if (fromHelper !== '') {
+        return fromHelper;
+      }
+    }
+
+    const cookieName = String(window.DFOS_CSRF_COOKIE || 'csrf_cookie_name');
+    const escapedCookie = cookieName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const cookieMatch = document.cookie.match(new RegExp('(?:^|;\\s*)' + escapedCookie + '=([^;]+)'));
+    if (cookieMatch && cookieMatch[1]) {
+      return decodeURIComponent(cookieMatch[1]);
+    }
+
+    const tokenName = String(window.DFOS_CSRF_TOKEN_NAME || 'csrf_token');
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+      || document.querySelector('input[name="_token"]')?.value
+      || document.querySelector('input[name="' + tokenName + '"]')?.value
+      || '';
+  };
 
   const prompt = document.getElementById('dag-ai-prompt');
   const generate = document.getElementById('dag-ai-generate');
