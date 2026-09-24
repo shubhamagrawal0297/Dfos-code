@@ -894,6 +894,16 @@ if($module_id){
                         </span>
                     </a>
                 </li>
+                <!-- @Nilesh@11092026## - user acknowledgement, super admin sidebar only -->
+                <?php $isAckMenuActive = strpos((string) uri_string(), 'admin/user/acknowledgement') !== false; ?>
+                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                    <a href="<?= site_url('admin/user/acknowledgement/list'); ?>" class="m-menu__link<?= $isAckMenuActive ? ' m-menu__item--active' : ''; ?>">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/<?= $isAckMenuActive ? 'new_white' : 'new'; ?>/superad_userack.svg" alt="User Acknowledgement" class="m-menu__link-icon m-menu__link-icon-img">
+                        <span class="m-menu__link-text">
+                        User Consent
+                        </span>
+                    </a>
+                </li>
                 <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/company/list/in-active" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_inactivecmp.svg" alt="Inactive Companies" class="m-menu__link-icon m-menu__link-icon-img">
