@@ -3906,6 +3906,7 @@ $route['admin/data_api/test_fields'] = "admin/DataApiController/getApiTestFields
 
 $route['admin/bot_api_builder'] = "admin/DataApiController/botExternalAPI";
 $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+$route['api/dag-ai/generate']['post'] = 'dag_ai/generate';
 
 // Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/
 //$route['api/v6/custom/data/(:any)'] = 'admin/DataApiController/run/$1';
