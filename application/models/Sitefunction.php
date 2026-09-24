@@ -2842,4 +2842,53 @@ class SiteFunction extends CI_Model
         return count($result);
     }
 
+    // @Nilesh@24092026#getLicenseKey build a unique 20 character license key from module id
+    public function getLicenseKey($module_id)
+    {
+        $moduleId = trim((string) $module_id);
+        if ($moduleId === '' || ctype_digit($moduleId) !== true) {
+            return '';
+        }
+        $idBytes = pack('J', (int) $moduleId);
+       
+        $checksum = pack('n', crc32($idBytes) & 0xFFFF);
+      
+        $licenseKey = strtoupper(bin2hex($this->applyLicenseKeyMask($idBytes . $checksum)));
+        return implode('-', str_split($licenseKey, 4));
+    }
+    // @Nilesh@24092026#decryptLicenseKey return the original module id from a license key
+    public function decryptLicenseKey($licenseKey)
+    {
+        $licenseKey = strtoupper(str_replace('-', '', trim((string) $licenseKey)));
+        if (strlen($licenseKey) !== 20 || ctype_xdigit($licenseKey) !== true) {
+            return '';
+        }
+        $bytes = $this->applyLicenseKeyMask(hex2bin($licenseKey));
+        if (strlen($bytes) !== 10) {
+            return '';
+        }
+        $idBytes = substr($bytes, 0, 8);
+        $checksum = substr($bytes, 8, 2);
+        if ($checksum !== pack('n', crc32($idBytes) & 0xFFFF)) {
+            return '';
+        }
+        $unpacked = unpack('Jid', $idBytes);
+        if (!isset($unpacked['id'])) {
+            return '';
+        }
+        return (string) $unpacked['id'];
+    }
+    
+    // @Nilesh@24092026#applyLicenseKeyMask mask and unmask license key bytes
+    private function applyLicenseKeyMask($bytes)
+    {
+        $mask = 'DFOSLICKEY2026';
+        $length = strlen($bytes);
+        $masked = '';
+        for ($i = 0; $i < $length; $i++) {
+            $masked .= chr(ord($bytes[$i]) ^ ord($mask[$i % strlen($mask)]));
+        }
+        return $masked;
+    }
+    // end @Nilesh@24092026#license-key
 }
