@@ -1,0 +1,9 @@
+; Add these to the relevant PHP-FPM pool on the DfOS VM, then restart PHP-FPM.
+; Do not put real secrets in this example file.
+env[OPENAI_API_KEY] = sk-project-replace-me
+env[OPENAI_VECTOR_STORE_ID] = vs_replace_me
+env[OPENAI_MODEL] = gpt-6-astra
+env[OPENAI_TIMEOUT_SECONDS] = 120
+env[DFOS_DAG_AI_ALLOWED_ORIGIN] = https://your-dfos-domain.example
+; env[DFOS_DAG_AI_CSRF_HEADER] = X-CSRF-TOKEN
+
