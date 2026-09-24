@@ -60,6 +60,10 @@ class ModuleDynamicButtonController extends CI_Controller
             "12" => "Schedule-card Calendar", //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule)
             "13" => "NC Audit Approval", //@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
         );
+        //@mitesh@22092026#TtmSendForAcceptanceLocation - option 99 only on Hero
+        if ($_SERVER['HTTP_HOST'] === HERO_URL) {
+            $btnLocationArray["99"] = "Send for acceptance";
+        }
         $botLocationArray = array(
             "6"=>"Audit Approval (BOT)",
             "7"=>"Audit Rejection (BOT)",

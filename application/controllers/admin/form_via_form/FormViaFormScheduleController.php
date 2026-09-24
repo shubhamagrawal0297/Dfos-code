@@ -105,6 +105,7 @@ class FormViaFormScheduleController extends CI_Controller
         $is_allow_once = $this->input->post("is_allow_once");
         $is_not_planned = $this->input->post("is_not_planned");
         $is_overdue_reminder = $this->input->post("is_overdue_reminder");
+        $is_allow_previous_day_schedule = $this->input->post("is_allow_previous_day_schedule");
         $area_id = $this->input->post("area_id");
         $resource_id = $this->input->post("resource_id");
         $subresource_id = $this->input->post("subresource_id");
@@ -196,7 +197,7 @@ class FormViaFormScheduleController extends CI_Controller
                 $is_overdue_reminder = 0;
                 $fvf_overdue_reminder_users = null;
             }
-            $update_sc = array("fvf_schedule_users" => implode(',', $fvf_schedule_users_final), "is_overdue_reminder" => $is_overdue_reminder, "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, "schedule_json_data" => $compactJsonData ?? ""); // @maulik@22112024 - ##schedulejsondata for update
+            $update_sc = array("fvf_schedule_users" => implode(',', $fvf_schedule_users_final), "is_overdue_reminder" => $is_overdue_reminder, "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, "schedule_json_data" => $compactJsonData ?? "", "is_allow_previous_day_schedule" => $is_allow_previous_day_schedule ? 1 : 0);
 
             // @kiran@05112025#scheduledayselection
             $update_sc['active_days'] = $active_days_selection ? $active_days_selection : NULL;
@@ -326,6 +327,7 @@ class FormViaFormScheduleController extends CI_Controller
                 "is_allow_once" => $is_allow_once ? 1 : 0,
                 "is_not_planned" => $is_not_planned ? 1 : 0,
                 "is_overdue_reminder" => $is_overdue_reminder ? 1 : 0,
+                "is_allow_previous_day_schedule" => $is_allow_previous_day_schedule ? 1 : 0,
                 "site_id" => $site_id ?? null,
                 "plant_id" => $plant_id ?? null,
                 "area_id" => $area_id ? $area_id : 0,
