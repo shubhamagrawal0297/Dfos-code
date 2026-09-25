@@ -154,6 +154,18 @@ $show_score_column = (is_object($question_information) && isset($question_inform
 										if ($value_q->fvf_main_field_type == 'Radio') :
 											$sum += $value_q->answer_option_value;
 											$score = $value_q->answer_option_value;
+										elseif ($value_q->fvf_main_field_type === 'Scoring' && is_numeric($value_q->answer)) :
+											// @Nilesh@250926##-Scoring answer joins the same section sum as Radio
+											$score = $value_q->answer;
+											$sum += $score;
+										elseif ($value_q->fvf_main_field_type === 'Dropdown' && !empty($value_q->fvf_main_field_option_id)) :
+											$dropdown_option = $this->Sitefunction->fetchData("form_via_form_main_field_options", array("fvf_main_field_option_id" => $value_q->fvf_main_field_option_id), "fvf_main_field_option_value");
+											$dropdown_option = $dropdown_option[0] ?? null;
+											if (is_object($dropdown_option) && is_numeric($dropdown_option->fvf_main_field_option_value)) {
+												// @Nilesh@250926##-Dropdown option value joins the same section sum as Radio
+												$score = $dropdown_option->fvf_main_field_option_value;
+												$sum += $score;
+											}
 										endif;
 
 										//$fvf_max_question_number = $this->FormViaFormReportModel->fvfMainMaxQuestionNumberValue($value_q->fvf_main_field_id);
