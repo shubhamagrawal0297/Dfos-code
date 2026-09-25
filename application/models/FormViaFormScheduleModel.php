@@ -264,18 +264,13 @@ Class FormViaFormScheduleModel extends CI_Model
         if($offset){
             $this->db->limit(50, $offset);
         }
+        $this->applyScheduleOrder('fs');
         $res = $this->db->get();
 
         if(!$res->num_rows() > 0){
             return array();
         }
 
-        //@mitesh@29102025#ScheduleReorder
-        $this->db->order_by('CASE WHEN fs.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
-        $this->db->order_by('fs.schedule_order_no', 'ASC');
-        $this->db->order_by('fs.fvf_schedule_id', 'DESC');
-
-        
         $result = $res->result();
 
         $data = array();
@@ -659,13 +654,7 @@ Class FormViaFormScheduleModel extends CI_Model
 
         $this->db->where("FIND_IN_SET(".$user_id.",sdinter.user_id) !=",0);
 
-        //@mitesh@29102025#ScheduleReorder
-        // $this->db->order_by('sd.schedule_order_no','asc');
-        // $this->db->order_by('sd.fvf_schedule_id','desc');
-
-        $this->db->order_by('CASE WHEN sd.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
-        $this->db->order_by('sd.schedule_order_no', 'ASC');
-        $this->db->order_by('sd.fvf_schedule_id', 'DESC');
+        $this->applyScheduleOrder('sd');
 
 
         // Shift time based condition
@@ -951,13 +940,7 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->where("fs.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fm.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fs.module_id",$arg['module_id']);
-        //@mitesh@29102025#ScheduleReorder
-        // $this->db->order_by("fs.schedule_order_no",'asc');
-        // $this->db->order_by("fs.fvf_schedule_id",'desc');
-
-        $this->db->order_by('CASE WHEN fs.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
-        $this->db->order_by('fs.schedule_order_no', 'ASC');
-        $this->db->order_by('fs.fvf_schedule_id', 'DESC');
+        $this->applyScheduleOrder('fs');
 
 
         // @maulik@28012025 ## frequency_filter
@@ -1421,6 +1404,18 @@ Class FormViaFormScheduleModel extends CI_Model
         return count($numbers) ? implode(',', $numbers) : null;
     }
     //end@kiran@05112025
+
+    private function applyScheduleOrder($alias)
+    {
+        if ($alias !== 'fs' && $alias !== 'sd') {
+            return;
+        }
+
+        $column = $alias . '.schedule_order_no';
+        $this->db->order_by('CASE WHEN ' . $column . ' IS NULL OR ' . $column . ' = 0 THEN 1 ELSE 0 END', 'ASC', FALSE);
+        $this->db->order_by($column, 'ASC');
+        $this->db->order_by($alias . '.fvf_schedule_id', 'DESC');
+    }
 
 }
 
