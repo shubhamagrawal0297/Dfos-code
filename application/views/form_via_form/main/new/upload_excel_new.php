@@ -1338,6 +1338,17 @@ if ($mainform_data->is_secondary == 1) {
         flex: 0 0 auto;
         margin-left: auto;
     }
+    .std-excel-file-error {
+        display: none;
+        margin-top: 8px;
+        color: #b91c1c;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .std-excel-card .pqcs-upload-zone.is-invalid {
+        border-color: #f87171;
+        background: #fef2f2;
+    }
     @media (max-width: 576px) {
         .std-excel-card__footer {
             flex-direction: column;
@@ -2122,6 +2133,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <div class="form-group m-form__group mb-0">
                         <label class="std-excel-file-label" for="standard_excel_input">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
                         <?php pqcs_render_upload_zone('standard_excel_input', 'question_excel_file'); ?>
+                        <div class="std-excel-file-error" role="alert">Please select an Excel file before uploading.</div>
                     </div>
                     <div class="std-excel-card__footer">
                         <!-- @maulik@20092024 - add note -->
@@ -2156,6 +2168,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <div class="form-group mb-0">
                         <label class="std-excel-file-label" for="standard_excel_input_alt">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
                         <?php pqcs_render_upload_zone('standard_excel_input_alt', 'question_excel_file'); ?>
+                        <div class="std-excel-file-error" role="alert">Please select an Excel file before uploading.</div>
                     </div>
                     <div class="std-excel-card__footer">
                         <div class="std-excel-note">
@@ -2591,6 +2604,24 @@ function showSweetAlert(url) {
 
     $(document).on('change', '.pqcs-file-input-hidden', function () {
         updatePqcsFileLabel(this);
+        if (this.files && this.files.length) {
+            var $form = $(this).closest('form[name="uploadform"]');
+            $form.find('.std-excel-file-error').hide();
+            $form.find('.pqcs-upload-zone').removeClass('is-invalid');
+        }
+    });
+
+    /* Standard Excel Upload only: block empty submit without the browser file tooltip. Form action and fields stay the same. */
+    $('#standard_excel_input, #standard_excel_input_alt').removeAttr('required');
+    $(document).on('submit', 'form[name="uploadform"]', function (e) {
+        var input = this.querySelector('input[name="question_excel_file"]');
+        var hasFile = input && input.files && input.files.length > 0;
+        if (hasFile) {
+            return;
+        }
+        e.preventDefault();
+        $(this).find('.pqcs-upload-zone').addClass('is-invalid');
+        $(this).find('.std-excel-file-error').show();
     });
 
     $(document).on('dragenter dragover', '.pqcs-upload-zone', function (e) {
