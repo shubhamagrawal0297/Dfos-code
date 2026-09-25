@@ -30,8 +30,13 @@ $this->load->view("layout/header");
         flex-direction: row;
         align-items: center;
         justify-content: flex-end;
-        margin-bottom: 0;
-        position: static;
+        margin: 0 0 12px;
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        z-index: 2;
+        width: 100%;
     }
 
     .schedule-page .schedule-flash-wrap .sf-flash-banner {
@@ -44,6 +49,9 @@ $this->load->view("layout/header");
         align-items: center;
         gap: 10px;
         flex-shrink: 0;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        width: 100%;
     }
 
     .schedule-status-filter-wrap {
@@ -92,6 +100,9 @@ $this->load->view("layout/header");
 
     .schedule-list-col {
         position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
     }
 
     .schedule-search-input-wrap {
@@ -106,6 +117,7 @@ $this->load->view("layout/header");
         color: #8d98ad;
         font-size: 14px;
         pointer-events: none;
+        z-index: 1;
     }
 
     #schedule_search {
@@ -129,6 +141,8 @@ $this->load->view("layout/header");
         border-radius: 12px;
         padding: 13px;
         overflow: hidden;
+        position: relative;
+        z-index: 1;
     }
 
     .schedule-div {
@@ -152,6 +166,7 @@ $this->load->view("layout/header");
     .schedule-row {
         position: relative;
         padding: 14px 16px;
+        padding-right: 108px;
         border-radius: 12px;
         margin: 0 0 14px 0;
         border: 1px solid #e5e9f4;
@@ -168,6 +183,7 @@ $this->load->view("layout/header");
 
     .schedule-row .schedule-field {
         margin-bottom: 8px;
+        min-width: 0;
     }
 
     .schedule-row .schedule-label {
@@ -197,6 +213,12 @@ $this->load->view("layout/header");
         letter-spacing: .2px;
         text-transform: uppercase;
         color: #fff;
+        z-index: 1;
+        max-width: calc(100% - 24px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        pointer-events: none;
     }
 
     .schedule-actions {
@@ -306,7 +328,7 @@ $this->load->view("layout/header");
     }
 
     .datepicker-inline {
-        z-index: 99 !important;
+        z-index: 1 !important;
     }
 
     #m_datepicker_1 .datepicker-inline {
@@ -401,6 +423,31 @@ $this->load->view("layout/header");
     }
 
     @media (max-width: 991px) {
+        /* Use more horizontal space on mobile/tablet; desktop layout unchanged */
+        .m-body .m-content.schedule-page {
+            padding: 10px 8px;
+        }
+
+        .schedule-page .m-portlet {
+            margin-bottom: 0;
+        }
+
+        .schedule-page .m-portlet__head {
+            padding: 0.75rem 0.85rem;
+        }
+
+        .schedule-page .m-portlet__body.row,
+        .schedule-page .row.m-portlet__body {
+            padding: 0.75rem 0.5rem !important;
+            margin-left: 0;
+            margin-right: 0;
+        }
+
+        .schedule-page .m-portlet__body > [class*="col-"] {
+            padding-left: 6px;
+            padding-right: 6px;
+        }
+
         .schedule-page .m-portlet__head-caption {
             width: 100%;
             display: flex;
@@ -413,14 +460,30 @@ $this->load->view("layout/header");
         }
 
         .schedule-list-search-row {
+            position: relative;
+            top: auto;
+            margin: 0 0 12px;
             width: 100%;
-            justify-content: flex-start;
+            justify-content: stretch;
         }
 
         .schedule-list-toolbar {
             flex-wrap: wrap;
-            justify-content: flex-end;
+            justify-content: stretch;
+            align-items: stretch;
             width: 100%;
+            gap: 8px;
+        }
+
+        .schedule-status-filter-wrap {
+            width: 100%;
+            display: flex;
+        }
+
+        .schedule-status-filter-wrap .schedule-filter-btn {
+            flex: 1 1 0;
+            text-align: center;
+            padding: 7px 12px;
         }
 
         .schedule-search-wrap {
@@ -435,6 +498,59 @@ $this->load->view("layout/header");
 
         .schedule-calendar-panel {
             margin-bottom: 12px;
+            padding: 8px;
+        }
+
+        .schedule-div {
+            padding: 10px;
+        }
+
+        .schedule-row {
+            padding: 12px 12px;
+            padding-right: 12px;
+            padding-top: 40px;
+            margin-bottom: 12px;
+        }
+
+        .schedule-actions {
+            flex-direction: column;
+        }
+
+        .schedule-action-btn {
+            width: 100%;
+            min-width: 0;
+        }
+
+        #m_datepicker_1 .datepicker-inline {
+            width: 100%;
+            min-width: 0;
+        }
+
+        #m_datepicker_1 .datepicker table tr td,
+        #m_datepicker_1 .datepicker table tr th {
+            width: auto;
+            height: 32px;
+            font-size: 13px;
+        }
+
+        #m_datepicker_1 .datepicker-switch {
+            font-size: 18px;
+        }
+    }
+
+    @media (max-width: 575px) {
+        .m-body .m-content.schedule-page {
+            padding: 8px 4px;
+        }
+
+        .schedule-page .m-portlet__body.row,
+        .schedule-page .row.m-portlet__body {
+            padding: 0.6rem 0.25rem !important;
+        }
+
+        .schedule-page .m-portlet__body > [class*="col-"] {
+            padding-left: 4px;
+            padding-right: 4px;
         }
     }
 </style>
