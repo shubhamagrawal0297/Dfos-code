@@ -775,9 +775,12 @@ class FormViaFormScheduleController extends CI_Controller
                     if (!$scheduleData)
                         continue;
 
-                    $schedule_order_no = $worksheet->getCell(Coordinate::stringFromColumnIndex($orderColumn) . $row)->getValue();
-                    if (!$schedule_order_no)
+                    $schedule_order_no = $this->scheduleReorderValue(
+                        $worksheet->getCell(Coordinate::stringFromColumnIndex($orderColumn) . $row)->getValue()
+                    );
+                    if ($schedule_order_no === false) {
                         continue;
+                    }
 
                     $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $schedule_id, ["schedule_order_no" => $schedule_order_no]);
 
@@ -823,6 +826,23 @@ class FormViaFormScheduleController extends CI_Controller
             'idColumn' => 1,
             'orderColumn' => 21,
         );
+    }
+
+    private function scheduleReorderValue($value)
+    {
+        if ($value === null) {
+            return false;
+        }
+        if (is_string($value)) {
+            $value = trim($value);
+        }
+        if ($value === '') {
+            return false;
+        }
+        if (is_numeric($value) && (int) $value === 0) {
+            return null;
+        }
+        return $value;
     }
 
     //@kiran@03112025 - function commented for BUG - While uploading schedule, message should be changed
