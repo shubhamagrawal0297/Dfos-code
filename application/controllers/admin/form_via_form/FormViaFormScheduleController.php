@@ -759,20 +759,23 @@ class FormViaFormScheduleController extends CI_Controller
             $objPHPExcel = IOFactory::load($path);
             $worksheet = $objPHPExcel->getSheet(0);
             $highestRow = $worksheet->getHighestRow();
+            $reorderColumns = $this->scheduleReorderColumns($worksheet);
+            $scheduleIdColumn = $reorderColumns['idColumn'];
+            $orderColumn = $reorderColumns['orderColumn'];
 
             $chunkSize = 2;
-            for ($startRow = 2; $startRow <= $highestRow; $startRow += $chunkSize) {
+            for ($startRow = $reorderColumns['headerRow'] + 1; $startRow <= $highestRow; $startRow += $chunkSize) {
                 $endRow = min($startRow + $chunkSize - 1, $highestRow);
                 for ($row = $startRow; $row <= $endRow; $row++) {
                     //@kiran@22112023
-                    $schedule_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(1) . $row)->getValue();
+                    $schedule_id = $worksheet->getCell(Coordinate::stringFromColumnIndex($scheduleIdColumn) . $row)->getValue();
                     if (!$schedule_id)
                         continue;
                     $scheduleData = $this->Sitefunction->fetchData("form_via_form_schedules", array("fvf_schedule_id" => $schedule_id), "fvf_schedule_id")[0] ?? "";
                     if (!$scheduleData)
                         continue;
 
-                    $schedule_order_no = $worksheet->getCell(Coordinate::stringFromColumnIndex(21) . $row)->getValue();
+                    $schedule_order_no = $worksheet->getCell(Coordinate::stringFromColumnIndex($orderColumn) . $row)->getValue();
                     if (!$schedule_order_no)
                         continue;
 
@@ -787,6 +790,39 @@ class FormViaFormScheduleController extends CI_Controller
         }
 
         redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    private function scheduleReorderColumns($worksheet)
+    {
+        $highestColumn = Coordinate::columnIndexFromString($worksheet->getHighestColumn());
+        $scanUntil = min(10, (int) $worksheet->getHighestRow());
+
+        for ($row = 1; $row <= $scanUntil; $row++) {
+            $idColumn = null;
+            $orderColumn = null;
+            for ($col = 1; $col <= $highestColumn; $col++) {
+                $header = trim((string) $worksheet->getCell(Coordinate::stringFromColumnIndex($col) . $row)->getValue());
+                if (strcasecmp($header, 'Id') === 0) {
+                    $idColumn = $col;
+                }
+                if (strcasecmp($header, 'Schedule Order No') === 0) {
+                    $orderColumn = $col;
+                }
+            }
+            if ($orderColumn !== null) {
+                return array(
+                    'headerRow' => $row,
+                    'idColumn' => $idColumn !== null ? $idColumn : 1,
+                    'orderColumn' => $orderColumn,
+                );
+            }
+        }
+
+        return array(
+            'headerRow' => 1,
+            'idColumn' => 1,
+            'orderColumn' => 21,
+        );
     }
 
     //@kiran@03112025 - function commented for BUG - While uploading schedule, message should be changed
