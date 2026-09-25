@@ -53,7 +53,7 @@
 
         <div class="sf-user-select-card">
             <div class="sf-user-select-card__head">
-                <label class="clone-text mb-0" for="assigned_users_list">Users</label>
+                <label class="clone-text mb-0" for="assigned_users_list">Select User</label>
                 <div class="fm_select_all_user">
                     <div class="m-checkbox-list">
                         <label class="m-checkbox m-checkbox--brand">
