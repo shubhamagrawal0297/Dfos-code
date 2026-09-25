@@ -3,6 +3,12 @@ $this->load->view("layout/header");
 ?>
 <style type="text/css">
     .schedule-page .m-portlet__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        height: auto;
         border-bottom: 1px solid #eef1f7;
         padding: 1rem 1.5rem;
     }
@@ -31,6 +37,11 @@ $this->load->view("layout/header");
         right: auto;
         z-index: 2;
         width: 100%;
+    }
+
+    .schedule-page .schedule-flash-wrap .sf-flash-banner {
+        margin-top: 0;
+        margin-bottom: 16px;
     }
 
     .schedule-list-toolbar {
@@ -246,6 +257,21 @@ $this->load->view("layout/header");
         color: #fff;
     }
 
+    #schedule_user_remark_id.is-invalid {
+        border: 1px solid #f4516c;
+    }
+
+    .schedule-remark-error {
+        display: none;
+        color: #f4516c;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .schedule-remark-error.is-visible {
+        display: block;
+    }
+
     .btn-view-detail {
         background: #16a2b8;
         color: #fff !important;
@@ -429,10 +455,15 @@ $this->load->view("layout/header");
             gap: 10px;
         }
 
+        .schedule-page .m-portlet__head {
+            align-items: flex-start;
+        }
+
         .schedule-list-search-row {
             position: relative;
             top: auto;
             margin: 0 0 12px;
+            width: 100%;
             justify-content: stretch;
         }
 
@@ -536,26 +567,29 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                             <h3 class="m-portlet__head-text">Schedules</h3>
                         </div>
                     </div>
+                    <div class="schedule-list-search-row">
+                        <div class="schedule-list-toolbar">
+                            <div class="schedule-status-filter-wrap">
+                                <button type="button" data-value="1" class="schedule-filter-btn filter-btn-selected">Pending</button>
+                                <button type="button" data-value="2" class="schedule-filter-btn">Completed</button>
+                            </div>
+                            <div class="form-group schedule-search-wrap schedule-search-input-wrap">
+                                <i class="la la-search schedule-search-icon"></i>
+                                <input type="text" class="form-control" id="schedule_search" placeholder="Search by checksheet, plant, area, resource...">
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="row m-portlet__body">
+                    <div class="col-md-12 schedule-flash-wrap">
+                        <?php $this->load->view("layout/flash_messages"); ?>
+                    </div>
                     <div class="col-lg-4 col-md-4">
                         <div class="form-group schedule-calendar-panel">
                             <div class id="m_datepicker_1" style="clear: both;width: 100%;display: flex;"></div>
                         </div>
                     </div>
                     <div class="col-lg-8 col-md-8 schedule-list-col">
-                        <div class="schedule-list-search-row">
-                            <div class="schedule-list-toolbar">
-                                <div class="schedule-status-filter-wrap">
-                                    <button type="button" data-value="1" class="schedule-filter-btn filter-btn-selected">Pending</button>
-                                    <button type="button" data-value="2" class="schedule-filter-btn">Completed</button>
-                                </div>
-                                <div class="form-group schedule-search-wrap schedule-search-input-wrap">
-                                    <i class="la la-search schedule-search-icon"></i>
-                                    <input type="text" class="form-control" id="schedule_search" placeholder="Search by checksheet, plant, area, resource...">
-                                </div>
-                            </div>
-                        </div>
                         <div id="scheduleList" class="schedule-div">
                             <!-- Dynamic-data -->
                         </div>
@@ -580,13 +614,14 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     <div class="remarkAddDiv">
                         <div class="row">
                             <div class="col-md-12">
-                                <form action="<?= site_url(); ?>admin/web/formviaform/schedule/remarkstore" method="post">
+                                <form id="schedule_remark_form" action="<?= site_url(); ?>admin/web/formviaform/schedule/remarkstore" method="post" onsubmit="return requireScheduleRemark(this)">
                                     <input type="hidden" name="fvf_schedule_id" value="" class="fvf_schedule_id_cls">
                                     <input type="hidden" name="created_on" id="schedule_created_on_id" value="">
                                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                                     <div class="form-group">
                                         <label>Remark</label>
                                         <textarea class="form-control" name="schedule_user_remark" id="schedule_user_remark_id" placeholder="Remark"></textarea>
+                                        <div class="schedule-remark-error">Remark is mandatory.</div>
                                     </div>
                                     <div class="form-group">
                                         <button type="submit" class="btn btn-primary">Submit</button>
@@ -724,6 +759,9 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         } else {
                             audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
                         }
+                        if (value.fvf_schedule_interval_id) {
+                            audit_url += "&fvf_schedule_interval_id=" + value.fvf_schedule_interval_id;
+                        }
                     }
                     //end@kiran@26082026
 
@@ -860,12 +898,43 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
         return `${year}-${month}-${day}`;
     }
 
+    function clearScheduleRemarkError() {
+        $("#schedule_user_remark_id").removeClass("is-invalid");
+        $(".schedule-remark-error").removeClass("is-visible");
+    }
+
+    function requireScheduleRemark(form) {
+        var remarkEl = form.schedule_user_remark;
+        if (!remarkEl) {
+            return true;
+        }
+        if (remarkEl.value.trim() === "") {
+            remarkEl.classList.add("is-invalid");
+            var errorEl = form.querySelector(".schedule-remark-error");
+            if (errorEl) {
+                errorEl.classList.add("is-visible");
+            }
+            remarkEl.focus();
+            return false;
+        }
+        clearScheduleRemarkError();
+        return true;
+    }
+
     function loadRemarkModel(schedule_id) {
         $(".fvf_schedule_id_cls").val(schedule_id);
         $(".referenceID").html(schedule_id);
         $("#schedule_created_on_id").val(getSelectedScheduleDate());
+        $("#schedule_user_remark_id").val("");
+        clearScheduleRemarkError();
         $("#add_remark_model").modal('toggle');
     }
+
+    $("#schedule_user_remark_id").on("input", function() {
+        if (this.value.trim() !== "") {
+            clearScheduleRemarkError();
+        }
+    });
 
     // Debounce search input
     let timer;

@@ -346,6 +346,7 @@ class FormViaFormWebController extends CI_Controller
         $form_unique_number = $this->input->get("form_unique_number");
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
         $fvf_schedule_id = $this->input->get("fvf_schedule_id"); //#vipin@07feb2024
+        $fvf_schedule_interval_id = $this->input->get("fvf_schedule_interval_id"); //@kiran@22092026
 
         //@kiran@23052024#informationForm
         $is_informationform = $this->input->get('is_informationform');
@@ -362,6 +363,7 @@ class FormViaFormWebController extends CI_Controller
         $data['form_unique_number'] = $form_unique_number;
         $data['linked_mainaudit_id'] = $linked_mainaudit_id; //@kiran@13-6-23
         $data['fvf_schedule_id'] = $fvf_schedule_id;
+        $data['fvf_schedule_interval_id'] = $fvf_schedule_interval_id;
         //vipin@11Apr2024
         $data['redirect'] = $redirect;
         // echo "<pre>";print_r($data['sectionlist']);die;
@@ -2207,7 +2209,10 @@ class FormViaFormWebController extends CI_Controller
                 $post_data['created_on'] = $created_on;
             }
             $url = site_url() . "api/v2/formviaform/schedule/remarkstore";
-            $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
+            $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, true);
+            if (is_object($api_response) && isset($api_response->status) && $api_response->status === 'success') {
+                $this->session->set_flashdata('success', 'Remark added successfully.');
+            }
             redirect($_SERVER['HTTP_REFERER']);
         }
 

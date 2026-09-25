@@ -107,6 +107,7 @@ class FormViaFormScheduleController extends CI_Controller
         $is_allow_once = $this->input->post("is_allow_once");
         $is_not_planned = $this->input->post("is_not_planned");
         $is_overdue_reminder = $this->input->post("is_overdue_reminder");
+        $is_allow_previous_day_schedule = $this->input->post("is_allow_previous_day_schedule");
         $area_id = $this->input->post("area_id");
         $resource_id = $this->input->post("resource_id");
         $subresource_id = $this->input->post("subresource_id");
@@ -198,7 +199,7 @@ class FormViaFormScheduleController extends CI_Controller
                 $is_overdue_reminder = 0;
                 $fvf_overdue_reminder_users = null;
             }
-            $update_sc = array("fvf_schedule_users" => implode(',', $fvf_schedule_users_final), "is_overdue_reminder" => $is_overdue_reminder, "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, "schedule_json_data" => $compactJsonData ?? ""); // @maulik@22112024 - ##schedulejsondata for update
+            $update_sc = array("fvf_schedule_users" => implode(',', $fvf_schedule_users_final), "is_overdue_reminder" => $is_overdue_reminder, "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, "schedule_json_data" => $compactJsonData ?? "", "is_allow_previous_day_schedule" => $is_allow_previous_day_schedule ? 1 : 0);
 
             // @kiran@05112025#scheduledayselection
             $update_sc['active_days'] = $active_days_selection ? $active_days_selection : NULL;
@@ -306,6 +307,23 @@ class FormViaFormScheduleController extends CI_Controller
 
             $fvf_schedule_users = implode(',', $fvf_schedule_users_final);
 
+            $frequencyDaysToSave = $this->scheduleFrequencyForSave($fvf_schedule_frequency_days, true, false);
+            if ($fvf_schedule_frequency === 'Custom' && $frequencyDaysToSave === false) {
+                $this->rejectScheduleFrequencyInput('Frequency Days must be a positive number.', $is_ajax_edit);
+            }
+            if ($frequencyDaysToSave === false) {
+                $frequencyDaysToSave = '';
+            }
+
+            $dailyEmptyDefault = $fvf_schedule_frequency_daily === null ? 1 : false;
+            $frequencyDailyToSave = $this->scheduleFrequencyForSave($fvf_schedule_frequency_daily, true, $dailyEmptyDefault);
+            if ($fvf_schedule_frequency === 'Daily' && $frequencyDailyToSave === false) {
+                $this->rejectScheduleFrequencyInput('Frequency Daily must be a positive number.', $is_ajax_edit);
+            }
+            if ($frequencyDailyToSave === false) {
+                $frequencyDailyToSave = '';
+            }
+
             if ($area_id) {
                 $area_data = $this->Sitefunction->fetchData("departments", array("department_id" => $area_id ?? 0), "plant_id")[0] ?? "";
                 $plant_data = $this->Sitefunction->fetchData("plants", array("plant_id" => $area_data->plant_id ?? 0), "plant_id,site_id")[0] ?? "";
@@ -324,17 +342,18 @@ class FormViaFormScheduleController extends CI_Controller
                 "fvf_schedule_frequency" => $fvf_schedule_frequency,
                 "fvf_schedule_startdate" => $fvf_schedule_startdate,
                 "fvf_schedule_enddate" => $fvf_schedule_enddate,
-                "fvf_schedule_frequency_days" => $fvf_schedule_frequency_days,
+                "fvf_schedule_frequency_days" => $frequencyDaysToSave,
                 "is_allow_once" => $is_allow_once ? 1 : 0,
                 "is_not_planned" => $is_not_planned ? 1 : 0,
                 "is_overdue_reminder" => $is_overdue_reminder ? 1 : 0,
+                "is_allow_previous_day_schedule" => $is_allow_previous_day_schedule ? 1 : 0,
                 "site_id" => $site_id ?? null,
                 "plant_id" => $plant_id ?? null,
                 "area_id" => $area_id ? $area_id : 0,
                 "shift_id" => $shift_id ?? 0,
                 "resource_id" => $resource_id ? $resource_id : 0,
                 "subresource_id" => $subresource_id ? $subresource_id : 0,
-                "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1,
+                "fvf_schedule_frequency_daily" => $frequencyDailyToSave,
                 //@maulik@12072024 - schedule description
                 "schedule_description" => $schedule_description ?? "",
                 "schedule_json_data" => $compactJsonData ?? "", // @maulik@22112024 - ##schedulejsondata
@@ -1015,6 +1034,18 @@ class FormViaFormScheduleController extends CI_Controller
                     $plant_id = $plant_data->plant_id;
 
                     $frequency_days = $frequency_days ? $frequency_days : 1;
+                    $frequency_days = $this->scheduleFrequencyForSave($frequency_days, trim((string)$frequency) === 'Custom', 1);
+                    if ($frequency_days === false) {
+                        $this->session->set_flashdata('error', 'Frequency Days must be a positive number.');
+                        redirect($_SERVER['HTTP_REFERER']);
+                        exit;
+                    }
+                    $frequency_daily = $this->scheduleFrequencyForSave($frequency_daily, trim((string)$frequency) === 'Daily', '');
+                    if ($frequency_daily === false) {
+                        $this->session->set_flashdata('error', 'Frequency Daily must be a positive number.');
+                        redirect($_SERVER['HTTP_REFERER']);
+                        exit;
+                    }
 
                     // @maulik@27022025 - ## start date can not be older then today's date
                     if (strtotime($start_date) < strtotime(date('Y-m-d'))) {
@@ -1518,6 +1549,16 @@ class FormViaFormScheduleController extends CI_Controller
                         //end@kiran@24022026
 
                         $frequency_days = $frequency_days ? $frequency_days : 1;
+                        $frequency_days = $this->scheduleFrequencyForSave($frequency_days, trim((string)$frequency) === 'Custom', 1);
+                        if ($frequency_days === false) {
+                            $this->db->trans_rollback();
+                            throw new Exception("Row $row: Frequency Days must be a positive number.");
+                        }
+                        $frequency_daily = $this->scheduleFrequencyForSave($frequency_daily, trim((string)$frequency) === 'Daily', '');
+                        if ($frequency_daily === false) {
+                            $this->db->trans_rollback();
+                            throw new Exception("Row $row: Frequency Daily must be a positive number.");
+                        }
 
                         // @maulik@27022025 - ## start date can not be older then today's date
                         if (strtotime($start_date) < strtotime(date('Y-m-d'))) {
@@ -1839,5 +1880,46 @@ class FormViaFormScheduleController extends CI_Controller
         }
 
         return false;
+    }
+
+    private function schedulePositiveNumber($value)
+    {
+        $value = trim((string)$value);
+        if ($value === '' || !is_numeric($value)) {
+            return null;
+        }
+
+        $number = (float)$value;
+        if ($number < 1 || floor($number) != $number) {
+            return null;
+        }
+
+        return (int)$number;
+    }
+
+    private function scheduleFrequencyForSave($value, $rejectInvalidText, $emptyDefault)
+    {
+        $trimmed = trim((string)$value);
+        if ($trimmed === '') {
+            return $emptyDefault;
+        }
+
+        $number = $this->schedulePositiveNumber($trimmed);
+        if ($number === null) {
+            return $rejectInvalidText ? false : $emptyDefault;
+        }
+
+        return $number;
+    }
+
+    private function rejectScheduleFrequencyInput($message, $isAjaxEdit)
+    {
+        if ($isAjaxEdit) {
+            echo json_encode(array("message" => $message, "status" => 0));
+            die();
+        }
+
+        $this->session->set_flashdata('error', $message);
+        redirect($_SERVER['HTTP_REFERER']);
     }
 }

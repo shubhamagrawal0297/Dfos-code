@@ -674,10 +674,7 @@ Class FormViaFormScheduleModel extends CI_Model
         $currentDate = $date;
         $todayDate = date('Y-m-d');
         
-        //@kiran@27082026#schedulecalendar - 450392 - Show schedule on basis of shift timing in Calendar - API Add shift time logic
-        $yesterdayDate = date('Y-m-d', strtotime('-1 day')); 
-        $isThewholetruthSite = strpos(base_url(), '/thewholetruth/') !== false;
-        //end@kiran@27082026#schedulecalendar
+        $yesterdayDate = date('Y-m-d', strtotime('-1 day'));
 
         //@kiran@01072025 - 389042 - Show schedule on basis of shift timing in Calendar - API Add shift time logic
         // Also match working_days column of tbl_shift table
@@ -781,6 +778,7 @@ Class FormViaFormScheduleModel extends CI_Model
             $return_response = array(
                 "fvf_schedule_id"=>$scheduledata->fvf_schedule_id,
                 "interval_id"=>$scheduledata->id,
+                "fvf_schedule_interval_id"=>$scheduledata->id, //@kiran@22092026 - This is the interval ID for the schedule. This will be used to identify the interval for the schedule. pass same parameter in submit api
                 "form_name"=>$scheduledata->form_name,
                 "is_section_wise_audit"=>$form_data->is_section_wise_audit ?? "0",
                 "is_section_shift_audit"=>$form_data->is_section_shift_audit,
@@ -875,9 +873,9 @@ Class FormViaFormScheduleModel extends CI_Model
             }
             //end@kiran@19082025
 
-            //@kiran@26082026 - Schedule Calendar: API flag to control Start Audit button visibility (Pending on today OR daily completed with remaining audits) - special logic for TheWholeTruth site
+            //@kiran@26082026 - Schedule Calendar: API flag to control Start Audit button visibility (Pending on today OR daily completed with remaining audits)
             $isPendingAllowedDate = ($date == $todayDate);
-            if ($isThewholetruthSite) {
+            if (!empty($scheduledata->is_allow_previous_day_schedule)) {
                 $isPendingAllowedDate = ($date == $todayDate || $date == $yesterdayDate);
             }
             $return_response['show_start_audit_btn'] = 0;
@@ -1027,6 +1025,8 @@ Class FormViaFormScheduleModel extends CI_Model
             $value->is_allow_once_name = $value->is_allow_once ? "Yes" : "No";
             $value->is_not_planned = $value->is_not_planned ? "Yes" : "No";
 
+            $value->fvf_schedule_frequency_days = htmlspecialchars((string)$value->fvf_schedule_frequency_days, ENT_QUOTES, 'UTF-8');
+            $value->fvf_schedule_frequency_daily = htmlspecialchars((string)$value->fvf_schedule_frequency_daily, ENT_QUOTES, 'UTF-8');
             $value->fvf_schedule_frequency_name = $value->fvf_schedule_frequency == 'Custom' ? $value->fvf_schedule_frequency." - (".$value->fvf_schedule_frequency_days." Days)" : $value->fvf_schedule_frequency;
             
             //@kiran@10112025#scheduledayselection - 397874
@@ -1161,20 +1161,42 @@ Class FormViaFormScheduleModel extends CI_Model
         endforeach;
     }
     public function updateScheduleIntervalStatus($arg){
-        $this->db->select("id");
-        $this->db->where("FIND_IN_SET(".$arg['user_id'].",user_id) !=",0);
-        $this->db->where("('".$arg['date']."' BETWEEN startdate AND enddate)");
-        $this->db->where("fvf_schedule_id",$arg['fvf_schedule_id']);
-        $res = $this->db->get("form_via_form_schedule_intervals");
-        if (!$res->num_rows() > 0){
+        $interval = $this->getScheduleIntervalForStatusUpdate($arg);
+        if (!$interval) {
             return false;
         }
-        $data = $res->row();
-        $upd = array("audit_id"=>$arg['audit_id']);
-        $this->Sitefunction->updateData("form_via_form_schedule_intervals","id",$data->id,$upd);
-        //@kiran added for refrence intervals table pkey id
-        $update_adt = array("fvf_schedule_interval_id"=>$data->id);
-        $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$arg['audit_id'],$update_adt);
+
+        $this->Sitefunction->updateData(
+            "form_via_form_schedule_intervals",
+            "id",
+            $interval->id,
+            array("audit_id" => $arg['audit_id'])
+        );
+        $this->Sitefunction->updateData(
+            "form_via_form_main_audits",
+            "fvf_main_audit_id",
+            $arg['audit_id'],
+            array("fvf_schedule_interval_id" => $interval->id)
+        );
+
+        return true;
+    }
+
+    private function getScheduleIntervalForStatusUpdate($arg){
+        $intervalId = !empty($arg['fvf_schedule_interval_id']) ? (int) $arg['fvf_schedule_interval_id'] : 0;
+        if ($intervalId > 0) {
+            return $this->db->select("id")
+                ->where("id", $intervalId)
+                ->get("form_via_form_schedule_intervals")
+                ->row();
+        }
+
+        $this->db->select("id");
+        $this->db->where("FIND_IN_SET(".(int) $arg['user_id'].",user_id) !=", 0);
+        $this->db->where("('".$arg['date']."' BETWEEN startdate AND enddate)");
+        $this->db->where("fvf_schedule_id", $arg['fvf_schedule_id']);
+
+        return $this->db->get("form_via_form_schedule_intervals")->row();
     }
     /* end */
 
