@@ -275,7 +275,7 @@ class UrlAccessModel extends CI_Model
         $this->load->model('FormViaFormMainModel');
 
         // 1️⃣ Get requested form
-        $form = $this->db->select('fvf_main_form_id,linked_main_form,clone_reference_id')
+        $form = $this->db->select('fvf_main_form_id,linked_main_form,clone_reference_id,company_id,deleted_at')
             ->where('fvf_main_form_id', (int)$form_id)
             ->limit(1)
             ->get('form_via_form_main_forms')
@@ -285,6 +285,8 @@ class UrlAccessModel extends CI_Model
             exit;
         }
 
+        $this->redirectSoftDeletedWorkflow($form);
+
         // 2️⃣ Determine main form ID
         if($form->clone_reference_id){
             $main_form_id = $form->clone_reference_id;
@@ -292,6 +294,15 @@ class UrlAccessModel extends CI_Model
             $main_form_id = $form->linked_main_form;
         }else{
             $main_form_id = $form->fvf_main_form_id;
+        }
+
+        if ((int)$main_form_id !== (int)$form->fvf_main_form_id) {
+            $mainForm = $this->db->select('company_id,deleted_at')
+                ->where('fvf_main_form_id', (int)$main_form_id)
+                ->limit(1)
+                ->get('form_via_form_main_forms')
+                ->row();
+            $this->redirectSoftDeletedWorkflow($mainForm);
         }
 
         // 3️⃣ Build permission array (same as listing)
@@ -322,6 +333,32 @@ class UrlAccessModel extends CI_Model
         }
 
         return $form;
+    }
+
+    private function redirectSoftDeletedWorkflow($form)
+    {
+        if (!$this->isSoftDeletedWorkflow($form)) {
+            return;
+        }
+
+        $companyData = $this->session->userdata('company_data');
+        $companyId = is_array($companyData) ? ($companyData['company_id'] ?? 0) : 0;
+        if ((int)$form->company_id !== (int)$companyId) {
+            return;
+        }
+
+        $this->session->set_flashdata('error', 'This workflow is no longer accessible.');
+        redirect('admin/formviaform/gui/flow');
+    }
+
+    private function isSoftDeletedWorkflow($form)
+    {
+        if (!$form || !isset($form->deleted_at)) {
+            return false;
+        }
+
+        $deletedAt = (string)$form->deleted_at;
+        return $deletedAt !== '' && $deletedAt !== '0000-00-00 00:00:00';
     }
 
     /**
