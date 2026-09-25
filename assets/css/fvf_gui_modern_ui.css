@@ -1119,6 +1119,18 @@
     margin-bottom: 0;
 }
 
+.sf-user-select-error {
+    display: none;
+    margin-top: 8px;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sf-user-select-card.is-invalid {
+    border-color: #f87171;
+}
+
 .sf-user-filter-card.is-select2-open {
     z-index: 4;
 }
