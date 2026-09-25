@@ -174,6 +174,14 @@
       .join('\n\n');
   };
 
+  const fillBotDescriptionFromPrompt = () => {
+    const description = document.getElementById('api_description');
+    if (!description) {
+      return;
+    }
+    description.value = String(prompt.value || '').trim();
+  };
+
   const addNoteList = (title, values) => {
     const heading = document.createElement('strong');
     heading.textContent = title;
@@ -273,6 +281,7 @@
 
   useCode.addEventListener('click', () => {
     if (DAG_EDITOR_SETTER(collectCode()) === true) {
+      fillBotDescriptionFromPrompt();
       status.textContent = '';
       return;
     }

@@ -11,6 +11,65 @@ if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.
     }
 }
 $isBotEdit = isset($edit_data) && !empty($edit_data);
+
+if (!function_exists('formatBotApiDateTime')) {
+    function formatBotApiDateTime($datetime)
+    {
+        if (empty($datetime) || $datetime === '0000-00-00 00:00:00') {
+            return '';
+        }
+
+        return date('d M, Y', strtotime($datetime)) . ' | ' . date('h:i A', strtotime($datetime));
+    }
+}
+
+if (!function_exists('botRunDropdownActions')) {
+    function botRunDropdownActions($runStatus)
+    {
+        $status = (int) $runStatus;
+        if ($status === 1) {
+            return [[
+                'title' => 'Refresh',
+                'class' => 'refresh_dag',
+                'icon' => 'refresh_icon.svg',
+                'target' => '',
+            ]];
+        }
+        if ($status < 2) {
+            return [];
+        }
+
+        return [
+            [
+                'title' => 'Play',
+                'class' => 'play_dag changeBotState',
+                'icon' => 'play_icon.svg',
+                'target' => '2',
+            ],
+            [
+                'title' => 'Pause',
+                'class' => 'pause_dag changeBotState',
+                'icon' => 'pause_icon.svg',
+                'target' => '3',
+            ],
+        ];
+    }
+}
+
+if (!function_exists('botRunStatusBadge')) {
+    function botRunStatusBadge($runStatus)
+    {
+        $status = (int) $runStatus;
+        if ($status === 2 || $status === 4) {
+            return ['label' => 'Running', 'class' => 'bot-run-status bot-run-status--running'];
+        }
+        if ($status === 3) {
+            return ['label' => 'Paused', 'class' => 'bot-run-status bot-run-status--paused'];
+        }
+
+        return null;
+    }
+}
 ?>
 <?php $this->load->view("layout/header"); ?>
 
@@ -21,8 +80,14 @@ $isBotEdit = isset($edit_data) && !empty($edit_data);
     #sample_1 th:nth-child(1) {
         min-width: 50px;
     }
-    #sample_1 th:nth-child(2) {
-        min-width: 200px;
+    #sample_1 th.bot-name-cell,
+    #sample_1 td.bot-name-cell {
+        width: 140px;
+        min-width: 140px;
+        max-width: 140px;
+        white-space: normal !important;
+        word-break: break-word;
+        overflow-wrap: anywhere;
     }
 
     #sample_1 th:nth-child(4) {
@@ -59,11 +124,26 @@ $isBotEdit = isset($edit_data) && !empty($edit_data);
     td:nth-child(1), th:nth-child(1) {
         min-width: 85px;
     }
-    td:nth-child(2), th:nth-child(2) {
-        max-width: 100px !important;
-        min-width: 100px !important;
-    }
     .gray-color { width: 90px !important;}
+    .bot-run-status {
+        display: inline-block;
+        border: none;
+        border-radius: 8px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: default;
+    }
+    .bot-run-status--running {
+        color: #15803D;
+        background-color: #DCFCE7;
+    }
+    .bot-run-status--paused {
+        color: #C2410C;
+        background-color: #FFEDD5;
+    }
 
     /* #sample_1.dataTable tbody td {
         word-wrap: break-word;
@@ -233,11 +313,11 @@ $isBotEdit = isset($edit_data) && !empty($edit_data);
                 <thead>
                     <tr>
                         <th>Action</th>
-                        <th>Status</th>
-                        <th>Name</th>
+                        <th class="bot-name-cell">Name</th>
                         <th>Descrption</th>
-                        <th>Dag run id</th>
                         <th>Type</th>
+                        <th>Created At</th>
+                        <th>Updated At</th>
                         <th>Copy URL</th>
                     </tr>
                 </thead>
@@ -265,25 +345,27 @@ $isBotEdit = isset($edit_data) && !empty($edit_data);
                                     <?php if( in_array($value->run_status, [2,3,4]) ) { ?>
                                     <a title="Log" class="dropdown-item" target="_blank" href="<?= $burl;?>dags/<?= $fileName;?>/grid" ><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit" class="ml-0"> Logs </a>
                                     <?php } ?>
+                                    <?php foreach (botRunDropdownActions($value->run_status) as $runControl) { ?>
+                                    <a title="<?= htmlspecialchars($runControl['title'], ENT_QUOTES, 'UTF-8'); ?>" href="javascript:void(0)" class="dropdown-item <?= htmlspecialchars($runControl['class'], ENT_QUOTES, 'UTF-8'); ?>" rel="<?=$value->dag_run_id?>"<?php if ($runControl['target'] !== '') { ?> data-status="<?= htmlspecialchars($runControl['target'], ENT_QUOTES, 'UTF-8'); ?>"<?php } ?>>
+                                        <img src="<?= site_url(); ?>assets/image_used/<?= htmlspecialchars($runControl['icon'], ENT_QUOTES, 'UTF-8'); ?>" alt="<?= htmlspecialchars($runControl['title'], ENT_QUOTES, 'UTF-8'); ?>" class="ml-0">
+                                        <?= htmlspecialchars($runControl['title'], ENT_QUOTES, 'UTF-8'); ?>
+                                    </a>
+                                    <?php } ?>
                                 </div>
                             </div>
-                            <?php if($value->run_status >= 1) { ?>
-                            <a title="<?= $value->run_status == 1 ? 'Refresh' : ($value->run_status == 2 ? 'Pause' : ($value->run_status == 3 ? 'Play' : 'Active') ) ?>" href="javascript:void(0)" class="<?= $value->run_status == 1 ? 'refresh_dag' : ($value->run_status == 2 ? 'pause_dag changeBotState' : ($value->run_status == 3 ? 'play_dag changeBotState' : 'play_dag changeBotState') ) ?>" style="display: inline-block;" rel="<?=$value->dag_run_id?>" data-status="<?= $value->run_status; ?>">
-                                <img src="<?= site_url(); ?>assets/image_used/<?= $value->run_status == 1 ? 'refresh_icon.svg' : ($value->run_status == 2 ? 'pause_icon.svg' : ($value->run_status == 3 ? 'play_icon.svg' : 'play_icon.svg') ) ?>"> 
-                            </a>
+                            <?php
+                                $statusBadge = botRunStatusBadge($value->run_status);
+                                if ($statusBadge) {
+                            ?>
+                            <span class="<?= htmlspecialchars($statusBadge['class'], ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars($statusBadge['label'], ENT_QUOTES, 'UTF-8'); ?></span>
                             <?php } ?>
                             </div>
                         </td>
-                        <td>
-                            <?php if($value->run_status) { ?>
-                            <button type="button" class="btn btn-status <?= $value->run_status == 1 ? 'gray-color' : ($value->run_status == 2 ? 'active-color' : ($value->run_status == 3 ? 'stopped-color' : 'active-color')) ?> "><?= $value->run_status == 1 ? 'In Process' : ($value->run_status == 2 ? 'Playing' : ($value->run_status == 3 ? 'Paused' : 'Active')) ?></button>
-                            <?php } ?>
-                            
-                        </td>
-                        <td><?=$fileName;?></td>
+                        <td class="bot-name-cell"><?=$fileName;?></td>
                         <td><?=$value->description;?></td>
-                        <td><?= $value->dag_run_id; ?></td>
                         <td><?= $value->bot_type; ?></td>
+                        <td><?= formatBotApiDateTime(isset($value->created_at) ? $value->created_at : ''); ?></td>
+                        <td><?= formatBotApiDateTime(isset($value->updated_at) ? $value->updated_at : ''); ?></td>
                         <td>
                             <button type="button" class="btn btn-sm btn-secondary copy-api-url-btn"
                                 data-url="<?= htmlspecialchars($burl . 'api/v1/dags/'.$fileName.'/dagRuns', ENT_QUOTES, 'UTF-8'); ?>"
@@ -422,13 +504,14 @@ $isBotEdit = isset($edit_data) && !empty($edit_data);
         this.submit(); // Proceed with form submission
     });
 </script>
-<script src="<?= site_url('assets/js/dag-code-generator.js'); ?>?v=20260924csrf"></script>
+<script src="<?= site_url('assets/js/dag-code-generator.js'); ?>?v=20260924desc"></script>
 <script type="text/javascript">
     
     // end@maulik#
     $('#sample_1').dataTable({
         "bSort": false,
         "ordering": false,
+        autoWidth: false,
         order: [],
         dom: 'fBrtlip',
         stateSave: true,
@@ -455,6 +538,10 @@ $isBotEdit = isset($edit_data) && !empty($edit_data);
         aoColumnDefs: [{
             bSortable: false,
             aTargets: [-1]
+        }, {
+            aTargets: [1],
+            sWidth: '140px',
+            sClass: 'bot-name-cell'
         }]
     });
 </script>
@@ -524,7 +611,6 @@ $isBotEdit = isset($edit_data) && !empty($edit_data);
     $(document).on('click', '.changeBotState', function() {
         var dag_id = $(this).attr("rel");
         var status = $(this).data("status");
-        status = status == 2 ? 3 : 2; // Toggle status between 2 and 3
         
         if(typeof dag_id !='undefined'){
             $.ajax({
