@@ -217,7 +217,7 @@ class FormAuditControllerApi extends REST_Controller
             endif;
 
             $pagelimit = 10;
-            $arg = (object) array("user_id" => $user_id, "module_id" => $module_id, "company_id" => $decodedToken->company_id, "user_role" => $decodedToken->user_role, "filter_search" => $filter_search, "offset" => $offset, "pagelimit" => $pagelimit, "activity_type" => $activity_type, "filter_json" => $filter_json, "general_search" => $general_search ? trim($general_search) : '', "user_admin_modules" => $decodedToken->user_admin_modules, "api_version" => $decodedToken->api_version);
+            $arg = (object) array("user_id" => $user_id, "module_id" => $module_id, "company_id" => $decodedToken->company_id, "user_role" => $decodedToken->user_role, "filter_search" => $filter_search, "offset" => $offset, "pagelimit" => $pagelimit, "activity_type" => $activity_type, "filter_json" => $filter_json, "general_search" => $general_search ? trim($general_search) : '', "user_admin_modules" => $decodedToken->user_admin_modules, "api_version" => $decodedToken->api_version, "platform_type" => isset($decodedToken->platform_type) ? $decodedToken->platform_type : getHeaderDataByName("platform_type")); //@mitesh@28092026#webDraftListApiVersion
             $audits = $this->Form_audit_model->auditsListApi($arg);
             if (!$audits):
                 $response = [

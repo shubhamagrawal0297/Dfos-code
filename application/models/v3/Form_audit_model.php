@@ -520,7 +520,7 @@ class Form_audit_model extends CI_Model
 
             //@kiran@05082024#saveasdraftapikiran - Hide draft audit if the draft audit was performed from an API version less than 7. and is_draft_answer = 1 in answers table
             // Hide draft audits created from API version < 7
-            if ($arg->api_version < 7):
+            if ($this->shouldHideLegacyQuestionLevelDrafts($arg)):
                 $this->db->where("NOT EXISTS (SELECT 1 FROM form_via_form_main_audit_answers WHERE is_draft_answer = 1 AND fvf_main_audit_id = a.fvf_main_audit_id)");
             endif;
         endif;
@@ -555,6 +555,20 @@ class Form_audit_model extends CI_Model
 
         return $res->result();
     }
+
+    //@mitesh@28092026#webDraftListApiVersion - Same hide rule as api_version < 7; web (platform 1) always supports question-level drafts
+    private function shouldHideLegacyQuestionLevelDrafts($arg)
+    {
+        $platformType = isset($arg->platform_type) ? (int) $arg->platform_type : 0;
+        if ($platformType === 1) {
+            return false;
+        }
+        $apiVersion = (isset($arg->api_version) && is_numeric($arg->api_version))
+            ? (int) $arg->api_version
+            : 0;
+        return $apiVersion < 7;
+    }
+
     function applyActivityAdvancedFilter($filter_json, $activity_type = null, $general_search = '', $module_id = 0)
     {
         $filter_json_ex = ($filter_json && ($filter_json = json_decode($filter_json))) ? $filter_json : null;
