@@ -993,8 +993,10 @@ if (!function_exists('ttTransferUserLabel')) {
             destroyPreviewInfoPopovers();
             $preview.html(html);
             initPreviewInfoPopovers();
-            previewReady = true;
-            $submit.prop('disabled', false);
+            //@mitesh@28092026#TaskTransferEmptyDisable - Enable Transfer only when preview has records
+            var totalCount = parseInt(res.total_count, 10) || 0;
+            previewReady = totalCount > 0;
+            $submit.prop('disabled', totalCount < 1);
         }).fail(function () {
             previewReady = false;
             $preview.html('<div class="tt-preview__title">Unable to count records. Please try again.</div>');
