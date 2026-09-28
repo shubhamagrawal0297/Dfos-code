@@ -683,6 +683,21 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
                     <!-- end@kiran -->
 
+                    <!-- //@mitesh@21092026#ShowUiNumberInActivity -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning ">
+                            <label>
+                                <input type="checkbox" name="show_ui_number_in_activity" <?= isset($mainform_data->show_ui_number_in_activity) && $mainform_data->show_ui_number_in_activity == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Show UI Number in Activity</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="When enabled, the checksheet Unique Number (UI No from Manage Control) is shown next to the form name on Activity list and Activity detail screens as Form name (UI Number).">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <!-- end@mitesh@21092026#ShowUiNumberInActivity -->
+
                     <!-- //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user -->
                     <?php if($mainform_data->is_secondary == 1):?>
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">

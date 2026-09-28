@@ -53,7 +53,7 @@
 
         <div class="sf-user-select-card">
             <div class="sf-user-select-card__head">
-                <label class="clone-text mb-0" for="assigned_users_list">Users</label>
+                <label class="clone-text mb-0" for="assigned_users_list">Select User</label>
                 <div class="fm_select_all_user">
                     <div class="m-checkbox-list">
                         <label class="m-checkbox m-checkbox--brand">
@@ -64,8 +64,7 @@
                     </div>
                 </div>
             </div>
-            <!-- //@mitesh@30042026#BulkAddRemoveFormUsers - added required attribute -->
-            <select class="form-control m-select2 assigned_users_list" id="assigned_users_list" name="assigned_users_list[]" multiple style="width: 100%;" required>
+            <select class="form-control m-select2 assigned_users_list" id="assigned_users_list" name="assigned_users_list[]" multiple style="width: 100%;">
                 <?php
                 foreach ($user_list as $key => $value) { 
                     $selected = (is_array($active_users) && in_array($value->user_id, $active_users)) ? "selected" : "";
@@ -76,6 +75,7 @@
                     <option value="<?=$value->user_id;?>" data-designation="<?=$value->user_designation?>" data-department="<?=$value->department?>" <?=$selected;?> ><?=$value->name;?></option>
                 <?php } ?>
             </select>
+            <div class="sf-user-select-error" role="alert">Please select at least one user from the list.</div>
         </div>
     </div>
     <div class="m-portlet__foot m-portlet__foot--fit">
@@ -234,9 +234,35 @@
         });
     });
 
+    function sfUserAssignHasSelection($form) {
+        var selectedUsers = $form.find('#assigned_users_list').val();
+        return selectedUsers && selectedUsers.length > 0;
+    }
+
+    function sfUserAssignClearError($form) {
+        $form.find('.sf-user-select-error').hide();
+        $form.find('.sf-user-select-card').removeClass('is-invalid');
+    }
+
+    $(document).off('change.sfUserAssign', '#assigned_users_list').on('change.sfUserAssign', '#assigned_users_list', function() {
+        var $form = $(this).closest('.sf-user-assign-form');
+        if (sfUserAssignHasSelection($form)) {
+            sfUserAssignClearError($form);
+        }
+    });
+
     $('.sf-user-assign-form').off('submit.sfUserAssign').on('submit.sfUserAssign', function(e) {
         var $form = $(this);
         var $btn = $form.find('.sf-user-submit-btn');
+
+        if (!sfUserAssignHasSelection($form)) {
+            e.preventDefault();
+            $form.find('.sf-user-select-card').addClass('is-invalid');
+            $form.find('.sf-user-select-error').show();
+            return false;
+        }
+
+        sfUserAssignClearError($form);
 
         if ($btn.prop('disabled')) {
             e.preventDefault();

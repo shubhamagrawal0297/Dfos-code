@@ -1232,6 +1232,19 @@ if ($mainform_data->is_secondary == 1) {
         color: #0f172a;
         line-height: 1.3;
     }
+    .std-excel-card__title .std-excel-required,
+    .std-excel-file-label .std-excel-required {
+        color: #dc2626;
+        margin-left: 2px;
+        font-weight: 700;
+    }
+    .std-excel-file-label {
+        display: block;
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+    }
     .std-excel-card__sub {
         margin: 4px 0 0;
         font-size: 13px;
@@ -1324,6 +1337,17 @@ if ($mainform_data->is_secondary == 1) {
         margin: 0;
         flex: 0 0 auto;
         margin-left: auto;
+    }
+    .std-excel-file-error {
+        display: none;
+        margin-top: 8px;
+        color: #b91c1c;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .std-excel-card .pqcs-upload-zone.is-invalid {
+        border-color: #f87171;
+        background: #fef2f2;
     }
     @media (max-width: 576px) {
         .std-excel-card__footer {
@@ -2098,7 +2122,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
                 <div>
-                    <h5 class="std-excel-card__title">Standard Excel Upload</h5>
+                    <h5 class="std-excel-card__title">Standard Excel Upload <span class="std-excel-required" aria-hidden="true">*</span></h5>
                     <p class="std-excel-card__sub">Upload the question Excel file using the sample template. Drag and drop or browse to select an .xlsx file.</p>
                 </div>
             </div>
@@ -2107,7 +2131,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="form-group m-form__group mb-0">
+                        <label class="std-excel-file-label" for="standard_excel_input">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
                         <?php pqcs_render_upload_zone('standard_excel_input', 'question_excel_file'); ?>
+                        <div class="std-excel-file-error" role="alert">Please select an Excel file before uploading.</div>
                     </div>
                     <div class="std-excel-card__footer">
                         <!-- @maulik@20092024 - add note -->
@@ -2131,7 +2157,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
                 <div>
-                    <h5 class="std-excel-card__title">Standard Excel Upload</h5>
+                    <h5 class="std-excel-card__title">Standard Excel Upload <span class="std-excel-required" aria-hidden="true">*</span></h5>
                     <p class="std-excel-card__sub">Upload the question Excel file using the sample template. Drag and drop or browse to select an .xlsx file.</p>
                 </div>
             </div>
@@ -2140,7 +2166,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="form-group mb-0">
+                        <label class="std-excel-file-label" for="standard_excel_input_alt">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
                         <?php pqcs_render_upload_zone('standard_excel_input_alt', 'question_excel_file'); ?>
+                        <div class="std-excel-file-error" role="alert">Please select an Excel file before uploading.</div>
                     </div>
                     <div class="std-excel-card__footer">
                         <div class="std-excel-note">
@@ -2149,12 +2177,8 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         </div>
                         <div class="pqcs-upload-actions">
                             <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
-                            <?php //@mitesh@24072026#sub_sectionExcelSample - One sample download at a time based on form sub-section flags ?>
-                            <?php if (!empty($showMainSubSectionSample)) { ?>
-                                <a href="<?= site_url(); ?>sample_csv/sample_main_and_sub_section_question.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
-                            <?php } else { ?>
-                                <a href="<?= site_url(); ?>sample_csv/sample_normal_section_question.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
-                            <?php } ?>
+                            <?php //@mitesh@28092026#sub_sectionExcelSample - Always the sub-section sample (section flags included); upload save logic unchanged ?>
+                            <a href="<?= site_url(); ?>sample_csv/sample_main_and_sub_section_question.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
                         </div>
                     </div>
                 </form>
@@ -2581,6 +2605,24 @@ function showSweetAlert(url) {
 
     $(document).on('change', '.pqcs-file-input-hidden', function () {
         updatePqcsFileLabel(this);
+        if (this.files && this.files.length) {
+            var $form = $(this).closest('form[name="uploadform"]');
+            $form.find('.std-excel-file-error').hide();
+            $form.find('.pqcs-upload-zone').removeClass('is-invalid');
+        }
+    });
+
+    /* Standard Excel Upload only: block empty submit without the browser file tooltip. Form action and fields stay the same. */
+    $('#standard_excel_input, #standard_excel_input_alt').removeAttr('required');
+    $(document).on('submit', 'form[name="uploadform"]', function (e) {
+        var input = this.querySelector('input[name="question_excel_file"]');
+        var hasFile = input && input.files && input.files.length > 0;
+        if (hasFile) {
+            return;
+        }
+        e.preventDefault();
+        $(this).find('.pqcs-upload-zone').addClass('is-invalid');
+        $(this).find('.std-excel-file-error').show();
     });
 
     $(document).on('dragenter dragover', '.pqcs-upload-zone', function (e) {

@@ -157,6 +157,7 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                     <input type="hidden" name="last_question_repeat_id" value="<?= $last_question_repeat_id; ?>">
                     <input type="hidden" name="clone_reference_audit_id" value="<?= $clone_reference_audit_id; ?>">
                     <input type="hidden" name="fvf_schedule_id" value="<?= $fvf_schedule_id; ?>">
+                    <input type="hidden" name="fvf_schedule_interval_id" value="<?= $fvf_schedule_interval_id ?? ''; ?>">
                     <input type="hidden" name="is_open_url" value="<?= $is_open_url; ?>">
                     <input type="hidden" name="encode_url" value="<?= $encode_url; ?>">
 

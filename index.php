@@ -3,8 +3,9 @@ ob_start(); // Start output buffering// Rest of the CI index.php code
 
 //@kiran@14082026#env_variable_credentials
 $envFile = __DIR__ . '/.env';
-if (is_readable($envFile)) {
-    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+$envLines = (is_file($envFile) ? @file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : false);
+if (is_array($envLines)) {
+    foreach ($envLines as $line) {
         $line = trim($line);
         if ($line === '' || $line[0] === '#') {
             continue;
@@ -23,6 +24,7 @@ if (is_readable($envFile)) {
         }
         putenv($name . '=' . $value);
         $_ENV[$name] = $value;
+        $_SERVER[$name] = $value;
     }
 }
 
@@ -31,6 +33,9 @@ if (!function_exists('env')) {
     {
         if (array_key_exists($key, $_ENV) && $_ENV[$key] !== '') {
             return $_ENV[$key];
+        }
+        if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
+            return $_SERVER[$key];
         }
         $value = getenv($key);
         return ($value !== false && $value !== '') ? $value : $default;

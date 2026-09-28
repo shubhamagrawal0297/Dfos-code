@@ -829,4 +829,10 @@ if ($isLoggedIn) {
         'ann_module_popup_id' => function_exists('consume_module_announcement_popup') ? consume_module_announcement_popup() : 0,
     ]);
 }
+//@Nilesh@11092026## - user acknowledgement popup from status/update APIs, no hook
+$isAckAdminPage = strpos((string) uri_string(), 'admin/user/acknowledgement') !== false;
+$isSuperAdmin = is_array($sessionUser) && (int) $sessionUser['USER_ROLE'] === 1;
+if ($isLoggedIn && !$isAckAdminPage && !$isSuperAdmin) {
+    $this->load->view('layout/user_acknowledgement_popup');
+}
 ?>

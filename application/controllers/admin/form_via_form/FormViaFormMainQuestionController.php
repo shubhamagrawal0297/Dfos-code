@@ -1549,10 +1549,11 @@ class FormViaFormMainQuestionController extends CI_Controller
         if ($is_sub_section_create) {
             $duplicate_where["parent_section_id"] = $parent_section_id; //@mitesh@06072026#sub_section - Duplicate name scoped per parent for sub-sections
         }
-        $section_already = $this->Sitefunction->fetchData("form_via_form_main_sections", $duplicate_where, "fvf_section_id")[0] ?? "";
+        $section_already = $this->Sitefunction->fetchData("form_via_form_main_sections", $duplicate_where, "fvf_section_id,is_sub_section")[0] ?? "";
 
         if ($section_already) {
-            $this->session->set_flashdata('error', $is_sub_section_create ? 'Sub Section already exits.' : 'Section already exits.');
+            $defaultMessage = $is_sub_section_create ? 'Sub Section already exits.' : 'Section already exits.';
+            $this->session->set_flashdata('error', $this->sectionNameAlreadyUsedMessage($fvf_main_form_id, $is_sub_section_create, $section_already, $defaultMessage));
             redirect($_SERVER['HTTP_REFERER']);
         }
 
@@ -1819,6 +1820,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "qrcode_type",
             "is_notok_flag",
             "is_option_remark_required",
+            "is_option_attachment_required", //@Nilesh@28092026#OptionAttachmentRequired
             "displayIngreaterEqual",
             "displayInlesserEqual",
             "is_camera_only",
@@ -1945,34 +1947,35 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(70) . $excel_row, $question_options->is_notok_flag);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(71) . $excel_row, $question_options->is_option_remark_required);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(72) . $excel_row, $value->displayIngreaterEqual);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->displayInlesserEqual);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->is_camera_only);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->is_autofill_answer);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->is_repeat_question);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $value->fvf_max_question_number);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->is_energy_difference_report);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $value->is_local_directory);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(80) . $excel_row, $value->local_directory_path);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(81) . $excel_row, $value->number_value_label);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(82) . $excel_row, $value->esg_answer_formula);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(83) . $excel_row, $question_options->options_value);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(84) . $excel_row, $value->is_outrange_nc_enabled);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(72) . $excel_row, $question_options->is_option_attachment_required); //@Nilesh@28092026#OptionAttachmentRequired
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->displayIngreaterEqual);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->displayInlesserEqual);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->is_camera_only);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->is_autofill_answer);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $value->is_repeat_question);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->fvf_max_question_number);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $value->is_energy_difference_report);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(80) . $excel_row, $value->is_local_directory);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(81) . $excel_row, $value->local_directory_path);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(82) . $excel_row, $value->number_value_label);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(83) . $excel_row, $value->esg_answer_formula);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(84) . $excel_row, $question_options->options_value);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(85) . $excel_row, $value->is_outrange_nc_enabled);
                 // end@maulik
 
                 //@kiran@04022026
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(85) . $excel_row, $value->api_url);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(86) . $excel_row, $value->api_view_type);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(87) . $excel_row, $value->api_param_name);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(88) . $excel_row, $value->api_parameters);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(89) . $excel_row, $value->drilldown_exclude_same_option);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(90) . $excel_row, $value->drilldown_api);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(86) . $excel_row, $value->api_url);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(87) . $excel_row, $value->api_view_type);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(88) . $excel_row, $value->api_param_name);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(89) . $excel_row, $value->api_parameters);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(90) . $excel_row, $value->drilldown_exclude_same_option);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(91) . $excel_row, $value->drilldown_api);
                 //@kiran@04022026
 
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(91) . $excel_row, $value->is_not_audited);//@mitesh@02032026#NotAuditedButton
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(92) . $excel_row, $value->is_department_wise_nc);//@bhavesh@18032026#DepartmentWiseNC
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(93) . $excel_row, $value->is_multi_nc_user_selection);//@bhavesh@18032026#MultiNCUserSelection
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(94) . $excel_row, $value->question_level_edit);//@mitesh@15042026#QuestionLevelEdit
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(92) . $excel_row, $value->is_not_audited);//@mitesh@02032026#NotAuditedButton
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(93) . $excel_row, $value->is_department_wise_nc);//@bhavesh@18032026#DepartmentWiseNC
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(94) . $excel_row, $value->is_multi_nc_user_selection);//@bhavesh@18032026#MultiNCUserSelection
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(95) . $excel_row, $value->question_level_edit);//@mitesh@15042026#QuestionLevelEdit
 
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
@@ -2004,6 +2007,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             GROUP_CONCAT(enable_color_code_flag SEPARATOR '##') as enable_color_code_flag,
             GROUP_CONCAT(is_notok_flag SEPARATOR '##') as is_notok_flag, /*@maulik@17092024 - ##uploadquestionexcel*/
             GROUP_CONCAT(is_option_remark_required SEPARATOR '##') as is_option_remark_required, /*@maulik@17092024 - ##uploadquestionexcel*/
+            GROUP_CONCAT(is_option_attachment_required SEPARATOR '##') as is_option_attachment_required, /*@Nilesh@28092026#OptionAttachmentRequired*/
             GROUP_CONCAT( CASE WHEN (fvf_main_field_option_image IS NOT NULL OR fvf_main_field_option_image !='') THEN fvf_main_field_option_image ELSE 'N/A' END SEPARATOR '##') as option_images 
             FROM form_via_form_main_field_options WHERE fvf_main_field_id = " . $fvf_main_field_id . " AND fvf_main_field_type = '" . $fvf_main_field_type . "' AND deleted_at = '0000-00-00 00:00:00'");
         return $query->num_rows() > 0 ? $query->row() : "";
@@ -2169,7 +2173,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @Nilesh@01062026##-is_watermark_datetime,is_watermark_location added.
         //@mitesh@06072026#sub_section - enable_sub_section added to select for checksheet control toggle display/save
         //@mitesh@05052026#PreviewMandatoryFlag
-        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing,form_hidden_questions,is_checksheet_offline,show_auditqr_dynamicdata,enable_conditional_sections,sap_id,allow_main_auditor_secondary_edit,is_preview_mandatory,is_audit_question_flag_count,is_watermark_datetime,is_watermark_location,is_sectionwise_score_detail,enable_sub_section")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
+        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing,form_hidden_questions,is_checksheet_offline,show_auditqr_dynamicdata,enable_conditional_sections,show_ui_number_in_activity,sap_id,allow_main_auditor_secondary_edit,is_preview_mandatory,is_audit_question_flag_count,is_watermark_datetime,is_watermark_location,is_sectionwise_score_detail,enable_sub_section")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox //@mitesh@21092026#ShowUiNumberInActivity
 
         // @Nilesh@29052026 - Added is_audit_question_flag_count column to show count of questions with flag in audit detail card
         //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard - Added form_hidden_questions column in select query
@@ -2560,6 +2564,36 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->load->view('form_via_form/main/new/main_fields/question_type_pop_up', $data);
     }
 
+    //@mitesh@28092026#sub_sectionNameClash - Message only; the duplicate-name rejection itself is unchanged
+    private function sectionNameAlreadyUsedMessage($fvf_main_form_id, $currentIsSubSection, $existingSection, $defaultMessage)
+    {
+        if (!$this->isMainAndSubSectionNameClash($fvf_main_form_id, $currentIsSubSection, $existingSection)) {
+            return $defaultMessage;
+        }
+
+        return 'Main Section and Sub Section name should not be same';
+    }
+
+    //@mitesh@28092026#sub_sectionNameClash - True only when sub-section is enabled and the two names are main vs sub
+    private function isMainAndSubSectionNameClash($fvf_main_form_id, $currentIsSubSection, $existingSection)
+    {
+        if (empty($existingSection) || empty($fvf_main_form_id)) {
+            return false;
+        }
+
+        $mainform = $this->Sitefunction->fetchData(
+            "form_via_form_main_forms",
+            array("fvf_main_form_id" => $fvf_main_form_id),
+            "enable_sub_section"
+        )[0] ?? "";
+        if (empty($mainform->enable_sub_section)) {
+            return false;
+        }
+
+        $existingIsSubSection = !empty($existingSection->is_sub_section);
+        return (bool) $currentIsSubSection !== $existingIsSubSection;
+    }
+
     // @maulik@11072024 - save section settigns
     public function formViaFormMainSectionSettingsStore()
     {
@@ -2596,10 +2630,18 @@ class FormViaFormMainQuestionController extends CI_Controller
             array("fvf_section_name" => $section_name, "fvf_main_form_id" => $fvf_main_form_id, "deleted_at" => "0000-00-00 00:00:00")
         )[0] ?? [];
         if (!empty($isAlready) && $isAlready->fvf_section_id != $section_id) {
-            // Section name already exists, return an error message
-            $this->session->set_flashdata('error', 'Section name already exists.');
+            $currentSection = $this->Sitefunction->fetchData(
+                "form_via_form_main_sections",
+                array(
+                    "fvf_section_id" => $section_id,
+                    "fvf_main_form_id" => $fvf_main_form_id,
+                    "deleted_at" => "0000-00-00 00:00:00",
+                ),
+                "is_sub_section"
+            )[0] ?? "";
+            $currentIsSubSection = !empty($currentSection->is_sub_section);
+            $this->session->set_flashdata('error', $this->sectionNameAlreadyUsedMessage($fvf_main_form_id, $currentIsSubSection, $isAlready, 'Section name already exists.'));
             redirect($_SERVER['HTTP_REFERER']);
-            // return;
         }
         // end
 
@@ -5816,13 +5858,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @maulik@06092024 - hide standard excel upload div in hero url
         $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
 
-        //@mitesh@24072026#sub_sectionExcelSample - Show main+sub sample only when all three checksheet-control flags are ON
-        $showMainSubSectionSample = (
-            !empty($form_via_form_main_form->is_section_wise_audit)
-            && !empty($form_via_form_main_form->is_section_show)
-            && !empty($form_via_form_main_form->enable_sub_section)
-        );
-
         $user = "Select department from users where user_id = ".$this->user_id;
         $user = $this->db->query($user)->row();
         $this->department = $user->department;
@@ -5839,7 +5874,6 @@ class FormViaFormMainQuestionController extends CI_Controller
             'auditId' => $getAuditId[0]->fvf_main_audit_id,
             'modDept' => $modDept,
             'workflowApproveStatus' => $workflowApproveStatus->workflow_approve_status,
-            'showMainSubSectionSample' => $showMainSubSectionSample,
             'department' => $this->department,
             'form_data'=>$form_via_form_main_form
         ];

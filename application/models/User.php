@@ -2320,6 +2320,10 @@ class User extends CI_Model
         if ($platform_type != 1) {
             $this->db->where('user_role !=', 2);
         }
+
+        //@kiran@24092026 - Prefer active companies (0) when the same email exists across multiple companies.
+        $this->db->order_by('c.company_status', 'ASC');
+        $this->db->order_by('u.user_id', 'ASC');
         
         // Execute query and get result
         $result = $this->db->get()->row();
