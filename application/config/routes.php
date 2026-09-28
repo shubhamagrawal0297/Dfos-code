@@ -3906,6 +3906,7 @@ $route['admin/data_api/test_fields'] = "admin/DataApiController/getApiTestFields
 
 $route['admin/bot_api_builder'] = "admin/DataApiController/botExternalAPI";
 $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+$route['api/dag-ai/generate']['post'] = 'dag_ai/generate';
 
 // Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/
 //$route['api/v6/custom/data/(:any)'] = 'admin/DataApiController/run/$1';
@@ -4192,5 +4193,13 @@ $route['admin/formviaform/task-transfer/store'] = 'admin/form_via_form/UserTaskT
 //end
 // @Nilesh@08092026## - api for amber production runs
 $route['api/v4/amber/production/runs/new'] = 'api/v4/AmberProductionApiController/productionRunsNew';
+// @Nilesh@10092026## - user acknowledgement add 
+$route['admin/user/acknowledgement/list'] = 'admin/company/CompanyController/userAcknowledgementList';
+$route['admin/user/acknowledgement/add'] = 'admin/company/CompanyController/userAcknowledgementAdd';
+$route['admin/user/acknowledgement/change-status'] = 'admin/company/CompanyController/userAcknowledgementChangeStatus';
+$route['admin/user/acknowledgement/delete'] = 'admin/company/CompanyController/userAcknowledgementDelete';
+$route['admin/user/acknowledgement/launch'] = 'admin/company/CompanyController/userAcknowledgementLaunch';
+$route['api/v4/user/acknowledgement/status/check'] = 'api/v4/UserAcknowledgmentController/userAcknowledgementStatusCheck';
+$route['api/v4/user/acknowledgement/update'] = 'api/v4/UserAcknowledgmentController/userAcknowledgementUpdate';
 ?>
 

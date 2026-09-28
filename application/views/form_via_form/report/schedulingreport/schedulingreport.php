@@ -48,7 +48,7 @@
 					<tr>
 						<td><?=$value->fvf_main_form_name;?></td>
 						<td><?=$value->fvf_schedule_frequency;?></td>
-						<td><?=$value->fvf_schedule_frequency_days;?></td>
+						<td><?= htmlspecialchars((string)$value->fvf_schedule_frequency_days, ENT_QUOTES, 'UTF-8'); ?></td>
 						<td><?=date("d/m/Y",strtotime($value->fvf_schedule_startdate));?></td>
 						<!-- <td><?=date("d/m/Y",strtotime($value->fvf_schedule_enddate));?></td> -->
 						<td><?=$total_schedule;?></td>

@@ -286,6 +286,8 @@ class Form_audit_model extends CI_Model
             a.form_unique_number,
             a.linked_mainaudit_id,
             f.fvf_main_form_name,
+            f.form_unique_number as checksheet_ui_number,
+            f.show_ui_number_in_activity,
             f.fvf_form_main_question,
             f.form_hidden_questions,
             f.is_display_resource,
@@ -844,6 +846,9 @@ class Form_audit_model extends CI_Model
             }
         }
 
+        //@mitesh@21092026#ShowUiNumberInActivity - Include audits whose checksheet UI No matches when flag is ON
+        $ids = array_merge($ids, $this->collectActivityGeneralSearchUiNumberIds($likeLiteral, $auditScope, $formScope));
+
         $userRows = $this->db->query("
             SELECT user_id
             FROM users
@@ -878,6 +883,34 @@ class Form_audit_model extends CI_Model
         $ids = array_values(array_unique(array_filter($ids, function ($id) {
             return (int) $id > 0;
         })));
+
+        return $ids;
+    }
+
+    /**
+     * Checksheet UI Number matches for general search (only when Show UI Number in Activity is enabled).
+     * //@mitesh@21092026#ShowUiNumberInActivity
+     */
+    private function collectActivityGeneralSearchUiNumberIds($likeLiteral, $auditScope, $formScope)
+    {
+        $rows = $this->db->query("
+            SELECT a_sub.fvf_main_audit_id AS aid
+            FROM form_via_form_main_audits a_sub
+            INNER JOIN form_via_form_main_forms f_sub
+                ON f_sub.fvf_main_form_id = a_sub.fvf_main_form_id
+                AND {$formScope}
+            WHERE {$auditScope}
+            AND f_sub.show_ui_number_in_activity = 1
+            AND IFNULL(TRIM(f_sub.form_unique_number), '') <> ''
+            AND f_sub.form_unique_number LIKE {$likeLiteral}
+        ")->result();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            if (!empty($row->aid)) {
+                $ids[] = (int) $row->aid;
+            }
+        }
 
         return $ids;
     }

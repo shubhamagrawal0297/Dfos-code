@@ -1580,6 +1580,224 @@ class CompanyController extends CI_Controller {
         redirect($_SERVER['HTTP_REFERER']);
     }
 
+    // @Nilesh@10092026## - user acknowledgement list
+    public function userAcknowledgementList(){
+        $acknowledgement_id = $this->input->get("acknowledgement_id");
+        $data = array();
+        if ($acknowledgement_id) {
+            $data['edit_data'] = $this->Sitefunction->getIdWiseData("user_acknowledgement", "id", $acknowledgement_id);
+            $data['acknowledgement_id'] = $acknowledgement_id;
+        }
+        $data['user_acknowledgement_list'] = $this->Sitefunction->fetchData(
+            "user_acknowledgement",
+            array("deleted_at" => "0000-00-00 00:00:00"),
+            null,
+            "id",
+            "DESC"
+        );
+        $data['ack_field_limits'] = $this->getUserAcknowledgementFieldLimits();
+        $this->load->view('company/user_acknowledgement_list', $data);
+    }
+
+    public function userAcknowledgementAdd(){
+        $fields = $this->getTrimmedUserAcknowledgementFields();
+        $validationError = $this->getUserAcknowledgementFieldError($fields);
+        if ($validationError !== '') {
+            $this->session->set_flashdata('error', $validationError);
+            redirect("admin/user/acknowledgement/list", 'refresh');
+            return;
+        }
+
+        $payload = $this->buildUserAcknowledgementPayload($fields);
+
+        $acknowledgement_id = $this->input->post('acknowledgement_id');
+        if (!empty($acknowledgement_id)) {
+            $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, $payload);
+            $this->session->set_flashdata('success', 'Consent Updated Successfully.');
+        } else {
+            $payload['created_at'] = CURRENT_DATETIME;
+            $payload['deleted_at'] = '0000-00-00 00:00:00';
+            $payload['acknowlegment_status'] = 0;
+            $this->Sitefunction->insertData("user_acknowledgement", $payload);
+            $this->session->set_flashdata('success', 'Consent Added Successfully.');
+        }
+        redirect("admin/user/acknowledgement/list", 'refresh');
+    }
+
+    public function userAcknowledgementChangeStatus(){
+        $acknowledgement_id = (int) $this->input->post('acknowledgement_id');
+        $status = (int) $this->input->post('acknowlegment_status');
+        if ($status !== 0) {
+            $status = 1;
+        }
+
+        if ($acknowledgement_id < 1) {
+            echo json_encode(array('status' => false));
+            return;
+        }
+
+        $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, array(
+            "acknowlegment_status" => $status,
+            "updated_at" => CURRENT_DATETIME,
+        ));
+        echo json_encode(array('status' => true, 'new_value' => $status));
+    }
+
+    public function userAcknowledgementLaunch(){
+        $acknowledgement_id = (int) $this->input->post('acknowledgement_id');
+        $row = $this->getLaunchableAcknowledgement($acknowledgement_id);
+        if ($row === null) {
+            echo json_encode(array('status' => false, 'message' => 'Only a draft consent can be launched.'));
+            return;
+        }
+
+        $validationError = $this->getUserAcknowledgementFieldError(
+            $this->getUserAcknowledgementFieldsFromRow($row)
+        );
+        if ($validationError !== '') {
+            echo json_encode(array(
+                'status' => false,
+                'message' => 'Cannot launch this consent. ' . $validationError
+            ));
+            return;
+        }
+
+        $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, array(
+            "acknowlegment_status" => 1,
+            "updated_at" => CURRENT_DATETIME,
+        ));
+        $this->archiveOtherAcknowledgements($acknowledgement_id);
+        echo json_encode(array('status' => true));
+    }
+
+    private function getLaunchableAcknowledgement($acknowledgement_id){
+        if ($acknowledgement_id < 1) {
+            return null;
+        }
+        $row = $this->Sitefunction->getIdWiseData("user_acknowledgement", "id", $acknowledgement_id);
+        if (empty($row) || (string) $row->deleted_at !== '0000-00-00 00:00:00') {
+            return null;
+        }
+        if ((int) $row->acknowlegment_status !== 0) {
+            return null;
+        }
+        return $row;
+    }
+
+    private function archiveOtherAcknowledgements($acknowledgement_id){
+        $this->Sitefunction->update_data(
+            "user_acknowledgement",
+            array(
+                "id !=" => $acknowledgement_id,
+                "deleted_at" => "0000-00-00 00:00:00",
+                "acknowlegment_status" => 1,
+            ),
+            array(
+                "acknowlegment_status" => 2,
+                "updated_at" => CURRENT_DATETIME,
+            )
+        );
+    }
+
+    public function userAcknowledgementDelete(){
+        $acknowledgement_id = $this->input->get('acknowledgement_id');
+        if (!empty($acknowledgement_id)) {
+            $deleteUp = array(
+                "deleted_at" => CURRENT_DATETIME,
+                "updated_at" => CURRENT_DATETIME
+            );
+            $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, $deleteUp);
+            $this->session->set_flashdata('success', 'Consent Deleted Successfully.');
+        }
+        redirect("admin/user/acknowledgement/list", 'refresh');
+    }
+
+    private function getTrimmedUserAcknowledgementFields(){
+        return array(
+            'title' => $this->getRawAcknowledgementPost('acknowlegment_title'),
+            'description' => $this->getRawAcknowledgementPost('acknowlegment_description'),
+            'checkbox_title' => $this->getRawAcknowledgementPost('acknowlegment_checkbox_title'),
+            'button_title' => $this->getRawAcknowledgementPost('acknowlegment_button_title'),
+        );
+    }
+
+    private function getRawAcknowledgementPost($fieldName){
+        return trim((string) $this->input->post($fieldName, FALSE));
+    }
+
+    private function getUserAcknowledgementFieldsFromRow($row){
+        return array(
+            'title' => trim((string) $row->acknowlegment_title),
+            'description' => trim((string) $row->acknowlegment_description),
+            'checkbox_title' => trim((string) $row->acknowlegment_checkbox_title),
+            'button_title' => trim((string) $row->acknowlegment_button_title),
+        );
+    }
+
+    private function getUserAcknowledgementFieldLimits(){
+        return array(
+            'title' => 100,
+            'description' => 1000,
+            'checkbox_title' => 150,
+            'button_title' => 50,
+        );
+    }
+
+    private function getAcknowledgementCharLength($value){
+        if (function_exists('mb_strlen')) {
+            return mb_strlen($value, 'UTF-8');
+        }
+        return strlen($value);
+    }
+
+    private function getUserAcknowledgementFieldError($fields){
+        $messages = array();
+        if ($fields['title'] === '') {
+            $messages[] = 'Acknowledgement title is required.';
+        }
+        if ($fields['description'] === '') {
+            $messages[] = 'Acknowledgement description is required.';
+        }
+        if ($fields['checkbox_title'] === '') {
+            $messages[] = 'Acknowledgement checkbox title is required.';
+        }
+        if ($fields['button_title'] === '') {
+            $messages[] = 'Acknowledgement button title is required.';
+        }
+
+        $limits = $this->getUserAcknowledgementFieldLimits();
+        $lengthLabels = array(
+            'title' => 'Acknowledgement title',
+            'description' => 'Acknowledgement description',
+            'checkbox_title' => 'Acknowledgement checkbox title',
+            'button_title' => 'Acknowledgement button title',
+        );
+        foreach ($limits as $fieldKey => $maxLength) {
+            if ($fields[$fieldKey] === '') {
+                continue;
+            }
+            if ($this->getAcknowledgementCharLength($fields[$fieldKey]) > $maxLength) {
+                $messages[] = $lengthLabels[$fieldKey] . ' cannot exceed ' . $maxLength . ' characters.';
+            }
+        }
+
+        if (empty($messages)) {
+            return '';
+        }
+        return implode(' ', $messages);
+    }
+
+    private function buildUserAcknowledgementPayload($fields){
+        return array(
+            "acknowlegment_title" => $fields['title'],
+            "acknowlegment_description" => $fields['description'],
+            "acknowlegment_checkbox_title" => $fields['checkbox_title'],
+            "acknowlegment_button_title" => $fields['button_title'],
+            "updated_at" => CURRENT_DATETIME,
+        );
+    }
+    // end@Nilesh@10092026## - user acknowledgement list
+
 }
 
 ?>

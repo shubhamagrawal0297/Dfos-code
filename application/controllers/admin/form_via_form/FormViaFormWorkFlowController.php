@@ -453,15 +453,28 @@ class FormViaFormWorkFlowController extends CI_Controller {
         $iconclick = $this->input->get("iconclick");
         $next_connector_id = $this->input->get("next_connector_id");
         $subform_id = "";
+        $form_name = "";
+        $assigned_users = "";
 
         //@kiran@24022026#newvapt2026 - check workflow access
         $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
 
+        //@mitesh@19092026#IfBlockModuleId - IT Admin/workflow may have empty session module_id; use form module for user filter
+        $moduleId = (int) $this->module_id;
+        if ($moduleId <= 0) {
+            $formMeta = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id);
+            $moduleId = ($formMeta && !empty($formMeta->module_id)) ? (int) $formMeta->module_id : 0;
+        }
+
         #@mitesh@06112025#FilterUserWithModuleAssignedUsers - Get all user which has this module assigned
-        $this->db->select("GROUP_CONCAT(user_id) AS user_ids");
-        $this->db->from('users');
-        $this->db->where("FIND_IN_SET($this->module_id, user_modules) !=", 0);
-        $moduleUser = $this->db->get()->row();
+        $moduleUserIds = '';
+        if ($moduleId > 0) {
+            $this->db->select("GROUP_CONCAT(user_id) AS user_ids");
+            $this->db->from('users');
+            $this->db->where("FIND_IN_SET(" . $moduleId . ", user_modules) !=", 0);
+            $moduleUser = $this->db->get()->row();
+            $moduleUserIds = (!empty($moduleUser) && !empty($moduleUser->user_ids)) ? $moduleUser->user_ids : '';
+        }
         #end@mitesh@06112025#FilterUserWithModuleAssignedUsers
 
         if(!$connector_id){ 
@@ -485,9 +498,12 @@ class FormViaFormWorkFlowController extends CI_Controller {
         if($connector_data->right_node_type == 'secondary_form'){
             $connector_if_data = $this->db->get_where('form_via_form_node_connector',array('node1'=>$connector_data->node2,'nodeName'=>'secondary_form','fvf_main_form_id'=>$connector_data->fvf_main_form_id))->row();
             //get assign user from form for if block #12june2023
-            $res_form = $this->db->query("SELECT fvf_main_form_name as form_name,assigned_users FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$connector_if_data->typeID."'");
-            $form_name = $res_form->row() ? $res_form->row()->form_name : "";
-            $assigned_users = $res_form->row()->assigned_users;
+            if ($connector_if_data && !empty($connector_if_data->typeID)) {
+                $res_form = $this->db->query("SELECT fvf_main_form_name as form_name,assigned_users FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$connector_if_data->typeID."'");
+                $formRow = $res_form->row();
+                $form_name = $formRow ? $formRow->form_name : "";
+                $assigned_users = ($formRow && isset($formRow->assigned_users) && $formRow->assigned_users !== null) ? $formRow->assigned_users : "";
+            }
             /*
             #FilterUserWithModuleAssignedUsers
             ** Commmented by @mitesh@06112025 as we can make it common and make code reusable
@@ -503,7 +519,9 @@ class FormViaFormWorkFlowController extends CI_Controller {
         if($connector_data->right_node_type == 'notify'){
             $connector_if_data = $this->db->get_where('form_via_form_node_connector',array('node1'=>$connector_data->node2,'nodeName'=>'notify','fvf_main_form_id'=>$connector_data->fvf_main_form_id))->row();
             //get assign user from form for if block for notify #21june2023
-            $assigned_users = $connector_if_data->notification_user;
+            $assigned_users = ($connector_if_data && isset($connector_if_data->notification_user) && $connector_if_data->notification_user !== null)
+                ? $connector_if_data->notification_user
+                : "";
             /*
             #FilterUserWithModuleAssignedUsers
             ** Commmented by @mitesh@06112025 as we can make it common and make code reusable
@@ -517,8 +535,8 @@ class FormViaFormWorkFlowController extends CI_Controller {
 
         #@mitesh@06112025#FilterUserWithModuleAssignedUsers
         // Convert strings to arrays
-        $array1 = explode(',', $moduleUser->user_ids);
-        $array2 = explode(',', $assigned_users);
+        $array1 = ($moduleUserIds !== '') ? explode(',', $moduleUserIds) : array();
+        $array2 = ($assigned_users !== '') ? explode(',', $assigned_users) : array();
 
         // Get common values
         $common = array_intersect($array2, $array1);
@@ -528,7 +546,8 @@ class FormViaFormWorkFlowController extends CI_Controller {
         $assigned_users = $result;
 
         if(!empty($assigned_users)){
-            $q1= 'select * from users where user_id IN ('.$assigned_users.') AND deleted_at="0000-00-00 00:00:00"';
+            //@mitesh@19092026#IfBlockListMemory - only columns needed for user dropdown (avoid select *)
+            $q1= 'select user_id, firstname, lastname, email from users where user_id IN ('.$assigned_users.') AND deleted_at="0000-00-00 00:00:00"';
             $assigned_users_data = $this->db->query($q1)->result();
         }
 
