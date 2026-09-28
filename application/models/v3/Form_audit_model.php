@@ -286,7 +286,10 @@ class Form_audit_model extends CI_Model
             a.form_unique_number,
             a.linked_mainaudit_id,
             f.fvf_main_form_name,
-            f.form_unique_number as checksheet_ui_number,
+            CASE
+                WHEN IFNULL(TRIM(a.form_unique_number), "") <> "" THEN f.form_unique_number
+                ELSE ""
+            END as checksheet_ui_number,
             f.show_ui_number_in_activity,
             f.fvf_form_main_question,
             f.form_hidden_questions,
@@ -850,6 +853,7 @@ class Form_audit_model extends CI_Model
                 AND {$formScope}
             WHERE {$auditScope}
             AND f_sub.show_ui_number_in_activity = 1
+            AND IFNULL(TRIM(a_sub.form_unique_number), '') <> ''
             AND IFNULL(TRIM(f_sub.form_unique_number), '') <> ''
             AND f_sub.form_unique_number LIKE {$likeLiteral}
         ")->result();
