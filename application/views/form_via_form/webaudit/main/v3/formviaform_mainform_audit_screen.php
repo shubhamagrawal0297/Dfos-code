@@ -926,6 +926,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         });
     }
 
+    //@mitesh@28092026#SubSectionDraftDeleteBtn - Same hide rule as FeatureAuditEdit, keyed by the rendered section id (child id for sub-sections)
+    function hideSectionDeleteBtnIfSingleCopy(sectionId) {
+        if (!sectionId) {
+            return 0;
+        }
+        var sameSectionCount = $(".section_div_" + sectionId).length;
+        if (sameSectionCount === 1) {
+            $(".section_delete_div_" + sectionId).hide();
+        }
+        return sameSectionCount;
+    }
+
     function deleteSection(id, thiselement, section_id) {
         Swal.fire({
             title: 'Are you sure you want to remove this section?',
@@ -967,10 +979,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $(thiselement).closest(id).remove();
 
                 // start@mitesh07052025#FeatureAuditEdit - Hide delete button if only 1 section left of same section id in repeat
-                let sameSectionCount = $(".section_div_" + section_id).length;
-                if (sameSectionCount == 1) {
-                    $(".section_delete_div_" + section_id).hide();
-                }
+                hideSectionDeleteBtnIfSingleCopy(section_id);
                 // end@mitesh07052025#FeatureAuditEdit - Hide delete button if only 1 section left of same section id in repeat
 
                 repeatSectionNumberBinding(section_id);
@@ -3476,12 +3485,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if ($is_draft_audit) #start@mitesh07052025#FeatureAuditEdit
         {
         ?>
-            let sameSectionCount = $(".section_div_" + <?= $fvf_section_id_audit ?>).length;
-            if (sameSectionCount == 1) {
-                $(".section_delete_div_" + <?= $fvf_section_id_audit ?>).hide();
-            }
-
-            repeatSectionCount[<?= $fvf_section_id_audit ?>] = (sameSectionCount - 1);
+            let sameSectionCount = hideSectionDeleteBtnIfSingleCopy(<?= (int) $fvf_section_id_audit ?>);
+            repeatSectionCount[<?= (int) $fvf_section_id_audit ?>] = (sameSectionCount - 1);
+            //@mitesh@28092026#SubSectionDraftDeleteBtn - Parent URL id does not match child sub-section buttons; apply the same single-copy hide per rendered id
+            $(".section-delete-btn").each(function () {
+                hideSectionDeleteBtnIfSingleCopy($(this).attr("data-section-id"));
+            });
         <?php
         }
         #end@mitesh07052025#FeatureAuditEdit
