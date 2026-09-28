@@ -5819,13 +5819,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @maulik@06092024 - hide standard excel upload div in hero url
         $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
 
-        //@mitesh@24072026#sub_sectionExcelSample - Show main+sub sample only when all three checksheet-control flags are ON
-        $showMainSubSectionSample = (
-            !empty($form_via_form_main_form->is_section_wise_audit)
-            && !empty($form_via_form_main_form->is_section_show)
-            && !empty($form_via_form_main_form->enable_sub_section)
-        );
-
         $user = "Select department from users where user_id = ".$this->user_id;
         $user = $this->db->query($user)->row();
         $this->department = $user->department;
@@ -5842,7 +5835,6 @@ class FormViaFormMainQuestionController extends CI_Controller
             'auditId' => $getAuditId[0]->fvf_main_audit_id,
             'modDept' => $modDept,
             'workflowApproveStatus' => $workflowApproveStatus->workflow_approve_status,
-            'showMainSubSectionSample' => $showMainSubSectionSample,
             'department' => $this->department,
             'form_data'=>$form_via_form_main_form
         ];

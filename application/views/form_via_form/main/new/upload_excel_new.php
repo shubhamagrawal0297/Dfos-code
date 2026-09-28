@@ -2177,12 +2177,8 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         </div>
                         <div class="pqcs-upload-actions">
                             <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
-                            <?php //@mitesh@24072026#sub_sectionExcelSample - One sample download at a time based on form sub-section flags ?>
-                            <?php if (!empty($showMainSubSectionSample)) { ?>
-                                <a href="<?= site_url(); ?>sample_csv/sample_main_and_sub_section_question.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
-                            <?php } else { ?>
-                                <a href="<?= site_url(); ?>sample_csv/sample_normal_section_question.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
-                            <?php } ?>
+                            <?php //@mitesh@28092026#sub_sectionExcelSample - Always the sub-section sample (section flags included); upload save logic unchanged ?>
+                            <a href="<?= site_url(); ?>sample_csv/sample_main_and_sub_section_question.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
                         </div>
                     </div>
                 </form>
