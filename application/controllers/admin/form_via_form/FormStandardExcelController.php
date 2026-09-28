@@ -301,6 +301,7 @@ class FormStandardExcelController extends CI_Controller {
             'qrcode_type' => ['default' => ""],
             'is_notok_flag' => ['default' => 0],
             'is_option_remark_required' => ['default' => 0],
+            'is_option_attachment_required' => ['default' => 0], //@Nilesh@28092026#OptionAttachmentRequired
             'displayIngreaterEqual' => ['default' => 0],
             'displayInlesserEqual' => ['default' => 0],
             'is_camera_only' => ['default' => 0],
@@ -776,6 +777,14 @@ class FormStandardExcelController extends CI_Controller {
             $is_option_remark_required_ex = is_string($rowData['is_option_remark_required']) ? 
                 array_filter(explode('##', $rowData['is_option_remark_required'])) : [];
         }
+
+        // @Nilesh@28092026#OptionAttachmentRequired
+        $is_option_attachment_required_ex = [];
+        if ($rowData['is_option_attachment_required']) {
+            $is_option_attachment_required_ex = is_string($rowData['is_option_attachment_required']) ? 
+                array_filter(explode('##', $rowData['is_option_attachment_required'])) : [];
+        }
+        // end@Nilesh@28092026#OptionAttachmentRequired
         
         foreach ($question_options_ex as $keyop => $value_op) {
             $option_image = $this->handleOptionImage(
@@ -794,6 +803,7 @@ class FormStandardExcelController extends CI_Controller {
                 "enable_color_code_flag" => !empty($is_enable_color_flag_ex[$keyop]) ? '1' : '0',
                 "is_notok_flag" => $is_notok_flag_ex[$keyop] ?? '',
                 "is_option_remark_required" => $is_option_remark_required_ex[$keyop] ?? '',
+                "is_option_attachment_required" => $is_option_attachment_required_ex[$keyop] ?? '', //@Nilesh@28092026#OptionAttachmentRequired
                 "created_at" => CURRENT_DATETIME
             );
             
