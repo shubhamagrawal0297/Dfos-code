@@ -1646,6 +1646,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "qrcode_type",
             "is_notok_flag",
             "is_option_remark_required",
+            "is_option_attachment_required", //@Nilesh@28092026#OptionAttachmentRequired
             "displayIngreaterEqual",
             "displayInlesserEqual",
             "is_camera_only",
@@ -1768,34 +1769,35 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(67) . $excel_row, $question_options->is_notok_flag);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(68) . $excel_row, $question_options->is_option_remark_required);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(69) . $excel_row, $value->displayIngreaterEqual);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(70) . $excel_row, $value->displayInlesserEqual);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(71) . $excel_row, $value->is_camera_only);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(72) . $excel_row, $value->is_autofill_answer);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->is_repeat_question);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->fvf_max_question_number);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->is_energy_difference_report);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->is_local_directory);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $value->local_directory_path);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->number_value_label);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $value->esg_answer_formula);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(80) . $excel_row, $question_options->options_value);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(81) . $excel_row, $value->is_outrange_nc_enabled);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(69) . $excel_row, $question_options->is_option_attachment_required); //@Nilesh@28092026#OptionAttachmentRequired
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(70) . $excel_row, $value->displayIngreaterEqual);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(71) . $excel_row, $value->displayInlesserEqual);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(72) . $excel_row, $value->is_camera_only);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->is_autofill_answer);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->is_repeat_question);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->fvf_max_question_number);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->is_energy_difference_report);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $value->is_local_directory);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->local_directory_path);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $value->number_value_label);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(80) . $excel_row, $value->esg_answer_formula);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(81) . $excel_row, $question_options->options_value);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(82) . $excel_row, $value->is_outrange_nc_enabled);
                 // end@maulik
 
                 //@kiran@04022026
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(82) . $excel_row, $value->api_url);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(83) . $excel_row, $value->api_view_type);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(84) . $excel_row, $value->api_param_name);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(85) . $excel_row, $value->api_parameters);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(86) . $excel_row, $value->drilldown_exclude_same_option);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(87) . $excel_row, $value->drilldown_api);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(83) . $excel_row, $value->api_url);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(84) . $excel_row, $value->api_view_type);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(85) . $excel_row, $value->api_param_name);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(86) . $excel_row, $value->api_parameters);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(87) . $excel_row, $value->drilldown_exclude_same_option);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(88) . $excel_row, $value->drilldown_api);
                 //@kiran@04022026
 
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(88) . $excel_row, $value->is_not_audited);//@mitesh@02032026#NotAuditedButton
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(89) . $excel_row, $value->is_department_wise_nc);//@bhavesh@18032026#DepartmentWiseNC
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(90) . $excel_row, $value->is_multi_nc_user_selection);//@bhavesh@18032026#MultiNCUserSelection
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(91) . $excel_row, $value->question_level_edit);//@mitesh@15042026#QuestionLevelEdit
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(89) . $excel_row, $value->is_not_audited);//@mitesh@02032026#NotAuditedButton
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(90) . $excel_row, $value->is_department_wise_nc);//@bhavesh@18032026#DepartmentWiseNC
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(91) . $excel_row, $value->is_multi_nc_user_selection);//@bhavesh@18032026#MultiNCUserSelection
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(92) . $excel_row, $value->question_level_edit);//@mitesh@15042026#QuestionLevelEdit
 
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
@@ -1827,6 +1829,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             GROUP_CONCAT(enable_color_code_flag SEPARATOR '##') as enable_color_code_flag,
             GROUP_CONCAT(is_notok_flag SEPARATOR '##') as is_notok_flag, /*@maulik@17092024 - ##uploadquestionexcel*/
             GROUP_CONCAT(is_option_remark_required SEPARATOR '##') as is_option_remark_required, /*@maulik@17092024 - ##uploadquestionexcel*/
+            GROUP_CONCAT(is_option_attachment_required SEPARATOR '##') as is_option_attachment_required, /*@Nilesh@28092026#OptionAttachmentRequired*/
             GROUP_CONCAT( CASE WHEN (fvf_main_field_option_image IS NOT NULL OR fvf_main_field_option_image !='') THEN fvf_main_field_option_image ELSE 'N/A' END SEPARATOR '##') as option_images 
             FROM form_via_form_main_field_options WHERE fvf_main_field_id = " . $fvf_main_field_id . " AND fvf_main_field_type = '" . $fvf_main_field_type . "' AND deleted_at = '0000-00-00 00:00:00'");
         return $query->num_rows() > 0 ? $query->row() : "";
