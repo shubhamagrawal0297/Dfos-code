@@ -1549,10 +1549,11 @@ class FormViaFormMainQuestionController extends CI_Controller
         if ($is_sub_section_create) {
             $duplicate_where["parent_section_id"] = $parent_section_id; //@mitesh@06072026#sub_section - Duplicate name scoped per parent for sub-sections
         }
-        $section_already = $this->Sitefunction->fetchData("form_via_form_main_sections", $duplicate_where, "fvf_section_id")[0] ?? "";
+        $section_already = $this->Sitefunction->fetchData("form_via_form_main_sections", $duplicate_where, "fvf_section_id,is_sub_section")[0] ?? "";
 
         if ($section_already) {
-            $this->session->set_flashdata('error', $is_sub_section_create ? 'Sub Section already exits.' : 'Section already exits.');
+            $defaultMessage = $is_sub_section_create ? 'Sub Section already exits.' : 'Section already exits.';
+            $this->session->set_flashdata('error', $this->sectionNameAlreadyUsedMessage($fvf_main_form_id, $is_sub_section_create, $section_already, $defaultMessage));
             redirect($_SERVER['HTTP_REFERER']);
         }
 
@@ -2563,6 +2564,36 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->load->view('form_via_form/main/new/main_fields/question_type_pop_up', $data);
     }
 
+    //@mitesh@28092026#sub_sectionNameClash - Message only; the duplicate-name rejection itself is unchanged
+    private function sectionNameAlreadyUsedMessage($fvf_main_form_id, $currentIsSubSection, $existingSection, $defaultMessage)
+    {
+        if (!$this->isMainAndSubSectionNameClash($fvf_main_form_id, $currentIsSubSection, $existingSection)) {
+            return $defaultMessage;
+        }
+
+        return 'Main Section and Sub Section name should not be same';
+    }
+
+    //@mitesh@28092026#sub_sectionNameClash - True only when sub-section is enabled and the two names are main vs sub
+    private function isMainAndSubSectionNameClash($fvf_main_form_id, $currentIsSubSection, $existingSection)
+    {
+        if (empty($existingSection) || empty($fvf_main_form_id)) {
+            return false;
+        }
+
+        $mainform = $this->Sitefunction->fetchData(
+            "form_via_form_main_forms",
+            array("fvf_main_form_id" => $fvf_main_form_id),
+            "enable_sub_section"
+        )[0] ?? "";
+        if (empty($mainform->enable_sub_section)) {
+            return false;
+        }
+
+        $existingIsSubSection = !empty($existingSection->is_sub_section);
+        return (bool) $currentIsSubSection !== $existingIsSubSection;
+    }
+
     // @maulik@11072024 - save section settigns
     public function formViaFormMainSectionSettingsStore()
     {
@@ -2599,10 +2630,18 @@ class FormViaFormMainQuestionController extends CI_Controller
             array("fvf_section_name" => $section_name, "fvf_main_form_id" => $fvf_main_form_id, "deleted_at" => "0000-00-00 00:00:00")
         )[0] ?? [];
         if (!empty($isAlready) && $isAlready->fvf_section_id != $section_id) {
-            // Section name already exists, return an error message
-            $this->session->set_flashdata('error', 'Section name already exists.');
+            $currentSection = $this->Sitefunction->fetchData(
+                "form_via_form_main_sections",
+                array(
+                    "fvf_section_id" => $section_id,
+                    "fvf_main_form_id" => $fvf_main_form_id,
+                    "deleted_at" => "0000-00-00 00:00:00",
+                ),
+                "is_sub_section"
+            )[0] ?? "";
+            $currentIsSubSection = !empty($currentSection->is_sub_section);
+            $this->session->set_flashdata('error', $this->sectionNameAlreadyUsedMessage($fvf_main_form_id, $currentIsSubSection, $isAlready, 'Section name already exists.'));
             redirect($_SERVER['HTTP_REFERER']);
-            // return;
         }
         // end
 
