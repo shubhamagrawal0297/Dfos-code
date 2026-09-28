@@ -1,6 +1,21 @@
 <?php 
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $this->load->view("layout/header");
+
+$columnJsonMap = [];
+if (!empty($tag_list)) {
+	foreach ($tag_list as $tagRow) {
+		$columnName = trim((string) ($tagRow->data_tag_column ?? ''));
+		if ($columnName === '') {
+			continue;
+		}
+		$columnJsonMap[$columnName] = $columnName;
+	}
+}
+$columnJsonText = json_encode($columnJsonMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+if ($columnJsonText === false) {
+	$columnJsonText = '{}';
+}
 ?>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/datatable_custom.css">
 <style>
@@ -226,6 +241,25 @@ $this->load->view("layout/header");
 		</div>
 	</div>
 </div>	
+<div class="modal fade" id="column-json-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Column JSON</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <pre id="column-json-output" class="column-json-output"><?= htmlspecialchars($columnJsonText, ENT_QUOTES, 'UTF-8'); ?></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-white" id="column-json-copy">Copy</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- //@bhavesh-02032026 assign user for editing data -->
 <div class="modal fade" id="map-machinemodel" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
@@ -254,6 +288,20 @@ $this->load->view("layout/header");
 	#sample_1 tbody td {
 	    max-width: 400px;
 	    white-space: nowrap;
+	}
+	#data-model-column-json-btn {
+		margin-right: 8px;
+	}
+	.column-json-output {
+		margin: 0;
+		padding: 16px;
+		border: 1px solid #E8EAEF;
+		border-radius: 10px;
+		background: #F8FAFC;
+		color: #45464E;
+		font-size: 13px;
+		white-space: pre-wrap;
+		word-break: break-word;
 	}
 </style>
 <!-- @Nilesh@22012026# mobile responsive css  -->
@@ -332,6 +380,7 @@ $this->load->view("layout/header");
 		initComplete: function() {
 		//  Append the QR button once the table initializes
 			$("div.dt-buttons").append(
+				'<button type="button" id="data-model-column-json-btn" class="btn btn-white">JSON</button>' +
 				'<a href="<?=site_url('admin/data/model/tags/order/');?><?=$data_model_id; ?>" style="width: 170px;" class="btn btn-white" >' +
 				'<img src="' + site_url + 'assets/image_used/edit.svg" width="16px" style="margin-right:8px;">Order Preview</a>'
 			);
@@ -615,6 +664,28 @@ $this->load->view("layout/header");
 				//alert(alert_message);
 			}
 		});
+	});
+
+	$(document).on("click", "#data-model-column-json-btn", function () {
+		$("#column-json-modal").modal("show");
+	});
+
+	$(document).on("click", "#column-json-copy", function () {
+		var output = document.getElementById("column-json-output");
+		if (!output) {
+			return;
+		}
+		var text = output.textContent || "";
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(text);
+			return;
+		}
+		var area = document.createElement("textarea");
+		area.value = text;
+		document.body.appendChild(area);
+		area.select();
+		document.execCommand("copy");
+		area.remove();
 	});
 
 	//@bhavesh-02032026 assign user for editing data

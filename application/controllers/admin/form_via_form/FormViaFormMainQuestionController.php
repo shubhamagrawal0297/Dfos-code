@@ -2169,7 +2169,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @Nilesh@01062026##-is_watermark_datetime,is_watermark_location added.
         //@mitesh@06072026#sub_section - enable_sub_section added to select for checksheet control toggle display/save
         //@mitesh@05052026#PreviewMandatoryFlag
-        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing,form_hidden_questions,is_checksheet_offline,show_auditqr_dynamicdata,enable_conditional_sections,sap_id,allow_main_auditor_secondary_edit,is_preview_mandatory,is_audit_question_flag_count,is_watermark_datetime,is_watermark_location,is_sectionwise_score_detail,enable_sub_section")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox
+        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_sequence_wise_audit,is_section_show,is_signature,is_section_wise_audit,is_ncclose_mandatory,is_checksheet_display_type,is_checksheet_question,checksheet_masking_name,fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time,is_enable_deep_link,android_package,ios_package,web_package,android_screen_package,is_section_shift_audit,is_lastsubmitdate_show,window_submission_count,window_startdate,window_enddate,is_secondary,is_allow_multiple_audit,form_logo,is_watermark,is_validation_form,process_cate_color,is_closure_form,edit_option_disable,is_soft_interlock,is_total_score,is_min_max_avg,is_api_validation,is_approval_required,is_min_max_sku,answer_prefix,is_section_shift_timecheck,is_self_nc_approve,is_audit_clone_feature,is_disable_sno,universal_tag_id,enable_auto_apply_sku_ranges,enable_edit_auditing,form_hidden_questions,is_checksheet_offline,show_auditqr_dynamicdata,enable_conditional_sections,show_ui_number_in_activity,sap_id,allow_main_auditor_secondary_edit,is_preview_mandatory,is_audit_question_flag_count,is_watermark_datetime,is_watermark_location,is_sectionwise_score_detail,enable_sub_section")[0] ?? ""; //@gunjan@28082024 - added is_self_nc_approve column to check self Nc approve checkbox //@mitesh@21092026#ShowUiNumberInActivity
 
         // @Nilesh@29052026 - Added is_audit_question_flag_count column to show count of questions with flag in audit detail card
         //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard - Added form_hidden_questions column in select query
@@ -5861,6 +5861,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         //@mitesh@05022026#AllowScpUserToUploadPQCSExcel - Query suggested by Shivam Rastogi to get scp user against selected module
         if($_SERVER['HTTP_HOST'] == HERO_URL){
             echo $module_id;
+            //@mitesh@17092026#ScpMappingSkipDeleted - ignore soft-deleted answers; use latest active mapping
             $getScpUser = $this->db->query("SELECT 
                                         t.fvf_main_audit_id,
                                         t.module_id,
@@ -5876,10 +5877,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                                             MAX(CASE WHEN f.fvf_main_field_id = 5450823 THEN f.fvf_main_field_option_id END) AS scp2_user_id
                                         FROM form_via_form_main_audit_answers f 
                                         WHERE f.fvf_main_form_id = 75656
+                                        AND f.deleted_at = '0000-00-00 00:00:00'
                                         GROUP BY f.fvf_main_audit_id
                                     ) t
                                     LEFT JOIN users u ON u.user_id = t.scp1_user_id
-                                    WHERE t.module_id = $module_id")->row();
+                                    WHERE t.module_id = {$module_id}
+                                    AND t.scp1_user_id IS NOT NULL
+                                    ORDER BY t.fvf_main_audit_id DESC
+                                    LIMIT 1")->row();
             $data['scp_user_data'] = $getScpUser;  
             if(!empty($getScpUser) && $getScpUser->scp1_user_id == $this->user_id)
             {
@@ -6141,6 +6146,12 @@ class FormViaFormMainQuestionController extends CI_Controller
         die;
     }
 
+    //@mitesh@17092026#PqcsLegendsEofMerge - EOF is empty merged row A:U (template), not A:{highestDataColumn}
+    private function isPqcsLegendsEndMergedRow($worksheet, $row)
+    {
+        return array_key_exists('A' . $row . ':U' . $row, $worksheet->getMergeCells());
+    }
+
     public function processExcel()
     {
         /*
@@ -6263,22 +6274,23 @@ class FormViaFormMainQuestionController extends CI_Controller
                     //break; // Exit the loop if column K value is blank
                 }
 
-                $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
-                //log_message('error',"Outer - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
+                //@mitesh@17092026#PqcsLegendsEofMerge - stop at empty merged A:U (template EOF), ignore extra sheet columns
+                $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                //log_message('error',"Outer - Checking merged row for = ".'A'.$row.':U'.$row);
                 if($isMerged)
                 {
-                    //log_message('error',"Outer - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
+                    //log_message('error',"Outer - breaking for = ".'A'.$row.':U'.$row);    
                     break;
                 }
 
                 // validation to check complaint handling date
                 for ($row1 = $row; $row1 <= $highestRow; $row1++) {
 
-                    //log_message('error',"Inner - Checking merged row for = ".'A'.$row1.':'.$highestColumn.$row1);
-                    $isMerged = array_key_exists('A'.$row1.':'.$highestColumn.$row1, $worksheet->getMergeCells());
+                    //log_message('error',"Inner - Checking merged row for = ".'A'.$row1.':U'.$row1);
+                    $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row1);
                     if($isMerged)
                     {
-                        //log_message('error',"Inner - Breaking for = ".'A'.$row1.':'.$highestColumn.$row1);
+                        //log_message('error',"Inner - Breaking for = ".'A'.$row1.':U'.$row1);
                         break;
                     }
                     // echo "<pre>";
@@ -7115,11 +7127,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
                         
-                        $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
-                        //log_message('error',"Chunk - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
+                        //@mitesh@17092026#PqcsLegendsEofMerge
+                        $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                        //log_message('error',"Chunk - Checking merged row for = ".'A'.$row.':U'.$row);
                         if($isMerged)
                         {
-                            //log_message('error',"Chunk - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
+                            //log_message('error',"Chunk - breaking for = ".'A'.$row.':U'.$row);    
                             break;
                         }
                         
@@ -7229,11 +7242,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
                         
-                        $isMerged = array_key_exists('A'.$row.':'.$highestColumn.$row, $worksheet->getMergeCells());
-                        //log_message('error',"Chunk Part 2 - Checking merged row for = ".'A'.$row.':'.$highestColumn.$row);
+                        //@mitesh@17092026#PqcsLegendsEofMerge
+                        $isMerged = $this->isPqcsLegendsEndMergedRow($worksheet, $row);
+                        //log_message('error',"Chunk Part 2 - Checking merged row for = ".'A'.$row.':U'.$row);
                         if($isMerged)
                         {
-                            //log_message('error',"Chunk Part 2 - breaking for = ".'A'.$row.':'.$highestColumn.$row);    
+                            //log_message('error',"Chunk Part 2 - breaking for = ".'A'.$row.':U'.$row);    
                             break;
                         }
                         
@@ -9733,7 +9747,17 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
                 $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
                 $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '" . CURRENT_DATETIME . "' WHERE fvf_main_form_id='" . $linkedFormID . "'");
-                $this->db->query("UPDATE form_via_form_main_forms SET pqcs_confirmation = 0,workflow_approve_status=3 WHERE fvf_main_form_id='" . $formId . "'");
+                //@mitesh@22092026#NpdDeletePqcsDraftStatus - NPD module (dept 13; QA 70/71) -> NPD Draft (10); dept 2 PQCS stays Draft (3)
+                $draftStatus = 3; #3 = Draft
+                $moduleDeptRow = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "')")->row();
+                $moduleDepartment = ($moduleDeptRow && isset($moduleDeptRow->module_department)) ? (int) $moduleDeptRow->module_department : 0;
+                if (
+                    ($_SERVER['HTTP_HOST'] === HERO_URL && $moduleDepartment === 13)
+                    || ($_SERVER['HTTP_HOST'] === 'qa.dfos.co' && in_array($moduleDepartment, array(70, 71), true))
+                ) {
+                    $draftStatus = 10; #10 = NPD Draft
+                }
+                $this->db->query("UPDATE form_via_form_main_forms SET pqcs_confirmation = 0,workflow_approve_status=" . (int) $draftStatus . " WHERE fvf_main_form_id='" . $formId . "'");
                 $this->db->query("UPDATE form_via_form_main_forms SET pqcs_linked_with = NULL,workflow_approve_status = previous_workflow_status WHERE pqcs_linked_with='" . $formId . "'"); //Delete all linkages with this form
 
 
@@ -10612,13 +10636,29 @@ class FormViaFormMainQuestionController extends CI_Controller
     //@mitesh@20012026#PQCS_Material_Vendor_validation
     public function validatePQCSMaterialVendor($worksheet,$fvf_main_form_id,$fvf_main_form_name)
     {
+        //@mitesh@18092026#PqcsPartNameExact - use DB form name so POST cannot alter special chars; exact part-name match
+        $formRow = $this->db->select('fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', (int) $fvf_main_form_id)
+            ->get()
+            ->row();
+        if ($formRow && isset($formRow->fvf_main_form_name) && $formRow->fvf_main_form_name !== '') {
+            $fvf_main_form_name = $formRow->fvf_main_form_name;
+        }
+
         $cellAddress = 'B3';
-        $partNumberCellValue = trim($worksheet->getCell($cellAddress)->getValue());
+        $partNumberCellValue = trim($this->pqcsExcelCellPlainText($worksheet, $cellAddress));
         $partNumbers = array_map('trim', explode(',', $partNumberCellValue)); //B3 value could be comma seperated
 
         $cellAddress = 'B2';
-        $partNameCellValue = trim($worksheet->getCell($cellAddress)->getValue());
-        $partNames = array_map('trim', explode(',', $partNameCellValue)); //B2 value could be comma seperated
+        //@mitesh@18092026#PqcsPartNameExact - B2: multiple part names separated by ';' (so commas inside a name stay intact)
+        $partNameCellValue = $this->pqcsExcelCellPlainText($worksheet, $cellAddress);
+        if (strpos($partNameCellValue, ';') !== false) {
+            $partNames = array_map('trim', explode(';', $partNameCellValue));
+        } else {
+            // Single part name: exact match including spaces (no trim)
+            $partNames = [$partNameCellValue];
+        }
 
         $parts = explode("_",$fvf_main_form_name);
 
@@ -10641,12 +10681,12 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         if(isset($parts[3]) && $parts[3] != "")
         {
-            $partName = preg_replace('/\s+/', '', trim($parts[3]));
+            //@mitesh@18092026#PqcsPartNameExact - strict exact match including spaces
+            $partName = (string) $parts[3];
 
             foreach($partNames as $partNameVal)
             {
-                $partNameVal = preg_replace('/\s+/', '', trim($partNameVal));
-                if($partNameVal == $partName)
+                if((string) $partNameVal === $partName)
                 {
                     $partNameMatched = true;
                 }   
@@ -10693,6 +10733,19 @@ class FormViaFormMainQuestionController extends CI_Controller
             // exit;
             $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
         }   
+    }
+
+    //@mitesh@18092026#PqcsPartNameExact
+    private function pqcsExcelCellPlainText($worksheet, $cellAddress)
+    {
+        $value = $worksheet->getCell($cellAddress)->getValue();
+        if ($value instanceof \PhpOffice\PhpSpreadsheet\RichText\RichText) {
+            return $value->getPlainText();
+        }
+        if ($value === null) {
+            return '';
+        }
+        return (string) $value;
     }
 
     //@mitesh@13022026 - Create missing npd pqcs forms

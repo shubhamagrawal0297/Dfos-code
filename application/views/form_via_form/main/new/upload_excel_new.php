@@ -1232,6 +1232,19 @@ if ($mainform_data->is_secondary == 1) {
         color: #0f172a;
         line-height: 1.3;
     }
+    .std-excel-card__title .std-excel-required,
+    .std-excel-file-label .std-excel-required {
+        color: #dc2626;
+        margin-left: 2px;
+        font-weight: 700;
+    }
+    .std-excel-file-label {
+        display: block;
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+    }
     .std-excel-card__sub {
         margin: 4px 0 0;
         font-size: 13px;
@@ -1325,6 +1338,17 @@ if ($mainform_data->is_secondary == 1) {
         flex: 0 0 auto;
         margin-left: auto;
     }
+    .std-excel-file-error {
+        display: none;
+        margin-top: 8px;
+        color: #b91c1c;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .std-excel-card .pqcs-upload-zone.is-invalid {
+        border-color: #f87171;
+        background: #fef2f2;
+    }
     @media (max-width: 576px) {
         .std-excel-card__footer {
             flex-direction: column;
@@ -1375,10 +1399,10 @@ if (!function_exists('pqcs_render_upload_zone')) {
             if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
             {
             ?>
-                <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
+                <!-- @mitesh@14042025#DeletePQCSWorkFlow //@mitesh@22092026#NpdDeletePqcsDraftStatus - NPD label -->
                 <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="pqcs-delete-btn delete-pqcs">
                     <span class="pqcs-delete-btn__icon" aria-hidden="true">✕</span>
-                    Delete
+                    Delete NPD PQCS
                 </a>
             <?php
             }
@@ -1391,7 +1415,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
                 <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="pqcs-delete-btn delete-pqcs">
                     <span class="pqcs-delete-btn__icon" aria-hidden="true">✕</span>
-                    Delete PQCS
+                    Re-Upload PQCS
                 </a>
             <?php
                 }
@@ -1607,9 +1631,16 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 <div class="pqcs-step-card__head">
                     <div>
                         <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispPqcs1; ?> · PQCS 1</h5>
-                        <p class="pqcs-step-card__sub"><?= $pqcsFlowInsideStep1
-                            ? 'PQCS 1 is uploaded. Complete the Process Flow Diagram below before PQCS 2.'
-                            : 'Upload the PQCS 1 Excel file to begin.'; ?></p>
+                        <?php //@mitesh@23092026#PqcsStepSubCopyUi - display-only copy from existing step flags ?>
+                        <p class="pqcs-step-card__sub"><?php
+                            if ($pqcsStep1Complete) {
+                                echo 'PQCS 1 Excel file is uploaded and processed.';
+                            } elseif ($pqcsFlowInsideStep1) {
+                                echo 'PQCS 1 is uploaded. Complete the Process Flow Diagram below before PQCS 2.';
+                            } else {
+                                echo 'Upload the PQCS 1 Excel file to begin.';
+                            }
+                        ?></p>
                     </div>
                     <span class="pqcs-step-card__status"><?= $pqcsStep1Complete ? 'Completed' : 'In progress'; ?></span>
                 </div>
@@ -1619,7 +1650,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         <form id="upload_form" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                            <input type="hidden" name="fvf_main_form_name" value="<?= $form_data->fvf_main_form_name; ?>">
+                            <input type="hidden" name="fvf_main_form_name" value="<?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?>">
                             <input type="hidden" name="file_type" value="PQCS1">
                             <div class="m-portlet__body">
                                 <div class="form-group m-form__group mb-0">
@@ -1691,7 +1722,10 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 <div class="pqcs-step-card__head">
                     <div>
                         <h5 class="pqcs-step-card__title">Step <?= (int) $pqcsDispPqcs2; ?> · PQCS 2</h5>
-                        <p class="pqcs-step-card__sub">Upload the PQCS 2 Excel file after PQCS 1<?= !$processFlowDiagramUploaded ? '' : ' and the process flow diagram'; ?>.</p>
+                        <?php //@mitesh@23092026#PqcsStepSubCopyUi - display-only copy from existing $pqcs2Done ?>
+                        <p class="pqcs-step-card__sub"><?= $pqcs2Done
+                            ? 'PQCS 2 Excel file is uploaded and processed.'
+                            : ('Upload the PQCS 2 Excel file after PQCS 1' . (!$processFlowDiagramUploaded ? '' : ' and the process flow diagram') . '.'); ?></p>
                     </div>
                     <span class="pqcs-step-card__status"><?= $pqcs2Done ? 'Completed' : ($pqcsActiveStep == 3 ? 'In progress' : 'Upcoming'); ?></span>
                 </div>
@@ -1700,7 +1734,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                            <input type="hidden" name="fvf_main_form_name" value="<?= $form_data->fvf_main_form_name; ?>">
+                            <input type="hidden" name="fvf_main_form_name" value="<?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?>">
                             <input type="hidden" name="file_type" value="PQCS2">
                             <div class="m-portlet__body">
                                 <div class="form-group m-form__group mb-0">
@@ -2088,7 +2122,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
                 <div>
-                    <h5 class="std-excel-card__title">Standard Excel Upload</h5>
+                    <h5 class="std-excel-card__title">Standard Excel Upload <span class="std-excel-required" aria-hidden="true">*</span></h5>
                     <p class="std-excel-card__sub">Upload the question Excel file using the sample template. Drag and drop or browse to select an .xlsx file.</p>
                 </div>
             </div>
@@ -2097,7 +2131,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="form-group m-form__group mb-0">
+                        <label class="std-excel-file-label" for="standard_excel_input">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
                         <?php pqcs_render_upload_zone('standard_excel_input', 'question_excel_file'); ?>
+                        <div class="std-excel-file-error" role="alert">Please select an Excel file before uploading.</div>
                     </div>
                     <div class="std-excel-card__footer">
                         <!-- @maulik@20092024 - add note -->
@@ -2121,7 +2157,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
                 <div>
-                    <h5 class="std-excel-card__title">Standard Excel Upload</h5>
+                    <h5 class="std-excel-card__title">Standard Excel Upload <span class="std-excel-required" aria-hidden="true">*</span></h5>
                     <p class="std-excel-card__sub">Upload the question Excel file using the sample template. Drag and drop or browse to select an .xlsx file.</p>
                 </div>
             </div>
@@ -2130,7 +2166,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="form-group mb-0">
+                        <label class="std-excel-file-label" for="standard_excel_input_alt">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
                         <?php pqcs_render_upload_zone('standard_excel_input_alt', 'question_excel_file'); ?>
+                        <div class="std-excel-file-error" role="alert">Please select an Excel file before uploading.</div>
                     </div>
                     <div class="std-excel-card__footer">
                         <div class="std-excel-note">
@@ -2571,6 +2609,24 @@ function showSweetAlert(url) {
 
     $(document).on('change', '.pqcs-file-input-hidden', function () {
         updatePqcsFileLabel(this);
+        if (this.files && this.files.length) {
+            var $form = $(this).closest('form[name="uploadform"]');
+            $form.find('.std-excel-file-error').hide();
+            $form.find('.pqcs-upload-zone').removeClass('is-invalid');
+        }
+    });
+
+    /* Standard Excel Upload only: block empty submit without the browser file tooltip. Form action and fields stay the same. */
+    $('#standard_excel_input, #standard_excel_input_alt').removeAttr('required');
+    $(document).on('submit', 'form[name="uploadform"]', function (e) {
+        var input = this.querySelector('input[name="question_excel_file"]');
+        var hasFile = input && input.files && input.files.length > 0;
+        if (hasFile) {
+            return;
+        }
+        e.preventDefault();
+        $(this).find('.pqcs-upload-zone').addClass('is-invalid');
+        $(this).find('.std-excel-file-error').show();
     });
 
     $(document).on('dragenter dragover', '.pqcs-upload-zone', function (e) {

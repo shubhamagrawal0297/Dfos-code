@@ -1,0 +1,11 @@
+# Keep secrets in the web-server environment on the DfOS PHP VM, not in PHP or the public web root.
+SetEnv OPENAI_API_KEY "sk-project-replace-me"
+SetEnv OPENAI_VECTOR_STORE_ID "vs_replace_me"
+SetEnv OPENAI_MODEL "gpt-6-astra"
+SetEnv OPENAI_TIMEOUT_SECONDS "120"
+SetEnv DFOS_DAG_AI_ALLOWED_ORIGIN "https://your-dfos-domain.example"
+# SetEnv DFOS_DAG_AI_CSRF_HEADER "X-CSRF-TOKEN"
+
+# Do not enable in production. This exists only for local endpoint testing.
+# SetEnv DFOS_DAG_AI_DISABLE_AUTH_FOR_LOCAL_TESTING "1"
+

@@ -1880,7 +1880,7 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
                 if($_SERVER['HTTP_HOST'] == HERO_URL){
@@ -2056,7 +2056,7 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
                 if($_SERVER['HTTP_HOST'] == HERO_URL){
@@ -2167,7 +2167,7 @@ PHP;
 
         // Validate DAG creation using curl (check if DAG exists)
         try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
                 if($_SERVER['HTTP_HOST'] == HERO_URL){
@@ -2297,7 +2297,7 @@ PHP;
 
         // Validate DAG creation using curl (check if DAG exists)
         try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
                 $burl = "https://qabot.dfos.co:8080/";
             } else {
                 if($_SERVER['HTTP_HOST'] == HERO_URL){
@@ -2435,6 +2435,60 @@ PHP;
         return in_array($type, $allowedTypes) ? $type : 'audit';
     }
 
+    private function queryBuilderSkipGenericFields()
+    {
+        return [
+            'main_form_name' => true,
+            'user_name' => true,
+            'created_at' => true,
+        ];
+    }
+
+    private function queryBuilderGenericSelect($genericFields, $suffix)
+    {
+        if (empty($genericFields) || !is_array($genericFields)) {
+            return '';
+        }
+
+        $skip = $this->queryBuilderSkipGenericFields();
+        $parts = [];
+        foreach ($genericFields as $field) {
+            $field = (string) $field;
+            if ($field === '' || isset($skip[$field])) {
+                continue;
+            }
+            $parts[] = 'ANY_VALUE(' . $field . ') AS ' . $field . $suffix;
+        }
+
+        return $parts === [] ? '' : implode(', ', $parts);
+    }
+
+    private function queryBuilderQuestionColumnName($question, $suffix)
+    {
+        $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffix ?? '');
+        $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName));
+
+        return 'question_' . $columnName;
+    }
+
+    private function queryBuilderAuditIdWhere($alias, $suffix)
+    {
+        return "\n                WHERE " . $alias . ".audit_id" . ($suffix ?? '') . " = {audit_id}";
+    }
+
+    private function queryBuilderAuditMetaSelect($suffix)
+    {
+        $suffix = (string) $suffix;
+        return "audit_id AS audit_id{$suffix},
+                                date_format(ANY_VALUE(created_at), '%Y-%b-%d') as submission_date{$suffix},
+                                date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date{$suffix},
+                                ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id{$suffix},
+                                ANY_VALUE(section_repeat_id) AS section_repeat_id{$suffix},
+                                ANY_VALUE(user_id) AS user_id{$suffix},
+                                ANY_VALUE(user_name) AS submission_user_name{$suffix},
+                                ANY_VALUE(main_form_name) AS form_name_submitted{$suffix}";
+    }
+
     public function generateQuery()
     {
         $this->UrlAccessModel->canAcessSettings([2,7]); 
@@ -2518,26 +2572,13 @@ PHP;
                     return;
                 }
 
-                if(!empty($genericFields)){
-                    foreach($genericFields as $field){
-                        $genericSelect .= " 
-                            ANY_VALUE(" . $field . ") AS " . $field.$suffix . ', ';
-                        //$genericSelect .= "\n";
-                    }
-                    $genericSelect = rtrim($genericSelect, ', ');
-                }
+                $genericSelect = $this->queryBuilderGenericSelect($genericFields, $suffix);
 
                 $cond = '';
                 foreach($questionList as $question){
-                    $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffix ?? '');
-                    // Here you can build your query parts based on the question IDs
-                    // For example, you might want to select these columns
-
-                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
-                    //$cond .= "\n";
+                    $columnName = $this->queryBuilderQuestionColumnName($question, $suffix ?? '');
                     $cond .= "
                             MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
-                    // each condition on new line for clarity
                 }
 
                 // remove trailing comma and space
@@ -2568,12 +2609,13 @@ PHP;
                             audit_id                                  AS audit_id".($suffix ?? '').",
                             fvf_schedule_interval_id                  AS interval_id".($suffix ?? '').",
                             created_date                              AS audit_date".($suffix ?? '').",
-                            DATE_FORMAT(created_at, '%Y-%m-%d')       AS created_at".($suffix ?? '').",
+                            DATE_FORMAT(created_at, '%Y-%m-%d')       AS submission_date".($suffix ?? '').",
                             DATE_FORMAT(proxy_date, '%Y-%m-%d')       AS proxy_date".($suffix ?? '').",
                             linked_mainaudit_id                       AS linked_mainaudit_id".($suffix ?? '').",
                             section_repeat_id                         AS section_repeat_id".($suffix ?? '').",
                             user_id                                   AS user_id".($suffix ?? '').",
-                            user_name                                 AS user_name".($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
+                            user_name                                 AS submission_user_name".($suffix ?? '').",
+                            main_form_name                            AS form_name_submitted".($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
                             ". ($genericSelect ? ($cond ? $genericSelect.', ' : $genericSelect) : '') ."
                             ".$cond."
                         FROM fvf_combined 
@@ -2609,27 +2651,13 @@ PHP;
                             return;
                         }
 
-                        $genericSecondarySelect = '';
-                        if(!empty($genericFields)){
-                            foreach($genericFields as $field){
-                                $genericSecondarySelect .= "
-                            ANY_VALUE (". $field . ") AS " . $field.$suffixSecondary . ", ";
-                                //$genericSecondarySelect .= "\n";
-                            }
-                            $genericSecondarySelect = rtrim($genericSecondarySelect, ', ');
-                        }
+                        $genericSecondarySelect = $this->queryBuilderGenericSelect($genericFields, $suffixSecondary);
 
                         $condSecondary = '';
                         foreach($questionListSecondary as $question){
-                            $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffixSecondary ?? '');
-                            // Here you can build your query parts based on the question IDs
-                            // For example, you might want to select these columns
-
-                            $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
-                            //$condSecondary .= "\n";
+                            $columnName = $this->queryBuilderQuestionColumnName($question, $suffixSecondary ?? '');
                             $condSecondary .= "
                             MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
-                            // each condition on new line for clarity
                         }
                         $condSecondary = rtrim($condSecondary, ', ');
                         
@@ -2639,12 +2667,13 @@ PHP;
                             audit_id                                  AS audit_id".($suffixSecondary ?? '').",
                             fvf_schedule_interval_id                  AS interval_id".($suffixSecondary ?? '').",
                             created_date                              AS audit_date".($suffixSecondary ?? '').",
-                            DATE_FORMAT(created_at, '%Y-%m-%d')       AS created_at".($suffixSecondary ?? '').",
+                            DATE_FORMAT(created_at, '%Y-%m-%d')       AS submission_date".($suffixSecondary ?? '').",
                             DATE_FORMAT(proxy_date, '%Y-%m-%d')       AS proxy_date".($suffixSecondary ?? '').",
                             linked_mainaudit_id                       AS linked_mainaudit_id".($suffixSecondary ?? '').",
                             section_repeat_id                         AS section_repeat_id".($suffixSecondary ?? '').",
                             user_id                                   AS user_id".($suffixSecondary ?? '').",
-                            user_name                                 AS user_name".($suffixSecondary ?? '').(empty($condSecondary) && empty($genericSecondarySelect) ? '' : ', ')."
+                            user_name                                 AS submission_user_name".($suffixSecondary ?? '').",
+                            main_form_name                            AS form_name_submitted".($suffixSecondary ?? '').(empty($condSecondary) && empty($genericSecondarySelect) ? '' : ', ')."
                             ". ($genericSecondarySelect ? ($condSecondary ? $genericSecondarySelect.', ' : $genericSecondarySelect) : '') ."
                             ".$condSecondary."
                         FROM fvf_combined 
@@ -2672,6 +2701,7 @@ PHP;
                 LEFT JOIN `".$secFormName."` AS ".$secondaryFormAlias." ON `".$secondaryFormAlias."`.linked_mainaudit_id".$suffixSecondary." = t2.audit_id".($suffix ?? '');
                     //$query .= "\n";
                 }
+                $query .= $this->queryBuilderAuditIdWhere('t2', $suffix ?? '');
 
                 http_response_code(200);
                 header('Content-Type: application/json');
@@ -2706,23 +2736,11 @@ PHP;
                     return;
                 }
 
-                if(!empty($genericFields)){
-                    foreach($genericFields as $field){
-                        $genericSelect .= '
-                                ANY_VALUE('. $field .') AS '. $field.$suffix . ', ';
-                        //$genericSelect .= "\n";
-                    }
-                    $genericSelect = rtrim($genericSelect, ', ');
-                }
+                $genericSelect = $this->queryBuilderGenericSelect($genericFields, $suffix);
                 
                 $cond = '';
                 foreach($questionList as $question){
-                    $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffix ?? '');
-                    // Here you can build your query parts based on the question IDs
-                    // For example, you might want to select these columns
-
-                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
-                    //$cond .= "\n";
+                    $columnName = $this->queryBuilderQuestionColumnName($question, $suffix ?? '');
                     if($identify_by == 'universal_tag'){
                         $cond .= "
                                 MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
@@ -2730,7 +2748,6 @@ PHP;
                         $cond .= "
                                 MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
                     }
-                    // each condition on new line for clarity
                 }
                 $mainForm = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$mainFormId);
                 $mainFormName = $mainForm->fvf_main_form_name;
@@ -2745,13 +2762,7 @@ PHP;
                 $query = "
                             WITH `".$mainFormName."` AS (
                                 SELECT
-                                audit_id AS audit_id".($suffix ?? '').",
-                                date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at".($suffix ?? '').",
-                                date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date".($suffix ?? '').",
-                                ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".($suffix ?? '').",
-                                ANY_VALUE(section_repeat_id) AS section_repeat_id".($suffix ?? '').",
-                                ANY_VALUE(user_id) AS user_id".($suffix ?? '').",
-                                ANY_VALUE(user_name) AS user_name".($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
+                                ".$this->queryBuilderAuditMetaSelect($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
                                 ". ($genericSelect ? (empty($cond) ? $genericSelect : $genericSelect.', ') : '') ."
                                 ".$cond."
                                 FROM `fvf_combined`
@@ -2782,21 +2793,12 @@ PHP;
                             $secondaryQuestionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
                         }
 
-                        $genericSecondarySelect = '';
-                        if(!empty($genericFields)){
-                            foreach($genericFields as $field){
-                                $genericSecondarySelect .= '
-                                ANY_VALUE('. $field .') AS '.$field.$suffixSecondary . ', ';
-                                //$genericSecondarySelect .= "\n";
-                            }
-                            $genericSecondarySelect = rtrim($genericSecondarySelect, ', ');
-                        }
+                        $genericSecondarySelect = $this->queryBuilderGenericSelect($genericFields, $suffixSecondary);
 
                         // Build the select conditions for the secondary form based on its questions
                         $secondaryCond = '';
                         foreach($secondaryQuestionList as $question){   // Loop through questions of the secondary form to build select conditions
-                            $secondaryColumnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffixSecondary ?? ''); // Column name with suffix for secondary form
-                            $secondaryColumnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secondaryColumnName)); // Sanitize column name for secondary form 
+                            $secondaryColumnName = $this->queryBuilderQuestionColumnName($question, $suffixSecondary ?? ''); 
                             //$secondaryCond .= "\n";
                             if($identify_by == 'universal_tag'){    // If identify_by is universal_tag, use universal_tag_question in CASE statement
                                 $secondaryCond .= "
@@ -2812,13 +2814,7 @@ PHP;
                         $query .= "
                             `".$secFormName."` AS (
                                 SELECT 
-                                audit_id AS audit_id".$suffixSecondary.",
-                                date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at".$suffixSecondary.",
-                                date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date".$suffixSecondary.",
-                                ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".$suffixSecondary.",
-                                ANY_VALUE(section_repeat_id) AS section_repeat_id".$suffixSecondary.",
-                                ANY_VALUE(user_id) AS user_id".$suffixSecondary.",
-                                ANY_VALUE(user_name) AS user_name".$suffixSecondary.(empty($secondaryCond) && empty($genericSecondarySelect) ? '' : ', ')."
+                                ".$this->queryBuilderAuditMetaSelect($suffixSecondary).(empty($secondaryCond) && empty($genericSecondarySelect) ? '' : ', ')."
                                 ". ($genericSecondarySelect ? ($secondaryCond ? $genericSecondarySelect.', ' : $genericSecondarySelect) : '') ."
                                 ".$secondaryCond."
                                 FROM `fvf_combined` 
@@ -2852,6 +2848,7 @@ PHP;
                         //$query .= "\n";
                     }
                 }
+                $query .= $this->queryBuilderAuditIdWhere('t1', $suffix ?? '');
                 //echo '<pre>'; print_r($query);die;
                 // @Nilesh@23012025#remove ORDER BY audit_id & add suffix to all selected variable name
 

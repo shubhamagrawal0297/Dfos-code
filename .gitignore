@@ -34,6 +34,7 @@ database_log.sql
 /uploads_workspace/
 
 # Ignore environment-specific files
+application/config/dag_ai_local.php
 /.env
 
 # Ignore system folder

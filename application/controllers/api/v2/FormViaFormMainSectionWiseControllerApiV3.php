@@ -706,6 +706,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@16092025#isrepeatquestion- Repeat Question Button - Store repeat section index in case of section repeated from audit detail screen
             $section_repeat_id_repeatqn = trim($this->input->post("section_repeat_id"));
             //end@kiran
+
+            $fvf_schedule_interval_id = trim($this->input->post("fvf_schedule_interval_id")); //@kiran@22092026 - This is the interval ID for the schedule. This will be used to identify the interval for the schedule. pass same parameter in submit api
             
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json || !$module_id)
             {
@@ -1110,7 +1112,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 
                 if($fvf_schedule_id):
                     $this->load->model('FormViaFormScheduleModel');
-                    $arg_int = array("audit_id"=>$fvf_main_audit_id,"fvf_schedule_id"=>$fvf_schedule_id,"user_id"=>$user_id,"date"=>date('Y-m-d'));
+                    $arg_int = array("audit_id"=>$fvf_main_audit_id,"fvf_schedule_id"=>$fvf_schedule_id,"user_id"=>$user_id,"date"=>date('Y-m-d'),"fvf_schedule_interval_id"=>$fvf_schedule_interval_id);
                     $this->FormViaFormScheduleModel->updateScheduleIntervalStatus($arg_int);
                 endif;   
             }
@@ -1248,6 +1250,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
                         //@mitesh@27072026#OptionIdValidation - Allow only numeric or comma-separated numeric option ids
                         $value->fvf_main_field_option_id = $this->sanitizeMainFieldOptionId($value->fvf_main_field_option_id ?? null);
+
+                        //@mitesh@17092026#PhpFpmMaxInputVars - If POST truncated (PHP-FPM default max_input_vars=1000), backfill name/type from master field row
+                        $this->fillMissingMainFieldMetaFromDb($value);
 
                         $insert_ar = array(
                             "user_id"=>$answer_user_id,
@@ -2338,6 +2343,36 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             'deleted_at' => CURRENT_DATETIME,
             'updated_at' => CURRENT_DATETIME,
         ]);
+    }
+
+    //@mitesh@17092026#PhpFpmMaxInputVars - Restore fvf_main_field_name / fvf_main_field_type from form_via_form_main_fields when POST omitted them
+    private function fillMissingMainFieldMetaFromDb($value)
+    {
+        if (empty($value) || empty($value->fvf_main_field_id)) {
+            return;
+        }
+
+        $needsName = ($value->fvf_main_field_name === null || $value->fvf_main_field_name === '');
+        $needsType = ($value->fvf_main_field_type === null || $value->fvf_main_field_type === '');
+        if (!$needsName && !$needsType) {
+            return;
+        }
+
+        $fieldRow = $this->Sitefunction->fetchDataSingleRow(
+            'form_via_form_main_fields',
+            array('fvf_main_field_id' => $value->fvf_main_field_id),
+            'fvf_main_field_name,fvf_main_field_type'
+        );
+        if (!$fieldRow) {
+            return;
+        }
+
+        if ($needsName && !empty($fieldRow->fvf_main_field_name)) {
+            $value->fvf_main_field_name = $fieldRow->fvf_main_field_name;
+        }
+        if ($needsType && !empty($fieldRow->fvf_main_field_type)) {
+            $value->fvf_main_field_type = $fieldRow->fvf_main_field_type;
+        }
     }
 
 }

@@ -443,6 +443,7 @@ class UserController extends REST_Controller
                 //response body, so existing Android/iOS builds keep working unchanged.
                 $mfa_pending_token = null;
                 if ($is_updatetoken):
+                    $this->User->clearItAdminSessionsBeforeLogin($res);
                     $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
                     if ($res->enable_mfa == 1) {
                         $token = AUTHORIZATION::generateToken($tokenArg);
@@ -936,6 +937,7 @@ class UserController extends REST_Controller
                 $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
                 $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
                 if ($is_updatetoken):
+                    $this->User->clearItAdminSessionsBeforeLogin($res);
                     $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
                     $token = $this->User->saveGenerateJwtToken($tokenArg);
                     $res->Authorization = $token;
@@ -1453,6 +1455,7 @@ class UserController extends REST_Controller
         $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
         $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
         if ($is_updatetoken):
+            $this->User->clearItAdminSessionsBeforeLogin($res);
             $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
             $token = $this->User->saveGenerateJwtToken($tokenArg);
             $res->Authorization = $token;
@@ -1606,6 +1609,7 @@ class UserController extends REST_Controller
                 $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
                 $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
                 if ($is_updatetoken):
+                    $this->User->clearItAdminSessionsBeforeLogin($res);
                     $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
                     $token = $this->User->saveGenerateJwtToken($tokenArg);
                     $res->Authorization = $token;

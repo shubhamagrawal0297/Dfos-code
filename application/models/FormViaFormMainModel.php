@@ -212,7 +212,8 @@ Class FormViaFormMainModel extends CI_Model
 
         //@kiran@19062024 - Feature: Show only approved checksheets for performing an audit in the app
         //@nilesh - Also show UAT (status 15) forms in My Forms list
-        $query .= " AND workflow_approve_status IN (1, 15) ";
+        // @Nilesh@17092026#UATStatus - Show only approved forms in My Forms list remove // UaT (1,15)
+        $query .= " AND workflow_approve_status IN (1) ";
         //End
 
         $query .=" ORDER BY fv.created_at DESC";
@@ -283,6 +284,9 @@ Class FormViaFormMainModel extends CI_Model
                     $value->fvf_section_id = $sectionData->fvf_section_id;
                 endif;
             }
+
+            // @Nilesh@17092026#UATStatus - Remove workflow_approve_status from the result
+            unset($value->workflow_approve_status);
 
             $data[] = $value;
             

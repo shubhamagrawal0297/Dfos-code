@@ -494,6 +494,14 @@ if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and ot
         {
             return true;
         }
+        //@mitesh@21092026 - Treat web.dfos.co/workspace as php-fpm request
+        if (
+            isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
+            && $_SERVER['HTTP_HOST'] === 'web.dfos.co'
+            && strpos($_SERVER['REQUEST_URI'], 'workspace') !== false
+        ) {
+            return true;
+        }
         return false;
     }
 }
@@ -752,6 +760,26 @@ if (!function_exists('activity_audit_edit_url')) {
     }
 }
 //end@mitesh@17062026#AuditEditLoadPreviousAnswers
+
+//@mitesh@21092026#ShowUiNumberInActivity
+if (!function_exists('activity_form_display_name')) {
+    /**
+     * Append checksheet UI Number to form name when Show UI Number in Activity is enabled.
+     */
+    function activity_form_display_name($form_name, $data = null)
+    {
+        if (!is_object($data)) {
+            return $form_name;
+        }
+        $showFlag = isset($data->show_ui_number_in_activity) ? (int) $data->show_ui_number_in_activity : 0;
+        $uiNumber = isset($data->checksheet_ui_number) ? trim((string) $data->checksheet_ui_number) : '';
+        if ($showFlag === 1 && $uiNumber !== '') {
+            return $form_name . ' (' . $uiNumber . ')';
+        }
+        return $form_name;
+    }
+}
+//end@mitesh@21092026#ShowUiNumberInActivity
 
 //@mitesh@31082026#Announcements
 if (!function_exists('enable_announcement_popup')) {

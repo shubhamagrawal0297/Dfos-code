@@ -511,12 +511,12 @@
         e.preventDefault(); // Prevent immediate toggle
         var $this = $(this);
         var status_state = e.target.checked;
-		var theme = 1; // Default theme value
-        if(status_state == true) {
-			theme = 2; // Set theme to 2 if checkbox is checked
-            var redirection_url = site_url + 'admin/dashboard/new';
-        } else {
-            var redirection_url = site_url + 'admin/dashboard';
+		//@mitesh@19092026#ForceThemeType2 - theme_type must stay 2; do not write old UI (1)
+		var theme = 2;
+		var redirection_url = site_url + 'admin/dashboard/new';
+		if(status_state != true) {
+			// Keep checkbox reflecting new UI requirement
+			$this.prop('checked', true);
         }
 
 		$.ajax({
@@ -828,5 +828,11 @@ if ($isLoggedIn) {
         'ann_auto_popup' => !$isAnnouncementAdminPage,
         'ann_module_popup_id' => function_exists('consume_module_announcement_popup') ? consume_module_announcement_popup() : 0,
     ]);
+}
+//@Nilesh@11092026## - user acknowledgement popup from status/update APIs, no hook
+$isAckAdminPage = strpos((string) uri_string(), 'admin/user/acknowledgement') !== false;
+$isSuperAdmin = is_array($sessionUser) && (int) $sessionUser['USER_ROLE'] === 1;
+if ($isLoggedIn && !$isAckAdminPage && !$isSuperAdmin) {
+    $this->load->view('layout/user_acknowledgement_popup');
 }
 ?>

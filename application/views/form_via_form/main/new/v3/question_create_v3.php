@@ -1,6 +1,21 @@
 <?php
 //@kiran@12122025#fvfQuestionCreateTableDesignV3
 $this->load->view('layout/header');
+
+$questionJsonMap = [];
+if (!empty($existing_questions)) {
+    foreach ($existing_questions as $sectionQuestion) {
+        $questionId = trim((string) ($sectionQuestion->fvf_main_field_id ?? ''));
+        if ($questionId === '' || !ctype_digit($questionId)) {
+            continue;
+        }
+        $questionJsonMap[$questionId] = '';
+    }
+}
+$questionJsonText = json_encode($questionJsonMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+if ($questionJsonText === false) {
+    $questionJsonText = '{}';
+}
 ?>
 <style>
 .btn.btn-white {
@@ -241,6 +256,17 @@ body.fvf-mobile-preview-open {
 .fvf-mobile-preview-close:hover {
     color: #111827;
 }
+.section-question-json-output {
+    margin: 0;
+    padding: 16px;
+    border: 1px solid #E8EAEF;
+    border-radius: 10px;
+    background: #F8FAFC;
+    color: #45464E;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
 </style>
 
 <div class="m-content p-3">
@@ -255,6 +281,7 @@ body.fvf-mobile-preview-open {
                     <button type="button" class="btn btn-primary float-right ml-3 fvfMobilePreviewBtn">
                         <i class="la la-mobile"></i> Mobile Preview
                     </button>
+                    <button type="button" id="section-question-json-btn" class="btn btn-secondary ml-3 change-previewbtn float-right">JSON</button>
                     
                     <?php if($allowQuestionCreation){ ?>
                     <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $section_id ?>/<?= $form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> 
@@ -331,6 +358,26 @@ body.fvf-mobile-preview-open {
     </div>
 </div>
 
+<div class="modal fade" id="section-question-json-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Question JSON</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <pre id="section-question-json-output" class="section-question-json-output"><?= htmlspecialchars($questionJsonText, ENT_QUOTES, 'UTF-8'); ?></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-white" id="section-question-json-copy">Copy</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div id="fvfMobilePreviewModal" class="fvf-mobile-preview-modal">
     <div class="fvf-mobile-preview-modal-content">
         <div class="fvf-mobile-preview-modal-header">
@@ -354,6 +401,28 @@ $this->load->view('layout/DatatableJsCss');
 $(document).ready(function() {
     // Base URL for AJAX calls
     const baseUrl = '<?= site_url(); ?>';
+
+    $(document).on('click', '#section-question-json-btn', function() {
+        $('#section-question-json-modal').modal('show');
+    });
+
+    $(document).on('click', '#section-question-json-copy', function() {
+        var output = document.getElementById('section-question-json-output');
+        if (!output) {
+            return;
+        }
+        var text = output.textContent || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text);
+            return;
+        }
+        var area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+    });
 
     //@kiran@31072026#fvfSaveQuestionsScrollRestore - After Save Questions, scroll to last added/updated question
     const scrollTargetKey = 'fvfQuestionCreateScrollTarget_<?= (int)$form_id; ?>_<?= (int)$section_id; ?>';

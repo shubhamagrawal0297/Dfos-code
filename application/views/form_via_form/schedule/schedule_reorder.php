@@ -39,7 +39,7 @@
                         <div class="m-portlet__body">
                             <div class="row">
                                 <div class="ml-3 mb-3">
-                                    <b>Note:</b> Download the Excel file, update the values in the “Schedule Order No” column (the last column in the list), and then upload the same file here to update the schedule order.
+                                    <b>Note:</b> Download the Excel file, update the values in the “Schedule Order No” column, and then upload the same file here to update the schedule order.
                                 </div>
                             </div>
                             <div class="row">

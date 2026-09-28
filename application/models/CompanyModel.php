@@ -36,7 +36,9 @@ Class CompanyModel extends CI_Model
     
         // Remove group_by for performance optimization
         //$this->db->group_by("cm.company_id"); // Removed
-    
+        // @Nilesh@11092026: Added order by company_id in descending order for company list
+        $this->db->order_by('cm.company_id', 'DESC');
+
         // Execute query
         $res = $this->db->get();
     

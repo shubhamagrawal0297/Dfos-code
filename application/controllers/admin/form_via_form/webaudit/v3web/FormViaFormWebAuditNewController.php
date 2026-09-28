@@ -435,6 +435,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $form_unique_number = $this->input->get("form_unique_number");
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
         $fvf_schedule_id = $this->input->get("fvf_schedule_id"); //#vipin@07feb2024
+        $fvf_schedule_interval_id = $this->input->get("fvf_schedule_interval_id"); //@kiran@22092026
 
         //@kiran@23052024#informationForm
         $is_informationform = $this->input->get('is_informationform');
@@ -451,6 +452,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $data['form_unique_number'] = $form_unique_number;
         $data['linked_mainaudit_id'] = $linked_mainaudit_id; //@kiran@13-6-23
         $data['fvf_schedule_id'] = $fvf_schedule_id;
+        $data['fvf_schedule_interval_id'] = $fvf_schedule_interval_id;
         //vipin@11Apr2024
         $data['redirect'] = $redirect;
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_section', $data);
@@ -605,6 +607,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         $fvf_schedule_id = $this->input->get("fvf_schedule_id");
+        $fvf_schedule_interval_id = $this->input->get("fvf_schedule_interval_id"); //@kiran@22092026
 
         if ($mainFormlist && $mainFormlist->fvf_main_form_style == 4) //Desktop view check
         {
@@ -801,6 +804,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         {
             $fvf_schedule_id = $other_data->audit_data->fvf_schedule_id;
         }
+        if(!$fvf_schedule_interval_id && isset($other_data->audit_data) && !empty($other_data->audit_data->fvf_schedule_interval_id))
+        {
+            $fvf_schedule_interval_id = $other_data->audit_data->fvf_schedule_interval_id;
+        }
 
         //@kiran@16032026 - get department from responsibilty list
         $departments = $this->getUserDepartments($apidata_responsbility);
@@ -818,6 +825,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $data['clone_reference_audit_id'] = $is_clone_icon ? $fvf_main_audit_id : '';
         $data['fvf_section_id_audit'] = $fvf_section_id;
         $data['fvf_schedule_id'] = $fvf_schedule_id;
+        $data['fvf_schedule_interval_id'] = $fvf_schedule_interval_id; //@kiran@22092026
         $data['columnstyle'] = $columnstyle;
         $data['location_id'] = $location_id;
         $data['form_unique_number'] = $form_unique_number;
@@ -1411,6 +1419,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
 
         $fvf_schedule_id = $this->input->post("fvf_schedule_id");
+        $fvf_schedule_interval_id = $this->input->post("fvf_schedule_interval_id"); //@kiran@22092026
 
         $is_value = $this->input->post("is_value");
         $is_value_hideq = $this->input->post("is_value_hideq");
@@ -1755,6 +1764,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $fvf_section_id_audit = $fvf_section_id_audit ? $fvf_section_id_audit : "";
         // add "proxy_date"=>$proxy_date,"proxydate_question"=>$proxydate_question, #vipin@13Apr2023 
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "fvf_main_form_id" => $fvf_main_form_id, "auditor_signature_base64" => $auditor_signature, "fvf_section_id" => $fvf_section_id_audit, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_schedule_id" => $fvf_schedule_id, "sku_id" => $sku_id, "site_id" => $site_id, "plant_id" => $plant_id, "area_id" => $area_id, "line_id" => $line_id, "resource_id" => $resource_id, "resource_question" => $resource_question, "form_unique_number" => $form_unique_number, "proxy_date" => $proxy_date, "proxydate_question" => $proxydate_question, "sku_question" => $sku_question, "form_answer_json" => json_encode($form_answer_json));
+        if ($fvf_schedule_id && $fvf_schedule_interval_id) {
+            $post_data['fvf_schedule_interval_id'] = $fvf_schedule_interval_id;
+        }
 
         $post_data['subresource_id'] = $subresource_id;
         $post_data['subresource_question'] = $subresource_question;
