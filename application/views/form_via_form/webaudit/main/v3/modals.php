@@ -64,12 +64,3 @@
         </div>
     </div>
 </div>
-<script>
-    $(document).on('shown.bs.modal', '#previewModal', function () {
-        $('.modal-backdrop').last().addClass('preview-modal-backdrop');
-    });
-
-    $(document).on('hidden.bs.modal', '#previewModal', function () {
-        $('.modal-backdrop.preview-modal-backdrop').removeClass('preview-modal-backdrop');
-    });
-</script>

@@ -615,6 +615,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 <!-- /.Modals HTML -->
 
 <?php $this->load->view("layout/footer"); ?>
+<script>
+    //@mitesh@28092026#previewModalAfterJquery - Bind after footer jQuery; inline $ in modals.php ran before jquery and threw "$ is not defined"
+    $(document).on('shown.bs.modal', '#previewModal', function () {
+        $('.modal-backdrop').last().addClass('preview-modal-backdrop');
+    });
+    $(document).on('hidden.bs.modal', '#previewModal', function () {
+        $('.modal-backdrop.preview-modal-backdrop').removeClass('preview-modal-backdrop');
+    });
+</script>
 <?php $this->load->view("layout/image_preview"); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.css">
 <script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.js"></script>
