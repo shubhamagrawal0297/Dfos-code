@@ -562,6 +562,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
         }
 
+        //@mitesh@29092026#acceptedAuditGate - Same Accepted check as My Forms before questions load
+        deny_direct_audit_unless_workflow_accepted($mainFormlist);
+
         // add linked_mainaudit_id for secondary form #vipin@15may2023
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
 

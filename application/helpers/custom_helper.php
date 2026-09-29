@@ -134,6 +134,20 @@ if (!function_exists('decode_audit_backbtn_value')) { //@mitesh@15072026#LongBac
     }
 }
 
+if (!function_exists('deny_direct_audit_unless_workflow_accepted')) {
+    //@mitesh@29092026#acceptedAuditGate - Block section/question pages when My Forms would hide the checksheet (not Accepted)
+    function deny_direct_audit_unless_workflow_accepted($form)
+    {
+        $CI = &get_instance();
+        $isOpenUrl = $CI->input->get('is_open_url') ? true : false;
+        if ($CI->FormViaFormMainModel->isDirectMyFormAuditAllowed($form, $isOpenUrl)) {
+            return;
+        }
+        $CI->session->set_flashdata('error', 'Unauthorized Access');
+        redirect(site_url() . 'admin/web/formviaform/main/formlist');
+    }
+}
+
 if (!function_exists('store_audit_back_url')) { //@mitesh@15072026#LongBackUrlManagement
     /**
      * Persist journey-origin back URL in session from encoded or raw URL.

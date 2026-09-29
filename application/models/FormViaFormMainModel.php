@@ -3697,6 +3697,36 @@ Class FormViaFormMainModel extends CI_Model
     }
     //end@kiran@05022026
 
+    //@mitesh@29092026#acceptedAuditGate - My Forms lists only Accepted (workflow_approve_status = 1). Direct section/question URLs use the same rule.
+    public function isDirectMyFormAuditAllowed($form, $isOpenUrl = false)
+    {
+        if (empty($form) || $isOpenUrl) {
+            return true;
+        }
+        if ($this->isAuditTypeOutsideMyFormsList($form)) {
+            return true;
+        }
+        return (int) ($form->workflow_approve_status ?? 0) === 1;
+    }
+
+    //@mitesh@29092026#acceptedAuditGate - These forms are audited from their own flows and are excluded from My Forms on purpose
+    private function isAuditTypeOutsideMyFormsList($form)
+    {
+        if (!empty($form->is_secondary)) {
+            return true;
+        }
+        if (!empty($form->is_closure_form)) {
+            return true;
+        }
+        if (!empty($form->is_schedule_audit_form)) {
+            return true;
+        }
+        if (!empty($form->is_informationform)) {
+            return true;
+        }
+        return false;
+    }
+
     //@mitesh@09022026#WorflowVersioning
     public function isPreviousVesrionRejected($form_id)
     {
