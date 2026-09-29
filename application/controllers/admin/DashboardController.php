@@ -1030,7 +1030,10 @@ class DashboardController extends CI_Controller
                     "tab_audit_approval", 
                     "tab_nc_audit_approval", 
                     "tab_nc_assign",
-                    "show_nextsecondary_ttmcard"
+                    "show_nextsecondary_ttmcard",
+                    "audit_qr_list",
+                    "audit_qr_details",
+                    "proxy_date_list"
                 ];
 
                 $insert_label_default_array = [];
