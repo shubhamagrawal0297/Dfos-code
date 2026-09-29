@@ -1552,11 +1552,12 @@
 					</svg>
 					Clear Filter
 				</a>
+				<span class="filter-bar-divider" aria-hidden="true"></span>
+				<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>false,'dynamic_labels'=>$dynamic_labels]); ?>
 				</div>
 					</div>
 				</div>
 				<div id="activityInlineFilterSlot" class="activity-inline-filter-slot"></div>
-				<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>false,'dynamic_labels'=>$dynamic_labels]); ?>
 			</div>
 			</div>
 		</div>
