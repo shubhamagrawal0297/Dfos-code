@@ -1485,6 +1485,67 @@
             width: 100%;
         }
     }
+    .card-audit-align {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        width: 100%;
+    }
+    @media (min-width: 769px) {
+        .submission-card:not(:has(.card-body-qr)) .card-audit-align {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) max-content;
+            column-gap: 20px;
+            align-items: start;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-audit-align:has(.card-fixed-top-row--before-footer) {
+            margin-bottom: 16px;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-ticket-duration-row,
+        .submission-card:not(:has(.card-body-qr)) .card-ticket-duration-line1,
+        .submission-card:not(:has(.card-body-qr)) .card-fixed-top-row,
+        .submission-card:not(:has(.card-body-qr)) .card-fixed-top,
+        .submission-card:not(:has(.card-body-qr)) .card-fixed-fields-stack,
+        .submission-card:not(:has(.card-body-qr)) .card-meta-grid--fixed-top {
+            display: contents;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-divider,
+        .submission-card:not(:has(.card-body-qr)) .card-audit-align .card-stack-field {
+            grid-column: 1 / -1;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-audit-align .card-stack-field {
+            margin-top: 14px;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-ticket-id-group {
+            grid-column: 1;
+            margin-top: 6px;
+            max-width: 100%;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-ticket-right-col {
+            grid-column: 2;
+            justify-self: stretch;
+            align-items: flex-start;
+            width: auto;
+            max-width: none;
+            margin-top: 6px;
+            margin-left: 0;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-ticket-right-col .card-duration-col {
+            justify-content: flex-start;
+            width: auto;
+            max-width: none;
+            margin-left: 0;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-meta-grid--fixed-top > .card-meta-item:not(.card-meta-item--audit-date) {
+            grid-column: 1;
+            min-width: 0;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-meta-item--audit-date {
+            grid-column: 2;
+            justify-self: stretch;
+            min-width: 0;
+        }
+    }
 </style>
 <?php $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles'); ?>
 <div class="m-content activity-page-content">
