@@ -85,6 +85,10 @@
         box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         white-space: nowrap;
     }
+    .status-filter-btn:focus,
+    .status-filter-btn:focus-visible {
+        outline: none;
+    }
     .status-filter-btn:hover:not(.active) {
         background: #F9FAFB;
         border-color: #D1D5DB;
@@ -92,10 +96,11 @@
         box-shadow: 0 2px 4px rgba(0,0,0,0.07);
     }
 
-    /* All — active */
-    .status-filter-btn.active {
+    /* All — active. Full border so .filter-btn-selected (black) does not show after click. */
+    .status-filter-btn.active,
+    .status-filter-btn.filter-btn-selected {
         background: #EEF2FF;
-        border-color: #818CF8;
+        border: 1.5px solid #818CF8;
         color: #1E40AF;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(79,70,229,0.14);
@@ -119,9 +124,10 @@
         background: #FFFBEB;
         border-color: #FCD34D;
     }
-    .status-filter-btn.pending.active {
+    .status-filter-btn.pending.active,
+    .status-filter-btn.pending.filter-btn-selected {
         background: #FEF3C7;
-        border-color: #F59E0B;
+        border: 1.5px solid #F59E0B;
         color: #92400E;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(245,158,11,0.20);
@@ -138,9 +144,10 @@
         background: #ECFDF5;
         border-color: #6EE7B7;
     }
-    .status-filter-btn.completed.active {
+    .status-filter-btn.completed.active,
+    .status-filter-btn.completed.filter-btn-selected {
         background: #D1FAE5;
-        border-color: #10B981;
+        border: 1.5px solid #10B981;
         color: #065F46;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(16,185,129,0.18);
@@ -1533,7 +1540,7 @@
 				<?php } ?>
 				<!-- end@kiran -->
 
-				<button type="button" class="filter-action-btn" data-toggle="modal" data-target="#exampleModal" id="filterBtn">
+				<button type="button" class="filter-action-btn" id="filterBtn" aria-expanded="false" aria-controls="exampleModal">
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
 						<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
 					</svg>
@@ -1548,6 +1555,7 @@
 				</div>
 					</div>
 				</div>
+				<div id="activityInlineFilterSlot" class="activity-inline-filter-slot"></div>
 				<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>false,'dynamic_labels'=>$dynamic_labels]); ?>
 			</div>
 			</div>
@@ -1647,6 +1655,7 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
     'auditDateFilterLabel' => $auditDateFilterLabel,
     'isDraftActivityList' => ($activity_type == 2),
     'dynamic_labels' => $dynamic_labels,
+    'inlineActivityFilter' => true,
 ]);
 ?>
 
@@ -1991,7 +2000,9 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 
 				isLoading = false; // ready for next scroll trigger
 
-				$('#exampleModal').modal('hide');
+				if (!$('#exampleModal').hasClass('activity-inline-filter')) {
+					$('#exampleModal').modal('hide');
+				}
 
 				// @mitesh@28042025#filter_btn_ttm
 				if (typeof updateActivityClearFilterVisibility === 'function') {

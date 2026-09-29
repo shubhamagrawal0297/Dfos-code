@@ -3,6 +3,19 @@
     .activity-page-header__bottom {
         display: contents;
     }
+    .activity-inline-filter-slot {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        min-width: 0;
+        width: 100%;
+    }
+    .activity-inline-filter-slot:not(:has(.activity-inline-filter.is-open)) {
+        display: none;
+    }
+    .activity-page-header:has(.activity-inline-filter.is-open) .activity-page-header__bottom .submission-tab-group,
+    .activity-page-header:has(.activity-inline-filter.is-open) .activity-page-header__search-col {
+        grid-row: 3;
+    }
     .activity-page-header__bottom .submission-tab-group {
         grid-column: 1;
         grid-row: 2;

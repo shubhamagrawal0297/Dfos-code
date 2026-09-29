@@ -84,6 +84,10 @@
         box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         white-space: nowrap;
     }
+    .status-filter-btn:focus,
+    .status-filter-btn:focus-visible {
+        outline: none;
+    }
     .status-filter-btn:hover:not(.active) {
         background: #F9FAFB;
         border-color: #D1D5DB;
@@ -94,7 +98,7 @@
     .status-filter-btn.active,
     .status-filter-btn.filter-btn-selected {
         background: #EEF2FF;
-        border-color: #818CF8;
+        border: 1.5px solid #818CF8;
         color: #1E40AF;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(79,70,229,0.14);
@@ -121,7 +125,7 @@
     .status-filter-btn.pending.active,
     .status-filter-btn.pending.filter-btn-selected {
         background: #FEF3C7;
-        border-color: #F59E0B;
+        border: 1.5px solid #F59E0B;
         color: #92400E;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(245,158,11,0.20);
@@ -142,7 +146,7 @@
     .status-filter-btn.completed.active,
     .status-filter-btn.completed.filter-btn-selected {
         background: #D1FAE5;
-        border-color: #10B981;
+        border: 1.5px solid #10B981;
         color: #065F46;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(16,185,129,0.18);

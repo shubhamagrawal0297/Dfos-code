@@ -3,6 +3,21 @@ $showLineFilter	= isset($showLineFilter) ? $showLineFilter : false;
 $showAuditDateFilter = isset($showAuditDateFilter) ? $showAuditDateFilter : false;
 $isDraftActivityList = isset($isDraftActivityList) ? $isDraftActivityList : false;
 $is_allfilter = !empty($is_allfilter);
+$inlineActivityFilter = !empty($inlineActivityFilter);
+$activityFilterOpenOnLoad = false;
+if ($inlineActivityFilter) {
+	$inlineOpenKeys = array(
+		'checksheet_name', 'ticket_no', 'main_answer', 'auditor_name',
+		'resource_name', 'unique_no', 'audit_from_date', 'audit_to_date',
+		'area', 'line'
+	);
+	foreach ($inlineOpenKeys as $inlineOpenKey) {
+		if (isset($_GET[$inlineOpenKey]) && $_GET[$inlineOpenKey] !== '') {
+			$activityFilterOpenOnLoad = true;
+			break;
+		}
+	}
+}
 
 if($showLineFilter)
 {
@@ -488,12 +503,84 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
     transform: translateY(0);
     box-shadow: 0 2px 6px rgba(79,70,229,0.25);
 }
+
+/* Activity list: same fields, inline under the filter bar (two rows) */
+#exampleModal.activity-inline-filter {
+    display: none;
+    position: static;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    background: transparent;
+}
+#exampleModal.activity-inline-filter.is-open {
+    display: block;
+}
+#exampleModal.activity-inline-filter .activity-inline-filter__inner {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px 14px;
+    align-items: end;
+    background: #ffffff;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+#exampleModal.activity-inline-filter .modal-header {
+    display: none;
+}
+#exampleModal.activity-inline-filter .modal-body,
+#exampleModal.activity-inline-filter #filter,
+#exampleModal.activity-inline-filter .fm-grid,
+#exampleModal.activity-inline-filter .modal-footer {
+    display: contents;
+}
+#exampleModal.activity-inline-filter .modal-footer {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+}
+#exampleModal.activity-inline-filter .fm-reset-btn {
+    display: none;
+}
+#exampleModal.activity-inline-filter .fm-field.fm-full:has(.fm-date-row) {
+    grid-column: span 2;
+}
+#exampleModal.activity-inline-filter .fm-field.fm-full:not(:has(.fm-date-row)) {
+    grid-column: auto;
+}
+#exampleModal.activity-inline-filter .fm-search-btn {
+    width: 100%;
+    height: 42px;
+    justify-content: center;
+    padding: 0 12px;
+}
+@media (max-width: 767px) {
+    #exampleModal.activity-inline-filter .activity-inline-filter__inner {
+        grid-template-columns: 1fr;
+    }
+    #exampleModal.activity-inline-filter .fm-field.fm-full:has(.fm-date-row) {
+        grid-column: auto;
+    }
+}
+.filter-action-btn.is-open {
+    background: #EEF2FF;
+    border-color: #818CF8;
+    color: #4338CA;
+}
 /* ─────────────────────────────────────────────────────────────────── */
 </style>
 
+<?php if ($inlineActivityFilter) { ?>
+<div id="exampleModal" class="activity-inline-filter<?= $activityFilterOpenOnLoad ? ' is-open' : '' ?>" data-open-on-load="<?= $activityFilterOpenOnLoad ? '1' : '0' ?>" hidden role="region" aria-label="Filter">
+    <div class="activity-inline-filter__inner">
+<?php } else { ?>
 <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
+<?php } ?>
 
             <!-- Header -->
             <div class="modal-header">
@@ -713,12 +800,50 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                 </button>
             </div>
 
+<?php if ($inlineActivityFilter) { ?>
+    </div>
+</div>
+<?php } else { ?>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
 </div><!-- /#exampleModal -->
+<?php } ?>
 
 <!-- // start@mitesh@28042025#filter_btn_ttm -->
 <script>
+	(function () {
+		var panel = document.getElementById('exampleModal');
+		var slot = document.getElementById('activityInlineFilterSlot');
+		if (!panel || !slot || !panel.classList.contains('activity-inline-filter')) {
+			return;
+		}
+		slot.appendChild(panel);
+		panel.hidden = false;
+		if (panel.getAttribute('data-open-on-load') === '1') {
+			panel.classList.add('is-open');
+		}
+	})();
+
+	function setActivityInlineFilterOpen(isOpen) {
+		var $panel = $('#exampleModal.activity-inline-filter');
+		if (!$panel.length) {
+			return;
+		}
+		$panel.toggleClass('is-open', isOpen);
+		$('#filterBtn').toggleClass('is-open', isOpen).attr('aria-expanded', isOpen ? 'true' : 'false');
+		if (isOpen && typeof initFilterModalSelect2 === 'function') {
+			initFilterModalSelect2($panel);
+		}
+	}
+
+	$(document).on('click', '#filterBtn', function (e) {
+		if (!$('#exampleModal').hasClass('activity-inline-filter')) {
+			return;
+		}
+		e.preventDefault();
+		e.stopPropagation();
+		setActivityInlineFilterOpen(!$('#exampleModal').hasClass('is-open'));
+	});
 	function withTtmCsrfToken(postData) {
 		var hash = (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : '';
 		if (typeof window.applyCsrfToPostData === 'function') {
@@ -987,7 +1112,16 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
 	});
 
 	$('#exampleModal').on('hidden.bs.modal', function() {
+		if ($(this).hasClass('activity-inline-filter')) {
+			return;
+		}
 		destroyFilterModalSelect2($(this));
+	});
+
+	$(function () {
+		if ($('#exampleModal.activity-inline-filter.is-open').length) {
+			setActivityInlineFilterOpen(true);
+		}
 	});
 
 	function makeFilterBtnActive()

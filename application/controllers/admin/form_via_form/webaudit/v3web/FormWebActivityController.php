@@ -99,14 +99,11 @@ class FormWebActivityController extends CI_Controller{
             $activity_type = 2;
             $activebtn = 'draft-list';
         }
-        $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => 0, 'activity_type' => $activity_type);
+        $post_data = $this->activityListPostData($activity_type);
         $url = site_url() . "api/v3/formviaform/audits-new";
         $data = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
-        // echo $this->Authorization;
-        // echo "<pre>";
-        // print_r($data);
-        // die;
-        $this->load->view('form_via_form/webaudit/activity/audit_activity_list',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]);
+        $list_payload = $this->activityListViewPayload($data, isset($post_data['filter_json']));
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list', array_merge($list_payload, ['activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]));
     }
 
     #@mitesh@07102025#ActivityScreenTableView
@@ -128,14 +125,83 @@ class FormWebActivityController extends CI_Controller{
             $activity_type = 2;
             $activebtn = 'draft-list';
         }
-        $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => 0, 'activity_type' => $activity_type);
+        $post_data = $this->activityListPostData($activity_type);
         $url = site_url() . "api/v3/formviaform/audits-new";
         $data = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
-        // echo $this->Authorization;
-        // echo "<pre>";
-        // print_r($data);
-        // die;
-        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_table_view',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]);
+        $list_payload = $this->activityListViewPayload($data, isset($post_data['filter_json']));
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_table_view', array_merge($list_payload, ['activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]));
+    }
+
+    /**
+     * First paint uses the same audits-new filter as the status chips.
+     * All (missing or 4) stays unfiltered. Pending (1) and Completed (2) stay in the URL after refresh.
+     */
+    private function activityListPostData($activity_type)
+    {
+        $post_data = array(
+            "user_id" => $this->user_id,
+            "module_id" => $this->module_id,
+            "offset" => 0,
+            "activity_type" => $activity_type
+        );
+        $filter_json = $this->activityListQueryFilterJson($activity_type);
+        if ($filter_json !== '') {
+            $post_data['filter_json'] = $filter_json;
+        }
+        return $post_data;
+    }
+
+    private function activityListQueryFilterJson($activity_type)
+    {
+        $filter = array();
+        $filter_keys = array(
+            'checksheet_name',
+            'ticket_no',
+            'main_answer',
+            'auditor_name',
+            'resource_name',
+            'unique_no',
+            'audit_from_date',
+            'audit_to_date',
+        );
+        foreach ($filter_keys as $key) {
+            $value = $this->input->get($key);
+            if ($value === null || $value === '') {
+                continue;
+            }
+            $filter[$key] = $value;
+        }
+
+        if ((int) $activity_type !== 2) {
+            $filter_status = $this->input->get('filter_status');
+            if ($filter_status !== null && $filter_status !== '' && (string) $filter_status !== '4') {
+                $filter['filter_status'] = $filter_status;
+            }
+        }
+
+        if (!$filter) {
+            return '';
+        }
+
+        return json_encode($filter);
+    }
+
+    private function activityListViewPayload($data, $apply_query_filter)
+    {
+        if (!$apply_query_filter) {
+            return array(
+                'activity_list' => $data->Root,
+                'offset' => $data->offset,
+                'is_more_data' => $data->is_more_data,
+            );
+        }
+
+        $has_rows = is_object($data) && isset($data->Root) && is_array($data->Root);
+        return array(
+            'activity_list' => $has_rows ? $data->Root : array(),
+            'offset' => (is_object($data) && isset($data->offset)) ? $data->offset : 0,
+            'is_more_data' => (is_object($data) && isset($data->is_more_data)) ? $data->is_more_data : false,
+        );
     }
     
     public function activityListFilter()
