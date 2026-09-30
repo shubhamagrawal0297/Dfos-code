@@ -370,7 +370,7 @@
             ?>
                 <!-- <a href="<?=site_url();?>admin/formviaform/gui/flow?fvfflowview=1" class="btn btn-default mt-2" style="margin-bottom: 10px;">Back</a> -->
                 <!-- Back Button -->
-                <a href="<?= $backURL; ?>" class="btn btn-default mt-2" style="margin-bottom: 10px;">Back</a>
+                <a href="<?= $backURL; ?>" id="flowBuilderBack" class="btn btn-default mt-2" style="margin-bottom: 10px;">Back</a>
 
 
                 <?php if(!$edit_data):?>
@@ -2884,6 +2884,61 @@
 </script>
 
 <script type="text/javascript">
+  var flowBuilderSavedSnapshot = '';
+
+  function readFlowBuilderControlValue($el) {
+    if ($el.is(':checkbox') || $el.is(':radio')) {
+      return $el.is(':checked') ? String($el.val()) : '';
+    }
+    var value = $el.val();
+    if (Array.isArray(value)) {
+      return value.join(',');
+    }
+    return value == null ? '' : String(value);
+  }
+
+  function flowBuilderSnapshot() {
+    var fieldState = [];
+    $('#drawflow').find('input[name], select[name], textarea[name]').each(function() {
+      var $el = $(this);
+      fieldState.push($el.attr('name') + '=' + readFlowBuilderControlValue($el));
+    });
+    var formState = $('#createFlow').serializeArray().filter(function(item) {
+      return item.name !== 'csrf_token' && item.name !== 'csrf_time';
+    });
+    return JSON.stringify(editor.export()) + '\n' + fieldState.join('&') + '\n' + JSON.stringify(formState);
+  }
+
+  function captureFlowBuilderSnapshot() {
+    if (typeof editor === 'undefined' || typeof editor.export !== 'function') {
+      return;
+    }
+    flowBuilderSavedSnapshot = flowBuilderSnapshot();
+  }
+
+  function flowBuilderHasUnsavedChanges() {
+    if (flowBuilderSavedSnapshot === '') {
+      return false;
+    }
+    return flowBuilderSnapshot() !== flowBuilderSavedSnapshot;
+  }
+
+  function confirmLeaveFlowBuilder(leaveUrl) {
+    Swal.fire({
+      title: 'Unsaved changes',
+      text: 'Leave without saving? Your current changes will be lost.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Leave',
+      cancelButtonText: 'Stay',
+      allowOutsideClick: false
+    }).then(function(result) {
+      if (result.value) {
+        window.location.href = leaveUrl;
+      }
+    });
+  }
+
   $(document).ready(function(){
     $('.clickmeTab a').click(function(){
         $('.clickmeTab').removeClass('TabActive');
@@ -4078,6 +4133,15 @@ $(document).on('keypress', '[name="user_group[]"], [name="main_form_name[]"], [n
             $selectedUserId.select2('destroy').select2({
                 placeholder: "Select User"
             });
+        });
+
+        captureFlowBuilderSnapshot();
+        $('#flowBuilderBack').on('click', function(e) {
+            if (!flowBuilderHasUnsavedChanges()) {
+                return;
+            }
+            e.preventDefault();
+            confirmLeaveFlowBuilder($(this).attr('href'));
         });
     });
 
