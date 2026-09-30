@@ -397,15 +397,15 @@
           </div>
           <div class="TabDiv">
               <ul>
-                <li class="clickmeTab TabActive"><a href="javascript:void();" class="TabName" data-tag="one">
+                <li class="clickmeTab TabActive"><a href="javascript:void(0);" class="TabName" data-tag="one">
                     <span>Activity</span>
                   </a>
                 </li>
-                <li class="clickmeTab"><a href="javascript:void();" class="TabName" data-tag="two">
+                <li class="clickmeTab"><a href="javascript:void(0);" class="TabName" data-tag="two">
                     <span>4M</span>
                   </a>
                 </li>
-                <li class="clickmeTab"><a href="javascript:void();" class="TabName" data-tag="three">
+                <li class="clickmeTab"><a href="javascript:void(0);" class="TabName" data-tag="three">
                     <span>Automation</span>
                   </a>
                 </li>
