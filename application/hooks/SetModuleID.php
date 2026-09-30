@@ -13,7 +13,11 @@ class SetModuleID {
             $module_id = $CI->input->get($moduleIDParameter);
             if($module_id)
             {
-                $moduleData = $CI->CommonConnectionModel->getIdWiseData("modules","module_id",$module_id);
+                //@kiran@30092026 - Deleted module must not stay selected in session
+                $moduleData = $CI->Sitefunction->fetchDataSingleRow("modules", array("module_id" => $module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,module_group_id,is_plant_asset,is_aggregator,weld_insight_status,show_expiry_alert_on_click");
+                if (!$moduleData) {
+                    $this->leaveDeletedModule($CI);
+                }
                 if($moduleData)
                 {
                     //@kiran@01122025#showExpireOnModuleclick - Migration to add 'show_expiry_alert_on_click' column to 'modules' table
@@ -55,7 +59,11 @@ class SetModuleID {
             //@kiran@01122025#showExpireOnModuleclick - Migration to add 'show_expiry_alert_on_click' column to 'modules' table
             else if(isset($CI->session->userdata("is_user_logged_in")['module_id']) && $CI->session->userdata("is_user_logged_in")['module_id'] !='') {
                 $existing_module_id = $CI->session->userdata("is_user_logged_in")['module_id'];
-                $moduleData = $CI->Sitefunction->fetchDataSingleRow("modules",["module_id" => $existing_module_id],"show_expiry_alert_on_click");
+                //@kiran@30092026 - Deleted module must not stay selected in session
+                $moduleData = $CI->Sitefunction->fetchDataSingleRow("modules", array("module_id" => $existing_module_id, "deleted_at" => "0000-00-00 00:00:00"), "show_expiry_alert_on_click");
+                if (!$moduleData) {
+                    $this->leaveDeletedModule($CI);
+                }
                 if($moduleData && $moduleData->show_expiry_alert_on_click == 1){
                     $CI->User->setSessionModuleId($CI->session->userdata("is_user_logged_in")['USER_ID'], null);
                     redirect('admin/dashboard/new?clear=1');
@@ -64,5 +72,12 @@ class SetModuleID {
             //end@kiran
 
         }
+    }
+
+    //@kiran@30092026 - Deleted module must not stay selected in session
+    private function leaveDeletedModule($CI)
+    {
+        $CI->User->setSessionModuleId($CI->session->userdata("is_user_logged_in")['USER_ID'], null);
+        redirect('admin/dashboard/new?clear=1');
     }
 }

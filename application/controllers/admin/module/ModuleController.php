@@ -1948,6 +1948,9 @@ class ModuleController extends CI_Controller
         $mail_subject = $this->input->post("mail_subject");
         $uploaded_module_image = $this->input->post("module_image"); // @maulik@01012025 - get uploaded image
 
+        //@kiran@30092026 - Deleted module must not open from a direct URL
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+        
         if (!$module_name || !$module_type) {
             $this->session->set_flashdata('error', 'please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
