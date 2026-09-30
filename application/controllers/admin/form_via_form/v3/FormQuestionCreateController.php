@@ -48,10 +48,16 @@ class FormQuestionCreateController extends CI_Controller {
             show_error('Form not found', 404);
             die;
         }
-        $sectionData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_sections", array("fvf_section_id" => $section_id, "fvf_main_form_id" => $form_id), "fvf_section_name,fvf_section_id");
+        $sectionData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_sections", array("fvf_section_id" => $section_id, "fvf_main_form_id" => $form_id), "fvf_section_name,fvf_section_id,parent_section_id,is_sub_section");
         if(!$sectionData){
             show_error('Section not found', 404);
             die;
+        }
+
+        //@mitesh@06072026#sub_section - Back URL: sub-section questions return to parent sub-section list via sections.parent_section_id join lookup
+        $sections_back_url = site_url('admin/formviaform/main/field/sections/' . $form_id);
+        if (!empty($sectionData->parent_section_id)) {
+            $sections_back_url = site_url('admin/formviaform/main/field/sections/' . $form_id . '/' . (int) $sectionData->parent_section_id);
         }
         
         $questions = $this->getQuestions($form_id,$section_id);
@@ -69,6 +75,7 @@ class FormQuestionCreateController extends CI_Controller {
         $data['section_id'] = $section_id;
         $data['formData'] = $formData;
         $data['sectionData'] = $sectionData;
+        $data['sections_back_url'] = $sections_back_url;
         $data['existing_questions'] = $questions;
         $data['allowQuestionCreation'] = $allowQuestionCreation;
         $this->load->view('form_via_form/main/new/v3/question_create_v3',$data);

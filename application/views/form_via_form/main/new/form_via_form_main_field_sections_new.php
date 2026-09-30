@@ -87,8 +87,16 @@ $is_information_show = 1;
 if ($mainform_data->is_informationform == 1) {
     $is_information_show = 0;
 }
+//@mitesh@06072026#sub_section - Sub-section context labels and enable_sub_section flag for conditional UI (menu, row nav, create form)
+$is_sub_section_context = !empty($is_sub_section_context);
+$entity_label = $is_sub_section_context ? 'Sub Section' : 'Section';
+$enable_sub_section = !empty($enable_sub_section);
 ?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
 <style type="text/css">
+    .swal2-icon.swal2-warning {
+        font-size: 14px !important;
+    }
     .section_btns {
         text-align: left;
         font-size: 16px;
@@ -187,6 +195,10 @@ if ($mainform_data->is_informationform == 1) {
          if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
             $url_back = $_GET['backUrl']; 
         } 
+        elseif ($is_sub_section_context && !empty($parent_section_id)) {
+            //@mitesh@06072026#sub_section - Back from sub-section list returns to main section list
+            $url_back = site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id;
+        }
         else
         {
             if(isset($is_secondary_status) && $is_secondary_status == 1){
@@ -245,7 +257,7 @@ if ($mainform_data->is_informationform == 1) {
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text">
-                        Create New Section
+                        Create New <?= $entity_label; ?>
                     </h3>
                 </div>
             </div>
@@ -256,15 +268,23 @@ if ($mainform_data->is_informationform == 1) {
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/sections-store">
                 <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                <?php if ($is_sub_section_context && !empty($parent_section_id)) : ?>
+                    <!-- //@mitesh@06072026#sub_section - Posted on sections-store to create child row under parent -->
+                    <input type="hidden" name="parent_section_id" value="<?= (int) $parent_section_id; ?>">
+                    <?php if (!empty($move_existing_questions)) : ?>
+                    <!-- //@mitesh@06072026#sub_section - User confirmed moving existing main-section questions into first sub-section -->
+                    <input type="hidden" name="move_existing_questions" value="1">
+                    <?php endif; ?>
+                <?php endif; ?>
 
                 <div class="m-portlet__body">
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-group">
                                 <label for="example-email-input" class="form-label">
-                                    Section Name <span class="required-star">*</span>
+                                    <?= $entity_label; ?> Name <span class="required-star">*</span>
                                 </label>
-                                <input placeholder="Enter Section Name" class="form-control m-input" type="text" value="" name="fvf_section_name" required="">
+                                <input placeholder="Enter <?= $entity_label; ?> Name" class="form-control m-input" type="text" value="" name="fvf_section_name" required="">
                             </div>
                         </div>
                     </div>
@@ -424,7 +444,10 @@ if ($mainform_data->is_informationform == 1) {
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text">
-                        Sections
+                        <?= $is_sub_section_context ? 'Sub Sections' : 'Sections'; ?>
+                        <?php if ($is_sub_section_context && !empty($parent_section_data->fvf_section_name)) : ?>
+                            <small class="text-muted">(<?= $parent_section_data->fvf_section_name; ?>)</small>
+                        <?php endif; ?>
                     </h3>
                 </div>
             </div>
@@ -486,13 +509,19 @@ if ($mainform_data->is_informationform == 1) {
 
             <div class="m-portlet__body">
                 <div class="row col-md-12" style="overflow-y: auto;">
-                    <?php foreach ($sections as $section) : ?>
+                    <?php foreach ($sections as $section) :
+                        //@mitesh@06072026#sub_section - Row opens sub-section list when children exist; else unchanged section-details URL
+                        $section_row_url = site_url('admin/formviaform/main/field/section-details/' . $fvf_main_form_id . '/' . $section->fvf_section_id);
+                        if ($enable_sub_section && !$is_sub_section_context && !empty($section->sub_section_count)) {
+                            $section_row_url = site_url('admin/formviaform/main/field/sections/' . $fvf_main_form_id . '/' . $section->fvf_section_id);
+                        }
+                    ?>
                         <div class="m-accordion m-accordion--default" style="width: 100%; display: inline-block">
                             <div class="m-accordion__item" style="display: inline-block; width: 80%; float: left;">
                                 <div class="m-accordion__item-head">
                                     <span class="m-accordion__item-title">
                                         <!-- @mitesh@20052026#QuestionScreenNewUICompulsory -->
-                                        <a href="<?= site_url('admin/formviaform/main/field/section-details/' . $fvf_main_form_id . '/' . $section->fvf_section_id); ?>">
+                                        <a href="<?= $section_row_url; ?>">
                                             <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" /> <?= $section->fvf_section_name; ?>
                                         </a>
                                     </span>
@@ -511,6 +540,10 @@ if ($mainform_data->is_informationform == 1) {
                                                 <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                             </a>
                                             <div class="dropdown-menu dropdown-menu-right">
+                                                <?php if ($enable_sub_section && !$is_sub_section_context) : ?>
+                                                <!-- //@mitesh@06072026#sub_section - 3-dot menu: navigate to sub-section list/create for this parent -->
+                                                <a title="Add Sub Section" class="dropdown-item js-add-sub-section" href="<?= site_url('admin/formviaform/main/field/sections/' . $fvf_main_form_id . '/' . $section->fvf_section_id); ?>" data-sub-section-count="<?= (int) ($section->sub_section_count ?? 0); ?>" data-question-count="<?= (int) ($section->question_count ?? 0); ?>"><img src="<?= site_url(); ?>assets/image_used/Addicongray.svg?>" alt="Add Sub Section"> Add Sub Section </a>
+                                                <?php endif; ?>
                                                 <?php if ($isSectionSettingsAvailable) : ?>
                                                 <a style="cursor: pointer;" title="Section Setting" class="dropdown-item showSettingPopup" data-section-id="<?= $section->fvf_section_id; ?>" data-toggle="modal" data-target="#exampleModal<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Section Setting"> Section Setting </a>
                                                 <?php endif; ?>
@@ -1151,6 +1184,47 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
 
     $(window).on('load', function() {
         $('#loading_ajax').hide();
+    });
+
+    //@mitesh@06072026#sub_section - Confirm before first sub-section when main section already has questions (view-controls swal style)
+    function showMoveQuestionsConfirmSwal() {
+        var popupHtml = ''
+            + '<div class="sf-status-popup">'
+            + '  <div class="sf-status-popup__icon is-disable">&#9888;</div>'
+            + '  <span class="sf-status-popup__badge is-disable">Sub Section</span>'
+            + '  <h3 class="sf-status-popup__title">Move Existing Questions?</h3>'
+            + '  <p class="sf-status-popup__text">This section already contains questions. If you proceed, a sub section will be created and all existing questions from this section will be moved into it. Do you want to continue?</p>'
+            + '</div>';
+
+        return Swal.fire({
+            html: popupHtml,
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Create Sub Section',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#0f4b7e',
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: {
+                popup: 'sf-status-swal sf-status-swal-confirm'
+            }
+        });
+    }
+
+    $(document).on('click', '.js-add-sub-section', function(e) {
+        var $link = $(this);
+        var subSectionCount = parseInt($link.data('sub-section-count') || 0, 10);
+        var questionCount = parseInt($link.data('question-count') || 0, 10);
+        var targetUrl = $link.attr('href');
+
+        if (subSectionCount === 0 && questionCount > 0) {
+            e.preventDefault();
+            showMoveQuestionsConfirmSwal().then(function(result) {
+                if (result.isConfirmed) {
+                    window.location.href = targetUrl + (targetUrl.indexOf('?') >= 0 ? '&' : '?') + 'move_questions=1';
+                }
+            });
+        }
     });
 </script>
 <!-- end -->

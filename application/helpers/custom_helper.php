@@ -134,6 +134,20 @@ if (!function_exists('decode_audit_backbtn_value')) { //@mitesh@15072026#LongBac
     }
 }
 
+if (!function_exists('deny_direct_audit_unless_workflow_accepted')) {
+    //@mitesh@29092026#acceptedAuditGate - Block section/question pages when My Forms would hide the checksheet (not Accepted)
+    function deny_direct_audit_unless_workflow_accepted($form)
+    {
+        $CI = &get_instance();
+        $isOpenUrl = $CI->input->get('is_open_url') ? true : false;
+        if ($CI->FormViaFormMainModel->isDirectMyFormAuditAllowed($form, $isOpenUrl)) {
+            return;
+        }
+        $CI->session->set_flashdata('error', 'Unauthorized Access');
+        redirect(site_url() . 'admin/web/formviaform/main/formlist');
+    }
+}
+
 if (!function_exists('store_audit_back_url')) { //@mitesh@15072026#LongBackUrlManagement
     /**
      * Persist journey-origin back URL in session from encoded or raw URL.
@@ -621,18 +635,49 @@ if (!function_exists('unauthorized_access')) { //@mitesh@26062026#ChangeUserButt
     }
 }
 //@kiran@29012026#headernamechangephpfpm - Improvement - Headers parameter name to be changed for PHP FPM - Admin & API
+if (!function_exists('getNormalizedRequestHeaders')) {
+    //@mitesh@28092026#webDraftListApiVersion - Lowercase header map from getallheaders + $_SERVER HTTP_* (Apache may title-case; getallheaders can miss keys)
+    function getNormalizedRequestHeaders()
+    {
+        $headers = [];
+        if (function_exists('getallheaders')) {
+            $allHeaders = getallheaders();
+            if (is_array($allHeaders)) {
+                $headers = $allHeaders;
+            }
+        }
+
+        $normalized = [];
+        foreach ($headers as $key => $value) {
+            $normalized[strtolower((string) $key)] = $value;
+        }
+
+        foreach ($_SERVER as $serverKey => $serverValue) {
+            if (strpos($serverKey, 'HTTP_') !== 0) {
+                continue;
+            }
+            $headerName = strtolower(str_replace('_', '-', substr($serverKey, 5)));
+            if (!isset($normalized[$headerName])) {
+                $normalized[$headerName] = $serverValue;
+            }
+        }
+
+        return $normalized;
+    }
+}
+
 if(!function_exists('getHeaderDataByName')) {
     function getHeaderDataByName($name) {
 
-        $headers = function_exists('getallheaders') ? getallheaders() : [];
+        $headers = getNormalizedRequestHeaders();
 
         $map = [
-            'platform_type' => ['X-Platform-Type','x-platform-type','platform_type'],
-            'login_method'  => ['X-Login-Method','x-login-method','login_method'],
-            'api_version'   => ['X-Api-Version','x-api-version','api_version'],
-            'user_id'       => ['X-User-Id','x-user-id','user_id'],
-            'filter_json'   => ['X-Filter-Json','x-filter-json','filter_json'],
-            'general_search'=> ['X-General-Search','x-general-search','general_search'], //@mitesh@20072026#TTM_Search - Map TTM/Activity general_search header aliases
+            'platform_type' => ['x-platform-type','platform_type'],
+            'login_method'  => ['x-login-method','login_method'],
+            'api_version'   => ['x-api-version','api_version'],
+            'user_id'       => ['x-user-id','user_id'],
+            'filter_json'   => ['x-filter-json','filter_json'],
+            'general_search'=> ['x-general-search','general_search'], //@mitesh@20072026#TTM_Search - Map TTM/Activity general_search header aliases
         ];
 
         if (isset($map[$name])) {
@@ -641,7 +686,8 @@ if(!function_exists('getHeaderDataByName')) {
             }
         }
 
-        return isset($headers[$name]) ? $headers[$name] : null;
+        $directKey = strtolower((string) $name);
+        return isset($headers[$directKey]) ? $headers[$directKey] : null;
     }
 }
 //end@kiran@29012026#headernamechange
