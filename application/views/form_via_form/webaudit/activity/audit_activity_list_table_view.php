@@ -400,8 +400,8 @@
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-    .activity-table tbody td:nth-child(4),
-    .activity-table tbody td:nth-child(6) {
+    .activity-table tbody td:nth-child(5),
+    .activity-table tbody td:nth-child(7) {
         white-space: normal;
         max-width: 320px;
     }
@@ -564,6 +564,44 @@
     }
     .activity-table tbody td a:not(.btn):hover {
         color: #145591;
+    }
+    .activity-table tbody td.td-status {
+        white-space: nowrap;
+        max-width: none;
+        width: 1%;
+    }
+    .activity-table .tbl-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        line-height: 1.35;
+    }
+    .activity-table .tbl-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+    .activity-table .tbl-status-badge.badge-pending {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+    .activity-table .tbl-status-badge.badge-pending .tbl-status-dot {
+        background: #F59E0B;
+    }
+    .activity-table .tbl-status-badge.badge-completed {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+    .activity-table .tbl-status-badge.badge-completed .tbl-status-dot {
+        background: #10B981;
     }
     .activity-table b.pending {
         border-radius: 3px;

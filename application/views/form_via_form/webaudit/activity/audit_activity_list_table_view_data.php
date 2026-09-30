@@ -5,6 +5,7 @@
             <thead>
                 <tr>
                     <th>Form Name</th>
+                    <th>Status</th>
                     <th><?=isset($dynamic_labels->ticket_no_list)?$dynamic_labels->ticket_no_list:'Ticket No'?></th>
                     <th><?=isset($dynamic_labels->audit_date_list)?$dynamic_labels->audit_date_list:'Audit Date'?></th>
                     <th>Audit Details</th>
