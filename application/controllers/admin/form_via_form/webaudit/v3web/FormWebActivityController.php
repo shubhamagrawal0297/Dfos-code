@@ -103,7 +103,7 @@ class FormWebActivityController extends CI_Controller{
         $url = site_url() . "api/v3/formviaform/audits-new";
         $data = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
         $list_payload = $this->activityListViewPayload($data, isset($post_data['filter_json']));
-        $this->load->view('form_via_form/webaudit/activity/audit_activity_list', array_merge($list_payload, ['activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]));
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list', array_merge($list_payload, ['activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type,'activity_page_title' => $this->activityListPageTitle($activity_type)]));
     }
 
     #@mitesh@07102025#ActivityScreenTableView
@@ -129,7 +129,25 @@ class FormWebActivityController extends CI_Controller{
         $url = site_url() . "api/v3/formviaform/audits-new";
         $data = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
         $list_payload = $this->activityListViewPayload($data, isset($post_data['filter_json']));
-        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_table_view', array_merge($list_payload, ['activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]));
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_table_view', array_merge($list_payload, ['activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type,'activity_page_title' => $this->activityListPageTitle($activity_type)]));
+    }
+
+    private function activityListPageTitle($activity_type)
+    {
+        if ((int) $activity_type !== 2) {
+            return 'Activity';
+        }
+        $company_data = $this->session->userdata('company_data');
+        $company_id = (is_array($company_data) && isset($company_data['company_id'])) ? $company_data['company_id'] : 0;
+        $draft_label = $this->Sitefunction->dynamicLabelWithDisplay(array(
+            'labelKey' => 'tab_mydraft',
+            'module_id' => $this->module_id,
+            'company_id' => $company_id,
+        ));
+        if (is_object($draft_label) && isset($draft_label->label_name) && $draft_label->label_name !== '') {
+            return $draft_label->label_name;
+        }
+        return 'My Draft';
     }
 
     /**

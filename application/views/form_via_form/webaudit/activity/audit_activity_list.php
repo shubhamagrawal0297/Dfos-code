@@ -1556,8 +1556,8 @@
 			<div class="activity-page-header">
 				<div class="activity-page-header__top">
 					<div class="activity-page-header__intro">
-						<h1 class="activity-page-header__title">Activity</h1>
-						<p class="activity-page-header__subtitle">Track and manage all your submissions</p>
+						<h1 class="activity-page-header__title"><?=htmlspecialchars(isset($activity_page_title) && $activity_page_title !== '' ? $activity_page_title : 'Activity', ENT_QUOTES, 'UTF-8')?></h1>
+						<p class="activity-page-header__subtitle"><?=((int)$activity_type === 2) ? 'Track and manage all your drafts' : 'Track and manage all your submissions'?></p>
 					</div>
 					<div class="filter-bar activity-page-header__tools">
 
