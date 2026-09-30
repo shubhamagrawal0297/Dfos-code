@@ -690,7 +690,8 @@ if ($is_open_url) {
 
                                 $uniqueSectionId = $value_sec->fvf_section_id;
 
-                                if($is_draft_audit && $fvf_section_id_audit!=$value_sec->fvf_section_id) //if this is draft audit then dont show other section details other than selected one from dtaft screen
+                                //@mitesh@06072026#sub_section - Draft filter only for section-wise audit; main section with sub-sections loads child fvf_section_id rows (URL keeps parent id)
+                                if($is_draft_audit && $is_section_wise_audit && $fvf_section_id_audit!=$value_sec->fvf_section_id) //if this is draft audit then dont show other section details other than selected one from dtaft screen
                                 {
                                     continue;
                                 }

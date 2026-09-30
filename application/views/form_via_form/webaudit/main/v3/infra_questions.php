@@ -196,9 +196,85 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
 <!-- /.Infra question div -->
 
 <!-- Total Score Div -->
-<div class="totalscorediv col-md-12 mt-2" style="text-align:right;">
-    <strong style="font-size: 17px;<?=!empty($other_data) && $other_data->is_total_score ? '' : 'display: none;' ?>">Total Score : <span id="totalscorevalue"></span></strong>
+<?php
+//@mitesh@08072026#sub_sectionTitleParent - Parent main section label (left) + Total Score (right) on one line; parent label is conditional
+$parentSectionTitleName = isset($parentSectionTitleName) ? trim((string) $parentSectionTitleName) : '';
+$showParentSectionTitle = $parentSectionTitleName !== '';
+$showTotalScore = !empty($other_data) && !empty($other_data->is_total_score);
+?>
+<div class="totalscorediv col-md-12 mt-2 audit-title-score-row"<?= ($showParentSectionTitle || $showTotalScore) ? '' : ' style="display: none;"' ?>>
+    <div class="audit-title-score-row__left">
+        <?php if ($showParentSectionTitle): ?>
+            <div class="audit-parent-section-title is-collapsed" data-audit-parent-title>
+                <span class="audit-parent-section-title__text"><?= htmlspecialchars($parentSectionTitleName, ENT_QUOTES, 'UTF-8'); ?></span>
+                <button type="button" class="audit-parent-section-title__toggle" hidden aria-expanded="false">Read more</button>
+            </div>
+        <?php endif; ?>
+    </div>
+    <div class="audit-title-score-row__right">
+        <strong class="audit-total-score-label" style="<?= $showTotalScore ? '' : 'display: none;' ?>">Total Score : <span id="totalscorevalue"></span></strong>
+    </div>
 </div>
+<script>
+(function () {
+    //@mitesh@14072026#sub_sectionTitleParent - Truncate long parent section title with read more/less; keep Total Score on same row
+    function initAuditParentSectionTitleToggle() {
+        var nodes = document.querySelectorAll('[data-audit-parent-title]');
+        if (!nodes.length) {
+            return;
+        }
+        nodes.forEach(function (wrap) {
+            var textEl = wrap.querySelector('.audit-parent-section-title__text');
+            var toggleBtn = wrap.querySelector('.audit-parent-section-title__toggle');
+            if (!textEl || !toggleBtn) {
+                return;
+            }
+
+            wrap.classList.remove('is-expanded');
+            wrap.classList.add('is-collapsed');
+            // Force reflow so line-clamp can be measured accurately
+            void textEl.offsetHeight;
+
+            var isOverflowing = textEl.scrollHeight > (textEl.clientHeight + 1);
+            if (!isOverflowing) {
+                toggleBtn.hidden = true;
+                wrap.classList.remove('is-collapsed');
+                return;
+            }
+
+            toggleBtn.hidden = false;
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            toggleBtn.textContent = 'Read more';
+            toggleBtn.onclick = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var expanded = wrap.classList.contains('is-expanded');
+                if (expanded) {
+                    wrap.classList.remove('is-expanded');
+                    wrap.classList.add('is-collapsed');
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                    toggleBtn.textContent = 'Read more';
+                } else {
+                    wrap.classList.add('is-expanded');
+                    wrap.classList.remove('is-collapsed');
+                    toggleBtn.setAttribute('aria-expanded', 'true');
+                    toggleBtn.textContent = 'Read less';
+                }
+            };
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAuditParentSectionTitleToggle);
+    } else {
+        initAuditParentSectionTitleToggle();
+    }
+    window.addEventListener('resize', function () {
+        clearTimeout(window.__auditParentTitleToggleTimer);
+        window.__auditParentTitleToggleTimer = setTimeout(initAuditParentSectionTitleToggle, 150);
+    });
+})();
+</script>
 <!-- /.Total Score Div -->
 
 <!-- Min max average div -->

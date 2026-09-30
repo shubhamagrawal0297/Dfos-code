@@ -22,14 +22,18 @@
             1. Repeat section and same section has more than 1 repeat
             2. Draft section and same section has more than  1 repeat
             3. and will hide in case of only 1 section left of same section id
+            //@mitesh@28092026#SubSectionDraftDeleteBtn - Original sub-section row uses child fvf_section_id; URL/hide uses parent id, so do not paint X on the first copy
         */
+        $isSubSectionRow = !empty($value_sec->is_sub_section) || !empty($value_sec->parent_section_id);
+        $showSectionDeleteBtn = ($uniqueSectionCount > 0) || ($is_draft_audit == 1 && !$isSubSectionRow);
 
-        if ($uniqueSectionCount > 0 || ($is_draft_audit == 1)) { //Delete button will only visible when user click on repeat section button
+        if ($showSectionDeleteBtn) { //Delete button will only visible when user click on repeat section button
         ?>
             <button
                 title="Delete Section"
                 type="button"
                 data-unique-section-number="<?= $uniqueSectionCount ?>"
+                data-section-id="<?= $value_sec->fvf_section_id; ?>"
                 class="btn btn-danger ml-auto section-delete-btn section_delete_div_<?= $value_sec->fvf_section_id; ?>"
                 id="#sectionQuestions_<?= $value_sec->fvf_section_id; ?>_<?= $uniqueSectionCount ?>"
                 onclick="deleteSection(this.id, this,'<?= $value_sec->fvf_section_id; ?>');">X

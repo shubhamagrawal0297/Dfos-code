@@ -1,6 +1,10 @@
 <style>
+    /* //@mitesh@14072026#imagePreviewModalFit - Keep modal below fixed app header and fully visible without inner scroll */
     #imagePreviewModal {
         z-index: 10060 !important;
+        padding: 76px 16px 24px !important;
+        overflow-x: hidden;
+        overflow-y: auto;
     }
 
     #imagePreviewModal.show {
@@ -9,7 +13,16 @@
 
     #imagePreviewModal .img-preview-modal__dialog {
         max-width: min(720px, calc(100vw - 32px));
-        margin: 1.25rem auto;
+        width: 100%;
+        margin: 0 auto;
+        max-height: calc(100vh - 76px - 24px);
+    }
+
+    #imagePreviewModal .img-preview-modal__dialog.modal-dialog-centered {
+        min-height: 0 !important;
+        height: calc(100vh - 76px - 20px) !important;
+        display: flex;
+        align-items: center;
     }
 
     #imagePreviewModal .img-preview-modal__content {
@@ -18,6 +31,10 @@
         overflow: hidden;
         box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06);
         background: #ffffff;
+        width: 100%;
+        max-height: calc(100vh - 76px - 24px);
+        display: flex;
+        flex-direction: column;
     }
 
     #imagePreviewModal .img-preview-modal__header {
@@ -28,6 +45,7 @@
         padding: 14px 18px;
         border-bottom: 1px solid #F1F5F9;
         background: #ffffff;
+        flex: 0 0 auto;
     }
 
     #imagePreviewModal .img-preview-modal__title {
@@ -69,25 +87,31 @@
     #imagePreviewModal .img-preview-modal__body {
         padding: 18px;
         background: #F8FAFC;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
     }
 
     #imagePreviewModal .img-preview-modal__frame {
         display: flex;
         align-items: center;
         justify-content: center;
+        flex: 1 1 auto;
+        width: 100%;
         min-height: 120px;
-        max-height: min(70vh, 560px);
+        max-height: 100%;
         padding: 12px;
         background: #ffffff;
         border: 1px solid #E9EAEC;
         border-radius: 10px;
-        overflow: auto;
+        overflow: hidden;
     }
 
     #imagePreviewModal .img-preview-modal__image {
         display: block;
         max-width: 100%;
-        max-height: min(68vh, 520px);
+        max-height: calc(100vh - 76px - 24px - 150px);
         width: auto;
         height: auto;
         margin: 0 auto;
@@ -104,6 +128,7 @@
         padding: 12px 18px 16px;
         border-top: 1px solid #F1F5F9;
         background: #ffffff;
+        flex: 0 0 auto;
     }
 
     #imagePreviewModal .img-preview-modal__download {
@@ -136,6 +161,28 @@
         width: 16px;
         height: 16px;
         flex-shrink: 0;
+    }
+
+    @media (max-width: 767px) {
+        #imagePreviewModal {
+            padding: 64px 12px 16px !important;
+        }
+
+        #imagePreviewModal .img-preview-modal__dialog {
+            max-height: calc(100vh - 64px - 16px);
+        }
+
+        #imagePreviewModal .img-preview-modal__dialog.modal-dialog-centered {
+            height: calc(100vh - 64px - 16px);
+        }
+
+        #imagePreviewModal .img-preview-modal__content {
+            max-height: calc(100vh - 64px - 16px);
+        }
+
+        #imagePreviewModal .img-preview-modal__image {
+            max-height: calc(100vh - 64px - 16px - 140px);
+        }
     }
 
 </style>

@@ -353,10 +353,19 @@ class FormViaFormWebController extends CI_Controller
         $data['is_informationform'] = $is_informationform;
         //End
 
+        //@mitesh@29092026#acceptedAuditGate - Same Accepted check as My Forms before the section list is loaded
+        $auditForm = $this->Sitefunction->fetchDataSingleRow(
+            "form_via_form_main_forms",
+            array("fvf_main_form_id" => $fvf_main_form_id),
+            "fvf_main_form_id,workflow_approve_status,is_secondary,is_closure_form,is_schedule_audit_form,is_informationform"
+        );
+        deny_direct_audit_unless_workflow_accepted($auditForm);
+
         //vipin@11Apr2024
         $redirect = $this->input->get("redirect");
         $url  = site_url() . "api/v3/formviaform/sections?user_id=" . $this->user_id . "&fvf_main_form_id=" . $fvf_main_form_id . "&fvf_main_audit_id=" . $fvf_main_audit_id; //@mitesh@05082024 - Section list new api binded
         $sectionlist = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        // echo "<pre>";print_r($sectionlist);die;
         $data['sectionlist'] = $sectionlist->section_list;
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['fvf_main_audit_id'] = $fvf_main_audit_id;
@@ -426,6 +435,14 @@ class FormViaFormWebController extends CI_Controller
             }
         }
         // end
+
+        //@mitesh@29092026#acceptedAuditGate - Same Accepted check as My Forms before questions load
+        $auditForm = $this->Sitefunction->fetchDataSingleRow(
+            "form_via_form_main_forms",
+            array("fvf_main_form_id" => $fvf_main_form_id),
+            "fvf_main_form_id,workflow_approve_status,is_secondary,is_closure_form,is_schedule_audit_form,is_informationform"
+        );
+        deny_direct_audit_unless_workflow_accepted($auditForm);
 
         $fvf_section_id = $this->input->get("fvf_section_id");
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
