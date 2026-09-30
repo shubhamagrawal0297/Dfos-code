@@ -1232,6 +1232,7 @@ class FormViaFormGuiController extends CI_Controller
             // echo $url_txt = site_url() . 'admin/formviaform/gui/flow/create/new?fvf_main_form_id=' . $inserted_id;
             // @maulik@09092024 - pass back screen value in url
             // echo $url_txt = site_url() . 'admin/formviaform/gui/flow/create/new?fvf_main_form_id=' . $inserted_id . '&screen='.$backScreen;
+            $this->session->set_flashdata('success', 'Workflow saved successfully.');
             echo $url_txt = site_url() . 'admin/formviaform/gui/flow/create/new?fvf_main_form_id=' . $inserted_id . '&screen=' . (!empty($backScreen) ? $backScreen : 'workflow_list');
 
             //$insert_data['assigned_users'] = $assigned_users ? implode(',', $assigned_users) : "";

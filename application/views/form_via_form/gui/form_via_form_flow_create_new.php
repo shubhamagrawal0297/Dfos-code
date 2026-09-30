@@ -346,6 +346,24 @@
 .input-group-addon a, a:hover{color:#565252;}
 .input-group .input-group-addon{background-color: #d5d6d9;}
 /* end */
+
+.col-right { position: relative; }
+.flow-canvas-flash {
+    position: absolute;
+    top: 16px;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+.flow-canvas-flash .sf-flash-banner {
+    width: auto;
+    max-width: 480px;
+    margin: 0;
+    pointer-events: auto;
+}
 </style>
 
     <div class="wrapper" style="margin-top: 80px;">
@@ -377,7 +395,6 @@
                     <a href="" class="btn btn-default mb-2" id="removeblockid">Reset</a>
                 <?php endif;?>
             </div>
-            <?php $this->load->view("layout/flash_messages"); ?>
             <form id="createFlow" action="<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainStoreNew" method="post">
 
                 <input type="hidden" name="csrf_token"
@@ -632,6 +649,9 @@
         </div>
         
         <div class="col-right">
+            <div class="flow-canvas-flash">
+                <?php $this->load->view("layout/flash_messages"); ?>
+            </div>
             <div id="drawflow" ondrop="drop(event)" ondragover="allowDrop(event)">
                 
 
