@@ -346,6 +346,7 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
 
             $this->softDeleteReassignedDraftAudits(
                 $main_audit_id,
+                $auditData->fvf_main_form_id,
                 $insert_bulkar,
                 isset($update_bulkar) ? $update_bulkar : []
             );
@@ -442,30 +443,35 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
     }
 
     /**
-     * After IF-block users are saved, drop a draft on a multiple-audit secondary form
-     * when its owner is not in the new IF-block user list.
-     * Submitted audits are left unchanged. Delete is soft only.
+     * After IF-block users are saved, drop a next-form draft when the submitted
+     * parent form allows multiple audits and the draft owner is not in the new
+     * IF-block user list. Submitted audits are left unchanged. Delete is soft only.
      */
-    private function softDeleteReassignedDraftAudits($mainAuditId, $insertRows, $updateRows)
+    private function softDeleteReassignedDraftAudits($mainAuditId, $parentFormId, $insertRows, $updateRows)
     {
-        $assignments = $this->multipleAuditAssignments($insertRows, $updateRows);
-        foreach ($assignments as $formId => $ifblockUserIds) {
+        if (!$this->parentAllowsMultipleAudit($parentFormId)) {
+            return;
+        }
+
+        $usersByForm = $this->ifblockUsersByForm(array_merge($insertRows, $updateRows));
+        foreach ($usersByForm as $formId => $ifblockUserIds) {
             $this->softDeleteUnassignedDrafts($mainAuditId, $formId, $ifblockUserIds);
         }
     }
 
-    private function multipleAuditAssignments($insertRows, $updateRows)
+    private function parentAllowsMultipleAudit($parentFormId)
     {
-        $usersByForm = $this->ifblockUsersByForm(array_merge($insertRows, $updateRows));
-        if ($usersByForm === []) {
-            return [];
+        $parentFormId = (int) $parentFormId;
+        if ($parentFormId === 0) {
+            return false;
         }
 
-        $assignments = [];
-        foreach ($this->multipleAuditFormIds(array_keys($usersByForm)) as $formId) {
-            $assignments[$formId] = $usersByForm[$formId];
-        }
-        return $assignments;
+        $this->db->select('fvf_main_form_id');
+        $this->db->from('form_via_form_main_forms');
+        $this->db->where('fvf_main_form_id', $parentFormId);
+        $this->db->where('is_allow_multiple_audit', 1);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        return $this->db->get()->num_rows() > 0;
     }
 
     private function ifblockUsersByForm($statusRows)
@@ -514,22 +520,6 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
             $userIds[$userId] = $userId;
         }
         return array_values($userIds);
-    }
-
-    private function multipleAuditFormIds(array $formIds)
-    {
-        $this->db->select('fvf_main_form_id');
-        $this->db->from('form_via_form_main_forms');
-        $this->db->where_in('fvf_main_form_id', $formIds);
-        $this->db->where('is_allow_multiple_audit', 1);
-        $this->db->where('deleted_at', '0000-00-00 00:00:00');
-        $rows = $this->db->get()->result();
-
-        $ids = [];
-        foreach ($rows as $row) {
-            $ids[] = (int) $row->fvf_main_form_id;
-        }
-        return $ids;
     }
 
     private function softDeleteUnassignedDrafts($mainAuditId, $formId, array $ifblockUserIds)
