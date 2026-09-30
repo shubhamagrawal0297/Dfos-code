@@ -3674,6 +3674,8 @@ $route['admin/formviaform/ifblock/multipledelete'] = 'admin/form_via_form/FormVi
 $route['admin/grafana/authorize'] = 'admin/user/grafana/GrafanaLoginController/authorize';
 $route['admin/grafana/token'] = 'admin/user/grafana/GrafanaLoginController/grafanaToken';
 $route['admin/grafana/userinfo'] = 'admin/user/grafana/GrafanaLoginController/userInfo';
+$route['admin/grafana/clients'] = 'admin/user/grafana/GrafanaClientController/index';
+$route['admin/grafana/clients/store'] = 'admin/user/grafana/GrafanaClientController/store';
 //end
 
 //@gunjan@20062024 - Get api for getting schedule start date with dynamic days addition

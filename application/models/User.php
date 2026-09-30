@@ -1691,6 +1691,14 @@ class User extends CI_Model
         }
         //end@kiran
 
+        $grafanaReturn = $this->takeGrafanaAuthReturn();
+        if ($grafanaReturn !== '') {
+            if (empty($login_data->type)) {
+                redirect($grafanaReturn);
+            }
+            return site_url($grafanaReturn);
+        }
+
         //@kiran@10022026#impSecurityResetpassword
         if ($referrer_url && $this->isPasswordResetReferrer($referrer_url)) {
             $this->session->unset_userdata('referrer_url');
@@ -2125,6 +2133,30 @@ class User extends CI_Model
             return true;
         }
         return site_url('admin/mandatoryPasswordAlert/');
+    }
+
+    public function takeGrafanaAuthReturn()
+    {
+        $path = (string) $this->session->userdata('grafana_auth_return');
+        if (!$this->isGrafanaAuthorizePath($path)) {
+            if ($path !== '') {
+                $this->session->unset_userdata('grafana_auth_return');
+            }
+            return '';
+        }
+        $this->session->unset_userdata('grafana_auth_return');
+        return $path;
+    }
+
+    private function isGrafanaAuthorizePath($path)
+    {
+        if (!is_string($path) || strpos($path, 'admin/grafana/authorize?') !== 0) {
+            return false;
+        }
+        if (strpos($path, '://') !== false || strpos($path, "\n") !== false || strpos($path, "\r") !== false) {
+            return false;
+        }
+        return true;
     }
 
     private function isPasswordResetReferrer($referrer_url)

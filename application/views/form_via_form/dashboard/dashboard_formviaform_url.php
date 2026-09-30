@@ -208,39 +208,29 @@ if (!$comingSoon) {
     <script type="text/javascript">
         //@gunjan@08082024 -function for change url on basis of select dropdown
         //@maulik@27082024 -pass value parameter for open report url in new tab based on disp_new_tab value
+        function selectedDashboardUrl(selectElement) {
+            if (!selectElement || selectElement.selectedIndex < 0) {
+                return '';
+            }
+            return selectElement.options[selectElement.selectedIndex].value;
+        }
+
         function changeURLSelect(elm, hasRun, value) {
-            var selectedOption = value.options[value.selectedIndex];
-            var url = selectedOption.value;
-            var newTab = selectedOption.getAttribute('data-new-tab');
+            var url = selectedDashboardUrl(value);
+            var newTab = value.options[value.selectedIndex].getAttribute('data-new-tab');
 
             if (newTab === "1") {
                 // Open in a new tab
                 window.open(url, '_blank', 'noopener,noreferrer');
-            } // end@maulik@27082024 
-            dashboardUrl(elm, hasRun);
+            } // end@maulik@27082024
+            dashboardUrl(url, hasRun);
         }
         //end
 
-        //@gunjan@08082024 - call a function on load with first select dropdown value for iframe
-        var iframeURL = $('#iframeURL').val(); // get first url value in hidden textfeild
+        //@gunjan@08082024 - load the dashboard selected in the dropdown
         window.onload = function() {
-            if (!localStorage.getItem('firstLoadDone')) { //first value of select dropdown will be call only of first time page load
-                localStorage.removeItem('currentUrl');
-                // Function runs only on the first page load
-                dashboardUrl(iframeURL, false);
-                // Set the flag in localStorage to indicate the function has run
-                localStorage.setItem('firstLoadDone', 'true');
-            } else { // after first load session currentUrl value will be load while refreshing the page.
-                var currentUrl = localStorage.getItem('currentUrl');
-
-                /*if (currentUrl) {
-                    var iframeURL1 = currentUrl;
-                } else {
-                    iframeURL1 = $('#iframeURL').val();
-                }*///@kiran@20052025 - line commented
-                iframeURL1 = $('#iframeURL').val(); //@kiran@20052025 - Dashboard loading previos selected company-module URL
-                dashboardUrl(iframeURL1, false);
-            }
+            var dropdown = document.getElementById('selecDropdown');
+            dashboardUrl(selectedDashboardUrl(dropdown), false);
         };
 
         // delete currentUrl which store in localStorage on click of anchor tag
@@ -252,7 +242,7 @@ if (!$comingSoon) {
 
         function dashboardUrl(iframeURL, hasRun) // function to call dashboard url as per first load and as per select dropdown
         {
-            if (!hasRun) {
+            if (!hasRun && iframeURL) {
                 hasRun = true;
                 $('#myIframe').attr('src', iframeURL);
                 localStorage.currentUrl = iframeURL;
