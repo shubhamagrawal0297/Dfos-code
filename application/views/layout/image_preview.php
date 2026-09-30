@@ -425,7 +425,10 @@
         $.ajax({
             url: site_url+"admin/form_via_form/FormViaFormReportController/getAuditQRcodeModal",
             method:'POST',
-            data:{fvf_main_audit_id:fvf_main_audit_id},
+            data:{
+                fvf_main_audit_id:fvf_main_audit_id,
+                csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
+            },
             success:function(response){
                 $modal.find(".qr-preview-modal__body").html(response);
             }
