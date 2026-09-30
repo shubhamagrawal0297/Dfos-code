@@ -2150,12 +2150,22 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 </script>
 <script>
 	// #@mitesh@07102025#ActivityScreenTableView
-	if (window.location.search.indexOf('is_draft=1') !== -1) {
+	function applyActivityViewSwitchQuery(switchValue) {
 		var switchLink = document.getElementById('switchToTabularView');
-		if (switchLink) {
-			var url = switchLink.href;
-			switchLink.href = url.indexOf('?') !== -1 ? url + '&is_draft=1' : url + '?is_draft=1';
+		if (!switchLink) {
+			return;
 		}
+		var params = new URLSearchParams(window.location.search);
+		params.delete('is_uiSwitch');
+		params.set('is_uiSwitch', switchValue);
+		switchLink.href = switchLink.href.split('?')[0] + '?' + params.toString();
+	}
+	applyActivityViewSwitchQuery('2');
+	var activityViewSwitchLink = document.getElementById('switchToTabularView');
+	if (activityViewSwitchLink) {
+		activityViewSwitchLink.addEventListener('click', function () {
+			applyActivityViewSwitchQuery('2');
+		});
 	}
 </script>
 <!-- Added by @mitesh@24072024 -->

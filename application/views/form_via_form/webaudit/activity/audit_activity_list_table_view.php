@@ -1153,18 +1153,22 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	});
 </script>
 <script>
-    // Check if the current URL has '?is_draft=1'
-    if (window.location.search.indexOf('is_draft=1') !== -1) {
-        // Get the existing href of the link
-        var url = document.getElementById('switchToTabularView').href;
-        
-        // If URL already has query parameters, append with '&is_draft=1'
-        // Otherwise, append with '?is_draft=1'
-        if (url.indexOf('?') !== -1) {
-            document.getElementById('switchToTabularView').href = url + '&is_draft=1';
-        } else {
-            document.getElementById('switchToTabularView').href = url + '?is_draft=1';
+    function applyActivityViewSwitchQuery(switchValue) {
+        var switchLink = document.getElementById('switchToTabularView');
+        if (!switchLink) {
+            return;
         }
+        var params = new URLSearchParams(window.location.search);
+        params.delete('is_uiSwitch');
+        params.set('is_uiSwitch', switchValue);
+        switchLink.href = switchLink.href.split('?')[0] + '?' + params.toString();
+    }
+    applyActivityViewSwitchQuery('1');
+    var activityViewSwitchLink = document.getElementById('switchToTabularView');
+    if (activityViewSwitchLink) {
+        activityViewSwitchLink.addEventListener('click', function () {
+            applyActivityViewSwitchQuery('1');
+        });
     }
 </script>
 <!-- Added by @mitesh@24072024 -->
