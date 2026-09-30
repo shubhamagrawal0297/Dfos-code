@@ -559,6 +559,7 @@ $this->load->view("layout/header");
                                                 <div class="modal-body pt-0">
                                                     
                                                     <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/form_via_form/FormViaFormScheduleController/changeScheduleStore">
+                                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                                         <input type="hidden" name="fvf_schedule_id" value="<?= $value->fvf_schedule_id; ?>">
                                                         <div class="m-portlet__body">
                                                             <?php
