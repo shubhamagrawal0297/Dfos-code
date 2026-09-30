@@ -873,6 +873,30 @@ class FormQuestionCreateController extends CI_Controller {
         
         return true;
     }
+
+    //@kiran@30092026 - Minimum greater than maximum must not be saved
+    private function rangeBoundIsBlank($value)
+    {
+        return $value === '' || $value === null;
+    }
+
+    private function rejectMinGreaterThanMax($min, $max, $message, $blankAsZero)
+    {
+        if ($blankAsZero !== true && ($this->rangeBoundIsBlank($min) || $this->rangeBoundIsBlank($max))) {
+            return false;
+        }
+        $savedMin = $this->rangeBoundIsBlank($min) ? 0 : (float) $min;
+        $savedMax = $this->rangeBoundIsBlank($max) ? 0 : (float) $max;
+        if ($savedMin <= $savedMax) {
+            return false;
+        }
+        echo json_encode([
+            'success' => false,
+            'message' => $message
+        ]);
+        return true;
+    }
+
     private function saveRangeFieldOptions($field_id, $answer_type){
         //Number
         $number_min_range = $this->input->post('number_min_range');
@@ -940,6 +964,10 @@ class FormQuestionCreateController extends CI_Controller {
         $type_setting_value = $this->input->post('type_setting_value');
         
         if($answer_type == 'Number'):
+            //@kiran@30092026 - Minimum number greater than maximum number must not be saved
+            if ($this->rejectMinGreaterThanMax($number_min_range, $number_max_range, 'Minimum number cannot be greater than maximum number.', true)) {
+                return;
+            }
             $updateQnData = [
                 'number_min_range' => $number_min_range !=='' ? $number_min_range : 0,
                 'number_max_range' => $number_max_range !=='' ? $number_max_range : 0,
@@ -950,6 +978,10 @@ class FormQuestionCreateController extends CI_Controller {
         endif;
 
         if($answer_type == 'Scoring'):
+            //@kiran@30092026 - Minimum score greater than maximum score must not be saved
+            if ($this->rejectMinGreaterThanMax($scoring_min_range, $scoring_max_range, 'Minimum score cannot be greater than maximum score.', true)) {
+                return;
+            }
             $updateQnData = [
                 'scoring_min_range' => $scoring_min_range !=='' ? $scoring_min_range : 0,
                 'scoring_max_range' => $scoring_max_range !=='' ? $scoring_max_range : 0,
@@ -958,6 +990,10 @@ class FormQuestionCreateController extends CI_Controller {
         endif;
 
         if($answer_type == 'Bluetooth'):
+            //@kiran@30092026 - Minimum value greater than maximum value must not be saved
+            if ($this->rejectMinGreaterThanMax($bluetooth_min_range, $bluetooth_max_range, 'Minimum value cannot be greater than maximum value.', false)) {
+                return;
+            }
             $updateQnData = [
                 'number_min_range' => $bluetooth_min_range !=='' ? $bluetooth_min_range : NULL,
                 'number_max_range' => $bluetooth_max_range !=='' ? $bluetooth_max_range : NULL,
