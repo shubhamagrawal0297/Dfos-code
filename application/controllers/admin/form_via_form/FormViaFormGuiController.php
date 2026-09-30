@@ -527,16 +527,16 @@ class FormViaFormGuiController extends CI_Controller
             // @maulik@09092024 backscreen navigation issue
             $backScreen = $_REQUEST['backScreen'];
             // end@maulik
-            //@kiran@05022024-main-form-name required
-            if (!$fvf_main_form_name) {
-                $this->echoFlowyCommitError('Checksheet name required');
-            }
-
             //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
             //$fvf_main_form_name = str_replace("'", " ", $fvf_main_form_name);
 
             //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
-            $fvf_main_form_name = str_replace(array("'", '"'), ' ', $fvf_main_form_name);
+            $fvf_main_form_name = trim(str_replace(array("'", '"'), ' ', (string) $fvf_main_form_name));
+
+            //@kiran@05022024-main-form-name required
+            if ($fvf_main_form_name === '') {
+                $this->echoFlowyCommitError('Checksheet name required');
+            }
 
             //$arr = $_REQUEST['node'];
             //$subFormKey = array_filter ($arr, 'sub_form');

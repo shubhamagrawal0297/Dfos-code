@@ -1906,20 +1906,17 @@
 
         var modelCnt = $(this).parents('.checksheet_model').attr('data-rel');
         // alert(modelCnt);
-        var checksheet_name = $(this).parents('.checksheet_model').find('[name="main_form_name[]"]').val();
+        var $formName = $(this).parents('.checksheet_model').find('[name="main_form_name[]"]');
+        var checksheet_name = $.trim($formName.val());
+        $formName.val(checksheet_name);
         
         var x = document.getElementById("codenwdatanw");
         //var reg = /^[0-9a-zA-Z]+$/;
-        if(checksheet_name !== '')
-        {    
-             x.style.display = "none";
-        }
-        else
-        {
+        if (checksheet_name === '') {
            x.style.display = "block";
            return false;
-        
-        } 
+        }
+        x.style.display = "none"; 
         $('#createFlow').find('#main_form_name_'+modelCnt).attr('value',checksheet_name);
         $(this).parents('.checksheet_model').find('[name="main_form_name[]"]').attr('data-value',checksheet_name);
 
