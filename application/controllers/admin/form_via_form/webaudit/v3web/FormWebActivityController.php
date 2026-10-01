@@ -299,6 +299,10 @@ class FormWebActivityController extends CI_Controller{
 
     public function activityDataDetail($audit_id){
         $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+        if ($this->activityDetailRequiresListAccess() && !$this->userCanOpenListedActivity($audit_id)) {
+            $this->redirectToActivityList();
+            return;
+        }
         $fvf_section_id = $this->input->get('fvf_section_id');//@kiran@08052024
         $is_informationform = $this->input->get('is_informationform');//@kiran@23052024#informationForm
         $is_screen = $this->input->get('is_screen');//@kiran@04062024 - detail screen as activity
@@ -313,6 +317,70 @@ class FormWebActivityController extends CI_Controller{
         $data = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
        
         $this->load->view('form_via_form/webaudit/activity/audit_activity_list_detail',['main_form' => $data->main_form,'secondary_forms' => $data->secondary_forms,'sub_forms' => $data->sub_forms,'audit_id'=>$audit_id,'dynamic_labels'=>$dynamic_labels,"fvf_section_id"=>$fvf_section_id,"is_informationform"=>$is_informationform,"is_screen"=>$is_screen,"backbtn"=>$backbtn]);
+    }
+
+    private function activityDetailRequiresListAccess()
+    {
+        $query = $this->input->get();
+        if (!is_array($query) || !$query) {
+            return true;
+        }
+        $listOnlyKeys = array('view', 'clearfilter');
+        foreach ($query as $key => $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+            if (!in_array($key, $listOnlyKeys, true)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private function userCanOpenListedActivity($audit_id)
+    {
+        if (!ctype_digit((string) $audit_id) || (int) $audit_id < 1) {
+            return false;
+        }
+        if ($this->listedActivityExists($audit_id, 3)) {
+            return true;
+        }
+        return $this->listedActivityExists($audit_id, 2);
+    }
+
+    private function listedActivityExists($audit_id, $activity_type)
+    {
+        $user = $this->session->userdata('is_user_logged_in');
+        $userRow = $this->Sitefunction->fetchDataSingleRow('users', array('user_id' => $this->user_id), 'user_admin_modules');
+        $adminModules = (is_object($userRow) && isset($userRow->user_admin_modules)) ? $userRow->user_admin_modules : '';
+        $this->load->model('v3/Form_audit_model');
+        $arg = (object) array(
+            'user_id' => $this->user_id,
+            'module_id' => $this->module_id,
+            'company_id' => 0,
+            'user_role' => (is_array($user) && isset($user['USER_ROLE'])) ? $user['USER_ROLE'] : 0,
+            'filter_search' => '',
+            'offset' => 0,
+            'pagelimit' => 1,
+            'activity_type' => $activity_type,
+            'filter_json' => '',
+            'general_search' => '',
+            'user_admin_modules' => $adminModules,
+            'api_version' => 7,
+            'platform_type' => 1,
+            'only_audit_id' => (int) $audit_id,
+        );
+        return (bool) $this->Form_audit_model->auditsListApi($arg);
+    }
+
+    private function redirectToActivityList()
+    {
+        $this->session->set_flashdata('error', 'You do not have access to this activity.');
+        if ($this->session->userdata('activity_view_type') === 'table_view') {
+            redirect('admin/web/formviaform/main/auditedforms-table-view');
+            return;
+        }
+        redirect('admin/web/formviaform/main/auditedforms');
     }
 
     public function activityMultipleFormDataDetail($audit_id,$form_id){
