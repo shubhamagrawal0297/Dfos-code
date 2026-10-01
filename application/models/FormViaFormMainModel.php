@@ -3706,7 +3706,9 @@ Class FormViaFormMainModel extends CI_Model
         if ($this->isAuditTypeOutsideMyFormsList($form)) {
             return true;
         }
-        return (int) ($form->workflow_approve_status ?? 0) === 1;
+        //@mitesh@30092026#acceptedAuditGateHidden - Hidden (8) is allowed the same way as Accepted (1); other statuses stay blocked
+        $approveStatus = (int) ($form->workflow_approve_status ?? 0);
+        return $approveStatus === 1 || $approveStatus === 8;
     }
 
     //@mitesh@29092026#acceptedAuditGate - These forms are audited from their own flows and are excluded from My Forms on purpose
