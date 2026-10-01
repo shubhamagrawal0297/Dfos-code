@@ -352,7 +352,7 @@ Class FormViaFormMainModel extends CI_Model
         if (!empty($array_arg['form_unique_number'])) {
             $barconditions = $this->Sitefunction->fetchData("form_barcode_conditions", array("module_id" => $array_arg['module_id']));
             if (!$barconditions) {
-                return (object) array('live_count' => 0, 'uat_count' => 0, 'total_count' => 0);
+                return $this->mainFormListCountsPayload(0, 0, 0);
             }
             $final_unique_number = "";
             foreach ($barconditions as $ctn) {
@@ -363,10 +363,25 @@ Class FormViaFormMainModel extends CI_Model
         }
 
         $row = $this->db->query($query)->row();
+        return $this->mainFormListCountsPayload(
+            $row->live_count ?? 0,
+            $row->uat_count ?? 0,
+            $row->total_count ?? 0
+        );
+    }
+
+    /**
+     * @mitesh@01102026#MyFormsFooterText
+     * Footer copy is returned with the counts so web and app can change it without an app release.
+     */
+    private function mainFormListCountsPayload($liveCount, $uatCount, $totalCount)
+    {
         return (object) array(
-            'live_count' => (int) ($row->live_count ?? 0),
-            'uat_count' => (int) ($row->uat_count ?? 0),
-            'total_count' => (int) ($row->total_count ?? 0),
+            'live_count' => (int) $liveCount,
+            'uat_count' => (int) $uatCount,
+            'total_count' => (int) $totalCount,
+            'footer_title' => 'Awaiting UAT forms are being reviewed.',
+            'footer_subtitle' => 'Your feedback and experience help improve the forms before final approval.',
         );
     }
 

@@ -9,6 +9,11 @@ $form_counts = isset($form_counts) ? $form_counts : (object) array('total_count'
 $totalCount = (int) ($form_counts->total_count ?? 0);
 $liveCount = (int) ($form_counts->live_count ?? 0);
 $uatCount = (int) ($form_counts->uat_count ?? 0);
+//@mitesh@01102026#MyFormsFooterText - banner copy comes from api/v2 form_counts
+$footerTitle = isset($form_counts->footer_title) ? $form_counts->footer_title : 'Awaiting UAT forms are being reviewed.';
+$footerSubtitle = isset($form_counts->footer_subtitle) ? $form_counts->footer_subtitle : 'Your feedback and experience help improve the forms before final approval.';
+//@mitesh@01102026#MyFormsUatLabel - card, legend, and badges use the list API label
+$uatStatusText = (isset($uat_status_text) && $uat_status_text !== '') ? $uat_status_text : 'Awaiting UAT';
 
 $req_data = array();
 $form_list = !empty($form_list) ? $form_list : array();
@@ -955,7 +960,7 @@ foreach ($form_list as $key => $value_f) {
 				<div class="mf-stat-card">
 					<div class="mf-stat-card__icon mf-stat-card__icon--uat"><?= $mfClipboardIcon ?></div>
 					<div>
-						<div class="mf-stat-card__label">Under UAT</div>
+						<div class="mf-stat-card__label" id="mfUatLabel"><?= htmlspecialchars($uatStatusText, ENT_QUOTES, 'UTF-8') ?></div>
 						<div class="mf-stat-card__value" id="mfUatCount"><?= $uatCount; ?></div>
 					</div>
 				</div>
@@ -966,13 +971,13 @@ foreach ($form_list as $key => $value_f) {
 					<h2 class="mf-list-panel__title"></h2>
 					<div class="mf-legend">
 						<span class="mf-legend__item"><span class="mf-legend__dot mf-legend__dot--live"></span> Live (Published)</span>
-						<span class="mf-legend__item"><span class="mf-legend__dot mf-legend__dot--uat"></span> Under UAT</span>
+						<span class="mf-legend__item"><span class="mf-legend__dot mf-legend__dot--uat"></span> <span id="mfUatLegend"><?= htmlspecialchars($uatStatusText, ENT_QUOTES, 'UTF-8') ?></span></span>
 					</div>
 				</div>
 
 				<div class="mf-form-list section-list-container question-list-container">
 					<?php if (!empty($req_data)): ?>
-						<?php $this->load->view('form_via_form/webaudit/main/formviaform_mainform_list', array('req_data' => $req_data)); ?>
+						<?php $this->load->view('form_via_form/webaudit/main/formviaform_mainform_list', array('req_data' => $req_data, 'uat_status_text' => $uatStatusText)); ?>
 					<?php else: ?>
 						<div class="mf-empty">No forms found.</div>
 					<?php endif; ?>
@@ -984,8 +989,8 @@ foreach ($form_list as $key => $value_f) {
 					<div class="mf-info__left">
 						<span class="mf-info__icon" aria-hidden="true">i</span>
 						<div class="mf-info__text">
-							<p class="mf-info__title">Under UAT forms are being reviewed.</p>
-							<p class="mf-info__subtitle">Your feedback and experience help improve the forms before final approval.</p>
+							<p class="mf-info__title" id="mfFooterTitle"><?= htmlspecialchars($footerTitle, ENT_QUOTES, 'UTF-8') ?></p>
+							<p class="mf-info__subtitle" id="mfFooterSubtitle"><?= htmlspecialchars($footerSubtitle, ENT_QUOTES, 'UTF-8') ?></p>
 						</div>
 					</div>
 					<div class="mf-info__art" aria-hidden="true">
@@ -1073,6 +1078,19 @@ foreach ($form_list as $key => $value_f) {
 		$('#mfTotalCount').text(counts.total_count || 0);
 		$('#mfLiveCount').text(counts.live_count || 0);
 		$('#mfUatCount').text(counts.uat_count || 0);
+		if (typeof counts.footer_title === 'string') {
+			$('#mfFooterTitle').text(counts.footer_title);
+		}
+		if (typeof counts.footer_subtitle === 'string') {
+			$('#mfFooterSubtitle').text(counts.footer_subtitle);
+		}
+	}
+
+	function updateUatStatusText(text) {
+		if (typeof text !== 'string' || text === '') {
+			return;
+		}
+		$('#mfUatLabel, #mfUatLegend').text(text);
 	}
 
 	function formList(opts) {
@@ -1125,6 +1143,7 @@ foreach ($form_list as $key => $value_f) {
 					}
 					hasMoreData = !!data.is_more_data;
 					updateFormCounts(data.form_counts);
+					updateUatStatusText(data.uat_status_text);
 					scheduleFormTitleMarqueeRefresh(document.querySelector('.section-list-container'));
 					isLoading = false;
 				} else {
@@ -1132,6 +1151,7 @@ foreach ($form_list as $key => $value_f) {
 						hasMoreData = false;
 						$(".section-list-container").html('<div class="mf-empty">No forms found.</div>');
 						updateFormCounts(data && data.form_counts ? data.form_counts : { total_count: 0, live_count: 0, uat_count: 0 });
+						updateUatStatusText(data && data.uat_status_text);
 					}
 					isLoading = false;
 				}

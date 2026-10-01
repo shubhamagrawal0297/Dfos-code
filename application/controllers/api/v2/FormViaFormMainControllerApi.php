@@ -86,6 +86,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $data = $this->FormViaFormMainModel->getMainFormListApi($array_arg);
         //@mitesh@01102026#MyFormsCountsAlways - counts are returned for every caller; include_uat still controls the list
         $formCounts = $this->FormViaFormMainModel->getMainFormListCountsApi($array_arg);
+        //@mitesh@01102026#MyFormsUatLabel - label copy only; status 15 still means Under UAT
+        $uatStatusText = 'Awaiting UAT';
 
         if(count($data) == 0){
             $status = "error";
@@ -95,7 +97,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 'status'=>$status,
                 'message'=>$message,
                 'Root'=>$techfiles,
-                'form_counts'=>$formCounts
+                'form_counts'=>$formCounts,
+                'uat_status_text'=>$uatStatusText
             );
             $this->response($returnData, 200);
         }
@@ -108,7 +111,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
             'status'=>$status,
             'message'=>$message,
             'Root'=>$techfiles,
-            'form_counts'=>$formCounts
+            'form_counts'=>$formCounts,
+            'uat_status_text'=>$uatStatusText
         );
 
         //vipin@23Mar2024

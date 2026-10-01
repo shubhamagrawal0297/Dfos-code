@@ -3,101 +3,73 @@
 $this->load->view("layout/header");
 ?>
 <style>
-/* @mitesh@31072026#MyFormsNewUI - Scan Unique Number */
+/* @mitesh@01102026#ScanUniqueActivityShell - one white block, same gutters as the Activity page */
+.m-body .m-content.mf-scan-page-content {
+	padding: 24px 24px 20px;
+}
 .mf-scan-page {
 	--mf-blue: #2563EB;
-	--mf-blue-soft: #EFF6FF;
 	--mf-text: #111827;
-	--mf-muted: #6B7280;
 	--mf-border: #E5E7EB;
-	padding: 8px 4px 28px;
+	--mf-gutter-x: 32px;
+	background: #ffffff;
+	border-radius: 12px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+	margin-bottom: 0;
 	width: 100%;
 	max-width: none;
 }
 .mf-scan-page__header {
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	justify-content: space-between;
-	gap: 16px;
+	gap: 20px;
 	flex-wrap: wrap;
-	margin-bottom: 18px;
+	padding: 32px var(--mf-gutter-x) 22px;
+	border-bottom: 1px solid #E9EAEC;
 }
 .mf-scan-page__title {
-	margin: 0;
-	font-size: 28px;
+	margin: 0 0 4px;
+	font-size: 22px;
 	font-weight: 700;
-	color: var(--mf-text);
+	color: #1E293B;
 	letter-spacing: -0.02em;
-	line-height: 1.2;
+	line-height: 1.25;
 }
 .mf-scan-page__subtitle {
-	margin: 6px 0 0;
-	font-size: 14px;
-	color: var(--mf-muted);
+	margin: 0;
+	font-size: 13px;
+	font-weight: 400;
+	color: #64748B;
+	line-height: 1.45;
 }
 .mf-scan-back {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	height: 40px;
+	height: 36px;
 	padding: 0 14px;
-	border-radius: 10px;
+	border-radius: 9px;
 	border: 1px solid var(--mf-border);
 	background: #fff;
 	color: #374151;
-	font-size: 14px;
-	font-weight: 500;
+	font-size: 13px;
+	font-weight: 600;
 	cursor: pointer;
-	box-shadow: 0 1px 2px rgba(0,0,0,.04);
 	text-decoration: none;
+	flex-shrink: 0;
 }
 .mf-scan-back:hover {
 	background: #F9FAFB;
 	border-color: #D1D5DB;
-	color: var(--mf-text);
+	color: #111827;
 	text-decoration: none;
 }
-.mf-scan-card {
-	background: #fff;
-	border: 1px solid var(--mf-border);
-	border-radius: 16px;
-	padding: 28px 24px 22px;
-	box-shadow: 0 1px 2px rgba(0,0,0,.03);
+.mf-scan-page__body {
+	padding: 28px var(--mf-gutter-x) 32px;
 }
-.mf-scan-card__intro {
-	display: flex;
-	align-items: flex-start;
-	gap: 16px;
-	margin-bottom: 20px;
-}
-.mf-scan-card__visual {
-	width: 64px;
-	height: 64px;
-	border-radius: 16px;
-	background: var(--mf-blue-soft);
-	color: var(--mf-blue);
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 28px;
-	flex-shrink: 0;
-	margin-bottom: 0;
-}
-.mf-scan-card__copy {
-	min-width: 0;
-	flex: 1;
-}
-.mf-scan-card__heading {
-	margin: 0 0 6px;
-	font-size: 18px;
-	font-weight: 700;
-	color: var(--mf-text);
-}
-.mf-scan-card__help {
+.mf-scan-page__body .m-form {
 	margin: 0;
-	font-size: 13.5px;
-	color: var(--mf-muted);
-	line-height: 1.45;
 }
 .mf-scan-label {
 	display: block;
@@ -118,6 +90,7 @@ $this->load->view("layout/header");
 	color: #9CA3AF;
 	font-size: 15px;
 	pointer-events: none;
+	z-index: 1;
 }
 .mf-scan-input {
 	width: 100%;
@@ -129,11 +102,11 @@ $this->load->view("layout/header");
 	color: var(--mf-text);
 	background: #fff;
 	outline: none;
-	box-shadow: 0 1px 2px rgba(0,0,0,.04);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 .mf-scan-input:focus {
 	border-color: #93C5FD;
-	box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 .mf-scan-actions {
 	display: flex;
@@ -157,7 +130,7 @@ $this->load->view("layout/header");
 .mf-scan-btn--primary {
 	background: var(--mf-blue);
 	color: #fff;
-	box-shadow: 0 1px 2px rgba(37,99,235,.25);
+	box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
 }
 .mf-scan-btn--primary:hover {
 	background: #1D4ED8;
@@ -172,20 +145,42 @@ $this->load->view("layout/header");
 .mf-scan-btn--secondary:hover {
 	background: #F9FAFB;
 	border-color: #D1D5DB;
-	color: var(--mf-text);
+	color: #111827;
 	text-decoration: none;
 }
-@media (max-width: 640px) {
-	.mf-scan-page__title { font-size: 24px; }
-	.mf-scan-card { padding: 22px 16px 18px; }
-	.mf-scan-card__intro { gap: 12px; }
-	.mf-scan-card__visual { width: 52px; height: 52px; font-size: 22px; border-radius: 14px; }
-	.mf-scan-actions { width: 100%; }
-	.mf-scan-btn { flex: 1; }
+@media (max-width: 767px) {
+	.m-body .m-content.mf-scan-page-content {
+		padding: 16px 12px 16px;
+	}
+	.mf-scan-page {
+		--mf-gutter-x: 16px;
+	}
+	.mf-scan-page__header {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 12px;
+		padding: 20px var(--mf-gutter-x) 16px;
+	}
+	.mf-scan-page__title {
+		font-size: 20px;
+	}
+	.mf-scan-back {
+		align-self: flex-start;
+	}
+	.mf-scan-page__body {
+		padding: 16px var(--mf-gutter-x) 20px;
+	}
+	.mf-scan-actions {
+		width: 100%;
+	}
+	.mf-scan-btn {
+		flex: 1;
+	}
 }
 </style>
 
-<div class="m-content">
+<div class="m-content mf-scan-page-content">
+	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="mf-scan-page">
 		<div class="mf-scan-page__header">
 			<div>
@@ -197,9 +192,7 @@ $this->load->view("layout/header");
 			</a>
 		</div>
 
-		<?php $this->load->view("layout/flash_messages"); ?>
-
-		<div class="mf-scan-card">
+		<div class="mf-scan-page__body">
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url('admin/web/formviaform/main/scan-unique-number-submit'); ?>">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 

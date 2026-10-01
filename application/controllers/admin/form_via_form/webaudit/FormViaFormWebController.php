@@ -260,6 +260,7 @@ class FormViaFormWebController extends CI_Controller
                     );
                 }
                 $data['req_data'] = $req_data;
+                $data['uat_status_text'] = isset($form_list_data->uat_status_text) ? $form_list_data->uat_status_text : 'Awaiting UAT';
                 $view = $this->load->view('form_via_form/webaudit/main/formviaform_mainform_list', $data, true);
                 $response = [
                     'status'=>true,
@@ -268,6 +269,7 @@ class FormViaFormWebController extends CI_Controller
                     'is_more_data'=>$form_list_data->is_more_data,
                     'offset'=>$form_list_data->offset,
                     'form_counts'=> isset($form_list_data->form_counts) ? $form_list_data->form_counts : null,
+                    'uat_status_text'=> $data['uat_status_text'],
                 ];
             }
             else
@@ -277,6 +279,7 @@ class FormViaFormWebController extends CI_Controller
                     'message'=>'Form list not found',
                     'data'=>[],
                     'form_counts'=> isset($form_list_data->form_counts) ? $form_list_data->form_counts : (object) array('total_count' => 0, 'live_count' => 0, 'uat_count' => 0),
+                    'uat_status_text'=> isset($form_list_data->uat_status_text) ? $form_list_data->uat_status_text : 'Awaiting UAT',
                 ];
             }
             echo json_encode($response);

@@ -268,6 +268,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $data['offset'] = isset($form_list_data->offset) ? $form_list_data->offset : 0;
         //@mitesh@31072026#MyFormsNewUI - summary counts for cards
         $data['form_counts'] = isset($form_list_data->form_counts) ? $form_list_data->form_counts : (object) array('total_count' => 0, 'live_count' => 0, 'uat_count' => 0);
+        //@mitesh@01102026#MyFormsUatLabel - status label comes from the list API
+        $data['uat_status_text'] = isset($form_list_data->uat_status_text) ? $form_list_data->uat_status_text : 'Awaiting UAT';
         //end
         $data['fvf_main_form_id'] = !empty($data['form_list']) ? $data['form_list'][0]->fvf_main_form_id : 0;
         $fvf_main_form_id = !empty($data['form_list']) ? $data['form_list'][0]->fvf_main_form_id : 0;
