@@ -3784,8 +3784,9 @@ Class FormViaFormMainModel extends CI_Model
             return true;
         }
         //@mitesh@30092026#acceptedAuditGateHidden - Hidden (8) is allowed the same way as Accepted (1); other statuses stay blocked
+        //@mitesh@01102026#uatAuditAllowed - Under UAT (15) is listed on My Forms and can be audited the same way as Accepted (1)
         $approveStatus = (int) ($form->workflow_approve_status ?? 0);
-        return $approveStatus === 1 || $approveStatus === 8;
+        return $approveStatus === 1 || $approveStatus === 8 || $approveStatus === 15;
     }
 
     //@mitesh@29092026#acceptedAuditGate - These forms are audited from their own flows and are excluded from My Forms on purpose

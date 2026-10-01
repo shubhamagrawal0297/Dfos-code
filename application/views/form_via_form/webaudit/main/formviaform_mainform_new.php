@@ -843,7 +843,7 @@ foreach ($form_list as $key => $value_f) {
 		<div class="mf-page__header">
 			<div>
 				<h1 class="mf-page__title">My Forms</h1>
-				<p class="mf-page__subtitle">Create, view and manage all your forms.</p>
+				<p class="mf-page__subtitle"></p>
 			</div>
 			<?php if ($dashboard_style != 4): ?>
 				<div class="mf-page__tools">
