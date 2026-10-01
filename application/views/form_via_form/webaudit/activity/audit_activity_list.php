@@ -505,9 +505,9 @@
         animation-play-state: paused;
     }
     @keyframes card-title-marquee-scroll {
-        0%, 18%   { transform: translateX(0); }
-        42%, 58%  { transform: translateX(var(--marquee-distance, 0)); }
-        82%, 100% { transform: translateX(0); }
+        0%, 6%    { transform: translateX(0); }
+        50%, 56%  { transform: translateX(var(--marquee-distance, 0)); }
+        100%      { transform: translateX(0); }
     }
     @media (prefers-reduced-motion: reduce) {
         .card-header-row .card-title-marquee.is-overflow .card-title-text {
@@ -1815,6 +1815,13 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	}
 
 	// ── Form name marquee (overflow only) ─────────────────────────────
+	// Same pace as My Forms: one direction is 44% of the cycle at 36px/s.
+	function cardTitleMarqueeDuration(distance) {
+		var travelShare = 0.44;
+		var pixelsPerSecond = 36;
+		var duration = (distance / pixelsPerSecond) / travelShare;
+		return Math.max(28, duration).toFixed(1) + 's';
+	}
 	function refreshCardTitleMarquee(scope) {
 		var root = scope || document;
 		root.querySelectorAll('.card-title-marquee').forEach(function(wrap) {
@@ -1829,7 +1836,7 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 				var distance = Math.ceil(overflowPx) + 8;
 				wrap.classList.add('is-overflow');
 				text.style.setProperty('--marquee-distance', '-' + distance + 'px');
-				text.style.setProperty('animation-duration', Math.max(8, Math.min(18, distance / 28 + 6)) + 's');
+				text.style.setProperty('animation-duration', cardTitleMarqueeDuration(distance));
 			}
 		});
 	}
