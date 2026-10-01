@@ -298,13 +298,14 @@ class FormWebActivityController extends CI_Controller{
     public function activityDataFormDetail($auditId){
         
         $redirect = $this->input->get('redirect') ?? '';
+        $is_supplier_report = $this->input->get('is_supplier_report') ?? 0;
         $page_screen = $this->input->get('page_screen');//@mitesh@27062024-to identify from which page this call occures - possible values = 'audit_detail' => if value is audit_detail then show edit icon in front of question
         $fvf_section_id = $this->input->get("fvf_section_id") ?? "";//@kiran@08052024
         $linked_mainaudit_id = $this->input->get('linked_mainaudit_id');
         $is_open_url = $this->input->get('is_open_url');//@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
 
         //@mitesh@27052025#AllowEditSecondaryForm -- added screen_name in below url
-        $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id."&screen_name=".$page_screen."&is_open_url=".$is_open_url;//@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails - Added is_open_url
+        $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id."&screen_name=".$page_screen."&is_open_url=".$is_open_url."&group_sub_sections=1";//@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails - Added is_open_url //@mitesh@06072026#sub_section - nest sub-sections under main section on activity detail
         $activity_details = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         if (isset($activity_details->other_data->fvf_main_form_id) && !isset($activity_details->other_data->is_audit_question_flag_count)) {
             $formData = $this->Sitefunction->fetchDataSingleRow(

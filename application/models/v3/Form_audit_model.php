@@ -286,7 +286,10 @@ class Form_audit_model extends CI_Model
             a.form_unique_number,
             a.linked_mainaudit_id,
             f.fvf_main_form_name,
-            f.form_unique_number as checksheet_ui_number,
+            CASE
+                WHEN IFNULL(TRIM(a.form_unique_number), "") <> "" THEN a.form_unique_number
+                ELSE ""
+            END as checksheet_ui_number,
             f.show_ui_number_in_activity,
             f.fvf_form_main_question,
             f.form_hidden_questions,
@@ -525,7 +528,7 @@ class Form_audit_model extends CI_Model
 
             //@kiran@05082024#saveasdraftapikiran - Hide draft audit if the draft audit was performed from an API version less than 7. and is_draft_answer = 1 in answers table
             // Hide draft audits created from API version < 7
-            if ($arg->api_version < 7):
+            if ($this->shouldHideLegacyQuestionLevelDrafts($arg)):
                 $this->db->where("NOT EXISTS (SELECT 1 FROM form_via_form_main_audit_answers WHERE is_draft_answer = 1 AND fvf_main_audit_id = a.fvf_main_audit_id)");
             endif;
         endif;
@@ -604,6 +607,19 @@ class Form_audit_model extends CI_Model
 
         $result = $this->auditsListApi($listArg);
         return !empty($result);
+    }
+
+    //@mitesh@28092026#webDraftListApiVersion - Same hide rule as api_version < 7; web (platform 1) always supports question-level drafts
+    private function shouldHideLegacyQuestionLevelDrafts($arg)
+    {
+        $platformType = isset($arg->platform_type) ? (int) $arg->platform_type : 0;
+        if ($platformType === 1) {
+            return false;
+        }
+        $apiVersion = (isset($arg->api_version) && is_numeric($arg->api_version))
+            ? (int) $arg->api_version
+            : 0;
+        return $apiVersion < 7;
     }
 
     function applyActivityAdvancedFilter($filter_json, $activity_type = null, $general_search = '', $module_id = 0)
@@ -901,8 +917,8 @@ class Form_audit_model extends CI_Model
                 AND {$formScope}
             WHERE {$auditScope}
             AND f_sub.show_ui_number_in_activity = 1
-            AND IFNULL(TRIM(f_sub.form_unique_number), '') <> ''
-            AND f_sub.form_unique_number LIKE {$likeLiteral}
+            AND IFNULL(TRIM(a_sub.form_unique_number), '') <> ''
+            AND a_sub.form_unique_number LIKE {$likeLiteral}
         ")->result();
 
         $ids = [];
@@ -1503,7 +1519,20 @@ class Form_audit_model extends CI_Model
             }
             //end
 
+            //@mitesh@06072026#sub_section - Default nested keys on every section row (mobile-safe additive fields)
+            $return_array->parent_section_id = !empty($section->parent_section_id) ? (string) $section->parent_section_id : '';
+            $return_array->is_sub_section = !empty($section->is_sub_section) ? (int) $section->is_sub_section : 0;
+            $return_array->has_sub_section = 0;
+            $return_array->sub_sections = [];
+
             $detailData[] = $return_array;
+        }
+
+        //@mitesh@06072026#sub_section - Web activity detail: nest sub-section rows under main section when group_sub_sections=1 (mobile omits param → flat audit_detail unchanged)
+        $isSubSectionGrouped = 0;
+        if (!empty($arg->group_sub_sections)) {
+            $detailData = $this->groupAuditDetailSubSections($detailData, $auditData->fvf_main_form_id);
+            $isSubSectionGrouped = 1;
         }
 
         //@kiran@07102025#ncassigntab_itc - Show Total score in audit detail screen //@kiran@11062026#activitylistingscore - Same source as activity listing
@@ -1561,9 +1590,149 @@ class Form_audit_model extends CI_Model
         //end
 
         //@mitesh@09062026#RepeatSectionIssue - Added linked_mainaudit_id and is_secondary in other_data for correct repeat-section redirect URL on audit detail screen
-        $other_data = array("infra_object" => $infra_object, "auditor_signature" => $auditor_signature ?? '', "auditQRcode" => $auditQRcode, "approval_data" => $approval_data, "fvf_main_form_id" => $auditData->fvf_main_form_id, "fvf_main_form_name" => $auditData->fvf_main_form_name,"is_audit_question_flag_count" => $auditData->is_audit_question_flag_count, "module_id" => $auditData->module_id, "fvf_main_audit_id" => $auditData->fvf_main_audit_id, "linked_mainaudit_id" => $auditData->linked_mainaudit_id, "is_secondary" => $auditData->is_secondary, "is_allow_share_report" => $auditData->is_allow_share_report, "audit_created_at" => $auditData->created_at, "is_sectionwise_score_detail" => $auditData->is_sectionwise_score_detail ?? 0); // @maulik@27012025 ## is_allow_share_report //@kiran@03062026#sectionwisescoredetail
+        $other_data = array("infra_object" => $infra_object, "auditor_signature" => $auditor_signature ?? '', "auditQRcode" => $auditQRcode, "approval_data" => $approval_data, "fvf_main_form_id" => $auditData->fvf_main_form_id, "fvf_main_form_name" => $auditData->fvf_main_form_name,"is_audit_question_flag_count" => $auditData->is_audit_question_flag_count, "module_id" => $auditData->module_id, "fvf_main_audit_id" => $auditData->fvf_main_audit_id, "linked_mainaudit_id" => $auditData->linked_mainaudit_id, "is_secondary" => $auditData->is_secondary, "is_allow_share_report" => $auditData->is_allow_share_report, "audit_created_at" => $auditData->created_at, "is_sectionwise_score_detail" => $auditData->is_sectionwise_score_detail ?? 0, "is_sub_section_grouped" => $isSubSectionGrouped); // @maulik@27012025 ## is_allow_share_report //@kiran@03062026#sectionwisescoredetail //@mitesh@06072026#sub_section
 
         return ['audit_detail' => $detailData, 'other_data' => $other_data];
+    }
+
+    //@mitesh@06072026#sub_section - Nest audited sub-section rows under their main section for activity detail (used when group_sub_sections=1)
+    public function groupAuditDetailSubSections(array $detailData, $form_id)
+    {
+        if (empty($detailData)) {
+            return $detailData;
+        }
+
+        $sectionIndexByKey = [];
+        foreach ($detailData as $idx => $section) {
+            $section->sub_sections = $section->sub_sections ?? [];
+            $section->has_sub_section = (int) ($section->has_sub_section ?? 0);
+            $section->is_sub_section = (int) ($section->is_sub_section ?? 0);
+            $section->parent_section_id = !empty($section->parent_section_id) ? (string) $section->parent_section_id : '';
+            $sectionIndexByKey[$this->auditDetailSectionKey($section)] = $idx;
+        }
+
+        $childrenByParentRepeat = [];
+        $nestedChildKeys = [];
+
+        foreach ($detailData as $section) {
+            $parentId = (int) ($section->parent_section_id ?? 0);
+            if ($parentId <= 0) {
+                continue;
+            }
+            $parentRepeatKey = $parentId . '_' . (string) ($section->section_repeat_id ?? '');
+            $childrenByParentRepeat[$parentRepeatKey][] = $section;
+            $nestedChildKeys[$this->auditDetailSectionKey($section)] = true;
+        }
+
+        if (empty($childrenByParentRepeat)) {
+            return $detailData;
+        }
+
+        foreach ($childrenByParentRepeat as $parentRepeatKey => $children) {
+            $parentParts = explode('_', $parentRepeatKey, 2);
+            $parentId = (int) ($parentParts[0] ?? 0);
+            if ($parentId <= 0) {
+                continue;
+            }
+
+            $parentSection = null;
+            if (isset($sectionIndexByKey[$parentRepeatKey])) {
+                $parentSection = $detailData[$sectionIndexByKey[$parentRepeatKey]];
+            } else {
+                $parentRow = $this->db
+                    ->select('fvf_section_id, fvf_section_name, is_repeat_section, is_repeat_label, order_sequence')
+                    ->from('form_via_form_main_sections')
+                    ->where([
+                        'fvf_section_id' => $parentId,
+                        'fvf_main_form_id' => (int) $form_id,
+                        'deleted_at' => '0000-00-00 00:00:00',
+                    ])
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                if (!$parentRow) {
+                    continue;
+                }
+                $firstChild = $children[0];
+                $parentSection = (object) [
+                    'fvf_section_id' => $parentRow->fvf_section_id,
+                    'fvf_section_name' => $parentRow->fvf_section_name,
+                    'fvf_main_audit_id' => $firstChild->fvf_main_audit_id,
+                    'section_repeat_id' => $firstChild->section_repeat_id,
+                    'is_repeat_section' => $parentRow->is_repeat_section,
+                    'is_repeat_label' => $parentRow->is_repeat_label,
+                    'section_auditor_id' => $firstChild->section_auditor_id ?? null,
+                    'linked_mainaudit_id' => $firstChild->linked_mainaudit_id ?? null,
+                    'order_sequence' => $parentRow->order_sequence,
+                    'parent_section_id' => '',
+                    'is_sub_section' => 0,
+                    'has_sub_section' => 1,
+                    'sub_sections' => [],
+                    'question_answers' => [],
+                    'section_nc_status' => 0,
+                    'allow_add_repeat_section' => '0',
+                    'last_section_repeat_id' => '0',
+                ];
+                $detailData[] = $parentSection;
+                $sectionIndexByKey[$parentRepeatKey] = count($detailData) - 1;
+                $parentSection = $detailData[$sectionIndexByKey[$parentRepeatKey]];
+            }
+
+            $parentSection->has_sub_section = 1;
+            $parentSection->sub_sections = $children;
+
+            $ncPending = 0;
+            $ncClosed = 0;
+            $scoreObtain = 0;
+            $scoreMax = 0;
+            $hasScore = false;
+            foreach ($children as $child) {
+                if (!empty($child->section_nc_status)) {
+                    if ((int) $child->section_nc_status === 2) {
+                        $ncClosed++;
+                    } else {
+                        $ncPending++;
+                    }
+                }
+                if (isset($child->section_score_obtain, $child->section_score_max)) {
+                    $hasScore = true;
+                    $scoreObtain += (float) $child->section_score_obtain;
+                    $scoreMax += (float) $child->section_score_max;
+                }
+            }
+            if ($ncPending > 0) {
+                $parentSection->section_nc_status = 1;
+            } elseif ($ncClosed > 0 && $ncClosed === count($children)) {
+                $parentSection->section_nc_status = 2;
+            }
+            if ($hasScore) {
+                $parentSection->section_score_obtain = $scoreObtain;
+                $parentSection->section_score_max = $scoreMax;
+                $parentSection->section_score_display = $this->formatSectionScoreDisplay($scoreObtain, $scoreMax);
+            }
+        }
+
+        $grouped = [];
+        foreach ($detailData as $section) {
+            if (!empty($nestedChildKeys[$this->auditDetailSectionKey($section)])) {
+                continue;
+            }
+            $grouped[] = $section;
+        }
+
+        usort($grouped, function ($a, $b) {
+            $orderA = isset($a->order_sequence) && (int) $a->order_sequence > 0 ? (int) $a->order_sequence : (int) $a->fvf_section_id;
+            $orderB = isset($b->order_sequence) && (int) $b->order_sequence > 0 ? (int) $b->order_sequence : (int) $b->fvf_section_id;
+            return $orderA <=> $orderB;
+        });
+
+        return array_values($grouped);
+    }
+
+    //@mitesh@06072026#sub_sectionActivityDetail - Unique key per section row including section_repeat_id for grouping nested sub-sections
+    private function auditDetailSectionKey($section)
+    {
+        return (int) $section->fvf_section_id . '_' . (string) ($section->section_repeat_id ?? '');
     }
 
     //@kiran@11062026#activitylistingscore - Same iteration path as activity detail (sections + questions per repeat)
@@ -1700,7 +1869,8 @@ class Form_audit_model extends CI_Model
     function getAuditedSections($audit_id, $form_id, $fvf_section_id = null , $fvf_main_ans_id = null)
     {
         //@mitesh@27042026#linked_mainaudit_id_repeat_section_bug - added linked_mainaudit_id column
-        $this->db->select('fs.fvf_section_id, fs.fvf_section_name,a.fvf_main_audit_id,a.section_repeat_id,fs.is_repeat_section,a.user_id as section_auditor_id,fs.is_repeat_label,a.section_repeat_id,a.linked_mainaudit_id');
+        //@mitesh@06072026#sub_section - parent_section_id / is_sub_section for activity audit-detail grouping (additive; flat list unchanged unless group_sub_sections=1)
+        $this->db->select('fs.fvf_section_id, fs.fvf_section_name,a.fvf_main_audit_id,a.section_repeat_id,fs.is_repeat_section,a.user_id as section_auditor_id,fs.is_repeat_label,a.section_repeat_id,a.linked_mainaudit_id,fs.parent_section_id,fs.is_sub_section,fs.order_sequence');
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_sections fs', 'fs.fvf_section_id = a.fvf_section_id');
         $this->db->where([
@@ -1710,7 +1880,11 @@ class Form_audit_model extends CI_Model
             'fs.is_hide_section' => 0,
         ]);
         if ($fvf_section_id) :
-            $this->db->where("fs.fvf_section_id", $fvf_section_id);
+            //@mitesh@07072026#sub_sectionActivityDetail - Main section filter must include child sub-section answer rows (answers live on sub-section ids)
+            $this->db->group_start();
+            $this->db->where('fs.fvf_section_id', (int) $fvf_section_id);
+            $this->db->or_where('fs.parent_section_id', (int) $fvf_section_id);
+            $this->db->group_end();
         endif;
         //@kiran@29092025#specificanswerdetail
         if($fvf_main_ans_id){

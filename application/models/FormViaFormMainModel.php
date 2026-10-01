@@ -1310,15 +1310,110 @@ Class FormViaFormMainModel extends CI_Model
         }
     }
 
+    //@mitesh@24072026#sub_sectionExcelExport - Same section set as mainformSections, but include hierarchy fields and keep main → child order when sub-sections exist
+    public function mainformSectionsForExcelExport($fvf_main_form_id)
+    {
+        $this->db->select("fvf_section_id,fvf_section_id as section_id,fvf_section_name,fvf_section_name as section_name,is_repeat_section,is_repeat_label,is_hide_section,order_sequence,fvf_main_form_id,openurl_qr_code,open_url_status,nc_form_open_url,fvf_section_users,universal_tag_id,parent_section_id,is_sub_section");
+        $this->db->where("fvf_main_form_id", (int) $fvf_main_form_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->order_by("fvf_section_id", "asc");
+        $res = $this->db->get("form_via_form_main_sections");
+        $sections = $res->num_rows() > 0 ? $res->result() : array();
+        if (empty($sections)) {
+            return array();
+        }
+
+        $hasSubSection = false;
+        foreach ($sections as $section) {
+            if (!empty($section->parent_section_id) || !empty($section->is_sub_section)) {
+                $hasSubSection = true;
+                break;
+            }
+        }
+        //@mitesh@24072026#sub_sectionExcelExport - Main-only forms keep original fvf_section_id order (unchanged export behaviour)
+        if (!$hasSubSection) {
+            return $sections;
+        }
+
+        $sectionNameById = array();
+        $mainSections = array();
+        $childrenByParent = array();
+        foreach ($sections as $section) {
+            $sectionNameById[(int) $section->fvf_section_id] = $section->fvf_section_name;
+            $parentId = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+            if ($parentId > 0 || !empty($section->is_sub_section)) {
+                $childrenByParent[$parentId][] = $section;
+            } else {
+                $mainSections[] = $section;
+            }
+        }
+
+        usort($mainSections, function ($a, $b) {
+            $orderA = (!empty($a->order_sequence) && (int) $a->order_sequence > 0) ? (int) $a->order_sequence : (int) $a->fvf_section_id;
+            $orderB = (!empty($b->order_sequence) && (int) $b->order_sequence > 0) ? (int) $b->order_sequence : (int) $b->fvf_section_id;
+            return $orderA <=> $orderB;
+        });
+
+        $ordered = array();
+        $nestedChildIds = array();
+        foreach ($mainSections as $mainSection) {
+            $mainSection->parent_section_name = '';
+            $ordered[] = $mainSection;
+            $mainId = (int) $mainSection->fvf_section_id;
+            if (empty($childrenByParent[$mainId])) {
+                continue;
+            }
+            $children = $childrenByParent[$mainId];
+            usort($children, function ($a, $b) {
+                $orderA = (!empty($a->order_sequence) && (int) $a->order_sequence > 0) ? (int) $a->order_sequence : (int) $a->fvf_section_id;
+                $orderB = (!empty($b->order_sequence) && (int) $b->order_sequence > 0) ? (int) $b->order_sequence : (int) $b->fvf_section_id;
+                return $orderA <=> $orderB;
+            });
+            foreach ($children as $child) {
+                $child->parent_section_name = $sectionNameById[$mainId] ?? '';
+                $ordered[] = $child;
+                $nestedChildIds[(int) $child->fvf_section_id] = true;
+            }
+        }
+
+        //@mitesh@24072026#sub_sectionExcelExport - Orphan sub-sections (missing parent in result) still export after mains
+        foreach ($sections as $section) {
+            $sectionId = (int) $section->fvf_section_id;
+            $parentId = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+            if (($parentId > 0 || !empty($section->is_sub_section)) && empty($nestedChildIds[$sectionId])) {
+                $section->parent_section_name = $parentId > 0 ? ($sectionNameById[$parentId] ?? '') : '';
+                $ordered[] = $section;
+            }
+        }
+
+        return $ordered;
+    }
+
     //@gunjan@10072024 - function created for Adding setting option at section secreen 
-    public function mainformSections1($fvf_main_form_id){
+    //@mitesh@06072026#sub_section - Extended with optional parent filter, sub-section count, and main-section-only list when feature enabled
+    public function mainformSections1($fvf_main_form_id, $parent_section_id = null, $include_sub_section_count = false, $exclude_sub_sections = false){
         //add is_repeat_label #vipin@15Apr2023
         //add fvf_section_users #vipin@27Apr2023
         $this->db->select("s.fvf_section_id,s.fvf_section_id as section_id,s.fvf_section_name,s.fvf_section_name as section_name,s.is_repeat_section,s.is_repeat_label,s.is_hide_section,s.order_sequence,s.fvf_main_form_id,s.openurl_qr_code,s.open_url_status,s.nc_form_open_url,s.fvf_section_users,s.section_image");// @mitesh@23042025#SaveSectionImageNew - section_image added in select
+        //@mitesh@06072026#sub_section - Count child sub-sections per main section for row navigation (only when enable_sub_section=1 on main list)
+        if ($include_sub_section_count) {
+            $this->db->select("(SELECT COUNT(*) FROM form_via_form_main_sections ss WHERE ss.parent_section_id = s.fvf_section_id AND ss.deleted_at = '0000-00-00 00:00:00') AS sub_section_count", false);
+            //@mitesh@06072026#sub_section - Question count per main section for first sub-section move confirmation on Add Sub Section
+            $this->db->select("(SELECT COUNT(*) FROM form_via_form_main_fields fq WHERE fq.fvf_section_id = s.fvf_section_id AND fq.fvf_main_form_id = s.fvf_main_form_id AND fq.deleted_at = '0000-00-00 00:00:00') AS question_count", false);
+        }
         $this->db->from('form_via_form_main_sections as s');
         $this->db->join('form_via_form_main_sections as s2','s.fvf_section_id = s2.fvf_section_id');
         $this->db->where("s.fvf_main_form_id",$fvf_main_form_id);
         $this->db->where("s.deleted_at","0000-00-00 00:00:00");
+        //@mitesh@06072026#sub_section - Sub-section context: list children of parent; main list with feature on: exclude sub-section rows
+        if ($parent_section_id !== null && $parent_section_id !== '') {
+            $this->db->where('s.parent_section_id', (int) $parent_section_id);
+        } elseif ($exclude_sub_sections) {
+            $this->db->group_start();
+            $this->db->where('s.parent_section_id IS NULL', null, false);
+            $this->db->or_where('s.parent_section_id', 0);
+            $this->db->group_end();
+        }
         
         //$this->db->order_by("s.fvf_section_id","asc");//@kiran@07072025 - line commented
         $this->db->order_by("CASE WHEN (s.order_sequence = 0 OR s.order_sequence IS NULL) THEN s.fvf_section_id ELSE s.order_sequence END", "ASC");//@kiran@07072025 - 389826 - Improvement - Same question preview to be displayed in question creation as selected in change preview
@@ -1331,6 +1426,23 @@ Class FormViaFormMainModel extends CI_Model
         }
     }
     //@end
+
+    //@mitesh@06072026#sub_section - Count helpers for first sub-section question-move confirmation and store validation
+    public function countSubSectionsByParent($fvf_main_form_id, $parent_section_id)
+    {
+        $this->db->where('fvf_main_form_id', (int) $fvf_main_form_id);
+        $this->db->where('parent_section_id', (int) $parent_section_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        return (int) $this->db->count_all_results('form_via_form_main_sections');
+    }
+
+    public function countQuestionsBySection($fvf_main_form_id, $fvf_section_id)
+    {
+        $this->db->where('fvf_main_form_id', (int) $fvf_main_form_id);
+        $this->db->where('fvf_section_id', (int) $fvf_section_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        return (int) $this->db->count_all_results($this->table_form_via_form_main_fields);
+    }
 
     public function fvfQuestionListSectionWise($fvf_main_form_id,$section_id){
         $this->db->select("*,fvf_section_id as section_id,fvf_main_field_id as question_id,fvf_main_field_name as question_name,fvf_main_field_type as answer_type,is_targetdate_required,is_na,is_countermeasure_required,is_option_shuffle,is_submit_onselect,is_nc_hold,is_improvement,is_rnc,is_task_completion_image_required,is_dynamic_completion_date,is_nc_label_first,is_nc_label_second,is_nc_label_third,is_nc_label_fourth,is_energy_difference_report,radio_viewtype,is_not_audited");//@mitesh@02032026#NotAuditedButton
@@ -1460,6 +1572,7 @@ Class FormViaFormMainModel extends CI_Model
             
             // Get required section IDs
             //@mitesh@05082026#IgnoreDeletedSectionForDraft - Required sections must still exist on the form (deleted sections are not counted)
+            //@mitesh@11082026#AuditableSectionsForDraftFinalize - Also ignore orphan sub-sections under deleted parents
             $required_result = $this->db->query("
                 SELECT GROUP_CONCAT(rs.section_id) as required_sectionids 
                 FROM form_via_form_audit_required_sections rs
@@ -1467,6 +1580,17 @@ Class FormViaFormMainModel extends CI_Model
                 WHERE rs.audit_id = '{$audit_id}'
                 AND rs.deleted_at IS NULL
                 AND s.deleted_at = '0000-00-00 00:00:00'
+                AND (
+                    s.parent_section_id IS NULL
+                    OR s.parent_section_id = 0
+                    OR EXISTS (
+                        SELECT 1
+                        FROM form_via_form_main_sections p
+                        WHERE p.fvf_section_id = s.parent_section_id
+                        AND p.fvf_main_form_id = s.fvf_main_form_id
+                        AND p.deleted_at = '0000-00-00 00:00:00'
+                    )
+                )
             ")->row();
             $required_sections = $required_result->required_sectionids ?? '';
             if(empty($required_sections)){
@@ -1506,6 +1630,27 @@ Class FormViaFormMainModel extends CI_Model
         //end@kiran@22012026#conditionalsectionopen
         
         //@mitesh@05082026#IgnoreDeletedSectionForDraft - Count only answers belonging to active (non-deleted) form sections
+        //@mitesh@11082026#AuditableSectionsForDraftFinalize - Match questions/section-list rules: ignore orphan subs under deleted parents, and main shells that have active sub-sections (questions live on child ids). Keeps draft finalize aligned with green/completed UI without changing submit/draft rules.
+        $auditableSectionSql = "
+            AND (
+                s.parent_section_id IS NULL
+                OR s.parent_section_id = 0
+                OR EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_sections p
+                    WHERE p.fvf_section_id = s.parent_section_id
+                    AND p.fvf_main_form_id = s.fvf_main_form_id
+                    AND p.deleted_at = '0000-00-00 00:00:00'
+                )
+            )
+            AND NOT EXISTS (
+                SELECT 1
+                FROM form_via_form_main_sections ss
+                WHERE ss.parent_section_id = s.fvf_section_id
+                AND ss.fvf_main_form_id = s.fvf_main_form_id
+                AND ss.deleted_at = '0000-00-00 00:00:00'
+            )
+        ";
         $query = "
             SELECT count(DISTINCT a.fvf_section_id) as total_audited_section 
             FROM {$this->table_form_via_form_main_audit_answers} a
@@ -1515,10 +1660,11 @@ Class FormViaFormMainModel extends CI_Model
             AND s.fvf_main_form_id = '{$form_id}'
             AND s.is_hide_section = 0 
             AND s.deleted_at = '0000-00-00 00:00:00'
+            {$auditableSectionSql}
             
             UNION ALL 
             
-            SELECT count(DISTINCT fvf_section_id) as total_section 
+            SELECT count(DISTINCT s.fvf_section_id) as total_section 
             FROM form_via_form_main_sections s
             WHERE s.fvf_main_form_id = '{$form_id}' 
             AND s.is_hide_section = 0 
@@ -1530,6 +1676,7 @@ Class FormViaFormMainModel extends CI_Model
                 AND deleted_at = '0000-00-00 00:00:00' 
                 AND (is_hide_question = 0 || is_hide_question IS NULL)
             )
+            {$auditableSectionSql}
         ";
         
         $result = $this->db->query($query);
@@ -3549,6 +3696,38 @@ Class FormViaFormMainModel extends CI_Model
         return $audit_dynamic_button->url;
     }
     //end@kiran@05022026
+
+    //@mitesh@29092026#acceptedAuditGate - My Forms lists only Accepted (workflow_approve_status = 1). Direct section/question URLs use the same rule.
+    public function isDirectMyFormAuditAllowed($form, $isOpenUrl = false)
+    {
+        if (empty($form) || $isOpenUrl) {
+            return true;
+        }
+        if ($this->isAuditTypeOutsideMyFormsList($form)) {
+            return true;
+        }
+        //@mitesh@30092026#acceptedAuditGateHidden - Hidden (8) is allowed the same way as Accepted (1); other statuses stay blocked
+        $approveStatus = (int) ($form->workflow_approve_status ?? 0);
+        return $approveStatus === 1 || $approveStatus === 8;
+    }
+
+    //@mitesh@29092026#acceptedAuditGate - These forms are audited from their own flows and are excluded from My Forms on purpose
+    private function isAuditTypeOutsideMyFormsList($form)
+    {
+        if (!empty($form->is_secondary)) {
+            return true;
+        }
+        if (!empty($form->is_closure_form)) {
+            return true;
+        }
+        if (!empty($form->is_schedule_audit_form)) {
+            return true;
+        }
+        if (!empty($form->is_informationform)) {
+            return true;
+        }
+        return false;
+    }
 
     //@mitesh@09022026#WorflowVersioning
     public function isPreviousVesrionRejected($form_id)

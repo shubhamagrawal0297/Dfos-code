@@ -254,6 +254,23 @@ if ($mainform_data->is_secondary == '1') {
                         </button>
                     </div>
 
+                    <!-- //@mitesh@06072026#sub_section - Shown when Enable Section Wise Audit + Is Section Show are on; gates sub-section feature per form -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 <?= ($mainform_data->is_section_wise_audit == '1' && $mainform_data->is_section_show == '1') ? 'd-flex' : ''; ?> is_enable_sub_section"
+                        style="display: <?= ($mainform_data->is_section_wise_audit == '1' && $mainform_data->is_section_show == '1') ? 'block' : 'none'; ?>;">
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" name="enable_sub_section" id="enable_sub_section"
+                                    <?= !empty($mainform_data->enable_sub_section) && $mainform_data->enable_sub_section == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Enable Sub Section</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to add sub section inside main section">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <!-- end@mitesh@06072026#sub_section -->
+
                     <!-- //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode) -->
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 <?= $mainform_data->is_section_show == '1' ? 'd-flex' : 'none'; ?> is_checksheet_offline"
                         style="display: <?= $mainform_data->is_section_wise_audit == '1' ? 'block' : 'none'; ?>;">
@@ -1741,6 +1758,17 @@ if ($mainform_data->is_secondary == '1') {
         }
     }
 
+    //@mitesh@06072026#sub_section - Show/hide Enable Sub Section toggle when both section-wise audit and section show are on
+    function toggleEnableSubSectionVisibility() {
+        if ($("#is_section_wise_audit").is(":checked") && $("#is_section_show").is(":checked")) {
+            $(".is_enable_sub_section").css("display", "block");
+            $(".is_enable_sub_section").addClass("d-flex");
+        } else {
+            $(".is_enable_sub_section").css("display", "none");
+            $(".is_enable_sub_section").removeClass("d-flex");
+        }
+    }
+
     $(document).on("change", "#is_section_wise_audit", function() {
 
         if ($(this).is(":checked")) {
@@ -1754,6 +1782,8 @@ if ($mainform_data->is_secondary == '1') {
             $(".is_checksheet_offline").css("display", "none");
             $(".is_checksheet_offline").removeClass("d-flex");
         }
+
+        toggleEnableSubSectionVisibility(); //@mitesh@06072026#sub_section
     });
 
     //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
@@ -1765,6 +1795,8 @@ if ($mainform_data->is_secondary == '1') {
             $(".is_checksheet_offline").css("display", "none");
             $(".is_checksheet_offline").removeClass("d-flex");
         }
+
+        toggleEnableSubSectionVisibility(); //@mitesh@06072026#sub_section
     });
     //end@kiran
 

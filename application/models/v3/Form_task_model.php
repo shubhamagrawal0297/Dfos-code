@@ -1643,13 +1643,23 @@ Class Form_task_model extends CI_Model {
                     sts.ifblock_users IS NULL
                     OR FIND_IN_SET({$user_id}, REPLACE(sts.ifblock_users, ' ', '')) != 0
                 )
+                -- Pending when the latest secondary audit is missing or still a draft. Same rule as the secondary Task To Me list.
                 AND NOT EXISTS (
                     SELECT 1
                     FROM form_via_form_main_audits sa
                     WHERE sa.linked_mainaudit_id = a.fvf_main_audit_id
                         AND sa.fvf_main_form_id = sf.fvf_main_form_id
                         AND sa.deleted_at = '0000-00-00 00:00:00'
-                    LIMIT 1
+                        AND (sa.enable_audit_resubmission = 0 OR sa.enable_audit_resubmission IS NULL)
+                        AND sa.is_draft_save = 0
+                        AND sa.fvf_main_audit_id = (
+                            SELECT MAX(latest.fvf_main_audit_id)
+                            FROM form_via_form_main_audits latest
+                            WHERE latest.linked_mainaudit_id = a.fvf_main_audit_id
+                                AND latest.fvf_main_form_id = sf.fvf_main_form_id
+                                AND latest.deleted_at = '0000-00-00 00:00:00'
+                                AND (latest.enable_audit_resubmission = 0 OR latest.enable_audit_resubmission IS NULL)
+                        )
                 )
         ";
 
