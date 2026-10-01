@@ -76,6 +76,10 @@ foreach ($form_list as $key => $value_f) {
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
 <style>
 /* @mitesh@31072026#MyFormsNewUI */
+/* @mitesh@01102026#MyFormsActivityShell - one white block, same gutters as the Activity page */
+.m-body .m-content.mf-page-content {
+	padding: 24px 24px 20px;
+}
 .mf-page {
 	--mf-blue: #2563EB;
 	--mf-blue-soft: #EFF6FF;
@@ -89,78 +93,108 @@ foreach ($form_list as $key => $value_f) {
 	--mf-muted: #6B7280;
 	--mf-border: #E5E7EB;
 	--mf-card: #FFFFFF;
-	padding: 8px 4px 28px;
+	--mf-gutter-x: 32px;
+	background: #ffffff;
+	border-radius: 12px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+	margin-bottom: 0;
+	padding: 0;
 }
 .mf-page__header {
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	justify-content: space-between;
-	gap: 16px;
+	gap: 20px;
 	flex-wrap: wrap;
-	margin-bottom: 18px;
+	margin-bottom: 0;
+	padding: 32px var(--mf-gutter-x) 22px;
+	border-bottom: 1px solid #E9EAEC;
+}
+.mf-page__body {
+	padding: 28px var(--mf-gutter-x) 32px;
 }
 .mf-page__title {
-	margin: 0;
-	font-size: 28px;
+	margin: 0 0 4px;
+	font-size: 22px;
 	font-weight: 700;
-	color: var(--mf-text);
+	color: #1E293B;
 	letter-spacing: -0.02em;
-	line-height: 1.2;
+	line-height: 1.25;
 }
 .mf-page__subtitle {
-	margin: 6px 0 0;
-	font-size: 14px;
-	color: var(--mf-muted);
+	margin: 0;
+	font-size: 13px;
+	font-weight: 400;
+	color: #64748B;
+	line-height: 1.45;
 }
 .mf-page__tools {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	justify-content: flex-end;
+	gap: 8px;
 	flex-wrap: wrap;
+	margin-left: auto;
+}
+.mf-tools__divider {
+	width: 1px;
+	height: 28px;
+	background: #E5E7EB;
+	margin: 0 4px;
+	flex-shrink: 0;
 }
 .mf-search {
 	position: relative;
-	min-width: 260px;
+	width: 285px;
+	flex: 0 0 285px;
+	min-width: 285px;
+	max-width: 285px;
 }
 .mf-search__icon {
 	position: absolute;
-	left: 12px;
+	left: 10px;
 	top: 50%;
 	transform: translateY(-50%);
 	color: #9CA3AF;
-	font-size: 14px;
+	font-size: 13px;
 	pointer-events: none;
 }
 .mf-search__input {
 	width: 100%;
-	height: 40px;
-	border: 1px solid var(--mf-border);
-	border-radius: 10px;
-	padding: 0 14px 0 34px;
-	font-size: 14px;
-	color: var(--mf-text);
+	height: 36px;
+	border: 1.5px solid #E5E7EB;
+	border-radius: 9px;
+	padding: 0 12px 0 34px;
+	font-size: 13px;
+	font-weight: 400;
+	color: #374151;
 	background: #fff;
 	outline: none;
 	box-shadow: 0 1px 2px rgba(0,0,0,.04);
 }
+.mf-search__input::placeholder {
+	color: #9CA3AF;
+	font-size: 12.5px;
+}
 .mf-search__input:focus {
 	border-color: #93C5FD;
-	box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+	box-shadow: 0 0 0 3px rgba(59,168,254,.14);
 }
 .mf-icon-btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 40px;
-	height: 40px;
-	border-radius: 10px;
-	border: 1px solid var(--mf-border);
+	width: 36px;
+	height: 36px;
+	border-radius: 9px;
+	border: 1.5px solid #E5E7EB;
 	background: #fff;
 	color: #4B5563;
 	cursor: pointer;
 	box-shadow: 0 1px 2px rgba(0,0,0,.04);
 	text-decoration: none;
 	position: relative;
+	flex-shrink: 0;
 }
 .mf-icon-btn:hover {
 	background: #F9FAFB;
@@ -174,7 +208,8 @@ foreach ($form_list as $key => $value_f) {
 .mf-sort__menu {
 	display: none;
 	position: absolute;
-	right: 0;
+	left: 0;
+	right: auto;
 	top: calc(100% + 6px);
 	min-width: 220px;
 	background: #fff;
@@ -263,11 +298,11 @@ foreach ($form_list as $key => $value_f) {
 	border: 1.5px dashed var(--mf-uat);
 }
 .mf-list-panel {
-	background: var(--mf-card);
-	border: 1px solid var(--mf-border);
-	border-radius: 16px;
-	padding: 18px 18px 14px;
-	box-shadow: 0 1px 2px rgba(0,0,0,.03);
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	padding: 0;
+	box-shadow: none;
 }
 .mf-list-panel__head {
 	display: flex;
@@ -505,14 +540,19 @@ foreach ($form_list as $key => $value_f) {
 	object-fit: contain;
 }
 .mf-style4-wrap {
-	background: #fff;
-	border: 1px solid var(--mf-border);
-	border-radius: 14px;
-	padding: 18px;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	padding: 0;
 }
 @media (max-width: 900px) {
 	.mf-stats { grid-template-columns: 1fr; }
-	.mf-search { min-width: 180px; width: 100%; }
+	.mf-search {
+		flex: 1 1 180px;
+		width: auto;
+		min-width: 160px;
+		max-width: 285px;
+	}
 	.mf-page__tools { width: 100%; }
 	.mf-form-card {
 		flex-wrap: wrap;
@@ -540,24 +580,34 @@ foreach ($form_list as $key => $value_f) {
 
 /* //@mitesh@04082026#MyFormsMobileUI - Mobile-only layout polish; desktop rules above unchanged */
 @media (max-width: 767px) {
+	.m-body .m-content.mf-page-content {
+		padding: 16px 12px 16px;
+	}
+
 	.mf-page {
-		padding: 4px 0 20px;
+		--mf-gutter-x: 16px;
+		padding: 0;
 	}
 
 	.mf-page__header {
 		flex-direction: column;
 		align-items: stretch;
 		gap: 12px;
-		margin-bottom: 14px;
+		margin-bottom: 0;
+		padding: 20px var(--mf-gutter-x) 16px;
+	}
+
+	.mf-page__body {
+		padding: 16px var(--mf-gutter-x) 20px;
 	}
 
 	.mf-page__title {
-		font-size: 22px;
+		font-size: 20px;
 	}
 
 	.mf-page__subtitle {
 		font-size: 13px;
-		margin-top: 4px;
+		margin-top: 0;
 	}
 
 	.mf-page__tools {
@@ -575,15 +625,19 @@ foreach ($form_list as $key => $value_f) {
 	}
 
 	.mf-search__input {
-		height: 38px;
-		font-size: 14px;
-		border-radius: 10px;
+		height: 36px;
+		font-size: 13px;
+		border-radius: 9px;
 	}
 
 	.mf-icon-btn {
-		width: 38px;
-		height: 38px;
+		width: 36px;
+		height: 36px;
 		flex-shrink: 0;
+	}
+
+	.mf-tools__divider {
+		display: none;
 	}
 
 	.mf-sort__menu {
@@ -625,8 +679,8 @@ foreach ($form_list as $key => $value_f) {
 	}
 
 	.mf-list-panel {
-		padding: 14px 12px 12px;
-		border-radius: 12px;
+		padding: 0;
+		border-radius: 0;
 	}
 
 	.mf-list-panel__head {
@@ -745,29 +799,26 @@ foreach ($form_list as $key => $value_f) {
 	}
 
 	.mf-style4-wrap {
-		padding: 14px;
-		border-radius: 12px;
+		padding: 0;
+		border-radius: 0;
 	}
 }
 
 @media (max-width: 480px) {
 	.mf-page__tools {
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
+		justify-content: flex-end;
 	}
 
 	.mf-search {
-		flex: 1 1 100%;
-		width: 100%;
-		order: 1;
+		flex: 1 1 auto;
+		width: auto;
+		min-width: 0;
+		max-width: none;
 	}
 
-	.mf-sort,
-	.mf-page__tools > .mf-icon-btn {
-		order: 2;
-	}
-
-	/* //@mitesh@04082026#MyFormsMobileSortMenu - sort button sits on the left under search;
-	   keep dropdown left-aligned to the button so it opens into the viewport (rightward). */
+	/* //@mitesh@04082026#MyFormsMobileSortMenu - sort sits left of search;
+	   keep dropdown left-aligned so it opens into the viewport (rightward). */
 	.mf-sort__menu {
 		left: 0;
 		right: auto;
@@ -786,10 +837,9 @@ foreach ($form_list as $key => $value_f) {
 }
 </style>
 
-<div class="m-content">
+<div class="m-content mf-page-content">
+	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="mf-page">
-		<?php $this->load->view("layout/flash_messages"); ?>
-
 		<div class="mf-page__header">
 			<div>
 				<h1 class="mf-page__title">My Forms</h1>
@@ -797,10 +847,6 @@ foreach ($form_list as $key => $value_f) {
 			</div>
 			<?php if ($dashboard_style != 4): ?>
 				<div class="mf-page__tools">
-					<div class="mf-search">
-						<i class="fa fa-search mf-search__icon" aria-hidden="true"></i>
-						<input type="search" class="mf-search__input" placeholder="Search forms..." id="formFilter" autocomplete="off">
-					</div>
 					<div class="mf-sort" id="mfSort">
 						<button type="button" class="mf-icon-btn" id="mfSortToggle" title="Sort" aria-haspopup="true" aria-expanded="false">
 							<img src="<?= site_url(); ?>assets/image_used/sorting.svg" alt="Sort" style="width:16px;height:16px;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
@@ -816,10 +862,16 @@ foreach ($form_list as $key => $value_f) {
 					<a href="<?= site_url(); ?>admin/web/formviaform/main/scan-unique-number" class="mf-icon-btn" title="Scan unique number">
 						<i class="fa fa-qrcode" aria-hidden="true"></i>
 					</a>
+					<span class="mf-tools__divider" aria-hidden="true"></span>
+					<div class="mf-search">
+						<i class="fa fa-search mf-search__icon" aria-hidden="true"></i>
+						<input type="search" class="mf-search__input" placeholder="Search forms..." id="formFilter" autocomplete="off">
+					</div>
 				</div>
 			<?php endif; ?>
 		</div>
 
+		<div class="mf-page__body">
 		<?php if ($dashboard_style == 4): ?>
 			<div class="mf-style4-wrap">
 				<div class="form-group mb-0">
@@ -862,7 +914,7 @@ foreach ($form_list as $key => $value_f) {
 
 			<div class="mf-list-panel">
 				<div class="mf-list-panel__head">
-					<h2 class="mf-list-panel__title">Forms List</h2>
+					<h2 class="mf-list-panel__title"></h2>
 					<div class="mf-legend">
 						<span class="mf-legend__item"><span class="mf-legend__dot mf-legend__dot--live"></span> Live (Published)</span>
 						<span class="mf-legend__item"><span class="mf-legend__dot mf-legend__dot--uat"></span> Under UAT</span>
@@ -893,6 +945,7 @@ foreach ($form_list as $key => $value_f) {
 				</div>
 			</div>
 		<?php endif; ?>
+		</div>
 	</div>
 </div>
 
