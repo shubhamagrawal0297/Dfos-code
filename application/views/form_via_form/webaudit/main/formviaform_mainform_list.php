@@ -16,7 +16,7 @@ foreach ($req_data as $key => $value) {
         </div>
         <div class="mf-form-card__main">
             <div class="mf-form-card__title" title="<?= htmlspecialchars($value['fvf_main_form_name'], ENT_QUOTES, 'UTF-8'); ?>">
-                <?= htmlspecialchars($value['fvf_main_form_name'], ENT_QUOTES, 'UTF-8'); ?>
+                <span class="mf-form-card__title-text"><?= htmlspecialchars($value['fvf_main_form_name'], ENT_QUOTES, 'UTF-8'); ?></span>
             </div>
             <?php if ($showLastSubmit): ?>
                 <div class="mf-form-card__meta">

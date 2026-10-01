@@ -238,7 +238,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $dashboard_style = !empty($module_data) ? $module_data->dashboard_style : 1;
         //add offset #vipin@03Apr2024
         //@mitesh@31072026#MyFormsNewUI - include_uat so web lists Live + Under UAT
-        $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number . "&include_uat=1&sort=created_desc";
+        //@mitesh@01102026#MyFormsSortQuery - keep the chosen sort across refresh; default stays Latest Created Desc
+        $sort = $this->input->get('sort');
+        if (!in_array($sort, array('name_asc', 'name_desc', 'created_asc', 'created_desc'), true)) {
+            $sort = 'created_desc';
+        }
+        $data['list_sort'] = $sort;
+        $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number . "&include_uat=1&sort=" . urlencode($sort);
 
         if ($dashboard_style == 1) {
             $url .= '&offset=0';

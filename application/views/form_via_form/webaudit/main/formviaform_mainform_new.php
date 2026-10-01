@@ -202,6 +202,17 @@ foreach ($form_list as $key => $value_f) {
 	color: var(--mf-text);
 	text-decoration: none;
 }
+.mf-icon-btn.is-applied {
+	background: #EEF2FF;
+	border-color: #818CF8;
+	color: #4338CA;
+	box-shadow: 0 1px 4px rgba(79, 70, 229, 0.14);
+}
+.mf-icon-btn.is-applied:hover {
+	background: #E0E7FF;
+	border-color: #818CF8;
+	color: #4338CA;
+}
 .mf-sort {
 	position: relative;
 }
@@ -399,6 +410,38 @@ foreach ($form_list as $key => $value_f) {
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+	min-width: 0;
+	position: relative;
+}
+.mf-form-card__title-text {
+	display: inline-block;
+	white-space: nowrap;
+	vertical-align: top;
+	will-change: transform;
+}
+.mf-form-card__title.is-overflow {
+	text-overflow: clip;
+}
+.mf-form-card__title.is-overflow .mf-form-card__title-text {
+	animation: mf-title-marquee-scroll linear infinite;
+	animation-delay: 1.2s;
+	padding-right: 6px;
+}
+.mf-form-card__title.is-overflow:hover .mf-form-card__title-text {
+	animation-play-state: paused;
+}
+@keyframes mf-title-marquee-scroll {
+	0%, 18%   { transform: translateX(0); }
+	42%, 58%  { transform: translateX(var(--marquee-distance, 0)); }
+	82%, 100% { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.mf-form-card__title.is-overflow .mf-form-card__title-text {
+		animation: none;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 }
 .mf-form-card__meta {
 	margin-top: 5px;
@@ -739,10 +782,7 @@ foreach ($form_list as $key => $value_f) {
 
 	.mf-form-card__title {
 		font-size: 14px;
-		white-space: normal;
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
+		white-space: nowrap;
 		overflow: hidden;
 		line-height: 1.35;
 	}
@@ -847,16 +887,25 @@ foreach ($form_list as $key => $value_f) {
 			</div>
 			<?php if ($dashboard_style != 4): ?>
 				<div class="mf-page__tools">
+					<?php
+					$mfSortOptions = array(
+						'name_asc' => 'A-Z — By form name',
+						'name_desc' => 'Z-A — By form name',
+						'created_asc' => 'Latest Created Asc',
+						'created_desc' => 'Latest Created Desc',
+					);
+					$mfListSort = (isset($list_sort) && isset($mfSortOptions[$list_sort])) ? $list_sort : 'created_desc';
+					$mfSortApplied = ($mfListSort !== 'created_desc');
+					?>
 					<div class="mf-sort" id="mfSort">
-						<button type="button" class="mf-icon-btn" id="mfSortToggle" title="Sort" aria-haspopup="true" aria-expanded="false">
+						<button type="button" class="mf-icon-btn<?= $mfSortApplied ? ' is-applied' : '' ?>" id="mfSortToggle" title="Sort" aria-haspopup="true" aria-expanded="false">
 							<img src="<?= site_url(); ?>assets/image_used/sorting.svg" alt="Sort" style="width:16px;height:16px;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
 							<i class="fa fa-sort-amount-desc" style="display:none;" aria-hidden="true"></i>
 						</button>
 						<div class="mf-sort__menu" role="menu">
-							<button type="button" class="mf-sort__item" data-sort="name_asc" role="menuitem">A-Z — By form name</button>
-							<button type="button" class="mf-sort__item" data-sort="name_desc" role="menuitem">Z-A — By form name</button>
-							<button type="button" class="mf-sort__item" data-sort="created_asc" role="menuitem">Latest Created Asc</button>
-							<button type="button" class="mf-sort__item is-active" data-sort="created_desc" role="menuitem">Latest Created Desc</button>
+							<?php foreach ($mfSortOptions as $mfSortKey => $mfSortLabel): ?>
+								<button type="button" class="mf-sort__item<?= $mfListSort === $mfSortKey ? ' is-active' : '' ?>" data-sort="<?= $mfSortKey ?>" role="menuitem"><?= $mfSortLabel ?></button>
+							<?php endforeach; ?>
 						</div>
 					</div>
 					<a href="<?= site_url(); ?>admin/web/formviaform/main/scan-unique-number" class="mf-icon-btn" title="Scan unique number">
@@ -963,7 +1012,13 @@ foreach ($form_list as $key => $value_f) {
 		form_unique_number = <?= json_encode($form_unique_number) ?>;
 	<?php } ?>
 
-	var currentSort = 'created_desc';
+	<?php
+	if (!isset($mfListSort)) {
+		$mfListSort = (isset($list_sort) && in_array($list_sort, array('name_asc', 'name_desc', 'created_asc', 'created_desc'), true)) ? $list_sort : 'created_desc';
+	}
+	?>
+	var defaultSort = 'created_desc';
+	var currentSort = <?= json_encode($mfListSort) ?>;
 	var lastSearchValue = '';
 	var searchDebounceTimer = null;
 
@@ -1070,6 +1125,7 @@ foreach ($form_list as $key => $value_f) {
 					}
 					hasMoreData = !!data.is_more_data;
 					updateFormCounts(data.form_counts);
+					scheduleFormTitleMarqueeRefresh(document.querySelector('.section-list-container'));
 					isLoading = false;
 				} else {
 					if (reset) {
@@ -1087,6 +1143,46 @@ foreach ($form_list as $key => $value_f) {
 		});
 	}
 
+	//@mitesh@01102026#MyFormsTitleMarquee - scroll only when the form name is wider than the row
+	function refreshFormTitleMarquee(scope) {
+		var root = scope || document;
+		root.querySelectorAll('.mf-form-card__title').forEach(function (wrap) {
+			var text = wrap.querySelector('.mf-form-card__title-text');
+			if (!text) {
+				return;
+			}
+			wrap.classList.remove('is-overflow');
+			text.style.removeProperty('--marquee-distance');
+			text.style.removeProperty('animation-duration');
+			text.style.transform = '';
+			var overflowPx = text.scrollWidth - wrap.clientWidth;
+			if (overflowPx > 2) {
+				var distance = Math.ceil(overflowPx) + 8;
+				wrap.classList.add('is-overflow');
+				text.style.setProperty('--marquee-distance', '-' + distance + 'px');
+				text.style.setProperty('animation-duration', Math.max(8, Math.min(18, distance / 28 + 6)) + 's');
+			}
+		});
+	}
+
+	function scheduleFormTitleMarqueeRefresh(scope) {
+		refreshFormTitleMarquee(scope);
+		requestAnimationFrame(function () {
+			refreshFormTitleMarquee(scope);
+		});
+	}
+
+	var formTitleMarqueeResizeTimer;
+	$(window).on('resize', function () {
+		clearTimeout(formTitleMarqueeResizeTimer);
+		formTitleMarqueeResizeTimer = setTimeout(function () {
+			scheduleFormTitleMarqueeRefresh();
+		}, 150);
+	});
+	$(function () {
+		scheduleFormTitleMarqueeRefresh();
+	});
+
 	//@mitesh@31072026#MyFormsNewUI - sort dropdown
 	$('#mfSortToggle').on('click', function (e) {
 		e.stopPropagation();
@@ -1100,11 +1196,30 @@ foreach ($form_list as $key => $value_f) {
 	$('#mfSort').on('click', function (e) {
 		e.stopPropagation();
 	});
+	function syncSortAppliedState() {
+		$('#mfSortToggle').toggleClass('is-applied', currentSort !== defaultSort);
+		$('.mf-sort__item').removeClass('is-active');
+		$('.mf-sort__item').filter(function () {
+			return $(this).data('sort') === currentSort;
+		}).addClass('is-active');
+	}
+
+	function syncSortQuery() {
+		var params = new URLSearchParams(window.location.search);
+		if (currentSort && currentSort !== defaultSort) {
+			params.set('sort', currentSort);
+		} else {
+			params.delete('sort');
+		}
+		var query = params.toString();
+		window.history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+	}
+
 	$('.mf-sort__item').on('click', function () {
 		var sort = $(this).data('sort');
 		currentSort = sort;
-		$('.mf-sort__item').removeClass('is-active');
-		$(this).addClass('is-active');
+		syncSortAppliedState();
+		syncSortQuery();
 		$('#mfSort').removeClass('is-open');
 		$('#mfSortToggle').attr('aria-expanded', 'false');
 		$('.loadMore').attr('rel', 0);
