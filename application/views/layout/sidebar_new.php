@@ -1217,7 +1217,7 @@ if($module_id){
                     <li class="m-menu__item m-menu__item--bottom-1 fvfdraft-menu" aria-haspopup="true">
                         <a href="<?= $draft_url; ?>" class="m-menu__link">
                             <span class="m-menu__item-here"></span>
-                            <img src="<?= site_url(); ?>assets/image_used/menu/new/draft.svg?v=1" alt="<?= htmlspecialchars($draftMenuLabel, ENT_QUOTES, 'UTF-8'); ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/draft.svg?v=3" alt="<?= htmlspecialchars($draftMenuLabel, ENT_QUOTES, 'UTF-8'); ?>" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= htmlspecialchars($draftMenuLabel, ENT_QUOTES, 'UTF-8'); ?>
                             </span>
