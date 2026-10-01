@@ -300,6 +300,13 @@ if($module_id){
                             </span>
                         </a>
                     </li>
+                    <?php /* @mitesh@02092026#UserTaskActivityTransfer */ ?>
+                    <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                        <a href="<?= site_url(); ?>admin/formviaform/task-transfer" class="m-menu__link">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/user-persona.svg?v=3" alt="Task Transfer" class="m-menu__link-icon m-menu__link-icon-img">
+                            <span class="m-menu__link-text">Task Transfer</span>
+                        </a>
+                    </li>
                     <!-- end@Maulik -->
                 <?php endif; ?>
                 <?php if (!$hideSettingsSidebar) : ?>

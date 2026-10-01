@@ -237,7 +237,14 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $module_data = $this->Sitefunction->getIdWiseData("modules", "module_id", $this->module_id);
         $dashboard_style = !empty($module_data) ? $module_data->dashboard_style : 1;
         //add offset #vipin@03Apr2024
-        $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number;
+        //@mitesh@31072026#MyFormsNewUI - include_uat so web lists Live + Under UAT
+        //@mitesh@01102026#MyFormsSortQuery - keep the chosen sort across refresh; default stays Latest Created Desc
+        $sort = $this->input->get('sort');
+        if (!in_array($sort, array('name_asc', 'name_desc', 'created_asc', 'created_desc'), true)) {
+            $sort = 'created_desc';
+        }
+        $data['list_sort'] = $sort;
+        $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number . "&include_uat=1&sort=" . urlencode($sort);
 
         if ($dashboard_style == 1) {
             $url .= '&offset=0';
@@ -255,10 +262,14 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         // add return paramenter in function #vipin@03Apr2024
         $form_list_data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
-        $form_list  = $form_list_data->Root;
+        $form_list  = !empty($form_list_data->Root) ? $form_list_data->Root : array();
         $data['form_list'] = $form_list;
-        $data['is_more_data'] = $form_list_data->is_more_data;
-        $data['offset'] = $form_list_data->offset;
+        $data['is_more_data'] = isset($form_list_data->is_more_data) ? $form_list_data->is_more_data : false;
+        $data['offset'] = isset($form_list_data->offset) ? $form_list_data->offset : 0;
+        //@mitesh@31072026#MyFormsNewUI - summary counts for cards
+        $data['form_counts'] = isset($form_list_data->form_counts) ? $form_list_data->form_counts : (object) array('total_count' => 0, 'live_count' => 0, 'uat_count' => 0);
+        //@mitesh@01102026#MyFormsUatLabel - status label comes from the list API
+        $data['uat_status_text'] = isset($form_list_data->uat_status_text) ? $form_list_data->uat_status_text : 'Awaiting UAT';
         //end
         $data['fvf_main_form_id'] = !empty($data['form_list']) ? $data['form_list'][0]->fvf_main_form_id : 0;
         $fvf_main_form_id = !empty($data['form_list']) ? $data['form_list'][0]->fvf_main_form_id : 0;
@@ -705,8 +716,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         if (empty($apidata) || !is_object($apidata) || empty($apidata->section_data) || empty($apidata->other_data)) {
-            $this->session->set_flashdata('error', 'No questions found for this form. Please add sections and questions before auditing.');
-            redirect(site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id);
+            $this->session->set_flashdata('error', 'This form is not configured correctly. No sections or questions have been added yet. Please contact your administrator to complete the form configuration.');
+            redirect(site_url() . 'admin/web/formviaform/main/formlist');
             return;
         }
 

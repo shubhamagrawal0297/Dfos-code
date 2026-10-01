@@ -340,10 +340,11 @@ body.fvf-mobile-preview-open {
                             <tr>
                                 <td colspan="6" class="text-left py-3" style="border-top: 2px solid #dee2e6 !important;">
                                     <?php if($allowQuestionCreation){ ?>
-                                    <button type="submit" class="btn btn-primary">
+                                    <?php $hasQuestions = isset($existing_questions) && !empty($existing_questions); ?>
+                                    <button type="submit" class="btn btn-primary" id="saveQuestionsBtn" <?= $hasQuestions ? '' : 'disabled'; ?>>
                                         <i class="la la-save"></i> Save Questions
                                     </button>
-                                    <button class="btn btn-secondary float-right ml-3 addQuestionBtn" style="border: 1px solid lightgrey;">
+                                    <button type="button" class="btn btn-secondary float-right ml-3 addQuestionBtn" style="border: 1px solid lightgrey;">
                                         <i class="la la-plus"></i> Add Questions
                                     </button>
                                     <?php } ?>
@@ -536,6 +537,8 @@ $(document).ready(function() {
                 
                 // Focus on question textarea
                 newRow.find('.question-text').focus();
+                //@kiran@01102026 - Enable Save Questions once a question row exists
+                syncSaveQuestionsButton();
                 
                 console.log('Added new row with Field ID:', fieldId);
             },
@@ -590,7 +593,8 @@ $(document).ready(function() {
     }
     
     // Event Listeners
-    $('.addQuestionBtn').click(function() {
+    $('.addQuestionBtn').click(function(e) {
+        e.preventDefault();
         addNewRow();
     });
     
@@ -908,6 +912,8 @@ $(document).ready(function() {
                 $('#tableFooter').show();
                 updateRowNumbers();
                 updateStripedRows();
+                //@kiran@01102026 - Enable Save Questions once a question row exists
+                syncSaveQuestionsButton();
 
                 highlightRow(newFieldId);
                 $newRow[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1029,6 +1035,18 @@ $(document).ready(function() {
 </script>
 
 <script>
+    //@kiran@01102026 - Save Questions stays disabled until a question row exists
+    function syncSaveQuestionsButton() {
+        var questionCount = $('#questionsTableBody tr:not(#emptyRowMessage)').length;
+        $('#saveQuestionsBtn').prop('disabled', questionCount === 0);
+        if (questionCount !== 0 || $('#emptyRowMessage').length) {
+            return;
+        }
+        $('#questionsTableBody').append(
+            '<tr id="emptyRowMessage" class="empty-table-message"><td colspan="6">No questions added yet. Click \'Add Questions\' to get started.</td></tr>'
+        );
+    }
+
     function deleteQuestion(question_id_delete) {
         
         //@kiran@06032026
@@ -1049,13 +1067,13 @@ $(document).ready(function() {
                     if (result.isConfirmed) {
                         $('#row_' + question_id_delete).remove();
                         $('input[name="clone_source_id[' + question_id_delete + ']"]').remove();
-                        updateTableFooter();
+                        syncSaveQuestionsButton();
                     }
                 });
             } else {
                 $('#row_' + question_id_delete).remove();
                 $('input[name="clone_source_id[' + question_id_delete + ']"]').remove();
-                updateTableFooter();
+                syncSaveQuestionsButton();
             }
             return;
         }

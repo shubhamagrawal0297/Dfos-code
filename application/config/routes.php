@@ -4186,6 +4186,13 @@ $route['admin/winding/line/tracebility/report/filter'] = 'admin/things_connect/T
 $route['api/v4/module/submission/data/get'] = 'api/v4/OpenApiController/moduleSubmissionData';
 $route['api/v4/module/user/submission/data/get'] = 'api/v4/OpenApiController/moduleUserSubmissionData';
 // end
+//@mitesh@02092026#UserTaskActivityTransfer
+$route['admin/formviaform/task-transfer'] = 'admin/form_via_form/UserTaskTransferController/index';
+$route['admin/formviaform/task-transfer/preview'] = 'admin/form_via_form/UserTaskTransferController/preview';
+$route['admin/formviaform/task-transfer/users'] = 'admin/form_via_form/UserTaskTransferController/users';
+$route['admin/formviaform/task-transfer/details'] = 'admin/form_via_form/UserTaskTransferController/details';
+$route['admin/formviaform/task-transfer/store'] = 'admin/form_via_form/UserTaskTransferController/store';
+//end
 // @Nilesh@08092026## - api for amber production runs
 $route['api/v4/amber/production/runs/new'] = 'api/v4/AmberProductionApiController/productionRunsNew';
 // @Nilesh@10092026## - user acknowledgement add 

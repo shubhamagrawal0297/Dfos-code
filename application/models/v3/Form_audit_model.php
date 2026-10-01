@@ -400,6 +400,11 @@ class Form_audit_model extends CI_Model
         $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
         $this->db->where("a.nc_id", NULL);
         $this->db->where('f.is_informationform',0);
+
+        // Optional single-audit filter (activity detail access check). Unset for normal listing.
+        if (!empty($arg->fvf_main_audit_id)) {
+            $this->db->where('a.fvf_main_audit_id', (int) $arg->fvf_main_audit_id);
+        }
         
         //🔹 ACTIVITY TYPE 1 (Audits) & 3 (Filter-search) : Normal User
         if (in_array($arg->activity_type, [1, 3]) && $arg->user_role == 3):
@@ -560,6 +565,51 @@ class Form_audit_model extends CI_Model
         }
 
         return $res->result();
+    }
+
+    /**
+     * Check whether the given audit would be visible on Activity list for this user.
+     * Reuses auditsListApi filters so list and detail access stay aligned.
+     * Does not change listing behavior when fvf_main_audit_id is not passed to auditsListApi.
+     */
+    public function canUserViewActivityAudit($arg)
+    {
+        $auditId = isset($arg->fvf_main_audit_id) ? (int) $arg->fvf_main_audit_id : 0;
+        if ($auditId <= 0) {
+            return false;
+        }
+
+        $auditRow = $this->db
+            ->select('is_draft_save')
+            ->from('form_via_form_main_audits')
+            ->where('fvf_main_audit_id', $auditId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if (!$auditRow) {
+            return false;
+        }
+
+        $listArg = (object) array(
+            'user_id' => $arg->user_id,
+            'module_id' => $arg->module_id,
+            'company_id' => isset($arg->company_id) ? $arg->company_id : null,
+            'user_role' => $arg->user_role,
+            'user_admin_modules' => isset($arg->user_admin_modules) ? $arg->user_admin_modules : '',
+            'api_version' => isset($arg->api_version) ? $arg->api_version : 99,
+            'activity_type' => ((int) $auditRow->is_draft_save === 1) ? 2 : 3,
+            'fvf_main_audit_id' => $auditId,
+            'filter_json' => '',
+            'general_search' => '',
+            'filter_search' => '',
+            'offset' => 0,
+            'pagelimit' => 1,
+        );
+
+        $result = $this->auditsListApi($listArg);
+        return !empty($result);
     }
 
     //@mitesh@28092026#webDraftListApiVersion - Same hide rule as api_version < 7; web (platform 1) always supports question-level drafts

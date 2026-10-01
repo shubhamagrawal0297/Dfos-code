@@ -653,7 +653,20 @@ class FormViaFormGuiNewController extends CI_Controller
 
     // @Nilesh@20032026##-secondary-form list view
     public function secondaryFormList($fvf_main_form_id){
-        $this->data['main_form'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,"fvf_main_form_id,fvf_main_form_name",array(),"","","","row");
+        //$this->data['main_form'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,"fvf_main_form_id,fvf_main_form_name",array(),"","","","row");
+
+        //@kiran@30092026 - [Workflow] Secondary Forms Setting remains accessible for a deleted workflow
+        $main_form = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms",[
+            "fvf_main_form_id" => $fvf_main_form_id,
+            "deleted_at" => "0000-00-00 00:00:00"
+        ]);
+        if(!$main_form){
+            $this->session->set_flashdata('error', 'This workflow is not available.');
+            redirect(site_url() . 'admin/formviaform/gui/flow');
+        }
+        $this->data['main_form'] = $main_form;
+        //end@kiran@30092026
+
         $this->data['fvf_main_form_id'] = $fvf_main_form_id;
         $this->data['secondary_forms'] = $this->getSecondaryForms($fvf_main_form_id, 0);
         $this->data['linked_main_form'] = $fvf_main_form_id;
