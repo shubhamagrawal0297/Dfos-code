@@ -716,8 +716,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         if (empty($apidata) || !is_object($apidata) || empty($apidata->section_data) || empty($apidata->other_data)) {
-            $this->session->set_flashdata('error', 'No questions found for this form. Please add sections and questions before auditing.');
-            redirect(site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id);
+            $this->session->set_flashdata('error', 'This form is not configured correctly. No sections or questions have been added yet. Please contact your administrator to complete the form configuration.');
+            redirect(site_url() . 'admin/web/formviaform/main/formlist');
             return;
         }
 
