@@ -470,11 +470,17 @@ class FormQuestionCreateController extends CI_Controller {
 
         // Map of new_field_id => source_field_id for clone rows
         $clone_source_ids = $this->input->post('clone_source_id') ?: [];
+        //@kiran@01102026 - Do not show success when no questions were saved
+        if (!is_array($field_ids)) {
+            $field_ids = [];
+        }
+        $savedQuestionCount = 0;
 
         foreach ($field_ids as $index => $field_id) {
 
             $sanitized_question = str_replace(array('-->', '<--'), '', trim($names[$index]));
             if(!$sanitized_question)continue;
+            $savedQuestionCount++;
             
             if (strpos($field_id, 'new_') === 0) {
                 $ques_data = array(
@@ -589,7 +595,9 @@ class FormQuestionCreateController extends CI_Controller {
             }
         }
 
-        $this->session->set_flashdata('success', 'Questions created Successfully');
+        if ($savedQuestionCount > 0) {
+            $this->session->set_flashdata('success', 'Questions created Successfully');
+        }
         redirect($_SERVER['HTTP_REFERER']);
     }
 
