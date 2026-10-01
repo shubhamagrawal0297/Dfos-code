@@ -84,6 +84,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
             "sort"=>$sort,
         );
         $data = $this->FormViaFormMainModel->getMainFormListApi($array_arg);
+        //@mitesh@01102026#MyFormsCountsAlways - counts are returned for every caller; include_uat still controls the list
+        $formCounts = $this->FormViaFormMainModel->getMainFormListCountsApi($array_arg);
 
         if(count($data) == 0){
             $status = "error";
@@ -92,12 +94,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $returnData = array(
                 'status'=>$status,
                 'message'=>$message,
-                'Root'=>$techfiles
+                'Root'=>$techfiles,
+                'form_counts'=>$formCounts
             );
-            //@mitesh@31072026#MyFormsNewUI - still return zero counts for empty search on web
-            if (!empty($include_uat)) {
-                $returnData['form_counts'] = $this->FormViaFormMainModel->getMainFormListCountsApi($array_arg);
-            }
             $this->response($returnData, 200);
         }
 
@@ -108,13 +107,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $returnData = array(
             'status'=>$status,
             'message'=>$message,
-            'Root'=>$techfiles
+            'Root'=>$techfiles,
+            'form_counts'=>$formCounts
         );
-
-        //@mitesh@31072026#MyFormsNewUI - summary card counts for web My Forms
-        if (!empty($include_uat)) {
-            $returnData['form_counts'] = $this->FormViaFormMainModel->getMainFormListCountsApi($array_arg);
-        }
 
         //vipin@23Mar2024
         if($offset !==''):
