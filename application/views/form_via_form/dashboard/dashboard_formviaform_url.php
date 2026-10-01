@@ -227,11 +227,47 @@ if (!$comingSoon) {
         }
         //end
 
+        var grafanaOpenStep = 0;
+
+        function grafanaBasePath(url) {
+            try {
+                var target = new URL(url, window.location.href);
+                var host = target.hostname.toLowerCase();
+                var path = target.pathname;
+                if (path.indexOf('/grafana/') === 0) {
+                    return '/grafana';
+                }
+                if (path.indexOf('/xplot/') === 0) {
+                    return '/xplot';
+                }
+                if (host.indexOf('xplot') === 0) {
+                    return '';
+                }
+                return null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function openGrafanaAsCurrentUser(frame, dashboardUrl) {
+            var target = new URL(dashboardUrl, window.location.href);
+            var prefix = grafanaBasePath(dashboardUrl);
+            var step = ++grafanaOpenStep;
+            var phase = 'start';
+            frame.onload = function () {
+                if (step !== grafanaOpenStep || phase !== 'logout') {
+                    return;
+                }
+                phase = 'dashboard';
+                frame.onload = null;
+                frame.src = dashboardUrl;
+            };
+            phase = 'logout';
+            frame.src = target.origin + prefix + '/logout';
+        }
+
         //@gunjan@08082024 - load the dashboard selected in the dropdown
-        window.onload = function() {
-            var dropdown = document.getElementById('selecDropdown');
-            dashboardUrl(selectedDashboardUrl(dropdown), false);
-        };
+        dashboardUrl(selectedDashboardUrl(document.getElementById('selecDropdown')), false);
 
         // delete currentUrl which store in localStorage on click of anchor tag
         document.querySelectorAll('a').forEach(function(link) {
@@ -242,11 +278,20 @@ if (!$comingSoon) {
 
         function dashboardUrl(iframeURL, hasRun) // function to call dashboard url as per first load and as per select dropdown
         {
-            if (!hasRun && iframeURL) {
-                hasRun = true;
-                $('#myIframe').attr('src', iframeURL);
-                localStorage.currentUrl = iframeURL;
+            if (hasRun || !iframeURL) {
+                return;
             }
+            var frame = document.getElementById('myIframe');
+            if (!frame) {
+                return;
+            }
+            localStorage.currentUrl = iframeURL;
+            if (grafanaBasePath(iframeURL) === null) {
+                frame.onload = null;
+                frame.src = iframeURL;
+                return;
+            }
+            openGrafanaAsCurrentUser(frame, iframeURL);
         }
     </script>
     <!-- @maulik@05112024 - ## enable fullscreen mode -->

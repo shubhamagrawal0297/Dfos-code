@@ -191,12 +191,15 @@ class GrafanaLoginController extends CI_Controller {
 
     private function isGrafanaCallback($redirect)
     {
-        $host = isset($redirect['host']) ? strtolower($redirect['host']) : '';
+        $scheme = isset($redirect['scheme']) ? strtolower($redirect['scheme']) : '';
         $path = isset($redirect['path']) ? $redirect['path'] : '';
-        if (substr($host, -8) !== '.dfos.co') {
+        if ($scheme !== 'https' || substr($path, -20) !== '/login/generic_oauth') {
             return false;
         }
-        return substr($path, -20) === '/login/generic_oauth';
+        if ($path === '/login/generic_oauth') {
+            return true;
+        }
+        return strpos($path, '/xplot/') === 0 || strpos($path, '/grafana/') === 0;
     }
 
     private function sameHttpHost($redirect, $stored)
