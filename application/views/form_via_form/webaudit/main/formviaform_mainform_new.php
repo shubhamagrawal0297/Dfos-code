@@ -431,9 +431,9 @@ foreach ($form_list as $key => $value_f) {
 	animation-play-state: paused;
 }
 @keyframes mf-title-marquee-scroll {
-	0%, 18%   { transform: translateX(0); }
-	42%, 58%  { transform: translateX(var(--marquee-distance, 0)); }
-	82%, 100% { transform: translateX(0); }
+	0%, 6%    { transform: translateX(0); }
+	50%, 56%  { transform: translateX(var(--marquee-distance, 0)); }
+	100%      { transform: translateX(0); }
 }
 @media (prefers-reduced-motion: reduce) {
 	.mf-form-card__title.is-overflow .mf-form-card__title-text {
@@ -1144,6 +1144,14 @@ foreach ($form_list as $key => $value_f) {
 	}
 
 	//@mitesh@01102026#MyFormsTitleMarquee - scroll only when the form name is wider than the row
+	// One direction is 44% of the cycle. 36px/s keeps a long name readable.
+	function formTitleMarqueeDuration(distance) {
+		var travelShare = 0.44;
+		var pixelsPerSecond = 36;
+		var duration = (distance / pixelsPerSecond) / travelShare;
+		return Math.max(28, duration).toFixed(1) + 's';
+	}
+
 	function refreshFormTitleMarquee(scope) {
 		var root = scope || document;
 		root.querySelectorAll('.mf-form-card__title').forEach(function (wrap) {
@@ -1160,7 +1168,7 @@ foreach ($form_list as $key => $value_f) {
 				var distance = Math.ceil(overflowPx) + 8;
 				wrap.classList.add('is-overflow');
 				text.style.setProperty('--marquee-distance', '-' + distance + 'px');
-				text.style.setProperty('animation-duration', Math.max(8, Math.min(18, distance / 28 + 6)) + 's');
+				text.style.setProperty('animation-duration', formTitleMarqueeDuration(distance));
 			}
 		});
 	}
