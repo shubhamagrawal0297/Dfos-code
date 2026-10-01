@@ -237,7 +237,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $module_data = $this->Sitefunction->getIdWiseData("modules", "module_id", $this->module_id);
         $dashboard_style = !empty($module_data) ? $module_data->dashboard_style : 1;
         //add offset #vipin@03Apr2024
-        $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number;
+        //@mitesh@31072026#MyFormsNewUI - include_uat so web lists Live + Under UAT
+        $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number . "&include_uat=1&sort=created_desc";
 
         if ($dashboard_style == 1) {
             $url .= '&offset=0';
@@ -255,10 +256,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         // add return paramenter in function #vipin@03Apr2024
         $form_list_data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
-        $form_list  = $form_list_data->Root;
+        $form_list  = !empty($form_list_data->Root) ? $form_list_data->Root : array();
         $data['form_list'] = $form_list;
-        $data['is_more_data'] = $form_list_data->is_more_data;
-        $data['offset'] = $form_list_data->offset;
+        $data['is_more_data'] = isset($form_list_data->is_more_data) ? $form_list_data->is_more_data : false;
+        $data['offset'] = isset($form_list_data->offset) ? $form_list_data->offset : 0;
+        //@mitesh@31072026#MyFormsNewUI - summary counts for cards
+        $data['form_counts'] = isset($form_list_data->form_counts) ? $form_list_data->form_counts : (object) array('total_count' => 0, 'live_count' => 0, 'uat_count' => 0);
         //end
         $data['fvf_main_form_id'] = !empty($data['form_list']) ? $data['form_list'][0]->fvf_main_form_id : 0;
         $fvf_main_form_id = !empty($data['form_list']) ? $data['form_list'][0]->fvf_main_form_id : 0;

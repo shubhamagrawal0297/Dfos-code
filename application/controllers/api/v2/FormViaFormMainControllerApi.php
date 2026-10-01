@@ -28,6 +28,10 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         //vipin@26Mar2024
         $filter_search = $this->input->get("filter_search");
+
+        //@mitesh@31072026#MyFormsNewUI - web sends include_uat=1; mobile omits it and stays Live only
+        $include_uat = $this->input->get("include_uat");
+        $sort = $this->input->get("sort");
                 
         if(!$user_id || !$module_id) {
             $status = 'incomplete';
@@ -67,14 +71,34 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //#vipin@23Mar2024
         $pagelimit = 20;
         
-        $array_arg = array("company_id"=>$decodedToken->company_id,"module_id"=>$module_id,"user_id"=>$user_id,"location_qrcode_id"=>$location_qrcode_id,"form_unique_number"=>$form_unique_number,"offset"=>$offset,"pagelimit"=>$pagelimit,"filter_search"=>$filter_search);
+        $array_arg = array(
+            "company_id"=>$decodedToken->company_id,
+            "module_id"=>$module_id,
+            "user_id"=>$user_id,
+            "location_qrcode_id"=>$location_qrcode_id,
+            "form_unique_number"=>$form_unique_number,
+            "offset"=>$offset,
+            "pagelimit"=>$pagelimit,
+            "filter_search"=>$filter_search,
+            "include_uat"=>$include_uat,
+            "sort"=>$sort,
+        );
         $data = $this->FormViaFormMainModel->getMainFormListApi($array_arg);
 
         if(count($data) == 0){
             $status = "error";
             $message = "No record found";
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $returnData = array(
+                'status'=>$status,
+                'message'=>$message,
+                'Root'=>$techfiles
+            );
+            //@mitesh@31072026#MyFormsNewUI - still return zero counts for empty search on web
+            if (!empty($include_uat)) {
+                $returnData['form_counts'] = $this->FormViaFormMainModel->getMainFormListCountsApi($array_arg);
+            }
+            $this->response($returnData, 200);
         }
 
         $status = "success";
@@ -86,6 +110,11 @@ class FormViaFormMainControllerApi extends REST_Controller {
             'message'=>$message,
             'Root'=>$techfiles
         );
+
+        //@mitesh@31072026#MyFormsNewUI - summary card counts for web My Forms
+        if (!empty($include_uat)) {
+            $returnData['form_counts'] = $this->FormViaFormMainModel->getMainFormListCountsApi($array_arg);
+        }
 
         //vipin@23Mar2024
         if($offset !==''):

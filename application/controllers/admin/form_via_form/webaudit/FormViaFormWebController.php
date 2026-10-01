@@ -180,7 +180,12 @@ class FormViaFormWebController extends CI_Controller
         $form_unique_number  = $this->input->post('form_unique_number'); //@udit@10122024 this variable was not initalize  
     
         $filter_search = urlencode($this->input->post('filter_search'));
-        $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number . "&offset=" . $offset . "&filter_search=" . $filter_search;
+        //@mitesh@31072026#MyFormsNewUI - pass include_uat + sort for web listing AJAX
+        $sort = $this->input->post('sort');
+        if (!in_array($sort, array('name_asc', 'name_desc', 'created_asc', 'created_desc'), true)) {
+            $sort = 'created_desc';
+        }
+        $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number . "&offset=" . $offset . "&filter_search=" . $filter_search . "&include_uat=1&sort=" . urlencode($sort);
         $form_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
 
         if($theme == 'new')
@@ -189,6 +194,7 @@ class FormViaFormWebController extends CI_Controller
             $form_list = $form_list->Root;
             if($form_list)
             {
+                $req_data = array();
                 foreach ($form_list as $key => $value_f) {
                     if($value_f->fvf_main_form_style == 4)
                     {
@@ -249,10 +255,8 @@ class FormViaFormWebController extends CI_Controller
                         'is_tblank' => $is_tblank, 
                         'fvf_main_form_name' => $value_f->fvf_main_form_name, 
                         'last_audited_date' => $value_f->last_audited_date, 
-                        'is_lastsubmitdate_show' => $value_f->is_lastsubmitdate_show, 
-                        'last_audited_date' => $value_f->last_audited_date,
-                        'workflow_approve_status' => $value_f->workflow_approve_status ?? '',
-                        'uat_status_text' => $value_f->uat_status_text ?? 'Under UAT',
+                        'is_lastsubmitdate_show' => $value_f->is_lastsubmitdate_show,
+                        'workflow_approve_status' => isset($value_f->workflow_approve_status) ? $value_f->workflow_approve_status : 1,
                     );
                 }
                 $data['req_data'] = $req_data;
@@ -262,7 +266,8 @@ class FormViaFormWebController extends CI_Controller
                     'message'=>'Form list',
                     'data'=>$view,
                     'is_more_data'=>$form_list_data->is_more_data,
-                    'offset'=>$form_list_data->offset
+                    'offset'=>$form_list_data->offset,
+                    'form_counts'=> isset($form_list_data->form_counts) ? $form_list_data->form_counts : null,
                 ];
             }
             else
@@ -270,7 +275,8 @@ class FormViaFormWebController extends CI_Controller
                 $response = [
                     'status'=>false,
                     'message'=>'Form list not found',
-                    'data'=>[]
+                    'data'=>[],
+                    'form_counts'=> isset($form_list_data->form_counts) ? $form_list_data->form_counts : (object) array('total_count' => 0, 'live_count' => 0, 'uat_count' => 0),
                 ];
             }
             echo json_encode($response);
