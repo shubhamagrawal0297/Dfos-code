@@ -883,7 +883,7 @@ foreach ($form_list as $key => $value_f) {
 					<div class="mf-info__left">
 						<span class="mf-info__icon" aria-hidden="true">i</span>
 						<div class="mf-info__text">
-							<p class="mf-info__title">Under UAT forms are being reviewed by clients.</p>
+							<p class="mf-info__title">Under UAT forms are being reviewed.</p>
 							<p class="mf-info__subtitle">Your feedback and experience help improve the forms before final approval.</p>
 						</div>
 					</div>
