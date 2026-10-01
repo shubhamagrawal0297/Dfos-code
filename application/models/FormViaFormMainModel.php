@@ -212,8 +212,8 @@ Class FormViaFormMainModel extends CI_Model
 
         //@kiran@19062024 - Feature: Show only approved checksheets for performing an audit in the app
         //@nilesh - Also show UAT (status 15) forms in My Forms list
-        // @Nilesh@17092026#UATStatus - Show only approved forms in My Forms list remove // UaT (1,15)
-        $query .= " AND workflow_approve_status IN (1) ";
+        // @Nilesh@01102026#UATStatus - My Forms list includes Accepted (1) and UAT (15)
+        $query .= " AND workflow_approve_status IN (1, 15) ";
         //End
 
         $query .=" ORDER BY fv.created_at DESC";
@@ -285,8 +285,7 @@ Class FormViaFormMainModel extends CI_Model
                 endif;
             }
 
-            // @Nilesh@17092026#UATStatus - Remove workflow_approve_status from the result
-            unset($value->workflow_approve_status);
+            // @Nilesh@01102026#UATStatus - keep workflow_approve_status so web and API can show the UAT badge
 
             $data[] = $value;
             
@@ -3707,8 +3706,9 @@ Class FormViaFormMainModel extends CI_Model
             return true;
         }
         //@mitesh@30092026#acceptedAuditGateHidden - Hidden (8) is allowed the same way as Accepted (1); other statuses stay blocked
+        //@Nilesh@01102026#UATStatus - UAT (15) is listed in My Forms and can be opened the same way as Accepted (1)
         $approveStatus = (int) ($form->workflow_approve_status ?? 0);
-        return $approveStatus === 1 || $approveStatus === 8;
+        return $approveStatus === 1 || $approveStatus === 8 || $approveStatus === 15;
     }
 
     //@mitesh@29092026#acceptedAuditGate - These forms are audited from their own flows and are excluded from My Forms on purpose
