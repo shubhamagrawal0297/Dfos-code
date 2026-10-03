@@ -3908,6 +3908,10 @@ $route['admin/data_api/test_fields'] = "admin/DataApiController/getApiTestFields
 
 $route['admin/bot_api_builder'] = "admin/DataApiController/botExternalAPI";
 $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+$route['admin/bot_external_api/history'] = "admin/DataApiController/botExternalAPIHistory";
+$route['admin/bot_external_api/history_code'] = "admin/DataApiController/botExternalAPIHistoryCode";
+$route['admin/bot_external_api/history_deploy'] = "admin/DataApiController/deployBotHistoryAsNew";
+$route['admin/bot_external_api/dag_performance'] = "admin/DataApiController/botDagPerformance";
 $route['api/dag-ai/generate']['post'] = 'dag_ai/generate';
 
 // Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/

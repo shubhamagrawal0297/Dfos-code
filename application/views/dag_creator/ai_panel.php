@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="<?= site_url('assets/css/dag-ai-panel.css'); ?>?v=20260921">
+<link rel="stylesheet" href="<?= site_url('assets/css/dag-ai-panel.css'); ?>?v=20261003count">
 <script>
 window.DFOS_DAG_AI_URL = <?= json_encode(site_url('api/dag-ai/generate')); ?>;
 window.DFOS_CSRF_COOKIE = <?= json_encode((string) $this->config->item('csrf_cookie_name')); ?>;
@@ -10,7 +10,8 @@ window.DFOS_CSRF_TOKEN_NAME = <?= json_encode((string) $this->config->item('csrf
       <img src="<?= site_url('assets/image_used/menu/new/ai-technology.svg'); ?>" alt="" class="dag-ai-prompt-icon" width="50" height="50">
       Describe the business use case
     </label>
-    <textarea id="dag-ai-prompt" class="form-control m-input" rows="7" maxlength="12000" placeholder="Example: Send an email to me whenever this DAG is triggered."></textarea>
+    <textarea id="dag-ai-prompt" class="form-control m-input" rows="7" maxlength="1000" placeholder="Example: Send an email to me whenever this DAG is triggered."></textarea>
+    <p class="dag-char-count" id="dag-ai-prompt-count" aria-live="polite">0 / 1000</p>
   </div>
   <div class="dag-ai-actions">
     <button id="dag-ai-generate" type="button" class="btn btn-primary">Generate draft</button>
