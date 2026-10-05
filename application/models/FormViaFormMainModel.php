@@ -182,7 +182,7 @@ Class FormViaFormMainModel extends CI_Model
         //add fv.is_enable_deep_link,fv.android_package,fv.ios_package,fv.web_package,fv.android_package on #vipin@24Apr2023
         //add fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show on #vipin@01may2023
         //,fv.window_enddate for bug of window checksheet functionality not working #vipin@17Oct2023
-        $query = "SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.window_submission_count,fv.window_startdate,fv.window_enddate,fv.is_enable_deep_link,fv.android_package,fv.android_screen_package,fv.ios_package,fv.web_package,fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show,fv.is_section_shift_timecheck,fv.module_id,fv.fvf_main_form_style, fv.fvf_main_form_status,is_checksheet_offline,fv.workflow_approve_status,'Awaiting UAT' AS uat_status_text FROM $this->table_form_via_form_main_forms fv WHERE company_id = '".$array_arg['company_id']."' AND module_id = '".$array_arg['module_id']."' AND deleted_at = '0000-00-00 00:00:00' AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users)) AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0) AND is_fvfmain_only_access_qrcode = 0 AND is_secondary = 0 AND fv.is_closure_form = 0 AND fv.fvf_main_form_status=0";
+        $query = "SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.window_submission_count,fv.window_startdate,fv.window_enddate,fv.is_enable_deep_link,fv.android_package,fv.android_screen_package,fv.ios_package,fv.web_package,fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show,fv.is_section_shift_timecheck,fv.module_id,fv.fvf_main_form_style, fv.fvf_main_form_status,is_checksheet_offline,fv.workflow_approve_status,fv.created_at,'Awaiting UAT' AS uat_status_text FROM $this->table_form_via_form_main_forms fv WHERE company_id = '".$array_arg['company_id']."' AND module_id = '".$array_arg['module_id']."' AND deleted_at = '0000-00-00 00:00:00' AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users)) AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0) AND is_fvfmain_only_access_qrcode = 0 AND is_secondary = 0 AND fv.is_closure_form = 0 AND fv.fvf_main_form_status=0";
         //if location id available, then form mapped location id will shown #vipin@28mar2023 
         if(!empty($array_arg['location_qrcode_id'])){
             $form_list = $this->db->select('GROUP_CONCAT(form_id) as forms_id')->get_where('resource_assigned_modules',array('resource_id' => $array_arg['location_qrcode_id'],'module_id' =>$array_arg['module_id'] ))->row();
@@ -212,11 +212,11 @@ Class FormViaFormMainModel extends CI_Model
 
         //@kiran@19062024 - Feature: Show only approved checksheets for performing an audit in the app
         //@nilesh - Also show UAT (status 15) forms in My Forms list
-        // @Nilesh@17092026#UATStatus - Show only approved forms in My Forms list remove // UaT (1,15)
-        $query .= " AND workflow_approve_status IN (1) ";
+        // @Nilesh@01102026#UATStatus - My Forms list includes Accepted (1) and UAT (15)
+        $query .= " AND workflow_approve_status IN (1, 15) ";
         //End
 
-        $query .=" ORDER BY fv.created_at DESC";
+        $query .= $this->mainFormListOrderBy(isset($array_arg['sort']) ? $array_arg['sort'] : '');
         //Vipin@23Mar2024
         if ($array_arg['offset'] !== NULL && $array_arg['offset'] !== '') {
             $query .=" LIMIT {$array_arg['pagelimit']} OFFSET {$array_arg['offset']}";
@@ -285,14 +285,100 @@ Class FormViaFormMainModel extends CI_Model
                 endif;
             }
 
-            // @Nilesh@17092026#UATStatus - Remove workflow_approve_status from the result
-            unset($value->workflow_approve_status);
+            // @Nilesh@01102026#UATStatus - keep workflow_approve_status so web and API can show the UAT badge
 
             $data[] = $value;
             
         endforeach;
         return $data;
     }
+
+    //@mitesh@31072026#MyFormsNewUI - sort options for the web My Forms listing
+    private function mainFormListOrderBy($sort)
+    {
+        switch ($sort) {
+            case 'name_asc':
+                return " ORDER BY fv.fvf_main_form_name ASC";
+            case 'name_desc':
+                return " ORDER BY fv.fvf_main_form_name DESC";
+            case 'created_asc':
+                return " ORDER BY fv.created_at ASC";
+            default:
+                return " ORDER BY fv.created_at DESC";
+        }
+    }
+
+    /**
+     * @mitesh@31072026#MyFormsNewUI
+     * Counts for My Forms summary cards (Total / Live / Under UAT).
+     * Uses the same visibility filters as getMainFormListApi.
+     */
+    public function getMainFormListCountsApi($array_arg)
+    {
+        $query = "SELECT
+            SUM(CASE WHEN workflow_approve_status = 1 THEN 1 ELSE 0 END) AS live_count,
+            SUM(CASE WHEN workflow_approve_status = 15 THEN 1 ELSE 0 END) AS uat_count,
+            COUNT(*) AS total_count
+            FROM $this->table_form_via_form_main_forms fv
+            WHERE company_id = '".$array_arg['company_id']."'
+            AND module_id = '".$array_arg['module_id']."'
+            AND deleted_at = '0000-00-00 00:00:00'
+            AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users))
+            AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0)
+            AND is_fvfmain_only_access_qrcode = 0
+            AND is_secondary = 0
+            AND fv.is_closure_form = 0
+            AND fv.fvf_main_form_status = 0
+            AND fv.fvf_main_form_name != ''
+            AND workflow_approve_status IN (1, 15)";
+
+        if (!empty($array_arg['location_qrcode_id'])) {
+            $form_list = $this->db->select('GROUP_CONCAT(form_id) as forms_id')->get_where('resource_assigned_modules', array('resource_id' => $array_arg['location_qrcode_id'], 'module_id' => $array_arg['module_id']))->row();
+            if (!empty($form_list->forms_id)) {
+                $query .= " AND fv.fvf_main_form_id IN (".$form_list->forms_id.")";
+            }
+        }
+
+        if ($array_arg['filter_search'] !== NULL && $array_arg['filter_search'] !== '') {
+            $query .= " AND fv.fvf_main_form_name like '%$array_arg[filter_search]%' ";
+        }
+
+        if (!empty($array_arg['form_unique_number'])) {
+            $barconditions = $this->Sitefunction->fetchData("form_barcode_conditions", array("module_id" => $array_arg['module_id']));
+            if (!$barconditions) {
+                return $this->mainFormListCountsPayload(0, 0, 0);
+            }
+            $final_unique_number = "";
+            foreach ($barconditions as $ctn) {
+                $sub_res = substr($array_arg['form_unique_number'], $ctn->start, $ctn->end);
+                $final_unique_number .= $sub_res;
+            }
+            $query .= " AND fv.form_unique_number LIKE '".$final_unique_number."'";
+        }
+
+        $row = $this->db->query($query)->row();
+        return $this->mainFormListCountsPayload(
+            $row->live_count ?? 0,
+            $row->uat_count ?? 0,
+            $row->total_count ?? 0
+        );
+    }
+
+    /**
+     * @mitesh@01102026#MyFormsFooterText
+     * Footer copy is returned with the counts so web and app can change it without an app release.
+     */
+    private function mainFormListCountsPayload($liveCount, $uatCount, $totalCount)
+    {
+        return (object) array(
+            'live_count' => (int) $liveCount,
+            'uat_count' => (int) $uatCount,
+            'total_count' => (int) $totalCount,
+            'footer_title' => 'Awaiting UAT forms are being reviewed.',
+            'footer_subtitle' => 'Your feedback and experience help improve the forms before final approval.',
+        );
+    }
+
      /*
     *   Description: To get list of secondary form mapped with main form  
     *   secondary_audit_status (1 => pending, 2 => completed, 3 =>disable)
@@ -3707,8 +3793,10 @@ Class FormViaFormMainModel extends CI_Model
             return true;
         }
         //@mitesh@30092026#acceptedAuditGateHidden - Hidden (8) is allowed the same way as Accepted (1); other statuses stay blocked
+        //@Nilesh@01102026#UATStatus - UAT (15) is listed in My Forms and can be opened the same way as Accepted (1)
+        //@mitesh@01102026#uatAuditAllowed - Under UAT (15) is listed on My Forms and can be audited the same way as Accepted (1)
         $approveStatus = (int) ($form->workflow_approve_status ?? 0);
-        return $approveStatus === 1 || $approveStatus === 8;
+        return $approveStatus === 1 || $approveStatus === 8 || $approveStatus === 15;
     }
 
     //@mitesh@29092026#acceptedAuditGate - These forms are audited from their own flows and are excluded from My Forms on purpose

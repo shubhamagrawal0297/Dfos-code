@@ -17,6 +17,10 @@ function respond(int $status, array $payload): never
 
 function extractOutputText(array $response): string
 {
+    if (isset($response['output_text']) && is_string($response['output_text']) && $response['output_text'] !== '') {
+        return $response['output_text'];
+    }
+
     foreach (($response['output'] ?? []) as $item) {
         if (($item['type'] ?? '') !== 'message') {
             continue;
@@ -28,6 +32,35 @@ function extractOutputText(array $response): string
         }
     }
     throw new RuntimeException('OpenAI returned no output text.');
+}
+
+function decodeGeneratedJson(string $text): array
+{
+    $text = trim($text);
+    if ($text === '') {
+        throw new RuntimeException('OpenAI returned empty generation text.');
+    }
+
+    if (preg_match('/^```(?:json)?\s*([\s\S]*?)\s*```$/i', $text, $fenced)) {
+        $text = trim($fenced[1]);
+    }
+
+    $decoded = json_decode($text, true);
+    if (is_array($decoded)) {
+        return $decoded;
+    }
+
+    $start = strpos($text, '{');
+    $end = strrpos($text, '}');
+    if ($start !== false && $end !== false && $end > $start) {
+        $decoded = json_decode(substr($text, $start, $end - $start + 1), true);
+        if (is_array($decoded)) {
+            return $decoded;
+        }
+    }
+
+    error_log('DfOS DAG AI JSON parse failed: ' . substr($text, 0, 400));
+    throw new RuntimeException('Generated output was not valid JSON. The model may have been cut off. Try Generate draft again.');
 }
 
 function assert_dfos_authenticated(): void
@@ -218,7 +251,7 @@ try {
     if ($prompt === '') {
         respond(422, ['error' => 'prompt is required.']);
     }
-    if (mb_strlen($prompt) > 12000) {
+    if (mb_strlen($prompt) > 1000) {
         respond(422, ['error' => 'prompt must be at most 12,000 characters.']);
     }
 
@@ -278,15 +311,16 @@ INSTRUCTIONS;
                     ],
                 ],
         ],
-        'max_output_tokens' => 6000,
+        'max_output_tokens' => 16000,
     ];
 
     $client = new OpenAIClient($config['api_key'], $config['timeout']);
     $response = $client->json('POST', '/v1/responses', $body);
-    $result = json_decode(extractOutputText($response), true, 32, JSON_THROW_ON_ERROR);
-    if (!is_array($result)) {
-        throw new RuntimeException('OpenAI returned invalid generation JSON.');
+    if (($response['status'] ?? '') === 'incomplete') {
+        $reason = (string) ($response['incomplete_details']['reason'] ?? 'unknown');
+        throw new RuntimeException('Generation stopped before it finished (' . $reason . '). Try Generate draft again.');
     }
+    $result = decodeGeneratedJson(extractOutputText($response));
     [$code, $blocks] = resolveGeneratedOutput($result);
     $problems = validateGeneratedCode($code);
     if ($problems !== []) {
@@ -309,9 +343,10 @@ INSTRUCTIONS;
         'referenced_files' => $result['referenced_files'] ?? [],
     ]);
 } catch (JsonException $e) {
-    respond(400, ['error' => 'Invalid JSON request or response.']);
+    error_log('DfOS DAG AI JSON error: ' . $e->getMessage());
+    respond(502, ['error' => 'Generated output was not valid JSON. The model may have been cut off. Try Generate draft again.']);
 } catch (Throwable $e) {
     error_log('DfOS DAG AI error: ' . $e->getMessage());
-    respond(500, ['error' => 'Code generation failed. Check the server log.']);
+    respond(500, ['error' => $e->getMessage() !== '' ? $e->getMessage() : 'Code generation failed. Check the server log.']);
 }
 

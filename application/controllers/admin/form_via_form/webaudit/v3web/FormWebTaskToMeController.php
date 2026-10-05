@@ -567,6 +567,9 @@ class FormWebTaskToMeController extends CI_Controller
         $filter_status = $this->input->get('filter_status');
         $filter_status = $filter_status ? $filter_status : 1;
 
+        //@mitesh@18092026#TtmSecondaryDetailDirectUrlAccess - Block direct URL access when audit is not on TTM Secondary list
+        $this->assertTtmSecondaryListDetailAccess($audit_id, $form_id);
+
         /* @Maulik @27052025 show ttm secondary form dynamic buttons
         1: NC, 2: Secondary Form, 3: Approval (All), 4: Workflow, 5: Form Audit */
         $checksheet_data = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id))[0] ?? '';
@@ -611,6 +614,30 @@ class FormWebTaskToMeController extends CI_Controller
             'secondary_dynamic_buttons' => $secondary_dynamic_buttons,
             'dynamic_labels' => $this->Sitefunction->getDynamicLabel($this->user_id, $this->module_id)
         ]); // #maulik@18062024 - add dynamic value in view
+    }
+
+    /**
+     * Allow TTM Secondary detail only when the main audit is visible on Secondary Form list
+     * (Pending or Completed) for the logged-in user.
+     */
+    private function assertTtmSecondaryListDetailAccess($audit_id, $form_id)
+    {
+        $this->load->model('v3/Form_task_model');
+
+        $canView = $this->Form_task_model->canUserViewTtmSecondaryMainAudit((object) array(
+            'fvf_main_audit_id' => (int) $audit_id,
+            'fvf_main_form_id' => (int) $form_id,
+            'user_id' => $this->user_id,
+            'module_id' => $this->module_id,
+        ));
+
+        if ($canView) {
+            return;
+        }
+
+        $this->session->set_flashdata('error', 'Unauthorized Access');
+        redirect(site_url() . 'admin/web/formviaform/tasktome/secondary-form-list');
+        die;
     }
 
     public function subFormlist()

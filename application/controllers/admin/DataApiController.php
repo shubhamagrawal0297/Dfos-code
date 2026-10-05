@@ -1700,11 +1700,11 @@ PHP;
         
         //@kiran@16012026#viewbotbuttonflowy - Show only single api in list if redirection from flowy
         if($redirect && $editData->id){
-            $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND id = '.$editData->id.' ORDER BY created_at DESC LIMIT 1')->result();
+            $data['list'] = $this->externalBotList($editData->id);
         }else if($redirect && !$editData->id){
             $data['list'] = [];
         }else{
-            $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result();
+            $data['list'] = $this->externalBotList();
         }
         $redirect = false; //No need to show back button if redirection from flowy
         //end@kiran
@@ -1778,6 +1778,7 @@ PHP;
         $api_description = $this->input->post("api_description");
         $bot_type        = $this->input->post("api_type");
         $code            = $this->input->post("code");
+        $version_comment = $this->botVersionComment($this->input->post("version_comment"));
         $edit_file       = $this->input->post("edit_file");
         $edit_dag        = $this->input->post("dag_run_id");
         $redirect        = $this->input->post("redirect"); //@kiran@13012026#viewbotbuttonflowy - line added
@@ -1849,6 +1850,27 @@ PHP;
         // Check if directory is writable
         if (!is_writable($save_path)) {
             die("Directory is not writable: " . $save_path);
+        }
+
+        //@nishant@29092026#botcodehistory - keep the previous file bytes before this save overwrites them
+        $existingBot = null;
+        $previousCode = null;
+        if ($edit_file && $edit_file != '') {
+            $existingBot = $this->db->where('dag_run_id', $edit_dag)->where('deleted_at', null)->get('externalBotApi')->row();
+            $liveFile = $save_path . $api_name;
+            if (is_file($liveFile)) {
+                $previousCode = file_get_contents($liveFile);
+            }
+        }
+
+        if ($version_comment === '' && $this->botCodeChangeNeedsComment($existingBot, $previousCode, $code)) {
+            $this->session->set_flashdata('error', 'A version comment is required when the bot code changes.');
+            $back = site_url('admin/bot_api_builder');
+            if ($edit_file) {
+                $back .= '?file=' . rawurlencode($edit_file);
+            }
+            redirect($back);
+            return;
         }
         
         if(!file_put_contents($save_path . $api_name, $code)) {
@@ -1956,17 +1978,29 @@ PHP;
         }*/
 
         if($edit_file && $edit_file != ''){
-            // Update existing record
-            $insert_data["updated_at"] = date("Y-m-d H:i:s");
+            // Update existing record. Leave user_id as the original creator.
+            $update_data = $insert_data;
+            unset($update_data['user_id'], $update_data['company_id']);
+            $update_data["updated_at"] = date("Y-m-d H:i:s");
 
             $this->db->where('dag_run_id', $edit_dag);
-            $this->db->update('externalBotApi', $insert_data);
+            $this->db->update('externalBotApi', $update_data);
+            if ($existingBot) {
+                $this->recordBotCodeRevision($existingBot, $previousCode, $code, $api_description, $bot_type, $version_comment);
+            }
         } else {
             // Insert new record
             $insert_data["dag_run_id"] = $dag_run_id;
             $insert_data["created_at"] = date("Y-m-d H:i:s");
 
             $this->db->insert('externalBotApi', $insert_data);
+            $newBotId = $this->db->insert_id();
+            if ($newBotId) {
+                $newBot = $this->db->get_where('externalBotApi', array('id' => $newBotId))->row();
+                if ($newBot) {
+                    $this->appendBotCodeHistory($newBot, $code, 'created', (int) $this->user_id, $newBot->created_at, $api_description, $bot_type, $version_comment);
+                }
+            }
         }
 
         echo "DAG created successfully! Run ID: " . $result['dag_run_id'];
@@ -2346,15 +2380,695 @@ PHP;
             }
             
             $this->db->where('dag_run_id', $dag_run_id);
-            $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 4, "dag_user" => $this->user_id));
+            $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 3, "dag_user" => $this->user_id));
             
-            $this->session->set_flashdata('success', "DAG is active now start dag!");
-            echo "DAG is active now start DAG"; die;
+            $this->session->set_flashdata('success', "DAG is created and paused. Click Play to start it.");
+            echo "DAG is created and paused. Click Play to start it."; die;
         } catch (Exception $e) {
             log_message('error', "DAG operation failed: " . $e->getMessage());
             $this->session->set_flashdata('error', $e->getMessage());
             echo "Error: " . $e->getMessage(); die;
         }
+    }
+
+    //@nishant@29092026#botcodehistory
+    private function canAccessExternalBotApi()
+    {
+        if ((int) $this->user_role === 2) {
+            return true;
+        }
+
+        $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+        return $specialAccess && isset($specialAccess->can_access_external_bot_api) && (int) $specialAccess->can_access_external_bot_api === 1;
+    }
+
+    private function externalBotList($botId = null)
+    {
+        $sql = 'SELECT b.*, TRIM(CONCAT(IFNULL(u.firstname, ""), " ", IFNULL(u.lastname, ""))) AS created_by_name
+                FROM externalBotApi b
+                LEFT JOIN users u ON u.user_id = b.user_id
+                WHERE b.deleted_at IS NULL';
+        $params = array();
+        if ($botId) {
+            $sql .= ' AND b.id = ?';
+            $params[] = (int) $botId;
+        } else {
+            $sql .= ' AND (b.company_id IS NULL OR b.company_id = ?)';
+            $params[] = $this->company_id;
+        }
+        $sql .= ' ORDER BY b.created_at DESC';
+
+        return $this->db->query($sql, $params)->result();
+    }
+
+    private function jsonBotHistory($payload, $status = 200)
+    {
+        http_response_code($status);
+        header('Content-Type: application/json');
+        $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($json === false) {
+            $json = json_encode(array('success' => false, 'message' => 'Unable to encode the response.'));
+        }
+        echo $json;
+        exit;
+    }
+
+    private function formatBotHistoryDate($datetime)
+    {
+        if (empty($datetime) || $datetime === '0000-00-00 00:00:00') {
+            return '';
+        }
+
+        $time = strtotime($datetime);
+        if ($time === false) {
+            return '';
+        }
+
+        return date('d M, Y', $time) . ' | ' . date('h:i A', $time);
+    }
+
+    private function botApiHistoryDir()
+    {
+        return rtrim(FCPATH, '/\\') . '/uploads/botApis/history/';
+    }
+
+    private function findAccessibleBot($botId)
+    {
+        $bot = $this->db->where('id', (int) $botId)->where('deleted_at', null)->get('externalBotApi')->row();
+        if (!$bot) {
+            return null;
+        }
+        if ($bot->company_id !== null && $bot->company_id !== '' && (int) $bot->company_id !== (int) $this->company_id) {
+            return null;
+        }
+
+        return $bot;
+    }
+
+    private function findAccessibleHistory($historyId)
+    {
+        if (!$this->db->table_exists('externalBotApiHistory')) {
+            return null;
+        }
+
+        $history = $this->db->get_where('externalBotApiHistory', array('id' => (int) $historyId))->row();
+        if (!$history) {
+            return null;
+        }
+
+        $bot = $this->findAccessibleBot($history->bot_id);
+        if (!$bot) {
+            return null;
+        }
+
+        $history->bot = $bot;
+        return $history;
+    }
+
+    private function latestBotHistory($botId)
+    {
+        if (!$this->db->table_exists('externalBotApiHistory')) {
+            return null;
+        }
+
+        return $this->db->where('bot_id', (int) $botId)->order_by('version', 'DESC')->limit(1)->get('externalBotApiHistory')->row();
+    }
+
+    private function readBotHistoryCode($relativeName)
+    {
+        $relativeName = str_replace(array('..', '\\'), '', (string) $relativeName);
+        $relativeName = ltrim($relativeName, '/');
+        if ($relativeName === '') {
+            return null;
+        }
+
+        $base = $this->botApiHistoryDir();
+        $full = $base . $relativeName;
+        $realBase = realpath($base);
+        $realFile = realpath($full);
+        if ($realBase === false || $realFile === false) {
+            return null;
+        }
+        if (strpos($realFile, $realBase . DIRECTORY_SEPARATOR) !== 0 && $realFile !== $realBase) {
+            return null;
+        }
+        if (!is_file($realFile)) {
+            return null;
+        }
+
+        $code = file_get_contents($realFile);
+        return $code === false ? null : $code;
+    }
+
+    private function botCodeChangeNeedsComment($existingBot, $previousCode, $newCode)
+    {
+        if (!$existingBot) {
+            return true;
+        }
+
+        $latest = $this->latestBotHistory($existingBot->id);
+        if (!$latest) {
+            $baseline = $previousCode !== null ? $previousCode : $newCode;
+            return $baseline !== $newCode;
+        }
+
+        $latestCode = $this->readBotHistoryCode($latest->file_name);
+        if ($latestCode !== null && $latestCode === $newCode) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function botVersionComment($comment)
+    {
+        if (is_array($comment)) {
+            return '';
+        }
+        $comment = trim((string) $comment);
+        if ($comment === '') {
+            return '';
+        }
+        if (function_exists('mb_substr')) {
+            return mb_substr($comment, 0, 2000);
+        }
+
+        return substr($comment, 0, 2000);
+    }
+
+    private function appendBotCodeHistory($bot, $code, $action, $userId, $createdAt, $description, $botType, $comment = '')
+    {
+        if (!$bot || empty($bot->id) || !$this->db->table_exists('externalBotApiHistory')) {
+            return false;
+        }
+
+        $historyRoot = $this->botApiHistoryDir();
+        if (!is_dir($historyRoot) && !mkdir($historyRoot, 0777, true) && !is_dir($historyRoot)) {
+            log_message('error', 'BOT history folder could not be created: ' . $historyRoot);
+            return false;
+        }
+        $rootIndex = $historyRoot . 'index.html';
+        if (!file_exists($rootIndex)) {
+            write_file($rootIndex, '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>');
+        }
+
+        $dir = $historyRoot . (int) $bot->id . '/';
+        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+            log_message('error', 'BOT history folder could not be created: ' . $dir);
+            return false;
+        }
+
+        $indexPath = $dir . 'index.html';
+        if (!file_exists($indexPath)) {
+            write_file($indexPath, '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>');
+        }
+
+        $max = $this->db->select_max('version')->where('bot_id', (int) $bot->id)->get('externalBotApiHistory')->row();
+        $version = ($max && $max->version) ? ((int) $max->version + 1) : 1;
+        $storedName = 'v' . $version . '_' . date('Ymd_His') . '.txt';
+        $written = file_put_contents($dir . $storedName, $code);
+        if ($written === false) {
+            log_message('error', 'BOT history file could not be written: ' . $dir . $storedName);
+            return false;
+        }
+
+        $historyRow = array(
+            'bot_id' => (int) $bot->id,
+            'version' => $version,
+            'file_name' => (int) $bot->id . '/' . $storedName,
+            'action' => $action,
+            'user_id' => (int) $userId,
+            'description' => $description,
+            'bot_type' => $botType,
+            'created_at' => $createdAt ? $createdAt : date('Y-m-d H:i:s'),
+        );
+        $comment = $this->botVersionComment($comment);
+        if ($comment !== '' && $this->db->field_exists('comment', 'externalBotApiHistory')) {
+            $historyRow['comment'] = $comment;
+        }
+
+        $dbDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        $saved = $this->db->insert('externalBotApiHistory', $historyRow);
+        $dbError = $this->db->error();
+        $this->db->db_debug = $dbDebug;
+        if (!$saved) {
+            @unlink($dir . $storedName);
+            log_message('error', 'BOT history row could not be saved: ' . ($dbError['message'] ?? ''));
+            return false;
+        }
+
+        return $version;
+    }
+
+    private function recordBotCodeRevision($bot, $previousCode, $newCode, $description, $botType, $comment = '')
+    {
+        $comment = $this->botVersionComment($comment);
+        $latest = $this->latestBotHistory($bot->id);
+        if (!$latest) {
+            $baseline = $previousCode !== null ? $previousCode : $newCode;
+            $baselineUser = !empty($bot->user_id) ? (int) $bot->user_id : (int) $this->user_id;
+            $baselineAt = !empty($bot->created_at) ? $bot->created_at : date('Y-m-d H:i:s');
+            $baselineComment = ($baseline === $newCode) ? $comment : '';
+            $this->appendBotCodeHistory($bot, $baseline, 'created', $baselineUser, $baselineAt, $bot->description, $bot->bot_type, $baselineComment);
+            if ($baseline === $newCode) {
+                return;
+            }
+        } else {
+            $latestCode = $this->readBotHistoryCode($latest->file_name);
+            if ($latestCode !== null && $latestCode === $newCode) {
+                return;
+            }
+        }
+
+        $this->appendBotCodeHistory($bot, $newCode, 'updated', (int) $this->user_id, date('Y-m-d H:i:s'), $description, $botType, $comment);
+    }
+
+    private function ensureBotHistoryBaseline($bot)
+    {
+        if ($this->latestBotHistory($bot->id)) {
+            return;
+        }
+
+        $live = rtrim(FCPATH, '/\\') . '/uploads/botApis/' . $bot->name;
+        if (!is_file($live)) {
+            return;
+        }
+
+        $code = file_get_contents($live);
+        if ($code === false) {
+            return;
+        }
+
+        $userId = !empty($bot->user_id) ? (int) $bot->user_id : 0;
+        $when = !empty($bot->created_at) ? $bot->created_at : date('Y-m-d H:i:s');
+        $this->appendBotCodeHistory($bot, $code, 'created', $userId, $when, $bot->description, $bot->bot_type);
+    }
+
+    private function botHistoryUserName($userId)
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return 'Unknown';
+        }
+
+        $user = $this->db->select('firstname, lastname')->get_where('users', array('user_id' => $userId))->row();
+        if (!$user) {
+            return 'Unknown';
+        }
+
+        $name = trim($user->firstname . ' ' . $user->lastname);
+        return $name !== '' ? $name : 'Unknown';
+    }
+
+    private function nextBotFileName($currentName)
+    {
+        $base = preg_replace('/\.txt$/i', '', (string) $currentName);
+        $base = preg_replace('/\d{8}_\d{6}$/', '', $base);
+        $base = strtolower(preg_replace('/[^A-Za-z0-9_]/', '', (string) $base));
+        if ($base === '') {
+            $base = 'bot';
+        }
+        $base = substr($base, 0, 120);
+
+        $savePath = rtrim(FCPATH, '/\\') . '/uploads/botApis/';
+        for ($i = 0; $i < 20; $i++) {
+            $name = $base . date('Ymd_His') . ($i ? '_' . $i : '') . '.txt';
+            $taken = is_file($savePath . $name) || $this->db->where('name', $name)->count_all_results('externalBotApi') > 0;
+            if (!$taken) {
+                return $name;
+            }
+        }
+
+        return $base . date('Ymd_His') . '_' . rand(1000, 9999) . '.txt';
+    }
+
+    private function makeDagRunId()
+    {
+        $miliseconds = substr(str_replace('.', '', (string) microtime(true)), -3);
+        return $miliseconds . rand(100, 999);
+    }
+
+    private function triggerExternalBotDag($bot, $dagRunId)
+    {
+        $payload = array(
+            'dag_run_id' => $dagRunId,
+            'conf' => array(
+                'dfos_file_path' => base_url('uploads/botApis/' . $bot->name),
+                'url' => site_url(),
+                'php_dag_id' => str_replace('.txt', '', $bot->name),
+                'date' => date('Y_m_d'),
+                'description' => $bot->description ?? '',
+                'user_id' => $this->user_id ?? 0,
+                'company_id' => $this->company_id ?? 0,
+            ),
+        );
+        $jsonData = json_encode($payload);
+
+        if ($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))) {
+            $burl = 'https://qabot.dfos.co:8080/';
+        } else {
+            if ($_SERVER['HTTP_HOST'] == HERO_URL) {
+                $burl = 'https://dfosreport.heromotocorp.com:8080/';
+            } else {
+                $burl = 'https://bot.dfos.co:8080/';
+            }
+        }
+
+        if ($bot->bot_type == 'Auto Run') {
+            $url = $burl . 'api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns';
+        } else if ($bot->bot_type == 'On Submission') {
+            $url = $burl . 'api/v1/dags/dag_creator_process_on_submission_v1/dagRuns';
+        } else if ($bot->bot_type == 'Iot' || $bot->bot_type == 'Ems') {
+            $url = $burl . 'api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns';
+        } else {
+            $url = $burl . 'api/v1/dags/dag_creator_trial_v3_2/dagRuns';
+        }
+
+        $apiUser = 'bot_engine';
+        $apiPass = ')zY^D9z=5;j`vHyh';
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_ENCODING, '');
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 10);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 0);
+        curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+        curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+
+        $response = curl_exec($ch);
+        if (curl_errno($ch)) {
+            $errorMsg = curl_error($ch);
+            curl_close($ch);
+            log_message('error', 'BOT history deploy DAG API error: ' . $errorMsg);
+            return array('ok' => false, 'message' => $errorMsg);
+        }
+        curl_close($ch);
+
+        $result = json_decode($response, true);
+        if (isset($result['dag_run_id'])) {
+            return array('ok' => true, 'message' => $result['dag_run_id']);
+        }
+
+        log_message('error', 'BOT history deploy DAG API response: ' . $response);
+        return array('ok' => false, 'message' => 'The bot service did not accept this code.');
+    }
+
+    public function botExternalAPIHistory()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+        if (!$this->db->table_exists('externalBotApiHistory')) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Code history is not available yet.'));
+        }
+
+        $bot = $this->findAccessibleBot((int) $this->input->post('bot_id'));
+        if (!$bot) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot was not found.'));
+        }
+
+        $this->ensureBotHistoryBaseline($bot);
+
+        $rows = $this->db->query(
+            'SELECT h.*, TRIM(CONCAT(IFNULL(u.firstname, ""), " ", IFNULL(u.lastname, ""))) AS user_name
+             FROM externalBotApiHistory h
+             LEFT JOIN users u ON u.user_id = h.user_id
+             WHERE h.bot_id = ?
+             ORDER BY h.version DESC',
+            array((int) $bot->id)
+        )->result();
+
+        $items = array();
+        foreach ($rows as $row) {
+            $userName = trim((string) $row->user_name);
+            $fileParts = explode('/', (string) $row->file_name);
+            $items[] = array(
+                'id' => (int) $row->id,
+                'version' => (int) $row->version,
+                'action' => $row->action === 'created' ? 'Created' : 'Updated',
+                'user_name' => $userName !== '' ? $userName : 'Unknown',
+                'created_at' => $this->formatBotHistoryDate($row->created_at),
+                'file_name' => end($fileParts),
+                'comment' => isset($row->comment) ? (string) $row->comment : '',
+            );
+        }
+
+        $fileParts = explode('.', (string) $bot->name);
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'bot_name' => $fileParts[0],
+            'created_by' => $this->botHistoryUserName($bot->user_id),
+            'created_at' => $this->formatBotHistoryDate($bot->created_at),
+            'items' => $items,
+        ));
+    }
+
+    public function botExternalAPIHistoryCode()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $history = $this->findAccessibleHistory((int) $this->input->post('history_id'));
+        if (!$history) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'History version was not found.'));
+        }
+
+        $code = $this->readBotHistoryCode($history->file_name);
+        if ($code === null) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Code file for this version is missing.'));
+        }
+        if (!mb_check_encoding($code, 'UTF-8')) {
+            $code = mb_convert_encoding($code, 'UTF-8', 'UTF-8, ISO-8859-1, Windows-1252');
+        }
+
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'history_id' => (int) $history->id,
+            'version' => (int) $history->version,
+            'code' => $code,
+        ));
+    }
+
+    private function externalBotAirflowBaseUrl()
+    {
+        if ($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))) {
+            return 'https://qabot.dfos.co:8080/';
+        }
+        if (defined('HERO_URL') && $_SERVER['HTTP_HOST'] == HERO_URL) {
+            return 'https://dfosreport.heromotocorp.com:8080/';
+        }
+
+        return 'https://bot.dfos.co:8080/';
+    }
+
+    private function fetchAirflowDagRunTotals($bots)
+    {
+        $jobs = array();
+        foreach ($bots as $bot) {
+            $dagId = str_replace('.txt', '', (string) $bot->name);
+            if (!preg_match('/^[A-Za-z0-9_-]+$/', $dagId)) {
+                continue;
+            }
+            $jobs[(int) $bot->id] = $dagId;
+        }
+        if (!$jobs) {
+            return array();
+        }
+
+        $base = $this->externalBotAirflowBaseUrl();
+        $apiUser = 'bot_engine';
+        $apiPass = ')zY^D9z=5;j`vHyh';
+        $queries = array(
+            'total' => '',
+            'success' => 'success',
+            'failed' => 'failed',
+        );
+        $multi = curl_multi_init();
+        $handles = array();
+
+        foreach ($jobs as $botId => $dagId) {
+            foreach ($queries as $key => $state) {
+                $url = $base . 'api/v1/dags/' . rawurlencode($dagId) . '/dagRuns?limit=1';
+                if ($state !== '') {
+                    $url .= '&state=' . rawurlencode($state);
+                }
+                $ch = curl_init($url);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_ENCODING, '');
+                curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
+                curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 8);
+                curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+                curl_setopt($ch, CURLOPT_HTTPGET, true);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, array('Accept: application/json'));
+                curl_multi_add_handle($multi, $ch);
+                $handles[] = array('ch' => $ch, 'bot_id' => $botId, 'key' => $key);
+            }
+        }
+
+        $running = null;
+        do {
+            $status = curl_multi_exec($multi, $running);
+            if ($running) {
+                curl_multi_select($multi, 1.0);
+            }
+        } while ($running && $status === CURLM_OK);
+
+        $counts = array();
+        foreach ($handles as $handle) {
+            $ch = $handle['ch'];
+            $botId = $handle['bot_id'];
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $body = curl_multi_getcontent($ch);
+            if (!isset($counts[$botId])) {
+                $counts[$botId] = array('total' => null, 'success' => null, 'failed' => null, 'ok' => false);
+            }
+            if ($httpCode === 200) {
+                $payload = json_decode($body, true);
+                $counts[$botId][$handle['key']] = (is_array($payload) && isset($payload['total_entries'])) ? (int) $payload['total_entries'] : 0;
+                $counts[$botId]['ok'] = true;
+            }
+            curl_multi_remove_handle($multi, $ch);
+            curl_close($ch);
+        }
+        curl_multi_close($multi);
+
+        $items = array();
+        foreach ($jobs as $botId => $dagId) {
+            if (empty($counts[$botId]['ok']) || $counts[$botId]['total'] === null) {
+                $items[] = array('bot_id' => $botId, 'available' => false);
+                continue;
+            }
+            $items[] = array(
+                'bot_id' => $botId,
+                'available' => true,
+                'total' => (int) $counts[$botId]['total'],
+                'success_count' => $counts[$botId]['success'] === null ? 0 : (int) $counts[$botId]['success'],
+                'failed_count' => $counts[$botId]['failed'] === null ? 0 : (int) $counts[$botId]['failed'],
+            );
+        }
+
+        return $items;
+    }
+
+    public function botDagPerformance()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $ids = $this->input->post('bot_ids');
+        if (!is_array($ids)) {
+            $ids = array();
+        }
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $ids)))), 0, 15);
+        $bots = array();
+        foreach ($ids as $id) {
+            $bot = $this->findAccessibleBot($id);
+            if ($bot) {
+                $bots[] = $bot;
+            }
+        }
+
+        // Release the session before the Airflow calls so the rest of the page stays usable.
+        session_write_close();
+
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'items' => $this->fetchAirflowDagRunTotals($bots),
+        ));
+    }
+
+    public function deployBotHistoryAsNew()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $history = $this->findAccessibleHistory((int) $this->input->post('history_id'));
+        if (!$history) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'History version was not found.'));
+        }
+
+        $code = $this->readBotHistoryCode($history->file_name);
+        if ($code === null) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Code file for this version is missing.'));
+        }
+        if ($this->validateCommandSafety($code) === false) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'This version contains a keyword that is not allowed.'));
+        }
+
+        $source = $history->bot;
+        $newName = $this->nextBotFileName($source->name);
+        $dagRunId = $this->makeDagRunId();
+        $savePath = rtrim(FCPATH, '/\\') . '/uploads/botApis/';
+        if (!is_dir($savePath) && !mkdir($savePath, 0777, true) && !is_dir($savePath)) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'The bot folder could not be created.'));
+        }
+        if (file_put_contents($savePath . $newName, $code) === false) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'The new bot file could not be saved.'));
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $dbDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        $savedBot = $this->db->insert('externalBotApi', array(
+            'name' => $newName,
+            'description' => $source->description,
+            'bot_type' => $source->bot_type,
+            'query' => $code,
+            'user_id' => (int) $this->user_id,
+            'company_id' => $this->company_id ?? 0,
+            'dag_run_id' => $dagRunId,
+            'run_status' => 0,
+            'created_at' => $now,
+        ));
+        $this->db->db_debug = $dbDebug;
+        if (!$savedBot) {
+            @unlink($savePath . $newName);
+            $this->jsonBotHistory(array('success' => false, 'message' => 'The new bot could not be saved.'));
+        }
+        $newBotId = $this->db->insert_id();
+        $newBot = $newBotId ? $this->db->get_where('externalBotApi', array('id' => $newBotId))->row() : null;
+        if ($newBot) {
+            $sourceComment = isset($history->comment) ? $history->comment : '';
+            $this->appendBotCodeHistory($newBot, $code, 'created', (int) $this->user_id, $now, $newBot->description, $newBot->bot_type, $sourceComment);
+        }
+
+        $displayName = str_replace('.txt', '', $newName);
+        $trigger = $newBot ? $this->triggerExternalBotDag($newBot, $dagRunId) : array('ok' => false, 'message' => 'The new bot record could not be saved.');
+        if (!empty($trigger['ok'])) {
+            $this->db->where('dag_run_id', $dagRunId);
+            $this->db->update('externalBotApi', array(
+                'updated_at' => date('Y-m-d H:i:s'),
+                'run_status' => 1,
+                'dag_user' => $this->user_id,
+            ));
+            $message = 'Version ' . (int) $history->version . ' was saved and deployed as a new bot: ' . $displayName . '.';
+            $this->session->set_flashdata('success', $message);
+            $this->jsonBotHistory(array(
+                'success' => true,
+                'saved' => true,
+                'deployed' => true,
+                'message' => $message,
+                'name' => $displayName,
+            ));
+        }
+
+        $message = 'Version ' . (int) $history->version . ' was saved as a new bot (' . $displayName . '). Deploy did not complete, so you can deploy it from the list.';
+        $this->session->set_flashdata('error', $message);
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'saved' => true,
+            'deployed' => false,
+            'message' => $message,
+            'name' => $displayName,
+        ));
     }
     // @bhavesh@18092025 - End Data API
 

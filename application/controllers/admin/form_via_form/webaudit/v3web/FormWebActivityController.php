@@ -224,11 +224,52 @@ class FormWebActivityController extends CI_Controller{
             $backbtn = base64_decode($backbtn);
         }
         //end@kiran
+
+        //@mitesh@18092026#ActivityDetailDirectUrlAccess - Block direct URL access for audits not visible on Activity list
+        $this->assertActivityListDetailAccess($audit_id, $is_screen, $is_informationform, $this->input->get('backbtn'), $this->input->get('audit_id'));
+
         $dynamic_labels = $this->getDynamicLabel();
         $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/".$audit_id."?user_id=" . $this->user_id ."&module_id=".$this->module_id;
         $data = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
        
         $this->load->view('form_via_form/webaudit/activity/audit_activity_list_detail',['main_form' => $data->main_form,'secondary_forms' => $data->secondary_forms,'sub_forms' => $data->sub_forms,'audit_id'=>$audit_id,'dynamic_labels'=>$dynamic_labels,"fvf_section_id"=>$fvf_section_id,"is_informationform"=>$is_informationform,"is_screen"=>$is_screen,"backbtn"=>$backbtn]);
+    }
+
+    /**
+     * Allow Activity detail only when the audit matches Activity list visibility rules.
+     * Skip for Task To Me / NC / Approval / Schedule / Information / reference cross-links
+     * so those existing flows keep working unchanged.
+     */
+    private function assertActivityListDetailAccess($audit_id, $is_screen, $is_informationform, $backbtn, $referring_audit_id)
+    {
+        if ($is_screen || (int) $is_informationform === 1 || $backbtn || $referring_audit_id) {
+            return;
+        }
+
+        $this->load->model('v3/Form_audit_model');
+        $session = $this->session->userdata('is_user_logged_in');
+        $loginData = $this->Sitefunction->fetchDataSingleRow(
+            'users',
+            array('user_id' => $this->user_id),
+            'user_admin_modules'
+        );
+
+        $canView = $this->Form_audit_model->canUserViewActivityAudit((object) array(
+            'fvf_main_audit_id' => (int) $audit_id,
+            'user_id' => $this->user_id,
+            'module_id' => $this->module_id,
+            'user_role' => isset($session['USER_ROLE']) ? $session['USER_ROLE'] : 0,
+            'user_admin_modules' => ($loginData && isset($loginData->user_admin_modules)) ? $loginData->user_admin_modules : '',
+            'api_version' => 99,
+        ));
+
+        if ($canView) {
+            return;
+        }
+
+        $this->session->set_flashdata('error', 'Unauthorized Access');
+        redirect(site_url() . 'admin/web/formviaform/main/auditedforms');
+        die;
     }
 
     public function activityMultipleFormDataDetail($audit_id,$form_id){

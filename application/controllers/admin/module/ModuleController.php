@@ -1948,6 +1948,9 @@ class ModuleController extends CI_Controller
         $mail_subject = $this->input->post("mail_subject");
         $uploaded_module_image = $this->input->post("module_image"); // @maulik@01012025 - get uploaded image
 
+        //@kiran@30092026 - Deleted module must not open from a direct URL
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+        
         if (!$module_name || !$module_type) {
             $this->session->set_flashdata('error', 'please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -5380,6 +5383,14 @@ class ModuleController extends CI_Controller
         $cr_title = $this->input->post('cr_title');
         $cr_subject = $this->input->post('cr_subject');
 
+        //@kiran@30092026 - Module CR form can be submitted with empty required fields
+        $cr_title = trim($cr_title);
+        $cr_subject = trim($cr_subject);
+        if(!$module_id || !$cr_title || !$cr_subject){
+            $this->session->set_flashdata('error', 'Please complete all fields.');
+            redirect("admin/module/cr/view/" . $module_id);
+        }
+
         //@Nilesh@13062025#moduledetailnewrow
         $alreadyData = null;
         if ($cr_id) {
@@ -5467,9 +5478,18 @@ class ModuleController extends CI_Controller
     {
         $module_id = $this->input->post('module_id');
         $cr_id = $this->input->post("cr_id");
-        $point_title = $this->input->post('point_title');
-        $point_description = $this->input->post('point_description');
+        $point_title = trim((string) $this->input->post('point_title'));
+        $point_description = trim((string) $this->input->post('point_description'));
         $point_id = $this->input->post('id');
+
+        //@kiran@30092026 - Module CR points form can be submitted with empty required fields
+        if ($point_title === '' || $point_description === '') {
+            $this->session->set_flashdata('error', 'Please complete all fields.');
+            $backUrl = ($module_id && $cr_id)
+                ? "admin/module/cr/points/add/" . $module_id . "/" . $cr_id
+                : $_SERVER['HTTP_REFERER'];
+            redirect($backUrl);
+        }
 
         //@Nilesh@13062025#moduledetailnewrow
         $alreadyData = null;
