@@ -514,11 +514,28 @@ foreach ($form_list as $key => $value_f) {
 	flex-shrink: 0;
 	margin-left: 4px;
 }
+/* //@nilesh@05102026#MyFormsEmptyState - same illustration as the Activity empty list */
+.mf-page__body.is-empty .mf-stats,
+.mf-page__body.is-empty .mf-list-panel__head,
+.mf-page__body.is-empty .mf-info {
+	display: none;
+}
 .mf-empty {
-	padding: 36px 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-height: 280px;
+	padding: 48px 24px;
 	text-align: center;
-	color: var(--mf-muted);
-	font-size: 14px;
+	background: #ffffff;
+	border-radius: 14px;
+}
+.mf-empty img {
+	max-width: 280px;
+	width: 100%;
+	height: auto;
+	opacity: 0.85;
 }
 .mf-info {
 	margin-top: 14px;
@@ -839,8 +856,8 @@ foreach ($form_list as $key => $value_f) {
 	}
 
 	.mf-empty {
+		min-height: 220px;
 		padding: 28px 12px;
-		font-size: 13px;
 	}
 
 	.mf-style4-wrap {
@@ -925,7 +942,7 @@ foreach ($form_list as $key => $value_f) {
 			<?php endif; ?>
 		</div>
 
-		<div class="mf-page__body">
+		<div class="mf-page__body<?= ($dashboard_style != 4 && empty($req_data)) ? ' is-empty' : '' ?>">
 		<?php if ($dashboard_style == 4): ?>
 			<div class="mf-style4-wrap">
 				<div class="form-group mb-0">
@@ -979,7 +996,9 @@ foreach ($form_list as $key => $value_f) {
 					<?php if (!empty($req_data)): ?>
 						<?php $this->load->view('form_via_form/webaudit/main/formviaform_mainform_list', array('req_data' => $req_data, 'uat_status_text' => $uatStatusText)); ?>
 					<?php else: ?>
-						<div class="mf-empty">No forms found.</div>
+						<div class="mf-empty">
+							<img src="<?= site_url(); ?>assets/image_used/No_record_found.jpg" alt="No records found">
+						</div>
 					<?php endif; ?>
 				</div>
 
@@ -1073,6 +1092,16 @@ foreach ($form_list as $key => $value_f) {
 		}
 	});
 
+	var mfNoRecordImage = <?= json_encode(site_url() . 'assets/image_used/No_record_found.jpg') ?>;
+
+	function mfEmptyListHtml() {
+		return '<div class="mf-empty"><img src="' + mfNoRecordImage + '" alt="No records found"></div>';
+	}
+
+	function setMyFormsEmptyState(isEmpty) {
+		$('.mf-page__body').toggleClass('is-empty', !!isEmpty);
+	}
+
 	function updateFormCounts(counts) {
 		if (!counts) return;
 		$('#mfTotalCount').text(counts.total_count || 0);
@@ -1133,6 +1162,7 @@ foreach ($form_list as $key => $value_f) {
 					return;
 				}
 				if (data && data.status) {
+					setMyFormsEmptyState(false);
 					if (reset) {
 						$(".section-list-container").html(data.data || '');
 					} else {
@@ -1149,7 +1179,8 @@ foreach ($form_list as $key => $value_f) {
 				} else {
 					if (reset) {
 						hasMoreData = false;
-						$(".section-list-container").html('<div class="mf-empty">No forms found.</div>');
+						$(".section-list-container").html(mfEmptyListHtml());
+						setMyFormsEmptyState(true);
 						updateFormCounts(data && data.form_counts ? data.form_counts : { total_count: 0, live_count: 0, uat_count: 0 });
 						updateUatStatusText(data && data.uat_status_text);
 					}
