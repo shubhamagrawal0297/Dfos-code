@@ -686,17 +686,76 @@ class ImageUpload extends CI_Model
     }
 
     //@kiran@28-6-23 return answer-image-url
+    //@mitesh@05102026#DraftImageMonthMismatch - Reopening a draft uses answer created_at for the folder, while the file is stored in the upload month
     public function getAnswerImageUrl($name, $date = null)
     {
-        $path = ANSWER_IMAGE_PATH . date('Y/m', strtotime($date)) . '/' . $name;
-        //$path = ANSWER_IMAGE_PATH.$name;
-        return file_exists($path) ? site_url() . $path : '';
+        $path = $this->resolveExistingAnswerImagePath($name, $date);
+        return $path !== '' ? site_url() . $path : '';
     }
 
     //@mitesh@10092024 - get file name with full path
     public function getAnswerImagePath($name, $date = null)
     {
-        return $path = ANSWER_IMAGE_PATH . date('Y/m', strtotime($date)) . '/' . $name;
+        $existingPath = $this->resolveExistingAnswerImagePath($name, $date);
+        if ($existingPath !== '') {
+            return $existingPath;
+        }
+        return $this->buildAnswerImagePath($name, $date);
+    }
+
+    //@mitesh@05102026#DraftImageMonthMismatch - Prefer the created_at folder, then the month encoded in the upload filename
+    private function resolveExistingAnswerImagePath($name, $date = null)
+    {
+        $fileName = $this->answerImageFileName($name);
+        if ($fileName === '') {
+            return '';
+        }
+
+        $createdAtPath = $this->buildAnswerImagePath($fileName, $date);
+        if (file_exists($createdAtPath)) {
+            return $createdAtPath;
+        }
+
+        $uploadMonth = $this->answerImageMonthFromFileName($fileName);
+        if ($uploadMonth === '') {
+            return '';
+        }
+
+        $uploadPath = ANSWER_IMAGE_PATH . $uploadMonth . '/' . $fileName;
+        if ($uploadPath !== $createdAtPath && file_exists($uploadPath)) {
+            return $uploadPath;
+        }
+
+        return '';
+    }
+
+    private function buildAnswerImagePath($name, $date = null)
+    {
+        $fileName = $this->answerImageFileName($name);
+        return ANSWER_IMAGE_PATH . date('Y/m', strtotime($date)) . '/' . $fileName;
+    }
+
+    private function answerImageFileName($name)
+    {
+        $name = trim((string) $name);
+        if ($name === '') {
+            return '';
+        }
+        return basename(str_replace('\\', '/', $name));
+    }
+
+    private function answerImageMonthFromFileName($fileName)
+    {
+        if (!preg_match('/^(\d{10})/', $fileName, $matches)) {
+            return '';
+        }
+
+        $timestamp = (int) $matches[1];
+        if ($timestamp < 1000000000) {
+            return '';
+        }
+
+        return date('Y/m', $timestamp);
     }
     
     //@kiran@31102023 - return URL based on store-path in db
