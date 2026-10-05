@@ -924,6 +924,14 @@ class DashboardController extends CI_Controller
                 echo json_encode(['status' => false,'message' => 'Failed to insert, Try again']); exit;
             }
 
+            // @Nilesh@24092026#license-key-generation module based license key generation
+            $licenseKey = $this->Sitefunction->getLicenseKey($data_insert_id);
+            if($licenseKey != ''){
+                $updateData['license_key'] = $licenseKey;
+                $this->CommonConnectionModel->updateData("modules", "module_id", $data_insert_id, $updateData);
+            }
+            // end @Nilesh@24092026#license-key-generation module based license key generation
+
             if($this->user_role == 7) {
                 // Fetch the existing user_admin_modules value
                 $userModuleData = $this->Sitefunction->fetchData(
@@ -1018,7 +1026,10 @@ class DashboardController extends CI_Controller
                     "tab_audit_approval", 
                     "tab_nc_audit_approval", 
                     "tab_nc_assign",
-                    "show_nextsecondary_ttmcard"
+                    "show_nextsecondary_ttmcard",
+                    "audit_qr_list",
+                    "audit_qr_details",
+                    "proxy_date_list"
                 ];
 
                 $insert_label_default_array = [];

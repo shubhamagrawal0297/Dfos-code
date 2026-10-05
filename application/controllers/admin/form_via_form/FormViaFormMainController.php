@@ -575,6 +575,8 @@ class FormViaFormMainController extends CI_Controller
 
         //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
         $is_checksheet_offline = $this->input->post("is_checksheet_offline");
+        //@mitesh@06072026#sub_section - Read enable_sub_section toggle from checksheet control form
+        $enable_sub_section = $this->input->post("enable_sub_section");
 
         //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
         $show_auditqr_dynamicdata = $this->input->post("show_auditqr_dynamicdata");
@@ -697,6 +699,8 @@ class FormViaFormMainController extends CI_Controller
             }
 
             $array_up['is_checksheet_offline'] = $is_checksheet_offline && $array_up['is_section_show'] == 1 ? 1 : 0; //@kiran@14102025#checksheetofflineapi
+            //@mitesh@06072026#sub_section - Save only when section-wise audit and section show are both on (same gating as is_checksheet_offline)
+            $array_up['enable_sub_section'] = ($enable_sub_section == 'on' && $array_up['is_section_wise_audit'] == 1 && $array_up['is_section_show'] == 1) ? 1 : 0;
 
             $array_up['is_audit_question_flag_count'] = $is_audit_question_flag_count ? 1 : 0; 
             //@Nilesh@29052026##-question count flag added

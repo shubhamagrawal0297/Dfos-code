@@ -217,6 +217,7 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
                     "platform_type"=>$platform_type ?? null,
                     "fvf_schedule_interval_id"=>$fvf_schedule_interval_id ?? null,
                     "fvf_schedule_id"=>$fvf_schedule_id ?? 0,
+                    "is_schedule_audit"=>(!empty($fvf_schedule_id) && (int) $fvf_schedule_id !== 0) ? 1 : 0, //@mitesh@05102026#ScheduleVsNormalAudit
                     "nc_id" => $nc_id ?? null,
                     "nc_audit_id" => $nc_audit_id ?? null,
                     "created_at"=>$current_datetime,
@@ -764,6 +765,17 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
         return $platformType;
     }
     private function findScheduleForToday($input, &$fvf_schedule_id, &$fvf_schedule_interval_id) {
+        //@mitesh@05102026#ScheduleVsNormalAudit - Web My Forms audits stay off the schedule. Mobile clients that omit the flag still auto-link.
+        $this->load->model("FormViaFormScheduleModel");
+        if ($this->FormViaFormScheduleModel->shouldStoreAsNormalAudit(
+            $input['is_schedule_audit'] ?? null,
+            $fvf_schedule_id,
+            $this->getPlatformType()
+        )) {
+            $fvf_schedule_id = 0;
+            $fvf_schedule_interval_id = null;
+            return;
+        }
         if (!$input['fvf_schedule_id']) {
             $isScheduleNode = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", ["left_node_id" => $input['fvf_main_form_id'], "nodeName" => 'schedule']);
             if ($isScheduleNode) {
@@ -820,21 +832,59 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
 
     function checkAllSectionSubmitted($form_id,$audit_id){
         try{
+            //@mitesh@11082026#AuditableSectionsForDraftFinalize - Same auditable-section set as FormViaFormMainModel::checkAuditedSections (exclude orphan subs + main shells with active children)
             $this->db->select("
-                (SELECT COUNT(DISTINCT fvf_section_id)
-                FROM form_via_form_main_audit_answers
-                WHERE fvf_main_audit_id = {$audit_id}) AS total_audited_section,
-                (SELECT COUNT(DISTINCT fvf_section_id) 
-                FROM form_via_form_main_sections 
-                WHERE fvf_main_form_id = {$form_id}
-                AND is_hide_section = 0 
-                AND deleted_at = '0000-00-00 00:00:00'
-                AND fvf_section_id IN (
+                (SELECT COUNT(DISTINCT a.fvf_section_id)
+                FROM form_via_form_main_audit_answers a
+                INNER JOIN form_via_form_main_sections s ON s.fvf_section_id = a.fvf_section_id
+                WHERE a.fvf_main_audit_id = {$audit_id}
+                AND a.deleted_at = '0000-00-00 00:00:00'
+                AND s.fvf_main_form_id = {$form_id}
+                AND s.is_hide_section = 0
+                AND s.deleted_at = '0000-00-00 00:00:00'
+                AND (
+                    s.parent_section_id IS NULL
+                    OR s.parent_section_id = 0
+                    OR EXISTS (
+                        SELECT 1 FROM form_via_form_main_sections p
+                        WHERE p.fvf_section_id = s.parent_section_id
+                        AND p.fvf_main_form_id = s.fvf_main_form_id
+                        AND p.deleted_at = '0000-00-00 00:00:00'
+                    )
+                )
+                AND NOT EXISTS (
+                    SELECT 1 FROM form_via_form_main_sections ss
+                    WHERE ss.parent_section_id = s.fvf_section_id
+                    AND ss.fvf_main_form_id = s.fvf_main_form_id
+                    AND ss.deleted_at = '0000-00-00 00:00:00'
+                )) AS total_audited_section,
+                (SELECT COUNT(DISTINCT s.fvf_section_id) 
+                FROM form_via_form_main_sections s
+                WHERE s.fvf_main_form_id = {$form_id}
+                AND s.is_hide_section = 0 
+                AND s.deleted_at = '0000-00-00 00:00:00'
+                AND s.fvf_section_id IN (
                     SELECT fvf_section_id 
                     FROM form_via_form_main_fields 
                     WHERE fvf_main_form_id = {$form_id} 
                     AND deleted_at = '0000-00-00 00:00:00' 
-                    AND (is_hide_question = 0 OR is_hide_question IS NULL))) AS total_section"
+                    AND (is_hide_question = 0 OR is_hide_question IS NULL))
+                AND (
+                    s.parent_section_id IS NULL
+                    OR s.parent_section_id = 0
+                    OR EXISTS (
+                        SELECT 1 FROM form_via_form_main_sections p
+                        WHERE p.fvf_section_id = s.parent_section_id
+                        AND p.fvf_main_form_id = s.fvf_main_form_id
+                        AND p.deleted_at = '0000-00-00 00:00:00'
+                    )
+                )
+                AND NOT EXISTS (
+                    SELECT 1 FROM form_via_form_main_sections ss
+                    WHERE ss.parent_section_id = s.fvf_section_id
+                    AND ss.fvf_main_form_id = s.fvf_main_form_id
+                    AND ss.deleted_at = '0000-00-00 00:00:00'
+                )) AS total_section"
             );
             $res = $this->db->get();
             if($res->num_rows() > 0){

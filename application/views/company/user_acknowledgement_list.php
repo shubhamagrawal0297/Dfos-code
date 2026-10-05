@@ -2,7 +2,7 @@
 $this->load->view("layout/header");
 $edit_data = isset($edit_data) ? $edit_data : null;
 $acknowledgement_id = isset($acknowledgement_id) ? $acknowledgement_id : '';
-$is_edit = !empty($edit_data);
+$is_edit = !empty($edit_data) && isset($edit_data->acknowlegment_status) && (int) $edit_data->acknowlegment_status === 0;
 $form_title = $is_edit ? (string) $edit_data->acknowlegment_title : '';
 $form_description = $is_edit ? (string) $edit_data->acknowlegment_description : '';
 $form_checkbox_title = $is_edit ? (string) $edit_data->acknowlegment_checkbox_title : '';
@@ -966,7 +966,7 @@ $ackToggleText = function ($text) {
                 },
                 success: function(response) {
                     if (response && response.status === true) {
-                        window.location.reload();
+                        window.location.href = site_url + 'admin/user/acknowledgement/list';
                         return;
                     }
                     if (typeof Swal !== 'undefined') {

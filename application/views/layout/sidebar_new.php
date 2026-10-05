@@ -226,6 +226,15 @@ if($module_id){
         border-right: none;
         padding-left: 10px !important;
     }
+    /* Settings flyout: scroll the option list only when it cannot fit in the viewport */
+    .setting-menu.setting-menu--scroll > .m-menu__subnav {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        box-sizing: border-box;
+    }
     <?php //endif; ?>
 </style>
 <div id="m_ver_menu" class="m-aside-menu  m-aside-menu--skin-dark m-aside-menu--submenu-skin-dark m-aside-menu--dropdown " data-menu-vertical="true" data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout="500">
@@ -300,10 +309,17 @@ if($module_id){
                             </span>
                         </a>
                     </li>
+                    <?php /* @mitesh@02092026#UserTaskActivityTransfer */ ?>
+                    <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                        <a href="<?= site_url(); ?>admin/formviaform/task-transfer" class="m-menu__link">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/user-persona.svg?v=3" alt="Task Transfer" class="m-menu__link-icon m-menu__link-icon-img">
+                            <span class="m-menu__link-text">Task Transfer</span>
+                        </a>
+                    </li>
                     <!-- end@Maulik -->
                 <?php endif; ?>
                 <?php if (!$hideSettingsSidebar) : ?>
-                <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
+                <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1 js-settings-flyout" aria-haspopup="true" data-menu-submenu-toggle="hover">
                     <a href="#" class="m-menu__link m-menu__toggle">
                         <span class="m-menu__item-here"></span>
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/settings.svg" alt="<?= isset($dynamicLabelsData['settings']) ? $dynamicLabelsData['settings'] : 'Settings' ?>" class="m-menu__link-icon m-menu__link-icon-img">
@@ -1188,6 +1204,35 @@ if($module_id){
                             </span>
                         </a>
                     </li>
+                    <?php
+                    $draftDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+                        array(
+                            'labelKey' => 'tab_mydraft',
+                            'module_id' => $module_id,
+                            'company_id' => $company_id,
+                        )
+                    );
+                    $draftMenuLabel = 'My Draft';
+                    if (is_object($draftDynamicName) && isset($draftDynamicName->label_name) && $draftDynamicName->label_name !== '') {
+                        $draftMenuLabel = $draftDynamicName->label_name;
+                    }
+                    $showDraftMenu = !is_object($draftDynamicName) || !isset($draftDynamicName->is_display) || (string) $draftDynamicName->is_display !== '0';
+                    $draft_url = site_url()."admin/web/formviaform/main/auditedforms?is_draft=1";
+                    if ($activity_view_type && $activity_view_type == 'table_view') {
+                        $draft_url = site_url()."admin/web/formviaform/main/auditedforms-table-view?is_draft=1";
+                    }
+                    if ($showDraftMenu) {
+                    ?>
+                    <li class="m-menu__item m-menu__item--bottom-1 fvfdraft-menu" aria-haspopup="true">
+                        <a href="<?= $draft_url; ?>" class="m-menu__link">
+                            <span class="m-menu__item-here"></span>
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/draft.svg?v=3" alt="<?= htmlspecialchars($draftMenuLabel, ENT_QUOTES, 'UTF-8'); ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <span class="m-menu__link-text">
+                                <?= htmlspecialchars($draftMenuLabel, ENT_QUOTES, 'UTF-8'); ?>
+                            </span>
+                        </a>
+                    </li>
+                    <?php } ?>
 
                 <?php  }
                 ?>
@@ -1877,4 +1922,92 @@ if($module_id){
 <!-- end@Nilesh -->
 <?php endif; ?>
 </div>
+<script type="text/javascript">
+    (function () {
+        var VIEWPORT_MARGIN = 16;
+
+        function resetSettingsMenu(item) {
+            var menu = item.querySelector(':scope > .setting-menu');
+            var list = menu ? menu.querySelector(':scope > .m-menu__subnav') : null;
+            if (!menu) {
+                return;
+            }
+            menu.style.removeProperty('top');
+            menu.style.removeProperty('bottom');
+            menu.classList.remove('setting-menu--scroll');
+            if (list) {
+                list.style.removeProperty('max-height');
+            }
+        }
+
+        function fitSettingsMenu(item) {
+            var menu = item.querySelector(':scope > .setting-menu');
+            var list = menu ? menu.querySelector(':scope > .m-menu__subnav') : null;
+            if (!menu || !list || window.getComputedStyle(menu).display === 'none') {
+                return;
+            }
+
+            menu.style.setProperty('top', '0px', 'important');
+            menu.style.setProperty('bottom', 'auto', 'important');
+            menu.classList.remove('setting-menu--scroll');
+            list.style.removeProperty('max-height');
+
+            var menuRect = menu.getBoundingClientRect();
+            var overflow = menuRect.bottom - (window.innerHeight - VIEWPORT_MARGIN);
+            if (overflow <= 0) {
+                return;
+            }
+
+            var shift = Math.min(overflow, Math.max(0, menuRect.top - VIEWPORT_MARGIN));
+            if (shift > 0) {
+                menu.style.setProperty('top', (-shift) + 'px', 'important');
+            }
+
+            var listRect = list.getBoundingClientRect();
+            var listOverflow = listRect.bottom - (window.innerHeight - VIEWPORT_MARGIN);
+            if (listOverflow <= 1) {
+                return;
+            }
+
+            menu.classList.add('setting-menu--scroll');
+            list.style.setProperty('max-height', Math.max(120, listRect.height - listOverflow) + 'px', 'important');
+        }
+
+        function watchSettingsItem(item) {
+            var timer = null;
+
+            function scheduleFit() {
+                var tries = 0;
+                window.clearInterval(timer);
+                timer = window.setInterval(function () {
+                    tries += 1;
+                    var menu = item.querySelector(':scope > .setting-menu');
+                    var isOpen = menu && window.getComputedStyle(menu).display !== 'none';
+                    if (isOpen) {
+                        window.clearInterval(timer);
+                        fitSettingsMenu(item);
+                    } else if (tries > 20) {
+                        window.clearInterval(timer);
+                    }
+                }, 50);
+            }
+
+            item.addEventListener('mouseenter', scheduleFit);
+            item.addEventListener('mouseleave', function () {
+                window.clearInterval(timer);
+                resetSettingsMenu(item);
+            });
+            window.addEventListener('resize', function () {
+                if (item.classList.contains('m-menu__item--hover')) {
+                    fitSettingsMenu(item);
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var items = document.querySelectorAll('.js-settings-flyout');
+            Array.prototype.forEach.call(items, watchSettingsItem);
+        });
+    })();
+</script>
 <div class="m-grid__item m-grid__item--fluid m-wrapper">

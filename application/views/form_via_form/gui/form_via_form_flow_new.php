@@ -1213,6 +1213,17 @@ $this->load->view("layout/header");
         });
     }
 
+    //@mitesh@05102026#CloneNameQuote - Keep apostrophes and quotes out of inline JavaScript
+    function escapeCloneAttr(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\r\n|\r|\n/g, '&#10;');
+    }
+
     let dataTable;
     let base_url = "<?= site_url(); ?>";
     $(document).ready(function() {
@@ -1614,7 +1625,9 @@ $this->load->view("layout/header");
                             html += '<a class="ctrl-icon" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg" alt=""></a>';
                         }
                         if (isCloneAvailable && !ref_form_id) {
-                            html += `<a href="javascript:void(0)" class="ctrl-icon" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy-gray.svg" alt="">
+                            //@mitesh@05102026#CloneNameQuote - Form names with quotes broke the inline onclick, so the popup never opened
+                            var cloneFormName = escapeCloneAttr(row.fvf_main_form_name);
+                            html += `<a href="javascript:void(0)" class="ctrl-icon js-open-clone-checksheet" data-form-id="${fvf_main_form_id}" data-form-name="${cloneFormName}" data-approve-status="${workApprovalStatus}" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy-gray.svg" alt="">
                                 </a>`;
                         }
 
@@ -2863,6 +2876,16 @@ $(document).on("click", '.users_mainform_model', function(){
 
 <!-- @kiran@22042025 - Improvement: Information is not relevant for client want to hide the information, also preselected information be store in back end-->
 <script type="text/javascript">
+    $(document).on('click', '.js-open-clone-checksheet', function (event) {
+        event.preventDefault();
+        var $link = $(this);
+        openChecksheetModal(
+            $link.attr('data-form-id'),
+            $link.attr('data-form-name'),
+            $link.attr('data-approve-status')
+        );
+    });
+
     /**
      * Opens the checksheet cloning modal with appropriate options based on workflow approval status
      * @param {string} formId - The ID of the form to clone

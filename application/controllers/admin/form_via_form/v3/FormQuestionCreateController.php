@@ -49,10 +49,16 @@ class FormQuestionCreateController extends CI_Controller {
             show_error('Form not found', 404);
             die;
         }
-        $sectionData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_sections", array("fvf_section_id" => $section_id, "fvf_main_form_id" => $form_id), "fvf_section_name,fvf_section_id");
+        $sectionData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_sections", array("fvf_section_id" => $section_id, "fvf_main_form_id" => $form_id), "fvf_section_name,fvf_section_id,parent_section_id,is_sub_section");
         if(!$sectionData){
             show_error('Section not found', 404);
             die;
+        }
+
+        //@mitesh@06072026#sub_section - Back URL: sub-section questions return to parent sub-section list via sections.parent_section_id join lookup
+        $sections_back_url = site_url('admin/formviaform/main/field/sections/' . $form_id);
+        if (!empty($sectionData->parent_section_id)) {
+            $sections_back_url = site_url('admin/formviaform/main/field/sections/' . $form_id . '/' . (int) $sectionData->parent_section_id);
         }
         
         $questions = $this->getQuestions($form_id,$section_id);
@@ -70,6 +76,7 @@ class FormQuestionCreateController extends CI_Controller {
         $data['section_id'] = $section_id;
         $data['formData'] = $formData;
         $data['sectionData'] = $sectionData;
+        $data['sections_back_url'] = $sections_back_url;
         $data['existing_questions'] = $questions;
         $data['allowQuestionCreation'] = $allowQuestionCreation;
         $this->load->view('form_via_form/main/new/v3/question_create_v3',$data);
@@ -464,11 +471,17 @@ class FormQuestionCreateController extends CI_Controller {
 
         // Map of new_field_id => source_field_id for clone rows
         $clone_source_ids = $this->input->post('clone_source_id') ?: [];
+        //@kiran@01102026 - Do not show success when no questions were saved
+        if (!is_array($field_ids)) {
+            $field_ids = [];
+        }
+        $savedQuestionCount = 0;
 
         foreach ($field_ids as $index => $field_id) {
 
             $sanitized_question = str_replace(array('-->', '<--'), '', trim($names[$index]));
             if(!$sanitized_question)continue;
+            $savedQuestionCount++;
             
             if (strpos($field_id, 'new_') === 0) {
                 $ques_data = array(
@@ -583,7 +596,9 @@ class FormQuestionCreateController extends CI_Controller {
             }
         }
 
-        $this->session->set_flashdata('success', 'Questions created Successfully');
+        if ($savedQuestionCount > 0) {
+            $this->session->set_flashdata('success', 'Questions created Successfully');
+        }
         redirect($_SERVER['HTTP_REFERER']);
     }
 
@@ -867,6 +882,30 @@ class FormQuestionCreateController extends CI_Controller {
         
         return true;
     }
+
+    //@kiran@30092026 - Minimum greater than maximum must not be saved
+    private function rangeBoundIsBlank($value)
+    {
+        return $value === '' || $value === null;
+    }
+
+    private function rejectMinGreaterThanMax($min, $max, $message, $blankAsZero)
+    {
+        if ($blankAsZero !== true && ($this->rangeBoundIsBlank($min) || $this->rangeBoundIsBlank($max))) {
+            return false;
+        }
+        $savedMin = $this->rangeBoundIsBlank($min) ? 0 : (float) $min;
+        $savedMax = $this->rangeBoundIsBlank($max) ? 0 : (float) $max;
+        if ($savedMin <= $savedMax) {
+            return false;
+        }
+        echo json_encode([
+            'success' => false,
+            'message' => $message
+        ]);
+        return true;
+    }
+
     private function saveRangeFieldOptions($field_id, $answer_type){
         //Number
         $number_min_range = $this->input->post('number_min_range');
@@ -934,6 +973,10 @@ class FormQuestionCreateController extends CI_Controller {
         $type_setting_value = $this->input->post('type_setting_value');
         
         if($answer_type == 'Number'):
+            //@kiran@30092026 - Minimum number greater than maximum number must not be saved
+            if ($this->rejectMinGreaterThanMax($number_min_range, $number_max_range, 'Minimum number cannot be greater than maximum number.', true)) {
+                return;
+            }
             $updateQnData = [
                 'number_min_range' => $number_min_range !=='' ? $number_min_range : 0,
                 'number_max_range' => $number_max_range !=='' ? $number_max_range : 0,
@@ -944,6 +987,10 @@ class FormQuestionCreateController extends CI_Controller {
         endif;
 
         if($answer_type == 'Scoring'):
+            //@kiran@30092026 - Minimum score greater than maximum score must not be saved
+            if ($this->rejectMinGreaterThanMax($scoring_min_range, $scoring_max_range, 'Minimum score cannot be greater than maximum score.', true)) {
+                return;
+            }
             $updateQnData = [
                 'scoring_min_range' => $scoring_min_range !=='' ? $scoring_min_range : 0,
                 'scoring_max_range' => $scoring_max_range !=='' ? $scoring_max_range : 0,
@@ -952,6 +999,10 @@ class FormQuestionCreateController extends CI_Controller {
         endif;
 
         if($answer_type == 'Bluetooth'):
+            //@kiran@30092026 - Minimum value greater than maximum value must not be saved
+            if ($this->rejectMinGreaterThanMax($bluetooth_min_range, $bluetooth_max_range, 'Minimum value cannot be greater than maximum value.', false)) {
+                return;
+            }
             $updateQnData = [
                 'number_min_range' => $bluetooth_min_range !=='' ? $bluetooth_min_range : NULL,
                 'number_max_range' => $bluetooth_max_range !=='' ? $bluetooth_max_range : NULL,

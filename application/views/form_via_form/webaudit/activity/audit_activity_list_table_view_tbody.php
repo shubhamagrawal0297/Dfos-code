@@ -29,6 +29,13 @@
                     <span class="tbl-form-name-text"><b class="<?= $statusClass ?>"><?=htmlspecialchars($activityFormDisplayName, ENT_QUOTES, 'UTF-8')?></b></span>
                 </a>
             </td>
+            <td class="td-status">
+                <?php $isWorkflowCompleted = (string) $data->audit_workflow_status === '2'; ?>
+                <span class="tbl-status-badge <?= $isWorkflowCompleted ? 'badge-completed' : 'badge-pending' ?>">
+                    <span class="tbl-status-dot"></span>
+                    <?= $isWorkflowCompleted ? 'Completed' : 'Pending' ?>
+                </span>
+            </td>
             <td>
                 <?=$data->fvf_main_audit_id?>
             </td>

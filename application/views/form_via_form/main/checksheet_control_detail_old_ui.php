@@ -105,6 +105,11 @@ if ($mainform_data->is_secondary == '1') {
                                 <input type="checkbox" class="checkbox" onclick="is_sectionshow_checked(this);" <?= $mainform_data->is_section_show == '1' ? 'checked' : ''; ?> name="is_section_show">&nbsp;<span title="This flag used for a dynamic check when users click on the checksheet. When this flag is set to 1, the user will be shown a list of sections. If it is set to 0, the user will be automatically redirected to the first section of the checksheet. This check only works when the 'is_section_wise_audit' flag is enabled for the checksheet.">Is Section Show</span> &emsp;
                             </div>
 
+                            <!-- //@mitesh@06072026#sub_section - Enable Sub Section toggle; visible when section-wise audit and section show are on -->
+                            <div class="form-group m-form__group col-md-3 is_enable_sub_section" style="display: <?= ($mainform_data->is_section_wise_audit == '1' && $mainform_data->is_section_show == '1') ? 'block' : 'none'; ?>;">
+                                <input type="checkbox" class="checkbox" <?= !empty($mainform_data->enable_sub_section) && $mainform_data->enable_sub_section == '1' ? 'checked' : ''; ?> name="enable_sub_section">&nbsp;<span title="This flag is used to add sub section inside main section">Enable Sub Section</span> &emsp;
+                            </div>
+
                             <!-- //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode) -->
                             <div class="form-group m-form__group col-md-3 is_checksheet_offline" style="display: <?= $mainform_data->is_section_show == '1' ? 'block' : 'none'; ?>;">
                                 <input type="checkbox" class="checkbox" <?= $mainform_data->is_checksheet_offline == '1' ? 'checked' : ''; ?> name="is_checksheet_offline" value="1">&nbsp;<span title="This column indicates whether a checksheet is available for offline audit submission (1 as offline available).">Is Checksheet Offline Available</span> &emsp;
@@ -1066,6 +1071,18 @@ if ($mainform_data->is_secondary == '1') {
         }
     }
     
+    //@mitesh@06072026#sub_section - Old UI: show/hide Enable Sub Section when parent toggles change
+    function toggleEnableSubSectionVisibilityOldUi() {
+        var sectionWiseAudit = $('input[name="is_section_wise_audit"]').is(':checked');
+        var sectionShow = $('input[name="is_section_show"]').is(':checked');
+
+        if (sectionWiseAudit && sectionShow) {
+            $('.is_enable_sub_section').css('display', 'block');
+        } else {
+            $('.is_enable_sub_section').css('display', 'none');
+        }
+    }
+
     function is_section_wise_audit1(data) {
         if (data.checked) {
             $('.is_section_show').css('display', 'block');
@@ -1074,6 +1091,8 @@ if ($mainform_data->is_secondary == '1') {
             //@kiran@28102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
             $(".is_checksheet_offline").css("display", "none");
         }
+
+        toggleEnableSubSectionVisibilityOldUi(); //@mitesh@06072026#sub_section
     }
 
     //@kiran@14102025#checksheetofflineapi
@@ -1083,6 +1102,8 @@ if ($mainform_data->is_secondary == '1') {
         } else {
             $('.is_checksheet_offline').css('display', 'none');
         }
+
+        toggleEnableSubSectionVisibilityOldUi(); //@mitesh@06072026#sub_section
     }
     //end
 

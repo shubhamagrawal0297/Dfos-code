@@ -1526,6 +1526,43 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 </div>
             </div>
         </div>
+        <?php
+        //@mitesh@30092026#NpdAlsoStandardExcelUi - display only: dept 13 keeps NPD upload and also shows the same Standard Excel form
+        if ($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) {
+        ?>
+        <div class="std-excel-card" style="margin-top: 19px;">
+            <div class="std-excel-card__head">
+                <span class="std-excel-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div>
+                    <h5 class="std-excel-card__title">Standard Excel Upload <span class="std-excel-required" aria-hidden="true">*</span></h5>
+                    <p class="std-excel-card__sub">Upload the question Excel file using the sample template. Drag and drop or browse to select an .xlsx file.</p>
+                </div>
+            </div>
+            <div class="std-excel-card__body">
+                <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <div class="form-group m-form__group mb-0">
+                        <label class="std-excel-file-label" for="standard_excel_input">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
+                        <?php pqcs_render_upload_zone('standard_excel_input', 'question_excel_file'); ?>
+                        <div class="std-excel-file-error" role="alert">Please select an Excel file before uploading.</div>
+                    </div>
+                    <div class="std-excel-card__footer">
+                        <div class="std-excel-note">
+                            <span class="std-excel-note__icon" aria-hidden="true">!</span>
+                            <span><strong>Note:-</strong> Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</span>
+                        </div>
+                        <div class="pqcs-upload-actions">
+                            <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                            <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <?php } ?>
     <?php // } ?>
     <!-- @maulik@07102024 -- Add if else condition -->
     <!-- @maulik@22102024 -- ## add in_array -->
@@ -2177,7 +2214,8 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         </div>
                         <div class="pqcs-upload-actions">
                             <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
-                            <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
+                            <?php //@mitesh@28092026#sub_sectionExcelSample - Always the sub-section sample (section flags included); upload save logic unchanged ?>
+                            <a href="<?= site_url(); ?>sample_csv/sample_main_and_sub_section_question.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
                         </div>
                     </div>
                 </form>

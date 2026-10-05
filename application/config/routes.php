@@ -2504,6 +2504,8 @@ $route['admin/dashboard/parameter-chart-filter-new'] = 'admin/form_via_form/Aggr
 /* End of Shraddha code */
 
 /* Question section screen new */
+//@mitesh@06072026#sub_section - Optional parent_section_id route for sub-section listing/create under a main section
+$route['admin/formviaform/main/field/sections/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSections/$1/$2';
 $route['admin/formviaform/main/field/sections/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSections/$1';
 $route['admin/formviaform/main/field/sections-questions/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestionsNew/$1/$2';
 /*Vipin #31Oct2023*/
@@ -3906,6 +3908,16 @@ $route['admin/data_api/test_fields'] = "admin/DataApiController/getApiTestFields
 
 $route['admin/bot_api_builder'] = "admin/DataApiController/botExternalAPI";
 $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+$route['admin/bot_external_api/history'] = "admin/DataApiController/botExternalAPIHistory";
+$route['admin/bot_external_api/history_code'] = "admin/DataApiController/botExternalAPIHistoryCode";
+$route['admin/bot_external_api/history_deploy'] = "admin/DataApiController/deployBotHistoryAsNew";
+$route['admin/bot_external_api/dag_performance'] = "admin/DataApiController/botDagPerformance";
+$route['admin/bot_external_api/bot_runs'] = "admin/DataApiController/botRunsPage";
+$route['admin/bot_external_api/dag_runs'] = "admin/DataApiController/botDagRuns";
+$route['admin/bot_external_api/dag_run_log'] = "admin/DataApiController/botDagRunLog";
+$route['admin/bot_external_api/dag_run_tasks'] = "admin/DataApiController/botDagRunTasks";
+$route['admin/bot_external_api/dag_run_task_log'] = "admin/DataApiController/botDagRunTaskLog";
+$route['admin/bot_external_api/dag_run_rerun'] = "admin/DataApiController/botDagRunRerun";
 $route['api/dag-ai/generate']['post'] = 'dag_ai/generate';
 
 // Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/
@@ -4184,6 +4196,13 @@ $route['admin/winding/line/tracebility/report/filter'] = 'admin/things_connect/T
 $route['api/v4/module/submission/data/get'] = 'api/v4/OpenApiController/moduleSubmissionData';
 $route['api/v4/module/user/submission/data/get'] = 'api/v4/OpenApiController/moduleUserSubmissionData';
 // end
+//@mitesh@02092026#UserTaskActivityTransfer
+$route['admin/formviaform/task-transfer'] = 'admin/form_via_form/UserTaskTransferController/index';
+$route['admin/formviaform/task-transfer/preview'] = 'admin/form_via_form/UserTaskTransferController/preview';
+$route['admin/formviaform/task-transfer/users'] = 'admin/form_via_form/UserTaskTransferController/users';
+$route['admin/formviaform/task-transfer/details'] = 'admin/form_via_form/UserTaskTransferController/details';
+$route['admin/formviaform/task-transfer/store'] = 'admin/form_via_form/UserTaskTransferController/store';
+//end
 // @Nilesh@08092026## - api for amber production runs
 $route['api/v4/amber/production/runs/new'] = 'api/v4/AmberProductionApiController/productionRunsNew';
 // @Nilesh@10092026## - user acknowledgement add 

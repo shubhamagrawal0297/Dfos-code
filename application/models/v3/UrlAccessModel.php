@@ -46,6 +46,9 @@ class UrlAccessModel extends CI_Model
             $this->validateModuleSelected();
         }
 
+        //@kiran@30092026 - Deleted module must not open from a direct URL
+        $this->denyDeletedModuleAccess($arg);
+
         switch ($this->user_role) {
 
             case self::ROLE_COMPANY_ADMIN:
@@ -74,6 +77,30 @@ class UrlAccessModel extends CI_Model
                 // For any other role, deny access
                 $this->redirectToDashboard();
         }
+    }
+
+    //@kiran@30092026 - Deleted module must not open from a direct URL
+    private function denyDeletedModuleAccess($arg)
+    {
+        if (!is_array($arg) || empty($arg['module_id'])) {
+            return;
+        }
+
+        $module = $this->Sitefunction->fetchDataSingleRow(
+            'modules',
+            array(
+                'module_id' => $arg['module_id'],
+                'deleted_at' => '0000-00-00 00:00:00'
+            ),
+            'module_id'
+        );
+        if ($module) {
+            return;
+        }
+
+        $this->session->set_flashdata('error', 'This module is no longer available.');
+        redirect('admin/module/list/new', 'refresh');
+        exit;
     }
 
     //@kiran@26112024#brokenaccesscontrol
@@ -129,6 +156,15 @@ class UrlAccessModel extends CI_Model
         //7=IT Admin
         if ($this->module_id) {
             $this->redirectToDashboard();
+        }
+        $this->checkRoleBasedAccess($allowed_roles);
+    }
+
+    //@mitesh@02092026#UserTaskActivityTransfer - home sidebar, no module selection required
+    public function canAccessTaskTransfer($allowed_roles = array(2))
+    {
+        if ($this->module_id) {
+            $this->User->setSessionModuleId($this->user_id, null);
         }
         $this->checkRoleBasedAccess($allowed_roles);
     }

@@ -552,6 +552,14 @@ $this->load->view("layout/header");
                                         Hold
                                     </label>
                                 </div>
+                                <!-- @Nilesh@01102026#UATStatus enabled for web and API -->
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="workflow_status" id="uat"
+                                        value="15" <?= $workflow_approve_status == 15 ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="uat">
+                                        UAT
+                                    </label>
+                                </div>
 
                                 <!-- end -->
                             </div>

@@ -179,7 +179,8 @@
     if (!description) {
       return;
     }
-    description.value = String(prompt.value || '').trim();
+    description.value = String(prompt.value || '').trim().slice(0, 1000);
+    description.dispatchEvent(new Event('input'));
   };
 
   const addNoteList = (title, values) => {

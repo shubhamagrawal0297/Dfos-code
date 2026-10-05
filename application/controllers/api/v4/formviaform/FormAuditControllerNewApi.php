@@ -250,7 +250,7 @@ class FormAuditControllerNewApi extends REST_Controller
     //@kiran@29-11-2023
     public function getAuditData($fvf_main_audit_id)
     { 
-        $this->db->select('a.*, f.fvf_main_form_name,f.fvf_main_form_id, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,a.module_id,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,f.form_unique_number as checksheet_ui_number,f.show_ui_number_in_activity,'); // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking //@mitesh@21092026#ShowUiNumberInActivity
+        $this->db->select('a.*, f.fvf_main_form_name,f.fvf_main_form_id, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,a.module_id,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,CASE WHEN IFNULL(TRIM(a.form_unique_number), \'\') <> \'\' THEN a.form_unique_number ELSE \'\' END as checksheet_ui_number,f.show_ui_number_in_activity,', false); // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking //@mitesh@28092026#ShowUiNumberInActivity - UI number only when this audit has form_unique_number
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id', 'left');
         $this->db->join('users u', 'a.user_id = u.user_id', 'left');

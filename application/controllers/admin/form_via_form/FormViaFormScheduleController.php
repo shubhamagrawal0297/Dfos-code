@@ -1311,7 +1311,7 @@ class FormViaFormScheduleController extends CI_Controller
 
             $excel_row = 2;
             foreach ($schedules as $schedule) {
-                if (!$schedule->fvf_schedule_enddate || !$schedule->fvf_schedule_startdate || !$schedule->fvf_schedule_users || !$schedule->area_id) {
+                if (!$schedule->fvf_schedule_enddate || !$schedule->fvf_schedule_startdate || !$schedule->fvf_schedule_users) {
                     continue;
                 }
 
@@ -1334,18 +1334,21 @@ class FormViaFormScheduleController extends CI_Controller
                 $form_name = $schedule->fvf_main_form_id
                     ? $this->Sitefunction->fetchData("form_via_form_main_forms", ["fvf_main_form_id" => $schedule->fvf_main_form_id, "deleted_at" => '0000-00-00 00:00:00'], 'fvf_main_form_name as form_name')[0]->form_name ?? ""
                     : "";
+                
+                $area_name = "";
+                if($schedule->area_id){
+                    $area_name = $this->Sitefunction->fetchData("departments", ["department_id" => $schedule->area_id, "deleted_at" => '0000-00-00 00:00:00'], 'department_name as area_name')[0]->area_name ?? "";
+                }
 
-                $area_name = $schedule->area_id
-                    ? $this->Sitefunction->fetchData("departments", ["department_id" => $schedule->area_id, "deleted_at" => '0000-00-00 00:00:00'], 'department_name as area_name')[0]->area_name ?? ""
-                    : "";
+                $resource_name = "";
+                if($schedule->resource_id){
+                    $resource_name = $this->Sitefunction->fetchData("locations", ["location_id" => $schedule->resource_id, "deleted_at" => '0000-00-00 00:00:00'], 'location_name as resource_name')[0]->resource_name ?? "";
+                }
 
-                $resource_name = $schedule->resource_id
-                    ? $this->Sitefunction->fetchData("locations", ["location_id" => $schedule->resource_id, "deleted_at" => '0000-00-00 00:00:00'], 'location_name as resource_name')[0]->resource_name ?? ""
-                    : "";
-
-                $subresource_name = $schedule->subresource_id
-                    ? $this->Sitefunction->fetchData("subresources", ["subresource_id" => $schedule->subresource_id, "deleted_at" => '0000-00-00 00:00:00'], 'subresource_name')[0]->subresource_name ?? ""
-                    : "";
+                $subresource_name = "";
+                if($schedule->subresource_id){
+                    $subresource_name = $this->Sitefunction->fetchData("subresources", ["subresource_id" => $schedule->subresource_id, "deleted_at" => '0000-00-00 00:00:00'], 'subresource_name')[0]->subresource_name ?? "";
+                }
 
                 $usernames = $schedule->fvf_schedule_users
                     ? $this->User->getUsernamesFromIds($schedule->fvf_schedule_users)

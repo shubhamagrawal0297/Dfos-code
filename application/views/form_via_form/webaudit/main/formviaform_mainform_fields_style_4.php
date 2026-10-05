@@ -345,6 +345,8 @@ if ($is_open_url) {
 					<input type="hidden" name="fvf_section_id_audit" value="<?= $fvf_section_id_audit; ?>">
 					<input type="hidden" name="fvf_main_audit_id" value="<?= $fvf_main_audit_id; ?>">
 					<input type="hidden" name="fvf_schedule_id" value="<?= $fvf_schedule_id; ?>">
+					<input type="hidden" name="fvf_schedule_interval_id" value="<?= $fvf_schedule_interval_id ?? ''; ?>">
+					<input type="hidden" name="is_schedule_audit" value="<?= !empty($is_schedule_audit) ? 1 : 0; ?>">
 					<input type="hidden" name="is_open_url" value="<?= $is_open_url; ?>">
 					<input type="hidden" name="encode_url" value="<?= $encode_url; ?>">
 					<input type="hidden" id="is_process_termination_val" name="is_process_termination_val" value="0">

@@ -347,6 +347,13 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                 $this->db->update_batch('form_via_form_ifblock_status', $update_bulkar, 'id');
             endif;
 
+            $this->softDeleteReassignedDraftAudits(
+                $main_audit_id,
+                $auditData->fvf_main_form_id,
+                $insert_bulkar,
+                isset($update_bulkar) ? $update_bulkar : []
+            );
+
             //@kiran@20032025#botApiImplementation #findnextformidbot - In airflow config, Next form id needs to be sent
             /*$btnlocationID = 18; //Location Name - Find Next-formID (Audit Submit)
             $findBot = $this->Sitefunction->fetchDataSingleRow("modules_url",["button_url_type"=>'3',"is_button_location"=>$btnlocationID,"company_id"=>$auditData->company_id])?? false;
@@ -436,6 +443,133 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
         );
         $this->BotModel->auditSubmitBotApi($argb);
         // End@kiran@01072024#botApiImplementation
+    }
+
+    /**
+     * After IF-block users are saved, drop a next-form draft when the submitted
+     * parent form allows multiple audits and the draft owner is not in the new
+     * IF-block user list. Submitted audits are left unchanged. Delete is soft only.
+     */
+    private function softDeleteReassignedDraftAudits($mainAuditId, $parentFormId, $insertRows, $updateRows)
+    {
+        if (!$this->parentAllowsMultipleAudit($parentFormId)) {
+            return;
+        }
+
+        $usersByForm = $this->ifblockUsersByForm(array_merge($insertRows, $updateRows));
+        foreach ($usersByForm as $formId => $ifblockUserIds) {
+            $this->softDeleteUnassignedDrafts($mainAuditId, $formId, $ifblockUserIds);
+        }
+    }
+
+    private function parentAllowsMultipleAudit($parentFormId)
+    {
+        $parentFormId = (int) $parentFormId;
+        if ($parentFormId === 0) {
+            return false;
+        }
+
+        $this->db->select('fvf_main_form_id');
+        $this->db->from('form_via_form_main_forms');
+        $this->db->where('fvf_main_form_id', $parentFormId);
+        $this->db->where('is_allow_multiple_audit', 1);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        return $this->db->get()->num_rows() > 0;
+    }
+
+    private function ifblockUsersByForm($statusRows)
+    {
+        $usersByForm = [];
+        foreach ($statusRows as $statusRow) {
+            $parsed = $this->assignedIfblockUsers($statusRow);
+            if ($parsed === null) {
+                continue;
+            }
+            $usersByForm[$parsed['form_id']] = $parsed['user_ids'];
+        }
+        return $usersByForm;
+    }
+
+    private function assignedIfblockUsers($statusRow)
+    {
+        if ((int) ($statusRow['is_auditable'] ?? 0) !== 1) {
+            return null;
+        }
+        if ((int) ($statusRow['is_terminate'] ?? 0) === 1) {
+            return null;
+        }
+
+        $formId = (int) ($statusRow['form_id'] ?? 0);
+        $userIds = $this->parseIfblockUserIds($statusRow['ifblock_users'] ?? null);
+        if ($formId === 0 || $userIds === []) {
+            return null;
+        }
+
+        return ['form_id' => $formId, 'user_ids' => $userIds];
+    }
+
+    private function parseIfblockUserIds($ifblockUsers)
+    {
+        if (!is_string($ifblockUsers) || $ifblockUsers === '') {
+            return [];
+        }
+
+        $userIds = [];
+        foreach (explode(',', $ifblockUsers) as $userId) {
+            $userId = trim($userId);
+            if ($userId === '') {
+                continue;
+            }
+            $userIds[$userId] = $userId;
+        }
+        return array_values($userIds);
+    }
+
+    private function softDeleteUnassignedDrafts($mainAuditId, $formId, array $ifblockUserIds)
+    {
+        foreach ($this->draftAuditsForForm($mainAuditId, $formId) as $draft) {
+            if (in_array((string) $draft->user_id, $ifblockUserIds, true)) {
+                continue;
+            }
+            $this->softDeleteDraftAuditRecords($draft->fvf_main_audit_id);
+        }
+    }
+
+    private function draftAuditsForForm($mainAuditId, $formId)
+    {
+        $this->db->select('fvf_main_audit_id, user_id');
+        $this->db->from('form_via_form_main_audits');
+        $this->db->where('linked_mainaudit_id', $mainAuditId);
+        $this->db->where('fvf_main_form_id', $formId);
+        $this->db->where('is_draft_save', 1);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        return $this->db->get()->result();
+    }
+
+    private function softDeleteDraftAuditRecords($auditId)
+    {
+        $now = CURRENT_DATETIME;
+        $this->db->where('fvf_main_audit_id', $auditId);
+        $this->db->where('is_draft_save', 1);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->update('form_via_form_main_audits', ['deleted_at' => $now]);
+        if ($this->db->affected_rows() < 1) {
+            return;
+        }
+
+        $this->db->where('fvf_main_audit_id', $auditId);
+        $this->db->update('form_via_form_main_audit_answers', ['deleted_at' => $now]);
+        $this->softDeleteCombinedRows($auditId, $now);
+    }
+
+    private function softDeleteCombinedRows($auditId, $now)
+    {
+        if (!isWorkspaceUrl()) {
+            return;
+        }
+
+        $this->db->where('audit_id', $auditId);
+        $this->db->update('fvf_combined', ['deleted_at' => $now]);
     }
 }
 ?>
