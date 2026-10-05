@@ -718,7 +718,6 @@ if (!function_exists('botRunStatusBadge')) {
                                     <a title="Deployed" class="dropdown-item deployed" rel="<?=$value->dag_run_id;?>"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="Deployed" class="ml-0"> Deploy </a>
                                     <?php } ?>
                                     <?php //if($value->user_id == $this->user_id) { ?>
-                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_api_builder?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
                                     <a title="History" href="javascript:void(0)" class="dropdown-item bot-history" data-bot-id="<?= (int) $value->id; ?>" data-bot-name="<?= htmlspecialchars($fileName, ENT_QUOTES, 'UTF-8'); ?>"><img src="<?= site_url(); ?>assets/image_used/calendar-edit.svg" alt="History" class="ml-0"> History </a>
                                     <?php //} ?>
                                     <?php if( (int) $value->run_status >= 1 ) { ?>
