@@ -397,6 +397,7 @@ class FormWebActivityController extends CI_Controller{
             }
         }
         #end@mitesh@05042025#FeatureAuditEdit
+        $draftScheduleLink = $this->draftScheduleLink($audit_id); //@mitesh@05102026#ScheduleVsNormalAudit
         if(isset($selected_theme) && $selected_theme == 2 && false){
 
             //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
@@ -411,6 +412,8 @@ class FormWebActivityController extends CI_Controller{
                 "redirect"=>$redirect,
                 "allowEditAudit"=>$allowEditAudit,
                 "is_sectionwise_score_detail" => $data->is_sectionwise_score_detail ?? 0,
+                "fvf_schedule_id" => $draftScheduleLink['fvf_schedule_id'],
+                "fvf_schedule_interval_id" => $draftScheduleLink['fvf_schedule_interval_id'],
             ]);
         }else{
 
@@ -426,9 +429,32 @@ class FormWebActivityController extends CI_Controller{
                 "redirect"=>$redirect,
                 "allowEditAudit"=>$allowEditAudit,
                 "is_sectionwise_score_detail" => $data->is_sectionwise_score_detail ?? 0,
+                "fvf_schedule_id" => $draftScheduleLink['fvf_schedule_id'],
+                "fvf_schedule_interval_id" => $draftScheduleLink['fvf_schedule_interval_id'],
             ]);
 
         }
+    }
+
+    //@mitesh@05102026#ScheduleVsNormalAudit - Continue a schedule draft with its schedule ids. A My Forms draft stays unlinked.
+    private function draftScheduleLink($auditId)
+    {
+        $empty = array('fvf_schedule_id' => '', 'fvf_schedule_interval_id' => '');
+        $audit = $this->Sitefunction->fetchDataSingleRow(
+            'form_via_form_main_audits',
+            array('fvf_main_audit_id' => $auditId),
+            'fvf_schedule_id,fvf_schedule_interval_id,is_schedule_audit'
+        );
+        if (!$audit || empty($audit->fvf_schedule_id)) {
+            return $empty;
+        }
+        if (isset($audit->is_schedule_audit) && (string) $audit->is_schedule_audit === '0') {
+            return $empty;
+        }
+        return array(
+            'fvf_schedule_id' => $audit->fvf_schedule_id,
+            'fvf_schedule_interval_id' => $audit->fvf_schedule_interval_id ?? '',
+        );
     }
 
     public function getDynamicLabel(){

@@ -503,6 +503,30 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
     }
 
+    //@mitesh@05102026#ScheduleVsNormalAudit - A saved My Forms draft must not pick up a schedule id when it is reopened.
+    private function draftAuditKeepsScheduleLink($auditData)
+    {
+        if (!$auditData || empty($auditData->fvf_schedule_id)) {
+            return false;
+        }
+        if (isset($auditData->is_schedule_audit) && (string) $auditData->is_schedule_audit === '0') {
+            return false;
+        }
+        return true;
+    }
+
+    private function appendScheduleQueryToStyle4Url($url, $scheduleId, $intervalId)
+    {
+        if (empty($scheduleId)) {
+            return $url;
+        }
+        $url .= '?fvf_schedule_id=' . rawurlencode($scheduleId);
+        if (!empty($intervalId)) {
+            $url .= '&fvf_schedule_interval_id=' . rawurlencode($intervalId);
+        }
+        return $url;
+    }
+
     public function mainFormFields($fvf_main_form_id)
     {
         $encode_url = '';
@@ -633,6 +657,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             {
                 //@mitesh@15072026#LongBackUrlManagement
                 $style4Url = "admin/web/formviaform/main/auditformfields/$fvf_main_form_id"; //@mitesh@15072026#LongBackUrlManagement
+                $style4Url = $this->appendScheduleQueryToStyle4Url($style4Url, $fvf_schedule_id, $fvf_schedule_interval_id); //@mitesh@05102026#ScheduleVsNormalAudit
                 redirect(append_audit_backbtn_to_url($style4Url, $backbtn)); //@mitesh@15072026#LongBackUrlManagement
             }
 
@@ -814,14 +839,17 @@ class FormViaFormWebAuditNewController extends CI_Controller
         // end@Mitesh05052025#FeatureAuditEdit
 
         //@mitesh@11062025#ScheduleIdInDraft = if fvf_schedule_id and if we are getting it from audit data then assign it for drafted audit to work smoothly
-        if(!$fvf_schedule_id && isset($other_data->audit_data) && $other_data->audit_data->fvf_schedule_id)
+        //@mitesh@05102026#ScheduleVsNormalAudit - Restore schedule ids only when the saved audit belongs to the schedule. A My Forms draft stays a normal audit.
+        $draftKeepsSchedule = $this->draftAuditKeepsScheduleLink(isset($other_data->audit_data) ? $other_data->audit_data : null);
+        if(!$fvf_schedule_id && $draftKeepsSchedule)
         {
             $fvf_schedule_id = $other_data->audit_data->fvf_schedule_id;
         }
-        if(!$fvf_schedule_interval_id && isset($other_data->audit_data) && !empty($other_data->audit_data->fvf_schedule_interval_id))
+        if(!$fvf_schedule_interval_id && $draftKeepsSchedule && !empty($other_data->audit_data->fvf_schedule_interval_id))
         {
             $fvf_schedule_interval_id = $other_data->audit_data->fvf_schedule_interval_id;
         }
+        $data['is_schedule_audit'] = (!empty($fvf_schedule_id) && (int) $fvf_schedule_id !== 0) ? 1 : 0;
 
         //@kiran@16032026 - get department from responsibilty list
         $departments = $this->getUserDepartments($apidata_responsbility);
@@ -1780,6 +1808,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "fvf_main_form_id" => $fvf_main_form_id, "auditor_signature_base64" => $auditor_signature, "fvf_section_id" => $fvf_section_id_audit, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_schedule_id" => $fvf_schedule_id, "sku_id" => $sku_id, "site_id" => $site_id, "plant_id" => $plant_id, "area_id" => $area_id, "line_id" => $line_id, "resource_id" => $resource_id, "resource_question" => $resource_question, "form_unique_number" => $form_unique_number, "proxy_date" => $proxy_date, "proxydate_question" => $proxydate_question, "sku_question" => $sku_question, "form_answer_json" => json_encode($form_answer_json));
         if ($fvf_schedule_id && $fvf_schedule_interval_id) {
             $post_data['fvf_schedule_interval_id'] = $fvf_schedule_interval_id;
+        }
+        $postedScheduleAuditFlag = $this->input->post("is_schedule_audit"); //@mitesh@05102026#ScheduleVsNormalAudit
+        if ($postedScheduleAuditFlag !== null && $postedScheduleAuditFlag !== '') {
+            $post_data['is_schedule_audit'] = $postedScheduleAuditFlag;
         }
 
         $post_data['subresource_id'] = $subresource_id;

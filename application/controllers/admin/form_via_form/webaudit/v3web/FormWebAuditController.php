@@ -96,6 +96,7 @@ class FormWebAuditController extends CI_Controller
         $fvf_section_id = $this->input->get("fvf_section_id");
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
         $fvf_schedule_id = $this->input->get("fvf_schedule_id");
+        $fvf_schedule_interval_id = $this->input->get("fvf_schedule_interval_id"); //@mitesh@05102026#ScheduleVsNormalAudit
         $location_id = $this->input->get("location_id");
         $form_unique_number = $this->input->get("form_unique_number");
         $nc_id = $this->input->get("nc_id");
@@ -195,6 +196,8 @@ class FormWebAuditController extends CI_Controller
         $data['fvf_main_audit_id'] = $fvf_main_audit_id;
         $data['fvf_section_id_audit'] = $fvf_section_id;
         $data['fvf_schedule_id'] = $fvf_schedule_id;
+        $data['fvf_schedule_interval_id'] = $fvf_schedule_interval_id; //@mitesh@05102026#ScheduleVsNormalAudit
+        $data['is_schedule_audit'] = (!empty($fvf_schedule_id) && (int) $fvf_schedule_id !== 0) ? 1 : 0;
         $data['columnstyle'] = $columnstyle;
         $data['location_id'] = $location_id;
         $data['form_unique_number'] = $form_unique_number;
@@ -346,6 +349,7 @@ class FormWebAuditController extends CI_Controller
         $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
 
         $fvf_schedule_id = $this->input->post("fvf_schedule_id");
+        $fvf_schedule_interval_id = $this->input->post("fvf_schedule_interval_id"); //@mitesh@05102026#ScheduleVsNormalAudit
 
         $is_value = $this->input->post("is_value");
         $is_value_hideq = $this->input->post("is_value_hideq");
@@ -555,6 +559,13 @@ class FormWebAuditController extends CI_Controller
             "sku_question" => $sku_question,
             "form_answer_json" => json_encode($form_answer_json)
         );
+        if ($fvf_schedule_id && $fvf_schedule_interval_id) { //@mitesh@05102026#ScheduleVsNormalAudit
+            $post_data['fvf_schedule_interval_id'] = $fvf_schedule_interval_id;
+        }
+        $postedScheduleAuditFlag = $this->input->post("is_schedule_audit"); //@mitesh@05102026#ScheduleVsNormalAudit
+        if ($postedScheduleAuditFlag !== null && $postedScheduleAuditFlag !== '') {
+            $post_data['is_schedule_audit'] = $postedScheduleAuditFlag;
+        }
 
         $post_data['subresource_id'] = $subresource_id;
         $post_data['subresource_question'] = $subresource_question;
