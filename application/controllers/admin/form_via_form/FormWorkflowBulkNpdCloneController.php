@@ -14,15 +14,16 @@
  */
 class FormWorkflowBulkNpdCloneController extends CI_Controller
 {
-    private const SOURCE_MODULE_ID = 618;
+    private const SOURCE_MODULE_ID = 619;
     private const TARGET_DEPARTMENT_ID = 13;
     private const CLONE_TYPE = 'create_a_copy';
     private const SELECT_TYPE = 'with_question';
     private const MAX_MODULE_LIMIT = 5;
-    private const LOG_FILE = 'npd_bulk_clone_618.log';
+    private const LOG_FILE = 'npd_bulk_clone_619.log';
+    private const DRY_RUN_LOG_FILE = 'npd_bulk_clone_619_dry_run.log';
 
     /** @var int[] */
-    private $sourceFormIds = [117711, 117714, 117715, 117719, 117720, 117725];
+    private $sourceFormIds = [220394, 220397, 220398, 220404, 220406, 220415];
 
     public function run()
     {
@@ -119,16 +120,16 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
             ->row();
 
         if (!$module) {
-            return ['ok' => false, 'message' => 'Source module 618 was not found.'];
+            return ['ok' => false, 'message' => 'Source module ' . self::SOURCE_MODULE_ID . ' was not found.'];
         }
 
         $sessionCompanyId = (int) $this->session->userdata('company_data')['company_id'];
         if ($sessionCompanyId !== (int) $module->company_id) {
-            return ['ok' => false, 'message' => 'Your login company does not match module 618. Bulk clone was not started.'];
+            return ['ok' => false, 'message' => 'Your login company does not match module ' . self::SOURCE_MODULE_ID . '. Bulk clone was not started.'];
         }
 
         if ((int) $module->module_department !== self::TARGET_DEPARTMENT_ID) {
-            return ['ok' => false, 'message' => 'Module 618 is not department 13. Bulk clone was not started.'];
+            return ['ok' => false, 'message' => 'Module ' . self::SOURCE_MODULE_ID . ' is not department ' . self::TARGET_DEPARTMENT_ID . '. Bulk clone was not started.'];
         }
 
         $forms = $this->loadSourceForms();
@@ -137,7 +138,7 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
             $missing = array_diff($this->sourceFormIds, $found);
             return [
                 'ok' => false,
-                'message' => 'These source form ids are missing, deleted, or not on module 618: ' . implode(', ', $missing) . '. Nothing was cloned.',
+                'message' => 'These source form ids are missing, deleted, or not on module ' . self::SOURCE_MODULE_ID . ': ' . implode(', ', $missing) . '. Nothing was cloned.',
             ];
         }
 
@@ -235,7 +236,7 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
         $excluded = [[
             'module_id' => self::SOURCE_MODULE_ID,
             'module_name' => 'Parent module',
-            'reason' => 'Module 618 is the parent. It is not a clone destination.',
+            'reason' => 'Module ' . self::SOURCE_MODULE_ID . ' is the parent. It is not a clone destination.',
         ]];
 
         $inactive = $this->targetModuleQuery($companyId, 1)->get()->result_array();
@@ -270,7 +271,7 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
     private function onlyModuleRejectReason($moduleId, $companyId)
     {
         if ($moduleId === self::SOURCE_MODULE_ID) {
-            return 'Module 618 is the parent and is not a clone destination.';
+            return 'Module ' . self::SOURCE_MODULE_ID . ' is the parent and is not a clone destination.';
         }
 
         $module = $this->db->select('module_id, module_name, company_id, module_department, module_type, module_status, deleted_at')
@@ -283,7 +284,7 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
             return 'Module ' . $moduleId . ' was not found.';
         }
         if ((int) $module->company_id !== $companyId) {
-            return 'Module ' . $moduleId . ' is not in the same company as module 618.';
+            return 'Module ' . $moduleId . ' is not in the same company as module ' . self::SOURCE_MODULE_ID . '.';
         }
         if ((int) $module->module_department !== self::TARGET_DEPARTMENT_ID) {
             return 'Module ' . $moduleId . ' is not department 13.';
@@ -549,7 +550,7 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
 
     private function appendLog($dryRun, array $rows)
     {
-        $path = APPPATH . 'logs/' . ($dryRun ? 'npd_bulk_clone_618_dry_run.log' : self::LOG_FILE);
+        $path = APPPATH . 'logs/' . ($dryRun ? self::DRY_RUN_LOG_FILE : self::LOG_FILE);
         $mode = $dryRun ? 'DRY_RUN' : 'APPLY';
         $lines = [date('Y-m-d H:i:s') . ' ' . $mode . ' rows=' . count($rows)];
         foreach ($rows as $row) {
@@ -640,11 +641,11 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
         $html .= '<ul>';
         $html .= '<li>Source module: ' . self::SOURCE_MODULE_ID . ' - ' . $this->h($source['module_name']) . '</li>';
         $html .= '<li>Clone type: Create a copy (' . self::CLONE_TYPE . '), With Questions (' . self::SELECT_TYPE . ')</li>';
-        $html .= '<li>Cloned form name: same as module 618. The -Copy suffix from the modal is not used.</li>';
-        $html .= '<li>Assign Part Code: copied from the source form on module 618.</li>';
-        $html .= '<li>Eligible destination modules (department 13, active, excluding 618): ' . count($targets['modules']) . '</li>';
+        $html .= '<li>Cloned form name: same as module ' . self::SOURCE_MODULE_ID . '. The -Copy suffix from the modal is not used.</li>';
+        $html .= '<li>Assign Part Code: copied from the source form on module ' . self::SOURCE_MODULE_ID . '.</li>';
+        $html .= '<li>Eligible destination modules (department ' . self::TARGET_DEPARTMENT_ID . ', active, excluding ' . self::SOURCE_MODULE_ID . '): ' . count($targets['modules']) . '</li>';
         $html .= '<li>Planned: ' . (int) $counts['planned'] . ' | Success: ' . (int) $counts['success'] . ' | Skipped: ' . (int) $counts['skip'] . ' | Failed: ' . (int) $counts['fail'] . '</li>';
-        $html .= '<li>Server log: application/logs/' . ($dryRun ? 'npd_bulk_clone_618_dry_run.log' : self::LOG_FILE) . '</li>';
+        $html .= '<li>Server log: application/logs/' . ($dryRun ? self::DRY_RUN_LOG_FILE : self::LOG_FILE) . '</li>';
         $html .= '</ul>';
 
         if ($dryRun) {
@@ -669,7 +670,7 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
 
     private function sourceFormsHtml(array $source)
     {
-        $html = '<h3>Source forms on module 618</h3><table><tr><th>Form ID</th><th>Form name</th><th>Assign Part Code</th><th>Workflow status</th></tr>';
+        $html = '<h3>Source forms on module ' . self::SOURCE_MODULE_ID . '</h3><table><tr><th>Form ID</th><th>Form name</th><th>Assign Part Code</th><th>Workflow status</th></tr>';
         foreach ($source['forms'] as $form) {
             $html .= '<tr><td>' . (int) $form['form_id'] . '</td><td>' . $this->h($form['name']) . '</td><td>' . $this->h($form['clone_remark']) . '</td><td>' . $this->h($form['workflow_approve_status']) . '</td></tr>';
         }
