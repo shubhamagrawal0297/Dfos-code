@@ -904,8 +904,17 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $auditor_signature = $this->ImageUpload->uploadbase64Image($auditor_signature_base64,$upload_path,$signature_image_name);
             }
 
-            if(!$fvf_schedule_id && !$fvf_main_audit_id && !$isCloneAudit){
-                $this->load->model("FormViaFormScheduleModel");
+            //@mitesh@05102026#ScheduleVsNormalAudit - My Forms (and any web audit without a schedule id) must not be attached to today's schedule. Mobile clients that omit the flag still auto-link.
+            $this->load->model("FormViaFormScheduleModel");
+            $isExplicitNormalAudit = $this->FormViaFormScheduleModel->shouldStoreAsNormalAudit(
+                $this->input->post("is_schedule_audit"),
+                $fvf_schedule_id,
+                $platform_type
+            );
+            if ($isExplicitNormalAudit) {
+                $fvf_schedule_id = 0;
+                $fvf_schedule_interval_id = null;
+            } elseif (!$fvf_schedule_id && !$fvf_main_audit_id && !$isCloneAudit) {
                 $array_scheck = array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"date"=>date("Y-m-d"),"area_id"=>$area_id,"line_id"=>$line_id,"resource_id"=>$resource_id,"subresource_id"=>$subresource_id);
                 $schedule_data = $this->FormViaFormScheduleModel->checkAnyScheduleExitsForUserApi($array_scheck);
                 if($schedule_data){
@@ -916,7 +925,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@17032025 - Bug - Schedule ID stored in clonning of audit
             if($isCloneAudit){
                 $fvf_schedule_id = 0;
+                $fvf_schedule_interval_id = null;
             }
+            $isScheduleAudit = (!$isExplicitNormalAudit && !$isCloneAudit && !empty($fvf_schedule_id) && (int) $fvf_schedule_id !== 0) ? 1 : 0;
             //end
 
             //@kiran@13122024 - Bug :- Audit record still appearing in the draft section. Upon reviewing, audit was found completely submitted.
@@ -1006,6 +1017,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     "is_secondary_audit"=>$is_secondary_audit ? $is_secondary_audit : 0,
                     "open_url_status"=>$is_open_url ? 1 : 0,
                     "platform_type"=>$platform_type, //@gunjan@11092024 - Add platform_type parameter in main audit table where 1:Web , 2:Android , 3:Iphone
+                    "fvf_schedule_interval_id"=> ($isScheduleAudit && !empty($fvf_schedule_interval_id)) ? $fvf_schedule_interval_id : null, //@mitesh@05102026#ScheduleVsNormalAudit
+                    "is_schedule_audit"=>$isScheduleAudit, //@mitesh@05102026#ScheduleVsNormalAudit
                     "created_at"=>CURRENT_DATETIME,
                     "updated_at"=>CURRENT_DATETIME
                 );
@@ -1017,6 +1030,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $insert_audit['nc_id'] = $nc_id;
                     $insert_audit['nc_audit_id'] = $nc_audit_id;
                     $insert_audit['fvf_schedule_id'] = 0;
+                    $insert_audit['fvf_schedule_interval_id'] = null; //@mitesh@05102026#ScheduleVsNormalAudit
+                    $insert_audit['is_schedule_audit'] = 0; //@mitesh@05102026#ScheduleVsNormalAudit
                 endif;
                 //end
 
@@ -1087,10 +1102,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
                 //@kiran@13062025#allowauditresubmit - 386658 - Schedule ID to be stored from reference audit Data in case of Re-submit Audit
                 if($clone_reference_audit_id && $is_resubmit_icon == 1){
-                    $cloneAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",["fvf_main_audit_id"=>$clone_reference_audit_id],"fvf_schedule_id,fvf_schedule_interval_id");
+                    $cloneAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",["fvf_main_audit_id"=>$clone_reference_audit_id],"fvf_schedule_id,fvf_schedule_interval_id,is_schedule_audit");
                     if($cloneAuditData){
                         $insert_audit['fvf_schedule_id'] = $cloneAuditData->fvf_schedule_id;
                         $insert_audit['fvf_schedule_interval_id'] = $cloneAuditData->fvf_schedule_interval_id;
+                        $insert_audit['is_schedule_audit'] = $this->FormViaFormScheduleModel->scheduleFlagFromStoredAudit($cloneAuditData); //@mitesh@05102026#ScheduleVsNormalAudit
                     }
                 }
                 //end@kiran
