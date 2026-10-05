@@ -608,6 +608,7 @@ if (!function_exists('canShowWorkspaceReassignUsersAction')) { //@mitesh@2606202
 if (!function_exists('external_bot_airflow_base_url')) {
     function external_bot_airflow_base_url()
     {
+        $host = '';
         $hostPath = '';
         if (function_exists('site_url')) {
             $parts = parse_url(site_url());
@@ -615,9 +616,11 @@ if (!function_exists('external_bot_airflow_base_url')) {
             $path = isset($parts['path']) ? (string) $parts['path'] : '';
             $hostPath = rtrim($host . '/' . trim($path, '/'), '/');
         }
+        if ($host === 'devn.dfos.co') {
+            return 'https://qabot.dfos.co:8080/';
+        }
 
         $qaBases = array(
-            'devn.dfos.co/app',
             'qa.dfos.co/app',
             'web.dfos.co/workspace',
         );
