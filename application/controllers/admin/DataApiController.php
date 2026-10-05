@@ -1902,15 +1902,7 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
 
             // API endpoint
             if($bot_type == 'Auto Run'){
@@ -2090,15 +2082,7 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
 
             // API endpoint
             if($data->bot_type == 'Auto Run'){
@@ -2201,15 +2185,7 @@ PHP;
 
         // Validate DAG creation using curl (check if DAG exists)
         try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
@@ -2331,15 +2307,7 @@ PHP;
 
         // Validate DAG creation using curl (check if DAG exists)
         try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
@@ -2725,15 +2693,7 @@ PHP;
         );
         $jsonData = json_encode($payload);
 
-        if ($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))) {
-            $burl = 'https://qabot.dfos.co:8080/';
-        } else {
-            if ($_SERVER['HTTP_HOST'] == HERO_URL) {
-                $burl = 'https://dfosreport.heromotocorp.com:8080/';
-            } else {
-                $burl = 'https://bot.dfos.co:8080/';
-            }
-        }
+        $burl = $this->externalBotAirflowBaseUrl();
 
         if ($bot->bot_type == 'Auto Run') {
             $url = $burl . 'api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns';
@@ -2855,14 +2815,7 @@ PHP;
 
     private function externalBotAirflowBaseUrl()
     {
-        if ($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))) {
-            return 'https://qabot.dfos.co:8080/';
-        }
-        if (defined('HERO_URL') && $_SERVER['HTTP_HOST'] == HERO_URL) {
-            return 'https://dfosreport.heromotocorp.com:8080/';
-        }
-
-        return 'https://bot.dfos.co:8080/';
+        return external_bot_airflow_base_url();
     }
 
     private function fetchAirflowDagRunTotals($bots)

@@ -1,15 +1,7 @@
 <?php
 // @maulik@11092024##botapinewmenu
 $nameLabel = "BOT";
-if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-    $burl = "https://qabot.dfos.co:8080/";
-} else {
-    if($_SERVER['HTTP_HOST'] == HERO_URL){
-        $burl = "https://dfosreport.heromotocorp.com:8080/";
-    } else {
-        $burl = "https://bot.dfos.co:8080/";
-    }
-}
+$burl = external_bot_airflow_base_url();
 $isBotEdit = isset($edit_data) && !empty($edit_data);
 
 if (!function_exists('formatBotApiDateTime')) {
