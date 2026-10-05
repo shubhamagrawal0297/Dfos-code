@@ -160,6 +160,16 @@ $enable_sub_section = !empty($enable_sub_section);
     .sec_block{
         min-width: 100%;
     }
+
+    .section-name-error {
+        display: block;
+        margin-top: 6px;
+        color: #f4516c;
+        font-size: 13px;
+    }
+    .section-name-error[hidden] {
+        display: none !important;
+    }
 </style>
 
 
@@ -265,7 +275,7 @@ $enable_sub_section = !empty($enable_sub_section);
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
             <!--begin::Form-->
-            <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/sections-store">
+            <form id="createSectionForm" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/sections-store" novalidate>
                 <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                 <?php if ($is_sub_section_context && !empty($parent_section_id)) : ?>
@@ -284,7 +294,8 @@ $enable_sub_section = !empty($enable_sub_section);
                                 <label for="example-email-input" class="form-label">
                                     <?= $entity_label; ?> Name <span class="required-star">*</span>
                                 </label>
-                                <input placeholder="Enter <?= $entity_label; ?> Name" class="form-control m-input" type="text" value="" name="fvf_section_name" required="">
+                                <input id="fvf_section_name" placeholder="Enter <?= $entity_label; ?> Name" class="form-control m-input" type="text" value="" name="fvf_section_name" required>
+                                <span class="section-name-error" id="fvf_section_name_error" hidden><?= $entity_label; ?> Name is required.</span>
                             </div>
                         </div>
                     </div>
@@ -297,7 +308,8 @@ $enable_sub_section = !empty($enable_sub_section);
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>
-                                <a href="<?= site_url(); ?>admin/global/question/tag/list" class="btn btn-secondary">
+                                <!-- @Nilesh@01102026#CancelButton - Cancel button url replace - admin/global/question/tag/list -->
+                                <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-secondary">
                                     Cancel
                                 </a>
                             </div>
@@ -305,6 +317,36 @@ $enable_sub_section = !empty($enable_sub_section);
                     </div>
                 </div>
             </form>
+            <script type="text/javascript">
+                (function () {
+                    var form = document.getElementById('createSectionForm');
+                    var input = document.getElementById('fvf_section_name');
+                    var error = document.getElementById('fvf_section_name_error');
+                    if (!form || !input || !error) {
+                        return;
+                    }
+
+                    function showSectionNameError(isVisible) {
+                        error.hidden = !isVisible;
+                    }
+
+                    input.addEventListener('input', function () {
+                        if (input.value !== '') {
+                            showSectionNameError(false);
+                        }
+                    });
+
+                    form.addEventListener('submit', function (event) {
+                        if (input.value !== '') {
+                            showSectionNameError(false);
+                            return;
+                        }
+                        event.preventDefault();
+                        showSectionNameError(true);
+                        input.focus();
+                    });
+                })();
+            </script>
             <!--end::Form-->
         </div>
     </div>
