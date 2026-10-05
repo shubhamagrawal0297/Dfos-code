@@ -215,6 +215,7 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
                     "platform_type"=>$platform_type ?? null,
                     "fvf_schedule_interval_id"=>$fvf_schedule_interval_id ?? null,
                     "fvf_schedule_id"=>$fvf_schedule_id ?? 0,
+                    "is_schedule_audit"=>(!empty($fvf_schedule_id) && (int) $fvf_schedule_id !== 0) ? 1 : 0, //@mitesh@05102026#ScheduleVsNormalAudit
                     "nc_id" => $nc_id ?? null,
                     "nc_audit_id" => $nc_audit_id ?? null,
                     "created_at"=>$current_datetime,
@@ -762,6 +763,17 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
         return $platformType;
     }
     private function findScheduleForToday($input, &$fvf_schedule_id, &$fvf_schedule_interval_id) {
+        //@mitesh@05102026#ScheduleVsNormalAudit - Web My Forms audits stay off the schedule. Mobile clients that omit the flag still auto-link.
+        $this->load->model("FormViaFormScheduleModel");
+        if ($this->FormViaFormScheduleModel->shouldStoreAsNormalAudit(
+            $input['is_schedule_audit'] ?? null,
+            $fvf_schedule_id,
+            $this->getPlatformType()
+        )) {
+            $fvf_schedule_id = 0;
+            $fvf_schedule_interval_id = null;
+            return;
+        }
         if (!$input['fvf_schedule_id']) {
             $isScheduleNode = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", ["left_node_id" => $input['fvf_main_form_id'], "nodeName" => 'schedule']);
             if ($isScheduleNode) {
