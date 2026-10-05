@@ -98,4 +98,4 @@ if ($config['openai_vector_store_id'] === '' && !empty($dagAiLocal['openai_vecto
     $config['openai_vector_store_id'] = $dagAiLocal['openai_vector_store_id'];
 }
 $config['openai_timeout_seconds'] = max(10, (int) dag_ai_env('OPENAI_TIMEOUT_SECONDS', '120'));
-$config['dag_ai_max_prompt_length'] = 12000;
+$config['dag_ai_max_prompt_length'] = 1000;
