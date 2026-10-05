@@ -1195,6 +1195,35 @@ if($module_id){
                             </span>
                         </a>
                     </li>
+                    <?php
+                    $draftDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+                        array(
+                            'labelKey' => 'tab_mydraft',
+                            'module_id' => $module_id,
+                            'company_id' => $company_id,
+                        )
+                    );
+                    $draftMenuLabel = 'My Draft';
+                    if (is_object($draftDynamicName) && isset($draftDynamicName->label_name) && $draftDynamicName->label_name !== '') {
+                        $draftMenuLabel = $draftDynamicName->label_name;
+                    }
+                    $showDraftMenu = !is_object($draftDynamicName) || !isset($draftDynamicName->is_display) || (string) $draftDynamicName->is_display !== '0';
+                    $draft_url = site_url()."admin/web/formviaform/main/auditedforms?is_draft=1";
+                    if ($activity_view_type && $activity_view_type == 'table_view') {
+                        $draft_url = site_url()."admin/web/formviaform/main/auditedforms-table-view?is_draft=1";
+                    }
+                    if ($showDraftMenu) {
+                    ?>
+                    <li class="m-menu__item m-menu__item--bottom-1 fvfdraft-menu" aria-haspopup="true">
+                        <a href="<?= $draft_url; ?>" class="m-menu__link">
+                            <span class="m-menu__item-here"></span>
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/draft.svg?v=3" alt="<?= htmlspecialchars($draftMenuLabel, ENT_QUOTES, 'UTF-8'); ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <span class="m-menu__link-text">
+                                <?= htmlspecialchars($draftMenuLabel, ENT_QUOTES, 'UTF-8'); ?>
+                            </span>
+                        </a>
+                    </li>
+                    <?php } ?>
 
                 <?php  }
                 ?>

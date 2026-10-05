@@ -393,6 +393,9 @@ class Form_audit_model extends CI_Model
         );
 
         /* Base Conditions */
+        if (isset($arg->only_audit_id) && (int) $arg->only_audit_id > 0) {
+            $this->db->where('a.fvf_main_audit_id', (int) $arg->only_audit_id);
+        }
         $this->db->where("a.module_id", $arg->module_id);
         $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
         $this->db->where("a.nc_id", NULL);
