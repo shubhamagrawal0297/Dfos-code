@@ -4635,7 +4635,7 @@ class ModuleController extends CI_Controller
             $rowperpage = $postData['length']; // Rows display per page
             $columnIndex = $postData['order'][0]['column']; // Column index
             $columnName = $postData['columns'][$columnIndex]['data']; // Column name
-            $searchValue = $postData['search']['value']; // Search value 
+            $searchValue = trim((string) $postData['search']['value']); // Search value 
 
             $user_modules = '';
             if ($this->user_role == 5 || $this->user_role == 7) { // @maulik@18072024 - add condition for it admin to get only admin purpose modules list for edit
