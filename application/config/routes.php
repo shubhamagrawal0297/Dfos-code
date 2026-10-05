@@ -3912,6 +3912,12 @@ $route['admin/bot_external_api/history'] = "admin/DataApiController/botExternalA
 $route['admin/bot_external_api/history_code'] = "admin/DataApiController/botExternalAPIHistoryCode";
 $route['admin/bot_external_api/history_deploy'] = "admin/DataApiController/deployBotHistoryAsNew";
 $route['admin/bot_external_api/dag_performance'] = "admin/DataApiController/botDagPerformance";
+$route['admin/bot_external_api/bot_runs'] = "admin/DataApiController/botRunsPage";
+$route['admin/bot_external_api/dag_runs'] = "admin/DataApiController/botDagRuns";
+$route['admin/bot_external_api/dag_run_log'] = "admin/DataApiController/botDagRunLog";
+$route['admin/bot_external_api/dag_run_tasks'] = "admin/DataApiController/botDagRunTasks";
+$route['admin/bot_external_api/dag_run_task_log'] = "admin/DataApiController/botDagRunTaskLog";
+$route['admin/bot_external_api/dag_run_rerun'] = "admin/DataApiController/botDagRunRerun";
 $route['api/dag-ai/generate']['post'] = 'dag_ai/generate';
 
 // Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/

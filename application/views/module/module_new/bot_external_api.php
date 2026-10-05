@@ -41,7 +41,7 @@ if (!function_exists('botRunDropdownActions')) {
 
         return [
             [
-                'title' => 'Play',
+                'title' => 'Activate',
                 'class' => 'play_dag changeBotState',
                 'icon' => 'play_icon.svg',
                 'target' => '2',
@@ -61,7 +61,7 @@ if (!function_exists('botRunStatusBadge')) {
     {
         $status = (int) $runStatus;
         if ($status === 2) {
-            return ['label' => 'Playing', 'class' => 'bot-run-status bot-run-status--running'];
+            return ['label' => 'Active', 'class' => 'bot-run-status bot-run-status--running'];
         }
         if ($status === 3 || $status === 4) {
             return ['label' => 'Paused', 'class' => 'bot-run-status bot-run-status--paused'];
@@ -93,6 +93,47 @@ if (!function_exists('botRunStatusBadge')) {
         word-break: break-word;
         overflow-wrap: anywhere;
     }
+    #sample_1 th.bot-desc-cell,
+    #sample_1 td.bot-desc-cell {
+        min-width: 220px;
+        max-width: 320px;
+        white-space: normal !important;
+        vertical-align: top;
+    }
+    #sample_1 .bot-desc__text {
+        margin: 0;
+        text-align: justify;
+        text-justify: inter-word;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+    }
+    #sample_1 .bot-desc.is-open .bot-desc__text {
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+    }
+    #sample_1 .bot-desc__more {
+        display: none;
+        margin-top: 4px;
+        padding: 0;
+        border: none;
+        background: none;
+        color: #5570F1;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+    }
+    #sample_1 .bot-desc.is-overflow .bot-desc__more,
+    #sample_1 .bot-desc.is-open .bot-desc__more {
+        display: inline-block;
+    }
 
     #sample_1 th:nth-child(4) {
         min-width: 100px;
@@ -106,7 +147,7 @@ if (!function_exists('botRunStatusBadge')) {
         margin-left: 10px;
     }
 
-    th {
+    #sample_1 th {
         text-transform: uppercase;
     }
 
@@ -133,11 +174,29 @@ if (!function_exists('botRunStatusBadge')) {
         visibility: visible;
     }
     #sample_1 td.dag-perf-cell {
-        min-width: 110px;
+        min-width: 150px;
         white-space: nowrap;
+        cursor: pointer;
     }
-    th:nth-child(1) { text-align: center; }
-    td:nth-child(1), th:nth-child(1) {
+    #sample_1 td.dag-perf-cell .dag-perf {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        border: 1px solid #E8EAEF;
+        background: #fff;
+    }
+    #sample_1 td.dag-perf-cell .dag-perf__sep {
+        padding: 0 4px;
+    }
+    #sample_1 td.dag-perf-cell:hover .dag-perf {
+        border-color: #C9D0F8;
+        background: #F4F6FF;
+    }
+    #sample_1 th:nth-child(1) { text-align: center; }
+    #sample_1 td:nth-child(1),
+    #sample_1 th:nth-child(1) {
         width: 52px;
         min-width: 52px;
         max-width: 64px;
@@ -210,34 +269,35 @@ if (!function_exists('botRunStatusBadge')) {
         width: -webkit-fill-available !important;
         width: fill-available !important;
     }
-    #botHistoryModal .bot-history-dialog {
-        width: 94vw;
-        max-width: 1440px;
+    .dfos-bot-modal .bot-history-dialog {
+        width: 94vw !important;
+        max-width: 1200px !important;
         margin: 1.25rem auto;
     }
-    #botHistoryModal .modal-content {
+    .dfos-bot-modal .modal-content {
         border: none;
         border-radius: 20px;
         overflow: hidden;
         background: #fff;
         box-shadow: 0 24px 80px rgba(16, 24, 40, 0.18);
     }
-    #botHistoryModal .bot-history-header {
+    .dfos-bot-modal .bot-history-header {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
+        flex-wrap: nowrap;
         gap: 16px;
         padding: 22px 28px 18px;
         border-bottom: 1px solid #E8EAEF;
         background: linear-gradient(180deg, #F7F8FF 0%, #fff 100%);
     }
-    #botHistoryModal .bot-history-heading {
+    .dfos-bot-modal .bot-history-heading {
         display: flex;
         align-items: flex-start;
         gap: 14px;
         min-width: 0;
     }
-    #botHistoryModal .bot-history-mark {
+    .dfos-bot-modal .bot-history-mark {
         width: 42px;
         height: 42px;
         border-radius: 12px;
@@ -250,20 +310,26 @@ if (!function_exists('botRunStatusBadge')) {
         border: 1px solid #E4E7FB;
         box-shadow: 0 1px 2px rgba(85, 112, 241, 0.08);
     }
-    #botHistoryModal .bot-history-title {
+    .dfos-bot-modal .bot-history-title {
         margin: 0;
         font-size: 20px;
         font-weight: 600;
-        letter-spacing: -0.02em;
+        letter-spacing: normal;
+        word-spacing: normal;
         color: #1F2430;
-        line-height: 1.3;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
     }
-    #botHistoryModal .bot-history-note {
+    .dfos-bot-modal .bot-history-note {
         margin: 4px 0 0;
         color: #8B8D97;
         font-size: 13px;
+        letter-spacing: normal;
+        word-spacing: normal;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
     }
-    #botHistoryModal .bot-history-close {
+    .dfos-bot-modal .bot-history-close {
         width: 36px;
         height: 36px;
         border: 1px solid #E8EAEF;
@@ -275,17 +341,17 @@ if (!function_exists('botRunStatusBadge')) {
         cursor: pointer;
         flex: 0 0 auto;
     }
-    #botHistoryModal .bot-history-close:hover {
+    .dfos-bot-modal .bot-history-close:hover {
         background: #F4F6FF;
         color: #5570F1;
     }
-    #botHistoryModal .bot-history-body {
+    .dfos-bot-modal .bot-history-body {
         padding: 20px 28px 28px;
         max-height: calc(100vh - 150px);
         overflow: auto;
         background: #fff;
     }
-    #botHistoryModal .bot-history-help {
+    .dfos-bot-modal .bot-history-help {
         margin: 0 0 16px;
         padding: 12px 14px;
         border-radius: 12px;
@@ -293,8 +359,10 @@ if (!function_exists('botRunStatusBadge')) {
         color: #45464E;
         font-size: 13px;
         line-height: 1.45;
+        letter-spacing: normal;
+        word-spacing: normal;
     }
-    #botHistoryModal .bot-history-table-wrap {
+    .dfos-bot-modal .bot-history-table-wrap {
         border: 1px solid #E8EAEF;
         border-radius: 14px;
         overflow: auto;
@@ -305,6 +373,7 @@ if (!function_exists('botRunStatusBadge')) {
         border: none;
         border-collapse: separate;
         border-spacing: 0;
+        table-layout: auto;
     }
     #botHistoryTable th,
     #botHistoryTable td {
@@ -348,7 +417,7 @@ if (!function_exists('botRunStatusBadge')) {
     #botHistoryTable .bot-history-comment.is-empty {
         color: #C4C6D0;
     }
-    #botHistoryModal .bot-history-version {
+    .dfos-bot-modal .bot-history-version {
         display: inline-flex;
         align-items: center;
         padding: 4px 10px;
@@ -358,7 +427,7 @@ if (!function_exists('botRunStatusBadge')) {
         font-size: 12px;
         font-weight: 700;
     }
-    #botHistoryModal .bot-history-badge {
+    .dfos-bot-modal .bot-history-badge {
         display: inline-flex;
         align-items: center;
         padding: 4px 10px;
@@ -367,15 +436,15 @@ if (!function_exists('botRunStatusBadge')) {
         font-weight: 700;
         white-space: nowrap;
     }
-    #botHistoryModal .bot-history-badge--created {
+    .dfos-bot-modal .bot-history-badge--created {
         color: #15803D;
         background: #DCFCE7;
     }
-    #botHistoryModal .bot-history-badge--updated {
+    .dfos-bot-modal .bot-history-badge--updated {
         color: #1D4ED8;
         background: #DBEAFE;
     }
-    #botHistoryModal .bot-history-file {
+    .dfos-bot-modal .bot-history-file {
         display: inline-block;
         max-width: 220px;
         overflow: hidden;
@@ -389,78 +458,83 @@ if (!function_exists('botRunStatusBadge')) {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         font-size: 12px;
     }
-    #botHistoryModal .bot-history-empty td {
+    .dfos-bot-modal .bot-history-empty td {
         text-align: center;
         color: #8B8D97;
         padding: 28px 16px;
     }
-    #botHistoryModal .bot-history-actions {
+    .dfos-bot-modal .bot-history-actions {
         display: flex;
         gap: 8px;
         flex-wrap: nowrap;
         justify-content: flex-end;
     }
-    #botHistoryModal .bot-history-btn {
+    .dfos-bot-modal .bot-history-btn {
         border-radius: 10px;
         padding: 8px 14px;
         font-size: 13px;
         font-weight: 600;
         line-height: 1.2;
+        letter-spacing: normal;
+        word-spacing: normal;
         cursor: pointer;
         white-space: nowrap;
         transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
-    #botHistoryModal .bot-history-btn:disabled {
+    .dfos-bot-modal .bot-history-btn:disabled {
         opacity: 0.6;
         cursor: wait;
     }
-    #botHistoryModal .bot-history-btn--ghost {
+    .dfos-bot-modal .bot-history-btn--ghost {
         background: #fff;
         border: 1px solid #E8EAEF;
         color: #45464E;
     }
-    #botHistoryModal .bot-history-btn--ghost:hover {
+    .dfos-bot-modal .bot-history-btn--ghost:hover {
         background: #F4F6FF;
         border-color: #C9D0F8;
         color: #5570F1;
     }
-    #botHistoryModal .bot-history-btn--primary {
+    .dfos-bot-modal .bot-history-btn--primary {
         border: none;
         color: #fff;
         background: linear-gradient(135deg, #5570F1 0%, #3E56D8 100%);
         box-shadow: 0 2px 8px rgba(85, 112, 241, 0.28);
     }
-    #botHistoryModal .bot-history-btn--primary:hover {
+    .dfos-bot-modal .bot-history-btn--primary:hover {
         transform: translateY(-1px);
         box-shadow: 0 4px 12px rgba(85, 112, 241, 0.35);
     }
-    #botHistoryModal .bot-history-code {
+    .dfos-bot-modal .bot-history-code {
         margin-top: 18px;
         border: 1px solid #E8EAEF;
         border-radius: 16px;
         overflow: hidden;
         background: #fff;
     }
-    #botHistoryModal .bot-history-code-head {
+    .dfos-bot-modal .bot-history-code-head {
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-start;
         gap: 12px;
         margin: 0;
         padding: 14px 16px;
         background: #F8F9FC;
         border-bottom: 1px solid #E8EAEF;
+        letter-spacing: normal;
+        word-spacing: normal;
     }
-    #botHistoryModal .bot-history-kicker {
+    .dfos-bot-modal .bot-history-kicker {
         display: block;
         margin-bottom: 2px;
         font-size: 11px;
         font-weight: 700;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.04em;
+        word-spacing: 0.12em;
         text-transform: uppercase;
         color: #8B8D97;
     }
-    #botHistoryModal #botHistoryCodeLabel {
+    .dfos-bot-modal #botHistoryCodeLabel {
         color: #1F2430;
         font-size: 15px;
     }
@@ -624,7 +698,7 @@ if (!function_exists('botRunStatusBadge')) {
                     <tr>
                         <th>Action</th>
                         <th class="bot-name-cell">Name</th>
-                        <th>Descrption</th>
+                        <th class="bot-desc-cell">Descrption</th>
                         <th>Type</th>
                         <th>Created By</th>
                         <th>Created At</th>
@@ -655,8 +729,8 @@ if (!function_exists('botRunStatusBadge')) {
                                     <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_api_builder?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
                                     <a title="History" href="javascript:void(0)" class="dropdown-item bot-history" data-bot-id="<?= (int) $value->id; ?>" data-bot-name="<?= htmlspecialchars($fileName, ENT_QUOTES, 'UTF-8'); ?>"><img src="<?= site_url(); ?>assets/image_used/calendar-edit.svg" alt="History" class="ml-0"> History </a>
                                     <?php //} ?>
-                                    <?php if( in_array($value->run_status, [2,3,4]) ) { ?>
-                                    <a title="Log" class="dropdown-item" target="_blank" href="<?= $burl;?>dags/<?= $fileName;?>/grid" ><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit" class="ml-0"> Logs </a>
+                                    <?php if( (int) $value->run_status >= 1 ) { ?>
+                                    <a title="Bot Runs" href="<?= site_url('admin/bot_external_api/bot_runs?bot_id=' . (int) $value->id); ?>" class="dropdown-item"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Bot Runs" class="ml-0"> Bot Runs </a>
                                     <?php } ?>
                                     <?php foreach (botRunDropdownActions($value->run_status) as $runControl) { ?>
                                     <a title="<?= htmlspecialchars($runControl['title'], ENT_QUOTES, 'UTF-8'); ?>" href="javascript:void(0)" class="dropdown-item <?= htmlspecialchars($runControl['class'], ENT_QUOTES, 'UTF-8'); ?>" rel="<?=$value->dag_run_id?>"<?php if ($runControl['target'] !== '') { ?> data-status="<?= htmlspecialchars($runControl['target'], ENT_QUOTES, 'UTF-8'); ?>"<?php } ?>>
@@ -675,12 +749,32 @@ if (!function_exists('botRunStatusBadge')) {
                             </div>
                         </td>
                         <td class="bot-name-cell"><?=$fileName;?></td>
-                        <td><?=$value->description;?></td>
+                        <td class="bot-desc-cell">
+                            <?php
+                                $botDescription = isset($value->description) ? (string) $value->description : '';
+                                if (trim($botDescription) === '') {
+                                    echo '—';
+                                } else {
+                            ?>
+                            <div class="bot-desc">
+                                <p class="bot-desc__text"><?= htmlspecialchars($botDescription, ENT_QUOTES, 'UTF-8'); ?></p>
+                                <button type="button" class="bot-desc__more">View more</button>
+                            </div>
+                            <?php } ?>
+                        </td>
                         <td><?= $value->bot_type; ?></td>
                         <td><?php $createdBy = isset($value->created_by_name) ? trim($value->created_by_name) : ''; echo htmlspecialchars($createdBy !== '' ? $createdBy : '—', ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?= formatBotApiDateTime(isset($value->created_at) ? $value->created_at : ''); ?></td>
                         <td><?= formatBotApiDateTime(isset($value->updated_at) ? $value->updated_at : ''); ?></td>
-                        <td class="dag-perf-cell" data-bot-id="<?= (int) $value->id; ?>"><span class="dag-perf dag-perf--empty">…</span></td>
+                        <td class="dag-perf-cell" data-bot-id="<?= (int) $value->id; ?>" data-bot-name="<?= htmlspecialchars($fileName, ENT_QUOTES, 'UTF-8'); ?>" data-bot-runs-url="<?= site_url('admin/bot_external_api/bot_runs?bot_id=' . (int) $value->id); ?>" title="View bot runs">
+                            <span class="dag-perf">
+                                <span class="dag-perf__total">0</span>
+                                <span class="dag-perf__sep"> | </span>
+                                <span class="dag-perf__ok">0</span>
+                                <span class="dag-perf__sep"> | </span>
+                                <span class="dag-perf__bad">0</span>
+                            </span>
+                        </td>
                         <td>
                             <button type="button" class="btn btn-sm btn-secondary copy-api-url-btn"
                                 data-url="<?= htmlspecialchars($burl . 'api/v1/dags/'.$fileName.'/dagRuns', ENT_QUOTES, 'UTF-8'); ?>"
@@ -701,7 +795,7 @@ if (!function_exists('botRunStatusBadge')) {
 </div>
 </div>
 
-<div class="modal fade" id="botHistoryModal" tabindex="-1" role="dialog" aria-labelledby="botHistoryTitle" aria-hidden="true">
+<div class="modal fade dfos-bot-modal" id="botHistoryModal" tabindex="-1" role="dialog" aria-labelledby="botHistoryTitle" aria-hidden="true">
     <div class="modal-dialog bot-history-dialog" role="document">
         <div class="modal-content">
             <div class="bot-history-header">
@@ -985,11 +1079,20 @@ if (!function_exists('botRunStatusBadge')) {
             if (typeof paintDagPerformance === 'function') {
                 paintDagPerformance();
             }
+            if (typeof loadDagPerformance === 'function') {
+                loadDagPerformance();
+            }
+            if (typeof setupBotDescriptionToggles === 'function') {
+                setupBotDescriptionToggles();
+            }
         },
         "initComplete": function() {
             $('.data-api-list-card').addClass('is-table-ready');
             if (typeof loadDagPerformance === 'function') {
                 loadDagPerformance();
+            }
+            if (typeof setupBotDescriptionToggles === 'function') {
+                setupBotDescriptionToggles();
             }
         },
         aoColumnDefs: [{
@@ -1194,30 +1297,37 @@ if (!function_exists('botRunStatusBadge')) {
         });
     }
 
-    $('#botHistoryModal').appendTo('body');
+    $('.dfos-bot-modal').appendTo('body');
 
     var dagPerfById = {};
     var dagPerfPending = {};
 
+    function dagPerfCountValue(value) {
+        var number = parseInt(value, 10);
+        return isNaN(number) ? 0 : number;
+    }
+
     function dagPerfHtml(item) {
-        if (!item || !item.available) {
-            return '<span class="dag-perf dag-perf--empty">—</span>';
+        var total = 0;
+        var successCount = 0;
+        var failedCount = 0;
+        if (item && item.available) {
+            total = dagPerfCountValue(item.total);
+            successCount = dagPerfCountValue(item.success_count);
+            failedCount = dagPerfCountValue(item.failed_count);
         }
         return '<span class="dag-perf">'
-            + '<span class="dag-perf__total">' + escapeBotHistoryText(item.total) + '</span>'
+            + '<span class="dag-perf__total">' + escapeBotHistoryText(total) + '</span>'
             + '<span class="dag-perf__sep"> | </span>'
-            + '<span class="dag-perf__ok">' + escapeBotHistoryText(item.success_count) + '</span>'
+            + '<span class="dag-perf__ok">' + escapeBotHistoryText(successCount) + '</span>'
             + '<span class="dag-perf__sep"> | </span>'
-            + '<span class="dag-perf__bad">' + escapeBotHistoryText(item.failed_count) + '</span>'
+            + '<span class="dag-perf__bad">' + escapeBotHistoryText(failedCount) + '</span>'
             + '</span>';
     }
 
     function paintDagPerformance() {
         $('#sample_1 tbody .dag-perf-cell').each(function() {
             var id = String($(this).attr('data-bot-id') || '');
-            if (!Object.prototype.hasOwnProperty.call(dagPerfById, id)) {
-                return;
-            }
             $(this).html(dagPerfHtml(dagPerfById[id]));
         });
     }
@@ -1229,39 +1339,46 @@ if (!function_exists('botRunStatusBadge')) {
             if (!id || Object.prototype.hasOwnProperty.call(dagPerfById, id) || dagPerfPending[id]) {
                 return;
             }
-            dagPerfPending[id] = true;
             ids.push(id);
         });
         if (!ids.length) {
+            paintDagPerformance();
             return;
         }
+        var batch = ids.slice(0, 50);
+        batch.forEach(function(id) {
+            dagPerfPending[id] = true;
+        });
         $.ajax({
             url: site_url + 'admin/bot_external_api/dag_performance',
             type: 'post',
             dataType: 'json',
             async: true,
             global: false,
-            data: { bot_ids: ids },
+            data: { bot_ids: batch },
             complete: function() {
-                ids.forEach(function(id) {
+                batch.forEach(function(id) {
                     delete dagPerfPending[id];
                 });
+                if (ids.length > batch.length) {
+                    loadDagPerformance();
+                }
             },
             success: function(result) {
-                ids.forEach(function(id) {
-                    if (!Object.prototype.hasOwnProperty.call(dagPerfById, id)) {
-                        dagPerfById[id] = { available: false };
-                    }
-                });
                 if (result && result.success && result.items) {
                     result.items.forEach(function(item) {
                         dagPerfById[String(item.bot_id)] = item;
                     });
                 }
+                batch.forEach(function(id) {
+                    if (!Object.prototype.hasOwnProperty.call(dagPerfById, id)) {
+                        dagPerfById[id] = { available: false };
+                    }
+                });
                 paintDagPerformance();
             },
             error: function() {
-                ids.forEach(function(id) {
+                batch.forEach(function(id) {
                     dagPerfById[id] = { available: false };
                 });
                 paintDagPerformance();
@@ -1269,9 +1386,43 @@ if (!function_exists('botRunStatusBadge')) {
         });
     }
 
+    function setupBotDescriptionToggles() {
+        $('#sample_1 tbody .bot-desc').each(function() {
+            var wrap = this;
+            var text = wrap.querySelector('.bot-desc__text');
+            if (!text || wrap.classList.contains('is-open')) {
+                return;
+            }
+            wrap.classList.toggle('is-overflow', text.scrollHeight > text.clientHeight + 1);
+        });
+    }
+
+    $(document).on('click', '.bot-desc__more', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var wrap = this.closest('.bot-desc');
+        if (!wrap) {
+            return;
+        }
+        var isOpen = wrap.classList.toggle('is-open');
+        this.textContent = isOpen ? 'View less' : 'View more';
+        if (!isOpen) {
+            setupBotDescriptionToggles();
+        }
+    });
+
     if ($('.data-api-list-card').hasClass('is-table-ready')) {
         loadDagPerformance();
+        setupBotDescriptionToggles();
     }
+
+    $(document).on('click', '#sample_1 tbody .dag-perf-cell', function(e) {
+        e.preventDefault();
+        var url = $(this).attr('data-bot-runs-url');
+        if (url) {
+            window.location.href = url;
+        }
+    });
 
     $(document).on('click', '.bot-history', function(e) {
         e.preventDefault();
