@@ -192,7 +192,7 @@ $this->load->view("layout/header");
                             <?php
                             if ($module_data && $module_data->attachment_file):
                                 $filePath = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $module_data->attachment_file_path;
-                                echo "<a href='{$filePath}' target='_blank'>View file</a>";
+                                echo "<a href='{$filePath}' target='_blank' rel='noopener noreferrer'>View file</a>";
                             endif;
                             ?>
                         </div>
@@ -203,7 +203,7 @@ $this->load->view("layout/header");
                             <?php
                             if ($module_data && $module_data->attachment_file2):
                                 $filePath = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $module_data->attachment_file2_path;
-                                echo "<a href='{$filePath}' target='_blank'>View file</a>";
+                                echo "<a href='{$filePath}' target='_blank' rel='noopener noreferrer'>View file</a>";
                             endif;
                             ?>
                         </div>
