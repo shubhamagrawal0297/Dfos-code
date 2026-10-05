@@ -1582,10 +1582,16 @@ class CompanyController extends CI_Controller {
 
     // @Nilesh@10092026## - user acknowledgement list
     public function userAcknowledgementList(){
-        $acknowledgement_id = $this->input->get("acknowledgement_id");
+        $acknowledgement_id = (int) $this->input->get("acknowledgement_id");
         $data = array();
-        if ($acknowledgement_id) {
-            $data['edit_data'] = $this->Sitefunction->getIdWiseData("user_acknowledgement", "id", $acknowledgement_id);
+        if ($acknowledgement_id > 0) {
+            $edit_data = $this->getLaunchableAcknowledgement($acknowledgement_id);
+            if ($edit_data === null) {
+                $this->session->set_flashdata('error', 'Only a draft consent can be edited.');
+                redirect("admin/user/acknowledgement/list", 'refresh');
+                return;
+            }
+            $data['edit_data'] = $edit_data;
             $data['acknowledgement_id'] = $acknowledgement_id;
         }
         $data['user_acknowledgement_list'] = $this->Sitefunction->fetchData(
@@ -1600,6 +1606,13 @@ class CompanyController extends CI_Controller {
     }
 
     public function userAcknowledgementAdd(){
+        $acknowledgement_id = $this->input->post('acknowledgement_id');
+        if (!empty($acknowledgement_id) && $this->getLaunchableAcknowledgement((int) $acknowledgement_id) === null) {
+            $this->session->set_flashdata('error', 'Only a draft consent can be updated.');
+            redirect("admin/user/acknowledgement/list", 'refresh');
+            return;
+        }
+
         $fields = $this->getTrimmedUserAcknowledgementFields();
         $validationError = $this->getUserAcknowledgementFieldError($fields);
         if ($validationError !== '') {
@@ -1610,7 +1623,6 @@ class CompanyController extends CI_Controller {
 
         $payload = $this->buildUserAcknowledgementPayload($fields);
 
-        $acknowledgement_id = $this->input->post('acknowledgement_id');
         if (!empty($acknowledgement_id)) {
             $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, $payload);
             $this->session->set_flashdata('success', 'Consent Updated Successfully.');
