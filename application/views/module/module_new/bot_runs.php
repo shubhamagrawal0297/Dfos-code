@@ -1,6 +1,21 @@
 <?php
 $botId = (int) $bot_id;
 $botName = (string) $bot_name;
+$botFile = (string) $bot_file;
+$botCode = (string) $bot_code;
+$botDagRunId = (string) $bot_dag_run_id;
+$botDescription = (string) $bot_description;
+$botType = (string) $bot_type;
+$botRunStatus = isset($bot->run_status) ? (int) $bot->run_status : 0;
+$botStatusLabel = '';
+$botStatusTone = '';
+if ($botRunStatus === 2) {
+    $botStatusLabel = 'Active';
+    $botStatusTone = 'is-active';
+} elseif ($botRunStatus === 3 || $botRunStatus === 4) {
+    $botStatusLabel = 'Paused';
+    $botStatusTone = 'is-paused';
+}
 ?>
 <?php $this->load->view("layout/header"); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
@@ -22,7 +37,8 @@ $botName = (string) $bot_name;
         flex-wrap: wrap;
     }
     .bot-runs-page .bot-runs-back,
-    .bot-runs-page .bot-runs-refresh {
+    .bot-runs-page .bot-runs-refresh,
+    .bot-runs-page .bot-runs-history {
         display: inline-flex;
         align-items: center;
         border: 1px solid #E8EAEF;
@@ -37,11 +53,96 @@ $botName = (string) $bot_name;
         cursor: pointer;
     }
     .bot-runs-page .bot-runs-back:hover,
-    .bot-runs-page .bot-runs-refresh:hover {
+    .bot-runs-page .bot-runs-refresh:hover,
+    .bot-runs-page .bot-runs-history:hover {
         background: #F4F6FF;
         color: #5570F1;
         border-color: #C9D0F8;
         text-decoration: none;
+    }
+    .bot-runs-page .data-api-portlet-head__title {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .bot-runs-page .bot-runs-name.is-active {
+        color: #15803D;
+    }
+    .bot-runs-page .bot-runs-name.is-paused {
+        color: #C2410C;
+    }
+    .bot-runs-page .bot-runs-status {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 8px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+    .bot-runs-page .bot-runs-status.is-active {
+        color: #15803D;
+        background: #DCFCE7;
+    }
+    .bot-runs-page .bot-runs-status.is-paused {
+        color: #C2410C;
+        background: #FFEDD5;
+    }
+    .bot-runs-page .bot-runs-test {
+        display: inline-flex;
+        align-items: center;
+        border: none;
+        border-radius: 10px;
+        padding: 7px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        background: #15803D;
+        cursor: pointer;
+    }
+    .bot-runs-page .bot-runs-test:disabled {
+        opacity: 0.6;
+        cursor: wait;
+    }
+    .bot-runs-page .bot-runs-edit {
+        display: inline-flex;
+        align-items: center;
+        border: none;
+        border-radius: 10px;
+        padding: 7px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        background: linear-gradient(135deg, #5570F1 0%, #3E56D8 100%);
+        cursor: pointer;
+    }
+    .bot-runs-page .bot-runs-edit-panel {
+        display: none;
+        margin: 0 24px 8px;
+        padding: 16px 0 8px;
+        border-top: 1px solid #E8EAEF;
+    }
+    .bot-runs-page .bot-runs-edit-panel.is-open {
+        display: block;
+    }
+    .bot-runs-page #bot-runs-editor {
+        width: 100%;
+        height: 520px;
+        border: 1px solid #E8EAEF;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .bot-runs-page .bot-runs-edit-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+    }
+    .bot-runs-page #botRunsVersionComment.is-invalid {
+        border-color: #ef4444 !important;
     }
     .bot-runs-page .bot-runs-help {
         margin: 0 0 16px;
@@ -262,6 +363,44 @@ $botName = (string) $bot_name;
     .bot-runs-page .bot-dag-log-line.is-plain,
     .bot-runs-page .bot-dag-log-line.is-section { grid-template-columns: 1fr; }
     .bot-runs-page .bot-dag-log-line.is-section { margin: 10px 0 6px; color: #93C5FD; font-weight: 700; }
+    .bot-runs-page .bot-dag-log-group {
+        margin: 4px 0 12px;
+    }
+    .bot-runs-page .bot-dag-log-group__toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        color: #93C5FD;
+        list-style: none;
+        user-select: none;
+    }
+    .bot-runs-page .bot-dag-log-group__toggle::-webkit-details-marker {
+        display: none;
+    }
+    .bot-runs-page .bot-dag-log-group__mark {
+        width: 0;
+        height: 0;
+        border-top: 5px solid transparent;
+        border-bottom: 5px solid transparent;
+        border-left: 6px solid #93C5FD;
+        flex: 0 0 auto;
+    }
+    .bot-runs-page .bot-dag-log-group[open] .bot-dag-log-group__mark {
+        transform: rotate(90deg);
+    }
+    .bot-runs-page .bot-dag-log-group__title {
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .bot-runs-page .bot-dag-log-group__toggle:hover .bot-dag-log-group__title {
+        color: #BFDBFE;
+    }
+    .bot-runs-page .bot-dag-log-group__body {
+        margin-top: 12px;
+        padding-left: 18px;
+    }
     .bot-runs-page .bot-dag-log-line.is-error { background: rgba(248, 113, 113, 0.08); margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 4px; }
     .bot-runs-page .bot-dag-log-line.is-warn { background: rgba(251, 191, 36, 0.08); margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 4px; }
     .bot-runs-page .bot-dag-log-line.is-step .bot-dag-log-msg { color: #C4B5FD; font-weight: 600; }
@@ -276,19 +415,271 @@ $botName = (string) $bot_name;
     @media (max-width: 767px) {
         .bot-runs-page .bot-dag-log-line { grid-template-columns: 1fr; }
     }
+    .dfos-bot-modal .bot-history-dialog {
+        width: 94vw !important;
+        max-width: 1200px !important;
+        margin: 1.25rem auto;
+    }
+    .dfos-bot-modal .modal-content {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 24px 80px rgba(16, 24, 40, 0.18);
+    }
+    .dfos-bot-modal .bot-history-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 22px 28px 18px;
+        border-bottom: 1px solid #E8EAEF;
+        background: linear-gradient(180deg, #F7F8FF 0%, #fff 100%);
+    }
+    .dfos-bot-modal .bot-history-heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        min-width: 0;
+    }
+    .dfos-bot-modal .bot-history-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        color: #5570F1;
+        background: #fff;
+        border: 1px solid #E4E7FB;
+    }
+    .dfos-bot-modal .bot-history-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: #1F2430;
+        line-height: 1.35;
+    }
+    .dfos-bot-modal .bot-history-note {
+        margin: 4px 0 0;
+        color: #8B8D97;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+    .dfos-bot-modal .bot-history-close {
+        width: 36px;
+        height: 36px;
+        border: 1px solid #E8EAEF;
+        border-radius: 10px;
+        background: #fff;
+        color: #45464E;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+    }
+    .dfos-bot-modal .bot-history-close:hover {
+        background: #F4F6FF;
+        color: #5570F1;
+    }
+    .dfos-bot-modal .bot-history-body {
+        padding: 20px 28px 28px;
+        max-height: calc(100vh - 150px);
+        overflow: auto;
+        background: #fff;
+    }
+    .dfos-bot-modal .bot-history-help {
+        margin: 0 0 16px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #F4F6FF;
+        color: #45464E;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+    .dfos-bot-modal .bot-history-table-wrap {
+        border: 1px solid #E8EAEF;
+        border-radius: 14px;
+        overflow: auto;
+    }
+    #botHistoryTable {
+        width: 100%;
+        margin: 0;
+        border: none;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    #botHistoryTable th,
+    #botHistoryTable td {
+        text-transform: none;
+        vertical-align: middle;
+        border: none;
+        border-bottom: 1px solid #E8EAEF;
+        padding: 14px 16px;
+        color: #45464E;
+        font-size: 14px;
+        background: #fff;
+    }
+    #botHistoryTable thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #F8F9FC;
+        color: #8B8D97;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+    #botHistoryTable tbody tr:last-child td { border-bottom: none; }
+    #botHistoryTable tbody tr:hover td,
+    #botHistoryTable tbody tr.is-active td { background: #F4F6FF; }
+    #botHistoryTable .bot-history-comment {
+        min-width: 220px;
+        max-width: 380px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #1F2430;
+    }
+    #botHistoryTable .bot-history-comment.is-empty { color: #C4C6D0; }
+    .dfos-bot-modal .bot-history-version {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #EEF2FF;
+        color: #4338CA;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .dfos-bot-modal .bot-history-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .dfos-bot-modal .bot-history-badge--created { color: #15803D; background: #DCFCE7; }
+    .dfos-bot-modal .bot-history-badge--updated { color: #1D4ED8; background: #DBEAFE; }
+    .dfos-bot-modal .bot-history-file {
+        display: inline-block;
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 4px 8px;
+        border-radius: 8px;
+        background: #F3F4F6;
+        color: #45464E;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+    }
+    .dfos-bot-modal .bot-history-empty td {
+        text-align: center;
+        color: #8B8D97;
+        padding: 28px 16px;
+    }
+    .dfos-bot-modal .bot-history-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+    .dfos-bot-modal .bot-history-btn {
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .dfos-bot-modal .bot-history-btn:disabled { opacity: 0.6; cursor: wait; }
+    .dfos-bot-modal .bot-history-btn--ghost {
+        background: #fff;
+        border: 1px solid #E8EAEF;
+        color: #45464E;
+    }
+    .dfos-bot-modal .bot-history-btn--ghost:hover {
+        background: #F4F6FF;
+        border-color: #C9D0F8;
+        color: #5570F1;
+    }
+    .dfos-bot-modal .bot-history-btn--primary {
+        border: none;
+        color: #fff;
+        background: linear-gradient(135deg, #5570F1 0%, #3E56D8 100%);
+    }
+    .dfos-bot-modal .bot-history-code {
+        margin-top: 18px;
+        border: 1px solid #E8EAEF;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #fff;
+    }
+    .dfos-bot-modal .bot-history-code-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 16px;
+        background: #F8F9FC;
+        border-bottom: 1px solid #E8EAEF;
+    }
+    .dfos-bot-modal .bot-history-kicker {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #8B8D97;
+    }
+    .dfos-bot-modal #botHistoryCodeLabel { color: #1F2430; font-size: 15px; }
+    #bot-history-editor { width: 100%; height: 520px; }
 </style>
 <div class="data-api-builder-page bot-runs-page" id="botRunsPage" data-bot-id="<?= $botId; ?>">
     <div class="m-content">
         <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12 data-api-form-card">
             <div class="data-api-portlet-head">
                 <div>
-                    <h3 class="data-api-portlet-head__title">Bot Runs — <?= htmlspecialchars($botName, ENT_QUOTES, 'UTF-8'); ?></h3>
+                    <h3 class="data-api-portlet-head__title">
+                        <span class="bot-runs-name<?= $botStatusTone !== '' ? ' ' . $botStatusTone : ''; ?>"><?= htmlspecialchars($botName, ENT_QUOTES, 'UTF-8'); ?></span>
+                        <?php if ($botStatusLabel !== '') { ?>
+                        <span class="bot-runs-status <?= $botStatusTone; ?>"><?= htmlspecialchars($botStatusLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+                        <?php } ?>
+                    </h3>
                     <p class="data-api-portlet-head__subtitle" id="botDagRunsNote">Latest 5 bot runs</p>
                 </div>
                 <div class="bot-runs-head-actions">
+                    <button type="button" class="bot-runs-edit" id="botRunsEditOpen">Edit</button>
+                    <button type="button" class="bot-runs-history bot-history" data-bot-id="<?= $botId; ?>" data-bot-name="<?= htmlspecialchars($botName, ENT_QUOTES, 'UTF-8'); ?>">History</button>
+                    <button type="button" class="bot-runs-test" id="botRunsTest">Test Run</button>
                     <button type="button" class="bot-runs-refresh" id="botRunsRefresh">Refresh runs</button>
                     <a class="bot-runs-back" href="<?= site_url('admin/bot_api_builder'); ?>">Back to bots</a>
                 </div>
+            </div>
+            <?php $this->load->view("layout/flash_messages"); ?>
+            <div id="botRunsEditPanel" class="bot-runs-edit-panel">
+                <form method="post" action="<?= site_url('admin/bot_external_api/store'); ?>" id="botRunsEditForm" autocomplete="off">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                    <input type="hidden" name="edit_file" value="<?= htmlspecialchars($botFile, ENT_QUOTES, 'UTF-8'); ?>">
+                    <input type="hidden" name="bot_runs_id" value="<?= (int) $botId; ?>">
+                    <input type="hidden" name="dag_run_id" value="<?= htmlspecialchars($botDagRunId, ENT_QUOTES, 'UTF-8'); ?>">
+                    <input type="hidden" name="api_description" value="<?= htmlspecialchars($botDescription, ENT_QUOTES, 'UTF-8'); ?>">
+                    <input type="hidden" name="api_type" value="<?= htmlspecialchars($botType, ENT_QUOTES, 'UTF-8'); ?>">
+                    <textarea name="code" id="botRunsEditCode" hidden></textarea>
+                    <div id="bot-runs-editor"><?= htmlspecialchars($botCode, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+                    <div class="form-group mb-0 mt-3">
+                        <label class="form-label" for="botRunsVersionComment">Version comment <span class="text-danger">*</span></label>
+                        <textarea class="form-control m-input" name="version_comment" id="botRunsVersionComment" placeholder="What changed in this version?" rows="2"></textarea>
+                    </div>
+                    <div class="bot-runs-edit-actions">
+                        <button type="submit" class="bot-history-btn bot-history-btn--primary">Save</button>
+                        <button type="button" class="bot-history-btn bot-history-btn--ghost" id="botRunsEditCancel">Cancel</button>
+                    </div>
+                </form>
             </div>
             <div class="m-portlet__body">
                 <p class="bot-runs-help">Open View Log to read the latest task log. From there you can switch the last five tries, rerun the task, and refresh when the new log is ready.</p>
@@ -332,9 +723,140 @@ $botName = (string) $bot_name;
         </div>
     </div>
 </div>
+<div class="modal fade dfos-bot-modal" id="botHistoryModal" tabindex="-1" role="dialog" aria-labelledby="botHistoryTitle" aria-hidden="true">
+    <div class="modal-dialog bot-history-dialog" role="document">
+        <div class="modal-content">
+            <div class="bot-history-header">
+                <div class="bot-history-heading">
+                    <span class="bot-history-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 8v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M4.5 12a7.5 7.5 0 1 0 1.8-4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M4 4.5V8h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h5 class="bot-history-title" id="botHistoryTitle">History</h5>
+                        <p class="bot-history-note" id="botHistoryNote"></p>
+                    </div>
+                </div>
+                <button type="button" class="bot-history-close" data-dismiss="modal" aria-label="Close">&times;</button>
+            </div>
+            <div class="bot-history-body">
+                <p class="bot-history-help">Each code change is kept as its own file. Copy a version and paste it into the editor when you want to use that code again.</p>
+                <div class="bot-history-table-wrap">
+                    <table id="botHistoryTable">
+                        <thead>
+                            <tr>
+                                <th>Version</th>
+                                <th>Change</th>
+                                <th>Comment</th>
+                                <th>Changed by</th>
+                                <th>When</th>
+                                <th>File</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="botHistoryBody">
+                            <tr class="bot-history-empty"><td colspan="7">Loading history...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div id="botHistoryCodePanel" class="bot-history-code" style="display:none;">
+                    <div class="bot-history-code-head">
+                        <div>
+                            <span class="bot-history-kicker">Source file</span>
+                            <strong id="botHistoryCodeLabel">Code</strong>
+                        </div>
+                        <div class="bot-history-actions">
+                            <button type="button" class="bot-history-btn bot-history-btn--primary" id="botHistoryCopyCode">Copy code</button>
+                        </div>
+                    </div>
+                    <div id="bot-history-editor"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <?php $this->load->view("layout/footer"); ?>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.0/ace.js"></script>
 <script>
     var botRunsBotId = String($('#botRunsPage').attr('data-bot-id') || '');
+    var botRunsEditor = null;
+    var originalBotRunsCode = <?= json_encode($botCode, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); ?>;
+    if (typeof originalBotRunsCode !== 'string') {
+        originalBotRunsCode = '';
+    }
+
+    function ensureBotRunsEditor() {
+        if (botRunsEditor) {
+            return botRunsEditor;
+        }
+        botRunsEditor = ace.edit('bot-runs-editor');
+        botRunsEditor.setTheme('ace/theme/monokai');
+        botRunsEditor.session.setMode('ace/mode/php');
+        botRunsEditor.setOptions({
+            fontSize: '14px',
+            showPrintMargin: false
+        });
+        botRunsEditor.session.setUseWrapMode(true);
+        botRunsEditor.setValue(originalBotRunsCode, -1);
+        return botRunsEditor;
+    }
+
+    function paintBotRunsEditor() {
+        var editor = ensureBotRunsEditor();
+        if (editor.getValue() === '' && originalBotRunsCode !== '') {
+            editor.setValue(originalBotRunsCode, -1);
+        }
+        editor.resize(true);
+        if (editor.renderer && editor.renderer.updateFull) {
+            editor.renderer.updateFull();
+        }
+        editor.gotoLine(1, 0, false);
+        return editor;
+    }
+
+    function openBotRunsEditor() {
+        $('#botRunsEditPanel').addClass('is-open');
+        paintBotRunsEditor();
+        window.setTimeout(paintBotRunsEditor, 0);
+        var panel = document.getElementById('botRunsEditPanel');
+        if (panel && panel.scrollIntoView) {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function closeBotRunsEditor() {
+        $('#botRunsEditPanel').removeClass('is-open');
+        $('#botRunsVersionComment').removeClass('is-invalid');
+        $('#botRunsVersionCommentError').remove();
+    }
+
+    $(document).on('click', '#botRunsEditOpen', function() {
+        if ($('#botRunsEditPanel').hasClass('is-open')) {
+            closeBotRunsEditor();
+            return;
+        }
+        openBotRunsEditor();
+    });
+
+    $(document).on('click', '#botRunsEditCancel', function() {
+        closeBotRunsEditor();
+    });
+
+    $('#botRunsEditForm').on('submit', function(e) {
+        var code = ensureBotRunsEditor().getValue();
+        document.getElementById('botRunsEditCode').value = code;
+        var comment = $.trim($('#botRunsVersionComment').val());
+        $('#botRunsVersionComment').removeClass('is-invalid');
+        $('#botRunsVersionCommentError').remove();
+        if (code !== originalBotRunsCode && comment === '') {
+            e.preventDefault();
+            $('#botRunsVersionComment').addClass('is-invalid').focus();
+            $('#botRunsVersionComment').after('<p id="botRunsVersionCommentError" class="text-danger mt-2 mb-0">Add a comment before saving this version.</p>');
+        }
+    });
 
     function escapeBotHistoryText(value) {
         return $('<div>').text(value == null ? '' : value).html();
@@ -358,6 +880,192 @@ $botName = (string) $bot_name;
             document.body.removeChild(area);
         }).promise();
     }
+
+    var botHistoryEditor = null;
+    var botHistoryCode = '';
+    var botHistoryViewId = 0;
+
+    function renderBotHistoryRows(items) {
+        if (!items || !items.length) {
+            $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">No code history yet.</td></tr>');
+            return;
+        }
+        var html = '';
+        items.forEach(function(item) {
+            var actionClass = item.action === 'Created' ? 'bot-history-badge--created' : 'bot-history-badge--updated';
+            var comment = item.comment ? item.comment : '';
+            html += '<tr>'
+                + '<td><span class="bot-history-version">v' + escapeBotHistoryText(item.version) + '</span></td>'
+                + '<td><span class="bot-history-badge ' + actionClass + '">' + escapeBotHistoryText(item.action) + '</span></td>'
+                + '<td class="bot-history-comment' + (comment ? '' : ' is-empty') + '">' + escapeBotHistoryText(comment ? comment : 'No comment') + '</td>'
+                + '<td>' + escapeBotHistoryText(item.user_name) + '</td>'
+                + '<td>' + escapeBotHistoryText(item.created_at) + '</td>'
+                + '<td><span class="bot-history-file" title="' + escapeBotHistoryText(item.file_name) + '">' + escapeBotHistoryText(item.file_name) + '</span></td>'
+                + '<td><div class="bot-history-actions">'
+                + '<button type="button" class="bot-history-btn bot-history-btn--ghost bot-history-view" data-history-id="' + escapeBotHistoryText(item.id) + '" data-version="' + escapeBotHistoryText(item.version) + '">View code</button>'
+                + '<button type="button" class="bot-history-btn bot-history-btn--primary bot-history-copy" data-history-id="' + escapeBotHistoryText(item.id) + '" data-version="' + escapeBotHistoryText(item.version) + '">Copy code</button>'
+                + '</div></td>'
+                + '</tr>';
+        });
+        $('#botHistoryBody').html(html);
+    }
+
+    function showBotHistoryCode(code, version, historyId) {
+        botHistoryCode = code || '';
+        botHistoryViewId = historyId;
+        $('#botHistoryCodeLabel').text('Version ' + version);
+        $('#botHistoryBody tr').removeClass('is-active');
+        $('.bot-history-view[data-history-id="' + historyId + '"]').closest('tr').addClass('is-active');
+        $('#botHistoryCodePanel').show();
+        if (!botHistoryEditor) {
+            botHistoryEditor = ace.edit('bot-history-editor');
+            botHistoryEditor.setTheme('ace/theme/monokai');
+            botHistoryEditor.setReadOnly(true);
+            botHistoryEditor.setOptions({
+                fontSize: '14px',
+                showPrintMargin: false,
+                useWorker: false
+            });
+            botHistoryEditor.session.setUseWrapMode(true);
+        }
+        var mode = (botHistoryCode.indexOf('<?php') !== -1 || botHistoryCode.indexOf('$this') !== -1) ? 'ace/mode/php' : 'ace/mode/python';
+        botHistoryEditor.session.setMode(mode);
+        botHistoryEditor.setValue(botHistoryCode, -1);
+        botHistoryEditor.resize();
+    }
+
+    function markBotHistoryCopied($button, label) {
+        $button.text('Copied!');
+        setTimeout(function() {
+            $button.text(label);
+        }, 1500);
+    }
+
+    function copyBotHistoryVersion(historyId, $button) {
+        if (!historyId || !$button || !$button.length) {
+            return;
+        }
+        var label = $button.data('label') || 'Copy code';
+        if (String(botHistoryViewId) === String(historyId) && botHistoryCode) {
+            copyTextToClipboard(botHistoryCode).then(function() {
+                markBotHistoryCopied($button, label);
+            }).catch(function() {
+                alert('Unable to copy the code.');
+            });
+            return;
+        }
+        $button.prop('disabled', true);
+        $.ajax({
+            url: site_url + 'admin/bot_external_api/history_code',
+            type: 'post',
+            dataType: 'json',
+            data: { history_id: historyId },
+            success: function(result) {
+                $button.prop('disabled', false);
+                if (!result || !result.success) {
+                    alert((result && result.message) ? result.message : 'Unable to copy this code.');
+                    return;
+                }
+                copyTextToClipboard(result.code || '').then(function() {
+                    markBotHistoryCopied($button, label);
+                }).catch(function() {
+                    alert('Unable to copy the code.');
+                });
+            },
+            error: function() {
+                $button.prop('disabled', false);
+                alert('Unable to copy this code.');
+            }
+        });
+    }
+
+    $('#botHistoryModal').appendTo('body');
+
+    $(document).on('click', '.bot-history', function(e) {
+        e.preventDefault();
+        var historyBotId = $(this).attr('data-bot-id');
+        var historyBotName = $(this).attr('data-bot-name') || 'Bot';
+        $('#botHistoryTitle').text('History — ' + historyBotName);
+        $('#botHistoryNote').text('Loading...');
+        $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">Loading history...</td></tr>');
+        $('#botHistoryCodePanel').hide();
+        botHistoryCode = '';
+        botHistoryViewId = 0;
+        $('#botHistoryModal').modal('show');
+        $.ajax({
+            url: site_url + 'admin/bot_external_api/history',
+            type: 'post',
+            dataType: 'json',
+            data: { bot_id: historyBotId },
+            success: function(result) {
+                if (!result || !result.success) {
+                    $('#botHistoryNote').text('');
+                    $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">' + escapeBotHistoryText(result && result.message ? result.message : 'Unable to load history.') + '</td></tr>');
+                    return;
+                }
+                var note = 'Created by ' + (result.created_by || 'Unknown');
+                if (result.created_at) {
+                    note += ' on ' + result.created_at;
+                }
+                $('#botHistoryNote').text(note);
+                renderBotHistoryRows(result.items || []);
+            },
+            error: function() {
+                $('#botHistoryNote').text('');
+                $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">Unable to load history.</td></tr>');
+            }
+        });
+    });
+
+    $(document).on('click', '.bot-history-view', function() {
+        var historyId = $(this).attr('data-history-id');
+        var version = $(this).attr('data-version');
+        var $button = $(this);
+        $button.prop('disabled', true);
+        $.ajax({
+            url: site_url + 'admin/bot_external_api/history_code',
+            type: 'post',
+            dataType: 'json',
+            data: { history_id: historyId },
+            success: function(result) {
+                $button.prop('disabled', false);
+                if (!result || !result.success) {
+                    alert((result && result.message) ? result.message : 'Unable to open this code.');
+                    return;
+                }
+                showBotHistoryCode(result.code || '', result.version || version, result.history_id || historyId);
+            },
+            error: function() {
+                $button.prop('disabled', false);
+                alert('Unable to open this code.');
+            }
+        });
+    });
+
+    $(document).on('click', '.bot-history-copy', function() {
+        var $button = $(this);
+        if (!$button.data('label')) {
+            $button.data('label', $button.text());
+        }
+        copyBotHistoryVersion($button.attr('data-history-id'), $button);
+    });
+
+    $('#botHistoryCopyCode').on('click', function() {
+        var $button = $(this);
+        if (!$button.data('label')) {
+            $button.data('label', 'Copy code');
+        }
+        if (!botHistoryViewId) {
+            return;
+        }
+        copyBotHistoryVersion(botHistoryViewId, $button);
+    });
+
+    $('#botHistoryModal').on('shown.bs.modal', function() {
+        if (botHistoryEditor) {
+            botHistoryEditor.resize();
+        }
+    });
 
     function dagRunStateClass(state) {
         var key = String(state || '').toLowerCase();
@@ -438,11 +1146,16 @@ $botName = (string) $bot_name;
     }
 
     function dagLogGroupTitle(line) {
-        var match = String(line).match(/::group::\s*(.+?)\s*$/);
+        var text = String(line);
+        var match = text.match(/::group::\s*(.+?)\s*$/) || text.match(/(?:^|[\s-])start::\s*(.+?)\s*$/i);
         if (!match) {
             return '';
         }
         return String(match[1]).replace(/\s*=+\s*$/, '').trim();
+    }
+
+    function dagLogIsGroupEnd(line) {
+        return /::endgroup::|(?:^|[\s-])end::\s*$/i.test(line);
     }
 
     function dagLogGroupSection(title) {
@@ -472,7 +1185,7 @@ $botName = (string) $bot_name;
                 kept.push(line);
                 return;
             }
-            if (/::endgroup::/.test(line)) {
+            if (dagLogIsGroupEnd(line)) {
                 if (skipDepth > 0) {
                     skipDepth -= 1;
                     return;
@@ -566,18 +1279,8 @@ $botName = (string) $bot_name;
     }
 
     function buildDagLogLineEl(line) {
-        if (/::endgroup::/.test(line)) {
+        if (dagLogIsGroupEnd(line) || dagLogGroupTitle(line)) {
             return null;
-        }
-        var groupTitle = dagLogGroupTitle(line);
-        if (groupTitle) {
-            if (dagLogGroupSection(groupTitle) !== 'body') {
-                return null;
-            }
-            var groupRow = document.createElement('div');
-            groupRow.className = 'bot-dag-log-line is-section';
-            groupRow.textContent = groupTitle;
-            return groupRow;
         }
         var row = document.createElement('div');
         if (line === '') {
@@ -616,6 +1319,49 @@ $botName = (string) $bot_name;
         return row;
     }
 
+    function buildDagLogGroupEl(title, bodyLines) {
+        var wrap = document.createElement('details');
+        wrap.className = 'bot-dag-log-group';
+        var summary = document.createElement('summary');
+        summary.className = 'bot-dag-log-group__toggle';
+        var mark = document.createElement('span');
+        mark.className = 'bot-dag-log-group__mark';
+        mark.setAttribute('aria-hidden', 'true');
+        var label = document.createElement('span');
+        label.className = 'bot-dag-log-group__title';
+        label.textContent = title;
+        summary.appendChild(mark);
+        summary.appendChild(label);
+        var body = document.createElement('div');
+        body.className = 'bot-dag-log-group__body';
+        bodyLines.forEach(function(line) {
+            var row = buildDagLogLineEl(line);
+            if (row) {
+                body.appendChild(row);
+            }
+        });
+        wrap.appendChild(summary);
+        wrap.appendChild(body);
+        return wrap;
+    }
+
+    function takeDagLogGroup(lines, start) {
+        var title = dagLogGroupTitle(lines[start]);
+        if (!title || dagLogGroupSection(title) !== 'body') {
+            return null;
+        }
+        var body = [];
+        var index = start + 1;
+        while (index < lines.length && !dagLogIsGroupEnd(lines[index])) {
+            body.push(lines[index]);
+            index += 1;
+        }
+        if (index < lines.length && dagLogIsGroupEnd(lines[index])) {
+            index += 1;
+        }
+        return { title: title, body: body, next: index };
+    }
+
     function renderDagRunLogInto(view, raw) {
         if (!view) {
             return;
@@ -628,12 +1374,21 @@ $botName = (string) $bot_name;
             return;
         }
         var fragment = document.createDocumentFragment();
-        splitDagLogLines(text).forEach(function(line) {
-            var row = buildDagLogLineEl(line);
+        var lines = splitDagLogLines(text);
+        var index = 0;
+        while (index < lines.length) {
+            var group = takeDagLogGroup(lines, index);
+            if (group) {
+                fragment.appendChild(buildDagLogGroupEl(group.title, group.body));
+                index = group.next;
+                continue;
+            }
+            var row = buildDagLogLineEl(lines[index]);
             if (row) {
                 fragment.appendChild(row);
             }
-        });
+            index += 1;
+        }
         view.appendChild(fragment);
     }
 
@@ -827,6 +1582,30 @@ $botName = (string) $bot_name;
     $(document).on('click', '#botRunsRefresh', function() {
         $('#botDagRunsNote').text('Refreshing...');
         loadBotRuns();
+    });
+
+    $(document).on('click', '#botRunsTest', function() {
+        var $button = $(this);
+        $button.prop('disabled', true).text('Starting...');
+        $.ajax({
+            url: site_url + 'admin/bot_external_api/dag_run_test',
+            type: 'post',
+            dataType: 'json',
+            data: { bot_id: botRunsBotId },
+            success: function(result) {
+                $button.prop('disabled', false).text('Test Run');
+                if (!result || !result.success) {
+                    alert((result && result.message) ? result.message : 'Unable to start a test run.');
+                    return;
+                }
+                $('#botDagRunsNote').text('Test run started. Refreshing...');
+                loadBotRuns();
+            },
+            error: function() {
+                $button.prop('disabled', false).text('Test Run');
+                alert('Unable to start a test run.');
+            }
+        });
     });
 
     $(document).on('change', '#botDagTrySelect', function() {

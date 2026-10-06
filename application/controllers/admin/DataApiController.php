@@ -1782,6 +1782,7 @@ PHP;
         $edit_file       = $this->input->post("edit_file");
         $edit_dag        = $this->input->post("dag_run_id");
         $redirect        = $this->input->post("redirect"); //@kiran@13012026#viewbotbuttonflowy - line added
+        $botRunsReturn   = $this->botRunsReturnUrl();
 
         // Ensure PHP tag exists
         // if (strpos(trim($code), '<?php') !== 0) {
@@ -1790,7 +1791,7 @@ PHP;
 
         if($this->validateCommandSafety($code) === false) {
             $this->session->set_flashdata('error', 'We have identified some keyword which are not allowed for further operation. Kindly check the code.');
-            redirect(site_url('admin/bot_api_builder')); //@kiran@13012026#viewbotbuttonflowy - Redirect to flowy if coming from flowy
+            redirect($botRunsReturn !== '' ? $botRunsReturn : site_url('admin/bot_api_builder')); //@kiran@13012026#viewbotbuttonflowy - Redirect to flowy if coming from flowy
             die;
         }
         
@@ -1865,6 +1866,10 @@ PHP;
 
         if ($version_comment === '' && $this->botCodeChangeNeedsComment($existingBot, $previousCode, $code)) {
             $this->session->set_flashdata('error', 'A version comment is required when the bot code changes.');
+            if ($botRunsReturn !== '') {
+                redirect($botRunsReturn);
+                return;
+            }
             $back = site_url('admin/bot_api_builder');
             if ($edit_file) {
                 $back .= '?file=' . rawurlencode($edit_file);
@@ -1902,15 +1907,7 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
 
             // API endpoint
             if($bot_type == 'Auto Run'){
@@ -2006,6 +2003,11 @@ PHP;
         echo "DAG created successfully! Run ID: " . $result['dag_run_id'];
         log_message('info', "BOT External DAG API response: " . $result['dag_run_id'] ?? 'No dag_run_id in response');
         // Redirect to appropriate page
+        if ($botRunsReturn !== '') {
+            redirect($botRunsReturn);
+            return;
+        }
+
         $url_redirect = 'admin/bot_api_builder';
         
         //@kiran@13012026#viewbotbuttonflowy
@@ -2090,15 +2092,7 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
 
             // API endpoint
             if($data->bot_type == 'Auto Run'){
@@ -2201,15 +2195,7 @@ PHP;
 
         // Validate DAG creation using curl (check if DAG exists)
         try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
@@ -2331,15 +2317,7 @@ PHP;
 
         // Validate DAG creation using curl (check if DAG exists)
         try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
@@ -2725,15 +2703,7 @@ PHP;
         );
         $jsonData = json_encode($payload);
 
-        if ($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))) {
-            $burl = 'https://qabot.dfos.co:8080/';
-        } else {
-            if ($_SERVER['HTTP_HOST'] == HERO_URL) {
-                $burl = 'https://dfosreport.heromotocorp.com:8080/';
-            } else {
-                $burl = 'https://bot.dfos.co:8080/';
-            }
-        }
+        $burl = $this->externalBotAirflowBaseUrl();
 
         if ($bot->bot_type == 'Auto Run') {
             $url = $burl . 'api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns';
@@ -2855,14 +2825,7 @@ PHP;
 
     private function externalBotAirflowBaseUrl()
     {
-        if ($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))) {
-            return 'https://qabot.dfos.co:8080/';
-        }
-        if (defined('HERO_URL') && $_SERVER['HTTP_HOST'] == HERO_URL) {
-            return 'https://dfosreport.heromotocorp.com:8080/';
-        }
-
-        return 'https://bot.dfos.co:8080/';
+        return external_bot_airflow_base_url();
     }
 
     private function fetchAirflowDagRunTotals($bots)
@@ -3144,7 +3107,7 @@ PHP;
         }
 
         $decoded = json_decode($body, true);
-        if ($httpCode !== 200 || ($body !== '' && !is_array($decoded))) {
+        if (!in_array($httpCode, array(200, 201), true) || ($body !== '' && !is_array($decoded))) {
             return array(
                 'ok' => false,
                 'status' => $httpCode,
@@ -3154,6 +3117,27 @@ PHP;
         }
 
         return array('ok' => true, 'status' => $httpCode, 'data' => is_array($decoded) ? $decoded : array(), 'message' => '');
+    }
+
+    private function airflowTriggerDagRun($dagId)
+    {
+        $path = 'api/v1/dags/' . rawurlencode($dagId) . '/dagRuns';
+        $runId = 'manual__testrun__' . date('Ymd_His');
+        $stamp = gmdate('Y-m-d\TH:i:s\Z');
+        $payloads = array(
+            array('dag_run_id' => $runId, 'conf' => array('source' => 'bot_runs_test')),
+            array('dag_run_id' => $runId, 'execution_date' => $stamp, 'conf' => array('source' => 'bot_runs_test')),
+            array('dag_run_id' => $runId, 'logical_date' => $stamp, 'conf' => array('source' => 'bot_runs_test')),
+        );
+        $last = array('ok' => false, 'message' => 'Unable to trigger this bot.', 'data' => null);
+        foreach ($payloads as $payload) {
+            $last = $this->airflowPostJson($path, $payload);
+            if ($last['ok']) {
+                return $last;
+            }
+        }
+
+        return $last;
     }
 
     private function airflowTaskTryCount($task)
@@ -3365,7 +3349,10 @@ PHP;
         if (preg_match('/::group::\s*(.+?)\s*$/', $line, $match)) {
             return array('kind' => 'start', 'title' => trim($match[1]));
         }
-        if (preg_match('/::endgroup::/', $line)) {
+        if (preg_match('/(?:^|[\s-])start::\s*(.+?)\s*$/i', $line, $match)) {
+            return array('kind' => 'start', 'title' => trim($match[1]));
+        }
+        if (preg_match('/::endgroup::|(?:^|[\s-])end::\s*$/i', $line)) {
             return array('kind' => 'end', 'title' => '');
         }
 
@@ -3705,6 +3692,66 @@ PHP;
         ));
     }
 
+    public function botDagRunTest()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $bot = $this->findAccessibleBot((int) $this->input->post('bot_id'));
+        if (!$bot) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot was not found.'));
+        }
+
+        $dagId = $this->airflowDagIdFromBot($bot);
+        if ($dagId === '') {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'This bot does not have a valid DAG id.'));
+        }
+
+        session_write_close();
+        $result = $this->airflowTriggerDagRun($dagId);
+        if (!$result['ok']) {
+            $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
+        }
+
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'dag_id' => $dagId,
+            'dag_run_id' => (string) (($result['data']['dag_run_id'] ?? '')),
+            'state' => (string) (($result['data']['state'] ?? '')),
+            'message' => 'A test run was triggered.',
+        ));
+    }
+
+    private function botRunsReturnUrl()
+    {
+        $botId = (int) $this->input->post('bot_runs_id');
+        if ($botId < 1) {
+            return '';
+        }
+        if (!$this->findAccessibleBot($botId)) {
+            return '';
+        }
+
+        return site_url('admin/bot_external_api/bot_runs?bot_id=' . $botId);
+    }
+
+    private function readLiveBotApiFile($fileName)
+    {
+        $fileName = str_replace(array('..', '\\'), '', (string) $fileName);
+        $fileName = ltrim($fileName, '/');
+        if ($fileName === '' || strpos($fileName, '/') !== false) {
+            return '';
+        }
+
+        $path = FCPATH . 'uploads/botApis/' . $fileName;
+        if (!is_file($path)) {
+            return '';
+        }
+        $code = file_get_contents($path);
+        return $code === false ? '' : $code;
+    }
+
     public function botRunsPage()
     {
         if (!$this->canAccessExternalBotApi()) {
@@ -3719,10 +3766,20 @@ PHP;
             exit;
         }
 
+        $botCode = $this->readLiveBotApiFile($bot->name);
+        if ($botCode === '' && isset($bot->query)) {
+            $botCode = (string) $bot->query;
+        }
+
         $this->load->view('module/module_new/bot_runs', array(
             'bot' => $bot,
             'bot_id' => (int) $bot->id,
             'bot_name' => str_replace('.txt', '', (string) $bot->name),
+            'bot_file' => (string) $bot->name,
+            'bot_code' => $botCode,
+            'bot_dag_run_id' => (string) $bot->dag_run_id,
+            'bot_description' => (string) $bot->description,
+            'bot_type' => (string) $bot->bot_type,
         ));
     }
 
