@@ -124,7 +124,7 @@
 						foreach($dynamicButtonData as $dynamic_button_data)
 						{
 						?>
-						<a type="button" target="<?=$dynamic_button_data->disp_new_tab==0?'_self':'_blank'?>" class="btn btn-primary text-white" href="<?=$dynamic_button_data->button_url ?>"><?=$dynamic_button_data->button_name?></a>
+						<a type="button" target="<?=$dynamic_button_data->disp_new_tab==0?'_self':'_blank'?>" rel="noopener noreferrer" class="btn btn-primary text-white" href="<?=$dynamic_button_data->button_url ?>"><?=$dynamic_button_data->button_name?></a>
 						<?php
 						}
 					}

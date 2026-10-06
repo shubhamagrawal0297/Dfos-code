@@ -583,7 +583,7 @@ class TicketController extends CI_Controller
                     foreach ($image_names as $image_name) {
                         $image_url = $base_url . trim($image_name);
                         $message .= "
-                        <a href='" . $image_url . "' target='_blank' style='margin-right: 10px; text-decoration: none;'>
+                        <a href='" . $image_url . "' target='_blank' rel='noopener noreferrer' style='margin-right: 10px; text-decoration: none;'>
                             <img src='" . $image_url . "' style='width: 80px; height: 80px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;' alt='Attachment'>
                         </a>";
                         $full_path = $upload_path . trim($image_name);

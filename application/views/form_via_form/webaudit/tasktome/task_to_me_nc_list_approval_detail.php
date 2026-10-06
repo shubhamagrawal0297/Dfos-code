@@ -757,7 +757,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                         if ($dynamic_button) {
                             foreach ($dynamicButtonData as $dynamic_button_data) {
                                 ?>
-                                <a target="<?= $dynamic_button_data->disp_new_tab == 0 ? '_self' : '_blank' ?>" class="nc-detail-dynamic-btn" href="<?= $dynamic_button_data->button_url ?>"><?= $dynamic_button_data->button_name ?></a>
+                                <a target="<?= $dynamic_button_data->disp_new_tab == 0 ? '_self' : '_blank' ?>" rel="noopener noreferrer" class="nc-detail-dynamic-btn" href="<?= $dynamic_button_data->button_url ?>"><?= $dynamic_button_data->button_name ?></a>
                                 <?php
                             }
                         }

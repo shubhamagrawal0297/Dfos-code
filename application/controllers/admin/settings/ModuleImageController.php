@@ -165,7 +165,7 @@ class ModuleImageController extends CI_Controller {
                                             <img src='" . site_url() . "assets/image_used/Frame 26086365.svg' style='margin-top: 4px'>
                                         </a>
                                         <div class='dropdown-menu dropdown-menu-right'>
-                                            <a class='dropdown-item' href='{$file_url}' target='_blank'><img src='" . site_url() . "assets/image_used/Metrix.svg' alt='View'> View </a>
+                                            <a class='dropdown-item' href='{$file_url}' target='_blank' rel='noopener noreferrer'><img src='" . site_url() . "assets/image_used/Metrix.svg' alt='View'> View </a>
                                             <a class='dropdown-item delete-image' href='javascript:void(0)' data-filename='{$filename}' data-company-id='{$company_id}'><img src='" . site_url() . "assets/image_used/Delete.svg' alt='Delete'> Delete </a>
                                         </div>
                                     </div>

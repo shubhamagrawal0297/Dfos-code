@@ -246,7 +246,7 @@ class FormViaFormWebController extends CI_Controller
                     $is_tblank = "";
                     if($value_f->is_enable_deep_link == 1 && $value_f->web_package):
                         $url = $value_f->web_package;
-                        $is_tblank = "target='_blank'";
+                        $is_tblank = "target='_blank' rel='noopener noreferrer'";
                     endif;
                     /*end*/
 

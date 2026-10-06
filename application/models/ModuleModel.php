@@ -1993,7 +1993,7 @@ Class ModuleModel extends CI_Model
                     
                     // $image_url = site_url()."uploads/module_image/".$value->info_attachment_file_path;
 
-                    $result[$key]->image_url = '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$value->info_attachment_file_path.'" target="_blank">View File</a>';
+                    $result[$key]->image_url = '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$value->info_attachment_file_path.'" target="_blank" rel="noopener noreferrer">View File</a>';
                 }
             }
             return $result;
