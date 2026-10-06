@@ -20,6 +20,8 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
     private const TARGET_DEPARTMENT_ID = 13;
     private const CLONE_TYPE = 'create_a_copy';
     private const SELECT_TYPE = 'with_question';
+    /** Hidden, same code as the workflow list. */
+    private const HIDDEN_WORKFLOW_STATUS = 8;
     private const MAX_MODULE_LIMIT = 5;
     private const LOG_FILE = 'npd_bulk_clone_619.log';
     private const DRY_RUN_LOG_FILE = 'npd_bulk_clone_619_dry_run.log';
@@ -160,7 +162,7 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
 
     private function loadSourceForms()
     {
-        $rows = $this->db->select('fvf_main_form_id, fvf_main_form_name, module_id, company_id, clone_remark, workflow_approve_status')
+        $rows = $this->db->select('fvf_main_form_id, fvf_main_form_name, module_id, company_id, clone_remark, workflow_approve_status, assigned_users, fvf_nc_users')
             ->from('form_via_form_main_forms')
             ->where_in('fvf_main_form_id', $this->sourceFormIds)
             ->where('module_id', self::SOURCE_MODULE_ID)
@@ -177,6 +179,8 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
                 'company_id' => (int) $row['company_id'],
                 'clone_remark' => (string) $row['clone_remark'],
                 'workflow_approve_status' => (string) $row['workflow_approve_status'],
+                'assigned_users' => $row['assigned_users'],
+                'fvf_nc_users' => $row['fvf_nc_users'],
             ];
         }
 
@@ -400,9 +404,7 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
                 'company_id' => (int) $form['company_id'],
                 'user_role' => (int) $this->session->userdata('is_user_logged_in')['USER_ROLE'],
                 'session_module_id' => self::SOURCE_MODULE_ID,
-                'form_overrides' => [
-                    'fvf_main_form_name' => $form['name'],
-                ],
+                'form_overrides' => $this->mainFormOverrides($form),
             ]);
 
             if ($this->db->trans_status() === false || empty($result['success'])) {
@@ -422,6 +424,21 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
             log_message('error', 'NPD bulk clone failed: ' . $e->getMessage());
             return $this->makeRow($module, $form, 'fail', 'Cloning failed. ' . $this->shortMessage($e->getMessage()), null);
         }
+    }
+
+    /**
+     * Applied only to the cloned main form, after cloneWorkflow's own cross-module clears.
+     * User-node users and NC users are put back from the source form. Status is Hidden (8).
+     * Secondary forms already keep their own assigned users inside cloneWorkflow.
+     */
+    private function mainFormOverrides(array $form)
+    {
+        return [
+            'fvf_main_form_name' => $form['name'],
+            'workflow_approve_status' => self::HIDDEN_WORKFLOW_STATUS,
+            'assigned_users' => $form['assigned_users'],
+            'fvf_nc_users' => $form['fvf_nc_users'],
+        ];
     }
 
     private function findExistingFormId($moduleId, $formName)
@@ -654,6 +671,8 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
         $html .= '<li>Destination scope: ' . $this->h($destinationScope) . '</li>';
         $html .= '<li>Clone type: Create a copy (' . self::CLONE_TYPE . '), With Questions (' . self::SELECT_TYPE . ')</li>';
         $html .= '<li>Cloned form name: same as module ' . self::SOURCE_MODULE_ID . '. The -Copy suffix from the modal is not used.</li>';
+        $html .= '<li>Workflow status on the cloned main form: Hidden (' . self::HIDDEN_WORKFLOW_STATUS . ').</li>';
+        $html .= '<li>User node and NC users: copied from the source form.</li>';
         $html .= '<li>Assign Part Code: copied from the source form on module ' . self::SOURCE_MODULE_ID . '.</li>';
         $html .= '<li>Eligible destination modules (department ' . self::TARGET_DEPARTMENT_ID . ', active, excluding ' . self::SOURCE_MODULE_ID . '): ' . count($targets['modules']) . '</li>';
         $html .= '<li>Planned: ' . (int) $counts['planned'] . ' | Success: ' . (int) $counts['success'] . ' | Skipped: ' . (int) $counts['skip'] . ' | Failed: ' . (int) $counts['fail'] . '</li>';
