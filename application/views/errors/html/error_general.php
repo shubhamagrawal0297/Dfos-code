@@ -1,5 +1,18 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
+
+$status = isset($status_code) ? (int) $status_code : 500;
+if ($status === 403) {
+    $plainMessage = strtolower(trim(strip_tags(isset($message) ? (string) $message : '')));
+    $isCsrf = (strpos($plainMessage, 'not allowed') !== false || strpos($plainMessage, 'csrf') !== false);
+    $errorCode = '403';
+    $errorTitle = $isCsrf ? 'Session expired' : 'Access denied';
+    $errorText = $isCsrf
+        ? 'Your session token is missing or no longer valid. Go back and submit the form again.'
+        : 'You do not have permission to open this page.';
+    include __DIR__ . '/error_card.php';
+    return;
+}
 ?><!DOCTYPE html>
 <html lang="en">
 <head>

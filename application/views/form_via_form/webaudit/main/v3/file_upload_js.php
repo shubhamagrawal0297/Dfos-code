@@ -839,8 +839,10 @@
                         $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI
                     }
                 } else if (callFrom == "saved_ans_attachment") { //For Saved Attachment (In Case of Saved as Draft)
+                    $(auditTempImageSelector + questionSelector).val(""); //@mitesh@28092026#clearSavedAnsAttachment - Same as realtime_ans_attachment; hidden name must empty or draft save re-posts the file
                     $(".view_attachment_" + questionSelector).remove();
                     $(".delete_saved_attachment_" + questionSelector).remove();
+                    $(answerFileSelector + questionSelector).val("");
                     if ($(answerFileSelector + questionSelector).attr("data-is-attachment-required") == 1) {
                         $(answerFileSelector + questionSelector).attr("required", true); //If attachment is deleted then based on attachment flag for required --- make it required
                         $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI
@@ -961,8 +963,10 @@
                                 $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI
                             }
                         } else if (callFrom == "saved_ans_attachment") { //For Saved Attachment (In Case of Saved as Draft)
+                            $(auditTempImageSelector + questionSelector).val(""); //@mitesh@28092026#clearSavedAnsAttachment
                             $(".view_attachment_" + questionSelector).remove();
                             $(".delete_saved_attachment_" + questionSelector).remove();
+                            $(answerFileSelector + questionSelector).val("");
                             if ($(answerFileSelector + questionSelector).attr("data-is-attachment-required") == 1) {
                                 $(answerFileSelector + questionSelector).attr("required", true); //If attachment is deleted then based on attachment flag for required --- make it required
                                 $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI

@@ -275,6 +275,7 @@ Class UserPersona extends CI_Model
             'admin/bot-api',
             'admin/data_api_builder',
             'admin/bot_api_builder',
+            'admin/bot_external_api/bot_runs',
             'admin/builder',
             'admin/pqcs/vendor-material',
             'admin/settings/manage-fvf-combined',

@@ -370,6 +370,46 @@
 	}
 </style>
 <script type="text/javascript">
+	function sidebarQueryHas(search, key) {
+		return new RegExp('(?:^|[?&])' + key + '=').test(search);
+	}
+
+	function markSidebarMenuActive(selector) {
+		var $link = $(selector).find('a.m-menu__link').first();
+		if (!$link.length || $link.hasClass('m-menu__item--active')) {
+			return;
+		}
+		$link.addClass('m-menu__item--active');
+		var img = $link.find('img');
+		var src = img.attr('src');
+		if (!src || src.indexOf('/new/') === -1) {
+			return;
+		}
+		img.attr('data-original-src', src);
+		img.attr('src', src.replace('/new/', '/new_white/'));
+	}
+
+	function highlightActivityDraftSidebar() {
+		var path = window.location.pathname;
+		var search = window.location.search || '';
+		var isDraftList = /(?:^|[?&])is_draft=1(?:&|$)/.test(search) && path.indexOf('/formviaform/main/auditedforms') !== -1;
+		var isDraftSection = path.indexOf('/formviaform/main/draft/section/list/') !== -1;
+		var isDraftForm = path.indexOf('/formviaform/main/formfields/') !== -1 && /(?:^|[?&])is_draft_audit=1(?:&|$)/.test(search);
+		if (isDraftList || isDraftSection || isDraftForm) {
+			markSidebarMenuActive('.fvfdraft-menu');
+			return;
+		}
+		if (sidebarQueryHas(search, 'is_screen') || sidebarQueryHas(search, 'redirect') || sidebarQueryHas(search, 'screentype')) {
+			return;
+		}
+		var isActivityList = path.indexOf('/formviaform/main/auditedforms') !== -1;
+		var isActivityDetail = path.indexOf('/formviaform/main/auditedform/list/detail/') !== -1
+			|| path.indexOf('/formviaform/main/auditedform/detail/new/') !== -1;
+		if (isActivityList || isActivityDetail) {
+			markSidebarMenuActive('.fvfactivity-menu');
+		}
+	}
+
 	$(function() {
 
 		//@kiran@18082025#sidebardesign - Change the image source on hover for sidebar menu items (excluding submenus)
@@ -424,6 +464,7 @@
 				$(this).closest("li").addClass("m-menu__item--active");
 			}
 		});
+		highlightActivityDraftSidebar();
 
 		// Start@mitesh@22042024#scoring_in_hidden_question
 		$(".number-input").keypress(function (e)

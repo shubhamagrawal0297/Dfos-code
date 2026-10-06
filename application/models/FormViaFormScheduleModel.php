@@ -117,6 +117,7 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->where("DATE(created_at) BETWEEN '".$array_arg['schedule_startdate']."' AND '".$array_arg['schedule_enddate']."'");
         $this->db->where('fvf_main_form_id',$array_arg['fvf_main_form_id']);
         $this->db->where("fvf_schedule_id",$array_arg['fvf_schedule_id']);
+        $this->whereScheduleCountedAudit();
         $res = $this->db->get("form_via_form_main_audits");
         if ($res->num_rows() > 0){
             return $res->row();
@@ -143,6 +144,7 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->where('fvf_main_form_id',$array_arg['fvf_main_form_id']);
         $this->db->where("fvf_schedule_id",$array_arg['fvf_schedule_id']);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
+        $this->whereScheduleCountedAudit();
         $res = $this->db->get("form_via_form_main_audits");
         if ($res->num_rows() > 0){
             return (string)count($res->result());
@@ -264,18 +266,13 @@ Class FormViaFormScheduleModel extends CI_Model
         if($offset){
             $this->db->limit(50, $offset);
         }
+        $this->applyScheduleOrder('fs');
         $res = $this->db->get();
 
         if(!$res->num_rows() > 0){
             return array();
         }
 
-        //@mitesh@29102025#ScheduleReorder
-        $this->db->order_by('CASE WHEN fs.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
-        $this->db->order_by('fs.schedule_order_no', 'ASC');
-        $this->db->order_by('fs.fvf_schedule_id', 'DESC');
-
-        
         $result = $res->result();
 
         $data = array();
@@ -659,13 +656,7 @@ Class FormViaFormScheduleModel extends CI_Model
 
         $this->db->where("FIND_IN_SET(".$user_id.",sdinter.user_id) !=",0);
 
-        //@mitesh@29102025#ScheduleReorder
-        // $this->db->order_by('sd.schedule_order_no','asc');
-        // $this->db->order_by('sd.fvf_schedule_id','desc');
-
-        $this->db->order_by('CASE WHEN sd.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
-        $this->db->order_by('sd.schedule_order_no', 'ASC');
-        $this->db->order_by('sd.fvf_schedule_id', 'DESC');
+        $this->applyScheduleOrder('sd');
 
 
         // Shift time based condition
@@ -726,13 +717,13 @@ Class FormViaFormScheduleModel extends CI_Model
             //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
             $this->db->group_start();
             $this->db->where("(sdinter.audit_id = 0 OR sdinter.audit_id IS NULL)");
-            $this->db->or_where("sdinter.audit_id IS NOT NULL AND sdinter.audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE is_draft_save = 1 AND deleted_at = '0000-00-00 00:00:00')");
+            $this->db->or_where("sdinter.audit_id IS NOT NULL AND sdinter.audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE is_draft_save = 1 AND deleted_at = '0000-00-00 00:00:00' AND (is_schedule_audit IS NULL OR is_schedule_audit = 1))"); //@mitesh@05102026#ScheduleVsNormalAudit
             $this->db->group_end();
             //end@kiran
         endif;
         if($filter_status == 2): 
             $this->db->where("sdinter.audit_id > ",0);
-            $this->db->where("sdinter.audit_id NOT IN (SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE is_draft_save = 1 AND deleted_at = '0000-00-00 00:00:00')"); //@kiran@03062026 - Show only completed audit schedules
+            $this->db->where("sdinter.audit_id NOT IN (SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE is_draft_save = 1 AND deleted_at = '0000-00-00 00:00:00' AND (is_schedule_audit IS NULL OR is_schedule_audit = 1))"); //@kiran@03062026 - Show only completed audit schedules //@mitesh@05102026#ScheduleVsNormalAudit
         endif;
         if($offset !==''):
             $this->db->limit(50, $offset);
@@ -855,11 +846,12 @@ Class FormViaFormScheduleModel extends CI_Model
 
             //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
             if($scheduledata->audit_id){
-                $auditData = $this->db->select('fvf_main_audit_id, is_draft_save')
-                    ->from('form_via_form_main_audits')
-                    ->where('fvf_schedule_interval_id' , $scheduledata->id)
-                    ->where('deleted_at', '0000-00-00 00:00:00')
-                    ->order_by('fvf_main_audit_id', 'DESC')
+                $this->db->select('fvf_main_audit_id, is_draft_save');
+                $this->db->from('form_via_form_main_audits');
+                $this->db->where('fvf_schedule_interval_id' , $scheduledata->id);
+                $this->db->where('deleted_at', '0000-00-00 00:00:00');
+                $this->whereScheduleCountedAudit();
+                $auditData = $this->db->order_by('fvf_main_audit_id', 'DESC')
                     ->limit(1)
                     ->get()
                     ->row();
@@ -951,13 +943,7 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->where("fs.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fm.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fs.module_id",$arg['module_id']);
-        //@mitesh@29102025#ScheduleReorder
-        // $this->db->order_by("fs.schedule_order_no",'asc');
-        // $this->db->order_by("fs.fvf_schedule_id",'desc');
-
-        $this->db->order_by('CASE WHEN fs.schedule_order_no IS NULL THEN 1 ELSE 0 END', 'ASC', FALSE);
-        $this->db->order_by('fs.schedule_order_no', 'ASC');
-        $this->db->order_by('fs.fvf_schedule_id', 'DESC');
+        $this->applyScheduleOrder('fs');
 
 
         // @maulik@28012025 ## frequency_filter
@@ -1025,6 +1011,8 @@ Class FormViaFormScheduleModel extends CI_Model
             $value->is_allow_once_name = $value->is_allow_once ? "Yes" : "No";
             $value->is_not_planned = $value->is_not_planned ? "Yes" : "No";
 
+            $value->fvf_schedule_frequency_days = htmlspecialchars((string)$value->fvf_schedule_frequency_days, ENT_QUOTES, 'UTF-8');
+            $value->fvf_schedule_frequency_daily = htmlspecialchars((string)$value->fvf_schedule_frequency_daily, ENT_QUOTES, 'UTF-8');
             $value->fvf_schedule_frequency_name = $value->fvf_schedule_frequency == 'Custom' ? $value->fvf_schedule_frequency." - (".$value->fvf_schedule_frequency_days." Days)" : $value->fvf_schedule_frequency;
             
             //@kiran@10112025#scheduledayselection - 397874
@@ -1088,7 +1076,7 @@ Class FormViaFormScheduleModel extends CI_Model
                     if($scheduledata->is_allow_once):
                         $audit_userin = " user_id IN (".$userid.")";
                     endif;
-                    $checkaudit = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_schedule_id = ".$scheduledata->fvf_schedule_id." AND ".$audit_userin." AND deleted_at = '0000-00-00 00:00:00' AND (DATE(created_at) BETWEEN '".$array_new->start_date."' AND '".$array_new->end_date."')");
+                    $checkaudit = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_schedule_id = ".$scheduledata->fvf_schedule_id." AND ".$audit_userin." AND deleted_at = '0000-00-00 00:00:00' AND (is_schedule_audit IS NULL OR is_schedule_audit = 1) AND (DATE(created_at) BETWEEN '".$array_new->start_date."' AND '".$array_new->end_date."')");
                     $audit_id = $checkaudit->num_rows() > 0 ? $checkaudit->row()->fvf_main_audit_id : NULL;
                 endif;
 
@@ -1142,7 +1130,7 @@ Class FormViaFormScheduleModel extends CI_Model
                     if($scheduledata->is_allow_once):
                         $audit_userin = " user_id IN (".$userid.")";
                     endif;
-                    $checkaudit = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_schedule_id = ".$scheduledata->fvf_schedule_id." AND ".$audit_userin." AND deleted_at = '0000-00-00 00:00:00' AND (DATE(created_at) BETWEEN '".$array_new->start_date."' AND '".$array_new->end_date."')");
+                    $checkaudit = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_schedule_id = ".$scheduledata->fvf_schedule_id." AND ".$audit_userin." AND deleted_at = '0000-00-00 00:00:00' AND (is_schedule_audit IS NULL OR is_schedule_audit = 1) AND (DATE(created_at) BETWEEN '".$array_new->start_date."' AND '".$array_new->end_date."')");
                     $audit_id = $checkaudit->num_rows() > 0 ? $checkaudit->row()->fvf_main_audit_id : NULL;
                 endif;
                 $insert_ar = array(
@@ -1419,6 +1407,50 @@ Class FormViaFormScheduleModel extends CI_Model
         return count($numbers) ? implode(',', $numbers) : null;
     }
     //end@kiran@05112025
+
+    /**
+     * My Forms sends is_schedule_audit=0. Web requests with no schedule id are also normal audits.
+     * Mobile clients that omit the flag still auto-link to today's schedule.
+     */
+    public function shouldStoreAsNormalAudit($postedFlag, $postedScheduleId, $platformType)
+    {
+        if ((string) $postedFlag === '0') {
+            return true;
+        }
+        $hasSchedule = !empty($postedScheduleId) && (int) $postedScheduleId !== 0;
+        if ((string) $platformType === '1' && !$hasSchedule && (string) $postedFlag !== '1') {
+            return true;
+        }
+        return false;
+    }
+
+    public function scheduleFlagFromStoredAudit($auditRow)
+    {
+        if (!$auditRow || empty($auditRow->fvf_schedule_id)) {
+            return 0;
+        }
+        if (!isset($auditRow->is_schedule_audit) || $auditRow->is_schedule_audit === null || $auditRow->is_schedule_audit === '') {
+            return 1;
+        }
+        return (int) $auditRow->is_schedule_audit === 1 ? 1 : 0;
+    }
+
+    private function whereScheduleCountedAudit()
+    {
+        $this->db->where('(is_schedule_audit IS NULL OR is_schedule_audit = 1)', null, false);
+    }
+
+    private function applyScheduleOrder($alias)
+    {
+        if ($alias !== 'fs' && $alias !== 'sd') {
+            return;
+        }
+
+        $column = $alias . '.schedule_order_no';
+        $this->db->order_by('CASE WHEN ' . $column . ' IS NULL OR ' . $column . ' = 0 THEN 1 ELSE 0 END', 'ASC', FALSE);
+        $this->db->order_by($column, 'ASC');
+        $this->db->order_by($alias . '.fvf_schedule_id', 'DESC');
+    }
 
 }
 

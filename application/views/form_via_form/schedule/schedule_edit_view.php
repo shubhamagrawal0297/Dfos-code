@@ -17,7 +17,7 @@
                    <label style="width:100%;text-align: left;" class="form-label"><strong>Id : </strong><?=$edit_data->fvf_schedule_id;?></label>
                     <label style="width:100%;text-align: left;" class="form-label"><strong>Frequency : </strong><?=$edit_data->fvf_schedule_frequency;?></label>
                     <?php if($edit_data->fvf_schedule_frequency == 'Custom'):?>
-                    <label style="width:100%;text-align: left;" class="form-label"><strong>Frequency Days: </strong><?=$edit_data->fvf_schedule_frequency_days;?></label>
+                    <label style="width:100%;text-align: left;" class="form-label"><strong>Frequency Days: </strong><?= htmlspecialchars((string)$edit_data->fvf_schedule_frequency_days, ENT_QUOTES, 'UTF-8'); ?></label>
                     <?php endif;?>
                     <label style="width:100%;text-align: left;" class="form-label"><strong>Start-date : </strong><?=$edit_data->fvf_schedule_startdate;?></label>
                     <label style="width:100%;text-align: left;" class="form-label"><strong>End-date : </strong><?=$edit_data->fvf_schedule_enddate;?></label>

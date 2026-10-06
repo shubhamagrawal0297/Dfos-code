@@ -46,6 +46,9 @@ class UrlAccessModel extends CI_Model
             $this->validateModuleSelected();
         }
 
+        //@kiran@30092026 - Deleted module must not open from a direct URL
+        $this->denyDeletedModuleAccess($arg);
+
         switch ($this->user_role) {
 
             case self::ROLE_COMPANY_ADMIN:
@@ -74,6 +77,30 @@ class UrlAccessModel extends CI_Model
                 // For any other role, deny access
                 $this->redirectToDashboard();
         }
+    }
+
+    //@kiran@30092026 - Deleted module must not open from a direct URL
+    private function denyDeletedModuleAccess($arg)
+    {
+        if (!is_array($arg) || empty($arg['module_id'])) {
+            return;
+        }
+
+        $module = $this->Sitefunction->fetchDataSingleRow(
+            'modules',
+            array(
+                'module_id' => $arg['module_id'],
+                'deleted_at' => '0000-00-00 00:00:00'
+            ),
+            'module_id'
+        );
+        if ($module) {
+            return;
+        }
+
+        $this->session->set_flashdata('error', 'This module is no longer available.');
+        redirect('admin/module/list/new', 'refresh');
+        exit;
     }
 
     //@kiran@26112024#brokenaccesscontrol
@@ -129,6 +156,15 @@ class UrlAccessModel extends CI_Model
         //7=IT Admin
         if ($this->module_id) {
             $this->redirectToDashboard();
+        }
+        $this->checkRoleBasedAccess($allowed_roles);
+    }
+
+    //@mitesh@02092026#UserTaskActivityTransfer - home sidebar, no module selection required
+    public function canAccessTaskTransfer($allowed_roles = array(2))
+    {
+        if ($this->module_id) {
+            $this->User->setSessionModuleId($this->user_id, null);
         }
         $this->checkRoleBasedAccess($allowed_roles);
     }
@@ -284,7 +320,7 @@ class UrlAccessModel extends CI_Model
         $this->load->model('FormViaFormMainModel');
 
         // 1️⃣ Get requested form
-        $form = $this->db->select('fvf_main_form_id,linked_main_form,clone_reference_id')
+        $form = $this->db->select('fvf_main_form_id,linked_main_form,clone_reference_id,company_id,deleted_at')
             ->where('fvf_main_form_id', (int)$form_id)
             ->limit(1)
             ->get('form_via_form_main_forms')
@@ -294,6 +330,8 @@ class UrlAccessModel extends CI_Model
             exit;
         }
 
+        $this->redirectSoftDeletedWorkflow($form);
+
         // 2️⃣ Determine main form ID
         if($form->clone_reference_id){
             $main_form_id = $form->clone_reference_id;
@@ -301,6 +339,15 @@ class UrlAccessModel extends CI_Model
             $main_form_id = $form->linked_main_form;
         }else{
             $main_form_id = $form->fvf_main_form_id;
+        }
+
+        if ((int)$main_form_id !== (int)$form->fvf_main_form_id) {
+            $mainForm = $this->db->select('company_id,deleted_at')
+                ->where('fvf_main_form_id', (int)$main_form_id)
+                ->limit(1)
+                ->get('form_via_form_main_forms')
+                ->row();
+            $this->redirectSoftDeletedWorkflow($mainForm);
         }
 
         // 3️⃣ Build permission array (same as listing)
@@ -331,6 +378,32 @@ class UrlAccessModel extends CI_Model
         }
 
         return $form;
+    }
+
+    private function redirectSoftDeletedWorkflow($form)
+    {
+        if (!$this->isSoftDeletedWorkflow($form)) {
+            return;
+        }
+
+        $companyData = $this->session->userdata('company_data');
+        $companyId = is_array($companyData) ? ($companyData['company_id'] ?? 0) : 0;
+        if ((int)$form->company_id !== (int)$companyId) {
+            return;
+        }
+
+        $this->session->set_flashdata('error', 'This workflow is no longer accessible.');
+        redirect('admin/formviaform/gui/flow');
+    }
+
+    private function isSoftDeletedWorkflow($form)
+    {
+        if (!$form || !isset($form->deleted_at)) {
+            return false;
+        }
+
+        $deletedAt = (string)$form->deleted_at;
+        return $deletedAt !== '' && $deletedAt !== '0000-00-00 00:00:00';
     }
 
     /**

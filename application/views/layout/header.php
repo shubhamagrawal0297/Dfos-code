@@ -30,7 +30,7 @@ $name_logo = $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
 
 // echo '<pre>';print_r($liveModuleStatusData);exit;
-$dashboard_defualt_url = site_url('admin/dashboard/') . ((isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : '') . '?clear=1';
+$dashboard_defualt_url = site_url('admin/dashboard/') . ((isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? 'new' : '') . '?clear=1';
 if(isset($user_role) && $user_role == 1){
 	$dashboard_defualt_url = site_url('admin/company/list');
 }

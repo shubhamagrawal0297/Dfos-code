@@ -1115,8 +1115,24 @@
     margin-bottom: 12px;
 }
 
-.sf-user-select-card__head > label.clone-text {
+.sf-user-modal .sf-user-assign-form .sf-user-select-card__head > label.clone-text {
     margin-bottom: 0;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+.sf-user-select-error {
+    display: none;
+    margin-top: 8px;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sf-user-select-card.is-invalid {
+    border-color: #f87171;
 }
 
 .sf-user-filter-card.is-select2-open {

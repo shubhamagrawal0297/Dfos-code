@@ -269,7 +269,7 @@
                 <div class="form-group">
                     <label>User modules</label>
                     <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" id="user_modules_create" multiple>
-                        <option value="">Select Module</option>
+                        <option value="" disabled>Select Module</option>
                         <?php $selected_modules = $user_data->user_modules ?? array(); ?>
                         <?php foreach ($module_list as $module) : ?>
                             <option value="<?= $module->module_id; ?>" <?=(is_array($selected_modules) && in_array($module->module_id, $selected_modules)) ? 'selected' : ''; ?>><?= $module->module_name; ?></option>
@@ -505,8 +505,10 @@
     $("#checkAllModules_create").click(function() {
         var isChecked = $(this).prop('checked');
         if (isChecked) {
-            // Select all modules when "Select All" is checked
-            $("#user_modules_create > option").prop("selected", "selected");
+            // Select real modules only. Skip the empty placeholder option.
+            $("#user_modules_create > option").each(function() {
+                $(this).prop("selected", $(this).val() !== "");
+            });
         } else {
             if (initiallySelectedModules.length === 0) {
                 // If initiallySelectedModules is empty, unselect everything
