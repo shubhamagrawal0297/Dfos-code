@@ -7,6 +7,8 @@
  *
  * URL: admin/formviaform/form/bulk-clone-npd
  * Dry run (default): ?dry_run=1
+ * Dry run one destination: ?dry_run=1&module_id=123
+ * Apply one destination: ?confirm=1&module_id=123
  * Apply one module: ?confirm=1&module_limit=1
  * Continue: ?confirm=1&module_limit=1&after_module_id={last module id}
  *
@@ -99,11 +101,16 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
             $moduleLimit = self::MAX_MODULE_LIMIT;
         }
 
+        $onlyModuleId = (int) $this->input->get('module_id');
+        if ($onlyModuleId < 1) {
+            $onlyModuleId = (int) $this->input->get('only_module_id');
+        }
+
         return [
             'dry_run' => $dryRun,
             'module_limit' => $moduleLimit,
             'after_module_id' => max(0, (int) $this->input->get('after_module_id')),
-            'only_module_id' => max(0, (int) $this->input->get('only_module_id')),
+            'only_module_id' => max(0, $onlyModuleId),
         ];
     }
 
@@ -634,12 +641,17 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
             'after_module_id' => $lastModuleId,
         ];
         if ($request['only_module_id'] > 0) {
-            $nextQuery['only_module_id'] = $request['only_module_id'];
+            $nextQuery['module_id'] = $request['only_module_id'];
         }
+
+        $destinationScope = $request['only_module_id'] > 0
+            ? 'module ' . (int) $request['only_module_id'] . ' only'
+            : 'all eligible department ' . self::TARGET_DEPARTMENT_ID . ' modules';
 
         $html = '<p><b>' . $this->h($mode) . '</b></p>';
         $html .= '<ul>';
         $html .= '<li>Source module: ' . self::SOURCE_MODULE_ID . ' - ' . $this->h($source['module_name']) . '</li>';
+        $html .= '<li>Destination scope: ' . $this->h($destinationScope) . '</li>';
         $html .= '<li>Clone type: Create a copy (' . self::CLONE_TYPE . '), With Questions (' . self::SELECT_TYPE . ')</li>';
         $html .= '<li>Cloned form name: same as module ' . self::SOURCE_MODULE_ID . '. The -Copy suffix from the modal is not used.</li>';
         $html .= '<li>Assign Part Code: copied from the source form on module ' . self::SOURCE_MODULE_ID . '.</li>';
@@ -651,9 +663,12 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
         if ($dryRun) {
             $confirmQuery = ['confirm' => 1, 'module_limit' => 1];
             if ($request['only_module_id'] > 0) {
-                $confirmQuery['only_module_id'] = $request['only_module_id'];
+                $confirmQuery['module_id'] = $request['only_module_id'];
             }
-            $html .= '<p>First real clone (one module, six forms):<br><a href="' . $this->h($this->pageUrl($confirmQuery)) . '">' . $this->h($this->pageUrl($confirmQuery)) . '</a></p>';
+            $confirmLabel = $request['only_module_id'] > 0
+                ? 'Clone into module ' . (int) $request['only_module_id'] . ' only'
+                : 'First real clone (one module, six forms)';
+            $html .= '<p>' . $this->h($confirmLabel) . ':<br><a href="' . $this->h($this->pageUrl($confirmQuery)) . '">' . $this->h($this->pageUrl($confirmQuery)) . '</a></p>';
             $html .= '<p>Run only one confirm URL at a time. If the page times out, open the same URL again. Names already cloned are skipped.</p>';
             return $html;
         }
