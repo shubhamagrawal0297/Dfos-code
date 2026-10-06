@@ -393,6 +393,9 @@ class Form_audit_model extends CI_Model
         );
 
         /* Base Conditions */
+        if (isset($arg->only_audit_id) && (int) $arg->only_audit_id > 0) {
+            $this->db->where('a.fvf_main_audit_id', (int) $arg->only_audit_id);
+        }
         $this->db->where("a.module_id", $arg->module_id);
         $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
         $this->db->where("a.nc_id", NULL);
@@ -485,6 +488,7 @@ class Form_audit_model extends CI_Model
                         f.is_section_wise_audit = 1
                         AND COALESCE(a.fvf_schedule_id, '') != ''
                         AND a.fvf_schedule_id != 0
+                        AND (a.is_schedule_audit IS NULL OR a.is_schedule_audit = 1)
                     THEN
                         FIND_IN_SET(
                             {$arg->user_id},

@@ -422,15 +422,19 @@
             $modal.appendTo("body");
         }
         $modal.modal("show");
+        var postData = {fvf_main_audit_id: fvf_main_audit_id};
+        postData['<?= $this->security->get_csrf_token_name(); ?>'] = '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             url: site_url+"admin/form_via_form/FormViaFormReportController/getAuditQRcodeModal",
             method:'POST',
-            data:{
-                fvf_main_audit_id:fvf_main_audit_id,
-                csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
-            },
+            data: postData,
             success:function(response){
                 $modal.find(".qr-preview-modal__body").html(response);
+            },
+            error:function(){
+                $modal.find(".qr-preview-modal__body").html(
+                    '<div class="qr-preview-modal__loading">Unable to load QR code.</div>'
+                );
             }
         });
     }
