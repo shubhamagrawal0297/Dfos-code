@@ -312,6 +312,19 @@ $ackToggleText = function ($text) {
         box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12) !important;
         outline: none !important;
     }
+    .add-acknowledgement-card .form-control.is-invalid-custom,
+    .add-acknowledgement-card .form-control.is-invalid-custom:focus {
+        border-color: #EF4444 !important;
+        box-shadow: none !important;
+    }
+    .add-acknowledgement-card label.ack-field-error {
+        display: block !important;
+        color: #EF4444 !important;
+        font-size: 12px !important;
+        font-weight: 400 !important;
+        line-height: 1.4 !important;
+        margin: 4px 0 0 !important;
+    }
     .add-acknowledgement-card .btn-success {
         background-color: #5670F1 !important;
         border: none !important;
@@ -625,7 +638,7 @@ $ackToggleText = function ($text) {
 
             <div class="m-portlet m-portlet--tab add-acknowledgement-card">
                 <?php $this->load->view("layout/flash_messages"); ?>
-                <form class="m-login__form m-form" id="userAcknowledgementForm" action="<?= site_url(); ?>admin/user/acknowledgement/add" method="post">
+                <form class="m-login__form m-form" id="userAcknowledgementForm" action="<?= site_url(); ?>admin/user/acknowledgement/add" method="post" novalidate>
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <?php if ($is_edit) { ?>
                     <input type="hidden" name="acknowledgement_id" value="<?= (int) $acknowledgement_id; ?>">
@@ -638,19 +651,19 @@ $ackToggleText = function ($text) {
                                         <label>Consent Title <span class="required-star">*</span></label>
                                         <span class="ack-char-count" data-ack-counter="acknowlegment_title"><?= strlen($form_title); ?> / <?= $ackTitleMax; ?></span>
                                     </div>
-                                    <input class="form-control m-input" type="text" placeholder="Consent title" name="acknowlegment_title" maxlength="<?= $ackTitleMax; ?>" value="<?= htmlspecialchars($form_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Consent title is required.">
+                                    <input class="form-control m-input" type="text" placeholder="Consent title" name="acknowlegment_title" maxlength="<?= $ackTitleMax; ?>" value="<?= htmlspecialchars($form_title, ENT_QUOTES, 'UTF-8'); ?>">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>Checkbox Title <span class="required-star">*</span></label>
-                                    <input class="form-control m-input" type="text" placeholder="Checkbox title" name="acknowlegment_checkbox_title" maxlength="<?= $ackCheckboxMax; ?>" value="<?= htmlspecialchars($form_checkbox_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Checkbox title is required.">
+                                    <input class="form-control m-input" type="text" placeholder="Checkbox title" name="acknowlegment_checkbox_title" maxlength="<?= $ackCheckboxMax; ?>" value="<?= htmlspecialchars($form_checkbox_title, ENT_QUOTES, 'UTF-8'); ?>">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>Consent Description <span class="required-star">*</span></label>
-                                    <textarea class="form-control m-input" name="acknowlegment_description" rows="4" maxlength="<?= $ackDescriptionMax; ?>" placeholder="Consent description" required ><?= htmlspecialchars($form_description, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                                    <textarea class="form-control m-input" name="acknowlegment_description" rows="4" maxlength="<?= $ackDescriptionMax; ?>" placeholder="Consent description"><?= htmlspecialchars($form_description, ENT_QUOTES, 'UTF-8'); ?></textarea>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -659,7 +672,7 @@ $ackToggleText = function ($text) {
                                         <label>Button Title <span class="required-star">*</span></label>
                                         <span class="ack-char-count" data-ack-counter="acknowlegment_button_title"><?= strlen($form_button_title); ?> / <?= $ackButtonMax; ?></span>
                                     </div>
-                                    <input class="form-control m-input" type="text" placeholder="Button title" name="acknowlegment_button_title" maxlength="<?= $ackButtonMax; ?>" value="<?= htmlspecialchars($form_button_title, ENT_QUOTES, 'UTF-8'); ?>" required pattern=".*\S.*" title="Button title is required.">
+                                    <input class="form-control m-input" type="text" placeholder="Button title" name="acknowlegment_button_title" maxlength="<?= $ackButtonMax; ?>" value="<?= htmlspecialchars($form_button_title, ENT_QUOTES, 'UTF-8'); ?>">
                                 </div>
                             </div>
                         </div>
@@ -787,16 +800,6 @@ $ackToggleText = function ($text) {
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
     $(document).ready(function(){
-        function getAckRequiredFieldMessage(fieldName) {
-            var messages = {
-                acknowlegment_title: 'Consent title is required.',
-                acknowlegment_description: 'Consent description is required.',
-                acknowlegment_checkbox_title: 'Checkbox title is required.',
-                acknowlegment_button_title: 'Button title is required.'
-            };
-            return messages[fieldName] || 'This field is required.';
-        }
-
         function getAckLengthMessage(fieldName, maxLength) {
             var messages = {
                 acknowlegment_title: 'Consent title cannot exceed ' + maxLength + ' characters.',
@@ -821,56 +824,73 @@ $ackToggleText = function ($text) {
             $counter.text(currentLength + ' / ' + maxLength);
         }
 
-        function markAckRequiredField(input) {
-            var trimmedValue = $.trim($(input).val() || '');
-            $(input).val(trimmedValue);
-            updateAckCharCounter(input);
-            if (trimmedValue === '') {
-                input.setCustomValidity(getAckRequiredFieldMessage(input.name));
-                return false;
-            }
-            var maxLength = parseInt(input.getAttribute('maxlength'), 10);
-            if (!isNaN(maxLength) && trimmedValue.length > maxLength) {
-                input.setCustomValidity(getAckLengthMessage(input.name, maxLength));
-                return false;
-            }
-            input.setCustomValidity('');
-            return true;
+        function trimAckFieldValue(value) {
+            return $.trim(value || '');
         }
 
-        function validateAckRequiredForm(form) {
-            var requiredNames = [
-                'acknowlegment_title',
-                'acknowlegment_description',
-                'acknowlegment_checkbox_title',
-                'acknowlegment_button_title'
-            ];
-            var firstInvalid = null;
-            var i;
-            for (i = 0; i < requiredNames.length; i++) {
-                var input = form.elements[requiredNames[i]];
-                if (!input) {
-                    continue;
+        $('#userAcknowledgementForm').validate({
+            rules: {
+                acknowlegment_title: {
+                    required: true,
+                    maxlength: <?= (int) $ackTitleMax; ?>,
+                    normalizer: trimAckFieldValue
+                },
+                acknowlegment_description: {
+                    required: true,
+                    maxlength: <?= (int) $ackDescriptionMax; ?>,
+                    normalizer: trimAckFieldValue
+                },
+                acknowlegment_checkbox_title: {
+                    required: true,
+                    maxlength: <?= (int) $ackCheckboxMax; ?>,
+                    normalizer: trimAckFieldValue
+                },
+                acknowlegment_button_title: {
+                    required: true,
+                    maxlength: <?= (int) $ackButtonMax; ?>,
+                    normalizer: trimAckFieldValue
                 }
-                if (!markAckRequiredField(input) && firstInvalid === null) {
-                    firstInvalid = input;
+            },
+            messages: {
+                acknowlegment_title: {
+                    required: 'Consent title is required.',
+                    maxlength: getAckLengthMessage('acknowlegment_title', <?= (int) $ackTitleMax; ?>)
+                },
+                acknowlegment_description: {
+                    required: 'Consent description is required.',
+                    maxlength: getAckLengthMessage('acknowlegment_description', <?= (int) $ackDescriptionMax; ?>)
+                },
+                acknowlegment_checkbox_title: {
+                    required: 'Checkbox title is required.',
+                    maxlength: getAckLengthMessage('acknowlegment_checkbox_title', <?= (int) $ackCheckboxMax; ?>)
+                },
+                acknowlegment_button_title: {
+                    required: 'Button title is required.',
+                    maxlength: getAckLengthMessage('acknowlegment_button_title', <?= (int) $ackButtonMax; ?>)
                 }
+            },
+            errorElement: 'label',
+            errorClass: 'ack-field-error',
+            errorPlacement: function(error, element) {
+                error.insertAfter(element);
+            },
+            highlight: function(element) {
+                $(element).addClass('is-invalid-custom');
+            },
+            unhighlight: function(element) {
+                $(element).removeClass('is-invalid-custom');
+            },
+            submitHandler: function(form) {
+                $(form).find('[name="acknowlegment_title"], [name="acknowlegment_description"], [name="acknowlegment_checkbox_title"], [name="acknowlegment_button_title"]').each(function() {
+                    this.value = trimAckFieldValue(this.value);
+                    updateAckCharCounter(this);
+                });
+                form.submit();
             }
-            if (firstInvalid !== null) {
-                firstInvalid.reportValidity();
-                return false;
-            }
-            return true;
-        }
+        });
 
         $('#userAcknowledgementForm').on('input', 'input, textarea', function() {
-            this.setCustomValidity('');
             updateAckCharCounter(this);
-        });
-        $('#userAcknowledgementForm').on('submit', function(event) {
-            if (!validateAckRequiredForm(this)) {
-                event.preventDefault();
-            }
         });
         $('#userAcknowledgementForm').find('[name="acknowlegment_title"], [name="acknowlegment_button_title"]').each(function() {
             updateAckCharCounter(this);
