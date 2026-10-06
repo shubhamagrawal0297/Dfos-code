@@ -1,15 +1,7 @@
 <?php
 // @maulik@11092024##botapinewmenu
 $nameLabel = "BOT";
-if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-    $burl = "https://qabot.dfos.co:8080/";
-} else {
-    if($_SERVER['HTTP_HOST'] == HERO_URL){
-        $burl = "https://dfosreport.heromotocorp.com:8080/";
-    } else {
-        $burl = "https://bot.dfos.co:8080/";
-    }
-}
+$burl = external_bot_airflow_base_url();
 $isBotEdit = isset($edit_data) && !empty($edit_data);
 
 if (!function_exists('formatBotApiDateTime')) {
@@ -726,7 +718,6 @@ if (!function_exists('botRunStatusBadge')) {
                                     <a title="Deployed" class="dropdown-item deployed" rel="<?=$value->dag_run_id;?>"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="Deployed" class="ml-0"> Deploy </a>
                                     <?php } ?>
                                     <?php //if($value->user_id == $this->user_id) { ?>
-                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_api_builder?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
                                     <a title="History" href="javascript:void(0)" class="dropdown-item bot-history" data-bot-id="<?= (int) $value->id; ?>" data-bot-name="<?= htmlspecialchars($fileName, ENT_QUOTES, 'UTF-8'); ?>"><img src="<?= site_url(); ?>assets/image_used/calendar-edit.svg" alt="History" class="ml-0"> History </a>
                                     <?php //} ?>
                                     <?php if( (int) $value->run_status >= 1 ) { ?>
