@@ -5805,6 +5805,28 @@ class FormViaFormMainQuestionController extends CI_Controller
         }
     }
 
+    //@mitesh@06102026#PqcsPfdImageUploaded - draft audit can still have the process flow image
+    private function pqcsProcessFlowDiagramImageExists($auditId)
+    {
+        $auditId = (int) $auditId;
+        if ($auditId <= 0) {
+            return false;
+        }
+
+        $row = $this->db->query("
+            SELECT a.fvf_main_audit_id
+            FROM form_via_form_main_audit_answers a
+            WHERE a.fvf_main_audit_id = {$auditId}
+              AND a.deleted_at = '0000-00-00 00:00:00'
+              AND a.fvf_section_name = 'PROCESS FLOW DIAGRAM'
+              AND a.answer_image IS NOT NULL
+              AND TRIM(a.answer_image) != ''
+            LIMIT 1
+        ")->row();
+
+        return !empty($row);
+    }
+
     ##Code by Mitesh Panchal 08 April 2024
     function uploadExcel($formId)
     {
@@ -6008,7 +6030,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         if($pqcs1MainFormId)
         {
             $checkAudited = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $pqcs1MainFormId, 'deleted_at' => '0000-00-00 00:00:00'), "fvf_main_audit_id,is_draft_save")[0] ?? false;
-            if($checkAudited && $checkAudited->is_draft_save == 1)
+            if($checkAudited && $checkAudited->is_draft_save == 1 && !$this->pqcsProcessFlowDiagramImageExists($checkAudited->fvf_main_audit_id))
             {
                 $data['processFlowDiagramUploaded'] = false;
                 $informationForm = $pqcs1MainForm;
@@ -6542,7 +6564,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             if($pqcs1MainFormId)
             {
                 $checkAudited = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $pqcs1MainFormId, 'deleted_at' => '0000-00-00 00:00:00'), "fvf_main_audit_id,is_draft_save")[0] ?? false;
-                if($checkAudited && $checkAudited->is_draft_save == 1)
+                if($checkAudited && $checkAudited->is_draft_save == 1 && !$this->pqcsProcessFlowDiagramImageExists($checkAudited->fvf_main_audit_id))
                 {
                     $errorMessage = 'Error: Please upload the Process Flow Diagram in PQCS1 first';
                     $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
@@ -9773,7 +9795,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
 
-            if ($workflowApproveStatus->workflow_approve_status != 1 && $workflowApproveStatus->workflow_approve_status != 2) #1 = Approved, 2 = Reject
+            //@mitesh@06102026#PqcsReuploadAcceptedStatus - same delete; Accepted (1) can re-upload, Rejected (2) cannot
+            if ($workflowApproveStatus->workflow_approve_status != 2) #2 = Reject
             {
                 $this->db->trans_start(); #StartTransaction
 
