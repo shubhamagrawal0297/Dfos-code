@@ -224,6 +224,38 @@ $this->load->view('layout/header');
     .fvf-rerun-swal .swal2-validation-message:empty {
         display: none !important;
     }
+    .fvf-utility-swal.swal2-popup {
+        width: 460px !important;
+    }
+    .fvf-utility-note {
+        margin: 4px 0 0;
+        padding: 12px 14px;
+        text-align: left;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #1E6BAD;
+        border-radius: 8px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: #334155;
+    }
+    .fvf-utility-note__label {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #1E6BAD;
+    }
+    .fvf-utility-field-label {
+        display: block;
+        margin: 14px 0 6px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+    }
     .fvf-run-loader {
         width: 36px;
         height: 36px;
@@ -768,14 +800,11 @@ $this->load->view('layout/header');
         });
     });
 
-    function utilityUrl(action, auditId) {
-        if (action === 'process_audit') {
-            return site_url + 'api/v3/queue-job-worker/' + auditId;
-        }
-        if (action === 'failed_jobs') {
-            return site_url + 'api/v3/cronjob/manage-failed-jobs-fvf-combined?is_manual=1';
-        }
-        return site_url + 'api/v3/queue-job-worker/process-missed-audits';
+    function utilityNoteHtml(note) {
+        return '<div class="fvf-utility-note">'
+            + '<span class="fvf-utility-note__label">What this does</span>'
+            + note
+            + '</div>';
     }
 
     function utilitySuccessMessage(action, auditId) {
@@ -792,7 +821,7 @@ $this->load->view('layout/header');
         Swal.fire({
             html: '<div class="sf-status-popup">'
                 + '<h3 class="sf-status-popup__title">' + escapeHtml(title) + '</h3>'
-                + '<p class="sf-status-popup__text">' + text + '</p>'
+                + utilityNoteHtml(text)
                 + '</div>',
             showCancelButton: true,
             confirmButtonText: 'Yes, run',
@@ -801,7 +830,7 @@ $this->load->view('layout/header');
             cancelButtonColor: '#94a3b8',
             allowOutsideClick: false,
             focusConfirm: false,
-            customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal' }
+            customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal fvf-utility-swal' }
         }).then(function(result) {
             if (result.value) {
                 onConfirm();
@@ -879,8 +908,8 @@ $this->load->view('layout/header');
         Swal.fire({
             html: '<div class="sf-status-popup">'
                 + '<h3 class="sf-status-popup__title">Process audit?</h3>'
-                + '<p class="sf-status-popup__text">This will run the current domain URL:<br>'
-                + escapeHtml(utilityUrl('process_audit', '{audit_id}')) + '</p>'
+                + utilityNoteHtml('Fetches the latest details for the audit ID you enter and updates that record in the FVF Combined table.')
+                + '<label class="fvf-utility-field-label" for="fvf_audit_id_input">Audit ID</label>'
                 + '<input type="number" id="fvf_audit_id_input" class="form-control" min="1" placeholder="Enter Audit ID">'
                 + '</div>',
             showCancelButton: true,
@@ -890,7 +919,7 @@ $this->load->view('layout/header');
             cancelButtonColor: '#94a3b8',
             allowOutsideClick: false,
             focusConfirm: false,
-            customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal' },
+            customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal fvf-utility-swal' },
             preConfirm: function() {
                 var auditId = parseInt($.trim($('#fvf_audit_id_input').val()), 10);
                 if (!auditId || auditId < 1) {
@@ -910,7 +939,7 @@ $this->load->view('layout/header');
     $('#fvf_failed_jobs_btn').on('click', function() {
         confirmUtility(
             'Process failed jobs?',
-            'This will run:<br>' + escapeHtml(utilityUrl('failed_jobs')) + '<br><br>All pending/failed jobs will be processed on this domain.',
+            'Re-runs all failed jobs, including jobs that failed for any reason, so they can be processed again.',
             function() {
                 runUtility('failed_jobs');
             }
@@ -920,7 +949,7 @@ $this->load->view('layout/header');
     $('#fvf_missed_audits_btn').on('click', function() {
         confirmUtility(
             'Process missed audits?',
-            'This will run:<br>' + escapeHtml(utilityUrl('missed_audits')) + '<br><br>If none are found, this will finish immediately. Progress will show below the button.',
+            'Inserts every audit that has already been completed but is missing from the FVF Combined table. If no missing audits are found, this finishes immediately. Progress is shown below the button.',
             function() {
                 runUtility('missed_audits');
             }
