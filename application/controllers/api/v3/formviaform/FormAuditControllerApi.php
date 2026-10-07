@@ -57,6 +57,7 @@ class FormAuditControllerApi extends REST_Controller
             $data = array();
 
             $infraLabel = $this->Form_audit_model->getInfraLabels($decodedToken->company_id, "resource");
+            $scoreSummaries = $this->Form_audit_model->getAuditListScoreSummaries($audits);
 
             foreach ($audits as $audit) {
 
@@ -70,14 +71,7 @@ class FormAuditControllerApi extends REST_Controller
                 $audit->auditQRcode = $this->Form_audit_model->getAuditQRcode($audit->fvf_main_audit_id);
 
                 //@kiran@15-6-23 Scoring display issue //@kiran@11062026#activitylistingscore - Use same logic as activity detail obtained score
-                $audit->actual_max_score = "";
-                if ($audit->is_total_score == 1): //Total score enabled
-                    $audit->actual_max_score = 'NA';
-                    $scoreSummary = $this->Form_audit_model->getAuditTotalScoreSummary($audit->fvf_main_audit_id, $audit->fvf_main_form_id);
-                    if ($scoreSummary['total_score_max'] > 0) {
-                        $audit->actual_max_score = $scoreSummary['total_score_obtain'] . '/' . $scoreSummary['total_score_max'];
-                    }
-                endif;
+                $this->applyActivityListScore($audit, $scoreSummaries);
                 //End scoring
 
                 //Get questions Answers 
@@ -231,6 +225,7 @@ class FormAuditControllerApi extends REST_Controller
             $data = array();
 
             $infraLabel = $this->Form_audit_model->getInfraLabels($decodedToken->company_id, "resource");
+            $scoreSummaries = $this->Form_audit_model->getAuditListScoreSummaries($audits);
 
             foreach ($audits as $audit) {
 
@@ -255,14 +250,7 @@ class FormAuditControllerApi extends REST_Controller
                 $audit->auditQRcode = $this->Form_audit_model->getAuditQRcode($audit->fvf_main_audit_id);
 
                 //@kiran@15-6-23 Scoring display issue //@kiran@11062026#activitylistingscore - Use same logic as activity detail obtained score
-                $audit->actual_max_score = "";
-                if ($audit->is_total_score == 1): //Total score enabled
-                    $audit->actual_max_score = 'NA';
-                    $scoreSummary = $this->Form_audit_model->getAuditTotalScoreSummary($audit->fvf_main_audit_id, $audit->fvf_main_form_id);
-                    if ($scoreSummary['total_score_max'] > 0) {
-                        $audit->actual_max_score = $scoreSummary['total_score_obtain'] . '/' . $scoreSummary['total_score_max'];
-                    }
-                endif;
+                $this->applyActivityListScore($audit, $scoreSummaries);
                 //End scoring
 
                 //Get questions Answers 
@@ -1211,4 +1199,20 @@ class FormAuditControllerApi extends REST_Controller
         }
     }
     // end@maulik
+
+    private function applyActivityListScore($audit, array $scoreSummaries)
+    {
+        $audit->actual_max_score = "";
+        if ((int) $audit->is_total_score !== 1) {
+            return;
+        }
+        $audit->actual_max_score = 'NA';
+        $auditId = (int) $audit->fvf_main_audit_id;
+        $scoreSummary = isset($scoreSummaries[$auditId])
+            ? $scoreSummaries[$auditId]
+            : array('total_score_obtain' => 0, 'total_score_max' => 0);
+        if ($scoreSummary['total_score_max'] > 0) {
+            $audit->actual_max_score = $scoreSummary['total_score_obtain'] . '/' . $scoreSummary['total_score_max'];
+        }
+    }
 }
