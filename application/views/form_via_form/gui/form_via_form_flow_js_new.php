@@ -890,7 +890,7 @@
             $('form#createFlow').find('[name="information_form_name['+id+']"]').remove();
 
             $('form#createFlow').find('[name="node['+id+']"]').remove();
-            $('form#createFlow').find('[name="selected_user_id['+id+']"').remove();
+            $('form#createFlow').find('[name="selected_user_id['+id+']"]').remove();
             $('form#createFlow').find('[name="user_group['+id+']"]').remove();
             $('form#createFlow').find('[name="selected_approver_id['+id+']"]').remove();
             $('form#createFlow').find('[name="approver_group['+id+']"]').remove();
