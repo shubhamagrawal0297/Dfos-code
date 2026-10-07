@@ -83,6 +83,9 @@
        background-color: rgb(0,0,0);
        background-color: rgba(0,0,0,0.4); 
    }
+   body > .modal.flow-node-modal {
+       z-index: 1200;
+   }
    .modal-content {
        background-color: #fefefe;
        margin: 15% auto;
@@ -1585,6 +1588,51 @@
 
 
 <script type="text/javascript">
+    function isFlowNodeModal(element) {
+        var $el = $(element);
+        if (!$el.hasClass('modal')) {
+            return false;
+        }
+        if ($el.data('modalHome')) {
+            return true;
+        }
+        return $el.closest('#drawflow').length > 0;
+    }
+
+    (function() {
+        var jqShow = $.fn.show;
+        var jqHide = $.fn.hide;
+
+        $.fn.show = function() {
+            this.filter(function() {
+                return isFlowNodeModal(this);
+            }).each(function() {
+                var $el = $(this);
+                if (!$el.data('modalHome')) {
+                    $el.data('modalHome', $el.parent());
+                }
+                $el.addClass('flow-node-modal').appendTo(document.body);
+            });
+            return jqShow.apply(this, arguments);
+        };
+
+        $.fn.hide = function() {
+            var $flowModals = this.filter(function() {
+                return isFlowNodeModal(this) && $(this).data('modalHome');
+            });
+            var result = jqHide.apply(this, arguments);
+            $flowModals.each(function() {
+                var $el = $(this);
+                var $home = $el.data('modalHome');
+                $el.removeClass('flow-node-modal');
+                if ($home && $home.length) {
+                    $home.append($el);
+                }
+            });
+            return result;
+        };
+    })();
+
     var approverUserList = document.getElementById("approver_model").innerHTML;
     var userList = document.getElementById("userModel").innerHTML;
     var mointorUserList = document.getElementById("monitor_users_model").innerHTML;
@@ -1921,6 +1969,13 @@
         $('.dnotify_model').hide();
         $('.secondary_form_model').hide();
         $('.information_form_model').hide();//@kiran@23052024#informationForm
+    });
+
+    $(document).on('keydown', function(e) {
+        if (e.key !== 'Escape' || $('.select2-container--open').length) {
+            return;
+        }
+        $('.flow-node-modal:visible').hide();
     });
 
     $(document).on('click', '.addChecksheet', function(){
