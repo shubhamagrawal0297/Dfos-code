@@ -2719,16 +2719,15 @@
         //$(this).parents('.ifb_model').find('[name="ifb_block_name[]"]').attr('data-value',ifbName);        
         //$('form#createFlow').append('<input type="hidden" name="ifb_block_name['+modelNode+']" id="ifb_block_name_'+modelNode+'" value="'+ifbName+'">');
 
-        //validation if name is filled
-        var x = document.getElementById("ifb_name_error");
-        //var reg = /^[0-9a-zA-Z]+$/;
+        //validation if name is filled — message lives in each node modal, not the hidden template
+        var $ifbError = $(this).closest('.ifb_model').find('[id="ifb_name_error"]');
         if(ifbName !== '')
         {    
-            x.style.display = "none";
+            $ifbError.css('display', 'none');
         }
         else
         {
-            x.style.display = "block";
+            $ifbError.css('display', 'block');
             return false;
         }
         //highlighting the box with gray or green color dot, indicating filled or not
