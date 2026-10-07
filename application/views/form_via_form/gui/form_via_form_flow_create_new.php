@@ -2711,7 +2711,9 @@
     $(document).on('click', '.add_ifb_name', function(){
         var modelNode = $(this).closest('.ifb_model').data('rel');
         //Fetching the name of secondary form
-        var ifbName = $(this).parents('.ifb_model').find('[name="ifb_block_name[]"]').val();
+        var $ifbInput = $(this).parents('.ifb_model').find('[name="ifb_block_name[]"]');
+        var ifbName = plainWorkflowText($ifbInput.val());
+        $ifbInput.val(ifbName);
         //alert(ifbName);
         //Storing name into form section for final submission
         //$(this).parents('.ifb_model').find('[name="ifb_block_name[]"]').attr('data-value',ifbName);        
@@ -2746,27 +2748,36 @@
 
     function bindIfbName(modelNode,ifbName,bindModal=true)
     {
-        ifbName = ifbName.trim();//Remove extra spaces
-        
-        // Assign if__block name - on load and after change in modal
-        var imgSrc = $('#node-'+modelNode).find('.IfBlockRedirect img').attr("src");
-        var imgWidth = $('#node-'+modelNode).find('.IfBlockRedirect img').attr("width");
-        // var ifbModalData = $('#node-'+modelNode).find('.IfBlockRedirect .ifb_model').html();
-        var newHtml = `<img src="${imgSrc}" width="${imgWidth}"> <span class="if_block_name"> ${ifbName}</span>`;
-        
-        if($('form#createFlow #ifb_block_name_'+modelNode).length) {
-            $('form#createFlow #ifb_block_name_'+modelNode).val(ifbName);
-        }
-        else {
-            $('form#createFlow').append('<input type="hidden" name="ifb_block_name['+modelNode+']" id="ifb_block_name_'+modelNode+'" value="'+ifbName+'">');
-        }
-        $('#node-'+modelNode).find('.IfBlockRedirect').html(newHtml);
+        ifbName = plainWorkflowText(ifbName);
 
-        if(!$('#node-'+modelNode).find('.IfBlockRedirect .ifb_model').length && bindModal)
+        var $redirect = $('#node-'+modelNode).find('.IfBlockRedirect');
+        var $img = $redirect.find('img').first().detach();
+        $redirect.empty();
+        if ($img.length) {
+            $redirect.append($img);
+        }
+        $('<span>', { 'class': 'if_block_name' }).text(ifbName === '' ? '' : (' ' + ifbName)).appendTo($redirect);
+
+        var $hidden = $('form#createFlow #ifb_block_name_'+modelNode);
+        if ($hidden.length) {
+            $hidden.val(ifbName);
+        } else {
+            $('<input>', {
+                type: 'hidden',
+                name: 'ifb_block_name['+modelNode+']',
+                id: 'ifb_block_name_'+modelNode,
+                value: ifbName
+            }).appendTo('form#createFlow');
+        }
+
+        if(!$redirect.find('.ifb_model').length && bindModal)
         {
             var ifbMV = document.getElementById("ifbModel").innerHTML;
-            var ifbModalHtml = `<div class="ifb_model modal" id="ifb_model_${modelNode}" data-rel="${modelNode}" >${ifbMV}</div>`
-            $('#node-'+modelNode).find('.IfBlockRedirect').append(ifbModalHtml);
+            $('<div>', {
+                'class': 'ifb_model modal',
+                id: 'ifb_model_' + modelNode,
+                'data-rel': modelNode
+            }).html(ifbMV).appendTo($redirect);
         }
     }
 
@@ -3796,7 +3807,7 @@
 
                     if($nvalue->typeName != ''){?>
                         // Assign if__block name
-                        bindIfbName(<?=$nvalue->node2?>,'<?=$nvalue->typeName?>',false);
+                        bindIfbName(<?= (int) $nvalue->node2 ?>, <?= json_encode((string) $nvalue->typeName, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>, false);
                     <?php 
                     }
                     ?>

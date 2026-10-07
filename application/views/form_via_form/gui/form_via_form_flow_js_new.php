@@ -1,4 +1,44 @@
 <script type="text/javascript">
+    function plainWorkflowText(value) {
+        return String(value === null || value === undefined ? '' : value)
+            .replace(/<[^>]*>/g, '')
+            .replace(/javascript\s*:/gi, '')
+            .trim();
+    }
+
+    function sanitizeIfBlockNodeHtml(html) {
+        var cleaned = String(html || '')
+            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+            .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+            .replace(/javascript\s*:/gi, '');
+        return cleaned.replace(/(<span[^>]*\bif_block_name\b[^>]*>)([\s\S]*?)(<\/span>)/gi, function(fullMatch, open, inner, close) {
+            if (!open || !close) {
+                return fullMatch;
+            }
+            return open + plainWorkflowText(inner) + close;
+        });
+    }
+
+    function sanitizeIfBlockNamesInDrawflow(drawflowState) {
+        if (!drawflowState || !drawflowState.drawflow) {
+            return;
+        }
+        var modules = drawflowState.drawflow;
+        Object.keys(modules).forEach(function(moduleName) {
+            var moduleData = modules[moduleName];
+            if (!moduleData || !moduleData.data) {
+                return;
+            }
+            Object.keys(moduleData.data).forEach(function(nodeId) {
+                var node = moduleData.data[nodeId];
+                if (!node || !node.html || (node.class !== 'deviation' && node.name !== 'deviation')) {
+                    return;
+                }
+                node.html = sanitizeIfBlockNodeHtml(node.html);
+            });
+        });
+    }
+
     var dataArray = {};
     var checksheetArray = {};
     var checksheet_name = [];
@@ -638,6 +678,7 @@
             suppressConnectionRemovedDialog = false;
         }
 
+        sanitizeIfBlockNamesInDrawflow(editor.drawflow);
         editor.start();
         bindSecondaryFormNodeDeleteHandler();
         //end@mitesh@25052026#FlowyChanges
