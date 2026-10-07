@@ -3994,6 +3994,7 @@ $route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterContr
 
 //@kiran@01102024
 $route['api/v4/module-list'] = 'api/v4/formviaform/ModuleControllerNewApi/moduleList';
+$route['api/v4/formviaform/clone-rejected-form'] = 'api/v4/formviaform/FormRejectedCopyCloneController/cloneRejectedForm'; //@mitesh@07102026#RejectedFormCopyApi
 //end
 
 #@mitesh@11122025#DashboardHighlights
