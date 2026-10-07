@@ -2636,24 +2636,21 @@
         var modelNode = $(this).parents('.drawflow-node').attr('id');
         //Get node number
         var modelCnt = modelNode.split('-');
-        //Fetching the name of secondary form
-        var secondary_name = $(this).parents('.secondary_form_model').find('[name="secondary_form_name[]"]').val();
-        //Storing name into form section for final submission
-        $('#createFlow').find('[name="secondary_form_name['+modelCnt[1]+']"]').attr('value',secondary_name);
-        $(this).parents('.secondary_form_model').find('[name="secondary_form_name[]"]').attr('data-value',secondary_name);        
-        
-        //validation if name is filled
-        var x = document.getElementById("datacodenw");
-        //var reg = /^[0-9a-zA-Z]+$/;
-        if(secondary_name !== '')
-        {    
-            x.style.display = "none";
-        }
-        else
+        var $secondaryModal = $(this).closest('.secondary_form_model');
+        var $secondaryName = $secondaryModal.find('[name="secondary_form_name[]"]');
+        var secondary_name = $.trim($secondaryName.val() || '');
+        $secondaryName.val(secondary_name);
+
+        var $secondaryError = $secondaryModal.find('[id="datacodenw"]');
+        if(secondary_name === '')
         {
-            x.style.display = "block";
+            $secondaryError.css('display', 'block');
             return false;
         }
+        $secondaryError.css('display', 'none');
+
+        $('#createFlow').find('[name="secondary_form_name['+modelCnt[1]+']"]').attr('value',secondary_name);
+        $secondaryName.attr('data-value',secondary_name);
         //highlighting the box with gray or green color dot, indicating filled or not
         if(secondary_name != ''){
             //@mitesh@25052026#FlowyChanges
