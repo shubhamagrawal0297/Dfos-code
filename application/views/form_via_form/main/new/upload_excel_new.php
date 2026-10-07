@@ -43,6 +43,9 @@ if ($mainform_data->is_secondary == 1) {
         margin: 0 0 24px;
         box-sizing: border-box;
     }
+    .m-body .m-content.pqcs-wizard-page {
+        padding-top: 0;
+    }
     .pqcs-page-head {
         display: flex;
         flex-wrap: wrap;
@@ -52,14 +55,24 @@ if ($mainform_data->is_secondary == 1) {
         margin-bottom: 18px;
         width: 100%;
     }
+    .pqcs-page-head__title {
+        flex: 1 1 auto;
+        min-width: 0;
+        text-align: left;
+    }
     .pqcs-page-head h4 {
         margin: 0;
         color: #1e3a8a;
         font-weight: 700;
         font-size: 20px;
         text-align: left;
-        flex: 1 1 auto;
-        min-width: 0;
+    }
+    .pqcs-page-head__meta {
+        margin: 4px 0 0;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: #64748b;
     }
     .pqcs-page-head__actions {
         display: inline-flex;
@@ -1391,8 +1404,23 @@ if (!function_exists('pqcs_render_upload_zone')) {
 ?>
 <?php $this->load->view("layout/flash_messages"); ?>
 <div class="m-content pqcs-wizard-page">
+    <?php
+    //@mitesh@07102026#PqcsUploadPartMeta - Display only. Name format is P_{vendor}_{part number}_{part name}
+    $pqcsPartNumber = '';
+    $pqcsPartName = '';
+    $pqcsNameParts = explode('_', (string) $form_data->fvf_main_form_name, 4);
+    if (count($pqcsNameParts) === 4 && $pqcsNameParts[0] === 'P' && $pqcsNameParts[2] !== '' && $pqcsNameParts[3] !== '') {
+        $pqcsPartNumber = $pqcsNameParts[2];
+        $pqcsPartName = $pqcsNameParts[3];
+    }
+    ?>
     <div class="pqcs-page-head">
-        <h4><?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?></h4>
+        <div class="pqcs-page-head__title">
+            <h4><?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?></h4>
+            <?php if ($pqcsPartNumber !== '' && $pqcsPartName !== '') { ?>
+                <div class="pqcs-page-head__meta">Part Number: <?= htmlspecialchars($pqcsPartNumber, ENT_QUOTES, 'UTF-8'); ?> &nbsp;|&nbsp; Part Name: <?= htmlspecialchars($pqcsPartName, ENT_QUOTES, 'UTF-8'); ?></div>
+            <?php } ?>
+        </div>
         <div class="pqcs-page-head__actions">
             <?php
             //@mitesh@10082026#PqcsUploadWizardUi - Placement/style only; show conditions unchanged from DeletePQCSWorkFlow
