@@ -1933,7 +1933,9 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         <span class="req-star label_edit_attachment_<?= $audit_data->fvf_main_ans_id; ?>" title="<?= htmlspecialchars($attachmentLabel, ENT_QUOTES, 'UTF-8'); ?> mandatory"><?= ($editEnableAttachmentVal === 1 && empty($audit_data->answer_attachment)) ? '*' : ''; ?></span>
                     </label>
                     <input type="hidden" value="<?= htmlspecialchars((string) ($audit_data->answer_attachment ?? ''), ENT_QUOTES, 'UTF-8'); ?>" name="answer_attachment" id="audit_temp_file_id<?= $audit_data->fvf_main_ans_id; ?>">
-                    <input type="file" id="answer_image<?= $audit_data->fvf_main_ans_id; ?>" name="answer_image" onchange="readEnableAttachmentFileUploadQues(this,'<?= $audit_data->fvf_main_ans_id; ?>')" class="form-control" data-is-attachment-required="<?= ($editEnableAttachmentVal === 1) ? '1' : '0'; ?>" <?= ($editEnableAttachmentVal === 1 && empty($audit_data->answer_attachment)) ? 'required' : ''; ?> />
+                    <?php //@Nilesh@07102026#EnableAttachmentImageForNoAnswerType - data-field-type added so Activity tab Submission Edit can allow image files on Enable Attachment only for no_answer_type; needed because that question has no answer field and users upload images on this same control. Other types and edit-submit workflow stay same. ?>
+                    <input type="file" id="answer_image<?= $audit_data->fvf_main_ans_id; ?>" name="answer_image" onchange="readEnableAttachmentFileUploadQues(this,'<?= $audit_data->fvf_main_ans_id; ?>')" class="form-control" data-is-attachment-required="<?= ($editEnableAttachmentVal === 1) ? '1' : '0'; ?>" <?= ($editEnableAttachmentVal === 1 && empty($audit_data->answer_attachment)) ? 'required' : ''; ?> data-field-type="<?= htmlspecialchars((string) $audit_data->fvf_main_field_type, ENT_QUOTES, 'UTF-8'); ?>" />
+                    <?php //end@Nilesh@07102026#EnableAttachmentImageForNoAnswerType ?>
                     <!-- #M01@maulik@01072024 - show error msg for invalid file -->
                     <p style="margin-top: 5px;color:red;"><span id="error_msg<?= $audit_data->fvf_main_ans_id; ?>"></span></p>
                 </div>
@@ -2559,43 +2561,40 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
         }
     }
     // #M01@maulik@01072024 - store uploaded image in hidden file in audit edit view
+    //@Nilesh@07102026#EnableAttachmentImageForNoAnswerType - Allow image upload in Activity tab Submission Edit when Enable Attachment is ON for no_answer_type
+    // Why: Enable Attachment was blocking png/jpeg/jpg/svg on all questions. For no_answer_type there is no answer field, so the same attachment control must accept image files as well. Other question types keep the existing image-block. Activity edit submit/save flow is unchanged.
     function readEnableAttachmentFileUploadQues(input, id) {
-        // File type restrictions (no image files allowed)
-        const disallowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
+        const maxSize = 10 * 1024 * 1024;
 
-        // Max file size in bytes (10 MB)
-        const maxSize = 10 * 1024 * 1024; // 10 MB in bytes
-
-        if (input.files && input.files[0]) {
-            const file = input.files[0];
-
-            // Check if file type is disallowed (image types)
-            if (disallowedTypes.includes(file.type)) {
-                // $('#multi_imageupload_limit').modal('toggle');
-                //     $('.multi_imageupload_div').html(
-                //         `<h4><strong>Note : </strong>Image files are not allowed. Please upload a different file type.</h4>`);
-                //  #M01@maulik@01072024 - show error msg for invalid file
-                $('#error_msg' + id).html('<strong>Note : </strong>Image files are not allowed. Please upload a different file type.')
-                input.value = '';
-                return;
-            }
-
-            // Check file size
-            if (file.size > maxSize) {
-                // File size exceeds 10 MB, show popup
-                // $('#multi_imageupload_limit').modal('toggle');
-                //     $('.multi_imageupload_div').html(
-                //         `<h4><strong>Note : </strong>File size exceeds 10 MB. Please upload a smaller file.</h4>`);
-                //  #M01@maulik@01072024 - show error msg for invalid file
-                $('#error_msg' + id).html('<strong>Note : </strong>File size exceeds 10 MB. Please upload a smaller file.')
-                input.value = '';
-                return;
-            }
-
-            // If passes all checks, proceed with uploading or processing
-            uploadEnableAttachmentAnswer(input, file, id);
+        if (!input.files || !input.files[0]) {
+            return;
         }
+
+        const file = input.files[0];
+        if (isEnableAttachmentImageBlocked(input, file)) {
+            $('#error_msg' + id).html('<strong>Note : </strong>Image files are not allowed. Please upload a different file type.')
+            input.value = '';
+            return;
+        }
+
+        if (file.size > maxSize) {
+            $('#error_msg' + id).html('<strong>Note : </strong>File size exceeds 10 MB. Please upload a smaller file.')
+            input.value = '';
+            return;
+        }
+
+        uploadEnableAttachmentAnswer(input, file, id);
     }
+
+    function isEnableAttachmentImageBlocked(input, file) {
+        const fieldType = (input.getAttribute('data-field-type') || '').toLowerCase();
+        if (fieldType === 'no_answer_type') {
+            return false;
+        }
+        const disallowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
+        return disallowedTypes.includes(file.type);
+    }
+    //end@Nilesh@07102026#EnableAttachmentImageForNoAnswerType
 
     function uploadEnableAttachmentAnswer(thisa, file, id) {
         var data = new FormData();
