@@ -871,7 +871,8 @@
                             <?php } ?>
                            
                         </select>
-                    </div> 
+                    </div>
+                    <p class="user_select_error" style="color:red;display:none;">Please select user</p>
                     <input type="button" name="btn" value="Add Users" class="btn btn-primary addUsers" style="margin-top: 15px;" />
                 </div>
             </div>
@@ -2004,8 +2005,19 @@
         var modelNode = $(this).parents('.drawflow-node').attr('id');
         var modelCnt = modelNode.split('-');
         // alert(modelCnt);
-        var checksheet_name = $(this).parents('.user_model').find('[name="selected_user_id[]"]').val();
-        var userGroup = $(this).parents('.user_model').find('[name="user_group[]"]').val();
+        var $userModal = $(this).closest('.user_model');
+        var checksheet_name = $userModal.find('[name="selected_user_id[]"]').val();
+        var userGroup = $userModal.find('[name="user_group[]"]').val();
+        var $userError = $userModal.find('.user_select_error');
+        if (!$userError.length) {
+            $userError = $('<p class="user_select_error" style="color:red;display:none;">Please select user</p>');
+            $userModal.find('.addUsers').before($userError);
+        }
+        if (!checksheet_name || !checksheet_name.length) {
+            $userError.css('display', 'block');
+            return false;
+        }
+        $userError.css('display', 'none');
 
         var x = document.getElementById("usercodename");
         var str = !userGroup.trim().length; console.log(str);
