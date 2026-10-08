@@ -19,3 +19,7 @@ The compiler adds four spaces to every line submitted by the frontend. Therefore
 
 The compiler owns `connection.close()` and `return "DesignX"`; do not repeat them.
 
+Bot-user lookup, linked-audit assignment, and linked-audit validation are general validation before the developer marker. Do not re-implement `fetch_from_audits`, `users_func` for the bot user, `linked_main_audit_id` setup, or `if linked_main_audit_id == 0`. Start the snippet with a query on `{audit_id}`.
+
+After that query, turning known user ids into emails is `ManEx_query_executor.users_func(user_id)`, not a SQL lookup on `users`.
+

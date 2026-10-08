@@ -691,7 +691,10 @@ if (!function_exists('botTypeBadge')) {
                 <h3 class="data-api-portlet-head__title">Create BOT</h3>
                 <p class="data-api-portlet-head__subtitle">Name the bot, choose a type, and submit. Add code later from Bot Runs.</p>
             </div>
-            <a href="<?= site_url('admin/builder'); ?>" class="data-api-doc-btn" target="_blank" rel="noopener">Query Builder</a>
+            <div class="data-api-head-actions">
+                <a href="<?= site_url('admin/builder'); ?>" class="data-api-doc-btn" target="_blank" rel="noopener">Query Builder</a>
+                <a href="<?= site_url('assets/manex-docs/index.html'); ?>" class="data-api-doc-btn" target="_blank" rel="noopener noreferrer">ManEx docs</a>
+            </div>
         </div>
         <?php $this->load->view("layout/flash_messages"); ?>
 

@@ -1,16 +1,22 @@
 # ManEx v5 callable surface
 
-Use the source files as authority for behavior and optional arguments. Frequently used frontend calls are:
+Use the source files and `knowledge_base/manex_docs/docs.js` as authority for behavior, signatures, and optional arguments. Frequently used frontend calls are:
+
+Internal helpers such as `fetch_from_audits` are not frontend APIs. Do not emit bot-user lookup, linked-audit assignment, or linked-audit validation. Start with `call_runitme_data` on `{audit_id}`.
 
 ## Query helper
 
 - `ManEx_query_executor.call_runitme_data(query, rows="all")`
 - `ManEx_query_executor.call_save_data(query)`
 - `ManEx_query_executor.email_ids_from_form_ids(form_id)`
-- `ManEx_query_executor.users_func(user_id)`
+- `ManEx_query_executor.users_func(user_id)` — turn user ids into comma-separated emails. Do not query the `users` table.
 - `ManEx_query_executor.user_ids_email_from_department_id(query_result)`
 - `ManEx_query_executor.fetch_user_ids(query_result, basis=None, static_value=None)`
 - `ManEx_query_executor.filter_user_ids(query_result, basis=None, value=None, static_user_ids=None)`
+
+## Data shaping on `ManEx`
+
+- `ManEx.json_convert(query_result, json_mapping, number_of_submission=1)`
 
 ## DfOS actions on `ManEx`
 
@@ -33,5 +39,19 @@ Use the source files as authority for behavior and optional arguments. Frequentl
 - `area_add_in_the_schedule_created(schedule_id, area_id, bot_user_id)`
 - `machine_add_in_the_schedule_created(schedule_id, machine_id, bot_user_id)`
 
-Many helpers are mixed into `functions_for_manex`; consult `source/ManEx/v5/functions.py` and each implementation rather than guessing signatures.
+Also documented in `knowledge_base/manex_docs/docs.js` (search that file for signatures and parameters):
+
+- `ManEx_query_executor.universal_filter(...)`
+- `ManEx.excel_store_in_json(...)`
+- `ManEx.excel_header_identifier(...)`
+- `ManEx.excel_data_creation(...)`
+- `ManEx.merge_json(...)`
+- `ManEx.adjust_and_format_date_time(...)`
+- `ManEx.app_notification(...)`
+- `ManEx.schedule_assignment_notification(...)`
+- `ManEx.manage_data_in_data_model(...)`
+- `ManEx.crud_data_model(...)`
+- `ManEx.update_data_in_data_model_via_df(...)`
+
+Many helpers are mixed into `functions_for_manex`; consult `source/ManEx/v5/functions.py`, `knowledge_base/manex_docs/docs.js`, and each implementation rather than guessing signatures.
 

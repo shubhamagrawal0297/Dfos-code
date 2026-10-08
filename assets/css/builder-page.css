@@ -36,6 +36,12 @@
     color: var(--dab-muted);
     font-weight: 400;
 }
+.data-api-builder-page .data-api-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
 .data-api-builder-page .data-api-doc-btn {
     display: inline-flex;
     align-items: center;
