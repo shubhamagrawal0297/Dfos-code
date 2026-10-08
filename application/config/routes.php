@@ -3906,6 +3906,7 @@ $route['admin/data_api/test_fields'] = "admin/DataApiController/getApiTestFields
 
 $route['admin/bot_api_builder'] = "admin/DataApiController/botExternalAPI";
 $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+$route['admin/bot_external_api/update_details'] = "admin/DataApiController/botExternalAPIUpdateDetails";
 $route['admin/bot_external_api/history'] = "admin/DataApiController/botExternalAPIHistory";
 $route['admin/bot_external_api/history_code'] = "admin/DataApiController/botExternalAPIHistoryCode";
 $route['admin/bot_external_api/history_deploy'] = "admin/DataApiController/deployBotHistoryAsNew";

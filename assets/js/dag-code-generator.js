@@ -5,7 +5,7 @@
   const DAG_EDITOR_SETTER = (code) => {
     if (window.dagAceEditor && typeof window.dagAceEditor.setValue === 'function') {
       window.dagAceEditor.setValue(code, -1);
-      const hidden = document.getElementById('code');
+      const hidden = document.getElementById('code') || document.getElementById('botRunsEditCode');
       if (hidden) {
         hidden.value = code;
       }
