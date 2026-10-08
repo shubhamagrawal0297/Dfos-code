@@ -3047,7 +3047,7 @@ class Form_audit_model extends CI_Model
     Pending : IF not submitted secondary form or NC of audit
     Completed : All secondary form-submitted and Nc submitted
     */
-    public function backfillAuditWorkflowStatus()
+    public function backfillAuditWorkflowStatus($releaseEachBatch = false)
     {
         $range = $this->db->query(
             'SELECT MIN(fvf_main_audit_id) AS min_id, MAX(fvf_main_audit_id) AS max_id FROM form_via_form_main_audits'
@@ -3075,11 +3075,23 @@ class Form_audit_model extends CI_Model
                 $ids[] = (int) $row->fvf_main_audit_id;
             }
             $this->applyStoredAuditWorkflowStatus($ids);
+            if ($releaseEachBatch === true) {
+                $this->releaseWorkflowBackfillBatch();
+            }
             if (php_sapi_name() === 'cli' && ($batchNumber % 25) === 0) {
                 echo "Workflow status updated through audit id {$end}\n";
             }
         }
         $this->flushAuditWorkflowStatusQueue();
+    }
+
+    private function releaseWorkflowBackfillBatch()
+    {
+        if (!$this->db->trans_active()) {
+            return;
+        }
+        $this->db->query('COMMIT');
+        $this->db->query('START TRANSACTION');
     }
 
     public function flushAuditWorkflowStatusQueue()
