@@ -15,6 +15,43 @@ if ($botRunStatus === 2) {
 } elseif ($botRunStatus === 3 || $botRunStatus === 4) {
     $botStatusLabel = 'Paused';
     $botStatusTone = 'is-paused';
+} elseif ($botRunStatus === 5) {
+    $botStatusLabel = 'Failed';
+    $botStatusTone = 'is-failed';
+} elseif ($botRunStatus === 1) {
+    $botStatusLabel = 'Deploying';
+    $botStatusTone = 'is-deploying';
+}
+
+if (!function_exists('botTypeBadge')) {
+    function botTypeBadge($botType)
+    {
+        $label = trim((string) $botType);
+        if ($label === '') {
+            return array('label' => '—', 'class' => 'bot-type-pill bot-type-pill--empty');
+        }
+
+        $map = array(
+            'on submission' => 'submission',
+            'auto run' => 'autorun',
+            'ems' => 'ems',
+            'machine offline alert' => 'offline',
+            'iot' => 'iot',
+            'process' => 'process',
+        );
+        $key = strtolower($label);
+        $slug = isset($map[$key]) ? $map[$key] : 'other';
+
+        return array('label' => $label, 'class' => 'bot-type-pill bot-type-pill--' . $slug);
+    }
+}
+$botTypeBadge = botTypeBadge($botType);
+
+if (!function_exists('botRunsActionIcon')) {
+    function botRunsActionIcon($file)
+    {
+        return '<img src="' . site_url('assets/image_used/' . $file) . '" alt="" class="bot-runs-btn-icon" aria-hidden="true">';
+    }
 }
 ?>
 <?php $this->load->view("layout/header"); ?>
@@ -41,6 +78,7 @@ if ($botRunStatus === 2) {
     .bot-runs-page .bot-runs-history {
         display: inline-flex;
         align-items: center;
+        gap: 6px;
         border: 1px solid #E8EAEF;
         border-radius: 10px;
         padding: 8px 14px;
@@ -52,12 +90,37 @@ if ($botRunStatus === 2) {
         white-space: nowrap;
         cursor: pointer;
     }
+    .bot-runs-page .bot-runs-btn-icon,
+    .dfos-bot-modal .bot-runs-btn-icon {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        object-fit: contain;
+    }
+    .bot-runs-page .bot-runs-deploy .bot-runs-btn-icon,
+    .bot-runs-page .bot-runs-test .bot-runs-btn-icon,
+    .bot-runs-page .bot-history-btn--primary .bot-runs-btn-icon,
+    .bot-runs-page .bot-history-btn--run .bot-runs-btn-icon,
+    .dfos-bot-modal .bot-history-btn--primary .bot-runs-btn-icon,
+    .dfos-bot-modal .bot-history-btn--run .bot-runs-btn-icon {
+        filter: brightness(0) invert(1);
+    }
     .bot-runs-page .bot-runs-back:hover,
-    .bot-runs-page .bot-runs-refresh:hover,
+    .bot-runs-page .bot-runs-refresh:hover {
+        background: #F8F9FC;
+        color: #1F2430;
+        border-color: #D0D5DD;
+        text-decoration: none;
+    }
+    .bot-runs-page .bot-runs-history {
+        background: #F5F3FF;
+        border-color: #DDD6FE;
+        color: #6D28D9;
+    }
     .bot-runs-page .bot-runs-history:hover {
-        background: #F4F6FF;
-        color: #5570F1;
-        border-color: #C9D0F8;
+        background: #EDE9FE;
+        border-color: #C4B5FD;
+        color: #5B21B6;
         text-decoration: none;
     }
     .bot-runs-page .data-api-portlet-head__title {
@@ -90,17 +153,91 @@ if ($botRunStatus === 2) {
         color: #C2410C;
         background: #FFEDD5;
     }
-    .bot-runs-page .bot-runs-test {
+    .bot-runs-page .bot-runs-status.is-failed {
+        color: #B91C1C;
+        background: #FEE2E2;
+    }
+    .bot-runs-page .bot-runs-status.is-deploying {
+        color: #3730A3;
+        background: #EEF2FF;
+    }
+    .bot-runs-page .bot-type-pill {
         display: inline-flex;
         align-items: center;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+    .bot-runs-page .bot-type-pill--submission { color: #1D4ED8; background: #DBEAFE; }
+    .bot-runs-page .bot-type-pill--autorun { color: #6D28D9; background: #EDE9FE; }
+    .bot-runs-page .bot-type-pill--ems { color: #0F766E; background: #CCFBF1; }
+    .bot-runs-page .bot-type-pill--offline { color: #C2410C; background: #FFEDD5; }
+    .bot-runs-page .bot-type-pill--iot { color: #0369A1; background: #E0F2FE; }
+    .bot-runs-page .bot-type-pill--process { color: #3730A3; background: #E0E7FF; }
+    .bot-runs-page .bot-type-pill--empty,
+    .bot-runs-page .bot-type-pill--other { color: #45464E; background: #F3F4F6; }
+    .bot-runs-page .bot-runs-name.is-failed {
+        color: #B91C1C;
+    }
+    .bot-runs-page .bot-runs-deploy {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         border: none;
         border-radius: 10px;
         padding: 7px 16px;
         font-size: 13px;
         font-weight: 600;
         color: #fff;
-        background: #15803D;
+        background: #5570F1;
         cursor: pointer;
+    }
+    .bot-runs-page .bot-runs-deploy:hover {
+        background: #3E56D8;
+    }
+    .bot-runs-page .bot-runs-deploy:disabled {
+        opacity: 0.6;
+        cursor: wait;
+    }
+    .bot-runs-page .bot-deploy-refresh {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: none;
+        border-radius: 10px;
+        background: #EEF2FF;
+        color: #5570F1;
+        cursor: pointer;
+    }
+    .bot-runs-page .bot-deploy-refresh svg {
+        width: 16px;
+        height: 16px;
+        animation: bot-refresh-spin 0.9s linear infinite;
+    }
+    @keyframes bot-refresh-spin {
+        to { transform: rotate(360deg); }
+    }
+    .bot-runs-page .bot-runs-test {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        border-radius: 10px;
+        padding: 7px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        background: #16A34A;
+        cursor: pointer;
+    }
+    .bot-runs-page .bot-runs-test:hover {
+        background: #15803D;
     }
     .bot-runs-page .bot-runs-test:disabled {
         opacity: 0.6;
@@ -109,14 +246,20 @@ if ($botRunStatus === 2) {
     .bot-runs-page .bot-runs-edit {
         display: inline-flex;
         align-items: center;
-        border: none;
+        gap: 6px;
+        border: 1px solid #FDE68A;
         border-radius: 10px;
         padding: 7px 16px;
         font-size: 13px;
         font-weight: 600;
-        color: #fff;
-        background: linear-gradient(135deg, #5570F1 0%, #3E56D8 100%);
+        color: #B45309;
+        background: #FFFBEB;
         cursor: pointer;
+    }
+    .bot-runs-page .bot-runs-edit:hover {
+        background: #FEF3C7;
+        border-color: #FBBF24;
+        color: #92400E;
     }
     .bot-runs-page .bot-runs-edit-panel {
         display: none;
@@ -126,6 +269,9 @@ if ($botRunStatus === 2) {
     }
     .bot-runs-page .bot-runs-edit-panel.is-open {
         display: block;
+    }
+    .bot-runs-page .bot-runs-edit-panel .data-api-section {
+        margin-bottom: 16px;
     }
     .bot-runs-page #bot-runs-editor {
         width: 100%;
@@ -242,6 +388,9 @@ if ($botRunStatus === 2) {
     .bot-runs-page .bot-dag-run-state--queued,
     .bot-runs-page .bot-dag-run-state--scheduled { color: #92400E; background: #FEF3C7; }
     .bot-runs-page .bot-history-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         border-radius: 10px;
         padding: 8px 14px;
         font-size: 13px;
@@ -256,14 +405,40 @@ if ($botRunStatus === 2) {
         color: #45464E;
     }
     .bot-runs-page .bot-history-btn--ghost:hover {
-        background: #F4F6FF;
-        border-color: #C9D0F8;
-        color: #5570F1;
+        background: #F8F9FC;
+        border-color: #D0D5DD;
+        color: #1F2430;
     }
     .bot-runs-page .bot-history-btn--primary {
         border: none;
         color: #fff;
-        background: linear-gradient(135deg, #5570F1 0%, #3E56D8 100%);
+        background: #5570F1;
+    }
+    .bot-runs-page .bot-history-btn--primary:hover {
+        background: #3E56D8;
+    }
+    .bot-runs-page .bot-history-btn--run {
+        border: none;
+        color: #fff;
+        background: #16A34A;
+    }
+    .bot-runs-page .bot-history-btn--run:hover {
+        background: #15803D;
+    }
+    .bot-runs-page .bot-history-btn--view {
+        border: 1px solid #BAE6FD;
+        color: #0369A1;
+        background: #E0F2FE;
+    }
+    .bot-runs-page .bot-history-btn--view:hover {
+        background: #BAE6FD;
+        border-color: #7DD3FC;
+        color: #075985;
+    }
+    #botRunsEditCancel:hover {
+        background: #FEF2F2;
+        border-color: #FECACA;
+        color: #B91C1C;
     }
     .bot-runs-page .bot-history-btn:disabled {
         opacity: 0.6;
@@ -500,7 +675,8 @@ if ($botRunStatus === 2) {
     .dfos-bot-modal .bot-history-table-wrap {
         border: 1px solid #E8EAEF;
         border-radius: 14px;
-        overflow: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
     }
     #botHistoryTable {
         width: 100%;
@@ -508,6 +684,7 @@ if ($botRunStatus === 2) {
         border: none;
         border-collapse: separate;
         border-spacing: 0;
+        table-layout: fixed;
     }
     #botHistoryTable th,
     #botHistoryTable td {
@@ -515,10 +692,12 @@ if ($botRunStatus === 2) {
         vertical-align: middle;
         border: none;
         border-bottom: 1px solid #E8EAEF;
-        padding: 14px 16px;
+        padding: 8px 10px;
         color: #45464E;
-        font-size: 14px;
+        font-size: 12px;
         background: #fff;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     #botHistoryTable thead th {
         position: sticky;
@@ -526,18 +705,24 @@ if ($botRunStatus === 2) {
         z-index: 1;
         background: #F8F9FC;
         color: #8B8D97;
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         letter-spacing: 0.05em;
         text-transform: uppercase;
+        white-space: nowrap;
+    }
+    #botHistoryTable th:last-child,
+    #botHistoryTable td:last-child {
+        width: 168px;
+        overflow: visible;
+        text-overflow: clip;
         white-space: nowrap;
     }
     #botHistoryTable tbody tr:last-child td { border-bottom: none; }
     #botHistoryTable tbody tr:hover td,
     #botHistoryTable tbody tr.is-active td { background: #F4F6FF; }
     #botHistoryTable .bot-history-comment {
-        min-width: 220px;
-        max-width: 380px;
+        min-width: 0;
         white-space: pre-wrap;
         word-break: break-word;
         color: #1F2430;
@@ -550,33 +735,20 @@ if ($botRunStatus === 2) {
         border-radius: 999px;
         background: #EEF2FF;
         color: #4338CA;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 700;
     }
     .dfos-bot-modal .bot-history-badge {
         display: inline-flex;
         align-items: center;
-        padding: 4px 10px;
+        padding: 2px 8px;
         border-radius: 999px;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 700;
         white-space: nowrap;
     }
     .dfos-bot-modal .bot-history-badge--created { color: #15803D; background: #DCFCE7; }
     .dfos-bot-modal .bot-history-badge--updated { color: #1D4ED8; background: #DBEAFE; }
-    .dfos-bot-modal .bot-history-file {
-        display: inline-block;
-        max-width: 220px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        padding: 4px 8px;
-        border-radius: 8px;
-        background: #F3F4F6;
-        color: #45464E;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 12px;
-    }
     .dfos-bot-modal .bot-history-empty td {
         text-align: center;
         color: #8B8D97;
@@ -588,9 +760,12 @@ if ($botRunStatus === 2) {
         justify-content: flex-end;
     }
     .dfos-bot-modal .bot-history-btn {
-        border-radius: 10px;
-        padding: 8px 14px;
-        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-size: 11px;
         font-weight: 600;
         cursor: pointer;
         white-space: nowrap;
@@ -602,14 +777,27 @@ if ($botRunStatus === 2) {
         color: #45464E;
     }
     .dfos-bot-modal .bot-history-btn--ghost:hover {
-        background: #F4F6FF;
-        border-color: #C9D0F8;
-        color: #5570F1;
+        background: #F8F9FC;
+        border-color: #D0D5DD;
+        color: #1F2430;
     }
     .dfos-bot-modal .bot-history-btn--primary {
         border: none;
         color: #fff;
-        background: linear-gradient(135deg, #5570F1 0%, #3E56D8 100%);
+        background: #5570F1;
+    }
+    .dfos-bot-modal .bot-history-btn--primary:hover {
+        background: #3E56D8;
+    }
+    .dfos-bot-modal .bot-history-btn--view {
+        border: 1px solid #BAE6FD;
+        color: #0369A1;
+        background: #E0F2FE;
+    }
+    .dfos-bot-modal .bot-history-btn--view:hover {
+        background: #BAE6FD;
+        border-color: #7DD3FC;
+        color: #075985;
     }
     .dfos-bot-modal .bot-history-code {
         margin-top: 18px;
@@ -646,6 +834,7 @@ if ($botRunStatus === 2) {
                 <div>
                     <h3 class="data-api-portlet-head__title">
                         <span class="bot-runs-name<?= $botStatusTone !== '' ? ' ' . $botStatusTone : ''; ?>"><?= htmlspecialchars($botName, ENT_QUOTES, 'UTF-8'); ?></span>
+                        <span class="<?= htmlspecialchars($botTypeBadge['class'], ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars($botTypeBadge['label'], ENT_QUOTES, 'UTF-8'); ?></span>
                         <?php if ($botStatusLabel !== '') { ?>
                         <span class="bot-runs-status <?= $botStatusTone; ?>"><?= htmlspecialchars($botStatusLabel, ENT_QUOTES, 'UTF-8'); ?></span>
                         <?php } ?>
@@ -653,31 +842,52 @@ if ($botRunStatus === 2) {
                     <p class="data-api-portlet-head__subtitle" id="botDagRunsNote">Latest 5 bot runs</p>
                 </div>
                 <div class="bot-runs-head-actions">
-                    <button type="button" class="bot-runs-edit" id="botRunsEditOpen">Edit</button>
-                    <button type="button" class="bot-runs-history bot-history" data-bot-id="<?= $botId; ?>" data-bot-name="<?= htmlspecialchars($botName, ENT_QUOTES, 'UTF-8'); ?>">History</button>
-                    <button type="button" class="bot-runs-test" id="botRunsTest">Test Run</button>
-                    <button type="button" class="bot-runs-refresh" id="botRunsRefresh">Refresh runs</button>
-                    <a class="bot-runs-back" href="<?= site_url('admin/bot_api_builder'); ?>">Back to bots</a>
+                    <button type="button" class="bot-runs-edit" id="botRunsEditOpen"><?= botRunsActionIcon('edit.svg'); ?>Edit</button>
+                    <?php if ($botRunStatus === 0 || $botRunStatus === 5) { ?>
+                    <button type="button" class="bot-runs-deploy" id="botRunsDeploy" data-dag-run-id="<?= htmlspecialchars($botDagRunId, ENT_QUOTES, 'UTF-8'); ?>"><?= botRunsActionIcon('code.svg'); ?>Deploy</button>
+                    <?php } ?>
+                    <?php if ($botRunStatus === 1) { ?>
+                    <button type="button" class="bot-deploy-refresh refresh_dag" rel="<?= htmlspecialchars($botDagRunId, ENT_QUOTES, 'UTF-8'); ?>" title="DAG is being created" aria-label="Refresh DAG status">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M20 4v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <?php } ?>
+                    <button type="button" class="bot-runs-history bot-history" data-bot-id="<?= $botId; ?>" data-bot-name="<?= htmlspecialchars($botName, ENT_QUOTES, 'UTF-8'); ?>"><?= botRunsActionIcon('history.svg'); ?>History</button>
+                    <button type="button" class="bot-runs-test" id="botRunsTest"><?= botRunsActionIcon('play_icon.svg'); ?>Test Run</button>
+                    <button type="button" class="bot-runs-refresh" id="botRunsRefresh"><?= botRunsActionIcon('refresh_icon.svg'); ?>Refresh runs</button>
+                    <a class="bot-runs-back" href="<?= site_url('admin/bot_api_builder'); ?>"><?= botRunsActionIcon('arrow-left.svg'); ?>Back to bots</a>
                 </div>
             </div>
             <?php $this->load->view("layout/flash_messages"); ?>
             <div id="botRunsEditPanel" class="bot-runs-edit-panel">
                 <form method="post" action="<?= site_url('admin/bot_external_api/store'); ?>" id="botRunsEditForm" autocomplete="off">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                    <input type="hidden" name="api_url" value="<?= htmlspecialchars($botName, ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="edit_file" value="<?= htmlspecialchars($botFile, ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="bot_runs_id" value="<?= (int) $botId; ?>">
                     <input type="hidden" name="dag_run_id" value="<?= htmlspecialchars($botDagRunId, ENT_QUOTES, 'UTF-8'); ?>">
-                    <input type="hidden" name="api_description" value="<?= htmlspecialchars($botDescription, ENT_QUOTES, 'UTF-8'); ?>">
+                    <input type="hidden" name="api_description" id="api_description" value="<?= htmlspecialchars($botDescription, ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="api_type" value="<?= htmlspecialchars($botType, ENT_QUOTES, 'UTF-8'); ?>">
                     <textarea name="code" id="botRunsEditCode" hidden></textarea>
-                    <div id="bot-runs-editor"><?= htmlspecialchars($botCode, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+                    <div class="data-api-section">
+                        <h4 class="data-api-section__title">AI code generation</h4>
+                        <p class="data-api-section__hint">Describe the business use case. This prompt is saved as the bot description.</p>
+                        <?php $this->load->view('dag_creator/ai_panel', array('dag_ai_prompt' => $botDescription)); ?>
+                    </div>
+                    <div class="data-api-section">
+                        <h4 class="data-api-section__title">Code</h4>
+                        <p class="data-api-section__hint">Review and edit the DAG frontend snippet before save.</p>
+                        <div id="bot-runs-editor"><?= htmlspecialchars($botCode, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+                    </div>
                     <div class="form-group mb-0 mt-3">
                         <label class="form-label" for="botRunsVersionComment">Version comment <span class="text-danger">*</span></label>
                         <textarea class="form-control m-input" name="version_comment" id="botRunsVersionComment" placeholder="What changed in this version?" rows="2"></textarea>
                     </div>
                     <div class="bot-runs-edit-actions">
-                        <button type="submit" class="bot-history-btn bot-history-btn--primary">Save</button>
-                        <button type="button" class="bot-history-btn bot-history-btn--ghost" id="botRunsEditCancel">Cancel</button>
+                        <button type="submit" class="bot-history-btn bot-history-btn--primary"><?= botRunsActionIcon('tick-circle.svg'); ?>Save</button>
+                        <button type="button" class="bot-history-btn bot-history-btn--ghost" id="botRunsEditCancel"><?= botRunsActionIcon('close_icon.svg'); ?>Cancel</button>
                     </div>
                 </form>
             </div>
@@ -712,9 +922,9 @@ if ($botRunStatus === 2) {
                         <div class="bot-history-actions">
                             <select id="botDagTaskSelect" class="bot-dag-try-select" style="display:none;"></select>
                             <select id="botDagTrySelect" class="bot-dag-try-select" aria-label="Task tries"></select>
-                            <button type="button" class="bot-history-btn bot-history-btn--primary" id="botDagRunRerun">Rerun</button>
-                            <button type="button" class="bot-history-btn bot-history-btn--ghost" id="botDagRunRefresh">Refresh</button>
-                            <button type="button" class="bot-history-btn bot-history-btn--ghost" id="botDagRunLogCopy">Copy log</button>
+                            <button type="button" class="bot-history-btn bot-history-btn--run" id="botDagRunRerun"><?= botRunsActionIcon('play_icon.svg'); ?>Rerun</button>
+                            <button type="button" class="bot-history-btn bot-history-btn--ghost" id="botDagRunRefresh"><?= botRunsActionIcon('refresh_icon.svg'); ?>Refresh</button>
+                            <button type="button" class="bot-history-btn bot-history-btn--ghost" id="botDagRunLogCopy"><?= botRunsActionIcon('document-copy.svg'); ?>Copy log</button>
                         </div>
                     </div>
                     <div id="botDagRunLogView" class="bot-dag-log-view"></div>
@@ -753,12 +963,11 @@ if ($botRunStatus === 2) {
                                 <th>Comment</th>
                                 <th>Changed by</th>
                                 <th>When</th>
-                                <th>File</th>
                                 <th></th>
                             </tr>
                         </thead>
                         <tbody id="botHistoryBody">
-                            <tr class="bot-history-empty"><td colspan="7">Loading history...</td></tr>
+                            <tr class="bot-history-empty"><td colspan="6">Loading history...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -769,7 +978,7 @@ if ($botRunStatus === 2) {
                             <strong id="botHistoryCodeLabel">Code</strong>
                         </div>
                         <div class="bot-history-actions">
-                            <button type="button" class="bot-history-btn bot-history-btn--primary" id="botHistoryCopyCode">Copy code</button>
+                            <button type="button" class="bot-history-btn bot-history-btn--ghost" id="botHistoryCopyCode"><?= botRunsActionIcon('document-copy.svg'); ?>Copy code</button>
                         </div>
                     </div>
                     <div id="bot-history-editor"></div>
@@ -780,6 +989,29 @@ if ($botRunStatus === 2) {
 </div>
 <?php $this->load->view("layout/footer"); ?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.0/ace.js"></script>
+<script src="<?= site_url('assets/js/dag-code-generator.js'); ?>?v=20261008runs"></script>
+<script>
+    function bindDagCharCount(fieldId, counterId) {
+        var field = document.getElementById(fieldId);
+        var counter = document.getElementById(counterId);
+        if (!field || !counter) {
+            return;
+        }
+        var max = parseInt(field.getAttribute('maxlength'), 10);
+        if (isNaN(max) || max <= 0) {
+            max = 1000;
+        }
+        var updateCount = function() {
+            if (field.value.length > max) {
+                field.value = field.value.slice(0, max);
+            }
+            counter.textContent = field.value.length + ' / ' + max;
+        };
+        field.addEventListener('input', updateCount);
+        updateCount();
+    }
+    bindDagCharCount('dag-ai-prompt', 'dag-ai-prompt-count');
+</script>
 <script>
     var botRunsBotId = String($('#botRunsPage').attr('data-bot-id') || '');
     var botRunsEditor = null;
@@ -793,8 +1025,9 @@ if ($botRunStatus === 2) {
             return botRunsEditor;
         }
         botRunsEditor = ace.edit('bot-runs-editor');
+        window.dagAceEditor = botRunsEditor;
         botRunsEditor.setTheme('ace/theme/monokai');
-        botRunsEditor.session.setMode('ace/mode/php');
+        botRunsEditor.session.setMode('ace/mode/python');
         botRunsEditor.setOptions({
             fontSize: '14px',
             showPrintMargin: false
@@ -848,6 +1081,10 @@ if ($botRunStatus === 2) {
     $('#botRunsEditForm').on('submit', function(e) {
         var code = ensureBotRunsEditor().getValue();
         document.getElementById('botRunsEditCode').value = code;
+        var promptText = $.trim($('#dag-ai-prompt').val());
+        if (promptText !== '') {
+            $('#api_description').val(promptText.substring(0, 1000));
+        }
         var comment = $.trim($('#botRunsVersionComment').val());
         $('#botRunsVersionComment').removeClass('is-invalid');
         $('#botRunsVersionCommentError').remove();
@@ -856,6 +1093,29 @@ if ($botRunStatus === 2) {
             $('#botRunsVersionComment').addClass('is-invalid').focus();
             $('#botRunsVersionComment').after('<p id="botRunsVersionCommentError" class="text-danger mt-2 mb-0">Add a comment before saving this version.</p>');
         }
+    });
+
+    $(document).on('click', '.refresh_dag', function() {
+        location.reload();
+    });
+
+    $(document).on('click', '#botRunsDeploy', function() {
+        var dagId = $(this).attr('data-dag-run-id');
+        var $btn = $(this);
+        if (typeof dagId === 'undefined' || dagId === '') {
+            return;
+        }
+        $btn.prop('disabled', true);
+        $.ajax({
+            url: site_url + 'admin/DataApiController/deployBotAPI',
+            type: 'post',
+            data: {
+                dag_run_id: dagId
+            },
+            complete: function() {
+                location.reload();
+            }
+        });
     });
 
     function escapeBotHistoryText(value) {
@@ -885,9 +1145,17 @@ if ($botRunStatus === 2) {
     var botHistoryCode = '';
     var botHistoryViewId = 0;
 
+    function botRunsActionIcon(file) {
+        return '<img src="' + site_url + 'assets/image_used/' + file + '" alt="" class="bot-runs-btn-icon" aria-hidden="true">';
+    }
+
+    function botRunsButtonLabel($button, file, label) {
+        $button.html(botRunsActionIcon(file) + label);
+    }
+
     function renderBotHistoryRows(items) {
         if (!items || !items.length) {
-            $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">No code history yet.</td></tr>');
+            $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="6">No code history yet.</td></tr>');
             return;
         }
         var html = '';
@@ -900,10 +1168,9 @@ if ($botRunStatus === 2) {
                 + '<td class="bot-history-comment' + (comment ? '' : ' is-empty') + '">' + escapeBotHistoryText(comment ? comment : 'No comment') + '</td>'
                 + '<td>' + escapeBotHistoryText(item.user_name) + '</td>'
                 + '<td>' + escapeBotHistoryText(item.created_at) + '</td>'
-                + '<td><span class="bot-history-file" title="' + escapeBotHistoryText(item.file_name) + '">' + escapeBotHistoryText(item.file_name) + '</span></td>'
                 + '<td><div class="bot-history-actions">'
-                + '<button type="button" class="bot-history-btn bot-history-btn--ghost bot-history-view" data-history-id="' + escapeBotHistoryText(item.id) + '" data-version="' + escapeBotHistoryText(item.version) + '">View code</button>'
-                + '<button type="button" class="bot-history-btn bot-history-btn--primary bot-history-copy" data-history-id="' + escapeBotHistoryText(item.id) + '" data-version="' + escapeBotHistoryText(item.version) + '">Copy code</button>'
+                + '<button type="button" class="bot-history-btn bot-history-btn--view bot-history-view" data-history-id="' + escapeBotHistoryText(item.id) + '" data-version="' + escapeBotHistoryText(item.version) + '">' + botRunsActionIcon('view.svg') + 'View code</button>'
+                + '<button type="button" class="bot-history-btn bot-history-btn--ghost bot-history-copy" data-history-id="' + escapeBotHistoryText(item.id) + '" data-version="' + escapeBotHistoryText(item.version) + '">' + botRunsActionIcon('document-copy.svg') + 'Copy code</button>'
                 + '</div></td>'
                 + '</tr>';
         });
@@ -935,9 +1202,9 @@ if ($botRunStatus === 2) {
     }
 
     function markBotHistoryCopied($button, label) {
-        $button.text('Copied!');
+        botRunsButtonLabel($button, 'document-copy.svg', 'Copied!');
         setTimeout(function() {
-            $button.text(label);
+            botRunsButtonLabel($button, 'document-copy.svg', label);
         }, 1500);
     }
 
@@ -987,7 +1254,7 @@ if ($botRunStatus === 2) {
         var historyBotName = $(this).attr('data-bot-name') || 'Bot';
         $('#botHistoryTitle').text('History — ' + historyBotName);
         $('#botHistoryNote').text('Loading...');
-        $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">Loading history...</td></tr>');
+        $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="6">Loading history...</td></tr>');
         $('#botHistoryCodePanel').hide();
         botHistoryCode = '';
         botHistoryViewId = 0;
@@ -1000,7 +1267,7 @@ if ($botRunStatus === 2) {
             success: function(result) {
                 if (!result || !result.success) {
                     $('#botHistoryNote').text('');
-                    $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">' + escapeBotHistoryText(result && result.message ? result.message : 'Unable to load history.') + '</td></tr>');
+                    $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="6">' + escapeBotHistoryText(result && result.message ? result.message : 'Unable to load history.') + '</td></tr>');
                     return;
                 }
                 var note = 'Created by ' + (result.created_by || 'Unknown');
@@ -1012,7 +1279,7 @@ if ($botRunStatus === 2) {
             },
             error: function() {
                 $('#botHistoryNote').text('');
-                $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">Unable to load history.</td></tr>');
+                $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="6">Unable to load history.</td></tr>');
             }
         });
     });
@@ -1110,7 +1377,7 @@ if ($botRunStatus === 2) {
                 + '<td>' + formatDagRunDateCell(item.start_date) + '</td>'
                 + '<td>' + formatDagRunDateCell(item.end_date) + '</td>'
                 + '<td>' + escapeBotHistoryText(item.duration || '—') + '</td>'
-                + '<td><button type="button" class="bot-history-btn bot-history-btn--primary bot-dag-run-log-btn" data-dag-run-id="' + escapeBotHistoryText(runId) + '">View Log</button></td>'
+                + '<td><button type="button" class="bot-history-btn bot-history-btn--view bot-dag-run-log-btn" data-dag-run-id="' + escapeBotHistoryText(runId) + '">' + botRunsActionIcon('view.svg') + 'View Log</button></td>'
                 + '</tr>';
         });
         $('#botDagRunsBody').html(html);
@@ -1586,14 +1853,16 @@ if ($botRunStatus === 2) {
 
     $(document).on('click', '#botRunsTest', function() {
         var $button = $(this);
-        $button.prop('disabled', true).text('Starting...');
+        $button.prop('disabled', true);
+        botRunsButtonLabel($button, 'play_icon.svg', 'Starting...');
         $.ajax({
             url: site_url + 'admin/bot_external_api/dag_run_test',
             type: 'post',
             dataType: 'json',
             data: { bot_id: botRunsBotId },
             success: function(result) {
-                $button.prop('disabled', false).text('Test Run');
+                $button.prop('disabled', false);
+                botRunsButtonLabel($button, 'play_icon.svg', 'Test Run');
                 if (!result || !result.success) {
                     alert((result && result.message) ? result.message : 'Unable to start a test run.');
                     return;
@@ -1602,7 +1871,8 @@ if ($botRunStatus === 2) {
                 loadBotRuns();
             },
             error: function() {
-                $button.prop('disabled', false).text('Test Run');
+                $button.prop('disabled', false);
+                botRunsButtonLabel($button, 'play_icon.svg', 'Test Run');
                 alert('Unable to start a test run.');
             }
         });
@@ -1682,9 +1952,9 @@ if ($botRunStatus === 2) {
             return;
         }
         copyTextToClipboard(raw).then(function() {
-            $button.text('Copied!');
+            botRunsButtonLabel($button, 'document-copy.svg', 'Copied!');
             setTimeout(function() {
-                $button.text('Copy log');
+                botRunsButtonLabel($button, 'document-copy.svg', 'Copy log');
             }, 1500);
         }).catch(function() {
             alert('Unable to copy this log.');
