@@ -3909,6 +3909,7 @@ $route['admin/data_api/test_fields'] = "admin/DataApiController/getApiTestFields
 
 $route['admin/bot_api_builder'] = "admin/DataApiController/botExternalAPI";
 $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+$route['admin/bot_external_api/update_details'] = "admin/DataApiController/botExternalAPIUpdateDetails";
 $route['admin/bot_external_api/history'] = "admin/DataApiController/botExternalAPIHistory";
 $route['admin/bot_external_api/history_code'] = "admin/DataApiController/botExternalAPIHistoryCode";
 $route['admin/bot_external_api/history_deploy'] = "admin/DataApiController/deployBotHistoryAsNew";
@@ -3994,6 +3995,7 @@ $route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterContr
 
 //@kiran@01102024
 $route['api/v4/module-list'] = 'api/v4/formviaform/ModuleControllerNewApi/moduleList';
+$route['api/v4/formviaform/clone-rejected-form'] = 'api/v4/formviaform/FormRejectedCopyCloneController/cloneRejectedForm'; //@mitesh@07102026#RejectedFormCopyApi
 //end
 
 #@mitesh@11122025#DashboardHighlights

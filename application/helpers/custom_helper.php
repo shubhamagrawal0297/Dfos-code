@@ -630,12 +630,11 @@ if (!function_exists('external_bot_airflow_base_url')) {
             $path = isset($parts['path']) ? (string) $parts['path'] : '';
             $hostPath = rtrim($host . '/' . trim($path, '/'), '/');
         }
-        if ($host === 'devn.dfos.co') {
+        if ($host === 'devn.dfos.co' || $host === 'dev.dfos.co' || $host === 'qa.dfos.co') {
             return 'https://qabot.dfos.co:8080/';
         }
 
         $qaBases = array(
-            'qa.dfos.co/app',
             'web.dfos.co/workspace',
         );
         foreach ($qaBases as $base) {
