@@ -383,6 +383,7 @@ if (isset($approval_data->approve_status)) {
             </div>
 
             <form id="audit-approval-store-form" action="<?= site_url(); ?>admin/web/formviaform/approval/audit-store" method="Post">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="fvf_main_audit_id" value="<?= $fvf_main_audit_id; ?>">
 
                 <?php if (!empty($approvals_dynamic_buttons)) : ?>
