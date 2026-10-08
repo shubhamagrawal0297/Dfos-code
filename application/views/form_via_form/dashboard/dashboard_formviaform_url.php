@@ -249,18 +249,45 @@ if (!$comingSoon) {
             }
         }
 
-        function openGrafanaAsCurrentUser(frame, dashboardUrl) {
-            var target = new URL(dashboardUrl, window.location.href);
-            var prefix = grafanaBasePath(dashboardUrl);
+        function openGrafanaLoginPage(frame, target, prefix) {
             var step = ++grafanaOpenStep;
             var phase = 'start';
             frame.onload = function () {
                 if (step !== grafanaOpenStep || phase !== 'logout') {
                     return;
                 }
-                phase = 'dashboard';
+                phase = 'login';
                 frame.onload = null;
-                frame.src = dashboardUrl;
+                frame.src = target.origin + prefix + '/login?disableAutoLogin=true';
+            };
+            phase = 'logout';
+            frame.src = target.origin + prefix + '/logout';
+        }
+
+        function openGrafanaAsCurrentUser(frame, dashboardUrl) {
+            var target = new URL(dashboardUrl, window.location.href);
+            var prefix = grafanaBasePath(dashboardUrl);
+            if (target.hostname.toLowerCase() !== window.location.hostname.toLowerCase()) {
+                openGrafanaLoginPage(frame, target, prefix);
+                return;
+            }
+            var step = ++grafanaOpenStep;
+            var phase = 'start';
+            frame.onload = function () {
+                if (step !== grafanaOpenStep) {
+                    return;
+                }
+                if (phase === 'logout') {
+                    phase = 'dashboard';
+                    frame.src = dashboardUrl;
+                    return;
+                }
+                if (phase !== 'dashboard') {
+                    return;
+                }
+                phase = 'oauth';
+                frame.onload = null;
+                frame.src = target.origin + prefix + '/login/generic_oauth';
             };
             phase = 'logout';
             frame.src = target.origin + prefix + '/logout';
