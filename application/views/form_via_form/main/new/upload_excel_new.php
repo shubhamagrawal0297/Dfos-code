@@ -1428,7 +1428,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
         <div class="pqcs-page-head__actions">
             <?php
             //@mitesh@10082026#PqcsUploadWizardUi - Placement/style only; show conditions unchanged from DeletePQCSWorkFlow
-            if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0))#1 = Accepted, 2 = Rejected. Show only after NPD PQCS 1 is uploaded.
+            if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ((int) $workflowApproveStatus === 10) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0))#10 = NPD Draft, 1 = Accepted, 2 = Rejected. Show only after NPD PQCS 1 is uploaded.
             {
             ?>
                 <!-- @mitesh@14042025#DeletePQCSWorkFlow //@mitesh@22092026#NpdDeletePqcsDraftStatus - NPD label -->
@@ -1465,7 +1465,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
     <!--  create section -->
     
     <?php
-    if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // 70 and 71 for QA and 13 for Hero url
+    if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71]))) && ((int) $workflowApproveStatus === 10)) // NPD Draft (10) and dept 13 (QA 70/71). Otherwise this department uses standard excel below.
     {
     ?>
     <?php
@@ -1636,6 +1636,42 @@ if (!function_exists('pqcs_render_upload_zone')) {
     <?php // } ?>
     <!-- @maulik@07102024 -- Add if else condition -->
     <!-- @maulik@22102024 -- ## add in_array -->
+    <?php
+    } else if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // Dept 13 (QA 70/71) when workflow is not NPD Draft: standard excel only
+    {
+    ?>
+        <div class="std-excel-card">
+            <div class="std-excel-card__head">
+                <span class="std-excel-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div>
+                    <h5 class="std-excel-card__title">Standard Excel Upload <span class="std-excel-required" aria-hidden="true">*</span></h5>
+                    <p class="std-excel-card__sub">Upload the question Excel file using the sample template. Drag and drop or browse to select an .xlsx file.</p>
+                </div>
+            </div>
+            <div class="std-excel-card__body">
+                <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <div class="form-group m-form__group mb-0">
+                        <label class="std-excel-file-label" for="standard_excel_input_npd">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
+                        <?php pqcs_render_upload_zone('standard_excel_input_npd', 'question_excel_file'); ?>
+                        <div class="std-excel-file-error" role="alert">Please select an Excel file before uploading.</div>
+                    </div>
+                    <div class="std-excel-card__footer">
+                        <div class="std-excel-note">
+                            <span class="std-excel-note__icon" aria-hidden="true">!</span>
+                            <span><strong>Note:-</strong> Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</span>
+                        </div>
+                        <div class="pqcs-upload-actions">
+                            <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                            <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
     <?php
     } else if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || (($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && $module_id == 1540)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // 70 and 71 for QA and 2 for Hero url
     {
