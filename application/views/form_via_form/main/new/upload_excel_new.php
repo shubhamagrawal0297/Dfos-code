@@ -1406,6 +1406,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
 <div class="m-content pqcs-wizard-page">
     <?php
     //@mitesh@07102026#PqcsUploadPartMeta - Display only. Name format is P_{vendor}_{part number}_{part name}
+    //@mitesh@08102026#PqcsUploadPartMeta - Part name stops at the next underscore (suffix such as _0 is not shown)
     //@mitesh@07102026#NpdPqcsUploadSteps - NPD (dept 13; QA 70/71) does not show part number or part name
     $isNpdPqcsPage = (($_SERVER['HTTP_HOST'] == HERO_URL && in_array((int) $modDept, [13], true)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array((int) $modDept, [70, 71], true)));
     $pqcsPartNumber = '';
@@ -1414,7 +1415,8 @@ if (!function_exists('pqcs_render_upload_zone')) {
         $pqcsNameParts = explode('_', (string) $form_data->fvf_main_form_name, 4);
         if (count($pqcsNameParts) === 4 && $pqcsNameParts[0] === 'P' && $pqcsNameParts[2] !== '' && $pqcsNameParts[3] !== '') {
             $pqcsPartNumber = $pqcsNameParts[2];
-            $pqcsPartName = $pqcsNameParts[3];
+            $partNameEnd = strpos($pqcsNameParts[3], '_');
+            $pqcsPartName = trim($partNameEnd === false ? $pqcsNameParts[3] : substr($pqcsNameParts[3], 0, $partNameEnd));
         }
     }
     ?>
