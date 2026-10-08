@@ -36,6 +36,34 @@ function manexPreviousLinesAreFunctionComments(array $out): bool
     return strpos($last, '# Possible values:') === 0 || strpos($last, '# ') === 0;
 }
 
+function manexFvfCombinedHasPivots(string $code): bool
+{
+    return preg_match('/MAX\s*\(\s*CASE\s+WHEN\s+`?question_id`?/i', $code) === 1;
+}
+
+function manexEnsureFvfCombinedPivots(string $code): string
+{
+    if (preg_match('/FROM\s+`?fvf_combined`?/i', $code) !== 1) {
+        return $code;
+    }
+    if (manexFvfCombinedHasPivots($code)) {
+        return $code;
+    }
+
+    $pivots = '    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE,'
+        . "\n    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE,"
+        . "\n    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE";
+
+    $updated = preg_replace(
+        '/\n(\s*)(FROM\s+`?fvf_combined`?)/i',
+        ",\n" . $pivots . "\n$1$2",
+        $code,
+        1
+    );
+
+    return is_string($updated) ? $updated : $code;
+}
+
 function manexAnnotateGeneratedCode(string $code, string $blockTitle = ''): string
 {
     $code = str_replace(["\r\n", "\r"], "\n", $code);
