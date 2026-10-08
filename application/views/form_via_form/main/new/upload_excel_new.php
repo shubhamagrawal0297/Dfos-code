@@ -1433,7 +1433,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
             ?>
                 <!-- @mitesh@14042025#DeletePQCSWorkFlow //@mitesh@22092026#NpdDeletePqcsDraftStatus - NPD label -->
                 <!-- //@mitesh@07102026#NpdPqcsUploadSteps - label only; show conditions unchanged (hidden once Accepted or Rejected) -->
-                <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="pqcs-delete-btn delete-pqcs">
+                <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>', true)" href="javascript:void(0)" class="pqcs-delete-btn delete-pqcs">
                     <span class="pqcs-delete-btn__icon" aria-hidden="true">✕</span>
                     Re-Upload NPD PQCS
                 </a>
@@ -2365,7 +2365,7 @@ function pqcsFireStatusSwal(options) {
     });
 }
 
-function showSweetAlert(url) {
+function showSweetAlert(url, showLoader) {
     pqcsFireStatusSwal({
         type: 'warning',
         badge: 'Delete',
@@ -2377,6 +2377,9 @@ function showSweetAlert(url) {
         danger: true
     }).then(function (result) {
         if (result.isConfirmed) {
+            if (showLoader && $('#loading_ajax').length) {
+                $('#loading_ajax').show();
+            }
             window.location.href = url;
         }
     });
