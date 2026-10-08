@@ -6215,12 +6215,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             return 'skip';
         }
 
-        $serialError = $this->npdPqcs2RequiredCellError($worksheet, 'A', $rowNumber, 'Error: Sequence of process is mandatory it cannot be blank in between at cell A' . $rowNumber . ', in Row ' . $rowNumber);
+        $serialError = $this->npdPqcs2RequiredCellError($worksheet, 'A', $rowNumber, 'Error: Sequence of process is mandatory it cannot be blank in between at column A, in Row ' . $rowNumber);
         if ($serialError !== '') {
             return $serialError;
         }
 
-        $processError = $this->npdPqcs2RequiredCellError($worksheet, 'C', $rowNumber, 'Error: Process name cannot be blank at cell C' . $rowNumber . ', in Row ' . $rowNumber);
+        $processError = $this->npdPqcs2RequiredCellError($worksheet, 'C', $rowNumber, 'Error: Process name cannot be blank at column C, in Row ' . $rowNumber);
         if ($processError !== '') {
             return $processError;
         }
@@ -6238,9 +6238,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $quality = $this->npdPqcs2SheetGroupValues($worksheet, $rowNumber, array('H', 'I', 'J', 'K', 'L', 'M'));
         $manufacturing = $this->npdPqcs2SheetGroupValues($worksheet, $rowNumber, array('O', 'P', 'Q', 'R', 'S', 'T'));
         if ($this->npdPqcs2GroupHasEmpty($quality) && $this->npdPqcs2GroupHasEmpty($manufacturing)) {
-            return 'Error: At least Quality Characteristics Or Control of Manufacturing Conditions values must be filled in single row, Check Row ' . $rowNumber
-                . '. Fill all cells ' . implode(', ', array_keys($quality))
-                . ' or all cells ' . implode(', ', array_keys($manufacturing)) . '.';
+            return 'Error: At least Quality Characteristics Or Control of Manufacturing Conditions values must be filled in single row, Check Row ' . $rowNumber;
         }
 
         $partialError = $this->npdPqcs2PartialGroupError($quality, 'Error: Please fill all the values of Quality Characteristics in row ' . $rowNumber);
@@ -6280,14 +6278,14 @@ class FormViaFormMainQuestionController extends CI_Controller
         if (in_array($value, array('ctq', 'ctp', 'p', 'cts'), true)) {
             return '';
         }
-        return 'Error: Invalid Important Items value at cell ' . $column . $rowNumber . ', in Row ' . $rowNumber;
+        return 'Error: Invalid Important Items value at column ' . $column . ', in Row ' . $rowNumber;
     }
 
     private function npdPqcs2SheetGroupValues($worksheet, $rowNumber, array $columns)
     {
         $values = array();
         foreach ($columns as $column) {
-            $values[$column . $rowNumber] = trim((string) $worksheet->getCell($column . $rowNumber)->getFormattedValue());
+            $values[] = trim((string) $worksheet->getCell($column . $rowNumber)->getFormattedValue());
         }
         return $values;
     }
@@ -6305,16 +6303,13 @@ class FormViaFormMainQuestionController extends CI_Controller
     private function npdPqcs2PartialGroupError(array $fields, $message)
     {
         $filledCount = 0;
-        $emptyCells = array();
-        foreach ($fields as $cell => $field) {
+        foreach ($fields as $field) {
             if (!empty($field)) {
                 $filledCount++;
-            } else {
-                $emptyCells[] = $cell;
             }
         }
         if ($filledCount > 0 && $filledCount < count($fields)) {
-            return $message . '. Empty cells: ' . implode(', ', $emptyCells);
+            return $message;
         }
         return '';
     }
