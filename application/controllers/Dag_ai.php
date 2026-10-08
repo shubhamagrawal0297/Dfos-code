@@ -180,7 +180,7 @@ class Dag_ai extends CI_Controller
             'kind' => $kind,
             'name' => $name,
             'title' => $title,
-            'code' => manexAnnotateGeneratedCode($code, $title),
+            'code' => manexAnnotateGeneratedCode(manexEnsureFvfCombinedPivots($code), $title),
         ];
     }
 
@@ -205,7 +205,7 @@ class Dag_ai extends CI_Controller
             return [$code, $blocks];
         }
 
-        $annotated = manexAnnotateGeneratedCode($fallback, 'Generated code');
+        $annotated = manexAnnotateGeneratedCode(manexEnsureFvfCombinedPivots($fallback), 'Generated code');
         return [$annotated, [[
             'kind' => 'variable',
             'name' => 'code',
@@ -396,7 +396,7 @@ INSTRUCTIONS;
         }
         if (
             preg_match('/FROM\s+`?fvf_combined`?/i', $haystack) === 1
-            && preg_match('/MAX\s*\(\s*CASE\s+WHEN\s+question_id/i', $haystack) !== 1
+            && preg_match('/MAX\s*\(\s*CASE\s+WHEN\s+`?question_id`?/i', $haystack) !== 1
         ) {
             $problems[] = 'fvf_combined queries must use MAX(CASE WHEN question_id = ... THEN answer END) pivots.';
         }
