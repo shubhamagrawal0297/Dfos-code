@@ -365,7 +365,7 @@ class UserController extends CI_Controller
                 );
 
                 $this->session->set_flashdata('success', 'User Deleted Successfully.');
-                redirect($_SERVER['HTTP_REFERER']);
+                redirect_back('admin/digital-twin-new/users');
             }
         }
     }
@@ -1424,7 +1424,7 @@ class UserController extends CI_Controller
     
         if(!$area_ids){
             $this->Sitefunction->deleteData("user_areas","user_id",$user_id);
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/users');
         }
 
         $assigned_data = $this->User->userAssignedAreas($user_id);
@@ -1452,7 +1452,7 @@ class UserController extends CI_Controller
             }
         }*/
 
-        redirect($_SERVER['HTTP_REFERER']);
+        respond_ajax_or_redirect_back('admin/digital-twin-new/users');
     }
     public function mapPlantView()
     {
@@ -1595,7 +1595,7 @@ class UserController extends CI_Controller
             $this->Sitefunction->deleteData("user_lines", "user_id", $user_id);//@kiran@13052025 - Bug :- Area mapping to user getting disabled if we click on submit again or mapp other area to the user again.
         }
         if (!$plant_ids && !$area_ids && !$area_ids) {
-            redirect($_SERVER['HTTP_REFERER']);
+            respond_ajax_or_redirect_back('admin/digital-twin-new/users');
         }
         
         //$assigned_data = $this->User->userAssignedPlants($user_id);//@mitesh@02042025#UserLog - Code commented and moved same line above
@@ -1685,7 +1685,7 @@ class UserController extends CI_Controller
         $additionalData['lines'] = $assignedLine_data->line_assigned;
         $this->addUserLog('plant','update', $user_id,null,$additionalData);
 
-        redirect($_SERVER['HTTP_REFERER']);
+        respond_ajax_or_redirect_back('admin/digital-twin-new/users');
     }
 
     public function delete_user_plant()
@@ -4349,13 +4349,13 @@ class UserController extends CI_Controller
 
         if (!$_FILES['user_csv']['size'] > 0) {
             $this->session->set_flashdata('error', 'Please upload file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $ext = pathinfo($_FILES['user_csv']['name'], PATHINFO_EXTENSION);
         if ($ext != 'csv') {
             $this->session->set_flashdata('error', 'Please upload csv file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $file = $_FILES['user_csv']['tmp_name'];
@@ -4367,7 +4367,7 @@ class UserController extends CI_Controller
         if (!$headerCheck['valid']) {
             fclose($handle);
             $this->session->set_flashdata('error', 'Invalid CSV format. Please download and use the sample file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $hasSalaryColumn = $headerCheck['has_salary'];
@@ -4652,7 +4652,7 @@ class UserController extends CI_Controller
             $this->session->set_flashdata('success', $message);
         }
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/user/csv_upload');
     }
 
     public function userMappingUpdateCSV()
@@ -4663,13 +4663,13 @@ class UserController extends CI_Controller
 
         if (empty($_FILES['user_mapping_csv']['size'])) {
             $this->session->set_flashdata('error', 'Please upload file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $ext = strtolower(pathinfo($_FILES['user_mapping_csv']['name'], PATHINFO_EXTENSION));
         if ($ext !== 'csv') {
             $this->session->set_flashdata('error', 'Please upload csv file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $expectedHeadersWithSalary = $this->getBulkMappingCsvHeaders(true);
@@ -4688,7 +4688,7 @@ class UserController extends CI_Controller
         } elseif ($headers !== $expectedHeadersWithoutSalary) {
             fclose($handle);
             $this->session->set_flashdata('error', 'Invalid CSV format. Please use the sample file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $canApplySalary = $this->canApplyEmployeeSalaryInBulk();
@@ -4858,7 +4858,7 @@ class UserController extends CI_Controller
             $this->session->set_flashdata('error', 'No records were updated.');
         }
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/user/csv_upload');
     }
 
     private function parseMappingCsvIdList($value)

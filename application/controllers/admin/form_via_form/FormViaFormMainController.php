@@ -489,7 +489,7 @@ class FormViaFormMainController extends CI_Controller
 
             $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
     //to save all checks of comtrol of form #vipin@27mar2023 
     public function formViaFormMainMaskingAssign()
@@ -710,7 +710,7 @@ class FormViaFormMainController extends CI_Controller
 
             $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
 
@@ -726,7 +726,7 @@ class FormViaFormMainController extends CI_Controller
         $array_up = array("fvf_form_main_image_question" => $fvf_form_main_image_question);
         $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
         $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function formExcelGenerate($fvf_main_form_id)
@@ -1080,7 +1080,7 @@ class FormViaFormMainController extends CI_Controller
 
         if (!$fvf_main_form_id) {
             $this->session->set_flashdata('error', 'Please fill all field.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);
             die();
         }
 
@@ -1128,7 +1128,7 @@ class FormViaFormMainController extends CI_Controller
         } else {
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);
     }
 
     public function displayResource()
@@ -1138,7 +1138,7 @@ class FormViaFormMainController extends CI_Controller
         $update_check = array("is_display_resource" => $value);
         $updated = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_check);
         //$this->session->set_flashdata('success', 'Updated Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function fvfMainInfraView($fvf_main_form_id)
@@ -1193,7 +1193,7 @@ class FormViaFormMainController extends CI_Controller
 
         $checksheet_data = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $checksheet_id, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_form_id,fvf_main_form_name")[0] ?? "";
         if (!$checksheet_data) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/field/sections', $checksheet_id);
         }
 
         $directory = "uploads/form_via_form/checksheet_gallery/" . $checksheet_id;
@@ -1228,7 +1228,7 @@ class FormViaFormMainController extends CI_Controller
 
         $checksheet_data = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $checksheet_id, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_form_id,fvf_main_form_name")[0] ?? "";
         if (!$checksheet_data) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-control', $checksheet_id);
         }
 
         $directory = "uploads/form_via_form/checksheet_gallery/" . $checksheet_id;
@@ -1267,7 +1267,7 @@ class FormViaFormMainController extends CI_Controller
 
         if (!$fvf_main_form_id && count($gallery_images) > 0) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-gallery', $fvf_main_form_id);
         }
 
         $upload_path = "uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/";
@@ -1285,7 +1285,7 @@ class FormViaFormMainController extends CI_Controller
         }
 
         $this->session->set_flashdata('success', 'Images uploaded to gallery.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-gallery', $fvf_main_form_id);
     }
     public function checksheetGalleryDelete()
     {
@@ -1316,7 +1316,7 @@ class FormViaFormMainController extends CI_Controller
         $sap_id = $this->input->post("sap_id");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!$fvf_main_form_id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
         }
         $global_tag_id = $global_tag_id ?: NULL; // @maulik@18102024 - add option to deselect global tag id
         $array_up = array(
@@ -1326,7 +1326,7 @@ class FormViaFormMainController extends CI_Controller
         );
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
         $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
     /* end */
 
@@ -1339,11 +1339,11 @@ class FormViaFormMainController extends CI_Controller
         $is_mpcp_tag_id = $this->input->post("is_mpcp_tag_id");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!$fvf_main_form_id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
         }
         $array_up = array("is_mpcp_tag_id" => $is_mpcp_tag_id ?? NULL);
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
 
@@ -1358,7 +1358,7 @@ class FormViaFormMainController extends CI_Controller
 
         $id = $this->Sitefunction->decrypt($this->input->post('fvf_main_form_id'));
         if (!$id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/formviaform/gui/flow');
         }
 
         // Fetch form data with specific columns only
@@ -1369,7 +1369,7 @@ class FormViaFormMainController extends CI_Controller
         )[0] ?? null;
 
         if (!$formdata) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/formviaform/gui/flow');
         }
 
         $this->db->trans_start(); # Start Transaction

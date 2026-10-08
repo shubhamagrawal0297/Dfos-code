@@ -50,7 +50,7 @@ class FormWorkflowCloneController extends CI_Controller
 
         if (!$fvf_main_form_id || !$moduleID || !$cloneType) {
             $this->session->set_flashdata('error', 'Invalid request');
-            redirect($_SERVER['HTTP_REFERER'], 'refresh');
+            redirect_back('admin/formviaform/gui/flow', 'refresh');
         }
 
         $totalForms = $this->db->select('COUNT(f.fvf_main_form_id) as total_workflow,m.workflow_limit_flag')
@@ -65,7 +65,7 @@ class FormWorkflowCloneController extends CI_Controller
 
         if ($totalForms->total_workflow > 0 && ($totalForms->total_workflow >= $totalForms->workflow_limit_flag)) {
             $this->session->set_flashdata('error', 'Maximum workflow creation limit exceeded.');
-            redirect($_SERVER['HTTP_REFERER'], 'refresh');
+            redirect_back('admin/formviaform/gui/flow', 'refresh');
         }
 
         $this->db->trans_start();
@@ -97,7 +97,7 @@ class FormWorkflowCloneController extends CI_Controller
             $this->session->set_flashdata('error', 'Cloning failed. Error - ' . $e->getMessage());
         }
 
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        redirect_back('admin/formviaform/gui/flow', 'refresh');
     }
 
     /**

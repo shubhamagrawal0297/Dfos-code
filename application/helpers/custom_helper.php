@@ -953,3 +953,84 @@ if (!function_exists('clear_announcement_popup')) {
         $CI->session->unset_userdata('announcement_module_popup_id');
     }
 }
+
+if (!function_exists('is_same_site_url')) {
+    function is_same_site_url($url)
+    {
+        if (!is_string($url) || $url === '') {
+            return false;
+        }
+        $base = rtrim(site_url(), '/');
+        return strpos($url, $base) === 0;
+    }
+}
+
+if (!function_exists('same_site_back_url')) {
+    function same_site_back_url($fallback = 'admin/dashboard')
+    {
+        $referer = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '';
+        if (is_same_site_url($referer)) {
+            return $referer;
+        }
+
+        $CI =& get_instance();
+        $redirectParam = $CI->input->post_get('redirect');
+        if (is_string($redirectParam) && $redirectParam !== '') {
+            $redirectParam = urldecode($redirectParam);
+            if (is_same_site_url($redirectParam)) {
+                return $redirectParam;
+            }
+        }
+
+        if (is_same_site_url($fallback)) {
+            return $fallback;
+        }
+
+        return site_url($fallback);
+    }
+}
+
+if (!function_exists('redirect_back')) {
+    function redirect_back($fallback = 'admin/dashboard', $method = 'auto')
+    {
+        redirect(same_site_back_url($fallback), $method);
+    }
+}
+
+if (!function_exists('respond_ajax_or_redirect_back')) {
+    function respond_ajax_or_redirect_back($fallback, $payload = null, $method = 'auto')
+    {
+        $CI =& get_instance();
+        if ($CI->input->is_ajax_request()) {
+            echo json_encode($payload !== null ? $payload : array('success' => true));
+            return;
+        }
+        redirect_back($fallback, $method);
+    }
+}
+
+if (!function_exists('formviaform_view_controls_query_hidden_fields')) {
+    function formviaform_view_controls_query_hidden_fields($screen = null, $reference_form_id = null)
+    {
+        $html = '';
+        if ($screen !== null && $screen !== false && $screen !== '') {
+            $html .= '<input type="hidden" name="screen" value="' . htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8') . '">';
+        }
+        if ($reference_form_id !== null && $reference_form_id !== false && $reference_form_id !== '') {
+            $html .= '<input type="hidden" name="reference_form_id" value="' . htmlspecialchars((string) $reference_form_id, ENT_QUOTES, 'UTF-8') . '">';
+        }
+        return $html;
+    }
+}
+
+if (!function_exists('redirect_back_formviaform')) {
+    function redirect_back_formviaform($base_path, $form_id = null, $method = 'auto')
+    {
+        $formId = (int) $form_id;
+        if ($formId > 0) {
+            redirect_back(rtrim($base_path, '/') . '/' . $formId, $method);
+            return;
+        }
+        redirect_back('admin/formviaform/gui/flow', $method);
+    }
+}

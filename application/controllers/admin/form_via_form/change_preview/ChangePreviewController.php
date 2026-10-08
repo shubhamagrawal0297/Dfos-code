@@ -150,7 +150,12 @@ class ChangePreviewController extends CI_Controller
         {
             $this->session->set_flashdata('success', 'Something went wrong! Please try again');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        $formId = (int) $this->input->post('fvf_main_form_id');
+        $sectionId = (int) $this->input->post('fvf_section_id');
+        $fallback = ($formId > 0 && $sectionId > 0)
+            ? 'admin/formviaform/main/field/customized-ui/' . $sectionId . '/' . $formId
+            : 'admin/formviaform/gui/flow';
+        redirect_back($fallback);
     }
 
     function clearAllUiOptions($sectionId)
@@ -163,7 +168,11 @@ class ChangePreviewController extends CI_Controller
         $updateData['customized_question_ui_value'] = "";
         $this->Sitefunction->updateForMainFieldsData("form_via_form_main_fields", "fvf_section_id", $sectionId, $updateData);
         $this->session->set_flashdata('success', 'Custom Questoin UI Changed Cleared Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        $formId = (int) $this->input->get('fvf_main_form_id');
+        $fallback = ($formId > 0)
+            ? 'admin/formviaform/main/field/customized-ui/' . (int) $sectionId . '/' . $formId
+            : 'admin/formviaform/gui/flow';
+        redirect_back($fallback);
     }
 }
 

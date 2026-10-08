@@ -63,7 +63,7 @@ class DigitalTwinNewShiftController extends CI_Controller {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         if(!$id){
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/shift');
         }
         $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
         $this->Sitefunction->updateData("tbl_shift","shift_id",$id,$deleteUp);
@@ -84,7 +84,7 @@ class DigitalTwinNewShiftController extends CI_Controller {
 
         $this->session->set_flashdata('success', 'Deleted Successfully.');
         $_GET['machine'] = 4;
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/digital-twin-new/shift');
     }
     public function shiftAddView(){
         $shift_id = $this->input->get('shift_id');

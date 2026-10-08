@@ -1176,7 +1176,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
             $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
     // add nc monitor user upto 3 level #vipin@04Apr2023
 
@@ -1204,7 +1204,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
         }
         //redirect to prevoius page
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function getModuleChecksheets()
@@ -1244,7 +1244,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $update_check = array("is_esg_form" => $value ?? null);
         $updated = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_check);
         //$this->session->set_flashdata('success', 'Updated Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function isSequenceWiseAuditFlag()
@@ -1255,7 +1255,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $updated = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_check);
         //$this->session->set_flashdata('success', 'Updated Successfully.');
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function isEnableSignatureFlag()
@@ -1264,7 +1264,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
         $update_check = array("is_signature" => $value ? 1 : 0);
         $updated = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_check);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function isEnableSectionWiseFlag()
@@ -1273,7 +1273,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
         $update_check = array("is_section_wise_audit" => $value ? 1 : 0);
         $updated = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_check);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function isEnableHiraCheckSheetFlag()
@@ -1282,7 +1282,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
         $update_check = array("is_hira_checksheet" => $value ? 1 : 0);
         $updated = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_check);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function isEnableNcCloseMandatoryFlag()
@@ -1291,7 +1291,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
         $update_check = array("is_ncclose_mandatory" => $value ? 1 : 0);
         $updated = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_check);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     function esgReportFlags()
@@ -1516,7 +1516,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         if (!$fvf_section_name || !$fvf_main_form_id) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/field/sections', $fvf_main_form_id);
         }
 
         if ($parent_section_id) {
@@ -1554,7 +1554,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         if ($section_already) {
             $defaultMessage = $is_sub_section_create ? 'Sub Section already exits.' : 'Section already exits.';
             $this->session->set_flashdata('error', $this->sectionNameAlreadyUsedMessage($fvf_main_form_id, $is_sub_section_create, $section_already, $defaultMessage));
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/field/sections', $fvf_main_form_id);
         }
 
         //@mitesh@06072026#sub_section - Move existing questions only on first sub-section when user confirmed via swal
@@ -1626,7 +1626,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             //@mitesh@06072026#sub_section - After sub-section create, return to filtered sub-section list for same parent
             redirect(site_url('admin/formviaform/main/field/sections/' . $fvf_main_form_id . '/' . $parent_section_id));
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/field/sections', $fvf_main_form_id);
     }
 
     public function mainSectionQuestionsOld($fvf_main_form_id, $fvf_section_id)
@@ -2019,7 +2019,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
         $update_check = array("is_hide_submit_btn" => $value ?? 0);
         $updated = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_check);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     /* Planned value*/
@@ -2090,7 +2090,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
             $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function ncformStore()
@@ -2102,7 +2102,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
             $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function defaultAnsAcceptStore()
@@ -2111,7 +2111,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
         $update_check = array("is_defaultans_accept" => $value ?? 0);
         $updated = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_check);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function mainSectionQuestionInformationStore()
@@ -2126,7 +2126,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         if (!$fvf_main_form_id) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
         }
 
 
@@ -2141,7 +2141,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $question_specification_arr);
 
         $this->session->set_flashdata('success', 'Question specification updated Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function checksheetControl($fvf_main_form_id)
@@ -2256,7 +2256,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!$fvf_main_form_id) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
         }
 
         $dataArray = array(
@@ -2266,7 +2266,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         );
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $dataArray);
         $this->session->set_flashdata('success', 'Submission Count updated Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function mainSectionNcLabelStore()
@@ -2279,7 +2279,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!$fvf_main_form_id) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
         }
 
         $questionNcLabelArr = array(
@@ -2290,7 +2290,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         );
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $questionNcLabelArr);
         $this->session->set_flashdata('success', 'Nc Label updated Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function subformDisabledHideStore()
@@ -2299,7 +2299,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
         $update_check = array("is_hide_disabled_subform" => $value ?? 0);
         $updated = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_check);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     //@kiran created function for remove radion option image
@@ -2438,8 +2438,9 @@ class FormViaFormMainQuestionController extends CI_Controller
     public function processCateChecksheetStore()
     {
         $process_cate_color = $this->input->post('process_cate_color');
+        $fvf_main_form_id = $this->input->post('fvf_main_form_id');
         if (!$process_cate_color) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
         }
         foreach ($process_cate_color as $id => $value):
             if (!$id)
@@ -2447,7 +2448,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $update = array("process_cate_color" => $value);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $id, $update);
         endforeach;
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     /*Vipin #31Oct2023*/
@@ -2641,7 +2642,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             )[0] ?? "";
             $currentIsSubSection = !empty($currentSection->is_sub_section);
             $this->session->set_flashdata('error', $this->sectionNameAlreadyUsedMessage($fvf_main_form_id, $currentIsSubSection, $isAlready, 'Section name already exists.'));
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/field/sections', $fvf_main_form_id);
         }
         // end
 
@@ -2676,8 +2677,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $sectionID = $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $section_id, $sectionData);
         if ($sectionID) {
             $this->session->set_flashdata('success', 'Settings Updated Successfully.');
-            $url = $_SERVER['HTTP_REFERER'];
-            redirect($url);
+            redirect_back_formviaform('admin/formviaform/main/field/sections', $fvf_main_form_id);
         }
     }
     // end
@@ -6185,7 +6185,10 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function returnResponseExcelUpload($fvf_main_form_id,$status,$message='',$url='')
     {
-        $url = $url?$url:site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+        $fallback = 'admin/formviaform/main/field/excel-upload/' . (int) $fvf_main_form_id;
+        if (!$url || !is_same_site_url($url)) {
+            $url = same_site_back_url($fallback);
+        }
 
         if($message)
         {
@@ -10318,7 +10321,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
             $this->session->set_flashdata('success', 'Form Hidden Question updated successfully.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     #@mitesh@04112025#PQCS_Custom_Script
