@@ -11,15 +11,63 @@ class MY_DB_mysqli_driver extends CI_DB_mysqli_driver {
 
     protected $workflowCaptureOff = false;
     protected $workflowQueueReady = null;
+    protected $workflowSavedInsertId = null;
+    protected $workflowSavedAffected = null;
+    protected $workflowSavedError = null;
 
     public function query($sql, $binds = FALSE, $return_object = NULL)
     {
+        if (!$this->workflowCaptureOff) {
+            $this->clearSavedWriteState();
+        }
         $result = parent::query($sql, $binds, $return_object);
         if ($result && !$this->workflowCaptureOff) {
+            $this->rememberWriteState();
             $parsedSql = $binds ? $this->compile_binds($sql, $binds) : $sql;
             $this->queueWorkflowRefresh($parsedSql);
         }
         return $result;
+    }
+
+    public function insert_id()
+    {
+        if ($this->workflowSavedInsertId !== null) {
+            return $this->workflowSavedInsertId;
+        }
+        return parent::insert_id();
+    }
+
+    public function affected_rows()
+    {
+        if ($this->workflowSavedAffected !== null) {
+            return $this->workflowSavedAffected;
+        }
+        return parent::affected_rows();
+    }
+
+    public function error()
+    {
+        if ($this->workflowSavedError !== null) {
+            return $this->workflowSavedError;
+        }
+        return parent::error();
+    }
+
+    private function rememberWriteState()
+    {
+        $this->workflowSavedInsertId = (int) $this->conn_id->insert_id;
+        $this->workflowSavedAffected = (int) $this->conn_id->affected_rows;
+        $this->workflowSavedError = array(
+            'code' => (int) $this->conn_id->errno,
+            'message' => (string) $this->conn_id->error,
+        );
+    }
+
+    private function clearSavedWriteState()
+    {
+        $this->workflowSavedInsertId = null;
+        $this->workflowSavedAffected = null;
+        $this->workflowSavedError = null;
     }
 
     private function queueWorkflowRefresh($sql)
