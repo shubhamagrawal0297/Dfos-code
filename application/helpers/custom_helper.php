@@ -619,6 +619,34 @@ if (!function_exists('canShowWorkspaceReassignUsersAction')) { //@mitesh@2606202
     }
 }
 
+if (!function_exists('external_bot_airflow_base_url')) {
+    function external_bot_airflow_base_url()
+    {
+        $host = '';
+        $hostPath = '';
+        if (function_exists('site_url')) {
+            $parts = parse_url(site_url());
+            $host = isset($parts['host']) ? strtolower((string) $parts['host']) : '';
+            $path = isset($parts['path']) ? (string) $parts['path'] : '';
+            $hostPath = rtrim($host . '/' . trim($path, '/'), '/');
+        }
+        if ($host === 'devn.dfos.co' || $host === 'dev.dfos.co' || $host === 'qa.dfos.co') {
+            return 'https://qabot.dfos.co:8080/';
+        }
+
+        $qaBases = array(
+            'web.dfos.co/workspace',
+        );
+        foreach ($qaBases as $base) {
+            if ($hostPath === $base || strpos($hostPath, $base . '/') === 0) {
+                return 'https://qabot.dfos.co:8080/';
+            }
+        }
+
+        return 'https://bot.dfos.co:8080/';
+    }
+}
+
 if (!function_exists('unauthorized_access')) { //@mitesh@26062026#ChangeUserButtonForWorkspaceOnly - Shared unauthorized handler
     function unauthorized_access($message = 'Unauthorized Access')
     {

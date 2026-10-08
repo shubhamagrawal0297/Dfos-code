@@ -3909,6 +3909,7 @@ $route['admin/data_api/test_fields'] = "admin/DataApiController/getApiTestFields
 
 $route['admin/bot_api_builder'] = "admin/DataApiController/botExternalAPI";
 $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+$route['admin/bot_external_api/update_details'] = "admin/DataApiController/botExternalAPIUpdateDetails";
 $route['admin/bot_external_api/history'] = "admin/DataApiController/botExternalAPIHistory";
 $route['admin/bot_external_api/history_code'] = "admin/DataApiController/botExternalAPIHistoryCode";
 $route['admin/bot_external_api/history_deploy'] = "admin/DataApiController/deployBotHistoryAsNew";
@@ -3919,6 +3920,7 @@ $route['admin/bot_external_api/dag_run_log'] = "admin/DataApiController/botDagRu
 $route['admin/bot_external_api/dag_run_tasks'] = "admin/DataApiController/botDagRunTasks";
 $route['admin/bot_external_api/dag_run_task_log'] = "admin/DataApiController/botDagRunTaskLog";
 $route['admin/bot_external_api/dag_run_rerun'] = "admin/DataApiController/botDagRunRerun";
+$route['admin/bot_external_api/dag_run_test'] = "admin/DataApiController/botDagRunTest";
 $route['api/dag-ai/generate']['post'] = 'dag_ai/generate';
 
 // Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/
@@ -3993,6 +3995,7 @@ $route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterContr
 
 //@kiran@01102024
 $route['api/v4/module-list'] = 'api/v4/formviaform/ModuleControllerNewApi/moduleList';
+$route['api/v4/formviaform/clone-rejected-form'] = 'api/v4/formviaform/FormRejectedCopyCloneController/cloneRejectedForm'; //@mitesh@07102026#RejectedFormCopyApi
 //end
 
 #@mitesh@11122025#DashboardHighlights

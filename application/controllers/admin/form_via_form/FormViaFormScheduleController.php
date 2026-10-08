@@ -131,15 +131,13 @@ class FormViaFormScheduleController extends CI_Controller
         //@kiran@06032025 - Improvement : QA Server : After adding Schedule from bulk upload, we need a validation for schedule node whether it is present in the flowy or not
         $isScheduleIcon = $this->FormViaFormScheduleModel->isScheduleIconAvailable(['fvf_main_form_id'=>$fvf_main_form_id]);
         if(!$isScheduleIcon){
-            $this->session->set_flashdata('error', 'The schedule functionality is not available for this checksheet.');
-            redirect($_SERVER['HTTP_REFERER']);
+            $this->redirectWithScheduleFormError('The schedule functionality is not available for this checksheet.');
         }
 
         //@kiran@03122024 - validated selected module before storing data schedule create
         $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "module_id");
         if ($formData && $this->module_id != $formData->module_id) {
-            $this->session->set_flashdata('error', 'Something went wrong. Please select a valid workflow to update for the current module');
-            redirect($_SERVER['HTTP_REFERER']);
+            $this->redirectWithScheduleFormError('Something went wrong. Please select a valid workflow to update for the current module');
         }
 
         // Function to check if JSON is valid
@@ -157,8 +155,7 @@ class FormViaFormScheduleController extends CI_Controller
                     echo json_encode(array("message" => "Invalid JSON format! Please provide a valid JSON.", "status" => 0));
                     die();
                 } else {
-                    $this->session->set_flashdata('error', 'Invalid JSON format! Please provide a valid JSON.');
-                    redirect($_SERVER['HTTP_REFERER']);
+                    $this->redirectWithScheduleFormError('Invalid JSON format! Please provide a valid JSON.');
                 }
             }
             // If JSON is valid, remove unnecessary whitespace and compact it
@@ -268,8 +265,7 @@ class FormViaFormScheduleController extends CI_Controller
 
             $is_schedule = $this->FormViaFormScheduleModel->checkScheduleEnabled($this->company_id);
             if (!$is_schedule):
-                $this->session->set_flashdata('error', 'Schedule feature is not enabled for your company.');
-                redirect($_SERVER['HTTP_REFERER']);
+                $this->redirectWithScheduleFormError('Schedule feature is not enabled for your company.');
             endif;
 
             if (!$fvf_schedule_users || !$fvf_schedule_startdate || !$fvf_main_form_id || !$fvf_schedule_enddate) {
@@ -277,8 +273,7 @@ class FormViaFormScheduleController extends CI_Controller
                     echo json_encode(array("message" => "Please complete all fields", "status" => 0));
                     die();
                 } else {
-                    $this->session->set_flashdata('error', 'Please complete all fields.');
-                    redirect($_SERVER['HTTP_REFERER']);
+                    $this->redirectWithScheduleFormError('Please complete all fields.');
                 }
             }
 
@@ -300,8 +295,7 @@ class FormViaFormScheduleController extends CI_Controller
                     echo json_encode(array("message" => "Schedule already exits for this user between date range.", "status" => 0));
                     die();
                 } else {
-                    $this->session->set_flashdata('error', 'Schedule already exits for this user between date range.');
-                    redirect($_SERVER['HTTP_REFERER']);
+                    $this->redirectWithScheduleFormError('Schedule already exits for this user between date range.');
                 }
             }
 
@@ -385,8 +379,7 @@ class FormViaFormScheduleController extends CI_Controller
                     echo json_encode(array("message" => "Assign error.", "status" => 0));
                     die();
                 } else {
-                    $this->session->set_flashdata('error', 'Assign error.');
-                    redirect($_SERVER['HTTP_REFERER']);
+                    $this->redirectWithScheduleFormError('Assign error.');
                 }
             }
 
@@ -1978,6 +1971,41 @@ class FormViaFormScheduleController extends CI_Controller
             die();
         }
 
+        $this->redirectWithScheduleFormError($message);
+    }
+
+    private function rememberScheduleCreateInput()
+    {
+        $fields = array(
+            'area_id',
+            'resource_id',
+            'subresource_id',
+            'fvf_schedule_users',
+            'fvf_schedule_startdate',
+            'fvf_schedule_enddate',
+            'fvf_schedule_frequency',
+            'active_days_selection',
+            'fvf_schedule_frequency_days',
+            'fvf_schedule_frequency_daily',
+            'shift_id',
+            'schedule_description',
+            'schedule_json_data',
+            'is_allow_once',
+            'is_not_planned',
+            'is_overdue_reminder',
+            'is_allow_previous_day_schedule',
+            'fvf_overdue_reminder_users',
+        );
+        $old = array();
+        foreach ($fields as $field) {
+            $old[$field] = $this->input->post($field);
+        }
+        $this->session->set_flashdata('schedule_create_old', $old);
+    }
+
+    private function redirectWithScheduleFormError($message)
+    {
+        $this->rememberScheduleCreateInput();
         $this->session->set_flashdata('error', $message);
         redirect($_SERVER['HTTP_REFERER']);
     }

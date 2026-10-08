@@ -1,17 +1,7 @@
 <?php
 // @maulik@11092024##botapinewmenu
 $nameLabel = "BOT";
-if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-    $burl = "https://qabot.dfos.co:8080/";
-} else {
-    if($_SERVER['HTTP_HOST'] == HERO_URL){
-        $burl = "https://dfosreport.heromotocorp.com:8080/";
-    } else {
-        $burl = "https://bot.dfos.co:8080/";
-    }
-}
-$isBotEdit = isset($edit_data) && !empty($edit_data);
-
+$burl = external_bot_airflow_base_url();
 if (!function_exists('formatBotApiDateTime')) {
     function formatBotApiDateTime($datetime)
     {
@@ -23,19 +13,33 @@ if (!function_exists('formatBotApiDateTime')) {
     }
 }
 
+if (!function_exists('botCanDeploy')) {
+    function botCanDeploy($runStatus)
+    {
+        $status = (int) $runStatus;
+        return $status === 0 || $status === 5;
+    }
+}
+
+if (!function_exists('botIsLive')) {
+    function botIsLive($runStatus)
+    {
+        $status = (int) $runStatus;
+        return $status === 2 || $status === 3 || $status === 4;
+    }
+}
+
+if (!function_exists('botIsActive')) {
+    function botIsActive($runStatus)
+    {
+        return (int) $runStatus === 2;
+    }
+}
+
 if (!function_exists('botRunDropdownActions')) {
     function botRunDropdownActions($runStatus)
     {
-        $status = (int) $runStatus;
-        if ($status === 1) {
-            return [[
-                'title' => 'Refresh',
-                'class' => 'refresh_dag',
-                'icon' => 'refresh_icon.svg',
-                'target' => '',
-            ]];
-        }
-        if ($status < 2) {
+        if (!botIsLive($runStatus)) {
             return [];
         }
 
@@ -66,8 +70,47 @@ if (!function_exists('botRunStatusBadge')) {
         if ($status === 3 || $status === 4) {
             return ['label' => 'Paused', 'class' => 'bot-run-status bot-run-status--paused'];
         }
+        if ($status === 5) {
+            return ['label' => 'Failed', 'class' => 'bot-run-status bot-run-status--failed'];
+        }
 
         return null;
+    }
+}
+
+if (!function_exists('botFileDisplayName')) {
+    function botFileDisplayName($fileName)
+    {
+        $base = preg_replace('/\.txt$/i', '', (string) $fileName);
+        $stem = preg_replace('/\d{8}_\d{6}(_\d+)?$/', '', (string) $base);
+        if ($stem === '') {
+            return $base;
+        }
+
+        return $stem;
+    }
+}
+
+if (!function_exists('botTypeBadge')) {
+    function botTypeBadge($botType)
+    {
+        $label = trim((string) $botType);
+        if ($label === '') {
+            return array('label' => '—', 'class' => 'bot-type-pill bot-type-pill--empty');
+        }
+
+        $map = array(
+            'on submission' => 'submission',
+            'auto run' => 'autorun',
+            'ems' => 'ems',
+            'machine offline alert' => 'offline',
+            'iot' => 'iot',
+            'process' => 'process',
+        );
+        $key = strtolower($label);
+        $slug = isset($map[$key]) ? $map[$key] : 'other';
+
+        return array('label' => $label, 'class' => 'bot-type-pill bot-type-pill--' . $slug);
     }
 }
 ?>
@@ -222,6 +265,83 @@ if (!function_exists('botRunStatusBadge')) {
         color: #C2410C;
         background-color: #FFEDD5;
     }
+    .bot-run-status--failed {
+        color: #B91C1C;
+        background-color: #FEE2E2;
+    }
+    .bot-type-pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+    .bot-type-pill--submission { color: #1D4ED8; background: #DBEAFE; }
+    .bot-type-pill--autorun { color: #6D28D9; background: #EDE9FE; }
+    .bot-type-pill--ems { color: #0F766E; background: #CCFBF1; }
+    .bot-type-pill--offline { color: #C2410C; background: #FFEDD5; }
+    .bot-type-pill--iot { color: #0369A1; background: #E0F2FE; }
+    .bot-type-pill--process { color: #3730A3; background: #E0E7FF; }
+    .bot-type-pill--empty,
+    .bot-type-pill--other { color: #45464E; background: #F3F4F6; }
+    .dfos-bot-modal .bot-edit-dialog {
+        width: 92vw !important;
+        max-width: 560px !important;
+        margin: 1.25rem auto;
+    }
+    .dfos-bot-modal .bot-edit-body {
+        padding: 8px 28px 24px;
+    }
+    .dfos-bot-modal .bot-edit-body .form-group {
+        margin-bottom: 16px;
+    }
+    .dfos-bot-modal .bot-edit-body .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #45464E;
+    }
+    .dfos-bot-modal .bot-edit-note {
+        margin: 0 0 8px;
+        font-size: 12px;
+        color: #8B8D97;
+    }
+    .dfos-bot-modal .bot-edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+    }
+    .dfos-bot-modal .select2-container {
+        width: 100% !important;
+    }
+    .bot-deploy-refresh {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: #EEF2FF;
+        color: #5570F1;
+        cursor: pointer;
+    }
+    .bot-deploy-refresh svg {
+        width: 16px;
+        height: 16px;
+        animation: bot-refresh-spin 0.9s linear infinite;
+    }
+    .bot-deploy-refresh:disabled {
+        cursor: wait;
+        opacity: 0.85;
+    }
+    @keyframes bot-refresh-spin {
+        to { transform: rotate(360deg); }
+    }
 
     /* #sample_1.dataTable tbody td {
         word-wrap: break-word;
@@ -365,7 +485,8 @@ if (!function_exists('botRunStatusBadge')) {
     .dfos-bot-modal .bot-history-table-wrap {
         border: 1px solid #E8EAEF;
         border-radius: 14px;
-        overflow: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
     }
     #botHistoryTable {
         width: 100%;
@@ -373,7 +494,7 @@ if (!function_exists('botRunStatusBadge')) {
         border: none;
         border-collapse: separate;
         border-spacing: 0;
-        table-layout: auto;
+        table-layout: fixed;
     }
     #botHistoryTable th,
     #botHistoryTable td {
@@ -381,10 +502,12 @@ if (!function_exists('botRunStatusBadge')) {
         vertical-align: middle;
         border: none;
         border-bottom: 1px solid #E8EAEF;
-        padding: 14px 16px;
+        padding: 8px 10px;
         color: #45464E;
-        font-size: 14px;
+        font-size: 12px;
         background: #fff;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     #botHistoryTable thead th {
         position: sticky;
@@ -392,10 +515,17 @@ if (!function_exists('botRunStatusBadge')) {
         z-index: 1;
         background: #F8F9FC;
         color: #8B8D97;
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         letter-spacing: 0.05em;
         text-transform: uppercase;
+        white-space: nowrap;
+    }
+    #botHistoryTable th:last-child,
+    #botHistoryTable td:last-child {
+        width: 168px;
+        overflow: visible;
+        text-overflow: clip;
         white-space: nowrap;
     }
     #botHistoryTable tbody tr:last-child td {
@@ -408,8 +538,7 @@ if (!function_exists('botRunStatusBadge')) {
         background: #F4F6FF;
     }
     #botHistoryTable .bot-history-comment {
-        min-width: 220px;
-        max-width: 380px;
+        min-width: 0;
         white-space: pre-wrap;
         word-break: break-word;
         color: #1F2430;
@@ -424,15 +553,15 @@ if (!function_exists('botRunStatusBadge')) {
         border-radius: 999px;
         background: #EEF2FF;
         color: #4338CA;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 700;
     }
     .dfos-bot-modal .bot-history-badge {
         display: inline-flex;
         align-items: center;
-        padding: 4px 10px;
+        padding: 2px 8px;
         border-radius: 999px;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 700;
         white-space: nowrap;
     }
@@ -443,20 +572,6 @@ if (!function_exists('botRunStatusBadge')) {
     .dfos-bot-modal .bot-history-badge--updated {
         color: #1D4ED8;
         background: #DBEAFE;
-    }
-    .dfos-bot-modal .bot-history-file {
-        display: inline-block;
-        max-width: 220px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        vertical-align: middle;
-        padding: 4px 8px;
-        border-radius: 8px;
-        background: #F3F4F6;
-        color: #45464E;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 12px;
     }
     .dfos-bot-modal .bot-history-empty td {
         text-align: center;
@@ -470,9 +585,9 @@ if (!function_exists('botRunStatusBadge')) {
         justify-content: flex-end;
     }
     .dfos-bot-modal .bot-history-btn {
-        border-radius: 10px;
-        padding: 8px 14px;
-        font-size: 13px;
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-size: 11px;
         font-weight: 600;
         line-height: 1.2;
         letter-spacing: normal;
@@ -573,10 +688,8 @@ if (!function_exists('botRunStatusBadge')) {
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12 data-api-form-card">
         <div class="data-api-portlet-head">
             <div>
-                <h3 class="data-api-portlet-head__title">
-                    <?= $isBotEdit ? 'Edit BOT' : 'Create BOT'; ?>
-                </h3>
-                <p class="data-api-portlet-head__subtitle">Configure bot type, description, and DAG frontend code.</p>
+                <h3 class="data-api-portlet-head__title">Create BOT</h3>
+                <p class="data-api-portlet-head__subtitle">Name the bot, choose a type, and submit. Add code later from Bot Runs.</p>
             </div>
             <a href="<?= site_url('admin/builder'); ?>" class="data-api-doc-btn" target="_blank" rel="noopener">Query Builder</a>
         </div>
@@ -585,8 +698,8 @@ if (!function_exists('botRunStatusBadge')) {
         <div class="m-portlet__body p-0">
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/bot_external_api/store" id="bot_external_api_forms" enctype="multipart/form-data" autocomplete="off">
                 <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
-                <input type="hidden" name="edit_file" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" />
-                <input type="hidden" name="dag_run_id" value="<?= isset($edit_data) ? $edit_data->dag_run_id : ''; ?>" />
+                <input type="hidden" name="edit_file" value="" />
+                <input type="hidden" name="dag_run_id" value="" />
 
                 <div class="data-api-form-body">
                     <div class="data-api-section">
@@ -597,7 +710,7 @@ if (!function_exists('botRunStatusBadge')) {
                                 <label for="api_url" class="form-label">
                                     Bot Name
                                 </label>
-                                <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="Enter Api Name" <?= isset($edit_data) && $edit_data->api_name ? 'disabled' : 'required'; ?>>
+                                <input class="form-control m-input" id="api_url" type="text" value="" name="api_url" placeholder="Enter bot name" required>
                             </div>
                         </div>
                         <div class="col-lg-4 col-md-6">
@@ -605,66 +718,16 @@ if (!function_exists('botRunStatusBadge')) {
                                 <label for="bot_type" class="form-label">
                                     Bot Type
                                 </label>
-                                <select class="form-control m-input m-select2" id="bot_type" name="api_type_main" required="">
+                                <select class="form-control m-input m-select2" id="bot_type" name="api_type" required="">
                                     <option value="">Select Bot Type</option>
-                                    <option value="Process" <?= isset($edit_data) && in_array($edit_data->bot_type, array('On Submission', 'Auto Run') ) ? 'selected' : ''; ?>>Process</option>
-                                    <option value="IoT" <?= isset($edit_data) && in_array($edit_data->bot_type, array('IoT','Ems') ) ? 'selected' : ''; ?>>IOT</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 col-md-6 onSelection" style="display: <?= isset($edit_data) && in_array($edit_data->bot_type, array('On Submission', 'Auto Run', 'Iot')) ? 'block' : 'none'; ?>;">
-                            <div class="form-group mb-md-0">
-                                <label for="type_selection" class="form-label botTypeLabel">
-                                    <?= isset($edit_data) && in_array($edit_data->bot_type, array('On Submission', 'Auto Run') ) ? 'Select Process' : (isset($edit_data) && in_array($edit_data->bot_type, array('IoT') ) ? 'Select IoT' : 'Select Process'); ?>
-                                </label>
-                                <select class="form-control m-input m-select2" id="type_selection" name="api_type" required="">
-                                    <option value="">Select Type</option>
-                                    <?php
-                                    if(isset($edit_data) && in_array($edit_data->bot_type, array('On Submission', 'Auto Run') ) ){
-                                        $processTypes = ['On Submission', 'Auto Run'];
-                                        foreach($processTypes as $type){
-                                            echo '<option value="'.$type.'" '.(isset($edit_data) && $edit_data->bot_type == $type ? 'selected' : '').'>'.$type.'</option>';
-                                        }
-                                    } elseif(isset($edit_data) && in_array($edit_data->bot_type, array('IoT', 'Ems') ) ){
-                                        $iotTypes = ['Ems'];
-                                        foreach($iotTypes as $type){
-                                            echo '<option value="'.$type.'" '.(isset($edit_data) && $edit_data->bot_type == $type ? 'selected' : '').'>'.$type.'</option>';
-                                        }
-                                    }?>
+                                    <option value="On Submission">On Submission</option>
+                                    <option value="Auto Run">Auto Run</option>
+                                    <option value="Ems">EMS</option>
+                                    <option value="Machine Offline Alert">Machine Offline Alert</option>
                                 </select>
                             </div>
                         </div>
                     </div>
-                    <div class="row mt-3">
-                        <div class="col-12">
-                            <div class="form-group mb-0">
-                                <label class="form-label" for="api_description">Bot Description</label>
-                                <textarea class="form-control m-input" name="api_description" id="api_description" maxlength="1000" placeholder="Enter Api Description" rows="3"><?= isset($edit_data) ? htmlspecialchars((string) $edit_data->description, ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
-                                <p class="dag-char-count" id="api_description_count" aria-live="polite">0 / 1000</p>
-                            </div>
-                        </div>
-                    </div>
-                    </div>
-
-                    <div class="data-api-section">
-                        <h4 class="data-api-section__title">AI code generation</h4>
-                        <p class="data-api-section__hint">Describe the business use case to draft DAG frontend code, then review each step before using it in the editor.</p>
-                            <?php $this->load->view('dag_creator/ai_panel'); ?>
-                    </div>
-
-                    <div class="data-api-section">
-                            <h4 class="data-api-section__title">Code</h4>
-                            <p class="data-api-section__hint">Review and edit the DAG frontend snippet before submit.</p>
-                            <div class="form-group mb-0">
-                                <label class="form-label sr-only" for="editor">Code</label>
-                                <div id="editor"><?= isset($edit_data) ? $edit_data->code : ''; ?></div>
-                                <textarea class="form-control m-input" name="code" id="code" placeholder="Enter Code" rows="6" style="display:none;"></textarea>
-                            </div>
-                            <div class="form-group mb-0 mt-3">
-                                <label class="form-label" for="version_comment">Version comment <span class="text-danger">*</span></label>
-                                <textarea class="form-control m-input" name="version_comment" id="version_comment" placeholder="What changed in this version?" rows="2" <?= $isBotEdit ? '' : 'required'; ?>></textarea>
-                                <p class="data-api-section__hint mb-0 mt-2" id="version_comment_hint">Required for a new bot and whenever the code changes. Shown in History.</p>
-                            </div>
                     </div>
                 </div>
                 <div class="data-api-form-footer m-portlet__foot m-portlet__foot--fit">
@@ -689,7 +752,7 @@ if (!function_exists('botRunStatusBadge')) {
         <div class="data-api-portlet-head">
             <div>
                 <h3 class="data-api-portlet-head__title">Saved BOTs</h3>
-                <p class="data-api-portlet-head__subtitle">Deploy, edit, and monitor published bots.</p>
+                <p class="data-api-portlet-head__subtitle">Open View to work on a bot. Deploy from the Bot Runs page.</p>
             </div>
         </div>
         <div class="m-portlet__body ">
@@ -713,6 +776,7 @@ if (!function_exists('botRunStatusBadge')) {
 
                             $fileParts = explode('.', $value->name);
                             $fileName = $fileParts[0];
+                            $typeBadge = botTypeBadge($value->bot_type);
                     ?>
                     <tr>
                         <td>
@@ -722,15 +786,20 @@ if (!function_exists('botRunStatusBadge')) {
                                     <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
-                                    <?php if($value->run_status == 0) { ?>
-                                    <a title="Deployed" class="dropdown-item deployed" rel="<?=$value->dag_run_id;?>"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="Deployed" class="ml-0"> Deploy </a>
+                                    <a title="View" href="<?= site_url('admin/bot_external_api/bot_runs?bot_id=' . (int) $value->id); ?>" class="dropdown-item">
+                                        <img src="<?= site_url(); ?>assets/image_used/view.svg" alt="View" class="ml-0"> View
+                                    </a>
+                                    <?php if (!botIsActive($value->run_status)) { ?>
+                                    <a title="Edit" href="javascript:void(0)" class="dropdown-item bot-edit-details"
+                                        data-bot-id="<?= (int) $value->id; ?>"
+                                        data-bot-name="<?= htmlspecialchars(botFileDisplayName($value->name), ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-bot-type="<?= htmlspecialchars((string) $value->bot_type, ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-can-rename="<?= botCanDeploy($value->run_status) ? '1' : '0'; ?>">
+                                        <img src="<?= site_url(); ?>assets/image_used/edit.svg" alt="Edit" class="ml-0"> Edit
+                                    </a>
                                     <?php } ?>
-                                    <?php //if($value->user_id == $this->user_id) { ?>
-                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_api_builder?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
+                                    <?php if (botIsLive($value->run_status)) { ?>
                                     <a title="History" href="javascript:void(0)" class="dropdown-item bot-history" data-bot-id="<?= (int) $value->id; ?>" data-bot-name="<?= htmlspecialchars($fileName, ENT_QUOTES, 'UTF-8'); ?>"><img src="<?= site_url(); ?>assets/image_used/calendar-edit.svg" alt="History" class="ml-0"> History </a>
-                                    <?php //} ?>
-                                    <?php if( (int) $value->run_status >= 1 ) { ?>
-                                    <a title="Bot Runs" href="<?= site_url('admin/bot_external_api/bot_runs?bot_id=' . (int) $value->id); ?>" class="dropdown-item"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Bot Runs" class="ml-0"> Bot Runs </a>
                                     <?php } ?>
                                     <?php foreach (botRunDropdownActions($value->run_status) as $runControl) { ?>
                                     <a title="<?= htmlspecialchars($runControl['title'], ENT_QUOTES, 'UTF-8'); ?>" href="javascript:void(0)" class="dropdown-item <?= htmlspecialchars($runControl['class'], ENT_QUOTES, 'UTF-8'); ?>" rel="<?=$value->dag_run_id?>"<?php if ($runControl['target'] !== '') { ?> data-status="<?= htmlspecialchars($runControl['target'], ENT_QUOTES, 'UTF-8'); ?>"<?php } ?>>
@@ -740,6 +809,14 @@ if (!function_exists('botRunStatusBadge')) {
                                     <?php } ?>
                                 </div>
                             </div>
+                            <?php if ((int) $value->run_status === 1) { ?>
+                            <button type="button" class="bot-deploy-refresh refresh_dag" rel="<?= htmlspecialchars((string) $value->dag_run_id, ENT_QUOTES, 'UTF-8'); ?>" title="DAG is being created" aria-label="Refresh DAG status">
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M20 4v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                            <?php } ?>
                             <?php
                                 $statusBadge = botRunStatusBadge($value->run_status);
                                 if ($statusBadge) {
@@ -762,7 +839,9 @@ if (!function_exists('botRunStatusBadge')) {
                             </div>
                             <?php } ?>
                         </td>
-                        <td><?= $value->bot_type; ?></td>
+                        <td>
+                            <span class="<?= htmlspecialchars($typeBadge['class'], ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars($typeBadge['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                        </td>
                         <td><?php $createdBy = isset($value->created_by_name) ? trim($value->created_by_name) : ''; echo htmlspecialchars($createdBy !== '' ? $createdBy : '—', ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><?= formatBotApiDateTime(isset($value->created_at) ? $value->created_at : ''); ?></td>
                         <td><?= formatBotApiDateTime(isset($value->updated_at) ? $value->updated_at : ''); ?></td>
@@ -795,6 +874,50 @@ if (!function_exists('botRunStatusBadge')) {
 </div>
 </div>
 
+<div class="modal fade dfos-bot-modal" id="botEditModal" tabindex="-1" role="dialog" aria-labelledby="botEditTitle" aria-hidden="true">
+    <div class="modal-dialog bot-edit-dialog" role="document">
+        <div class="modal-content">
+            <div class="bot-history-header">
+                <div class="bot-history-heading">
+                    <span class="bot-history-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 20h4l10-10-4-4L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M13 7l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h5 class="bot-history-title" id="botEditTitle">Edit bot</h5>
+                        <p class="bot-history-note">Update the bot name and type.</p>
+                    </div>
+                </div>
+                <button type="button" class="bot-history-close" data-dismiss="modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="botEditForm" class="bot-edit-body" autocomplete="off">
+                <input type="hidden" name="bot_id" id="bot_edit_id" value="">
+                <div class="form-group">
+                    <label for="bot_edit_name" class="form-label">Bot Name</label>
+                    <input class="form-control m-input" id="bot_edit_name" type="text" name="api_url" placeholder="Enter bot name" required>
+                    <p class="bot-edit-note" id="botEditNameNote" style="display:none;">Name is locked after the bot is live.</p>
+                </div>
+                <div class="form-group">
+                    <label for="bot_edit_type" class="form-label">Bot Type</label>
+                    <select class="form-control m-input" id="bot_edit_type" name="api_type" required>
+                        <option value="">Select Bot Type</option>
+                        <option value="On Submission">On Submission</option>
+                        <option value="Auto Run">Auto Run</option>
+                        <option value="Ems">EMS</option>
+                        <option value="Machine Offline Alert">Machine Offline Alert</option>
+                    </select>
+                </div>
+                <div class="bot-edit-actions">
+                    <button type="button" class="bot-history-btn bot-history-btn--ghost" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="bot-history-btn bot-history-btn--primary" id="botEditSave">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <div class="modal fade dfos-bot-modal" id="botHistoryModal" tabindex="-1" role="dialog" aria-labelledby="botHistoryTitle" aria-hidden="true">
     <div class="modal-dialog bot-history-dialog" role="document">
         <div class="modal-content">
@@ -825,12 +948,11 @@ if (!function_exists('botRunStatusBadge')) {
                                 <th>Comment</th>
                                 <th>Changed by</th>
                                 <th>When</th>
-                                <th>File</th>
                                 <th></th>
                             </tr>
                         </thead>
                         <tbody id="botHistoryBody">
-                            <tr class="bot-history-empty"><td colspan="7">Loading history...</td></tr>
+                            <tr class="bot-history-empty"><td colspan="6">Loading history...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -883,6 +1005,10 @@ if (!function_exists('botRunStatusBadge')) {
     .data-api-builder-page .bot-run-status {
         font-size: 10px;
         padding: 2px 6px;
+    }
+    .data-api-builder-page .bot-type-pill {
+        font-size: 11px;
+        padding: 3px 8px;
     }
     .data-api-builder-page .copy-api-url-btn {
         font-size: 11px;
@@ -940,107 +1066,11 @@ if (!function_exists('botRunStatusBadge')) {
 }
 </style>
 <!-- @end -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.0/ace.js"></script>
 <script>
-    var editor = ace.edit("editor");
-    window.dagAceEditor = editor;
-    editor.setTheme("ace/theme/monokai");
-    editor.session.setMode("ace/mode/php");
-
-    // Load PHP code into editor
-    <?php if(isset($edit_data) && $edit_data->code): ?>
-        editor.setValue(`<?php echo str_replace('`', '\`', $edit_data->code); ?>`, -1);
-        editor.setOptions({
-            fontSize: "14px",
-            showPrintMargin: false,
-        });
-        editor.session.setUseWrapMode(true);
-    <?php endif; ?>
-
-    var isNewBotVersion = <?= $isBotEdit ? 'false' : 'true'; ?>;
-    var originalBotCode = editor.getValue();
-
     $('#bot_type').select2({
-        placeholder: "Select Bot Type",
-        //allowClear: true
-    });
-    $('#type_selection').select2({
-        placeholder: "Select Type",
-        //allowClear: true
-    });
-
-    $(document).on('change', '#bot_type', function() {
-        var selectedType = $(this).val();
-        if (selectedType === 'Process') {
-            $('#type_selection').html('<option value="">Select Process</option><option value="On Submission">On Submission</option><option value="Auto Run">Auto Run</option>');
-            $('#type_selection').prop('required', true);
-            $('.botTypeLabel').text('Select Process');
-            $('.onSelection').show();
-        } else if (selectedType === 'IoT') {
-            $('#type_selection').html('<option value="">Select IoT</option><option value="Ems">Ems</option>');
-            $('#type_selection').prop('required', true);
-            $('.botTypeLabel').text('Select IoT');
-            $('.onSelection').show();
-        } else {
-            $('#type_selection').html('');
-            $('#type_selection').prop('required', false);
-            $('.onSelection').hide();
-        }
-    });
-
-    // Before form submit, copy editor content into hidden textarea
-    // document.querySelector("form").addEventListener("submit", function() {
-    //     document.getElementById("code").value = editor.getValue();
-    // });
-
-    $('form').on('submit', function(e) {
-        console.log("jQuery submit event fired!");
-        //alert("Form submitting via jQuery!");
-
-        e.preventDefault();
-
-        var code = editor.getValue();
-        console.log("Editor value retrieved:", code.substring(0, 50) + "...");
-        console.log("Full value:", code);
-
-        var comment = $.trim($('#version_comment').val());
-        var codeChanged = isNewBotVersion || code !== originalBotCode;
-        $('#version_comment').removeClass('is-invalid');
-        $('#version_comment_error').remove();
-        if (codeChanged && comment === '') {
-            $('#version_comment').addClass('is-invalid').focus();
-            $('#version_comment_hint').after('<p id="version_comment_error" class="text-danger mt-2 mb-0">Add a comment before saving this version.</p>');
-            return;
-        }
-
-        document.getElementById("code").value = code;
-        this.submit(); // Proceed with form submission
+        placeholder: "Select Bot Type"
     });
 </script>
-<script>
-    function bindDagCharCount(fieldId, counterId) {
-        var field = document.getElementById(fieldId);
-        var counter = document.getElementById(counterId);
-        if (!field || !counter) {
-            return;
-        }
-        var max = parseInt(field.getAttribute('maxlength'), 10);
-        if (isNaN(max) || max <= 0) {
-            max = 1000;
-        }
-        var updateCount = function() {
-            if (field.value.length > max) {
-                field.value = field.value.slice(0, max);
-            }
-            counter.textContent = field.value.length + ' / ' + max;
-        };
-        field.addEventListener('input', updateCount);
-        updateCount();
-    }
-    bindDagCharCount('api_description', 'api_description_count');
-    bindDagCharCount('dag-ai-prompt', 'dag-ai-prompt-count');
-</script>
-<script src="<?= site_url('assets/js/dag-code-generator.js'); ?>?v=20261003count"></script>
 <script type="text/javascript">
     
     // end@maulik#
@@ -1153,10 +1183,77 @@ if (!function_exists('botRunStatusBadge')) {
         }
     }
 
+    function botDeployRefreshButton(dagId) {
+        return '<button type="button" class="bot-deploy-refresh refresh_dag" rel="' + $('<div>').text(dagId).html() + '" title="DAG is being created" aria-label="Refresh DAG status">' +
+            '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+            '<path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M20 4v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg></button>';
+    }
+
+    var botEditType = '';
+
+    $(document).on('click', '.bot-edit-details', function(e) {
+        e.preventDefault();
+        var canRename = $(this).attr('data-can-rename') === '1';
+        botEditType = $(this).attr('data-bot-type') || '';
+        $('#bot_edit_id').val($(this).attr('data-bot-id'));
+        $('#bot_edit_name').val($(this).attr('data-bot-name') || '').prop('readonly', !canRename);
+        $('#botEditNameNote').toggle(!canRename);
+        $('#botEditModal').modal('show');
+    });
+
+    $('#botEditModal').on('shown.bs.modal', function() {
+        var $sel = $('#bot_edit_type');
+        if ($sel.hasClass('select2-hidden-accessible')) {
+            $sel.select2('destroy');
+        }
+        $sel.select2({
+            placeholder: 'Select Bot Type',
+            dropdownParent: $('#botEditModal')
+        });
+        $sel.val(botEditType).trigger('change.select2');
+    });
+
+    $('#botEditForm').on('submit', function(e) {
+        e.preventDefault();
+        var $save = $('#botEditSave');
+        if ($save.prop('disabled')) {
+            return;
+        }
+        $save.prop('disabled', true).text('Saving...');
+        $.ajax({
+            url: site_url + 'admin/bot_external_api/update_details',
+            type: 'post',
+            dataType: 'json',
+            data: {
+                bot_id: $('#bot_edit_id').val(),
+                api_url: $('#bot_edit_name').val(),
+                api_type: $('#bot_edit_type').val()
+            },
+            success: function(result) {
+                if (!result || !result.success) {
+                    $save.prop('disabled', false).text('Save');
+                    alert(result && result.message ? result.message : 'Unable to save bot details.');
+                    return;
+                }
+                location.reload();
+            },
+            error: function() {
+                $save.prop('disabled', false).text('Save');
+                alert('Unable to save bot details.');
+            }
+        });
+    });
+
     $(document).on('click', '.deployed', function() {
         var dag_id = $(this).attr("rel");
+        var $cell = $(this).closest('.data-api-action-cell');
         if(typeof dag_id !='undefined'){
-            //window.location.href = site_url + "admin/bot_external_api/deployBotApi?dag_run_id=" + dag_id;
+            if ($cell.length && $cell.find('.bot-deploy-refresh').length === 0) {
+                $cell.append(botDeployRefreshButton(dag_id));
+            }
+            $(this).remove();
             $.ajax({
                 url: site_url + "admin/DataApiController/deployBotAPI",
                 type: 'post',
@@ -1164,8 +1261,6 @@ if (!function_exists('botRunStatusBadge')) {
                     dag_run_id: dag_id,
                 },
                 success: function(result) {
-                    //alert(result);
-                    //console.log(result);
                     location.reload();
                 }
             });
@@ -1202,7 +1297,7 @@ if (!function_exists('botRunStatusBadge')) {
 
     function renderBotHistoryRows(items) {
         if (!items || !items.length) {
-            $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">No code history yet.</td></tr>');
+            $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="6">No code history yet.</td></tr>');
             return;
         }
 
@@ -1216,7 +1311,6 @@ if (!function_exists('botRunStatusBadge')) {
                 + '<td class="bot-history-comment' + (comment ? '' : ' is-empty') + '">' + escapeBotHistoryText(comment ? comment : 'No comment') + '</td>'
                 + '<td>' + escapeBotHistoryText(item.user_name) + '</td>'
                 + '<td>' + escapeBotHistoryText(item.created_at) + '</td>'
-                + '<td><span class="bot-history-file" title="' + escapeBotHistoryText(item.file_name) + '">' + escapeBotHistoryText(item.file_name) + '</span></td>'
                 + '<td><div class="bot-history-actions">'
                 + '<button type="button" class="bot-history-btn bot-history-btn--ghost bot-history-view" data-history-id="' + escapeBotHistoryText(item.id) + '" data-version="' + escapeBotHistoryText(item.version) + '">View code</button>'
                 + '<button type="button" class="bot-history-btn bot-history-btn--primary bot-history-copy" data-history-id="' + escapeBotHistoryText(item.id) + '" data-version="' + escapeBotHistoryText(item.version) + '">Copy code</button>'
@@ -1430,7 +1524,7 @@ if (!function_exists('botRunStatusBadge')) {
         var botName = $(this).attr('data-bot-name') || 'Bot';
         $('#botHistoryTitle').text('History — ' + botName);
         $('#botHistoryNote').text('Loading...');
-        $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">Loading history...</td></tr>');
+        $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="6">Loading history...</td></tr>');
         $('#botHistoryCodePanel').hide();
         botHistoryCode = '';
         botHistoryViewId = 0;
@@ -1444,7 +1538,7 @@ if (!function_exists('botRunStatusBadge')) {
             success: function(result) {
                 if (!result || !result.success) {
                     $('#botHistoryNote').text('');
-                    $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">' + escapeBotHistoryText(result && result.message ? result.message : 'Unable to load history.') + '</td></tr>');
+                    $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="6">' + escapeBotHistoryText(result && result.message ? result.message : 'Unable to load history.') + '</td></tr>');
                     return;
                 }
                 var note = 'Created by ' + (result.created_by || 'Unknown');
@@ -1456,7 +1550,7 @@ if (!function_exists('botRunStatusBadge')) {
             },
             error: function() {
                 $('#botHistoryNote').text('');
-                $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="7">Unable to load history.</td></tr>');
+                $('#botHistoryBody').html('<tr class="bot-history-empty"><td colspan="6">Unable to load history.</td></tr>');
             }
         });
     });
@@ -1512,20 +1606,6 @@ if (!function_exists('botRunStatusBadge')) {
     });
 
     $(document).on('click', '.refresh_dag', function() {
-        var dag_id = $(this).attr("rel");
-        
-        if(typeof dag_id !='undefined'){
-            $.ajax({
-                url: site_url + "admin/DataApiController/checkDag",
-                type: 'post',
-                data: {
-                    dag_run_id: dag_id,
-                },
-                success: function(result) {
-                    alert(result);
-                    location.reload();
-                }
-            });
-        }
+        location.reload();
     });
 </script>

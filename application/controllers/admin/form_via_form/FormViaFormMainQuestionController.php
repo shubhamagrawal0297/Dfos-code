@@ -5805,6 +5805,28 @@ class FormViaFormMainQuestionController extends CI_Controller
         }
     }
 
+    //@mitesh@06102026#PqcsPfdImageUploaded - draft audit can still have the process flow image
+    private function pqcsProcessFlowDiagramImageExists($auditId)
+    {
+        $auditId = (int) $auditId;
+        if ($auditId <= 0) {
+            return false;
+        }
+
+        $row = $this->db->query("
+            SELECT a.fvf_main_audit_id
+            FROM form_via_form_main_audit_answers a
+            WHERE a.fvf_main_audit_id = {$auditId}
+              AND a.deleted_at = '0000-00-00 00:00:00'
+              AND a.fvf_section_name = 'PROCESS FLOW DIAGRAM'
+              AND a.answer_image IS NOT NULL
+              AND TRIM(a.answer_image) != ''
+            LIMIT 1
+        ")->row();
+
+        return !empty($row);
+    }
+
     ##Code by Mitesh Panchal 08 April 2024
     function uploadExcel($formId)
     {
@@ -6008,7 +6030,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         if($pqcs1MainFormId)
         {
             $checkAudited = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $pqcs1MainFormId, 'deleted_at' => '0000-00-00 00:00:00'), "fvf_main_audit_id,is_draft_save")[0] ?? false;
-            if($checkAudited && $checkAudited->is_draft_save == 1)
+            if($checkAudited && $checkAudited->is_draft_save == 1 && !$this->pqcsProcessFlowDiagramImageExists($checkAudited->fvf_main_audit_id))
             {
                 $data['processFlowDiagramUploaded'] = false;
                 $informationForm = $pqcs1MainForm;
@@ -6184,6 +6206,112 @@ class FormViaFormMainQuestionController extends CI_Controller
     private function isPqcsLegendsEndMergedRow($worksheet, $row)
     {
         return array_key_exists('A' . $row . ':U' . $row, $worksheet->getMergeCells());
+    }
+
+    //@mitesh@07102026#NpdPqcs2SheetValidation - same PQCS_2 row rules as processExcel. Returns skip, an error, or empty when the row is valid.
+    private function validateNpdPqcs2DataRow($worksheet, $rowNumber)
+    {
+        if ($this->isNpdPqcs2SheetRowEmpty($worksheet, $rowNumber)) {
+            return 'skip';
+        }
+
+        $serialError = $this->npdPqcs2RequiredCellError($worksheet, 'A', $rowNumber, 'Error: Sequence of process is mandatory it cannot be blank in between at column A, in Row ' . $rowNumber);
+        if ($serialError !== '') {
+            return $serialError;
+        }
+
+        $processError = $this->npdPqcs2RequiredCellError($worksheet, 'C', $rowNumber, 'Error: Process name cannot be blank at column C, in Row ' . $rowNumber);
+        if ($processError !== '') {
+            return $processError;
+        }
+
+        $importantError = $this->npdPqcs2ImportantItemError($worksheet, 'F', $rowNumber);
+        if ($importantError !== '') {
+            return $importantError;
+        }
+
+        $importantError = $this->npdPqcs2ImportantItemError($worksheet, 'N', $rowNumber);
+        if ($importantError !== '') {
+            return $importantError;
+        }
+
+        $quality = $this->npdPqcs2SheetGroupValues($worksheet, $rowNumber, array('H', 'I', 'J', 'K', 'L', 'M'));
+        $manufacturing = $this->npdPqcs2SheetGroupValues($worksheet, $rowNumber, array('O', 'P', 'Q', 'R', 'S', 'T'));
+        if ($this->npdPqcs2GroupHasEmpty($quality) && $this->npdPqcs2GroupHasEmpty($manufacturing)) {
+            return 'Error: At least Quality Characteristics Or Control of Manufacturing Conditions values must be filled in single row, Check Row ' . $rowNumber;
+        }
+
+        $partialError = $this->npdPqcs2PartialGroupError($quality, 'Error: Please fill all the values of Quality Characteristics in row ' . $rowNumber);
+        if ($partialError !== '') {
+            return $partialError;
+        }
+
+        return $this->npdPqcs2PartialGroupError($manufacturing, 'Error: Please fill all the values of Control of Manufacturing Conditions in row ' . $rowNumber);
+    }
+
+    private function isNpdPqcs2SheetRowEmpty($worksheet, $rowNumber)
+    {
+        foreach (range('A', 'U') as $column) {
+            $value = trim((string) $worksheet->getCell($column . $rowNumber)->getFormattedValue());
+            if ($value !== '') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private function npdPqcs2RequiredCellError($worksheet, $column, $rowNumber, $message)
+    {
+        $value = trim((string) $worksheet->getCell($column . $rowNumber)->getFormattedValue());
+        if (empty($value)) {
+            return $message;
+        }
+        return '';
+    }
+
+    private function npdPqcs2ImportantItemError($worksheet, $column, $rowNumber)
+    {
+        $value = strtolower(trim((string) $worksheet->getCell($column . $rowNumber)->getFormattedValue()));
+        if ($value === '') {
+            return '';
+        }
+        if (in_array($value, array('ctq', 'ctp', 'p', 'cts'), true)) {
+            return '';
+        }
+        return 'Error: Invalid Important Items value at column ' . $column . ', in Row ' . $rowNumber;
+    }
+
+    private function npdPqcs2SheetGroupValues($worksheet, $rowNumber, array $columns)
+    {
+        $values = array();
+        foreach ($columns as $column) {
+            $values[] = trim((string) $worksheet->getCell($column . $rowNumber)->getFormattedValue());
+        }
+        return $values;
+    }
+
+    private function npdPqcs2GroupHasEmpty(array $fields)
+    {
+        foreach ($fields as $field) {
+            if (empty($field)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function npdPqcs2PartialGroupError(array $fields, $message)
+    {
+        $filledCount = 0;
+        foreach ($fields as $field) {
+            if (!empty($field)) {
+                $filledCount++;
+            }
+        }
+        if ($filledCount > 0 && $filledCount < count($fields)) {
+            return $message;
+        }
+        return '';
     }
 
     public function processExcel()
@@ -6542,7 +6670,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             if($pqcs1MainFormId)
             {
                 $checkAudited = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $pqcs1MainFormId, 'deleted_at' => '0000-00-00 00:00:00'), "fvf_main_audit_id,is_draft_save")[0] ?? false;
-                if($checkAudited && $checkAudited->is_draft_save == 1)
+                if($checkAudited && $checkAudited->is_draft_save == 1 && !$this->pqcsProcessFlowDiagramImageExists($checkAudited->fvf_main_audit_id))
                 {
                     $errorMessage = 'Error: Please upload the Process Flow Diagram in PQCS1 first';
                     $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
@@ -7614,9 +7742,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             ));
 
             if (!isset($_FILES["question_excel_file"]["name"]) || !$_FILES["question_excel_file"]["name"]) {
-                $this->session->set_flashdata('error', 'Please select excel file.');
-                //redirect($_SERVER['HTTP_REFERER']);
-                echo $_SERVER['HTTP_REFERER'];
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Please select excel file.');
             }
 
             //@gunjan@16072024 - Validation added for PQCS1 and PQCS2 sheetname.
@@ -7632,23 +7758,17 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             if(!$worksheet)
             {
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name2 . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Sheet ' . $sheet_name2 . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
             }
             else if(!$worksheet1)
             {
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
             }
 
             //@gunjan@25072024 - Validation for  PQCS 2 starts here
             if (!$object->sheetNameExists($sheet_name) && !$object->sheetNameExists($sheet_name2)) {
                 //throw new Exception("Sheet '{$sheet_name}' not found in the Excel file.");
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' and ' . $sheet_name2 . ' not found in the Excel file.'); //echo "last555";
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Sheet ' . $sheet_name . ' and ' . $sheet_name2 . ' not found in the Excel file.');
             }
 
             //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
@@ -7668,87 +7788,38 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
             // validation to check first cell must be A and it should not be blank
             if ($worksheet->getCell('A1')->getValue() == '') {
-                $this->session->set_flashdata('error', 'Sheet must be start with A1 column and it cannot be blank');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Sheet must be start with A1 column and it cannot be blank');
             }
             // validation to check column start with column A and ends with column S
             // if($first_filled_column!='C' || $highestColumn!='U')
             // {
-            //     $this->session->set_flashdata('error', 'Data must be entered between column A to U');
+            //     $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Data must be entered between column A to U');
             //     echo site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id;exit;
             // }
 
             $highestRow = 0;
-            // Iterate through the rows to find the highest row number in column K
+            // Iterate through the rows to find the highest row number in column A
             foreach ($worksheet->getRowIterator() as $row) {
-                $cellValue = $worksheet->getCell('A' . $row->getRowIndex())->getValue();
+                $cellValue = trim((string) $worksheet->getCell('A' . $row->getRowIndex())->getFormattedValue());
 
-                // Check if the cell in column G(Serial No) is not empty and the row number is higher than current highest
+                // Check if the cell in column A is not empty and the row number is higher than current highest
                 if (!empty($cellValue) && $row->getRowIndex() > $highestRow) {
                     $highestRow = $row->getRowIndex();
                 }
             }
 
-            // Start processing from row 7 in column K to check validation for spacing after part purchase
+            //@mitesh@07102026#NpdPqcs2SheetValidation - same PQCS_2 row rules as processExcel; NPD still redirects with a flash error
             for ($row = 7; $row <= $highestRow; $row++) {
-                // Get value of column K in the current row
-                $serialNo_value = $worksheet->getCell('A' . $row)->getValue();
-
-                // Check if column K value is blank or null
-                if (empty($serialNo_value)) {
-                    $getEmptyCellNo = 'A' . $row;
-                    $getCellNo = $row + '1';  // get complaint handling serial no cell
-                    if ($worksheet->getCell('A' . $getCellNo)->getValue() == '') {
-                        $this->session->set_flashdata('error', 'Error: Only one blank row is allowed before lengends row.');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
-                    }
-                    //@end
-                    break; // Exit the loop if column K value is blank
+                if ($this->isPqcsLegendsEndMergedRow($worksheet, $row)) {
+                    break;
                 }
-                // validation to check complaint handling date
-                for ($row1 = $row; $row1 <= $highestRow; $row1++) {
-                    // Get value of column I in the current row
-                    $processName_value = $worksheet->getCell('C' . $row1)->getValue(); //get Process name values from column H
-                    $serialNo_value = $worksheet->getCell('A' . $row1)->getValue(); //get sequence of process values from column H
-                    $controlItem_value = $worksheet->getCell('H' . $row1)->getValue(); //get control unit values from column H
-                    $controlItem_value2 = $worksheet->getCell('O' . $row1)->getValue(); //get control unit values from column O
-                    $importantItem_value = $worksheet->getCell('F' . $row1)->getValue(); //get Important Item values from column O
 
-                    // Check if column A(sequence of process) and C(Process name) value is blank or null. If both colum are null then it will count the blank rows
-                    if (empty($serialNo_value) && empty($processName_value)) {
-                        break; // Exit the loop if column A and C value is blank
-                    }
-                    // Handle error: validation to check Sequence of process value
-                    if (empty($serialNo_value)) {
-                        $this->session->set_flashdata('error', 'Error: Sequence of process is mandatory it cannot be blank in between at column A.');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
-                    }
-
-                    // Handle error: validation to check Process Name value
-                    if (empty($processName_value)) {
-                        $this->session->set_flashdata('error', 'Error: Process name cannot be blank at column C.');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
-                    }
-
-                    // Handle error: validation to check Control Items value
-                    if (empty($controlItem_value) && empty($controlItem_value2)) {
-                        $this->session->set_flashdata('error', 'Error: Control Item cannot be blank.Atleast one control item must be fill at column H or column O');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
-                    }
-
-                    // Handle error: validation to check Important Items value
-                    if ($importantItem_value != '') {
-                        if ($importantItem_value != 'CTQ' && $importantItem_value != 'CTP' && $importantItem_value != 'P' && $importantItem_value != 'CTS') {
-                            $this->session->set_flashdata('error', 'Error: Invalid Important Items value at column F');
-                            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                            exit;
-                        }
-                    }
+                $rowError = $this->validateNpdPqcs2DataRow($worksheet, $row);
+                if ($rowError === 'skip') {
+                    continue;
+                }
+                if ($rowError !== '') {
+                    $this->returnResponseExcelUpload($fvf_main_form_id, false, $rowError);
                 }
             }
             //@end
@@ -7758,9 +7829,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $EndCell = 'U' . $cell;
 
             if ($this->isAnyCellMerged($worksheet, $StartCell, $EndCell, $path, $sheet_name2)) {
-                $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $StartCell . ':' . $EndCell);
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'There is a merged cell within the range ' . $StartCell . ':' . $EndCell);
             }
             // ini_set('display_errors', '1');
             // ini_set('display_startup_errors', '1');
@@ -7779,9 +7848,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
             // Handle validation result
             if ($hasHiddenRows) {
-                $this->session->set_flashdata('error', 'Error: Excel file contains hidden rows or columns.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Excel file contains hidden rows or columns.');
             }
 
             $this->db->trans_start();
@@ -8285,8 +8352,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                 #### End - Save General Section
                 */
                 //echo "Done";die;
-                $this->session->set_flashdata('success', 'Excel Imported Successfully');
-
                 // Commit transaction
                 $this->db->trans_complete();
 
@@ -8294,19 +8359,15 @@ class FormViaFormMainQuestionController extends CI_Controller
                 if ($this->db->trans_status() === FALSE) {
                     throw new Exception("Transaction failed. Changes rolled back.");
                 }
+                $backUrl = site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id; //@gunjan@23052025 - Added redirection url
+                $this->returnResponseExcelUpload($fvf_main_form_id, true, 'Excel Imported Successfully', site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id . '?backUrl=' . $backUrl);
             } catch (Exception $e) {
                 $this->db->trans_rollback();
                 log_message('error', "Excel Import failed : " . $e->getMessage());
-                $this->session->set_flashdata('error', 'Excel Imported failed. Error - ' . $e->getMessage());
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Excel Imported failed. Error - ' . $e->getMessage());
             }
-
-            //redirect(site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id);
-            $backUrl = site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id; //@gunjan@23052025 - Added redirection url
-            echo site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id . '?backUrl=' . $backUrl;
-            exit;
         } else {
-            echo $_SERVER['HTTP_REFERER'];
-            //redirect($_SERVER['HTTP_REFERER']);
+            $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Something went wrong');
         }
     }
     //@end
@@ -8815,19 +8876,16 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             //echo site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list';exit;die;
             if (!isset($_FILES["ndp_excel_file"]["name"])) {
-                $this->session->set_flashdata('error', 'Please select excel file.');
-                redirect($_SERVER['HTTP_REFERER']);
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Please select excel file.');
             }
 
-            // Get linked form id against main form id
-            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "' ORDER BY fvf_main_form_id DESC LIMIT 1) ")->result();
-            $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
+            // Get linked information form id against main form id (same form the upload screen uses)
+            $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $fvf_main_form_id . "' AND is_informationform='1' ORDER BY fvf_main_form_id DESC LIMIT 1)")->result();
+            $linkedFormID = isset($linkedFormResult[0]->fvf_main_form_id) ? $linkedFormResult[0]->fvf_main_form_id : 0;
 
             if(!$linkedFormID)
             {
-                $this->session->set_flashdata('error', 'Please upload information form questions using standard excel upload'); //echo "last555";
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Please upload information form questions using standard excel upload');
             }
 
             // Check entry in audit table for linked form
@@ -8847,16 +8905,12 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             if(!$worksheet)
             {
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Sheet ' . $sheet_name . ' not found in the Excel file. Pleae check the shee name (case sensitive, Space are not allowed)');
             }
 
             if (!$object->sheetNameExists($sheet_name)) {
                 //throw new Exception("Sheet '{$sheet_name}' not found in the Excel file.");
-                $this->session->set_flashdata('error', 'Sheet ' . $sheet_name . ' not found in the Excel file.'); //echo "last555";
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Sheet ' . $sheet_name . ' not found in the Excel file.');
             }
 
             //@mitesh@16092026#PQCSMergeStopColumn - use data column so empty styled columns (e.g. V) do not break A:U Legends separator detection
@@ -8866,10 +8920,11 @@ class FormViaFormMainQuestionController extends CI_Controller
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
             $first_filled_column = null;
 
-            for ($col = 0; $col < $highestColumnIndex; $col++) {
-                $cellValue = $worksheet->getCell(Coordinate::stringFromColumnIndex($col + 1) . 1)->getFormattedValue();
+            for ($col = 1; $col <= $highestColumnIndex; $col++) {
+                $columnLetter = Coordinate::stringFromColumnIndex($col);
+                $cellValue = $worksheet->getCell($columnLetter . '1')->getFormattedValue();
                 if (!empty($cellValue)) {
-                    $first_filled_column = Coordinate::stringFromColumnIndex($col);
+                    $first_filled_column = $columnLetter;
                     break;
                 }
             }
@@ -8877,15 +8932,13 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             // validation to check first cell must be A and it should not be blank
             //if($worksheet->getCell($first_filled_column.'1')->getFormattedValue()=='' || $first_filled_column!='A' )
-            if ($worksheet->getCell('A1')->getFormattedValue() == '' || $first_filled_column != 'Z') {
-                $this->session->set_flashdata('error', 'Sheet must be start with A1 column and it cannot be blank and cannot be merged'); //echo "last555";
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+            if ($worksheet->getCell('A1')->getFormattedValue() == '' || $first_filled_column != 'A') {
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Sheet must be start with A1 column and it cannot be blank and cannot be merged');
             }
             // validation to check column start with column A and ends with column S
             // if($first_filled_column!='A' || $highestColumn!='T')
             // {
-            //     $this->session->set_flashdata('error', 'Data must be entered between column A to S'); 
+            //     $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Data must be entered between column A to S'); 
             //     echo site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id;exit; 
             // }
 
@@ -8893,73 +8946,55 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $modelValue = $worksheet->getCell('B1')->getValue();
                 if (empty($modelValue)) {
                     // Handle error: B1 colunm is blank
-                    $this->session->set_flashdata('error', 'Error: Row B1 cannot be blank in column B for Model.');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
+                    $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Row B1 cannot be blank in column B for Model.');
                 }
 
                 $partName = $worksheet->getCell('B2')->getValue();
                 if (empty($partName)) {
                     // Handle error: B2 colunm is blank
-                    $this->session->set_flashdata('error', 'Error: Row B2 cannot be blank in column B for Part Name.');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
+                    $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Row B2 cannot be blank in column B for Part Name.');
                 }
 
                 $partNo = $worksheet->getCell('B3')->getValue();
                 if (empty($partNo)) {
                     // Handle error: B3 colunm is blank
-                    $this->session->set_flashdata('error', 'Error: Row B3 cannot be blank in column B for Part No.');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
+                    $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Row B3 cannot be blank in column B for Part No.');
                 }
 
                 $class = $worksheet->getCell('D1')->getValue();
                 if (empty($class)) {
                     // Handle error: D1 colunm is blank
-                    $this->session->set_flashdata('error', 'Error: Row D1 cannot be blank in column D for Class.');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
+                    $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Row D1 cannot be blank in column D for Class.');
                 }
 
                 $revNo = $worksheet->getCell('D2')->getValue();
                 if (empty($revNo)) {
                     // Handle error: D2 colunm is blank
-                    $this->session->set_flashdata('error', 'Error: Row D2 cannot be blank in column D for Revision No.');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
+                    $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Row D2 cannot be blank in column D for Revision No.');
                 }
 
                 $source = $worksheet->getCell('D3')->getValue();
                 if (empty($source)) {
                     // Handle error: D3 colunm is blank
-                    $this->session->set_flashdata('error', 'Error: Row D3 cannot be blank in column D for Source');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
+                    $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Row D3 cannot be blank in column D for Source');
                 }
 
                 $criticalGrade = $worksheet->getCell('F1')->getValue();
                 if (empty($criticalGrade)) {
                     // Handle error: F1 colunm is blank
-                    $this->session->set_flashdata('error', 'Error: Row F1 cannot be blank in column F for Critical grade');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
+                    $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Row F1 cannot be blank in column F for Critical grade');
                 }
 
                 $revDate = $worksheet->getCell('F2')->getValue();
                 if (empty($revDate)) {
                     // Handle error: F2 colunm is blank
-                    $this->session->set_flashdata('error', 'Error: Row F2 cannot be blank in column F for Rev Date');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
+                    $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Row F2 cannot be blank in column F for Rev Date');
                 }
 
                 $location = $worksheet->getCell('F3')->getValue();
                 if (empty($location)) {
                     // Handle error: F3 colunm is blank
-                    $this->session->set_flashdata('error', 'Error: Row F3 cannot be blank in column F for Location');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
+                    $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Row F3 cannot be blank in column F for Location');
                 }
                 //@gunjan@06082025 - end
 
@@ -8968,9 +9003,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $endCell = 'F3';
 
             if ($this->isAnyCellMerged($worksheet, $startCell, $endCell, $path, $sheet_name)) {
-                $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $startCell . ':' . $endCell);
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'There is a merged cell within the range ' . $startCell . ':' . $endCell);
             }
             //@gunjan@01112025 - commented validation code for date column
             // $cellValue = $worksheet->getCell('F2')->getFormattedValue();
@@ -8978,7 +9011,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             // $cellValue = $date->format('Ymd');
             // if (!empty($cellValue) && !is_numeric($cellValue)) {
             //     // Handle error: Not a valid date in column F
-            //     $this->session->set_flashdata('error', 'Error: Row F2 does not contain a valid date in column F.');
+            //     $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Row F2 does not contain a valid date in column F.');
             //     echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
             //     exit;
             // }
@@ -8998,18 +9031,14 @@ class FormViaFormMainQuestionController extends CI_Controller
             $revisionSerialNo = $worksheet->getCell('G7')->getFormattedValue();
             if ($revisionSerialNo == '' || !is_numeric($revisionSerialNo)) {
                 // Handle error: Not a valid date in column F
-                $this->session->set_flashdata('error', 'Error: Revison history serial no(G7 cell) can not be blank. Kindly enter one numeric value.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Revison history serial no(G7 cell) can not be blank. Kindly enter one numeric value.');
             }
 
             //Validation to check Part Purchase Serial no 
             $partPurchaseSerialNo = $worksheet->getCell('K7')->getFormattedValue();
             if ($partPurchaseSerialNo == '' || !is_numeric($partPurchaseSerialNo)) {
                 // Handle error: Not a valid date in column F
-                $this->session->set_flashdata('error', 'Error: Part Purchase serial no(K7 cell) can not be blank. Kindly enter one numeric value.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Part Purchase serial no(K7 cell) can not be blank. Kindly enter one numeric value.');
             }
 
             // Validation to check date column for revision history 
@@ -9040,7 +9069,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 //     $columnI_value = $date->format('Ymd');
                 //     if (!is_numeric($columnI_value)) {
                 //         // Handle error: Not a valid date in column I for revision history
-                //         $this->session->set_flashdata('error', 'Error: Revision History date not contain a valid date in column I.');
+                //         $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Revision History date not contain a valid date in column I.');
                 //         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 //         exit;
                 //     }
@@ -9055,9 +9084,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $revisionEndCell = 'J' . $revisionCell;
 
             if ($this->isAnyCellMerged($worksheet, $revisionStartCell, $revisionEndCell, $path, $sheet_name)) {
-                $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $revisionStartCell . ':' . $revisionEndCell . ' for Revision History'); //echo "last555";
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'There is a merged cell within the range ' . $revisionStartCell . ':' . $revisionEndCell . ' for Revision History');
             }
             //@end 
 
@@ -9081,9 +9108,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $getEmptyCellNo = 'K' . $row;
                     $getCellNo = $row + '3';  // get complaint handling serial no cell
                     if ($worksheet->getCell('K' . $getCellNo)->getFormattedValue() != '1') {
-                        $this->session->set_flashdata('error', 'Error: Only one space is allowed before Complaint Handling and Serial no must be numeric.');
-                        echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                        exit;
+                        $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Only one space is allowed before Complaint Handling and Serial no must be numeric.');
                     }
 
                     // validation to check complaint handling date
@@ -9103,7 +9128,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         //     $columnI_value1 = $date->format('Ymd');
                         //     if (!is_numeric($columnI_value1)) {
                         //         // Handle error: Not a valid date in column I for revision history
-                        //         $this->session->set_flashdata('error', 'Error: Complaint History date not contain a valid date in column L.');
+                        //         $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Complaint History date not contain a valid date in column L.');
                         //         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         //         exit;
                         //     }
@@ -9116,9 +9141,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 //@gunjan-@20092024 - Add validation for blank rowbefore Complaint Handling
                 if ($worksheet->getCell('K' . $row)->getFormattedValue() == 'COMPLAINT HANDLING') {
-                    $this->session->set_flashdata('error', 'Error: One blank row is required before Complaint Handling.');
-                    echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                    exit;
+                    $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: One blank row is required before Complaint Handling.');
                 }
                 //@end
 
@@ -9132,9 +9155,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $complaintEndCell = 'M' . $complaintCell;
 
             if ($this->isAnyCellMerged($worksheet, $complaintStartCell, $complaintEndCell, $path, $sheet_name)) {
-                $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $complaintStartCell . ':' . $complaintEndCell . ' for complaint Handling');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'There is a merged cell within the range ' . $complaintStartCell . ':' . $complaintEndCell . ' for complaint Handling');
             }
             //@end 
 
@@ -9144,9 +9165,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $partPurchaseEndCell = 'S' . $partPurchaseCell;
 
             if ($this->isAnyCellMerged($worksheet, $partPurchaseStartCell, $partPurchaseEndCell, $path, $sheet_name)) {
-                $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $partPurchaseStartCell . ':' . $partPurchaseEndCell . ' for Part Purchase');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'There is a merged cell within the range ' . $partPurchaseStartCell . ':' . $partPurchaseEndCell . ' for Part Purchase');
             }
 
             $sheet = $object->getActiveSheet();
@@ -9163,9 +9182,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
             // Handle validation result
             if ($hasHiddenRows) {
-                $this->session->set_flashdata('error', 'Error: Excel file contains hidden rows or columns.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Error: Excel file contains hidden rows or columns.');
             }
             //@end
 
@@ -9725,38 +9742,28 @@ class FormViaFormMainQuestionController extends CI_Controller
                 //die;
                 $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID, "deleted_at" => "0000-00-00 00:00:00")); #NPD_PQCS_DELETE_AND_REUPLOAD
                 $auditID = $auditIDDetails['0']->fvf_main_audit_id;
-                $this->session->set_flashdata('success', 'Excel Imported Successfully'); //echo "last555";
                 $backUrl = site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id; //@gunjan@23052025 - Added redirection url
-                echo site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=pqcs_upload&backUrl=' . $backUrl;
-                exit;
+                $this->returnResponseExcelUpload($fvf_main_form_id, true, 'Excel Imported Successfully', site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=pqcs_upload&backUrl=' . $backUrl);
             } else {
-                $this->session->set_flashdata('error', 'Something went wrong');
-                echo $_SERVER['HTTP_REFERER'];
-                //redirect($_SERVER['HTTP_REFERER']);
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Something went wrong');
             }
         }
         catch (\PhpOffice\PhpSpreadsheet\Reader\Exception $e) {
 
             log_message('error', 'Excel Read Error: ' . $e->getMessage());
-            $this->session->set_flashdata('error', 'Invalid or corrupted Excel file.');
-            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-            exit;
+            $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Invalid or corrupted Excel file.');
 
         }
         catch (\mysqli_sql_exception $e) {
 
             log_message('error', 'DB Error: ' . $e->getMessage());
-            $this->session->set_flashdata('error', 'Database error occurred. Please try again.');
-            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-            exit;
+            $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Database error occurred. Please try again.');
 
         }
         catch (Exception $e) {
 
             log_message('error', 'PQCS Upload Error: ' . $e->getMessage());
-            $this->session->set_flashdata('error', $e->getMessage());
-            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-            exit;
+            $this->returnResponseExcelUpload($fvf_main_form_id, false, $e->getMessage());
 
         }
     }
@@ -9773,7 +9780,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
 
-            if ($workflowApproveStatus->workflow_approve_status != 1 && $workflowApproveStatus->workflow_approve_status != 2) #1 = Approved, 2 = Reject
+            //@mitesh@06102026#PqcsReuploadAcceptedStatus - same delete; Accepted (1) can re-upload, Rejected (2) cannot
+            if ($workflowApproveStatus->workflow_approve_status != 2) #2 = Reject
             {
                 $this->db->trans_start(); #StartTransaction
 

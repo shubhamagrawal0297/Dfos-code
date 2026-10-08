@@ -68,6 +68,20 @@
         cursor: not-allowed;
         opacity: 1;
     }
+    .dt-employee-id-row {
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+    }
+    .dt-employee-id-field {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    #userInsertNew label.error {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+    }
 </style>
 
 <div id="validationMessageContainer" class="col-md-12 mt-1"></div>
@@ -229,7 +243,7 @@
             <div class="col-md-8 mt-1">
                 <div class="form-group">
                     <label class="form-label" style="width:100%;">Employee ID <span id="alert">*</span><small>(No prefix needed in employee ID field.)</small></label>
-                    <div style="display:flex;width: 100%;">
+                    <div class="dt-employee-id-row">
                         <!-- @maulik@23-07-2024 add condition of emp id prefix -->
                         <?php if ($emp_id_prefix) : ?> 
                             <input type="text" class="form-control col-3 mr-3" name="emp_id_prefix" id="emp_id_prefix" value="<?= $emp_id_prefix; ?>" placeholder="Employee Prefix" readonly>
@@ -241,7 +255,9 @@
                         }
                         ?>
                         <!-- end@maulik -->
-                        <input class="form-control m-input" type="text" value="<?= $employee_id_new ?? ''; ?>" name="employee_id" placeholder="Employee Id *" required title="Employee ID" >
+                        <div class="dt-employee-id-field">
+                            <input class="form-control m-input" type="text" value="<?= $employee_id_new ?? ''; ?>" name="employee_id" placeholder="Employee Id *" required title="Employee ID" >
+                        </div>
                     </div>
                     <!-- @kiran@21042025 -->
                     <?php if($user_data->employee_id):?>

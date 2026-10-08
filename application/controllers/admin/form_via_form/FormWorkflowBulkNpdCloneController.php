@@ -11,6 +11,8 @@
  * Apply one destination: ?confirm=1&module_id=123
  * Apply one module: ?confirm=1&module_limit=1
  * Continue: ?confirm=1&module_limit=1&after_module_id={last module id}
+ * One click, all modules: ?confirm=1&auto=1
+ * Start again from the first module: ?confirm=1&auto=1&reset=1
  *
  * @mitesh@05102026#NpdBulkClone
  */
@@ -20,9 +22,12 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
     private const TARGET_DEPARTMENT_ID = 13;
     private const CLONE_TYPE = 'create_a_copy';
     private const SELECT_TYPE = 'with_question';
+    /** Hidden, same code as the workflow list. */
+    private const HIDDEN_WORKFLOW_STATUS = 8;
     private const MAX_MODULE_LIMIT = 5;
     private const LOG_FILE = 'npd_bulk_clone_619.log';
     private const DRY_RUN_LOG_FILE = 'npd_bulk_clone_619_dry_run.log';
+    private const CHECKPOINT_FILE = 'npd_bulk_clone_619.checkpoint';
 
     /** @var int[] */
     private $sourceFormIds = [220394, 220397, 220398, 220404, 220406, 220415];
@@ -40,20 +45,28 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
         $request = $this->readRequest($dryRun);
         $source = $this->loadSource();
         if (!$source['ok']) {
-            $this->renderMessage($source['message'], $dryRun);
+            $this->finishWithMessage($request, $source['message'], false);
             return;
         }
+
+        if (!$dryRun && $request['auto'] && $request['format'] !== 'json') {
+            $this->renderAutoRunner($request);
+            return;
+        }
+
+        ignore_user_abort(true);
 
         $lock = null;
         if (!$dryRun && !$this->acquireApplyLock($lock)) {
-            $this->renderMessage('Another bulk clone is already running. Wait until it finishes, then open the same URL again. Forms already cloned are skipped by name.', $dryRun);
+            $this->finishWithMessage($request, 'Another bulk clone batch is still running. This page will retry that batch.', true);
             return;
         }
 
+        $request = $this->resumeFromCheckpoint($request);
         $targets = $this->loadTargetModules((int) $source['company_id'], $request['only_module_id']);
         if ($request['only_module_id'] > 0 && empty($targets['modules'])) {
             $this->releaseApplyLock($lock);
-            $this->renderMessage($this->onlyModuleRejectReason($request['only_module_id'], (int) $source['company_id']), $dryRun);
+            $this->finishWithMessage($request, $this->onlyModuleRejectReason($request['only_module_id'], (int) $source['company_id']), false);
             return;
         }
 
@@ -63,11 +76,11 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
 
         $rows = $dryRun
             ? $this->buildPlanRows($source['forms'], $batch)
-            : $this->applyClones($source['forms'], $batch);
+            : $this->applyClones($source['forms'], $batch, $request['only_module_id'] === 0);
 
         $this->appendLog($dryRun, $rows);
         $this->releaseApplyLock($lock);
-        $this->renderReport($dryRun, $request, $source, $targets, $batch, $rows);
+        $this->finishReport($dryRun, $request, $source, $targets, $batch, $rows);
     }
 
     private function guardLogin()
@@ -81,7 +94,7 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
 
         $role = (int) $this->session->userdata('is_user_logged_in')['USER_ROLE'];
         if ($role !== 2 && $role !== 7) {
-            $this->renderMessage('Only a company admin or IT admin can run this bulk clone. The one-to-one clone sends a workflow to another module for those roles only.', true);
+            $this->renderLayout('APPLY', '<p>Only a company admin or IT admin can run this bulk clone. The one-to-one clone sends a workflow to another module for those roles only.</p>');
             exit;
         }
     }
@@ -93,9 +106,10 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
 
     private function readRequest($dryRun)
     {
+        $auto = (int) $this->input->get('auto') === 1;
         $moduleLimit = (int) $this->input->get('module_limit');
         if ($moduleLimit < 1) {
-            $moduleLimit = 1;
+            $moduleLimit = $auto ? self::MAX_MODULE_LIMIT : 1;
         }
         if ($moduleLimit > self::MAX_MODULE_LIMIT) {
             $moduleLimit = self::MAX_MODULE_LIMIT;
@@ -106,12 +120,47 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
             $onlyModuleId = (int) $this->input->get('only_module_id');
         }
 
+        $afterProvided = $this->input->get('after_module_id') !== null && $this->input->get('after_module_id') !== '';
+
         return [
             'dry_run' => $dryRun,
+            'auto' => $auto,
+            'format' => (string) $this->input->get('format'),
             'module_limit' => $moduleLimit,
-            'after_module_id' => max(0, (int) $this->input->get('after_module_id')),
+            'after_module_id' => $afterProvided ? max(0, (int) $this->input->get('after_module_id')) : 0,
+            'after_provided' => $afterProvided,
             'only_module_id' => max(0, $onlyModuleId),
+            'reset' => (int) $this->input->get('reset') === 1,
         ];
+    }
+
+    private function resumeFromCheckpoint(array $request)
+    {
+        if ($request['dry_run'] || !$request['auto'] || $request['only_module_id'] > 0) {
+            return $request;
+        }
+
+        $checkpoint = $this->readResumeModuleId();
+        if ($checkpoint > $request['after_module_id']) {
+            $request['after_module_id'] = $checkpoint;
+        }
+
+        return $request;
+    }
+
+    private function readResumeModuleId()
+    {
+        $path = APPPATH . 'logs/' . self::CHECKPOINT_FILE;
+        if (!is_file($path)) {
+            return 0;
+        }
+
+        return max(0, (int) trim((string) @file_get_contents($path)));
+    }
+
+    private function writeResumeModuleId($moduleId)
+    {
+        @file_put_contents(APPPATH . 'logs/' . self::CHECKPOINT_FILE, (string) (int) $moduleId, LOCK_EX);
     }
 
     /**
@@ -160,7 +209,7 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
 
     private function loadSourceForms()
     {
-        $rows = $this->db->select('fvf_main_form_id, fvf_main_form_name, module_id, company_id, clone_remark, workflow_approve_status')
+        $rows = $this->db->select('fvf_main_form_id, fvf_main_form_name, module_id, company_id, clone_remark, workflow_approve_status, assigned_users, fvf_nc_users')
             ->from('form_via_form_main_forms')
             ->where_in('fvf_main_form_id', $this->sourceFormIds)
             ->where('module_id', self::SOURCE_MODULE_ID)
@@ -177,6 +226,8 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
                 'company_id' => (int) $row['company_id'],
                 'clone_remark' => (string) $row['clone_remark'],
                 'workflow_approve_status' => (string) $row['workflow_approve_status'],
+                'assigned_users' => $row['assigned_users'],
+                'fvf_nc_users' => $row['fvf_nc_users'],
             ];
         }
 
@@ -363,12 +414,15 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
         return $this->makeRow($module, $form, 'planned', 'Ready to clone. This form name is not in the destination module.', null);
     }
 
-    private function applyClones(array $forms, array $modules)
+    private function applyClones(array $forms, array $modules, $trackResume)
     {
         $rows = [];
         foreach ($modules as $module) {
             foreach ($forms as $form) {
                 $rows[] = $this->cloneOne($form, $module);
+            }
+            if ($trackResume) {
+                $this->writeResumeModuleId((int) $module['module_id']);
             }
         }
 
@@ -400,9 +454,7 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
                 'company_id' => (int) $form['company_id'],
                 'user_role' => (int) $this->session->userdata('is_user_logged_in')['USER_ROLE'],
                 'session_module_id' => self::SOURCE_MODULE_ID,
-                'form_overrides' => [
-                    'fvf_main_form_name' => $form['name'],
-                ],
+                'form_overrides' => $this->mainFormOverrides($form),
             ]);
 
             if ($this->db->trans_status() === false || empty($result['success'])) {
@@ -422,6 +474,21 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
             log_message('error', 'NPD bulk clone failed: ' . $e->getMessage());
             return $this->makeRow($module, $form, 'fail', 'Cloning failed. ' . $this->shortMessage($e->getMessage()), null);
         }
+    }
+
+    /**
+     * Applied only to the cloned main form, after cloneWorkflow's own cross-module clears.
+     * User-node users and NC users are put back from the source form. Status is Hidden (8).
+     * Secondary forms already keep their own assigned users inside cloneWorkflow.
+     */
+    private function mainFormOverrides(array $form)
+    {
+        return [
+            'fvf_main_form_name' => $form['name'],
+            'workflow_approve_status' => self::HIDDEN_WORKFLOW_STATUS,
+            'assigned_users' => $form['assigned_users'],
+            'fvf_nc_users' => $form['fvf_nc_users'],
+        ];
     }
 
     private function findExistingFormId($moduleId, $formName)
@@ -582,18 +649,180 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
         return site_url('admin/formviaform/form/bulk-clone-npd') . '?' . http_build_query($query);
     }
 
-    private function renderMessage($message, $dryRun)
+    private function finishWithMessage(array $request, $message, $retry)
     {
-        $this->renderLayout($dryRun ? 'DRY RUN' : 'APPLY', '<p>' . $this->h($message) . '</p>');
+        if ($request['format'] === 'json') {
+            $this->emitJson([
+                'ok' => false,
+                'retry' => $retry,
+                'done' => false,
+                'message' => $message,
+            ]);
+            return;
+        }
+
+        $this->renderLayout($request['dry_run'] ? 'DRY RUN' : 'APPLY', '<p>' . $this->h($message) . '</p>');
     }
 
-    private function renderReport($dryRun, array $request, array $source, array $targets, array $batch, array $rows)
+    private function finishReport($dryRun, array $request, array $source, array $targets, array $batch, array $rows)
     {
         $counts = $this->countRows($rows);
         $lastModuleId = empty($batch) ? $request['after_module_id'] : (int) $batch[count($batch) - 1]['module_id'];
         $remaining = $this->countRemaining($targets['modules'], $lastModuleId);
+        $done = $remaining === 0 || empty($batch);
+
+        if ($request['format'] === 'json') {
+            $this->emitJson([
+                'ok' => true,
+                'retry' => false,
+                'done' => $done,
+                'message' => $done ? 'All destination modules have been processed.' : 'Batch completed.',
+                'last_module_id' => $lastModuleId,
+                'remaining' => $remaining,
+                'total_modules' => count($targets['modules']),
+                'counts' => $counts,
+                'rows' => $rows,
+            ]);
+            return;
+        }
+
         $body = $this->reportBody($dryRun, $request, $source, $targets, $rows, $counts, $lastModuleId, $remaining);
         $this->renderLayout($dryRun ? 'DRY RUN' : 'APPLY', $body);
+    }
+
+    private function emitJson(array $payload)
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($payload);
+    }
+
+    private function renderAutoRunner(array $request)
+    {
+        if ($request['reset']) {
+            $this->writeResumeModuleId(0);
+        }
+
+        $config = json_encode([
+            'batchUrl' => site_url('admin/formviaform/form/bulk-clone-npd'),
+            'moduleLimit' => (int) $request['module_limit'],
+            'moduleId' => (int) $request['only_module_id'],
+            'reset' => $request['reset'],
+        ]);
+
+        $body = '<p><b>Automatic run.</b> This tab clones 5 modules at a time until every destination is done. Keep the tab open.</p>';
+        $body .= '<p>If a batch fails, it retries the same modules. Forms already cloned are skipped. If you close the tab, open this same URL again and it continues from the last finished module.</p>';
+        $body .= '<p id="status">Starting...</p>';
+        $body .= '<p>Success: <b id="count-success">0</b> | Skipped: <b id="count-skip">0</b> | Failed: <b id="count-fail">0</b> | Remaining modules: <b id="count-remaining">...</b></p>';
+        $body .= '<p><button type="button" id="stopBtn">Stop</button></p>';
+        $body .= '<table id="log"><tr><th>#</th><th>Module ID</th><th>Module name</th><th>Source form ID</th><th>Form name</th><th>Result</th><th>New form ID</th><th>Reason</th></tr></table>';
+        $body .= '<script>var npdAutoConfig = ' . $config . ';</script>';
+        $body .= $this->autoRunnerScript();
+        $this->renderLayout('AUTO', $body);
+    }
+
+    private function autoRunnerScript()
+    {
+        return <<<'HTML'
+<script>
+(function () {
+    var cursor = npdAutoConfig.reset ? 0 : null;
+    var stop = false;
+    var totals = {success: 0, skip: 0, fail: 0};
+    var rowNumber = 0;
+    var statusNode = document.getElementById('status');
+    var logNode = document.getElementById('log');
+
+    document.getElementById('stopBtn').onclick = function () {
+        stop = true;
+        statusNode.textContent = 'Stopped. Open this same URL again to continue from the last finished module.';
+    };
+
+    function addCount(counts) {
+        if (!counts) return;
+        totals.success += counts.success || 0;
+        totals.skip += counts.skip || 0;
+        totals.fail += counts.fail || 0;
+        document.getElementById('count-success').textContent = String(totals.success);
+        document.getElementById('count-skip').textContent = String(totals.skip);
+        document.getElementById('count-fail').textContent = String(totals.fail);
+    }
+
+    function addRows(rows) {
+        (rows || []).forEach(function (row) {
+            rowNumber += 1;
+            var tr = document.createElement('tr');
+            tr.className = row.status || '';
+            [rowNumber, row.module_id, row.module_name, row.form_id, row.form_name, row.status, row.new_form_id || '-', row.reason].forEach(function (value) {
+                var td = document.createElement('td');
+                td.textContent = value === null || value === undefined ? '' : String(value);
+                tr.appendChild(td);
+            });
+            logNode.appendChild(tr);
+        });
+    }
+
+    function nextUrl() {
+        var params = new URLSearchParams();
+        params.set('confirm', '1');
+        params.set('auto', '1');
+        params.set('format', 'json');
+        params.set('module_limit', String(npdAutoConfig.moduleLimit));
+        if (npdAutoConfig.moduleId) {
+            params.set('module_id', String(npdAutoConfig.moduleId));
+        }
+        if (cursor !== null) {
+            params.set('after_module_id', String(cursor));
+        }
+        return npdAutoConfig.batchUrl + '?' + params.toString();
+    }
+
+    function retryLater(message) {
+        if (stop) return;
+        statusNode.textContent = message;
+        setTimeout(runBatch, 10000);
+    }
+
+    function runBatch() {
+        if (stop) return;
+        statusNode.textContent = 'Cloning the next ' + npdAutoConfig.moduleLimit + ' modules...';
+        fetch(nextUrl(), {credentials: 'same-origin', cache: 'no-store'})
+            .then(function (response) { return response.text(); })
+            .then(function (text) {
+                var data;
+                try {
+                    data = JSON.parse(text);
+                } catch (error) {
+                    retryLater('The server did not return a result. Retrying in 10 seconds. If this keeps happening, log in again and open this same URL.');
+                    return;
+                }
+                if (!data.ok && data.retry) {
+                    retryLater((data.message || 'Batch is still running.') + ' Retrying in 10 seconds.');
+                    return;
+                }
+                if (!data.ok) {
+                    statusNode.textContent = data.message || 'Stopped.';
+                    return;
+                }
+                addRows(data.rows);
+                addCount(data.counts);
+                document.getElementById('count-remaining').textContent = String(data.remaining);
+                cursor = data.last_module_id;
+                if (data.done) {
+                    statusNode.textContent = 'Finished. Every destination module in this run has been processed.';
+                    return;
+                }
+                statusNode.textContent = 'Remaining modules: ' + data.remaining + '. Continuing...';
+                runBatch();
+            })
+            .catch(function () {
+                retryLater('The request failed. Retrying the same modules in 10 seconds. Forms already cloned are skipped.');
+            });
+    }
+
+    runBatch();
+})();
+</script>
+HTML;
     }
 
     private function countRows(array $rows)
@@ -654,6 +883,8 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
         $html .= '<li>Destination scope: ' . $this->h($destinationScope) . '</li>';
         $html .= '<li>Clone type: Create a copy (' . self::CLONE_TYPE . '), With Questions (' . self::SELECT_TYPE . ')</li>';
         $html .= '<li>Cloned form name: same as module ' . self::SOURCE_MODULE_ID . '. The -Copy suffix from the modal is not used.</li>';
+        $html .= '<li>Workflow status on the cloned main form: Hidden (' . self::HIDDEN_WORKFLOW_STATUS . ').</li>';
+        $html .= '<li>User node and NC users: copied from the source form.</li>';
         $html .= '<li>Assign Part Code: copied from the source form on module ' . self::SOURCE_MODULE_ID . '.</li>';
         $html .= '<li>Eligible destination modules (department ' . self::TARGET_DEPARTMENT_ID . ', active, excluding ' . self::SOURCE_MODULE_ID . '): ' . count($targets['modules']) . '</li>';
         $html .= '<li>Planned: ' . (int) $counts['planned'] . ' | Success: ' . (int) $counts['success'] . ' | Skipped: ' . (int) $counts['skip'] . ' | Failed: ' . (int) $counts['fail'] . '</li>';
@@ -661,15 +892,12 @@ class FormWorkflowBulkNpdCloneController extends CI_Controller
         $html .= '</ul>';
 
         if ($dryRun) {
-            $confirmQuery = ['confirm' => 1, 'module_limit' => 1];
+            $autoQuery = ['confirm' => 1, 'auto' => 1, 'module_limit' => self::MAX_MODULE_LIMIT];
             if ($request['only_module_id'] > 0) {
-                $confirmQuery['module_id'] = $request['only_module_id'];
+                $autoQuery['module_id'] = $request['only_module_id'];
             }
-            $confirmLabel = $request['only_module_id'] > 0
-                ? 'Clone into module ' . (int) $request['only_module_id'] . ' only'
-                : 'First real clone (one module, six forms)';
-            $html .= '<p>' . $this->h($confirmLabel) . ':<br><a href="' . $this->h($this->pageUrl($confirmQuery)) . '">' . $this->h($this->pageUrl($confirmQuery)) . '</a></p>';
-            $html .= '<p>Run only one confirm URL at a time. If the page times out, open the same URL again. Names already cloned are skipped.</p>';
+            $html .= '<p>One click for every remaining module:<br><a href="' . $this->h($this->pageUrl($autoQuery)) . '">' . $this->h($this->pageUrl($autoQuery)) . '</a></p>';
+            $html .= '<p>Keep that tab open. It clones 5 modules at a time and continues by itself. If a batch fails, it retries. Forms already cloned are skipped. If the tab is closed, open the same URL again.</p>';
             return $html;
         }
 
