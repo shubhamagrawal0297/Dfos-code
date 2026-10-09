@@ -283,6 +283,10 @@ class CompanyController extends CI_Controller {
         
         if($company_name && $industry_id && $firstname && $email)
         {
+            if (mb_strlen($company_name) > 100) {
+                $this->session->set_flashdata('error', 'Company name cannot exceed 100 characters.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
 
             $id = $id !=null && $id !='' ? $id : null;
             $company_already = $this->Sitefunction->checkValueAlreadyExits("companies","company_name",$company_name,"company_id",$id);
@@ -431,6 +435,11 @@ class CompanyController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        if (mb_strlen($company_name) > 100) {
+            $this->session->set_flashdata('error', 'Company name cannot exceed 100 characters.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
         // @gunjan@20092024 - Call the custom helper function to validate the password
         if($password)
         {
@@ -449,6 +458,29 @@ class CompanyController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        $formatted_valid_till = '0000-00-00';
+        if (!empty($valid_till)) {
+            $clean_date_str = str_replace('/', '-', $valid_till);
+            $parsed_time = strtotime($clean_date_str);
+            if ($parsed_time !== false) {
+                $formatted_valid_till = date('Y-m-d', $parsed_time);
+            }
+            if ($formatted_valid_till !== '0000-00-00') {
+                $today = date('Y-m-d');
+                if ($formatted_valid_till < $today) {
+                    $existing_valid_till = null;
+                    if ($id) {
+                        $existing_company = $this->Sitefunction->getIdWiseData("companies", "company_id", $id);
+                        $existing_valid_till = $existing_company ? $existing_company->valid_till : null;
+                    }
+                    if (!$id || $formatted_valid_till !== $existing_valid_till) {
+                        $this->session->set_flashdata('error', 'Valid Till date cannot be a past date.');
+                        redirect($_SERVER['HTTP_REFERER']);
+                    }
+                }
+            }
+        }
+
         $insert_company = array(
             "company_name"=>$company_name,
             "company_postal_code"=>$company_postal_code,
@@ -457,7 +489,7 @@ class CompanyController extends CI_Controller {
             "company_status"=>$register_admin !=null && $register_admin !='' ? 0 : 1,
             "super_dashboard_status"=>$dashboard_status !=null && $dashboard_status == '1' ? '1' : '0',
             "company_base_url"=>$company_base_url !=null ? $company_base_url : "",
-            "valid_till" => !empty($valid_till) ? date('Y-m-d',strtotime($valid_till)) : '0000-00-00',
+            "valid_till" => $formatted_valid_till,
             "production_planning_type"=>$production_planning_type !=null ? $production_planning_type : "quantity",
             "emp_id_prefix"=>$emp_id_prefix ?? NULL,
             //@gunjan@11062024-Add theme color
