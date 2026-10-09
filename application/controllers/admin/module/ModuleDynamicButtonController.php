@@ -124,7 +124,7 @@ class ModuleDynamicButtonController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$moduleId,"is_page"=>"module"));
 
-        if(!$moduleId){
+        if(!$moduleId || $this->buttonUrlFormIsBlank($button_url_type, $checksheetId, $buttonTitle, $reportURL, $ttmLocation)){
             $this->session->set_flashdata('error', 'please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -195,6 +195,28 @@ class ModuleDynamicButtonController extends CI_Controller
         redirect($url_redirect);
     }
     
+    private function buttonUrlFormIsBlank($buttonUrlType, $checksheetId, $buttonTitle, $reportURL, $ttmLocation)
+    {
+        if ((string) $buttonUrlType !== '1') {
+            return false;
+        }
+        if (trim((string) $checksheetId) === '') {
+            return true;
+        }
+        if (trim((string) $buttonTitle) === '' || trim((string) $reportURL) === '') {
+            return true;
+        }
+        if (!is_array($ttmLocation)) {
+            return trim((string) $ttmLocation) === '';
+        }
+        foreach ($ttmLocation as $location) {
+            if (trim((string) $location) !== '') {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public function dynamiButtonDelete($modules_url_id)
     {
         if($modules_url_id){

@@ -38,6 +38,15 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
         border-radius: 8px;
     }
 
+    .button-url-field-error {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        color: #E74C68;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
     .tab-button.active {
         background-color: #0056b3;
         border: 2px solid #0056b3;
@@ -433,6 +442,60 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
 
     $('#module_list').select2({
         placeholder:"Select Module"
+    });
+
+    function buttonUrlErrorAnchor($field) {
+        var $select2 = $field.next('.select2');
+        return $select2.length ? $select2 : $field;
+    }
+
+    function clearButtonUrlError($field) {
+        buttonUrlErrorAnchor($field).next('.button-url-field-error').remove();
+    }
+
+    function showButtonUrlError($field, message) {
+        clearButtonUrlError($field);
+        buttonUrlErrorAnchor($field).after('<div class="button-url-field-error"></div>').next('.button-url-field-error').text(message);
+    }
+
+    function buttonUrlValueIsBlank($field) {
+        var value = $field.val();
+        if ($.isArray(value)) {
+            return value.filter(function (part) {
+                return $.trim(part) !== '';
+            }).length === 0;
+        }
+        return $.trim(value || '') === '';
+    }
+
+    $('#module_url_forms').on('submit', function (e) {
+        if ($('#module_url_forms input[name="button_url_type"]').val() !== '1') {
+            return;
+        }
+        var checks = [
+            { field: $('#checksheet_id'), message: 'Please select a checksheet.' },
+            { field: $('#button_title'), message: 'Please enter Button Title.' },
+            { field: $('#report_url'), message: 'Please enter Button URL.' },
+            { field: $('#tasktome_location'), message: 'Please select Button Location.' }
+        ];
+        var missing = false;
+        checks.forEach(function (item) {
+            if (buttonUrlValueIsBlank(item.field)) {
+                showButtonUrlError(item.field, item.message);
+                missing = true;
+                return;
+            }
+            clearButtonUrlError(item.field);
+        });
+        if (missing) {
+            e.preventDefault();
+        }
+    });
+
+    $('#module_url_forms').on('input change', '#checksheet_id, #button_title, #report_url, #tasktome_location', function () {
+        if (!buttonUrlValueIsBlank($(this))) {
+            clearButtonUrlError($(this));
+        }
     });
 
     // Change event handler
