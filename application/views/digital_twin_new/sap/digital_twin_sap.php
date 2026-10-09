@@ -150,6 +150,9 @@ function ajaxTableLoad(is_filter=null){
         'ajax': {
             'url':site_url+'admin/digital-twin-new/sap-filter',
             'data': function(data){
+                if (typeof window.getCsrfHash === 'function') {
+                    data.csrf_token = window.getCsrfHash();
+                }
             }
         },
         'columns': [

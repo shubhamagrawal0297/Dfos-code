@@ -75,6 +75,7 @@ if (!function_exists('botRunsActionIcon')) {
     }
     .bot-runs-page .bot-runs-back,
     .bot-runs-page .bot-runs-refresh,
+    .bot-runs-page .bot-runs-docs,
     .bot-runs-page .bot-runs-history {
         display: inline-flex;
         align-items: center;
@@ -110,6 +111,17 @@ if (!function_exists('botRunsActionIcon')) {
         background: #F8F9FC;
         color: #1F2430;
         border-color: #D0D5DD;
+        text-decoration: none;
+    }
+    .bot-runs-page .bot-runs-docs {
+        background: #F0F9FF;
+        border-color: #BAE6FD;
+        color: #0369A1;
+    }
+    .bot-runs-page .bot-runs-docs:hover {
+        background: #E0F2FE;
+        border-color: #7DD3FC;
+        color: #075985;
         text-decoration: none;
     }
     .bot-runs-page .bot-runs-history {
@@ -855,6 +867,7 @@ if (!function_exists('botRunsActionIcon')) {
                     </button>
                     <?php } ?>
                     <button type="button" class="bot-runs-history bot-history" data-bot-id="<?= $botId; ?>" data-bot-name="<?= htmlspecialchars($botName, ENT_QUOTES, 'UTF-8'); ?>"><?= botRunsActionIcon('history.svg'); ?>History</button>
+                    <a class="bot-runs-docs" href="<?= site_url('assets/manex-docs/index.html'); ?>" target="_blank" rel="noopener noreferrer"><?= botRunsActionIcon('document-text.svg'); ?>ManEx docs</a>
                     <button type="button" class="bot-runs-test" id="botRunsTest"><?= botRunsActionIcon('play_icon.svg'); ?>Test Run</button>
                     <button type="button" class="bot-runs-refresh" id="botRunsRefresh"><?= botRunsActionIcon('refresh_icon.svg'); ?>Refresh runs</button>
                     <a class="bot-runs-back" href="<?= site_url('admin/bot_api_builder'); ?>"><?= botRunsActionIcon('arrow-left.svg'); ?>Back to bots</a>
@@ -873,7 +886,7 @@ if (!function_exists('botRunsActionIcon')) {
                     <textarea name="code" id="botRunsEditCode" hidden></textarea>
                     <div class="data-api-section">
                         <h4 class="data-api-section__title">AI code generation</h4>
-                        <p class="data-api-section__hint">Describe the business use case. This prompt is saved as the bot description.</p>
+                        <p class="data-api-section__hint">Describe the ManEx flow. Generated code starts from data fetched by audit_id, then calls existing ManEx functions. Bot user and linked-audit checks are general validation, not part of this snippet. For-loops are not used. This prompt is saved as the bot description.</p>
                         <?php $this->load->view('dag_creator/ai_panel', array('dag_ai_prompt' => $botDescription)); ?>
                     </div>
                     <div class="data-api-section">

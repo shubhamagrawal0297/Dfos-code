@@ -829,6 +829,7 @@ if ($mainform_data->is_secondary == '1') {
                 </div>
                 <div class="m-portlet__body">
                     <form method="post" action="<?= site_url(); ?>admin/formviaform/process-categorization/checksheet-level-store">
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                         <div class="m-portlet__body p-4">
                             <div class="p-2 process-fdiv">
                                 <table class="table table-bordered resourceTbl" style="width:100%;">

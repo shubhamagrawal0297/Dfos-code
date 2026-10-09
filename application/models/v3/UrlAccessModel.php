@@ -271,6 +271,15 @@ class UrlAccessModel extends CI_Model
         return false;
     }
 
+    //@mitesh@23092026#ManageSupervisorJobsAccess
+    public function hasManageSupervisorJobsAccess()
+    {
+        $specialAccess = $this->canAccessDataAPI($this->user_id);
+        return $specialAccess
+            && isset($specialAccess->can_access_manage_supervisor_jobs)
+            && (int) $specialAccess->can_access_manage_supervisor_jobs === 1;
+    }
+
     //@kiran@24022026#newvapt2026 - Check workflow access
     public function validateFormAccess($form_id,$screen=null)
     {

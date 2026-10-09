@@ -634,22 +634,47 @@
 
 			$("#userInsertNew").validate({
 				rules:{
+					firstname: {
+						required: true
+					},
 	                email: {
 						required: true,
 						email:true
+					},
+					password: {
+						required: true
 					},
 					employee_id: {
 			            required: true,
 			            noSpecialChars: true
 			        }
 				},
+				messages: {
+					firstname: {
+						required: "First name is required."
+					},
+					email: {
+						required: "Email is required.",
+						email: "Please enter a valid email."
+					},
+					password: {
+						required: "Temporary password is required."
+					},
+					employee_id: {
+						required: "Employee ID is required."
+					}
+				},
 				errorPlacement: function (error, element) {
 		            if (element.hasClass('m-select2')){
-		                //error.insertAfter('.select2');
 		                element.parent().append(error);
-		            }else{
-		            	error.insertAfter(element);
+		                return;
 		            }
+		            var inputGroup = element.closest('.input-group');
+		            if (inputGroup.length) {
+		            	error.insertAfter(inputGroup);
+		            	return;
+		            }
+		            error.insertAfter(element);
 		        },
 			});
 

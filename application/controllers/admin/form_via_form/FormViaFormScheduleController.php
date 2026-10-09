@@ -196,7 +196,7 @@ class FormViaFormScheduleController extends CI_Controller
                 $is_overdue_reminder = 0;
                 $fvf_overdue_reminder_users = null;
             }
-            $update_sc = array("fvf_schedule_users" => implode(',', $fvf_schedule_users_final), "is_overdue_reminder" => $is_overdue_reminder, "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, "schedule_json_data" => $compactJsonData ?? "", "is_allow_previous_day_schedule" => $is_allow_previous_day_schedule ? 1 : 0);
+            $update_sc = array("fvf_schedule_users" => implode(',', $fvf_schedule_users_final), "is_overdue_reminder" => $is_overdue_reminder, "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, "schedule_description" => $schedule_description ?? "", "schedule_json_data" => $compactJsonData ?? "", "is_allow_previous_day_schedule" => $is_allow_previous_day_schedule ? 1 : 0);
 
             // @kiran@05112025#scheduledayselection
             $update_sc['active_days'] = $active_days_selection ? $active_days_selection : NULL;

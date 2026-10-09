@@ -82,6 +82,7 @@ $this->load->view("layout/header");
                     <form method="post"
                         action="<?= site_url('admin/form_via_form/FormViaFormGuiController/addUniqueNumber'); ?>">
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                        <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                         <div class="sf-formname-modal__field">
                             <label for="form_unique_number_<?= $fvf_main_form_id; ?>">Checksheet Unique Number</label>
@@ -123,6 +124,7 @@ $this->load->view("layout/header");
                     <form method="post"
                         action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                        <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
                         <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id"
                             value="<?= $fvf_main_form_id; ?>">
 
@@ -354,6 +356,7 @@ $this->load->view("layout/header");
                     <form method="post"
                         action="<?= site_url('admin/save-checksheet-setting'); ?>">
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                        <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
                         <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id"
                             value="<?= $fvf_main_form_id; ?>">
                         <input type="hidden" name="userid"
@@ -768,6 +771,7 @@ $this->load->view("layout/header");
 
                                                     <input type="hidden" name="csrf_token"
                                                         value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                    <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
                                                     <input type="hidden" name="fvf_main_form_id"
                                                         value="<?= $fvf_main_form_id; ?>">
                                                     <div class="m-portlet__body">
@@ -1000,7 +1004,6 @@ $this->load->view("layout/header");
     function handleClick(data, fvf_main_form_id) {
         var status = data.checked;
 
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         //var fvf_main_form_id = $("#fvf_main_form_id").val();
 
         var detail;
@@ -1013,7 +1016,6 @@ $this->load->view("layout/header");
             data: {
                 status: status,
                 fvf_main_form_id: fvf_main_form_id,
-                'csrf_token': csrf_token,
                 userId: userId
             },
             success: function (data) {
@@ -1053,7 +1055,6 @@ $this->load->view("layout/header");
     // @maulik@02-08-2024 - redirection url
     function handleRedirectionClick(checkbox, fvf_main_form_id) {
         var redirectStatus = checkbox.checked ? 'true' : 'false';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         var userId = $("#userid").val();
         var redirectionURL = $("#nc_form_redirect_url").val(); // Get the redirection URL value
 
@@ -1063,7 +1064,6 @@ $this->load->view("layout/header");
             data: {
                 status: redirectStatus,
                 fvf_main_form_id: fvf_main_form_id,
-                csrf_token: csrf_token,
                 userId: userId,
                 redirectionURL: redirectionURL // Include the redirection URL
             },
@@ -1085,7 +1085,6 @@ $this->load->view("layout/header");
 
     function submitRedirectionURL(fvf_main_form_id) {
         var redirectionURL = $("#nc_form_redirect_url").val();
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         var redirectStatus = $('#is_redirection_url').is(':checked') ? 'true' : 'false'; // Get the checkbox status
         //var fvf_main_form_id = $("#fvf_main_form_id").val();
 
@@ -1097,7 +1096,6 @@ $this->load->view("layout/header");
             data: {
                 redirectionURL: redirectionURL,
                 fvf_main_form_id: fvf_main_form_id,
-                'csrf_token': csrf_token,
                 status: redirectStatus, // Include the checkbox status
                 userId: userId
             },
@@ -1116,7 +1114,9 @@ $this->load->view("layout/header");
                 type: 'get',
                 url: site_url + 'admin/form_via_form/FormViaFormGuiController/getModuleWiseUsers',
                 data: {
-                    fvf_main_form_id: fvf_main_form_id
+                    fvf_main_form_id: fvf_main_form_id,
+                    screen: <?= json_encode($screen); ?>,
+                    reference_form_id: <?= json_encode(!empty($referenceId) ? $referenceId : ''); ?>
                 },
                 success: function (response) {
                     $(".consumption_div").html(response);
@@ -1142,7 +1142,9 @@ $this->load->view("layout/header");
                 type: 'get',
                 url: site_url + 'admin/form_via_form/FormViaFormGuiController/getMqttSetting',
                 data: {
-                    fvf_main_form_id: fvf_main_form_id
+                    fvf_main_form_id: fvf_main_form_id,
+                    screen: <?= json_encode($screen); ?>,
+                    reference_form_id: <?= json_encode(!empty($referenceId) ? $referenceId : ''); ?>
                 },
                 success: function (response) {
                     $(".feature_mqtt_setting_div").html(response);
@@ -1213,14 +1215,12 @@ $this->load->view("layout/header");
         }).then(function (result) {
             if (result.isConfirmed) {
                 var fvf_main_form_id = $this.attr("rel");
-                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
                 executeControlStatusUpdate({
                     url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessQrcode',
                     data: {
                         status: statusAction,
-                        id: fvf_main_form_id,
-                        csrf_token: csrf_token
+                        id: fvf_main_form_id
                     },
                     $checkbox: $this,
                     previousChecked: previousChecked
@@ -1247,14 +1247,12 @@ $this->load->view("layout/header");
         }).then(function (result) {
             if (result.isConfirmed) {
                 var fvf_main_form_id = $this.attr("rel");
-                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
                 executeControlStatusUpdate({
                     url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessCalendar',
                     data: {
                         status: statusAction,
-                        id: fvf_main_form_id,
-                        'csrf_token': csrf_token
+                        id: fvf_main_form_id
                     },
                     $checkbox: $this,
                     previousChecked: previousChecked
@@ -1269,14 +1267,12 @@ $this->load->view("layout/header");
         var status = e.target.checked;
         var fvf_main_form_id = $(this).attr("rel");
         status = status == true ? 'Enable' : 'Disable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/cronjobStatusAction',
             data: {
                 status: status,
-                id: fvf_main_form_id,
-                'csrf_token': csrf_token
+                id: fvf_main_form_id
             },
             success: function (data) {
                 location.reload();
@@ -1299,14 +1295,12 @@ $this->load->view("layout/header");
         }).then(function (result) {
             if (result.isConfirmed) {
                 var fvf_main_form_id = $this.attr("rel");
-                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
                 executeControlStatusUpdate({
                     url: site_url + 'admin/form_via_form/FormViaFormGuiController/checkSheetDisplayStatus',
                     data: {
                         status: statusAction,
-                        id: fvf_main_form_id,
-                        'csrf_token': csrf_token
+                        id: fvf_main_form_id
                     },
                     $checkbox: $this,
                     previousChecked: previousChecked
@@ -1379,14 +1373,12 @@ $this->load->view("layout/header");
             if (result.isConfirmed) {
                 var status = statusAction;
                 var fvf_main_form_id = $this.attr("rel");
-                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
                 executeControlStatusUpdate({
                     url: site_url + 'admin/form_via_form/FormViaFormGuiController/isAllowShareReport',
                     data: {
                         status: status,
-                        id: fvf_main_form_id,
-                        'csrf_token': csrf_token
+                        id: fvf_main_form_id
                     },
                     $checkbox: $this,
                     previousChecked: previousChecked
