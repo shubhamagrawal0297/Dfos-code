@@ -1168,8 +1168,33 @@
             }
         }
 
+        function lockSubFormPalette() {
+            var items = document.querySelectorAll('.drag-drawflow.sub_form');
+            for (var i = 0; i < items.length; i++) {
+                items[i].setAttribute('draggable', 'false');
+                if (items[i].getAttribute('data-subform-locked') === '1') {
+                    continue;
+                }
+                items[i].setAttribute('data-subform-locked', '1');
+                items[i].addEventListener('click', function (event) {
+                    event.preventDefault();
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({ title: 'You cannot add a new Sub Form.' });
+                    }
+                });
+            }
+        }
+
         function drag(ev) {
             var nodeName = draggedNodeName(ev);
+            if (nodeName === 'sub_form') {
+                if (ev.type === 'touchstart') {
+                    mobile_item_selec = '';
+                } else if (ev.preventDefault) {
+                    ev.preventDefault();
+                }
+                return;
+            }
             if (nodeName === 'main_form' && workflowHasDiceNode()) {
                 if (ev.type === 'touchstart') {
                     mobile_item_selec = '';
@@ -1337,23 +1362,9 @@
                 editor.addNode('schedule', 1, 1, pos_x, pos_y, 'schedule', { "channel": 'channel_3','name':'Schedule'}, schedule );
             break;
             case 'sub_form':
-                var subFormCnt = $('[name="sub_form_name[]"]').length;
-                var subFormMV = $("#subForm_model").clone();  //document.getElementById("subForm_model").innerHTML;
-                subFormMV.find(':text').attr('id', 'sub_form_name_'+subFormCnt);
-                subFormMV.find(':text').attr('data-value', subFormCnt);
-                subFormMV.find('[name="control_number_subform[]"]').attr("id",'control_number_subform'+n);
-                var subHtml = subFormMV.wrap("<div />").html();
-                var sub_form = '<div>\
-                            <div class="title-box"><img class="subForm" src="<?=site_url()?>assets/image_used/sub_form.png" width="35px">\
-                                <div class="sub_form_model modal" id="model_sub_form_'+n+'" data-rel="'+n+'" >'+subHtml+'</div>\
-                            <span class="subFormText" data-rel='+n+'>Sub Form <color class="grayColor"></color></span>\
-                            </div>\
-                        </div>\
-                        ';
-
-                $('form#createFlow').append('<input type="hidden" name="control_number_subform['+n+']" id="control_number_subform'+n+'" value="">');
-                //$('form#createFlow').append('<input type="hidden" name="sub_form_name['+n+']" id="sub_form_name_'+n+'" value="">');
-                editor.addNode('sub_form', 1, 1, pos_x, pos_y, 'sub_form', {'name':'Sub Form'}, sub_form );
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({ title: 'You cannot add a new Sub Form.' });
+                }
             break;
             case 'secondary_form':
                 var secFormCnt = $('[name="secondary_form_name[]"]').length;
@@ -1678,4 +1689,5 @@
     if (workflowHasDiceNode()) {
         lockDicePalette();
     }
+    lockSubFormPalette();
 </script>

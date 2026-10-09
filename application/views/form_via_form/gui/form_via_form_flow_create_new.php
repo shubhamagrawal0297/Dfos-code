@@ -505,7 +505,7 @@
                 </div>
             </div>
             <!-- End -->
-            <div class="drag-drawflow sub_form" draggable="true" ondragstart="drag(event)" data-node="sub_form">
+            <div class="drag-drawflow sub_form" draggable="false" ondragstart="drag(event)" data-node="sub_form">
                 <div class="title-box">
                     <img src="<?=site_url()?>assets/image_used/sub_form.png" width="35px"><span> Sub Form</span>
                 </div>
