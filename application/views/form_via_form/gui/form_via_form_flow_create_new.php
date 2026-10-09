@@ -1641,11 +1641,6 @@
     $('#drawflow').find('.users').find('.user_model').html(userList);
     $('#drawflow').find('.monitorUsers').find('.monitor_model').html(mointorUserList);
 
-    $(document).on("click", '.subForm', function() {
-      //console.log($(this).parent().find('.drawflow-node').attr('id'));
-    });
-
-
     // @pravesh @05062024 - Select All Option
     // $(document).on("keyup", "#selected_user_id", function(){
     //     $("#selectAll").show();
@@ -1819,8 +1814,6 @@
     function bindSeqApproverDDChangeEvent(modelId,selectedValue)
     {
         //used to prevent duplicate values to be select in same modal
-        console.log("bindSeqApproverDDChangeEvent = "+selectedValue+", modal ID = "+modelId);
-        
         // $(".sa_model#" + modelId + " .seq_approver").each(function(){
         //     $(this).find("option[value="+selectedValue+"]").prop("disabled",true).trigger("change");
         // });
@@ -1930,8 +1923,6 @@
         var modelNode = $(this).parents('.drawflow-node').attr('id');
         var modelCnt = modelNode.split('-');
         $('#node-'+modelCnt[1]).find(".modal").show();
-
-        // console.log('#node-'+modelCnt[1]);
     });
 
     $(document).on('click','.notifyShow',function(){
@@ -2075,7 +2066,7 @@
         $userError.css('display', 'none');
 
         var x = document.getElementById("usercodename");
-        var str = !userGroup.trim().length; console.log(str);
+        var str = !userGroup.trim().length;
         if(str){
            //x.style.display = "block"; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
            //return true; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
@@ -2184,7 +2175,7 @@
         var approverGroup = $(this).parents('.approver_model').find('[name="approver_group[]"]').val();
         
         var x = document.getElementById("acode");
-        var str = !approverGroup.trim().length; console.log(str);
+        var str = !approverGroup.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -2247,7 +2238,7 @@
         var machine_name = $(this).parents('.machine_model').find('[name="machine_name[]"]').val();
 
         var x = document.getElementById("machinecode");
-        var str = !machine_name.trim().length; console.log(str);
+        var str = !machine_name.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -2288,7 +2279,7 @@
 
         
         var x = document.getElementById("materialcode");
-        var str = !material_name.trim().length; console.log(str);
+        var str = !material_name.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -2329,7 +2320,7 @@
 
         
         var x = document.getElementById("methodcode");
-        var str = !method.trim().length; console.log(str);
+        var str = !method.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -2368,7 +2359,7 @@
         var sap = $(this).parents('.sap_model').find('[name="sap[]"]').val();
         var x = document.getElementById("apicode");
         
-        var str = !sap.trim().length; console.log(str);
+        var str = !sap.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -2481,7 +2472,7 @@
         var alarm = $(this).parents('.alarm_model').find('[name="alarm[]"]').val();
         
         var x = document.getElementById("alarmcode");
-        var str = !alarm.trim().length; console.log(str);
+        var str = !alarm.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -2564,7 +2555,7 @@
         var bulkUpload = $(this).parents('.bulk_model').find('[name="bulk_upload[]"]').val();
 
         var x = document.getElementById("excelcode");
-        var str = !bulkUpload.trim().length; console.log(str);
+        var str = !bulkUpload.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -2896,8 +2887,6 @@
             return true;
         }
         
-        //console.log("squential_approver = "+selectedSeqUsers);
-        
         //Bind selected sequential approver values to form
         if($('#squential_approver_'+modelNode).length == 0) {
             $('form#createFlow').append('<input type="hidden" name="squential_approver['+modelNode+']" id="squential_approver_'+modelNode+'" value="'+selectedSeqUsers+'">');
@@ -2914,7 +2903,6 @@
 <script type="text/javascript">
     $("#createFlow").on('submit', function(e) {
         e.preventDefault(); // prevent form submission
-        console.log('Submit Prevented...');
         
         $("#error_messages").text("");
          var flowdata = JSON.stringify(editor.export(), null,4);
@@ -3137,9 +3125,7 @@
             main_form_node_no = 'node-<?= $main_form_node_number ?>';
         }
         var node_number_main = main_form_node_no ? main_form_node_no.split('-') : [];
-        if (!node_number_main[1]) {
-            console.warn('Main form node not found in workflow canvas.');
-        } else {
+        if (node_number_main[1]) {
 
         $('[name="main_form_name[]"]').attr('value','<?= $checksheetTitle;?>');
         $('[name="main_form_name[]"]').attr('autocomplete','one-time-code'); /* @maulik@18092024 ##disableautofill */
@@ -3200,7 +3186,7 @@
         if(mainUserValue){
           var mainSelectedOptions = mainUserValue.split(",");
           for(var i in mainSelectedOptions) {
-              var mainOptionVal = mainSelectedOptions[i];//console.log(mainOptionVal);console.log('#model_user_<?=$main_user_node_arr[1]?>');
+              var mainOptionVal = mainSelectedOptions[i];
               $('#model_user_<?=$main_user_node_arr[1]?>').find("select").find("option[value="+mainOptionVal+"]").prop("selected", "selected");
           }
 
@@ -3223,7 +3209,7 @@
         if(mainApproverValue){
           var mainApproverSelectedOptions = mainApproverValue.split(",");
           for(var i in mainApproverSelectedOptions) {
-              var mainApproverOptionVal = mainApproverSelectedOptions[i];//console.log(mainApproverOptionVal);console.log('#model_approver_<?=$main_approver_node_arr[1]?>');
+              var mainApproverOptionVal = mainApproverSelectedOptions[i];
               $('#model_approver_<?=$main_approver_node_arr[1]?>').find("select").find("option[value="+mainApproverOptionVal+"]").prop("selected", "selected");
           }  
 
@@ -3274,8 +3260,7 @@
             $('#node-'+node_number_main[1]).find('color').addClass('grayColor');
             <?php 
         }
-        ?> 
-        //console.log('testing '+node_number_main[1]);
+        ?>
         var questionAddHTML = '<a href="<?=site_url();?>admin/formviaform/main/field/sections/<?=$edit_data->fvf_main_form_id;?>" class="btn btn-success" title="Add Question" style="margin-top: 15px;" >Add Main Form Questions</a>';
           $('#node-'+node_number_main[1]).find('.model-body').append(questionAddHTML);
         }
@@ -3329,7 +3314,7 @@
           if(userValue){
               var selectedOptions = userValue.split(",");
               for(var i in selectedOptions) {
-                  var optionVal = selectedOptions[i];console.log(optionVal);console.log('#model_user_<?=$user_node_arr[1]?>');
+                  var optionVal = selectedOptions[i];
                   $('#model_user_<?=$user_node_arr[1]?>').find("select").find("option[value="+optionVal+"]").prop("selected", "selected");
               }
               //Node Label and click event arrangment
@@ -3353,7 +3338,7 @@
           if(approverValue){
               var approverSelectedOptions = approverValue.split(",");
               for(var i in approverSelectedOptions) {
-                  var approverOptionVal = approverSelectedOptions[i];console.log(approverOptionVal);console.log('#model_approver_<?=$approver_node_arr[1]?>');
+                  var approverOptionVal = approverSelectedOptions[i];
                   $('#model_approver_<?=$approver_node_arr[1]?>').find("select").find("option[value="+approverOptionVal+"]").prop("selected", "selected");
               }
               //Node Label and click event arrangment
@@ -3552,7 +3537,6 @@
                     }
 
                     var questionListData = getTableQuestionList(tblName, tblCl, '<?=$nvalue->left_node_id?>', tblFld,selectedID, "notify_question_list_<?=$nvalue->node2?>");
-                    //console.log(questionListData);
 
                     $('.notify_question_list').select2();
                 <?php 
@@ -3651,7 +3635,6 @@
                     }
 
                     //var questionListData = getTableQuestionList(tblName, tblCl, '<?=$nvalue->left_node_id?>', tblFld,selectedID, "dnotify_question_list_<?=$nvalue->node2?>");
-                    //console.log(questionListData);
 
                     //$('.dnotify_question_list').select2();
                 <?php 
@@ -4172,9 +4155,6 @@ $(document).on('keypress', '[name="user_group[]"], [name="main_form_name[]"], [n
 <script type="text/javascript">
     $(document).ready(function () {
         $(document).on('click','#togglePassword', function(){
-            // Debugging: Check if the click event is triggered
-            console.log('Toggle password clicked');
-
             const passwordField = $('#botpass');
             const currentType = passwordField.attr('type');
 
