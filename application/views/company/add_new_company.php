@@ -752,6 +752,9 @@ $this->load->view("layout/header");
                     remote: {
                         url: site_url + "admin/login/UserLoginController/checkCompanyAlready",
                         data: {
+                            company_id: function () {
+                                return $('[name="company_id"]').val();
+                            },
                             user_id: function () {
                                 return $('[name="company_id"]').val();
                             },

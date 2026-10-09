@@ -560,7 +560,7 @@ class LoginController extends CI_Controller
         } else {
 
             // $company_name = clean_string(trim($this->input->post('company_name')));
-            $company_name = (trim($this->input->post('company_name')));
+            $company_name = preg_replace('/\s+/', ' ', trim((string)$this->input->post('company_name')));
             $company_postal_code = trim($this->input->post('company_postal_code'));
             $company_address = trim($this->input->post('company_address'));
             $industry_id = trim($this->input->post('industry_id'));
@@ -712,7 +712,19 @@ class LoginController extends CI_Controller
     public function checkCompanyAlready()
     {
         $company_name = $this->input->get("company_name");
-        $data = $this->CommonConnectionModel->checkValueAlreadyExits("companies", "company_name", $company_name, null, null);
+        $currentCompanyName = $this->input->get('current_company_name');
+        $company_id = $this->input->get("company_id") ?: $this->input->get("user_id");
+
+        $clean_name = trim(preg_replace('/\s+/', ' ', (string)$company_name));
+        $clean_current = trim(preg_replace('/\s+/', ' ', (string)$currentCompanyName));
+
+        if ($clean_current !== '' && strcasecmp($clean_name, $clean_current) === 0) {
+            echo 'true';
+            return;
+        }
+
+        $id = (!empty($company_id) && is_numeric($company_id)) ? $company_id : null;
+        $data = $this->CommonConnectionModel->checkValueAlreadyExits("companies", "company_name", $clean_name, "company_id", $id);
         echo $data ? 'false' : 'true';
     }
 

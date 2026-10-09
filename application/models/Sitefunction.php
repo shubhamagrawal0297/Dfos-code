@@ -702,7 +702,12 @@ class SiteFunction extends CI_Model
     public function checkValueAlreadyExits($table, $fieldname, $id, $fieldname2, $id2)
     {
         $tablename = 'table_' . $table;
-        $this->db->where($fieldname, $id);
+        if (($table === 'companies' || $table === 'table_companies') && $fieldname === 'company_name') {
+            $normalized_name = strtolower(trim(preg_replace('/\s+/', ' ', (string)$id)));
+            $this->db->where("LOWER(TRIM(REGEXP_REPLACE(company_name, '[[:space:]]+', ' '))) = " . $this->db->escape($normalized_name), NULL, FALSE);
+        } else {
+            $this->db->where($fieldname, $id);
+        }
         if ($fieldname2 != null && $id2 != null) {
             $this->db->where($fieldname2 . "!=", $id2);
         }
