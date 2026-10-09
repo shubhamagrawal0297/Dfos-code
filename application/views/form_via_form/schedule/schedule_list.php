@@ -357,6 +357,10 @@ $this->load->view("layout/header");
                                         ?>
                                     </select>
                                 </div>
+                                <div class="form-group m-form__group row">
+                                    <label class="form-label"><strong>Description</strong></label>
+                                    <textarea class="form-control m-input" rows="3" placeholder="Schedule Description" name="schedule_description" id="schedule_description" style="width: 100%;"><?= htmlspecialchars((string) ($edit_data->schedule_description ?? ''), ENT_QUOTES, 'UTF-8'); ?></textarea>
+                                </div>
                                 <!-- @maulik@22112024 - ##schedulejsondata -->
                                 <div class="form-group" id="schedule_json_data_div">
                                     <div class="form-group m-form__group row">
