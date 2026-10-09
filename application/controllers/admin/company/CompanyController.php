@@ -499,6 +499,7 @@ class CompanyController extends CI_Controller {
             "email"=>$email,
             "user_role"=>2,
             "user_status"=>0,
+            "updated_at"=>CURRENT_DATETIME
         );
         if ($password) {
             $insert_admin["password"] = $this->Sitefunction->hashPassword($password);
@@ -508,7 +509,6 @@ class CompanyController extends CI_Controller {
             return;
         }
         if($id){
-            $insert_company['updated_at'] = CURRENT_DATETIME;
             $user_id = $this->Sitefunction->updateData("users","user_id",$company_admin_id,$insert_admin);
             $user_id = $company_admin_id;
 
@@ -516,7 +516,7 @@ class CompanyController extends CI_Controller {
             redirect("admin/company/list");
 
         }else{
-            $insert_company['created_at'] = CURRENT_DATETIME;
+            $insert_admin['created_at'] = CURRENT_DATETIME;
             $user_id = $this->Sitefunction->insertData("users",$insert_admin);
 
             $this->session->set_flashdata('success', 'Inserted Successfully.');
