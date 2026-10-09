@@ -197,7 +197,7 @@ class ModuleDynamicButtonController extends CI_Controller
     
     private function buttonUrlFormIsBlank($buttonUrlType, $checksheetId, $buttonTitle, $reportURL, $ttmLocation)
     {
-        if ((string) $buttonUrlType !== '1') {
+        if (!in_array((string) $buttonUrlType, array('1', '2'), true)) {
             return false;
         }
         if (trim((string) $checksheetId) === '') {

@@ -469,14 +469,16 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
     }
 
     $('#module_url_forms').on('submit', function (e) {
-        if ($('#module_url_forms input[name="button_url_type"]').val() !== '1') {
+        var buttonUrlType = $('#module_url_forms input[name="button_url_type"]').val();
+        if (buttonUrlType !== '1' && buttonUrlType !== '2') {
             return;
         }
+        var nameLabel = buttonUrlType === '2' ? 'BOT' : 'Button';
         var checks = [
             { field: $('#checksheet_id'), message: 'Please select a checksheet.' },
-            { field: $('#button_title'), message: 'Please enter Button Title.' },
-            { field: $('#report_url'), message: 'Please enter Button URL.' },
-            { field: $('#tasktome_location'), message: 'Please select Button Location.' }
+            { field: $('#button_title'), message: 'Please enter ' + nameLabel + ' Title.' },
+            { field: $('#report_url'), message: 'Please enter ' + nameLabel + ' URL.' },
+            { field: $('#tasktome_location'), message: 'Please select ' + nameLabel + ' Location.' }
         ];
         var missing = false;
         checks.forEach(function (item) {
