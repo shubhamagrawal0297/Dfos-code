@@ -2696,13 +2696,13 @@ PHP;
             }
         }
 
-        return $base . date('Ymd_His') . '_' . rand(1000, 9999) . '.txt';
+        return $base . date('Ymd_His') . '_' . random_int(1000, 9999) . '.txt';
     }
 
     private function makeDagRunId()
     {
         $miliseconds = substr(str_replace('.', '', (string) microtime(true)), -3);
-        return $miliseconds . rand(100, 999);
+        return $miliseconds . random_int(100, 999);
     }
 
     private function triggerExternalBotDag($bot, $dagRunId)

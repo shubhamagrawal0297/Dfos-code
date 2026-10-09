@@ -18,7 +18,7 @@
 		<meta http-equiv="Cache-Control" content="no-cache" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 		<!--begin::Web font -->
-		<script src="<?= site_url(); ?>assets/externaljscss/jquery/webfont.js"></script>
+		<script src="<?= site_url(); ?>assets/externaljscss/jquery/webfont.js" integrity="sha384-0bIyOfFEbXDmR9pWVT6PKyzSRIx8gTXuOsrfXQA51wfXn3LRXt+ih6riwq9Zv2yn" crossorigin="anonymous"></script>
 		<script>
           WebFont.load({
             google: {"families":["Montserrat:300,400,500,600,700","Roboto:300,400,500,600,700"]},
@@ -1446,8 +1446,8 @@ data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout
 
 
 
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.css">
-<script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.js"></script>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.css" integrity="sha384-SLZg9akGuvKZKKwkVms6DJp1Bf0Dn93SqUlM6Pt/Tej3UaZL2ltQYfS4XzpOWi/+" crossorigin="anonymous">
+<script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.js" integrity="sha384-DmLrLZnz42XDiNpe+ziK3Vi5mm/mVC5ZVdvhdXimOMcFF7wZbSq447iclKnN3Qtn" crossorigin="anonymous"></script>
 
 <script type="text/javascript">
 	/*$('.DynamicSelect').select2({
@@ -1813,7 +1813,7 @@ data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout
 </script>
 
 <!-- Signature -->
-<script type="text/javascript" src="<?= site_url(); ?>assets/js/signaturepad/signature_pad.min.js"></script>
+<script type="text/javascript" src="<?= site_url(); ?>assets/js/signaturepad/signature_pad.min.js" integrity="sha384-7zN3fQkaIupAs3hLeDmc6DY8Ec1rZh1AUOWfvhPQqYxhf0lTyk6bJw2r7/ibz6wZ" crossorigin="anonymous"></script>
 <script type="text/javascript">
 	var signaturePad = new SignaturePad(document.getElementById('signature-pad'));
 	var saveButton = document.getElementById('save_signature');
