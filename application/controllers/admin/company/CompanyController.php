@@ -651,14 +651,15 @@ class CompanyController extends CI_Controller {
     public function cronUserUpdate(){
         $company_id = $this->input->post('company_id');
         $cron_users = $this->input->post('cron_users');
-        if($company_id && !empty($cron_users)){
-            $dataArray = array("cron_active_users" => implode(",", $cron_users));
+        if(!empty($company_id)){
+            $cron_active_users = (!empty($cron_users) && is_array($cron_users)) ? implode(",", array_filter($cron_users)) : "";
+            $dataArray = array("cron_active_users" => $cron_active_users);
             $this->Sitefunction->updateData("companies","company_id",$company_id,$dataArray);
             $this->session->set_flashdata('success', 'Updated Successfully.');
         }else{
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER'],'refresh');
+        redirect(!empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : 'admin/company', 'refresh');
     }
     public function companyUserList(){
         $this->data['company_list'] = $this->CompanyModel->getCompanyList("companies","deleted");
@@ -1428,36 +1429,68 @@ class CompanyController extends CI_Controller {
     {
         $industry_names = $this->input->post('industry_name');
         $industry_id = $this->input->post('industry_id');
-        foreach ($industry_names as $industry_name) {
-            if(empty($industry_name)){
-                continue;
+        $has_saved = false;
+        $duplicate_found = false;
+        $blank_found = false;
+
+        if (!empty($industry_names) && is_array($industry_names)) {
+            foreach ($industry_names as $industry_name) {
+                $trimmed_name = trim(preg_replace('/\s+/', ' ', (string)$industry_name));
+                if(empty($trimmed_name)){
+                    $blank_found = true;
+                    continue;
+                }
+
+                // Check if another active industry already has this name (case-insensitive)
+                $this->db->where('LOWER(TRIM(industry_name)) =', strtolower($trimmed_name));
+                $this->db->where('deleted_at', '0000-00-00 00:00:00');
+                if(!empty($industry_id)){
+                    $this->db->where('industry_id !=', $industry_id);
+                }
+                $is_exist = $this->db->get('industries')->row_array();
+
+                if(!empty($is_exist)){
+                    $duplicate_found = true;
+                    continue;
+                }
+
+                $dataArray = array(
+                    "industry_name" => $trimmed_name,
+                    "updated_at" => CURRENT_DATETIME
+                );
+                if(!empty($industry_id)){
+                    //$this->db->update('industries',$dataArray,array('industry_id' => $industry_id));
+                    $this->Sitefunction->updateData('industries','industry_id',$industry_id,$dataArray);
+                    $this->session->set_flashdata('success', 'Updated Successfully.');
+                    $has_saved = true;
+                }
+                else
+                {
+                    $dataArray['user_id'] = $this->user_id;
+                    $dataArray['created_at'] = CURRENT_DATETIME;
+                    //$this->db->insert('industries',$dataArray);
+                    $this->Sitefunction->insertData('industries',$dataArray);
+                    $this->session->set_flashdata('success', 'Added Successfully.');
+                    $has_saved = true;
+                }
             }
-            $is_exist = $this->db->get_where('industries',array('industry_name' => $industry_name))->row_array();
-            if(!empty($is_exist)){
-                continue;
-            }
-            $dataArray = array(
-                "industry_name" => $industry_name,
-                "updated_at" => CURRENT_DATETIME
-            );
-            if(!empty($industry_id)){
-                //$this->db->update('industries',$dataArray,array('industry_id' => $industry_id));
-                $this->Sitefunction->updateData('industries','industry_id',$industry_id,$dataArray);
-                $this->session->set_flashdata('success', 'Updated Successfully.');
-            }
-            else
-            {
-                $dataArray['user_id'] = $this->user_id;
-                $dataArray['created_at'] = CURRENT_DATETIME;
-                //$this->db->insert('industries',$dataArray);
-                $this->Sitefunction->insertData('industries',$dataArray);
-                $this->session->set_flashdata('success', 'Added Successfully.');
+        }
+
+        if (!$has_saved && empty($this->session->flashdata('success'))) {
+            if ($duplicate_found) {
+                $this->session->set_flashdata('error', 'This industry name already exists.');
+            } else if ($blank_found) {
+                $this->session->set_flashdata('error', 'Industry name cannot be blank or whitespace only.');
+            } else {
+                $this->session->set_flashdata('error', 'Please enter a valid industry name.');
             }
         }
         
-   
-        redirect("admin/industry/list",'refresh');
-        // redirect($_SERVER['HTTP_REFERER'],'refresh');
+        if (!empty($industry_id) && $duplicate_found) {
+            redirect("admin/industry/list?industry_id=" . $industry_id, 'refresh');
+        } else {
+            redirect("admin/industry/list", 'refresh');
+        }
     }
 
     /*  delete  of industry

@@ -498,7 +498,7 @@ $this->load->view("layout/header");
                     <div class="row">
                         <div class="col-md-6 form-group">
                             <label>Company Name <span class="required-star">*</span></label>
-                            <input class="form-control" type="text" placeholder="e.g. Acme Corp" name="company_name" data-current="<?=isset($company_id) ? $edit_data->company_name : "";?>" value="<?=isset($company_id) ? $edit_data->company_name : "";?>" maxlength="100" required>
+                            <input class="form-control" type="text" placeholder="e.g. Acme Corp" name="company_name" data-current="<?=isset($company_id) && !empty($edit_data) ? htmlspecialchars($edit_data->company_name, ENT_QUOTES) : "";?>" value="<?=isset($company_id) && !empty($edit_data) ? htmlspecialchars($edit_data->company_name, ENT_QUOTES) : "";?>" maxlength="100" required>
                         </div>
                         <div class="col-md-6 form-group">
                             <label>Industry <span class="required-star">*</span></label>
@@ -538,7 +538,7 @@ $this->load->view("layout/header");
                         </div>
                         <div class="col-md-12 form-group" style="margin-top: 15px;">
                             <label>Email <span class="required-star">*</span></label>
-                            <input class="form-control" type="email" placeholder="john.doe@company.com" name="email" value="<?=isset($company_id) ? $company_admindata->email : "";?>" autocomplete="nope" required>
+                            <input class="form-control" type="email" placeholder="john.doe@company.com" name="email" data-current="<?=isset($company_id) && !empty($company_admindata) ? htmlspecialchars($company_admindata->email, ENT_QUOTES) : "";?>" value="<?=isset($company_id) && !empty($company_admindata) ? htmlspecialchars($company_admindata->email, ENT_QUOTES) : "";?>" autocomplete="nope" required>
                         </div>
                     </div>
  
@@ -772,9 +772,90 @@ $this->load->view("layout/header");
             return true;
         }, "Valid Till date cannot be a past date.");
 
+        // Synchronous duplicate company name check
+        $.validator.addMethod("checkCompanyAlready", function(value, element) {
+            var current = ($(element).attr('data-current') || '').trim();
+            var val = (value || '').trim();
+            var normCurrent = current.replace(/\s+/g, ' ').toLowerCase();
+            var normVal = val.replace(/\s+/g, ' ').toLowerCase();
+            if (normCurrent !== '' && normCurrent === normVal) {
+                return true;
+            }
+            if (!val) {
+                return true;
+            }
+            var isValid = true;
+            $.ajax({
+                url: site_url + "admin/login/UserLoginController/checkCompanyAlready",
+                type: "get",
+                async: false,
+                cache: false,
+                dataType: "text",
+                data: {
+                    company_id: $('[name="company_id"]').val() || 0,
+                    user_id: $('[name="company_id"]').val() || 0,
+                    current_company_name: current,
+                    company_name: val
+                },
+                success: function(response) {
+                    var clean = (response ? String(response).trim().toLowerCase() : '');
+                    isValid = (clean === "true" || clean === "1");
+                },
+                error: function() {
+                    isValid = true;
+                }
+            });
+            return isValid;
+        }, "This company name is already registered with us.");
+
+        // Synchronous duplicate email check
+        $.validator.addMethod("checkEmailAlready", function(value, element) {
+            var current = ($(element).attr('data-current') || '').trim();
+            var val = (value || '').trim();
+            var normCurrent = current.replace(/\s+/g, ' ').toLowerCase();
+            var normVal = val.replace(/\s+/g, ' ').toLowerCase();
+            if (normCurrent !== '' && normCurrent === normVal) {
+                return true;
+            }
+            if (!val) {
+                return true;
+            }
+            var isValid = true;
+            $.ajax({
+                url: site_url + "admin/login/UserLoginController/checkEmailAlready",
+                type: "get",
+                async: false,
+                cache: false,
+                dataType: "text",
+                data: {
+                    user_id: $('#user_id_id').val() || 0,
+                    company_id: typeof $('[name="company_id"]').val() != 'undefined' ? $('[name="company_id"]').val() : 0,
+                    register_admin: typeof $('[name="register_admin"]').val() != 'undefined' ? $('[name="register_admin"]').val() : 0,
+                    email: val
+                },
+                success: function(response) {
+                    var clean = (response ? String(response).trim().toLowerCase() : '');
+                    isValid = (clean === "true" || clean === "1");
+                },
+                error: function() {
+                    isValid = true;
+                }
+            });
+            return isValid;
+        }, "This email is already registered with us.");
+
         // Form Validation Rules using jQuery validation plugin
         $("#addCompanyForm").validate({
             ignore: [],
+            onfocusout: function(element) {
+                // Do not trigger duplicate ajax checks on blur/outside click to prevent browser reload icon
+                if ($(element).attr("name") === "company_name" || $(element).attr("name") === "email") {
+                    return;
+                }
+                if (!this.checkable(element) && (element.name in this.submitted || !this.optional(element))) {
+                    this.element(element);
+                }
+            },
             rules: {
                 valid_till: {
                     notPastDate: true
@@ -783,42 +864,14 @@ $this->load->view("layout/header");
                 company_name: {
                     required: true,
                     maxlength: 100,
-                    remote: {
-                        url: site_url + "admin/login/UserLoginController/checkCompanyAlready",
-                        data: {
-                            company_id: function () {
-                                return $('[name="company_id"]').val();
-                            },
-                            user_id: function () {
-                                return $('[name="company_id"]').val();
-                            },
-                            current_company_name: function () {
-                                return $('[name="company_name"]').attr('data-current');
-                            }
-                        },
-                        type: "get"
-                    }
+                    checkCompanyAlready: true
                 },
                 firstname: "required",
                 lastname: "required",
                 email: {
                     required: true,
                     email: true,
-                    remote: {
-                        url: site_url + "admin/login/UserLoginController/checkEmailAlready",
-                        data: {
-                            user_id: function() {
-                                return $('#user_id_id').val();
-                            },
-                            company_id: function() {
-                                return typeof $('[name="company_id"]').val() != 'undefined' ? $('[name="company_id"]').val() : 0;
-                            },
-                            register_admin: function() {
-                                return typeof $('[name="register_admin"]').val() != 'undefined' ? $('[name="register_admin"]').val() : 0;
-                            }
-                        },
-                        type: "get"
-                    }
+                    checkEmailAlready: true
                 },
                 password: {
                     required: <?= empty($company_id) ? 'true' : 'false'; ?>,
@@ -833,19 +886,29 @@ $this->load->view("layout/header");
                 company_name: {
                     required: "Please enter company name",
                     maxlength: "Company name cannot exceed 100 characters.",
-                    remote: "This company name is already registered with us."
+                    checkCompanyAlready: "This company name is already registered with us."
                 },
                 firstname: "Please enter first name",
                 lastname: "Please enter last name",
                 email: {
                     required: "Please enter your email",
                     email: "Please enter a valid email address",
-                    remote: "This email is already registered with us."
+                    checkEmailAlready: "This email is already registered with us."
                 },
                 password: {
                     required: "Please enter your password",
                     minlength: "Password must be at least 6 characters long"
                 }
+            },
+            submitHandler: function(form) {
+                if (typeof window.getCsrfHash === 'function') {
+                    var hash = window.getCsrfHash();
+                    var $csrf = $(form).find('input[name="csrf_token"], input[name="<?= $this->security->get_csrf_token_name(); ?>"]');
+                    if ($csrf.length) {
+                        $csrf.val(hash);
+                    }
+                }
+                HTMLFormElement.prototype.submit.call(form);
             },
             errorElement: 'div',
             errorPlacement: function(error, element) {
