@@ -1127,6 +1127,10 @@ $this->load->view("layout/header");
         const scrollLeftBtn = document.querySelector('.scroll-left');
         const scrollRightBtn = document.querySelector('.scroll-right');
 
+        if (!tabBarWrapper || !tabBar || !scrollLeftBtn || !scrollRightBtn) {
+            return;
+        }
+
         // Configuration
         const MIN_TAB_WIDTH = 120; // Minimum width for inactive tabs
         const ACTIVE_TAB_PADDING = 10; // Extra padding for active tab
