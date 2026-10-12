@@ -348,11 +348,6 @@ Class FormViaFormMainModel extends CI_Model
             $query .= " AND fv.fvf_main_form_name like '%$array_arg[filter_search]%' ";
         }
 
-        //@kiran@12102026 - Suzuki - Form form unique number is not empty then allow only access qrcode enabled forms to audit
-        if(empty($array_arg['form_unique_number'])){
-            $query .= " AND fv.is_fvfmain_only_access_qrcode = 0";
-        }
-
         if (!empty($array_arg['form_unique_number'])) {
             $barconditions = $this->Sitefunction->fetchData("form_barcode_conditions", array("module_id" => $array_arg['module_id']));
             if (!$barconditions) {
