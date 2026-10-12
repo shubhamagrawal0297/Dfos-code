@@ -33,6 +33,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
+        $this->suppressCorruptXlsReaderWarnings();
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         $this->module_name = $this->session->userdata("is_user_logged_in")['module_name'];
@@ -4681,6 +4682,44 @@ class FormViaFormMainQuestionController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
 
+    // A bad BIFF file makes the Xls reader emit one warning per byte and fills the disk.
+    private function suppressCorruptXlsReaderWarnings()
+    {
+        $previous = set_error_handler(function ($severity, $message, $file, $line) use (&$previous) {
+            if (is_string($file) && strpos($file, 'PhpSpreadsheet/Reader/Xls.php') !== false) {
+                return true;
+            }
+            if (is_callable($previous)) {
+                return $previous($severity, $message, $file, $line);
+            }
+            return false;
+        });
+    }
+
+    // Empty upload still sets $_FILES name to "" and tmp_name to "". Do not pass that path to the reader.
+    private function pqcsExcelUploadFailureMessage($fileKey)
+    {
+        if (!isset($_FILES[$fileKey]['error'])) {
+            return 'Please select excel file.';
+        }
+
+        $error = (int) $_FILES[$fileKey]['error'];
+        $tmpName = isset($_FILES[$fileKey]['tmp_name']) ? (string) $_FILES[$fileKey]['tmp_name'] : '';
+        if ($error === UPLOAD_ERR_OK && $tmpName !== '' && is_uploaded_file($tmpName)) {
+            return '';
+        }
+        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+            return 'Excel file is too large to upload.';
+        }
+        if ($error === UPLOAD_ERR_NO_TMP_DIR || $error === UPLOAD_ERR_CANT_WRITE) {
+            return 'Excel file could not be saved. Please try again.';
+        }
+        if ($error === UPLOAD_ERR_PARTIAL) {
+            return 'Excel file upload was interrupted. Please try again.';
+        }
+        return 'Please select excel file.';
+    }
+
     // @gunjan@25072024- function to identify merged cell in excel"
     public function isAnyCellMerged($worksheet, $startCell, $endCell, $path, $sheet_name)
     {
@@ -4720,12 +4759,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             $fvf_main_form_name = $this->input->post("fvf_main_form_name");
 
             //echo site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list';exit;die;
-            if (!isset($_FILES["question_excel_file"]["name"])) {
-                //$this->session->set_flashdata('error', 'Please select excel file.');
-                //redirect($_SERVER['HTTP_REFERER']);
-                
-                $errorMessage = 'Please select excel file.';
-                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
+            $uploadErrorMessage = $this->pqcsExcelUploadFailureMessage('question_excel_file');
+            if ($uploadErrorMessage !== '') {
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, $uploadErrorMessage);
             }
 
             // Get linked form id against main form id
@@ -6341,9 +6377,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 'is_section_show' => 1,
             ));
 
-            if (!isset($_FILES["question_excel_file"]["name"]) || !$_FILES["question_excel_file"]["name"]) {
-                $errorMessage = 'Please select excel file.';
-                $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage,$_SERVER['HTTP_REFERER']);
+            $uploadErrorMessage = $this->pqcsExcelUploadFailureMessage('question_excel_file');
+            if ($uploadErrorMessage !== '') {
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, $uploadErrorMessage, $_SERVER['HTTP_REFERER']);
             }
 
             //@gunjan@16072024 - Validation added for PQCS1 and PQCS2 sheetname.
@@ -7744,8 +7780,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 'is_section_show' => 1,
             ));
 
-            if (!isset($_FILES["question_excel_file"]["name"]) || !$_FILES["question_excel_file"]["name"]) {
-                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Please select excel file.');
+            $uploadErrorMessage = $this->pqcsExcelUploadFailureMessage('question_excel_file');
+            if ($uploadErrorMessage !== '') {
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, $uploadErrorMessage);
             }
 
             //@gunjan@16072024 - Validation added for PQCS1 and PQCS2 sheetname.
@@ -8878,8 +8915,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
 
             //echo site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list';exit;die;
-            if (!isset($_FILES["ndp_excel_file"]["name"])) {
-                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Please select excel file.');
+            $uploadErrorMessage = $this->pqcsExcelUploadFailureMessage('ndp_excel_file');
+            if ($uploadErrorMessage !== '') {
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, $uploadErrorMessage);
             }
 
             // Get linked information form id against main form id (same form the upload screen uses)
