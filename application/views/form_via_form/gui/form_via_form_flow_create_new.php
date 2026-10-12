@@ -1599,6 +1599,21 @@
         return $el.closest('#drawflow').length > 0;
     }
 
+    function flowModalNodeParts($button, $modal) {
+        var modelNode = $button.parents('.drawflow-node').attr('id');
+        var modelCnt = modelNode ? modelNode.split('-') : [];
+        if (modelCnt[1]) {
+            return modelCnt;
+        }
+        var nodeRel = $modal.attr('data-rel') || '';
+        if (!nodeRel) {
+            var modalId = $modal.attr('id') || '';
+            var modalMatch = modalId.match(/_(\d+)$/);
+            nodeRel = modalMatch ? modalMatch[1] : '';
+        }
+        return ['node', nodeRel];
+    }
+
     (function() {
         var jqShow = $.fn.show;
         var jqHide = $.fn.hide;
@@ -2048,12 +2063,13 @@
     });
 
     $(document).on('click','.addUsers',function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
-        // alert(modelCnt);
         var $userModal = $(this).closest('.user_model');
+        var modelCnt = flowModalNodeParts($(this), $userModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
         var checksheet_name = $userModal.find('[name="selected_user_id[]"]').val();
-        var userGroup = $userModal.find('[name="user_group[]"]').val();
+        var userGroup = $userModal.find('[name="user_group[]"]').val() || '';
         var $userError = $userModal.find('.user_select_error');
         if (!$userError.length) {
             $userError = $('<p class="user_select_error" style="color:red;display:none;">Please select user</p>');
@@ -2167,11 +2183,13 @@
     });
 
     $(document).on('click', '.addApprovers',function(){
-        //var modelCnt = $(this).parents('.approver_model').attr('data-rel');
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
+        var $approverModal = $(this).closest('.approver_model');
+        var modelCnt = flowModalNodeParts($(this), $approverModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
 
-        var approver_ids = $(this).parents('.approver_model').find('[name="checksheet_approvers[]"]').val();
+        var approver_ids = $approverModal.find('[name="checksheet_approvers[]"]').val();
         var approverGroup = $(this).parents('.approver_model').find('[name="approver_group[]"]').val();
         
         var x = document.getElementById("acode");
@@ -2507,9 +2525,11 @@
     $(document).on('click', '.addBot',function(){
         
         //@kiran@01072024#botApiImplementation
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
-        var $botModal = $(this).parents('.bot_model');
+        var $botModal = $(this).closest('.bot_model');
+        var modelCnt = flowModalNodeParts($(this), $botModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
         var bot = $botModal.find('[name="bot[]"]').val();
         var botURL = $botModal.find('[name="bot_url[]"]').val();
         var botConf = $botModal.find('[name="bot_conf[]"]').val();
@@ -2588,9 +2608,12 @@
     });
 
     $(document).on('click', '.addTerminate',function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
-        var processTerminate = $(this).parents('.terminate_model').find('[name="process_terminate[]"]').val();
+        var $terminateModal = $(this).closest('.terminate_model');
+        var modelCnt = flowModalNodeParts($(this), $terminateModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
+        var processTerminate = $terminateModal.find('[name="process_terminate[]"]').val();
         var x = document.getElementById("codenw"); criteria
         //var reg = /^[0-9a-zA-Z]+$/;
         if(processTerminate !== '' )
@@ -2617,9 +2640,12 @@
     });
 
     $(document).on('click', '.addCategorisation',function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
-        var processCategorisation = $(this).parents('.categorisation_model').find('[name="process_cateorisation[]"]').val();
+        var $categorisationModal = $(this).closest('.categorisation_model');
+        var modelCnt = flowModalNodeParts($(this), $categorisationModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
+        var processCategorisation = $categorisationModal.find('[name="process_cateorisation[]"]').val();
         var x = document.getElementById("criteria"); 
         //ar reg = /^[0-9a-zA-Z]+$/;
         if(processCategorisation !== '')
@@ -2646,9 +2672,12 @@
     });
    
     $(document).on('click', '.addSchedule',function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
-        var schedule = $(this).parents('.schedule_model').find('[name="schedule[]"]').val();
+        var $scheduleModal = $(this).closest('.schedule_model');
+        var modelCnt = flowModalNodeParts($(this), $scheduleModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
+        var schedule = $scheduleModal.find('[name="schedule[]"]').val();
         var x = document.getElementById("codeschedue");
         
         if(schedule !== '' )
@@ -2691,10 +2720,11 @@
 
     //Save Secondary Form name into canvas
     $(document).on('click', '.addSecondaryForm', function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        //Get node number
-        var modelCnt = modelNode.split('-');
         var $secondaryModal = $(this).closest('.secondary_form_model');
+        var modelCnt = flowModalNodeParts($(this), $secondaryModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
         var $secondaryName = $secondaryModal.find('[name="secondary_form_name[]"]');
         var secondary_name = $.trim($secondaryName.val() || '');
         $secondaryName.val(secondary_name);
@@ -2729,11 +2759,12 @@
 
     ////@kiran@23052024#informationForm - Save Information node Form name into canvas
     $(document).on('click', '.addInformationForm', function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        //Get node number
-        var modelCnt = modelNode.split('-');
-        //Fetching the name of secondary form
-        var information_name = $(this).parents('.information_form_model').find('[name="information_form_name[]"]').val();
+        var $informationModal = $(this).closest('.information_form_model');
+        var modelCnt = flowModalNodeParts($(this), $informationModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
+        var information_name = $informationModal.find('[name="information_form_name[]"]').val();
         //Storing name into form section for final submission
         $('#createFlow').find('[name="information_form_name['+modelCnt[1]+']"]').attr('value',information_name);
         $(this).parents('.information_form_model').find('[name="information_form_name[]"]').attr('data-value',information_name);        
