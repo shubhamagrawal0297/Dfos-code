@@ -108,7 +108,10 @@ $this->load->view("layout/header");
         return ($current === '1' || $current === 1 || $current === 'on') ? 'checked' : '';
     };
     $oldScheduleFrequency = (string) ($schedule_create_old['fvf_schedule_frequency'] ?? '');
+    $hasRestoredFrequency = $oldScheduleFrequency !== '';
     $showActiveDays = in_array($oldScheduleFrequency, array('Daily', 'Weekly', 'Monthly'), true);
+    $showFrequencyDays = !$hasRestoredFrequency || $oldScheduleFrequency === 'Custom';
+    $showFrequencyDaily = !$hasRestoredFrequency || $oldScheduleFrequency === 'Daily';
 ?>
 <div class="m-content">
     <div class="row">
@@ -227,13 +230,13 @@ $this->load->view("layout/header");
                                 </div>
                             </div>
                             <!-- end@kiran@05112025#scheduledayselection -->
-                            <div class="col-md-4 mt-2" id="scheduleFrequencyDays">
+                            <div class="col-md-4 mt-2" id="scheduleFrequencyDays" style="<?= $showFrequencyDays ? '' : 'display:none;'; ?>">
                                 <div class="form-group m-form__group row">
                                     <label class="form-label"><strong>Frequency Days</strong></label>
                                     <input class="form-control m-input" type="number" min="1" step="1" inputmode="numeric" value="<?= $scheduleOldText('fvf_schedule_frequency_days'); ?>" placeholder="Enter Frequency Days" name="fvf_schedule_frequency_days" id="fvf_schedule_frequency_days_id" style="width: 100%;" >
                                 </div>
                             </div>
-                            <div class="col-md-4 mt-2" id="scheduleFrequencyDaily">
+                            <div class="col-md-4 mt-2" id="scheduleFrequencyDaily" style="<?= $showFrequencyDaily ? '' : 'display:none;'; ?>">
                                 <div class="form-group m-form__group row">
                                     <label class="form-label"><strong>Frequency Daily (Shift)</strong></label>
                                     <input class="form-control m-input" type="number" min="1" step="1" inputmode="numeric" value="<?= $scheduleOldText('fvf_schedule_frequency_daily'); ?>" placeholder="Enter Frequency Daily" name="fvf_schedule_frequency_daily" id="fvf_schedule_frequency_daily_id" style="width: 100%;"  >
@@ -353,6 +356,10 @@ $this->load->view("layout/header");
                                         }
                                         ?>
                                     </select>
+                                </div>
+                                <div class="form-group m-form__group row">
+                                    <label class="form-label"><strong>Description</strong></label>
+                                    <textarea class="form-control m-input" rows="3" placeholder="Schedule Description" name="schedule_description" id="schedule_description" style="width: 100%;"><?= htmlspecialchars((string) ($edit_data->schedule_description ?? ''), ENT_QUOTES, 'UTF-8'); ?></textarea>
                                 </div>
                                 <!-- @maulik@22112024 - ##schedulejsondata -->
                                 <div class="form-group" id="schedule_json_data_div">
@@ -891,27 +898,32 @@ $this->load->view("layout/header");
         $('#overdue_reminder_users').prop('required', false);
         $('#overdue_reminder_users_show').hide();
     <?php } ?>
-    $('#scheduleFrequency').on('change', function() {
-        var frequency = $(this).val();
+    function applyScheduleFrequencyVisibility(frequency) {
         $('#scheduleFrequencyDays').hide();
         $('#scheduleFrequencyDaily').hide();
-        $('#fvf_schedule_frequency_days_id').val('');
-        if (frequency == 'Custom') {
+        $('#scheduleActiveDayDiv').hide();
+        if (frequency === 'Custom') {
             $('#scheduleFrequencyDays').show();
         }
-        if (frequency == 'Daily') {
+        if (frequency === 'Daily') {
             $('#scheduleFrequencyDaily').show();
         }
+        if (frequency === 'Weekly' || frequency === 'Monthly' || frequency === 'Daily') {
+            $('#scheduleActiveDayDiv').show();
+        }
+    }
+
+    $('#scheduleFrequency').on('change', function() {
+        var frequency = $(this).val();
+        $('#fvf_schedule_frequency_days_id').val('');
         keepPositiveScheduleNumber(document.getElementById('fvf_schedule_frequency_days_id'));
         keepPositiveScheduleNumber(document.getElementById('fvf_schedule_frequency_daily_id'));
         //@kiran@05112025#scheduledayselection
-        $("#scheduleActiveDayDiv").hide();
         $('#active_days_selection').val(null).trigger('change');
-        if(frequency == 'Weekly' || frequency == 'Monthly' || frequency == 'Daily'){
-            $("#scheduleActiveDayDiv").show();
-        }
+        applyScheduleFrequencyVisibility(frequency);
         //end@kiran@05112025#scheduledayselection
     });
+    applyScheduleFrequencyVisibility($('#scheduleFrequency').val());
     //vipin@06Apr2023
     function keepPositiveScheduleNumber(input) {
         if (!input) {
