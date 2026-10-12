@@ -1764,12 +1764,13 @@
         var modelNode = modelCnt[1];
         //alert(modelNode);
         var currentIfbName = $("#node-"+modelNode+" .if_block_name").text();
-        $('#node-'+modelNode).find('[name="ifb_block_name[]"]').val(currentIfbName);
-        $('#node-'+modelNode).find("#ifb_model_"+modelNode).show();
+        var $ifbModal = $('#ifb_model_' + modelNode);
+        $ifbModal.find('[name="ifb_block_name[]"]').val(currentIfbName);
         if(fvf_main_form_id){
             //window.location.href = openUrl; //Prevent old action of redirection
-            $('#node-'+modelNode+" .add_condition").attr("href",openUrl);
+            $ifbModal.find('.add_condition').attr('href', openUrl);
         }
+        $ifbModal.show();
     });
 
     $(document).on('click','.processCategoriRedirect img',function(){
