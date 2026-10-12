@@ -330,7 +330,6 @@ Class FormViaFormMainModel extends CI_Model
             AND deleted_at = '0000-00-00 00:00:00'
             AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users))
             AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0)
-            AND is_fvfmain_only_access_qrcode = 0
             AND is_secondary = 0
             AND fv.is_closure_form = 0
             AND fv.fvf_main_form_status = 0
@@ -346,6 +345,11 @@ Class FormViaFormMainModel extends CI_Model
 
         if ($array_arg['filter_search'] !== NULL && $array_arg['filter_search'] !== '') {
             $query .= " AND fv.fvf_main_form_name like '%$array_arg[filter_search]%' ";
+        }
+
+        //@kiran@12102026 - Suzuki - Form form unique number is not empty then allow only access qrcode enabled forms to audit
+        if(empty($array_arg['form_unique_number'])){
+            $query .= " AND fv.is_fvfmain_only_access_qrcode = 0";
         }
 
         if (!empty($array_arg['form_unique_number'])) {
