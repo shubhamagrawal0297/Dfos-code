@@ -423,6 +423,7 @@ if ($mainform_data->is_secondary == 1) {
         padding: 0 !important;
     }
     .pqcs-upload-zone {
+        position: relative;
         border: 2px dashed #d1d5db;
         border-radius: 8px;
         padding: 18px 12px;
@@ -476,15 +477,18 @@ if ($mainform_data->is_secondary == 1) {
         color: #1d4ed8;
         word-break: break-all;
     }
+    /* Cover the drop zone so the chosen file stays on the control and is included in the submit. */
     .pqcs-file-input-hidden {
         position: absolute !important;
-        width: 1px !important;
-        height: 1px !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
         padding: 0 !important;
-        margin: -1px !important;
-        overflow: hidden !important;
-        clip: rect(0, 0, 0, 0) !important;
+        opacity: 0 !important;
+        cursor: pointer !important;
         border: 0 !important;
+        z-index: 2;
     }
     .pqcs-upload-actions {
         display: flex;
@@ -1375,7 +1379,7 @@ if ($mainform_data->is_secondary == 1) {
 <?php
 //@mitesh@10082026#PqcsUploadWizardUi - Shared upload-zone markup helper (presentation only)
 if (!function_exists('pqcs_render_upload_zone')) {
-    function pqcs_render_upload_zone($inputId, $inputName, $acceptNote = 'Supports .xlsx Excel files', $accept = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    function pqcs_render_upload_zone($inputId, $inputName, $acceptNote = 'Supports .xlsx Excel files', $accept = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     {
         ?>
         <div class="pqcs-upload-wrap position-relative">
@@ -1388,15 +1392,14 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 <div class="pqcs-upload-text">Drag & drop or <span class="pqcs-upload-browse">browse</span></div>
                 <div class="pqcs-upload-note"><?= htmlspecialchars($acceptNote, ENT_QUOTES, 'UTF-8'); ?></div>
                 <div class="pqcs-upload-filename" data-file-label-for="<?= htmlspecialchars($inputId, ENT_QUOTES, 'UTF-8'); ?>" style="display:none;"></div>
+                <input
+                    class="form-control pqcs-file-input-hidden"
+                    type="file"
+                    id="<?= htmlspecialchars($inputId, ENT_QUOTES, 'UTF-8'); ?>"
+                    name="<?= htmlspecialchars($inputName, ENT_QUOTES, 'UTF-8'); ?>"
+                    required
+                    accept="<?= htmlspecialchars($accept, ENT_QUOTES, 'UTF-8'); ?>">
             </label>
-            <input
-                class="form-control pqcs-file-input-hidden"
-                type="file"
-                id="<?= htmlspecialchars($inputId, ENT_QUOTES, 'UTF-8'); ?>"
-                name="<?= htmlspecialchars($inputName, ENT_QUOTES, 'UTF-8'); ?>"
-                value=""
-                required
-                accept="<?= htmlspecialchars($accept, ENT_QUOTES, 'UTF-8'); ?>">
         </div>
         <?php
     }
@@ -2390,6 +2393,27 @@ function pqcsBindAjaxUploadProgress(barId) {
     };
 }
 
+/* Keep the selected workbook on the request. An empty file input still posts a blank path. */
+function pqcsBuildExcelFormData(form) {
+    var input = form.querySelector('input[type="file"]');
+    var file = input && input.files && input.files.length ? input.files[0] : null;
+    if (!file) {
+        pqcsFireStatusSwal({
+            type: 'error',
+            badge: 'Error',
+            title: 'Error',
+            text: 'Please select excel file.',
+            confirmButtonText: 'OK'
+        });
+        return null;
+    }
+    var formData = new FormData(form);
+    if (input.name) {
+        formData.set(input.name, file, file.name);
+    }
+    return formData;
+}
+
 /* //@mitesh@10082026#PqcsUploadWizardUi - Same Swal shell as Manage Control / view-controls (presentation only) */
 function pqcsBuildStatusPopupHtml(options) {
     var type = options.type || 'warning';
@@ -2463,7 +2487,10 @@ function showSweetAlert(url, showLoader) {
 
             $('#upload_form').on('submit', function(e) {
             e.preventDefault();
-            var formData = new FormData(this);
+            var formData = pqcsBuildExcelFormData(this);
+            if (!formData) {
+                return;
+            }
             pqcsShowUploadProgress('progressPqcs1', 0);
             $.ajax({
                 beforeSend: function() {
@@ -2649,7 +2676,10 @@ function showSweetAlert(url, showLoader) {
         $(document).ready(function() {
             $('#pqcs2').on('submit', function(e) {
                 e.preventDefault();
-                var formData = new FormData(this);
+                var formData = pqcsBuildExcelFormData(this);
+                if (!formData) {
+                    return;
+                }
                 pqcsShowUploadProgress('progressPqcs2', 0);
                 $.ajax({
                     xhr: pqcsBindAjaxUploadProgress('progressPqcs2'),
@@ -2734,7 +2764,10 @@ function showSweetAlert(url, showLoader) {
         $(document).ready(function() {
             $('#ndpPqcs').on('submit', function(e) {
                 e.preventDefault();
-                var formData = new FormData(this);
+                var formData = pqcsBuildExcelFormData(this);
+                if (!formData) {
+                    return;
+                }
                 pqcsShowUploadProgress('progressPqcsNdp', 0);
                 $.ajax({
                     xhr: function() {
@@ -2767,7 +2800,10 @@ function showSweetAlert(url, showLoader) {
         $(document).ready(function() {
             $('#npdpqcs2').on('submit', function(e) {
                 e.preventDefault();
-                var formData = new FormData(this);
+                var formData = pqcsBuildExcelFormData(this);
+                if (!formData) {
+                    return;
+                }
                 pqcsShowUploadProgress('progressPqcs2npd', 0);
                 $.ajax({
                     xhr: function() {
