@@ -1,23 +1,7 @@
-<?php
-$home_loader_image = site_url('assets/css/loading.svg');
-?>
-<style>
-	#home_nav_loader {
-		display: none;
-		width: 100%;
-		height: 100%;
-		position: fixed;
-		top: 0;
-		left: 0;
-		background: rgba(0, 0, 0, .5) url('<?= htmlspecialchars($home_loader_image, ENT_QUOTES, 'UTF-8'); ?>') no-repeat center center;
-		z-index: 100000;
-	}
-</style>
-<div id="home_nav_loader" role="status" aria-label="Loading" aria-hidden="true"></div>
 <script>
 	(function () {
 		var storageKey = 'dfosHomeLoading';
-		var loader = document.getElementById('home_nav_loader');
+		var loader = document.getElementById('loading_ajax');
 
 		function canUseSessionStorage() {
 			try {
@@ -54,7 +38,6 @@ $home_loader_image = site_url('assets/css/loading.svg');
 				return;
 			}
 			loader.style.display = 'block';
-			loader.setAttribute('aria-hidden', 'false');
 		}
 
 		function hideHomeLoader() {
@@ -62,7 +45,11 @@ $home_loader_image = site_url('assets/css/loading.svg');
 				return;
 			}
 			loader.style.display = 'none';
-			loader.setAttribute('aria-hidden', 'true');
+		}
+
+		function isCompanyListPage() {
+			var path = window.location.pathname || '';
+			return /\/admin\/company\/list\/?$/.test(path);
 		}
 
 		function homeLinkFromEvent(event) {
@@ -77,6 +64,11 @@ $home_loader_image = site_url('assets/css/loading.svg');
 				return null;
 			}
 			return target.closest('a.header-home-btn');
+		}
+
+		if (!isCompanyListPage()) {
+			hideHomeLoader();
+			return;
 		}
 
 		if (isHomeLoading()) {

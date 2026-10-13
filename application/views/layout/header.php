@@ -699,7 +699,6 @@ if(isset($user_role) && $user_role == 1){
 <body class="m-page--fluid m--skin- m-content--skin-light2 m-header--fixed m-header--fixed-mobile m-aside-left--enabled m-aside-left--skin-dark m-aside-left--fixed m-aside-left--offcanvas m-footer--push m-aside--offcanvas-default">
 
 	<div id="loading_ajax"></div>
-	<?php $this->load->view('layout/home_nav_loader'); ?>
 
 	<!-- begin:: Page -->
 	<div class="m-grid m-grid--hor m-grid--root m-page">

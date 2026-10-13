@@ -1,6 +1,7 @@
 <?php 
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $this->load->view("layout/header");
+$this->load->view('layout/home_nav_loader');
 ?>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style type="text/css">

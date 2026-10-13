@@ -1,6 +1,6 @@
 <?php
 $safe_redirect_url = isset($redirect_url) ? $redirect_url : site_url('admin/company/list');
-$safe_loader_image = isset($loader_image) ? $loader_image : site_url('assets/css/loading.svg');
+$safe_loader_image = site_url() . 'assets/css/loading.svg';
 $redirect_url_js = json_encode($safe_redirect_url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?>
 <!DOCTYPE html>
@@ -19,7 +19,7 @@ $redirect_url_js = json_encode($safe_redirect_url, JSON_HEX_TAG | JSON_HEX_AMP |
 			height: 100%;
 			background: #eef0f8;
 		}
-		#home_nav_loader {
+		#loading_ajax {
 			display: block;
 			width: 100%;
 			height: 100%;
@@ -27,12 +27,12 @@ $redirect_url_js = json_encode($safe_redirect_url, JSON_HEX_TAG | JSON_HEX_AMP |
 			top: 0;
 			left: 0;
 			background: rgba(0, 0, 0, .5) url('<?= htmlspecialchars($safe_loader_image, ENT_QUOTES, 'UTF-8'); ?>') no-repeat center center;
-			z-index: 100000;
+			z-index: 9999;
 		}
 	</style>
 </head>
 <body>
-	<div id="home_nav_loader" role="status" aria-label="Loading"></div>
+	<div id="loading_ajax" role="status" aria-label="Loading"></div>
 	<script>
 		(function () {
 			var targetUrl = <?= $redirect_url_js; ?>;
