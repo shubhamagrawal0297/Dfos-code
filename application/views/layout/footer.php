@@ -900,4 +900,47 @@ $isSuperAdmin = is_array($sessionUser) && (int) $sessionUser['USER_ROLE'] === 1;
 if ($isLoggedIn && !$isAckAdminPage && !$isSuperAdmin) {
     $this->load->view('layout/user_acknowledgement_popup');
 }
+// @Nilesh@13102026## - digital twin page select2 search fix end
+$digitalTwinUri = strtolower((string) uri_string());
+$isDigitalTwinPage = strpos($digitalTwinUri, 'digital-twin') !== false
+    || strpos($digitalTwinUri, 'digital_twin') !== false
+    || strpos($digitalTwinUri, 'digitaltwin') !== false
+    || strpos($digitalTwinUri, 'digital/twin') !== false;
 ?>
+<?php if ($isDigitalTwinPage) : ?>
+<style>
+	/* Keep Select2 dropdowns above an open modal so the search box can be used. */
+	body.modal-open > .select2-container--open {
+		z-index: 10060 !important;
+	}
+</style>
+<!-- @Nilesh@13102026## - digital twin page select2 search fix start -->
+<script>
+	// Modal focus trap sits outside Select2's dropdown, so search input never kept focus.
+	jQuery(document).on('focusin.dtSelect2', function (event) {
+		if (jQuery(event.target).closest('.select2-dropdown, .select2-container--open').length) {
+			event.stopImmediatePropagation();
+		}
+	});
+
+	jQuery(document).on('select2:open.dtSearch', function (e) {
+		window.setTimeout(function () {
+			var instance = jQuery(e.target).data('select2');
+			if (!instance || !instance.$dropdown) {
+				return;
+			}
+			var field = instance.$dropdown.find('.select2-search__field').get(0);
+			if (!field) {
+				return;
+			}
+			var searchWrap = field.closest('.select2-search');
+			if (searchWrap && searchWrap.classList.contains('select2-search--hide')) {
+				return;
+			}
+			field.focus();
+		}, 0);
+		});
+</script>
+<?php endif; ?>
+
+<!-- @Nilesh@13102026## - digital twin page select2 search fix end -->
