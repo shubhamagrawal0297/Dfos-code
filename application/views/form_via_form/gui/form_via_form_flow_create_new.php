@@ -84,9 +84,6 @@
        background-color: rgb(0,0,0);
        background-color: rgba(0,0,0,0.4); 
    }
-   body > .modal.flow-node-modal {
-       z-index: 1200;
-   }
    .modal-content {
        background-color: #fefefe;
        margin: 15% auto;
@@ -1643,17 +1640,6 @@
 
 
 <script type="text/javascript">
-    function isFlowNodeModal(element) {
-        var $el = $(element);
-        if (!$el.hasClass('modal')) {
-            return false;
-        }
-        if ($el.data('modalHome')) {
-            return true;
-        }
-        return $el.closest('#drawflow').length > 0;
-    }
-
     function flowModalNodeParts($button, $modal) {
         var modelNode = $button.parents('.drawflow-node').attr('id');
         var modelCnt = modelNode ? modelNode.split('-') : [];
@@ -1668,40 +1654,6 @@
         }
         return ['node', nodeRel];
     }
-
-    (function() {
-        var jqShow = $.fn.show;
-        var jqHide = $.fn.hide;
-
-        $.fn.show = function() {
-            this.filter(function() {
-                return isFlowNodeModal(this);
-            }).each(function() {
-                var $el = $(this);
-                if (!$el.data('modalHome')) {
-                    $el.data('modalHome', $el.parent());
-                }
-                $el.addClass('flow-node-modal').appendTo(document.body);
-            });
-            return jqShow.apply(this, arguments);
-        };
-
-        $.fn.hide = function() {
-            var $flowModals = this.filter(function() {
-                return isFlowNodeModal(this) && $(this).data('modalHome');
-            });
-            var result = jqHide.apply(this, arguments);
-            $flowModals.each(function() {
-                var $el = $(this);
-                var $home = $el.data('modalHome');
-                $el.removeClass('flow-node-modal');
-                if ($home && $home.length) {
-                    $home.append($el);
-                }
-            });
-            return result;
-        };
-    })();
 
     var approverUserList = document.getElementById("approver_model").innerHTML;
     var userList = document.getElementById("userModel").innerHTML;
@@ -1823,7 +1775,7 @@
         var currentIfbName = $("#node-"+modelNode+" .if_block_name").text();
         $ifbModal.find('[name="ifb_block_name[]"]').val(currentIfbName);
         if(fvf_main_form_id){
-            // Same destination as before. Set it before show(), which moves the modal to document.body.
+            // Same destination as before. Set it before show(), which docks the dialog in the right panel.
             $addCondition.attr("href", openUrl);
         }
         $ifbModal.show();
@@ -2038,7 +1990,9 @@
         if (e.key !== 'Escape' || $('.select2-container--open').length) {
             return;
         }
-        $('.flow-node-modal:visible').hide();
+        if ($('#flowy-right-panel').hasClass('is-open')) {
+            $('#flowy-right-panel-close').trigger('click');
+        }
     });
 
     $(document).on('click', '.addChecksheet', function(){
