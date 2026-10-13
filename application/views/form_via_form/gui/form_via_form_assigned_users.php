@@ -83,7 +83,7 @@
     }
 </style>
 <form action="<?= site_url('admin/formviaform/assigned-users/store'); ?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
         
 

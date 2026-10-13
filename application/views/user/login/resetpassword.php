@@ -67,7 +67,7 @@
 									<?php $this->load->view("layout/flash_messages"); ?>
 									<form class="m-login__form m-form" action="<?=site_url();?>admin/resetpassword_action" method="post" id="resetPassform">
 
-										<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 										
 										<input type="hidden" name="user_id" value="<?=$user_id;?>">
 										<div class="form-group">

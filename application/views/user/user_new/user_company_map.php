@@ -23,7 +23,7 @@
 <!-- Form for Mapping Company -->
 <form action="<?= site_url('admin/company/CompanyController/mapCompanyStore'); ?>" 
       method="POST" id="mapCompanyForm">
-    
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" name="id" value="<?=$id;?>" id="user_id_id">
     <div class="m-portlet__body">
         <div class="row">

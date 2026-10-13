@@ -104,7 +104,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 				</tbody>
 			</table>
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/audit/approver/insert">
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="audit_unique_id" value="<?=$audit_unique_id;?>">
 				<?php if($approver_view[0]->approve_status ==0) { ?>
 				<div class="col-12" style="margin-top: 20px;">

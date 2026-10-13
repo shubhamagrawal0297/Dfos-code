@@ -24,6 +24,7 @@ $super_dashboard_status = $company_data['super_dashboard_status'];
 //$report_list = $this->Sitefunction->getIdWiseDataAllData("tbl_module_report_list", "module_id", $module_id);//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
 
 $query_string_status = false;
+$this->db->where("deleted_at", "0000-00-00 00:00:00"); //@mitesh@01092026#HideSoftDeletedExternalReports
 if (empty($module_id)) {
     $query_string_status = true;
     $this->db->where("company_id", $company_id);
@@ -225,6 +226,15 @@ if($module_id){
         border-right: none;
         padding-left: 10px !important;
     }
+    /* Settings flyout: scroll the option list only when it cannot fit in the viewport */
+    .setting-menu.setting-menu--scroll > .m-menu__subnav {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        box-sizing: border-box;
+    }
     <?php //endif; ?>
 </style>
 <div id="m_ver_menu" class="m-aside-menu  m-aside-menu--skin-dark m-aside-menu--submenu-skin-dark m-aside-menu--dropdown " data-menu-vertical="true" data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout="500">
@@ -238,6 +248,10 @@ if($module_id){
                     'company_id' => $company_id
                 )
             );
+            //@mitesh@24082026#hideFromSidebar
+            $hideSetupInfraSidebar = $this->UserPersona->isSidebarItemHidden('setup_infra', 'setup_infra_hide_from_sidebar');
+            $hideDigitalTwinSidebar = $this->UserPersona->isSidebarItemHidden('man_digital_twin', 'man_digital_twin_hide_from_sidebar');
+            $hideSettingsSidebar = $this->UserPersona->isSidebarItemHidden('settings', 'settings_hide_from_sidebar');
             ?>
             <?php if (in_array($user_role, array(2,3,4,5,6,7,8))) : ?>
                 <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true" style="display: flex; align-items: center;">
@@ -261,7 +275,7 @@ if($module_id){
                 </li>
                 <!-- end@kiran -->
             <?php endif; ?>
-            <?php if (in_array($user_role, array(5, 7))) : ?>
+            <?php if (in_array($user_role, array(5, 7)) && !$hideSetupInfraSidebar) : ?>
                 <!-- @Maulik@24122024 - ## change setup infra icon -->
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/infra/view/new" class="m-menu__link">
@@ -274,6 +288,7 @@ if($module_id){
             <?php endif; ?>
 
             <?php if (in_array($user_role, array(2, 5, 7))) : ?>
+                <?php if (!$hideDigitalTwinSidebar) : ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/digital-twin-new/users" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/digital-twin.svg" alt="<?= isset($dynamicLabelsData['digital_twin']) ? $dynamicLabelsData['digital_twin'] : 'Digital Twin' ?>" class="m-menu__link-icon m-menu__link-icon-img">
@@ -282,7 +297,8 @@ if($module_id){
                         </span>
                     </a>
                 </li>
-                <?php if (in_array($user_role, array(2))) : ?>
+                <?php endif; ?>
+                <?php if (in_array($user_role, array(2)) && !$hideSetupInfraSidebar) : ?>
                     <!-- @Maulik@21082024 - setup infra new ui changes -->
                     <!-- @Maulik@24122024 - ## change setup infra icon -->
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
@@ -293,9 +309,17 @@ if($module_id){
                             </span>
                         </a>
                     </li>
+                    <?php /* @mitesh@02092026#UserTaskActivityTransfer */ ?>
+                    <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                        <a href="<?= site_url(); ?>admin/formviaform/task-transfer" class="m-menu__link">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/user-persona.svg?v=3" alt="Task Transfer" class="m-menu__link-icon m-menu__link-icon-img">
+                            <span class="m-menu__link-text">Task Transfer</span>
+                        </a>
+                    </li>
                     <!-- end@Maulik -->
                 <?php endif; ?>
-                <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
+                <?php if (!$hideSettingsSidebar) : ?>
+                <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1 js-settings-flyout" aria-haspopup="true" data-menu-submenu-toggle="hover">
                     <a href="#" class="m-menu__link m-menu__toggle">
                         <span class="m-menu__item-here"></span>
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/settings.svg" alt="<?= isset($dynamicLabelsData['settings']) ? $dynamicLabelsData['settings'] : 'Settings' ?>" class="m-menu__link-icon m-menu__link-icon-img">
@@ -449,6 +473,7 @@ if($module_id){
                                 </li> -->
                             <?php endif; ?>
                             <?php 
+                            $can_access_manage_supervisor_jobs = false;
                             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                                 $userRole = array(2,7);
                             } else{
@@ -460,6 +485,7 @@ if($module_id){
                                $can_access_external_bot_api = true;
                                $can_access_highlights = false;
                                $can_access_dfos_chat_ai = false;
+                               $can_access_manage_supervisor_jobs = false;
 
                                if($user_role == 7)
                                {
@@ -481,6 +507,10 @@ if($module_id){
                                         if(isset($specialAccessData->can_access_dfos_chat_ai) && $specialAccessData->can_access_dfos_chat_ai == 1)
                                         {
                                             $can_access_dfos_chat_ai = true;
+                                        }
+                                        if(isset($specialAccessData->can_access_manage_supervisor_jobs) && $specialAccessData->can_access_manage_supervisor_jobs == 1)
+                                        {
+                                            $can_access_manage_supervisor_jobs = true;
                                         }
                                     }
                                 }
@@ -539,6 +569,31 @@ if($module_id){
                                 <!-- @bhavesh11012026 End  -->
                             <?php endif; ?>
 
+                            <?php if ($user_role == 7 && !empty($can_access_manage_supervisor_jobs)) : ?>
+                                <!-- @mitesh@22092026#ManageFvfCombinedJobs -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/settings/manage-fvf-combined'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/task-square-active.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">Manage Supervisor Jobs</span>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+
+                            <?php if ($user_role == 2) : ?>
+                            <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                <a href="<?= site_url('admin/settings/announcements'); ?>" class="m-menu__link ">
+                                    <i class="m-menu__link-bullet">
+                                        <img class="" src="<?= site_url()?>assets/image_used/announcement.svg" />
+                                        <span></span>
+                                    </i>
+                                    <span class="m-menu__link-text">Announcement</span>
+                                </a>
+                            </li>
+                            <?php endif; ?>
+
                             <?php if ($user_role == 7 && $_SERVER['HTTP_HOST'] == HERO_URL) : ?>
                             <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                 <a href="<?= site_url('admin/pqcs/vendor-material/list'); ?>" class="m-menu__link ">
@@ -554,6 +609,9 @@ if($module_id){
                             <?php endif; ?>
 
                             <?php
+                            if (!isset($can_access_highlights)) {
+                                $can_access_highlights = false;
+                            }
                             if($can_access_highlights)
                             {
                             ?>
@@ -703,6 +761,7 @@ if($module_id){
                     </div>
                     <?php endif; */?>
                 </li>
+                <?php endif; ?>
                 <!-- @bhavesh01122025 - Chat bot -->
                 <?php if (in_array($user_role, array(2))) : ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true" style="display: none;">
@@ -716,6 +775,7 @@ if($module_id){
                     </a>
                 </li>
                 <form id="clientRedirectPredcoForm" method="POST" target="_blank" action="https://app.predco.ai/reasoning/context-ai" style="display: none;">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
                 </form>
@@ -730,13 +790,14 @@ if($module_id){
                     // API endpoint
                     $chatUrl = "https://chat.dfos.co/manufacturing_agentic_intelligence/login";
                 } ?>
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="javascript:void(0)" class="m-menu__link" id="redirectDfosChatAiUrl">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/ai-technology.png" alt="DFOS Chat AI" class="m-menu__link-icon m-menu__link-icon-img" style="width: 30px;">
                         <span class="m-menu__link-text" style="margin-top: 6px">Df-OS Chat AI</span>
                     </a>
-                </li>
+                </li>-->
                 <form id="clientRedirectDfosChat" method="get" target="_blank" action="<?=$chatUrl;?>" style="display: none;">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
                 </form>
@@ -846,6 +907,16 @@ if($module_id){
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_appusers.svg" alt="App Users" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             App Users
+                        </span>
+                    </a>
+                </li>
+                <!-- @Nilesh@11092026## - user acknowledgement, super admin sidebar only -->
+                <?php $isAckMenuActive = strpos((string) uri_string(), 'admin/user/acknowledgement') !== false; ?>
+                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                    <a href="<?= site_url('admin/user/acknowledgement/list'); ?>" class="m-menu__link<?= $isAckMenuActive ? ' m-menu__item--active' : ''; ?>">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/<?= $isAckMenuActive ? 'new_white' : 'new'; ?>/superad_userack.svg" alt="User Acknowledgement" class="m-menu__link-icon m-menu__link-icon-img">
+                        <span class="m-menu__link-text">
+                        User Consent
                         </span>
                     </a>
                 </li>
@@ -1152,6 +1223,35 @@ if($module_id){
                             </span>
                         </a>
                     </li>
+                    <?php
+                    $draftDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+                        array(
+                            'labelKey' => 'tab_mydraft',
+                            'module_id' => $module_id,
+                            'company_id' => $company_id,
+                        )
+                    );
+                    $draftMenuLabel = 'My Draft';
+                    if (is_object($draftDynamicName) && isset($draftDynamicName->label_name) && $draftDynamicName->label_name !== '') {
+                        $draftMenuLabel = $draftDynamicName->label_name;
+                    }
+                    $showDraftMenu = !is_object($draftDynamicName) || !isset($draftDynamicName->is_display) || (string) $draftDynamicName->is_display !== '0';
+                    $draft_url = site_url()."admin/web/formviaform/main/auditedforms?is_draft=1";
+                    if ($activity_view_type && $activity_view_type == 'table_view') {
+                        $draft_url = site_url()."admin/web/formviaform/main/auditedforms-table-view?is_draft=1";
+                    }
+                    if ($showDraftMenu) {
+                    ?>
+                    <li class="m-menu__item m-menu__item--bottom-1 fvfdraft-menu" aria-haspopup="true">
+                        <a href="<?= $draft_url; ?>" class="m-menu__link">
+                            <span class="m-menu__item-here"></span>
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/draft.svg?v=3" alt="<?= htmlspecialchars($draftMenuLabel, ENT_QUOTES, 'UTF-8'); ?>" class="m-menu__link-icon m-menu__link-icon-img">
+                            <span class="m-menu__link-text">
+                                <?= htmlspecialchars($draftMenuLabel, ENT_QUOTES, 'UTF-8'); ?>
+                            </span>
+                        </a>
+                    </li>
+                    <?php } ?>
 
                 <?php  }
                 ?>
@@ -1841,4 +1941,92 @@ if($module_id){
 <!-- end@Nilesh -->
 <?php endif; ?>
 </div>
+<script type="text/javascript">
+    (function () {
+        var VIEWPORT_MARGIN = 16;
+
+        function resetSettingsMenu(item) {
+            var menu = item.querySelector(':scope > .setting-menu');
+            var list = menu ? menu.querySelector(':scope > .m-menu__subnav') : null;
+            if (!menu) {
+                return;
+            }
+            menu.style.removeProperty('top');
+            menu.style.removeProperty('bottom');
+            menu.classList.remove('setting-menu--scroll');
+            if (list) {
+                list.style.removeProperty('max-height');
+            }
+        }
+
+        function fitSettingsMenu(item) {
+            var menu = item.querySelector(':scope > .setting-menu');
+            var list = menu ? menu.querySelector(':scope > .m-menu__subnav') : null;
+            if (!menu || !list || window.getComputedStyle(menu).display === 'none') {
+                return;
+            }
+
+            menu.style.setProperty('top', '0px', 'important');
+            menu.style.setProperty('bottom', 'auto', 'important');
+            menu.classList.remove('setting-menu--scroll');
+            list.style.removeProperty('max-height');
+
+            var menuRect = menu.getBoundingClientRect();
+            var overflow = menuRect.bottom - (window.innerHeight - VIEWPORT_MARGIN);
+            if (overflow <= 0) {
+                return;
+            }
+
+            var shift = Math.min(overflow, Math.max(0, menuRect.top - VIEWPORT_MARGIN));
+            if (shift > 0) {
+                menu.style.setProperty('top', (-shift) + 'px', 'important');
+            }
+
+            var listRect = list.getBoundingClientRect();
+            var listOverflow = listRect.bottom - (window.innerHeight - VIEWPORT_MARGIN);
+            if (listOverflow <= 1) {
+                return;
+            }
+
+            menu.classList.add('setting-menu--scroll');
+            list.style.setProperty('max-height', Math.max(120, listRect.height - listOverflow) + 'px', 'important');
+        }
+
+        function watchSettingsItem(item) {
+            var timer = null;
+
+            function scheduleFit() {
+                var tries = 0;
+                window.clearInterval(timer);
+                timer = window.setInterval(function () {
+                    tries += 1;
+                    var menu = item.querySelector(':scope > .setting-menu');
+                    var isOpen = menu && window.getComputedStyle(menu).display !== 'none';
+                    if (isOpen) {
+                        window.clearInterval(timer);
+                        fitSettingsMenu(item);
+                    } else if (tries > 20) {
+                        window.clearInterval(timer);
+                    }
+                }, 50);
+            }
+
+            item.addEventListener('mouseenter', scheduleFit);
+            item.addEventListener('mouseleave', function () {
+                window.clearInterval(timer);
+                resetSettingsMenu(item);
+            });
+            window.addEventListener('resize', function () {
+                if (item.classList.contains('m-menu__item--hover')) {
+                    fitSettingsMenu(item);
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var items = document.querySelectorAll('.js-settings-flyout');
+            Array.prototype.forEach.call(items, watchSettingsItem);
+        });
+    })();
+</script>
 <div class="m-grid__item m-grid__item--fluid m-wrapper">

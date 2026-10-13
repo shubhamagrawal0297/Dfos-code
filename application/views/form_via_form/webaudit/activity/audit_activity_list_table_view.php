@@ -72,6 +72,10 @@
         box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         white-space: nowrap;
     }
+    .status-filter-btn:focus,
+    .status-filter-btn:focus-visible {
+        outline: none;
+    }
     .status-filter-btn:hover:not(.active) {
         background: #F9FAFB;
         border-color: #D1D5DB;
@@ -81,7 +85,7 @@
     .status-filter-btn.active,
     .status-filter-btn.filter-btn-selected {
         background: #EEF2FF;
-        border-color: #818CF8;
+        border: 1.5px solid #818CF8;
         color: #1E40AF;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(79,70,229,0.14);
@@ -105,7 +109,7 @@
     .status-filter-btn.pending.active,
     .status-filter-btn.pending.filter-btn-selected {
         background: #FEF3C7;
-        border-color: #F59E0B;
+        border: 1.5px solid #F59E0B;
         color: #92400E;
         box-shadow: 0 1px 4px rgba(245,158,11,0.20);
     }
@@ -123,7 +127,7 @@
     .status-filter-btn.completed.active,
     .status-filter-btn.completed.filter-btn-selected {
         background: #D1FAE5;
-        border-color: #10B981;
+        border: 1.5px solid #10B981;
         color: #065F46;
         box-shadow: 0 1px 4px rgba(16,185,129,0.18);
     }
@@ -396,8 +400,8 @@
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-    .activity-table tbody td:nth-child(4),
-    .activity-table tbody td:nth-child(6) {
+    .activity-table tbody td:nth-child(5),
+    .activity-table tbody td:nth-child(7) {
         white-space: normal;
         max-width: 320px;
     }
@@ -561,6 +565,44 @@
     .activity-table tbody td a:not(.btn):hover {
         color: #145591;
     }
+    .activity-table tbody td.td-status {
+        white-space: nowrap;
+        max-width: none;
+        width: 1%;
+    }
+    .activity-table .tbl-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        line-height: 1.35;
+    }
+    .activity-table .tbl-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+    .activity-table .tbl-status-badge.badge-pending {
+        background: #FEF3C7;
+        color: #92400E;
+    }
+    .activity-table .tbl-status-badge.badge-pending .tbl-status-dot {
+        background: #F59E0B;
+    }
+    .activity-table .tbl-status-badge.badge-completed {
+        background: #D1FAE5;
+        color: #065F46;
+    }
+    .activity-table .tbl-status-badge.badge-completed .tbl-status-dot {
+        background: #10B981;
+    }
     .activity-table b.pending {
         border-radius: 3px;
         border-top: none !important;
@@ -667,8 +709,8 @@
 				<div class="activity-page-header">
 					<div class="activity-page-header__top">
 						<div class="activity-page-header__intro">
-							<h1 class="activity-page-header__title">Activity</h1>
-							<p class="activity-page-header__subtitle">Track and manage all your submissions</p>
+							<h1 class="activity-page-header__title"><?=htmlspecialchars(isset($activity_page_title) && $activity_page_title !== '' ? $activity_page_title : 'Activity', ENT_QUOTES, 'UTF-8')?></h1>
+							<p class="activity-page-header__subtitle"><?=((int)$activity_type === 2) ? 'Track and manage all your drafts' : 'Track and manage all your submissions'?></p>
 						</div>
 						<div class="filter-bar activity-page-header__tools">
 
@@ -712,7 +754,7 @@
 					<?php } ?>
 					<!-- end@kiran -->
 
-					<button type="button" class="filter-action-btn" data-toggle="modal" data-target="#exampleModal" id="filterBtn">
+					<button type="button" class="filter-action-btn" id="filterBtn" aria-expanded="false" aria-controls="exampleModal">
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
 							<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
 						</svg>
@@ -724,11 +766,13 @@
 						</svg>
 						Clear Filter
 					</a>
+					<span class="filter-bar-divider" aria-hidden="true"></span>
+					<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>true,'dynamic_labels'=>$dynamic_labels]); ?>
 					</div>
 
 						</div>
 					</div>
-					<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>true,'dynamic_labels'=>$dynamic_labels]); ?>
+					<div id="activityInlineFilterSlot" class="activity-inline-filter-slot"></div>
 				</div>
 			</div>
 		</div>
@@ -825,6 +869,7 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
     'auditDateFilterLabel' => $auditDateFilterLabel,
     'isDraftActivityList' => ($activity_type == 2),
     'dynamic_labels' => $dynamic_labels,
+    'inlineActivityFilter' => true,
 ]);
 ?>
 
@@ -1014,7 +1059,9 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 
 				isLoading = false;
 
-				$('#exampleModal').modal('hide');
+				if (!$('#exampleModal').hasClass('activity-inline-filter')) {
+					$('#exampleModal').modal('hide');
+				}
 
 				// @mitesh@28042025#filter_btn_ttm
 				if (typeof updateActivityClearFilterVisibility === 'function') {
@@ -1106,18 +1153,22 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	});
 </script>
 <script>
-    // Check if the current URL has '?is_draft=1'
-    if (window.location.search.indexOf('is_draft=1') !== -1) {
-        // Get the existing href of the link
-        var url = document.getElementById('switchToTabularView').href;
-        
-        // If URL already has query parameters, append with '&is_draft=1'
-        // Otherwise, append with '?is_draft=1'
-        if (url.indexOf('?') !== -1) {
-            document.getElementById('switchToTabularView').href = url + '&is_draft=1';
-        } else {
-            document.getElementById('switchToTabularView').href = url + '?is_draft=1';
+    function applyActivityViewSwitchQuery(switchValue) {
+        var switchLink = document.getElementById('switchToTabularView');
+        if (!switchLink) {
+            return;
         }
+        var params = new URLSearchParams(window.location.search);
+        params.delete('is_uiSwitch');
+        params.set('is_uiSwitch', switchValue);
+        switchLink.href = switchLink.href.split('?')[0] + '?' + params.toString();
+    }
+    applyActivityViewSwitchQuery('1');
+    var activityViewSwitchLink = document.getElementById('switchToTabularView');
+    if (activityViewSwitchLink) {
+        activityViewSwitchLink.addEventListener('click', function () {
+            applyActivityViewSwitchQuery('1');
+        });
     }
 </script>
 <!-- Added by @mitesh@24072024 -->

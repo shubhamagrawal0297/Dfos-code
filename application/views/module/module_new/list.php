@@ -171,7 +171,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                     <?php $this->load->view("layout/flash_messages"); ?>
                     <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/module/new/update" enctype="multipart/form-data">
 
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                         <input type="hidden" name="company_id" value="<?= $company_id; ?>">
                         <input type="hidden" name="module_id" value="<?= $module_id; ?>">
@@ -506,8 +506,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             <?php endif; ?>
 
                                             <form action="<?= site_url('admin/module/new/delete'); ?>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete?');">
-                                                
-                                                <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                                 <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($value->module_id) ?>">
 
                                                 <button type="submit" class="btn action_btn" title="Delete" style="background: none; border: none; cursor: pointer;">
@@ -613,7 +612,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                         </div>
                                                         <div class="modal-body">
                                                             <form action="<?= site_url(); ?>admin/module/new/assignuser" method="post">
-                                                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                                 <input type="hidden" name="module_id" value="<?= $value->module_id; ?>">
                                                                 <div class="row">
                                                                     <div class="col-md-12">
@@ -669,7 +668,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                         </div>
                                                         <div class="modal-body">
                                                             <form action="<?= site_url(); ?>admin/module/new/assignmaterial" method="post">
-                                                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                                 <input type="hidden" name="module_id" value="<?= $value->module_id; ?>">
                                                                 <div class="row">
                                                                     <div class="col-md-12">
@@ -724,7 +723,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                         </div>
                                                         <div class="modal-body">
                                                             <form action="<?= site_url('admin/module/ModuleController/addIOTReport'); ?>" method="post">
-                                                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                                 <input type="hidden" name="module_id" value="<?= $value->module_id; ?>">
                                                                 <div class="row">
                                                                     <div class="col-md-12" style="overflow-x: auto;">
@@ -824,7 +823,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                         </div>
                                                         <div class="modal-body">
                                                             <form action="<?= site_url(); ?>admin/module/new/assignreport" method="post">
-                                                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                                 <input type="hidden" name="module_id" value="<?= $value->module_id; ?>">
                                                                 <div class="row">
                                                                     <div class="col-md-12">
@@ -913,7 +912,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                         </div>
                                                         <div class="modal-body">
                                                             <form action="<?= site_url(); ?>admin/module/new/settings" method="post">
-                                                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                                 <input type="hidden" name="module_id" value="<?= $value->module_id; ?>">
                                                                 <div class="row">
                                                                     <div class="col-md-12">
@@ -971,7 +970,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                         </div>
                                                         <div class="modal-body">
                                                             <form action="<?= site_url('admin/module/ModuleController/addModuleReportUsers'); ?>" method="post">
-                                                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                                 <input type="hidden" name="module_id" value="<?= $value->module_id; ?>">
                                                                 <div class="row">
                                                                     <div class="col-md-12">
@@ -1064,7 +1063,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                             </div>
                                                             <div class="modal-body">
                                                                 <form action="<?= site_url(); ?>admin/module/ModuleController/updateDashboarStyle" method="post">
-                                                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                                     <input type="hidden" name="module_id" value="<?= $value->module_id; ?>">
                                                                     <div class="row">
                                                                         <div class="col-md-12">
@@ -1169,7 +1168,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                             </div>
                                                             <div class="modal-body">
                                                                 <form action="<?= site_url(); ?>admin/module/ModuleController/updateDashboarName" method="post">
-                                                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                                     <input type="hidden" name="module_id" value="<?= $value->module_id; ?>">
                                                                     <div class="row">
                                                                         <div class="col-md-12">
@@ -1331,7 +1330,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                         </div>
                                                         <div class="modal-body">
                                                             <form action="<?= site_url(); ?>admin/module/ModuleController/UpdateResourceOrder" method="post">
-                                                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                                 <input type="hidden" name="module_id" value="<?= $value->module_id; ?>">
                                                                 <?php $moduleResourceList = $this->SitefunctionIot->getModuleResourceList($value->module_id, "", true);
                                                                 // echo "<pre>";print_r($moduleResourceList);

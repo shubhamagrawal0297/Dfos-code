@@ -30,17 +30,19 @@ $config['amber_token_ttl']     = 86400; // 1 day in seconds
 $config['amber_companies'] = [
     'Jhajjar-1' => [
         'company_id'              => 192,
-        'module_ids'              => [1410, 1416],
+        'module_ids'              => [1415, 1407,1410, 1416],
         'plant_id'                => 'JHAJJAR_1',
-        'production_module_ids'   => [1415, 1410, 1416],
-        'production_data_tables'  => ['tbl_amber_plan_production_data', 'tbl_amber_plan_production_data_1415'],
+        'production_module_ids'   => [1415, 1407,1410, 1416],
+        // 'production_data_tables'  => ['tbl_amber_plan_production_data', 'tbl_amber_plan_production_data_1415'],
+        'production_data_tables'  => ['tbl_oee_1415_combined','tbl_oee_1407_combined','tbl_oee_1410_combined','tbl_oee_1416_combined'], //@Nilesh@01-09-2026##- Added new table for OEE data
     ],
     'Jhajjar-2' => [
         'company_id'              => 184,
-        'module_ids'              => [1321, 1322],
+        'module_ids'              => [1357,1358,1322,1321],
         'plant_id'                => 'JHAJJAR_2',
-        'production_module_ids'   => [1321, 1322],
-        'production_data_tables'  => ['tbl_amber_plan_production_data', 'tbl_amber_plan_production_data_1407'],
+        'production_module_ids'   => [1357,1358,1322,1321],
+        // 'production_data_tables'  => ['tbl_amber_plan_production_data', 'tbl_amber_plan_production_data_1407'],
+        'production_data_tables'  => ['tbl_oee_1357_combined','tbl_oee_1358_combined','tbl_oee_1322_combined','tbl_oee_1321_combined'], //@Nilesh@01-09-2026##- Added new table for OEE data
     ],
 ];
 

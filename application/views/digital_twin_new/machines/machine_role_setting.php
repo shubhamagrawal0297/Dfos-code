@@ -26,7 +26,7 @@
 	    <div class="col-md-12">
 	        <?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?=site_url('admin/digital_twin_new/DigitalTwinNewMachineController/uploadUserRole');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="machine_id" value="<?=$machine_id;?>">
 				<div class="m-portlet__body">
 					<table class="table table-bordered resourceTbl mb-0" id="sample_2" style="width: 100% !important;">

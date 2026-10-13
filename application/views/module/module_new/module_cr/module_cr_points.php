@@ -68,6 +68,7 @@ $this->load->view("layout/header");
         <div class="m-portlet__body">
             <?php $this->load->view("layout/flash_messages"); ?>
             <form id="module_details_form" action="<?= site_url('admin/module/cr/points/data/store'); ?>" method="post" enctype="multipart/form-data" >
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="module_id" value="<?= $module_id ?>">
                 <input type="hidden" name="cr_id" value="<?= $cr_id ?>">
                 <input type="hidden" name="id" value="<?= ($edit_data->id ?? 0)?>">

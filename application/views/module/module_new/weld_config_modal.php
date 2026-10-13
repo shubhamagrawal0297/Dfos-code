@@ -32,7 +32,7 @@
     }
 </style>
 <form action="<?=site_url('admin/module/ModuleController/add_weld_config');?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="module_id" value="<?=$module_id;?>">
     <label>
         <strong>Module :</strong> <?=$module->module_name;?>

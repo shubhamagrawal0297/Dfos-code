@@ -183,7 +183,7 @@ class AmberDataApiController extends REST_Controller
             if ($fromDate === '' || $toDate === '') {
                 return $this->response([
                     'status'  => 'error',
-                    'message' => 'fromdate and todate are required (YYYY-MM-DD)',
+                    'message' => 'fromdate and todate are required (YYYY-MM-DD HH:ii:ss)',
                     'Root'    => [],
                 ], 400);
             }

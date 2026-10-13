@@ -27,7 +27,7 @@ $this->load->view("layout/header");
                     <div class="reportColumns">
                         <?php $this->load->view("layout/flash_messages"); ?>
                         <form method="post" action="<?=site_url();?>admin/dynamiclabel/new/store">
-                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="label_type" value="infra">
                             <style type="text/css">.table th{ font-weight: bold;}</style>
                             <div class="m-portlet__body">

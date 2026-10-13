@@ -3,7 +3,6 @@
 
 class FormViaFormGuiNewController extends CI_Controller
 {
-
     public function __construct()
     {
         parent::__construct();
@@ -59,6 +58,8 @@ class FormViaFormGuiNewController extends CI_Controller
             "asc" #Order by value
         );
         $this->data['reference_form_id'] = $this->input->get('reference_form_id');
+        //@mitesh@16092026#MismatchPqcsViewReport
+        $this->data['is_mismatch_pqcs'] = $this->isMismatchPqcsReference($this->data['reference_form_id']) ? 1 : 0;
         /* @Maulik @10062025 show dynamic buttons in workflow screen
         1: NC, 2: Secondary Form, 3: Approval (All), 4: Workflow, 5: Form Audit */
         if ($this->module_id) {
@@ -71,9 +72,11 @@ class FormViaFormGuiNewController extends CI_Controller
             );
         }
 
-        $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = '" . $this->module_id . "'")->row();
-        $this->data['module_department'] = $moduleDepartment->module_department;
+        $moduleDepartment = $this->db->query("SELECT module_department FROM modules WHERE module_id = ".$this->module_id)->row();
+        $moduleDepartment = $moduleDepartment->module_department;
 
+        $this->data['moduleDepartment'] = $moduleDepartment;
+       
         if (isset($selected_theme) && $selected_theme == 2) {
             $this->load->view('form_via_form/gui/form_via_form_flow_new', $this->data);
         } else {
@@ -179,7 +182,12 @@ class FormViaFormGuiNewController extends CI_Controller
         $data['fvfflowview'] = $this->input->get("fvfflowview");
         $module_flow_id = $this->input->get('module_flow_id');
         $reference_form_id = $this->input->post('reference_form_id');
+        //@mitesh@16092026#MismatchPqcsViewReport
+        $isMismatchPqcs = $this->isMismatchPqcsReference($reference_form_id);
 
+        $department = "Select department from users where user_id=".$this->user_id;
+        $department = $this->db->query($department)->row();
+        $department = isset($department->department)?$department->department:"";
 
         // Get total records
         $arg_total = [
@@ -188,6 +196,7 @@ class FormViaFormGuiNewController extends CI_Controller
             "user_id" => $this->user_id,
             "is_total" => 1,
             "user_role" => $this->user_role,
+            "department" => $department
         ];
         $totalRecords = $this->FormViaFormMainModel->formViaFormNewMainGuiTypeListNew($arg_total, $sort_order, $reference_form_id);
 
@@ -201,6 +210,7 @@ class FormViaFormGuiNewController extends CI_Controller
             "start" => $start,
             "user_id" => $this->user_id,
             "user_role" => $this->user_role,
+            "department" => $department
         ];
         $formList = $this->FormViaFormMainModel->formViaFormNewMainGuiTypeListNew($arg_main, $sort_order, $reference_form_id);
         // Get filtered data
@@ -263,7 +273,8 @@ class FormViaFormGuiNewController extends CI_Controller
                 "clone_remark" => $value->clone_remark, //@pravesh@29052024 - For clone remark
                 "upload_excel" => true, //@pravesh@12062024 - Upload excel
                 "is_schedule_node_connected" => $isScheduleNodeConnected ? true : false, // // @Maulik@17062024 - check if schedule node is connected
-                "is_sendtomaster" => $value->is_sendtomaster // @Maulik@18122024 -##issendtomaster
+                "is_sendtomaster" => $value->is_sendtomaster, // @Maulik@18122024 -##issendtomaster
+                "pqcs_linked_with" => $value->pqcs_linked_with //@mitesh@16032026#PQCSLinkage
             );
 
             //@kiran@23052024#informationForm
@@ -283,6 +294,13 @@ class FormViaFormGuiNewController extends CI_Controller
             $rowData['information_audit_status'] = $information_audit_status;
             $rowData['info_audit_url'] = $info_audit_url;
             //End@kiran@23052024
+
+            //@mitesh@16092026#MismatchPqcsViewReport - list-only View Report page (no excel-upload)
+            $rowData['is_mismatch_pqcs'] = $isMismatchPqcs ? 1 : 0;
+            $rowData['pqcs_view_url'] = '';
+            if ($isMismatchPqcs && $information_audit_status === 1) {
+                $rowData['pqcs_view_url'] = site_url('admin/formviaform/main/field/mismatch-pqcs-view/' . $value->fvf_main_form_id);
+            }
 
             // @gunjan @100724 - count main form section question
             // $this->db->select("*");
@@ -387,6 +405,9 @@ class FormViaFormGuiNewController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         $this->data['fvf_main_form_id'] = $fvf_main_form_id;
         $this->data['module_id'] = $this->module_id;
         $this->data['reference_form_id'] = $this->input->get('reference_form_id');//@kiran@19062024
@@ -431,8 +452,8 @@ class FormViaFormGuiNewController extends CI_Controller
         }
 
         //@mitesh@30102024
-        $token = generate_csrf_token("custom_csrf_token_view_controls");
-        $this->data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_view_controls");
+        //$this->data['csrf'] = $token;
         $user_data = $this->session->userdata("is_user_logged_in");
         $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
         if (isset($selected_theme) && $selected_theme == 2) {
@@ -518,7 +539,7 @@ class FormViaFormGuiNewController extends CI_Controller
             $this->updateAssignedUserBulk($assigned_users_list_arr,$fvf_main_form_id);
         }
         
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/formviaform/gui/flow');
     }
 
     function updateAssignedUserBulk($assigned_users_list_arr,$fvf_main_form_id,$bulk_type="bulk_add")
@@ -621,9 +642,31 @@ class FormViaFormGuiNewController extends CI_Controller
     }
     /*end*/
 
+    //@mitesh@09022026#WorflowVersioning
+    public function isPreviousVesrionRejected()
+    {
+        $form_id = $this->input->get('formId');
+        $previous_version_status = $this->FormViaFormMainModel->isPreviousVesrionRejected($form_id);
+        echo json_encode(['status'=>$previous_version_status]);
+
+    }
+
     // @Nilesh@20032026##-secondary-form list view
     public function secondaryFormList($fvf_main_form_id){
-        $this->data['main_form'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,"fvf_main_form_id,fvf_main_form_name",array(),"","","","row");
+        //$this->data['main_form'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,"fvf_main_form_id,fvf_main_form_name",array(),"","","","row");
+
+        //@kiran@30092026 - [Workflow] Secondary Forms Setting remains accessible for a deleted workflow
+        $main_form = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms",[
+            "fvf_main_form_id" => $fvf_main_form_id,
+            "deleted_at" => "0000-00-00 00:00:00"
+        ]);
+        if(!$main_form){
+            $this->session->set_flashdata('error', 'This workflow is not available.');
+            redirect(site_url() . 'admin/formviaform/gui/flow');
+        }
+        $this->data['main_form'] = $main_form;
+        //end@kiran@30092026
+
         $this->data['fvf_main_form_id'] = $fvf_main_form_id;
         $this->data['secondary_forms'] = $this->getSecondaryForms($fvf_main_form_id, 0);
         $this->data['linked_main_form'] = $fvf_main_form_id;
@@ -689,4 +732,26 @@ class FormViaFormGuiNewController extends CI_Controller
         // }  
     }
     // end
+
+    //@mitesh@16092026#MismatchPqcsViewReport
+    private function isMismatchPqcsReference($reference_form_id)
+    {
+        $reference_form_id = (int) $reference_form_id;
+        if ($reference_form_id <= 0) {
+            return false;
+        }
+
+        $refForm = $this->db->select('fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', $reference_form_id)
+            ->get()
+            ->row();
+
+        if (!$refForm || empty($refForm->fvf_main_form_name)) {
+            return false;
+        }
+
+        return strcasecmp(trim($refForm->fvf_main_form_name), 'Mismatch PQCS') === 0;
+    }
+    //end@mitesh@16092026
 }

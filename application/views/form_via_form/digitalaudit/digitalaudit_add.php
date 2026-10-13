@@ -27,7 +27,7 @@ $this->load->view("layout/header");
             <?php $this->load->view("layout/flash_messages"); ?>
             <form method="post" action="<?= site_url(); ?>admin/formviaform/digitalaudit/store" enctype="multipart/form-data">
                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <div class="m-portlet__body">
                     <div class="row p-2">
                         <div class="col-md-12">

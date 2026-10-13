@@ -14,7 +14,7 @@
     }
 </style>
 <form action="<?=site_url('admin/reason_master/ReasonMasterController/hourly_downtime_insert');?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="default_date" value="<?=$default_date;?>">
     <input type="hidden" name="hour_id" value="<?=$hour_id;?>">
     <input type="hidden" name="shift_id" value="<?=$shift_id;?>">

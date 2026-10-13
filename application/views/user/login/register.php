@@ -102,7 +102,7 @@
 									</div>
 									<?php $this->load->view("layout/flash_messages"); ?>
 									<form class="m-login__form m-form" action="<?=site_url();?>admin/user/register" method="post" id="registerForm" novalidate>
-										<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 										<div style="margin-top: 40px;">
 											
 											<div class="row">
@@ -111,7 +111,7 @@
 													<div class="col-md-12">
 														<div class="form-group">
 															<label for="example-text-input" class="form-label">Company name</label><span>*</span>
-															<input class="form-control m-input" type="text" placeholder="Company name" name="company_name" required="">
+															<input class="form-control m-input" type="text" placeholder="Company name" name="company_name" maxlength="100" required="">
 														</div>	
 													</div>
 													<div class="col-md-12">

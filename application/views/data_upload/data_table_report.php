@@ -30,7 +30,7 @@
         <div class="m-portlet__body">    
             <form class="m-form m-form--fit m-form--label-align-right" method="post" id="emailSendForm" enctype="multipart/form-data" novalidate>
 
-              <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+              <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
               <div class="row col-md-12" style="margin-bottom: 25px;">
                 <div class="col-md-9">

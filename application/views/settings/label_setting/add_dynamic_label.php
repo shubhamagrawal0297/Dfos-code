@@ -50,7 +50,7 @@ $this->load->view("layout/header");
                     <div class="reportColumns col-md-12 mt-3">
                         <?php $this->load->view("layout/flash_messages"); ?>
                         <form method="post" action="<?= site_url('admin/setting/module/label/store'); ?>">
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                             <!-- <input type="hidden" name="report_type" value="<?= $report_type; ?>"> -->
 
@@ -113,7 +113,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body">
                 <form method="post" action="<?= site_url('admin/settings/label_setting/LabelSettingController/addDefaultLabel'); ?>">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                     <div class="row">
                         <div class="col-md-3">Default Label Name</div>

@@ -105,10 +105,12 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
 //@mitesh@22122025 - Default value will be selected in date and time related fields
 if ($value->fvf_main_field_type == "DateTime") {
-    //echo $value->answer_object->answer;
-    $queAnswer = ($is_draft_call || $is_audit_edit) ? ($value->answer_object->answer ?? date("Y-m-d H:i")) : ($is_clone_call ? $value->answer_object->answer : date("Y-m-d H:i"));
+    // Auto-select current datetime only when is_defaultdate_selected = 1; otherwise leave blank for manual entry
+    $showDefaultSelectedDateTime = isset($value->is_defaultdate_selected) ? $value->is_defaultdate_selected : true;
+    $defaultDateTimeValue = $showDefaultSelectedDateTime ? date("Y-m-d H:i") : "";
+    $queAnswer = ($is_draft_call || $is_audit_edit) ? ($value->answer_object->answer ?? $defaultDateTimeValue) : ($is_clone_call ? $value->answer_object->answer : $defaultDateTimeValue);
     //@kiran@02032026#secondsselectionhide // Change format from HH:MM:SS to HH:MM
-    if($queAnswer){
+    if ($queAnswer) {
         $queAnswer = date('Y-m-d H:i', strtotime($queAnswer));
     }
     //end@kiran
@@ -166,6 +168,17 @@ if ($previewTagName === '' && isset($other_data->fvf_main_question_specification
 $previewTagIdAttr = htmlspecialchars($previewTagId, ENT_QUOTES, 'UTF-8');
 $previewTagNameAttr = htmlspecialchars($previewTagName, ENT_QUOTES, 'UTF-8');
 $previewMaxScoreAttr = htmlspecialchars((string)($value->fvf_main_field_type == 'Scoring' ? $value->scoring_max_range : $value->fvf_max_question_number), ENT_QUOTES, 'UTF-8');
+
+//@mitesh@31072026#AuditEditQuestionLevelLock - Mirror activity-detail edit rule on formfields audit edit:
+// when edit_option_disable=1, only questions with question_level_edit=1 stay editable.
+if (
+    !empty($is_audit_edit) && (int)$is_audit_edit === 1
+    && isset($other_data->edit_option_disable) && (int)$other_data->edit_option_disable === 1
+    && (int)($value->question_level_edit ?? 0) !== 1
+) {
+    $cssClass = "disableAllInputs";
+    $questionDisableClass = "question-div-disable";
+}
 ?>
 <div class="p-0 <?= $columnstyle; ?> question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> <?=$cssClass;?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>">
 <input type="hidden" name="user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="user_id_class" value="<?= $savedUserId ? $savedUserId : $user_id; ?>">
@@ -527,6 +540,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 class="checkbox-wh required_input chk_que_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                 onclick="checkboxChecked(this,<?= $value->fvf_main_field_id; ?>,'<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')"
                                 remarkcheck="<?= $value_op->is_option_remark_required; ?>"
+                                attachmentcheck="<?= isset($value_op->is_option_attachment_required) ? $value_op->is_option_attachment_required : 0; //@mitesh@11082026#AttachmentAtOptionLevel ?>"
                                 idname="<?= $value_op->fvf_main_field_option_id; ?>"
                                 name="tempCheckBoxAns[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][]"
                                 required>
@@ -892,6 +906,13 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         data-sectionkey = section repeat number
                         data-question-id = question id added                        
                     */
+
+                    //@mitesh17032026#PQCSLinkage
+                    $selectedOptionId = "";    
+                    if($_SERVER['HTTP_HOST'] == HERO_URL && isset($_GET['acceptance_form_id']))
+                    {
+                        $selectedOptionId = $_GET['acceptance_form_id'];
+                    }
                     
                     $allowApiMultipleSelect = isset($value->allow_multiple_select)? $value->allow_multiple_select: 0; //@mitesh@03022026#ApiMultipleSelect
                     $allowMultiple = $allowApiMultipleSelect ? 'multiple' : ''; //@mitesh@03022026#ApiMultipleSelect
@@ -980,6 +1001,12 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 $apiDefaultOptionAssigned = true;
                             }
                             $selected = ($queAnswer && in_array($value_op->fvf_main_field_option_name, $queAnswerArr)) ? 'selected' : '';
+                            
+                            //@mitesh@17032026#ForSendForAcceptanceInHero-Via PQCS
+                            if($selectedOptionId && $value_op->fvf_main_field_option_id == $selectedOptionId)
+                            {
+                                $selected = 'selected';
+                            }
                         ?>
                             <option
                                 data-optionid='<?= $value_op->fvf_main_field_option_id ?>'
@@ -1122,6 +1149,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                             question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                             idname="<?= $value_op->fvf_main_field_option_id; ?>"
                                             remarkcheck="<?= $value_op->is_option_remark_required; ?>"
+                                            attachmentcheck="<?= isset($value_op->is_option_attachment_required) ? $value_op->is_option_attachment_required : 0; //@mitesh@11082026#AttachmentAtOptionLevel ?>"
                                             style="width: 15px;height: 15px;"
                                             <?= $isChecked ? 'checked' : '' ?>>
                                         <span
@@ -2071,11 +2099,24 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
                 <!-- AnswerAttachmentDiv -->
                 <?php
-                if ($value->enable_attachment) {
+                //@mitesh@11082026#AttachmentAtOptionLevel - Also render attachment when any Dropdown/Radio/Checkbox option has is_option_attachment_required, so JS can show it on option select without changing enable_attachment question-level behavior
+                $hasOptionAttachmentRequired = false;
+                if (in_array($value->fvf_main_field_type, ['Dropdown', 'Radio', 'Checkbox']) && !empty($value->field_options)) {
+                    foreach ($value->field_options as $opCheck) {
+                        if (!empty($opCheck->is_option_attachment_required) && (int)$opCheck->is_option_attachment_required === 1) {
+                            $hasOptionAttachmentRequired = true;
+                            break;
+                        }
+                    }
+                }
+                $showAttachmentByOption = $hasOptionAttachmentRequired && !$value->enable_attachment;
+                if ($value->enable_attachment || $hasOptionAttachmentRequired) {
                     //@Nilesh@31072026#DynamicRenamingAttachmentLabel - use custom label if given
                     $attachmentLabel = !empty($value->attachment_label) ? $value->attachment_label : 'Attachment';
+                    //@mitesh@11082026#AttachmentAtOptionLevel - Hide by default when only option-level flag exists; question-level enable_attachment stays always visible
+                    $attachmentDivDisplay = $value->enable_attachment ? 'block' : 'none';
                 ?>
-                    <div id="AnswerAttachmentDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" class="mt-3" data-attachment-label="<?= htmlspecialchars($attachmentLabel, ENT_QUOTES, 'UTF-8'); ?>">
+                    <div id="AnswerAttachmentDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" class="mt-3 option-level-attachment-div" data-attachment-label="<?= htmlspecialchars($attachmentLabel, ENT_QUOTES, 'UTF-8'); ?>" data-enable-attachment="<?= (int)$value->enable_attachment; ?>" data-option-attachment="<?= $hasOptionAttachmentRequired ? 1 : 0; ?>" style="display: <?= $attachmentDivDisplay ?>;">
                         <label class="form-label"><?= $attachmentLabel ?>
                             <?php
                             $helpText = "";
@@ -2110,7 +2151,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
                         <div id="AnswerAttachmentFieldDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
                             <input class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" type="hidden" value="<?= $answerAttachmentFile ?>" name="answer_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id="ans_attachment_temp_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
-                            <input type="file" id="answer_image_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="answer_enable_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" onchange="readEnableAttachmentFileUploadQues(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')" class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" <?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? 'required' : '' ?> data-is-attachment-required="<?= $value->enable_attachment ?>" />
+                            <input type="file" id="answer_image_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="answer_enable_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" onchange="readEnableAttachmentFileUploadQues(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')" class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" <?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? 'required' : '' ?> data-is-attachment-required="<?= $value->enable_attachment ?>" data-option-attachment-control="<?= $showAttachmentByOption ? 1 : 0; ?>" />
                             <div class="col-md-12 attachment-container p-0 attachment_container_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" style="display: none;">
                                 <a class="mb-10" id="preview_ans_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="" target="_blank" title="Click here to preview attachment">Preview Attachment</a>
                                 <span
@@ -2168,7 +2209,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
             if ($value->fvf_main_field_image) { //Image Reference 
             ?>
                 <div class="ques-img mt-3 ml-3">
-                    <img title="Question Image" src="<?= $value->fvf_main_field_image; ?>" style="max-width: 90%;" class="mb-3">
+                    <img title="Click here to preview Question Image" onclick="showDetails('<?= $value->fvf_main_field_image; ?>')" src="<?= $value->fvf_main_field_image; ?>" style="max-width: 90%;" class="mb-3 cursor-pointer">
                 </div>
             <?php } ?>
 

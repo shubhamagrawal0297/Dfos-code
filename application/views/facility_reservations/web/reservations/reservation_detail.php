@@ -15,6 +15,7 @@
 		<div class="col-md-12">
 			<div class="card-body">
 				<form action="<?= site_url(); ?>admin/facilities/web/reservations/cancel-store" method="Post">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 					<input type="hidden" name="id" value="<?= $reservationdata->id; ?>">
 					<input type="hidden" name="facility_id" value="<?= $reservationdata->facility_id; ?>">
 					<div class="row">

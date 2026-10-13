@@ -24,7 +24,7 @@ $created_on = $this->ReportColumnDynamicModel->findReportColumnName($report_colu
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
             <?php $this->load->view("layout/flash_messages"); ?>
-            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
             <div class="form-group">
                 <style type="text/css">
                     ul#menu li {
@@ -60,7 +60,7 @@ $created_on = $this->ReportColumnDynamicModel->findReportColumnName($report_colu
                                 </div> 
                             <?php } ?>
                             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/data_upload/insert/excel" id="InsertReport" enctype="multipart/form-data">
-                                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <div class="m-portlet__body">
                                     <div class="col-12 row">
                                         <div class="col-md-5"> 

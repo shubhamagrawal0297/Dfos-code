@@ -85,10 +85,9 @@ $nameLabel = "BOT";
         <div class="m-portlet__body">
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/bot-api/store" id="module_url_forms" enctype="multipart/form-data" autocomplete="off">
 
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <div class="m-portlet__body">
-                    <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                     <input type="hidden" name="modules_url_id" value="<?= $modules_url_id; ?>">
 
                     <div class="row">
@@ -210,6 +209,10 @@ $nameLabel = "BOT";
                 </thead>
                 <tbody>
                     <?php foreach ($boat_api_data as $data) :
+                        $isEmptyBotRow = empty($data->module_id) && empty($data->title) && empty($data->url) && empty($data->is_button_location);
+                        if ($isEmptyBotRow) {
+                            continue;
+                        }
                         $locationMapping = $btnAddLocationArray;
 
                         $locations = $data->is_button_location && is_string($data->is_button_location) ? explode(',', $data->is_button_location) : [];
@@ -219,10 +222,11 @@ $nameLabel = "BOT";
                         }, $locations);
                         $data->is_button_location_names = implode(', ', $locationNames);
                         $module_data = $this->Sitefunction->fetchData("modules", array("module_id" => $data->module_id), "module_id,module_name")[0] ?? '';
+                        $moduleName = is_object($module_data) ? ($module_data->module_name ?? '') : '';
                     ?>
                         <tr>
                             <td>BOT API</td>
-                            <td><?= $module_data->module_name ?></td>
+                            <td><?= $moduleName ?></td>
                             <td><?= $data->title ?? '' ?></td>
                             <td style="word-wrap: break-word;"><?= $data->url ?? '' ?></td>
                             <td><?= $data->is_button_location_names ?? '' ?></td>

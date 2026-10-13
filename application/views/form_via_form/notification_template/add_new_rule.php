@@ -38,6 +38,7 @@ $this->load->view("layout/header");
                     ?>
                     <div class="reportColumns">
                         <form method="post" action="<?= site_url(); ?>admin/formviaform/notification/template/save-new-rule">
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                             <?php if ($editData) : ?>
                                 <input type="hidden" name="id" value="<?= $editData->id; ?>">

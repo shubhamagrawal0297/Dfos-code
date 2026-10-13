@@ -5,7 +5,7 @@
     }
 </style>
 <form action="<?=site_url('admin/facility_reservations/FacilityController/updateEmailUsers');?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="facility_id" value="<?=$facility_id;?>">
     <label>
         <strong>Facilities :</strong> <?=$facilities->name;?>

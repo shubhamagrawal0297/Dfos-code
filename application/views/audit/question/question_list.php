@@ -26,7 +26,7 @@ $this->load->view("layout/header");
         <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
             	<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/section/insert">
-            		<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+            		<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
             		<?php if(isset($section_id)) { ?>
                         <input type="hidden" name="section_id" value="<?=$section_id;?>">
                     <?php } ?>
@@ -74,7 +74,7 @@ $this->load->view("layout/header");
                 <?php $this->load->view("layout/flash_messages"); ?>
 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="questionForm" action="<?=site_url();?>admin/question/insert" enctype="multipart/form-data" novalidate>
-                	<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                	<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <?php if(isset($question_id)) { ?>
                         <input type="hidden" name="question_id" value="<?=$question_id;?>">
                     <?php } ?>

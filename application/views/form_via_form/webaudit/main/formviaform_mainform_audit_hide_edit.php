@@ -24,7 +24,7 @@
 	<form method="post" action="<?=site_url();?>admin/web/formviaform/webaudit/mainform/audit-hide-edit-store">
 	    
 	    <input type="hidden" name="fvf_main_op_quest_audit_id" value="<?=$audit_data->fvf_main_op_quest_audit_id;?>">
-	    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+	    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	    <input type="hidden" name="date" id="date_id" value="<?=$audit_data->created_at;?>">
 
 		<input type="hidden" name="ans_opt_question_id" class="ans_opt_question_id_<?=$audit_data->opt_question_id;?>" value="<?=$audit_data->ans_opt_question_id?>">

@@ -2,16 +2,9 @@
 $this->load->view("layout/header");
 //$this->load->view("dashboard/dashboardmodule.css");
 ?>
-<link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-    crossorigin="anonymous" />
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-    crossorigin="anonymous"></script>
-<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="<?= site_url(); ?>assets/login/css/bootstrap.min.css" />
+<script src="<?= site_url(); ?>assets/login/js/bootstrap.bundle.min.js"></script>
+<script src="<?= site_url(); ?>assets/login/js/tailwindcss_cdn.js"></script>
 
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/normalize.css" />
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/demo.css" />
@@ -81,6 +74,55 @@ $this->load->view("layout/header");
 
     .dashboard-insights-section {
         margin-top: 0;
+    }
+
+    /* Disabled-insights toolbar: match enabled module dropdown look */
+    .dashboard-module-toolbar .btn-success {
+        min-height: 38px;
+        min-width: 120px;
+        white-space: nowrap;
+    }
+    .dashboard-module-toolbar > .form-group {
+        min-width: 0;
+        max-width: 33.333%;
+        flex: 0 1 33.333%;
+    }
+    .dashboard-module-toolbar .select2-container {
+        width: 100% !important;
+        max-width: 100%;
+    }
+    .dashboard-module-toolbar .select2-container .select2-selection--single {
+        height: auto;
+        display: block;
+        overflow: hidden;
+    }
+    .dashboard-module-toolbar .select2-container .select2-selection--single .select2-selection__rendered {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.25;
+        padding: 0.65rem 3.2rem 0.65rem 1.25rem;
+        position: relative;
+    }
+    .dashboard-module-toolbar .select2-container .select2-selection--single .select2-selection__arrow {
+        height: auto;
+        top: 50%;
+    }
+    /* @Nilesh@24082026 - Match insights-enabled module search clear (×) icon */
+    .dashboard-module-toolbar .select2-container--default .select2-selection--single .select2-selection__rendered .select2-selection__clear {
+        position: absolute;
+        left: auto;
+        right: 2.1rem;
+        margin-right: 0.4rem;
+        margin-top: -0.7rem;
+        float: none;
+        border: 0;
+        font-family: "LineAwesome";
+        font-size: 1.4rem;
+        line-height: 1.25;
+        display: inline-block;
+        z-index: 2;
     }
 
     /* @Nilesh@22072026 - DFOS home banner full-width background + heading overlay */
@@ -241,6 +283,8 @@ $this->load->view("layout/header");
             <?php
             }
             ?>
+            <!-- @Nilesh@20082026 - Show insights section only if dashboard insight status is active -->
+            <?php if($dashboard_insight_status == 1){ ?>
             <!-- Factory Insights -->
             <div class="bg-white w-full rounded-[5px] dashboard-insights-section <?= empty($highlights) ? 'mt-[10px] lg:mt-[5px]' : '' ?> py-[7px] lg:py-[15px]">
                 <div class="">
@@ -250,6 +294,281 @@ $this->load->view("layout/header");
 
                         <!-- RIGHT: Add Module button + Module Select dropdown -->
                         <div class="col-4 float-right mb-[0px] pr-[0px] d-flex gap-3 moduleSelectDiv">
+                            <?php
+                            $showAddModuleButton = false;
+                            $selectModuleClass = "col-md-12";
+                            $parentDivClass = "col-2";
+                            if ($user_role == 2 || ($group_id && $isAddModuleAvailable && $user_role == 7)) {
+                                $showAddModuleButton = true;
+                                $selectModuleClass = "col-md-8";
+                                $parentDivClass = "col-4";
+                            }
+                            if ($showAddModuleButton) : ?>
+                                <a href="javascript:void(0)"
+                                    class="btn btn-success d-flex items-center"
+                                    data-toggle="modal" data-target="#newModule"
+                                    style="color:#fff; min-width:120px;">
+                                    <img src="<?= site_url(); ?>assets/image_used/addiconwhite.svg"
+                                        style="width:14px; height:20px; margin-right:8px;">
+                                    Add Module
+                                </a>
+
+                                <div class="modal fade" id="newModule" tabindex="-1" role="dialog" aria-hidden="true">
+                                    <div class="modal-dialog modal-lg" role="document" style="max-width:500px;">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title"> Add Module </h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"> <span aria-hidden="true"> &times; </span> </button>
+                                            </div>
+                                            <!-- Modal content -->
+                                            <div class="modal-body">
+                                                <form class="m-form m-form--fit m-form--label-align-right module-add-form" id="datanew" method="post" action="<?= site_url(); ?>admin/dashboard/module_add" enctype="multipart/form-data">
+                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                                                    <input type="hidden" name="company_id" value="<?= $company_id; ?>">
+
+                                                    <div class="m-portlet__body">
+                                                        <!-- <input type="hidden" name="module_type" id="module_name" value="<?= $value->module_type; ?>"> -->
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <label for="example-email-input" class="form-label">
+                                                                        Module Name <span class="required_field">*</span> <!-- @maulik@20092024 - add * to show required field -->
+                                                                    </label>
+                                                                    <input placeholder="Enter Module Name" class="form-control m-input" type="text" value="" name="module_name" required="" autocomplete="off">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <?php
+                                                                    if ($value->module_department) {
+                                                                    ?>
+                                                                        <input type="hidden" name="module_department" value="<?= $value->module_department; ?>">
+                                                                    <?php
+                                                                    }
+                                                                    ?>
+                                                                    <label for="example-email-input" class="form-label">
+                                                                        Module Type <span class="required_field">*</span>
+                                                                    </label>
+                                                                    <select placeholder="Select Module Type" class="form-control m-input DynamicSelect" name="module_type" style="width: 100%;" required>
+                                                                        <option value="" selected disabled>Select Module Type</option>
+                                                                        <?php foreach ($moduletype_list  as $key => $value) { ?>
+                                                                            <option value="<?= $value->module_name ?>"><?= $value->display_module_name ?></option>
+                                                                        <?php } ?>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- //@mitesh@08122025#AddModule-ShowModuleDepartmentInPopup -->
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <label for="example-email-input" class="form-label">
+                                                                        Module Department <span class="required_field">*</span>
+                                                                    </label>
+                                                                    <select placeholder="Select Module Department" class="form-control m-input DynamicSelect" name="module_department" style="width: 100%;" required>
+                                                                        <option value="" selected disabled>Select Module Department</option>
+                                                                        <?php foreach ($departments  as $key => $value) { ?>
+                                                                            <option value="<?= $value->id ?>"><?= $value->master_name ?></option>
+                                                                        <?php } ?>
+                                                                        <option value="0">Others</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <?php if ($value->module_type == "form_via_form") : ?>
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <div class="form-group">
+                                                                        <div class="m-checkbox-list">
+                                                                            <label class="m-checkbox m-checkbox--brand">
+                                                                                <input type="checkbox" value="1" name="is_aggregator">Is Aggregator Module
+                                                                                <span></span>
+                                                                            </label>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        <?php endif; ?>
+                                                        <!-- @maulik@01012025 ## new ui for module image selection -->
+                                                        <div class="row mt-2">
+                                                            <div class="col-md-6">
+                                                                <div class="form-group">
+                                                                    <label for="example-text-input" class="form-label">
+                                                                        Module Image <span class="required_field">*</span>
+                                                                    </label>
+                                                                    <input type="hidden" name="module_image" class="module_image" value="">
+                                                                    <div>
+                                                                        <button type="button" class="btn btn-success select-image-btn">Select Image</button>
+                                                                    </div>
+                                                                    <div class="image-preview-container" style="margin-top: 10px;">
+                                                                        <img src="" class="selected-image-preview" style="max-width: 85px; display:none;" />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <div class="form-group">
+                                                                    <label class="form-label">Select color</label>
+                                                                    <input class="form-control m-input module_bgcolor col-md-6 p-0" type="color" id="module_bgcolor" name="module_bgcolor" value="<?= $edit_data ? $edit_data->module_bgcolor : ''; ?>">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <!--@end-->
+                                                    </div>
+                                                    <div class="m-portlet__foot m-portlet__foot--fit">
+                                                        <div class="m-form__actions">
+                                                            <div class="row">
+                                                                <div class="col-12">
+                                                                    <button type="button" title="Preview Image" style="width: 145px; color:#6C7D91; display:none;" class="btn btn-add preview" data-toggle="modal" data-target="#exampleModal">Preview Image</button>
+                                                                    <button type="Submit" class="btn btn-success">
+                                                                        Submit
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+
+                            <div class="form-group mb-0" style="width: 100%;padding-right: 9px;">
+                                <select class="name form-control" id="moduleSelect" style="width: 100%;">
+                                    <option></option>
+                                    <?php foreach ($all_data->modules as $categoryId => $modules) : ?>
+                                        <?php foreach ($modules->category_modules as $module) : ?>
+                                            <option data-category-id="<?= $modules->module_category_id ?>" value="<?= $module->module_id; ?>">
+                                                <?= $module->module_name; ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full mt-[7px] lg:mt-[0px] mb-[10px] lg:mb-[0px] px-[5px] lg:px-[10px] hrLine">
+                    <hr class="border-[1px] border-solid border-[#E2E6EB]" />
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mx-[10px] hide-on-mobile">
+                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[5px]">
+                        <img src="<?= site_url() ?>/assets/css/images/User.svg" alt="" />
+                        <div class="">
+                            <div class="flex ml-[10px]">
+                                <p
+                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
+                                    <?= ($dashboard_data->connected_user ?? 0); ?>
+                                </p>
+                                <p
+                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
+                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
+                                </p>
+                            </div>
+                            <p
+                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
+                                Connected Users
+                            </p>
+                        </div>
+                    </div>
+                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url() ?>/assets/css/images/machines.svg" alt="" />
+                        <div class="">
+                            <div class="flex ml-[10px]">
+                                <p
+                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
+                                    <?= ($dashboard_data->connected_location ?? 0); ?>
+                                </p>
+                                <p
+                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
+                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
+                                </p>
+                            </div>
+                            <p
+                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
+                                Connected Machine<?= ($dashboard_data->connected_location > 1 ? 's' : ''); ?>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url() ?>/assets/css/images/material.svg" alt="" />
+                        <div class="">
+                            <div class="flex ml-[10px]">
+                                <p
+                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
+                                    <?= ($dashboard_data->connected_material ?? 0); ?>
+                                </p>
+                                <p
+                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
+                                </p>
+                            </div>
+                            <p
+                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
+                                Connected Material<?= ($dashboard_data->connected_material > 1 ? 's' : ''); ?>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url() ?>/assets/css/images/process.svg" alt="" />
+                        <div class="">
+                            <div class="flex ml-[10px]">
+                                <p
+                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
+                                    <?= ($dashboard_data->connected_process ?? 0); ?>
+                                </p>
+                                <p
+                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
+                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
+                                </p>
+                            </div>
+                            <p
+                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
+                                Connected Process<?= ($dashboard_data->connected_process > 1 ? 'es' : ''); ?>
+                            </p>
+                        </div>
+                    </div>
+                    <!-- <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url() ?>assets/css/images/material.svg" alt="" />
+                        <div class="">
+                            <div class="flex ml-[10px]">
+                                <p class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
+                                    <?= ($dashboard_data->live_app_count ?? 0); ?>
+                                </p>
+                                <p class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]"></p>
+                            </div>
+                            <p class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
+                                Live App<?= ($dashboard_data->live_app_count > 1 ? 's' : ''); ?>
+                            </p>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+            <?php }else{ ?>
+            <div class="bg-white w-full rounded-[5px] dashboard-insights-section <?= empty($highlights) ? 'mt-[10px] lg:mt-[5px]' : '' ?> py-[7px] lg:py-[15px]">
+                <div class="">
+                    <div class="flex items-center justify-between w-full dashboard-module-toolbar moduleSelectDiv">
+                        <!-- LEFT: Search Module -->
+                        <div class="form-group mb-0" style="width: 33.333%; padding-left: 9px; padding-right: 9px;">
+                            <select class="name form-control" id="moduleSelect" style="width: 100%;">
+                                <option></option>
+                                <?php foreach ($all_data->modules as $categoryId => $modules) : ?>
+                                    <?php foreach ($modules->category_modules as $module) : ?>
+                                        <option data-category-id="<?= $modules->module_category_id ?>" value="<?= $module->module_id; ?>">
+                                            <?= $module->module_name; ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <!-- RIGHT: Add Module button -->
+                        <div class="d-flex align-items-center pr-[9px]">
                             <?php
                             $showAddModuleButton = false;
                             $selectModuleClass = "col-md-12";
@@ -394,121 +713,12 @@ $this->load->view("layout/header");
                                     </div>
                                 </div>
                             <?php endif; ?>
-
-                            <div class="form-group mb-0" style="width: 100%;padding-right: 9px;">
-                                <select class="name form-control" id="moduleSelect" style="width: 100%;">
-                                    <option></option>
-                                    <?php foreach ($all_data->modules as $categoryId => $modules) : ?>
-                                        <?php foreach ($modules->category_modules as $module) : ?>
-                                            <option data-category-id="<?= $modules->module_category_id ?>" value="<?= $module->module_id; ?>">
-                                                <?= $module->module_name; ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-
-                        </div>
-
-                    </div>
-                </div>
-
-                <div class="w-full mt-[7px] lg:mt-[0px] mb-[10px] lg:mb-[0px] px-[5px] lg:px-[10px] hrLine">
-                    <hr class="border-[1px] border-solid border-[#E2E6EB]" />
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mx-[10px] hide-on-mobile">
-                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[5px]">
-                        <img src="<?= site_url() ?>/assets/css/images/User.svg" alt="" />
-                        <div class="">
-                            <div class="flex ml-[10px]">
-                                <p
-                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    <?= ($dashboard_data->connected_user ?? 0); ?>
-                                </p>
-                                <p
-                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
-                                </p>
-                            </div>
-                            <p
-                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Connected Users
-                            </p>
                         </div>
                     </div>
-                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                        <img src="<?= site_url() ?>/assets/css/images/machines.svg" alt="" />
-                        <div class="">
-                            <div class="flex ml-[10px]">
-                                <p
-                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    <?= ($dashboard_data->connected_location ?? 0); ?>
-                                </p>
-                                <p
-                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
-                                </p>
-                            </div>
-                            <p
-                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Connected Machine<?= ($dashboard_data->connected_location > 1 ? 's' : ''); ?>
-                            </p>
-                        </div>
-                    </div>
-                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                        <img src="<?= site_url() ?>/assets/css/images/material.svg" alt="" />
-                        <div class="">
-                            <div class="flex ml-[10px]">
-                                <p
-                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    <?= ($dashboard_data->connected_material ?? 0); ?>
-                                </p>
-                                <p
-                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                                </p>
-                            </div>
-                            <p
-                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Connected Material<?= ($dashboard_data->connected_material > 1 ? 's' : ''); ?>
-                            </p>
-                        </div>
-                    </div>
-                    <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                        <img src="<?= site_url() ?>/assets/css/images/process.svg" alt="" />
-                        <div class="">
-                            <div class="flex ml-[10px]">
-                                <p
-                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    <?= ($dashboard_data->connected_process ?? 0); ?>
-                                </p>
-                                <p
-                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
-                                </p>
-                            </div>
-                            <p
-                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Connected Process<?= ($dashboard_data->connected_process > 1 ? 'es' : ''); ?>
-                            </p>
-                        </div>
-                    </div>
-                    <!-- <div class="border-[1px] border-solid border-[#DFE4F0] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                        <img src="<?= site_url() ?>assets/css/images/material.svg" alt="" />
-                        <div class="">
-                            <div class="flex ml-[10px]">
-                                <p class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    <?= ($dashboard_data->live_app_count ?? 0); ?>
-                                </p>
-                                <p class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]"></p>
-                            </div>
-                            <p class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Live App<?= ($dashboard_data->live_app_count > 1 ? 's' : ''); ?>
-                            </p>
-                        </div>
-                    </div> -->
                 </div>
             </div>
-
+            <?php } ?>
+            <!-- end@Nilesh@20082026 -->
             <div class="filter_data">
                 <?php $this->load->view("dashboard/2025/dashboard_moduleselection_filter"); ?>
             </div>
@@ -916,6 +1126,10 @@ $this->load->view("layout/header");
         const tabBar = document.querySelector('.tab-bar');
         const scrollLeftBtn = document.querySelector('.scroll-left');
         const scrollRightBtn = document.querySelector('.scroll-right');
+
+        if (!tabBarWrapper || !tabBar || !scrollLeftBtn || !scrollRightBtn) {
+            return;
+        }
 
         // Configuration
         const MIN_TAB_WIDTH = 120; // Minimum width for inactive tabs

@@ -148,7 +148,8 @@ $font_color = "#45464E";
 				border-radius: 50% !important;
 				overflow: visible;
 			}
-			.header-home-btn__wrap .la-home {
+			.header-home-btn__wrap .la-home,
+			.header-home-btn__wrap .la-bullhorn {
 				font-size: 22px !important;
 				color: #6366F1 !important;
 				line-height: 1 !important;
@@ -319,7 +320,8 @@ $font_color = "#45464E";
 					max-height: 40px !important;
 					border-radius: 50% !important;
 				}
-				.header-home-btn__wrap .la-home {
+				.header-home-btn__wrap .la-home,
+				.header-home-btn__wrap .la-bullhorn {
 					font-size: 22px !important;
 				}
 				.raise_ticket {
@@ -635,6 +637,7 @@ $font_color = "#45464E";
 									<?php if(isset($search_option) && $search_option == true) : ?>
 									<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel" data-menu-submenu-toggle="click" data-redirect="true" aria-haspopup="true">
 										<form action="javascript:void(0);">
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 											<button type="submit" class="sub_btn"><i class="fa fa-search"></i></button>
 									      <input type="text" class="search_txt" placeholder="Search.." name="search">
 									      
@@ -668,6 +671,13 @@ $font_color = "#45464E";
 											</a>
 										</li>
 										<?php endif; ?>
+										<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" id="annHeaderItem">
+											<a href="javascript:void(0)" class="m-nav__link header-ann-btn" id="annHeaderToggle" title="Announcements">
+												<span class="header-home-btn__wrap">
+													<i class="la la-bullhorn"></i>
+												</span>
+											</a>
+										</li>
 										<!-- end -->
 										 
 										<!-- @maulik@09102024 - ##hide icons: cart,setting,modules icon -->

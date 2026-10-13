@@ -69,6 +69,20 @@ class FormAuditControllerNewApi extends REST_Controller
                 "linked_mainaudit_id" => ""
             );
 
+            //@mitesh17032026#PQCSLinkage - Get PQCS Linked form details
+            if($_SERVER['HTTP_HOST'] == HERO_URL)
+            {
+                $selectedPqcsId = $this->db->query("SELECT a.fvf_main_field_option_id FROM form_via_form_main_audit_answers a WHERE a.fvf_main_audit_id={$fvf_main_audit_id} AND a.fvf_main_field_name='PQCS'")->row();
+                if($selectedPqcsId)
+                {
+                    $linkedPQCSForms = $this->db->query("SELECT GROUP_CONCAT(f.fvf_main_form_name SEPARATOR ', ') AS linked_pqcs_forms FROM form_via_form_main_forms f WHERE f.pqcs_linked_with={$selectedPqcsId->fvf_main_field_option_id}")->row();
+                    if($linkedPQCSForms && $linkedPQCSForms->linked_pqcs_forms)
+                    {
+                        $mainAuditDetail->linked_pqcs_forms = $linkedPQCSForms->linked_pqcs_forms;
+                    }
+                }
+            }
+
             //@gunjan@09102024 - get color against question
             $this->load->model('v3/Form_audit_model');
             $getQuestionColor = $this->Form_audit_model->getQuestionColor($fvf_main_audit_id);
@@ -106,6 +120,8 @@ class FormAuditControllerNewApi extends REST_Controller
                 "fvf_main_form_id" => $fvf_main_form_id,
                 "fvf_main_audit_id" => $fvf_main_audit_id,
                 "fvf_main_form_name" => $auditData->fvf_main_form_name,
+                "checksheet_ui_number" => $auditData->checksheet_ui_number ?? '', //@mitesh@21092026#ShowUiNumberInActivity
+                "show_ui_number_in_activity" => $auditData->show_ui_number_in_activity ?? 0, //@mitesh@21092026#ShowUiNumberInActivity
                 "is_detail_view" => "1",
                 "activity_tabstatus_code" => $getQuestionColor->color_code ?? '',
                 "lastAuditData" => $mainAuditDetail
@@ -236,7 +252,7 @@ class FormAuditControllerNewApi extends REST_Controller
     //@kiran@29-11-2023
     public function getAuditData($fvf_main_audit_id)
     { 
-        $this->db->select('a.*, f.fvf_main_form_name,f.fvf_main_form_id, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,a.module_id,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,'); // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking
+        $this->db->select('a.*, f.fvf_main_form_name,f.fvf_main_form_id, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,a.module_id,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,CASE WHEN IFNULL(TRIM(a.form_unique_number), \'\') <> \'\' THEN a.form_unique_number ELSE \'\' END as checksheet_ui_number,f.show_ui_number_in_activity,', false); // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking //@mitesh@28092026#ShowUiNumberInActivity - UI number only when this audit has form_unique_number
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id', 'left');
         $this->db->join('users u', 'a.user_id = u.user_id', 'left');

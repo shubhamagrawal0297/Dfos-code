@@ -30,7 +30,7 @@ $name_logo = $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
 
 // echo '<pre>';print_r($liveModuleStatusData);exit;
-$dashboard_defualt_url = site_url('admin/dashboard/') . ((isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : '') . '?clear=1';
+$dashboard_defualt_url = site_url('admin/dashboard/') . ((isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? 'new' : '') . '?clear=1';
 if(isset($user_role) && $user_role == 1){
 	$dashboard_defualt_url = site_url('admin/company/list');
 }
@@ -191,7 +191,8 @@ if(isset($user_role) && $user_role == 1){
 			border-radius: 50% !important;
 			overflow: visible;
 		}
-		.header-home-btn__wrap .la-home {
+		.header-home-btn__wrap .la-home,
+		.header-home-btn__wrap .la-bullhorn {
 			font-size: 22px !important;
 			color: #6366F1 !important;
 			line-height: 1 !important;
@@ -362,7 +363,8 @@ if(isset($user_role) && $user_role == 1){
 				max-height: 40px !important;
 				border-radius: 50% !important;
 			}
-			.header-home-btn__wrap .la-home {
+			.header-home-btn__wrap .la-home,
+			.header-home-btn__wrap .la-bullhorn {
 				font-size: 22px !important;
 			}
 			.raise_ticket {
@@ -687,6 +689,8 @@ if(isset($user_role) && $user_role == 1){
 		}
 		
 	</style>
+	<meta name="csrf-token-name" content="<?= htmlspecialchars($this->config->item('csrf_token_name'), ENT_QUOTES, 'UTF-8'); ?>">
+	<meta name="csrf-token" content="<?= htmlspecialchars($this->security->get_csrf_hash(), ENT_QUOTES, 'UTF-8'); ?>">
 
 </head>
 <!-- end::Head -->
@@ -778,7 +782,8 @@ if(isset($user_role) && $user_role == 1){
 							<div class="m-stack__item m-topbar__nav-wrapper">
 								<ul class="m-topbar__nav m-nav m-nav--inline">
 									<?php //if (isset($design_option) && !isWorkspaceUrl('dashboard')) : //@kiran@23022026 - line commented and below condition added to only show for hero url ?>
-									<?php if(isset($design_option) && $_SERVER['HTTP_HOST'] == HERO_URL): ?>
+									<?php //@mitesh@19092026#ForceThemeType2 - hide New UI toggle; all users must use theme_type=2
+									if (false && isset($design_option) && $_SERVER['HTTP_HOST'] == HERO_URL && strpos($_SERVER['REQUEST_URI'], 'dfos')): ?>
 									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img new-ui-switch-cls">
 										<span class="m-switch m-switch--outline m-switch--warning">
 											<label>
@@ -819,6 +824,13 @@ if(isset($user_role) && $user_role == 1){
 										</a>
 									</li>
 									<?php endif; ?>
+									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" id="annHeaderItem">
+										<a href="javascript:void(0)" class="m-nav__link header-ann-btn" id="annHeaderToggle" title="Announcements">
+											<span class="header-home-btn__wrap">
+												<i class="la la-bullhorn"></i>
+											</span>
+										</a>
+									</li>
 									<?php if((isset($design_option) && $design_option) || $selected_theme == 2) { ?>
 									<!-- <li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" style="<?=$user_role == 1 ? 'display:none' : ''?>">
 										<a href="javascript:void(0)" class="m-nav__link">

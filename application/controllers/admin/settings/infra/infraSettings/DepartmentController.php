@@ -84,15 +84,19 @@ class DepartmentController extends CI_Controller {
         
         $insertData = $_POST;
 
+        unset($insertData['csrf_token']);
+        unset($insertData['ci_csrf_token']);
+
 // echo "<pre>";print_r($insertData);exit();
 
         if(isset($_POST['area_owner'])){
             $insertData['area_owner'] = implode(',', $_POST['area_owner']);
         }
         unset($insertData['site_id']);
-        if(isset($insertData['csrf_token'])){
-            unset($insertData['csrf_token']);
-        }
+        // if(isset($insertData['csrf_token'])){
+        //     unset($insertData['csrf_token']);
+        // }
+        unset($insertData['ci_csrf_token']);
         $insertData['user_id'] = $user_id_login;
         $array_arg_check = array("table"=>"departments","fieldname"=>"department_name","id"=>$_POST['department_name'],"fieldname2"=>"plant_id","id2"=>$_POST['plant_id'],"fieldnotequal"=>"department_id","fieldnotid"=>isset($_POST['department_id']) ? $_POST['department_id'] : null);
         $already = $this->Sitefunction->checkAlreadyExitsName($array_arg_check);

@@ -259,7 +259,7 @@ $this->load->view("layout/header");
                             <?php //if(!$workflowdata) : onsubmit="return validat();"?>
                             <form class="m-form m-form--fit m-form--label-align-right" id="ifBlockForm" method="post" action="<?=site_url();?>admin/formviaform/workflow/ifblock/store">
 
-                                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 
                                 <input type="hidden" name="id" value="<?=isset($id) ? $id : '';?>">
                                 <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id?>">
@@ -363,67 +363,7 @@ $this->load->view("layout/header");
                         <div>
                             <button class="btn btn-primary" id="DelAuditBtn" onclick="deleteMultipleConditions()" name="Delete" style="margin-bottom: 5px;">Delete All</button>
                         </div>
-                        <!-- <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
-                            <thead>
-                                <tr>
-                                    <th><input type="checkbox" id="select_all" value=""/></th>
-                                    <th>Id</th>
-                                    <th>Unique Id</th>
-                                    <th>Question</th>
-                                    <th>Answer</th>
-                                    <th>Operator</th>
-                                    <th>Users</th>
-                                    <th class="text-center">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php 
-                                $id = 1;
-                                foreach ($workflowdata as $key => $value) { 
-                                foreach ($value as $val) { 
-                                ?>
-                                <tr>
-                                    <td><input type="checkbox" name="checked_id[]" class="checkbox" value="<?=$key++?>"/></td>
-                                    <td><?=$id++;?></td>
-                                    <td><?=$key;?></td>
-                                    <td><?=$val->question_name;?></td>
-                                    <td><?=$val->answer_value;?></td>
-                                    <td><?=$val->operator;?></td>
-                                    <td>
-                                        <div class="col-md-11">
-                                            <div class="username_div" id="username_<?=$id;?>">
-                                                <?=$val->assigned_user;?>
-                                            </div>
-                                            <div class="select-users" id="select_user_<?=$id;?>" style="display: none;" >
-                                                <form id="form_<?=$id;?>" action="<?=site_url();?>admin/formviaform/workflow/ifblock/save_user" method="post">
-                                                    <input type="hidden" name="ifb_id" value="<?=$val->id?>">
-                                                    <select class="form-control m-select2 select_user" name="if_block_users[]" style="width: 100% !important;" multiple>
-                                                        <option value="">---Select Users---</option>
-                                                        <?php 
-                                                        foreach ($assigned_users as $keyUser => $valueUser) { ?>
-                                                            <option value="<?=$valueUser->user_id;?>" <?= in_array($valueUser->user_id,explode(",",$val->if_block_users)) ? "selected":""?>><?=$valueUser->firstname.' '.$valueUser->lastname;?> (<?=$valueUser->email;?>)</option>
-                                                        <?php } ?>
-                                                    </select>
-                                                </form>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-1 float-right edit_div">
-                                            <button type="btn" class="edit_user1 edit_btn <?php if(!($val->if_block_users)) { ?>mt-18<?php }?>" onclick="editUsers(<?=$id;?>)" data-id="<?=$id;?>" title="Edit if block user(s)"><i class="fa fa-edit deleteIcon edit_user_i_<?=$id;?>"></i></button>
-                                        </div>
-                                    </td>
-                                    <td class="text-center">
-                                        <a title="Delete Record" href="<?=site_url();?>admin/formviaform/ifBlockflow/delete/<?=$key;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
-                                    </td>
-                                </tr>
-                                <?php 
-                                } 
-                                ?>
-                                <tr style="background-color: black;"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-                                <?php 
-                                } 
-                                ?>
-                            </tbody>
-                        </table> -->
+                        <?php //@mitesh@19092026#IfBlockListMemory - removed dead duplicate table PHP (HTML-commented but still executed; caused OOM) ?>
                         <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                             <thead>
                                 <tr>
@@ -457,15 +397,15 @@ $this->load->view("layout/header");
                                             </div>
                                             <div class="select-users" id="select_user_<?=$id;?>" style="display: none;" >
                                                 <form id="form_<?=$id;?>" action="<?=site_url();?>admin/formviaform/workflow/ifblock/save_user" method="post">
+                                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                                     <input type="hidden" name="ifb_id" value="<?=$val->id?>">
-                                                    <select class="form-control m-select2 select_user" name="if_block_users[]" style="width: 100% !important;" multiple>
+                                                    <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id?>">
+                                                    <input type="hidden" name="connector_id" value="<?=$connector_id;?>">
+                                                    <input type="hidden" name="iconclick" value="<?=$iconclick?>">
+                                                    <input type="hidden" name="next_connector_id" value="<?=$next_connector_id;?>">
+                                                    <select class="form-control m-select2 select_user" name="if_block_users[]" style="width: 100% !important;" multiple data-selected="<?= htmlspecialchars((string) ($val->if_block_users ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
                                                         <option value="">---Select Users---</option>
-                                                        <?php 
-                                                        foreach ($assigned_users as $keyUser => $valueUser) { ?>
-                                                            <option value="<?=$valueUser->user_id;?>" <?= in_array($valueUser->user_id, explode(",", $val->if_block_users)) ? "selected" : "" ?>>
-                                                                <?=$valueUser->firstname . ' ' . $valueUser->lastname;?> (<?=$valueUser->email;?>)
-                                                            </option>
-                                                        <?php } ?>
+                                                        <?php //@mitesh@19092026#IfBlockListMemory - options filled on edit to avoid OOM (994 rows x 817 users) ?>
                                                     </select>
                                                 </form>
                                             </div>
@@ -537,6 +477,34 @@ $this->load->view("layout/header");
 <?php } ?>
 
 <script type="text/javascript">
+    //@mitesh@19092026#IfBlockListMemory - user options once; populate per-row select only on edit
+    var ifBlockAssignableUsers = <?= json_encode(array_map(function ($u) {
+        return array(
+            'id' => (string) $u->user_id,
+            'text' => $u->firstname . ' ' . $u->lastname . ' (' . $u->email . ')',
+        );
+    }, !empty($assigned_users) ? $assigned_users : array())); ?>;
+
+    function populateIfBlockUserSelect($select) {
+        if (!$select || !$select.length || $select.data('options-loaded')) {
+            return;
+        }
+        var selectedIds = String($select.attr('data-selected') || '').split(',');
+        var selectedMap = {};
+        for (var i = 0; i < selectedIds.length; i++) {
+            var sid = $.trim(selectedIds[i]);
+            if (sid !== '') {
+                selectedMap[sid] = true;
+            }
+        }
+        for (var j = 0; j < ifBlockAssignableUsers.length; j++) {
+            var user = ifBlockAssignableUsers[j];
+            var opt = new Option(user.text, user.id, false, !!selectedMap[user.id]);
+            $select.append(opt);
+        }
+        $select.data('options-loaded', true);
+    }
+
     $(function(){
         $('#questionId1').select2({
             placeholder:"Select Question"
@@ -544,35 +512,10 @@ $this->load->view("layout/header");
         $('#user1').select2({
             placeholder:"Select Users"
         });
-        $('.select_user').select2({
-            placeholder:"Select Users"
-        });
+        // Do not init .select_user on all rows at once (OOM / slow). Init on edit only.
         $('#questionId2').select2({
             placeholder:"Select Question"
         });
-
-        /*
-        //Not in use
-        $(".edit_user").click(function(){
-            //Work on current clicked button event
-            var userDivId = $(this).data('id');
-            if($(this).find("i").hasClass("fa-save")) {
-                $("#form_"+userDivId).submit();
-            }
-            else {
-                //On click of button revert the previous clicked button
-                $(".username_div").show();
-                $(".select-users").hide();
-                $(".edit_user").attr("title","Edit if block user(s)");
-                $(".edit_user").not($(this)).find("i").removeClass("fa-save").addClass("fa-edit");
-            
-                $("#username_"+userDivId).hide();
-                $("#select_user_"+userDivId).show();
-                $(this).attr("title","Click here to Update");
-                $(this).find("i").removeClass("fa-edit").addClass("fa-save");
-            }
-        });
-        */
     });
 
     function editUsers(data_id)
@@ -581,7 +524,12 @@ $this->load->view("layout/header");
         //Work on current clicked button event
         var userDivId = data_id;
         if($(".edit_user_i_"+data_id).hasClass("fa-save")) {
-            $("#form_"+userDivId).submit();
+            var $saveForm = $("#form_"+userDivId);
+            if (typeof window.getCsrfHash === 'function') {
+                var csrfName = '<?= $this->security->get_csrf_token_name(); ?>';
+                $saveForm.find('input[name="' + csrfName + '"]').val(window.getCsrfHash());
+            }
+            $saveForm.submit();
         }
         else {
             //On click of button revert the previous clicked button
@@ -591,16 +539,19 @@ $this->load->view("layout/header");
                 $('.select_user').select2('destroy');
             }
 
-            $('.select_user').select2({
-                placeholder:"Select Users"
-            });
             $(".username_div").show();
             $(".select-users").hide();
             $(".edit_user").attr("title","Edit if block user(s)");
             $(".edit_user_i_"+data_id).removeClass("fa-save").addClass("fa-edit");
         
+            var $rowSelect = $("#select_user_"+userDivId).find('select.select_user');
+            populateIfBlockUserSelect($rowSelect);
+
             $("#username_"+userDivId).hide();
             $("#select_user_"+userDivId).show();
+            $rowSelect.select2({
+                placeholder:"Select Users"
+            });
             $(".edit_user_i_"+data_id).attr("title","Click here to Update");
             $(".edit_user_i_"+data_id).removeClass("fa-edit").addClass("fa-save");
         }
@@ -629,6 +580,10 @@ $this->load->view("layout/header");
     });
 
     $('#ifBlockForm').on('submit',function() {
+        if (typeof window.getCsrfHash === 'function') {
+            var csrfName = '<?= $this->security->get_csrf_token_name(); ?>';
+            $(this).find('input[name="' + csrfName + '"]').val(window.getCsrfHash());
+        }
         var selectValues = [];
         $('select[name="question_id[]"]').each(function() {
             var val1= $(this).val();

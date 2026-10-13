@@ -59,7 +59,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/mpm/shiftUpdate/csv/store" enctype="multipart/form-data">
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     
                     <div class="m-portlet__body">
                             

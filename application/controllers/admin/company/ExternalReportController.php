@@ -117,6 +117,15 @@ class ExternalReportController extends CI_Controller
         //$is_display_in_new_tab = isset($_POST['is_display_in_new_tab']) ? 1 : 0;
         $is_display_in_new_tab = $this->input->post("is_display_in_new_tab");//@kiran@24092024#boldreportindfos
 
+        if (trim((string) $report_title) === '' || trim((string) $report_url) === '') {
+            $this->session->set_flashdata('error', 'please complete all fields.');
+            $redirectUrl = 'admin/external/report/add?module_id=' . $module_id;
+            if ($report_id) {
+                $redirectUrl .= '&report_id=' . $report_id;
+            }
+            redirect($redirectUrl);
+        }
+
         $existing_report = $this->db->get_where('tbl_external_reports', array('report_title' => $report_title, 'module_id' => $module_id))->row();
 
         // A report with the same title and company ID already exists

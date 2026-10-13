@@ -25,6 +25,9 @@ class ChangePreviewController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['main_form_data'] = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id" => $fvf_main_form_id),"fvf_main_form_name")[0] ?? "";
 
@@ -55,6 +58,9 @@ class ChangePreviewController extends CI_Controller
         
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
+        
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($mainForm_id);
 
         $redirect = $this->input->get('redirect'); //Back button url;
         $data['section_data'] = $this->Sitefunction->fetchData("form_via_form_main_sections",array("fvf_section_id"=>$section_id),"fvf_section_name")[0] ?? "";
@@ -89,6 +95,10 @@ class ChangePreviewController extends CI_Controller
     {
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($mainForm_id);
+
         $redirect = $this->input->get('redirect'); //Back button url;
         $data['section_data'] = $this->Sitefunction->fetchData("form_via_form_main_sections",array("fvf_section_id"=>$section_id),"fvf_section_name,fvf_section_id")[0] ?? "";
         
@@ -140,7 +150,12 @@ class ChangePreviewController extends CI_Controller
         {
             $this->session->set_flashdata('success', 'Something went wrong! Please try again');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        $formId = (int) $this->input->post('fvf_main_form_id');
+        $sectionId = (int) $this->input->post('fvf_section_id');
+        $fallback = ($formId > 0 && $sectionId > 0)
+            ? 'admin/formviaform/main/field/customized-ui/' . $sectionId . '/' . $formId
+            : 'admin/formviaform/gui/flow';
+        redirect_back($fallback);
     }
 
     function clearAllUiOptions($sectionId)
@@ -153,7 +168,11 @@ class ChangePreviewController extends CI_Controller
         $updateData['customized_question_ui_value'] = "";
         $this->Sitefunction->updateForMainFieldsData("form_via_form_main_fields", "fvf_section_id", $sectionId, $updateData);
         $this->session->set_flashdata('success', 'Custom Questoin UI Changed Cleared Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        $formId = (int) $this->input->get('fvf_main_form_id');
+        $fallback = ($formId > 0)
+            ? 'admin/formviaform/main/field/customized-ui/' . (int) $sectionId . '/' . $formId
+            : 'admin/formviaform/gui/flow';
+        redirect_back($fallback);
     }
 }
 

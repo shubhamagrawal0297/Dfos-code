@@ -5,7 +5,7 @@
 </style>
 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/schedule/store" id="schedule_edit_form">
 
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id;?>">
     <input type="hidden" name="id" value="<?=$edit_data->fvf_schedule_id;?>">
     <input type="hidden" name="is_ajax_edit" value="1">
@@ -17,7 +17,7 @@
                    <label style="width:100%;text-align: left;" class="form-label"><strong>Id : </strong><?=$edit_data->fvf_schedule_id;?></label>
                     <label style="width:100%;text-align: left;" class="form-label"><strong>Frequency : </strong><?=$edit_data->fvf_schedule_frequency;?></label>
                     <?php if($edit_data->fvf_schedule_frequency == 'Custom'):?>
-                    <label style="width:100%;text-align: left;" class="form-label"><strong>Frequency Days: </strong><?=$edit_data->fvf_schedule_frequency_days;?></label>
+                    <label style="width:100%;text-align: left;" class="form-label"><strong>Frequency Days: </strong><?= htmlspecialchars((string)$edit_data->fvf_schedule_frequency_days, ENT_QUOTES, 'UTF-8'); ?></label>
                     <?php endif;?>
                     <label style="width:100%;text-align: left;" class="form-label"><strong>Start-date : </strong><?=$edit_data->fvf_schedule_startdate;?></label>
                     <label style="width:100%;text-align: left;" class="form-label"><strong>End-date : </strong><?=$edit_data->fvf_schedule_enddate;?></label>

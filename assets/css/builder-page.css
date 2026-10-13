@@ -1,0 +1,220 @@
+.data-api-builder-page {
+    --dab-primary: #5570F1;
+    --dab-primary-soft: #F4F6FF;
+    --dab-border: #E8EAEF;
+    --dab-text: #45464E;
+    --dab-muted: #8B8D97;
+    --dab-surface: #FAFBFC;
+    --dab-radius: 12px;
+}
+.data-api-builder-page .data-api-form-card,
+.data-api-builder-page .data-api-list-card {
+    border: 1px solid var(--dab-border);
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+    overflow: hidden;
+}
+.data-api-builder-page .data-api-portlet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--dab-border);
+    background: #fff;
+}
+.data-api-builder-page .data-api-portlet-head__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--dab-text);
+    line-height: 1.3;
+}
+.data-api-builder-page .data-api-portlet-head__subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--dab-muted);
+    font-weight: 400;
+}
+.data-api-builder-page .data-api-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.data-api-builder-page .data-api-doc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff !important;
+    background: linear-gradient(135deg, #34bfa3 0%, #2da890 100%);
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(52, 191, 163, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.data-api-builder-page .data-api-doc-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(52, 191, 163, 0.4);
+    color: #fff !important;
+    text-decoration: none;
+}
+.data-api-builder-page .data-api-form-body {
+    padding: 24px 28px 8px;
+    background: #fff;
+}
+.data-api-builder-page .data-api-section {
+    background: var(--dab-surface);
+    border: 1px solid var(--dab-border);
+    border-radius: var(--dab-radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+}
+.data-api-builder-page .data-api-section__title {
+    margin: 0 0 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dab-muted);
+}
+.data-api-builder-page .data-api-section__hint {
+    margin: -10px 0 16px;
+    font-size: 13px;
+    color: var(--dab-muted);
+    line-height: 1.45;
+}
+.data-api-builder-page .form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dab-text);
+    margin-bottom: 8px;
+}
+.data-api-builder-page .form-control.m-input,
+.data-api-builder-page select.form-control.m-input {
+    min-height: 44px;
+    border: 1px solid var(--dab-border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--dab-text);
+    background: #fff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.data-api-builder-page .form-control.m-input:focus,
+.data-api-builder-page select.form-control.m-input:focus {
+    border-color: var(--dab-primary);
+    box-shadow: 0 0 0 3px rgba(85, 112, 241, 0.12);
+}
+.data-api-builder-page .form-control.m-input:disabled {
+    background: #F3F4F6;
+    color: #6B7280;
+}
+.data-api-builder-page textarea.form-control.m-input {
+    min-height: auto;
+    resize: vertical;
+}
+.data-api-builder-page #editor {
+    border: 1px solid var(--dab-border);
+    border-radius: var(--dab-radius);
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.data-api-builder-page .data-api-form-footer {
+    padding: 20px 28px;
+    background: #F8F9FC;
+    border-top: 1px solid var(--dab-border);
+}
+.data-api-builder-page .data-api-form-footer .btn-success {
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-weight: 600;
+    min-height: 44px;
+}
+.data-api-builder-page .data-api-form-footer .btn-secondary {
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-weight: 500;
+    min-height: 44px;
+    background: #fff;
+    border: 1px solid var(--dab-border);
+    color: var(--dab-text);
+}
+.data-api-builder-page .data-api-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.data-api-builder-page .data-api-list-card {
+    margin-top: 24px;
+}
+.data-api-builder-page .data-api-list-card .m-portlet__body {
+    padding: 0 28px 24px;
+}
+.data-api-builder-page #sample_1 {
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--dab-border) !important;
+    border-radius: var(--dab-radius);
+    overflow: hidden;
+}
+.data-api-builder-page #sample_1 thead tr th {
+    background: #F8F9FC !important;
+    color: var(--dab-text) !important;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 14px 16px !important;
+    border-bottom: 1px solid var(--dab-border) !important;
+}
+.data-api-builder-page #sample_1 tbody td {
+    padding: 14px 16px !important;
+    vertical-align: middle !important;
+    color: var(--dab-text);
+    font-size: 14px;
+    border-color: var(--dab-border) !important;
+}
+.data-api-builder-page #sample_1 tbody tr:hover td {
+    background: #FAFBFF;
+}
+.data-api-builder-page .select2-container {
+    width: 100% !important;
+}
+.data-api-builder-page .select2-container--default .select2-selection--single {
+    min-height: 44px;
+    border: 1px solid var(--dab-border);
+    border-radius: 10px;
+    padding: 6px 8px;
+    background: #fff;
+}
+.data-api-builder-page .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 30px;
+    color: var(--dab-text);
+    padding-left: 6px;
+}
+.data-api-builder-page .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 42px;
+}
+.data-api-builder-page .select2-container--default.select2-container--focus .select2-selection--single,
+.data-api-builder-page .select2-container--default.select2-container--open .select2-selection--single {
+    border-color: var(--dab-primary);
+    box-shadow: 0 0 0 3px rgba(85, 112, 241, 0.12);
+}
+.data-api-builder-page .copy-api-url-btn {
+    white-space: nowrap;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 13px;
+    padding: 7px 14px;
+    background: #fff;
+    border: 1px solid var(--dab-border);
+    color: var(--dab-text);
+}
+.data-api-builder-page .copy-api-url-btn:hover {
+    background: var(--dab-surface);
+    border-color: #C8CBD3;
+}

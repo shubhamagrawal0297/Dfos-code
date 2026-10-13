@@ -34,7 +34,7 @@
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" id="site_form" method="post" action="<?=site_url();?>admin/site/insert">
-
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <?php if(isset($site_id)) { ?>
                         <input type="hidden" name="site_id" value="<?=$site_id;?>">
                     <?php } ?>

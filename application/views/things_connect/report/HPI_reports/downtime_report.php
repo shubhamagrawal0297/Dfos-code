@@ -289,6 +289,7 @@
                 </button>
             </div>
 			<form action="<?=site_url('admin/things_connect/ThingsConnectReportController/multidowntimeStore');?>" method="post">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             	<div class="modal-body">
 					<label><strong>Total Downtime : <span id="downtimeCount"></span></strong></label>
 					<input type="hidden" name="machine_id[]" id="machine_id_new" value="">

@@ -7,7 +7,9 @@ Task : Popup view for section setting
 		z-index: 1050 !important;
 	}
 </style>
+<?php $is_main_section_with_sub_sections = !empty($has_sub_sections); ?>
 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="sectionSettingForm" action="<?= site_url(); ?>admin/formviaform/main/field/store/section-setting" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="section_id" value="<?= $section->fvf_section_id; ?>">
     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
     <div class="m-portlet__body">
@@ -20,6 +22,7 @@ Task : Popup view for section setting
 					<input class="form-control m-input sectionName" type="text" value="<?= $section->fvf_section_name ?>" name="section_name" required="" placeholder="Section Name*">
 				</div>
 			</div>
+            <?php if (!$is_main_section_with_sub_sections) { ?>
             <div class="col-md-6">
 				<div class="form-group">
 					<label class="form-label">Section Tags</label>
@@ -39,7 +42,18 @@ Task : Popup view for section setting
 					</select>
 				</div>
 			</div>
+            <?php } else { ?>
+            <!-- //@kiran@15042025#universal_tag_id  -->
+            <div class="col-md-6">
+				<div class="form-group">
+					<label class="form-label"> Universal Tag Id  </label>
+					<input class="form-control m-input" type="number" value="<?=$section->universal_tag_id;?>" name="universal_tag_id" placeholder="Enter Universal Tag Id">
+				</div>
+			</div>
+            <!-- end -->
+            <?php } ?>
         </div>
+        <?php if (!$is_main_section_with_sub_sections) { ?>
         <!-- @maulik@25092024 - ##sectionTags -->
         <div class="row">
             <div class="col-md-6">
@@ -178,6 +192,7 @@ Task : Popup view for section setting
 				</div>
             </div>
         </div>
+        <?php } ?>
         <!-- end -->
     </div>
     <?php if($allowQuestionCreation) { ?>
@@ -225,31 +240,41 @@ Task : Popup view for section setting
             }
         });
 
-        $('.section_users').select2({
-            placeholder: "Select Users",
-            //dropdownParent: $('#sectionSettingsModal'),
-        }).next().show();
+        <?php if (!$is_main_section_with_sub_sections) { ?>
+        if ($('.section_users').length) {
+            $('.section_users').select2({
+                placeholder: "Select Users",
+                //dropdownParent: $('#sectionSettingsModal'),
+            }).next().show();
+        }
 
         // @maulik@25092024 - ##sectionTags
-        $('.section_tags').select2({
-            placeholder: "Select Tags",
-            //dropdownParent: $('#sectionSettingsModal'),
-        }).next().show();
+        if ($('.section_tags').length) {
+            $('.section_tags').select2({
+                placeholder: "Select Tags",
+                //dropdownParent: $('#sectionSettingsModal'),
+            }).next().show();
+        }
+        <?php } ?>
     });
 
+    <?php if (!$is_main_section_with_sub_sections) { ?>
     //@kiran@10042025#sectionAnswerReferenceRequired
-    $('#sectionlist_required').select2({
-        placeholder:"Select Section"
-    }).next().show();
-    $("#sectionlist_required").on('change',function(e){
-        $(".answer_referenceaudit_check").hide();
-        if($(this).val() && $(this).val() != '0'){
-            $(".answer_referenceaudit_check").show();
-        }
-        if ($(this).val() == '0') {
-            $(".answer_referenceaudit_check input[type='checkbox']").prop('checked', false);
-        }
-    }).trigger('change');
+    if ($('#sectionlist_required').length) {
+        $('#sectionlist_required').select2({
+            placeholder:"Select Section"
+        }).next().show();
+        $("#sectionlist_required").on('change',function(e){
+            $(".answer_referenceaudit_check").hide();
+            if($(this).val() && $(this).val() != '0'){
+                $(".answer_referenceaudit_check").show();
+            }
+            if ($(this).val() == '0') {
+                $(".answer_referenceaudit_check input[type='checkbox']").prop('checked', false);
+            }
+        }).trigger('change');
+    }
+    <?php } ?>
     //end@kiran
 
 </script>

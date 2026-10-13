@@ -387,6 +387,106 @@ switch ($edit_data->user_role) {
         cursor: not-allowed;
     }
 
+    /* @kiran@24072026#mobileOtpLogin - Mobile + country code on edit profile */
+    .profile-mobile-input-row {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    /* @kiran@27072026#mobileOtpLogin - Custom country picker with flags in dropdown */
+    .profile-country-code-control {
+        position: relative;
+        flex: 0 0 auto;
+        height: 44px;
+        box-sizing: border-box;
+    }
+
+    .profile-country-code-trigger {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 100%;
+        min-width: 96px;
+        border: 1.5px solid #d3dbe5;
+        border-radius: 8px;
+        padding: 0 8px 0 10px;
+        background-color: #ffffff;
+        box-sizing: border-box;
+        cursor: pointer;
+        font-size: 14px;
+        color: #181c32;
+        font-family: inherit;
+    }
+
+    .profile-country-flag-img,
+    .profile-country-code-control .country-flag-img {
+        width: 22px;
+        height: 16px;
+        object-fit: cover;
+        border-radius: 2px;
+        flex-shrink: 0;
+        display: block;
+    }
+
+    .profile-country-code-control .country-code-text {
+        line-height: 1;
+    }
+
+    .profile-country-code-control .country-code-chevron {
+        width: 0;
+        height: 0;
+        margin-left: 2px;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid #6b7280;
+        flex-shrink: 0;
+    }
+
+    .profile-country-code-control .country-code-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        z-index: 40;
+        min-width: 100%;
+        margin: 0;
+        padding: 4px 0;
+        list-style: none;
+        background: #ffffff;
+        border: 1.5px solid #d3dbe5;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    .profile-country-code-control .country-code-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #181c32;
+        white-space: nowrap;
+    }
+
+    .profile-country-code-control .country-code-option:hover,
+    .profile-country-code-control .country-code-option.is-selected {
+        background: rgba(0, 45, 132, 0.08);
+    }
+
+    .profile-country-code-trigger:focus,
+    .profile-country-code-control.is-open .profile-country-code-trigger,
+    .profile-mobile-input-row .profile-form-input:focus {
+        border-color: #002d84;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 45, 132, 0.1);
+    }
+
+    .profile-mobile-input-row .profile-form-input {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
     .email-field-wrapper {
         position: relative;
         width: 100%;
@@ -403,6 +503,28 @@ switch ($edit_data->user_role) {
         display: flex;
         align-items: center;
         justify-content: center;
+    }
+
+    .mobile-verified-label-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .mobile-verified-label-icon {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: #16a34a;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    .mobile-verified-label-icon svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
     }
 
     .email-helper-text {
@@ -874,6 +996,70 @@ switch ($edit_data->user_role) {
                         </div>
                         <p class="email-helper-text">Contact your IT administrator to change your corporate email.</p>
                     </div>
+
+                    <!-- //@kiran@24072026#mobileOtpLogin - Optional mobile number + country code -->
+                    <div class="form-group mb-2 mt-4">
+                        <label class="profile-form-label mobile-verified-label-wrap" for="profile-mobile-number">
+                            Mobile number
+                            <?php if (!empty($is_mobile_verified)): ?>
+                                <span class="mobile-verified-label-icon" title="Verified via mobile OTP login">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                    </svg>
+                                    Verified
+                                </span>
+                            <?php else: ?>
+                                <span style="font-weight:400;color:#98a2b3;">(optional)</span>
+                            <?php endif; ?>
+                        </label>
+                        <?php
+                            $profileCountryCode = !empty($edit_data->country_code) ? $edit_data->country_code : '';
+                            $profileMobileNumber = !empty($edit_data->mobile_number) ? $edit_data->mobile_number : '';
+                            $profileMobileVerified = !empty($is_mobile_verified);
+                        ?>
+                        <?php if ($profileMobileVerified): ?>
+                            <input type="hidden" name="country_code" value="<?= htmlspecialchars($profileCountryCode !== '' ? $profileCountryCode : '+91', ENT_QUOTES, 'UTF-8'); ?>">
+                            <input type="hidden" name="mobile_number" value="<?= htmlspecialchars($profileMobileNumber, ENT_QUOTES, 'UTF-8'); ?>">
+                            <input
+                                class="profile-form-input profile-form-input-disabled"
+                                type="text"
+                                id="profile-mobile-number"
+                                value="<?= htmlspecialchars($masked_mobile ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                readonly
+                                disabled
+                                title="Verified mobile number" />
+                            <p class="email-helper-text">Verified via mobile OTP login and cannot be changed.</p>
+                        <?php else: ?>
+                        <div class="profile-mobile-input-row">
+                            <div class="country-code-picker profile-country-code-control" id="profile-country-picker">
+                                <input type="hidden" name="country_code" id="profile-country-code" value="<?= htmlspecialchars($profileCountryCode, ENT_QUOTES, 'UTF-8'); ?>" />
+                                <button type="button" class="country-code-trigger profile-country-code-trigger" aria-label="Country code" aria-haspopup="listbox" aria-expanded="false" disabled>
+                                    <img
+                                        class="profile-country-flag-img"
+                                        id="profile-country-flag"
+                                        alt=""
+                                        width="22"
+                                        height="16"
+                                        style="visibility:hidden" />
+                                    <span class="country-code-text"><?= htmlspecialchars($profileCountryCode, ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <span class="country-code-chevron" aria-hidden="true"></span>
+                                </button>
+                                <ul class="country-code-menu" role="listbox" hidden></ul>
+                            </div>
+                            <input
+                                class="profile-form-input"
+                                type="tel"
+                                id="profile-mobile-number"
+                                name="mobile_number"
+                                value="<?= htmlspecialchars($profileMobileNumber, ENT_QUOTES, 'UTF-8'); ?>"
+                                placeholder="10-digit mobile number"
+                                inputmode="numeric"
+                                autocomplete="tel-national"
+                                maxlength="15" />
+                        </div>
+                        <p class="email-helper-text">Used for mobile OTP login.</p>
+                        <?php endif; ?>
+                    </div>
                 </div>
 
                 <!-- Form Bottom Actions -->
@@ -905,7 +1091,7 @@ switch ($edit_data->user_role) {
                 </svg>
             </button>
         </div>
-        <form action="<?=site_url();?>admin/user/change-password-store" method="post" id="modalChangePasswordForm" novalidate>
+        <form action="<?=site_url();?>admin/user-new/change-password-store" method="post" id="modalChangePasswordForm" novalidate>
             <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             <?php if(isset($user_id)) { ?>
                 <input type="hidden" name="user_id" value="<?=$this->Sitefunction->encrypt($user_id);?>">
@@ -972,6 +1158,7 @@ switch ($edit_data->user_role) {
 
 <?php $this->load->view("layout/footer");?>
 
+<?php $this->load->view('login/partials/country_code_picker_script'); ?>
 <script type="text/javascript">
 function togglePasswordVisibility(inputId) {
     var input = $('#' + inputId);
@@ -1068,5 +1255,44 @@ $(document).ready(function() {
             closePasswordModal();
         }
     });
+
+    //@kiran@24072026#mobileOtpLogin - Custom country picker + digit-only mobile on edit profile
+    (function () {
+        var selectEl = document.getElementById('profile-country-code');
+        var mobileInput = document.getElementById('profile-mobile-number');
+        if (!selectEl) {
+            return;
+        }
+
+        var selectedValue = <?= json_encode(!empty($edit_data->country_code) ? $edit_data->country_code : ''); ?>;
+        var siteUrl = <?= json_encode(site_url()); ?>;
+
+        function applyMaxLength(code) {
+            if (!mobileInput) {
+                return;
+            }
+            mobileInput.maxLength = (code === '+91') ? 10 : 15;
+            mobileInput.placeholder = (code === '+91') ? '10-digit mobile number' : 'Mobile number';
+        }
+
+        applyMaxLength(selectEl.value || selectedValue);
+
+        if (window.DfosCountryCodePicker) {
+            window.DfosCountryCodePicker.init({
+                root: '#profile-country-picker',
+                selected: selectedValue || '',
+                apiUrl: siteUrl + 'api/v1/auth/otp/country-codes',
+                onChange: function (code) {
+                    applyMaxLength(code);
+                }
+            });
+        }
+
+        if (mobileInput) {
+            mobileInput.addEventListener('input', function () {
+                mobileInput.value = mobileInput.value.replace(/\D/g, '');
+            });
+        }
+    })();
 });
 </script>

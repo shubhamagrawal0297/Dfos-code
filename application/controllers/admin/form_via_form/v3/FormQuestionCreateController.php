@@ -40,15 +40,24 @@ class FormQuestionCreateController extends CI_Controller {
     
     public function create_question($form_id,$section_id){
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($form_id);
+
         $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status,is_section_wise_audit,is_section_show");
         if(!$formData){
             show_error('Form not found', 404);
             die;
         }
-        $sectionData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_sections", array("fvf_section_id" => $section_id, "fvf_main_form_id" => $form_id), "fvf_section_name,fvf_section_id");
+        $sectionData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_sections", array("fvf_section_id" => $section_id, "fvf_main_form_id" => $form_id), "fvf_section_name,fvf_section_id,parent_section_id,is_sub_section");
         if(!$sectionData){
             show_error('Section not found', 404);
             die;
+        }
+
+        //@mitesh@06072026#sub_section - Back URL: sub-section questions return to parent sub-section list via sections.parent_section_id join lookup
+        $sections_back_url = site_url('admin/formviaform/main/field/sections/' . $form_id);
+        if (!empty($sectionData->parent_section_id)) {
+            $sections_back_url = site_url('admin/formviaform/main/field/sections/' . $form_id . '/' . (int) $sectionData->parent_section_id);
         }
         
         $questions = $this->getQuestions($form_id,$section_id);
@@ -66,6 +75,7 @@ class FormQuestionCreateController extends CI_Controller {
         $data['section_id'] = $section_id;
         $data['formData'] = $formData;
         $data['sectionData'] = $sectionData;
+        $data['sections_back_url'] = $sections_back_url;
         $data['existing_questions'] = $questions;
         $data['allowQuestionCreation'] = $allowQuestionCreation;
         $this->load->view('form_via_form/main/new/v3/question_create_v3',$data);
@@ -405,8 +415,10 @@ class FormQuestionCreateController extends CI_Controller {
             return;
         }
         
-        // Validate module access if needed
-        // $this->UrlAccessModel->validateModuleAccess();
+        $qnData = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $question_id), "fvf_main_form_id,fvf_main_field_id,fvf_main_field_name,fvf_main_field_type")[0] ?? "";
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($qnData->fvf_main_form_id);
         
         $deleteUp = ["deleted_at" => CURRENT_DATETIME];
         
@@ -432,7 +444,7 @@ class FormQuestionCreateController extends CI_Controller {
                     "table_name" => "form_via_form_main_fields",
                     "table_id" => $question_id,
                     "log_type" => 'fvf_question_delete',
-                    "existing_entry" => null
+                    "existing_entry" => json_encode($qnData)
                 ];
                 $this->ActivityLogModel->log_activity($logData);
                 
@@ -458,11 +470,17 @@ class FormQuestionCreateController extends CI_Controller {
 
         // Map of new_field_id => source_field_id for clone rows
         $clone_source_ids = $this->input->post('clone_source_id') ?: [];
+        //@kiran@01102026 - Do not show success when no questions were saved
+        if (!is_array($field_ids)) {
+            $field_ids = [];
+        }
+        $savedQuestionCount = 0;
 
         foreach ($field_ids as $index => $field_id) {
 
             $sanitized_question = str_replace(array('-->', '<--'), '', trim($names[$index]));
             if(!$sanitized_question)continue;
+            $savedQuestionCount++;
             
             if (strpos($field_id, 'new_') === 0) {
                 $ques_data = array(
@@ -577,8 +595,10 @@ class FormQuestionCreateController extends CI_Controller {
             }
         }
 
-        $this->session->set_flashdata('success', 'Questions created Successfully');
-        redirect($_SERVER['HTTP_REFERER']);
+        if ($savedQuestionCount > 0) {
+            $this->session->set_flashdata('success', 'Questions created Successfully');
+        }
+        redirect_back('admin/formviaform/main/field/section-details/' . (int) $form_id . '/' . (int) $section_id);
     }
 
     /* ----------------------------------- Clone helper --------------------------------*/
@@ -688,6 +708,8 @@ class FormQuestionCreateController extends CI_Controller {
         $ans_option_values = $this->input->post('ans_option_value');
         $is_notok_flags = $this->input->post('is_notok_flag');
         $is_option_remark_required = $this->input->post('is_option_remark_required');
+        //@mitesh@11082026#AttachmentAtOptionLevel - Capture option-level attachment required flag from settings modal (same pattern as is_option_remark_required)
+        $is_option_attachment_required = $this->input->post('is_option_attachment_required');
         $enable_color_code_flags = $this->input->post('enable_color_code_flag');
         $is_color_flags = $this->input->post('is_color_flag');
         $removed_option_ids = $this->input->post('removed_option_ids');
@@ -757,6 +779,8 @@ class FormQuestionCreateController extends CI_Controller {
                     'fvf_main_field_type' => $answer_type,
                     'is_notok_flag' => isset($is_notok_flags[$option_id]) ? 1 : 0,
                     'is_option_remark_required' => isset($is_option_remark_required[$option_id]) ? 1 : 0,
+                    //@mitesh@11082026#AttachmentAtOptionLevel - Persist option-level attachment required so audit can show attachment for selected option
+                    'is_option_attachment_required' => isset($is_option_attachment_required[$option_id]) ? 1 : 0,
                     'enable_color_code_flag' => isset($enable_color_code_flags[$option_id]) ? 1 : 0,
                     'is_color_flag' => isset($is_color_flags[$option_id]) ? $is_color_flags[$option_id] : '#000000',
                     'next_section_id' => $is_conditional_section_qn == 1 ? (isset($next_section_ids[$option_id]) ? $next_section_ids[$option_id] : null) : null,
@@ -857,6 +881,30 @@ class FormQuestionCreateController extends CI_Controller {
         
         return true;
     }
+
+    //@kiran@30092026 - Minimum greater than maximum must not be saved
+    private function rangeBoundIsBlank($value)
+    {
+        return $value === '' || $value === null;
+    }
+
+    private function rejectMinGreaterThanMax($min, $max, $message, $blankAsZero)
+    {
+        if ($blankAsZero !== true && ($this->rangeBoundIsBlank($min) || $this->rangeBoundIsBlank($max))) {
+            return false;
+        }
+        $savedMin = $this->rangeBoundIsBlank($min) ? 0 : (float) $min;
+        $savedMax = $this->rangeBoundIsBlank($max) ? 0 : (float) $max;
+        if ($savedMin <= $savedMax) {
+            return false;
+        }
+        echo json_encode([
+            'success' => false,
+            'message' => $message
+        ]);
+        return true;
+    }
+
     private function saveRangeFieldOptions($field_id, $answer_type){
         //Number
         $number_min_range = $this->input->post('number_min_range');
@@ -924,6 +972,10 @@ class FormQuestionCreateController extends CI_Controller {
         $type_setting_value = $this->input->post('type_setting_value');
         
         if($answer_type == 'Number'):
+            //@kiran@30092026 - Minimum number greater than maximum number must not be saved
+            if ($this->rejectMinGreaterThanMax($number_min_range, $number_max_range, 'Minimum number cannot be greater than maximum number.', true)) {
+                return;
+            }
             $updateQnData = [
                 'number_min_range' => $number_min_range !=='' ? $number_min_range : 0,
                 'number_max_range' => $number_max_range !=='' ? $number_max_range : 0,
@@ -934,6 +986,10 @@ class FormQuestionCreateController extends CI_Controller {
         endif;
 
         if($answer_type == 'Scoring'):
+            //@kiran@30092026 - Minimum score greater than maximum score must not be saved
+            if ($this->rejectMinGreaterThanMax($scoring_min_range, $scoring_max_range, 'Minimum score cannot be greater than maximum score.', true)) {
+                return;
+            }
             $updateQnData = [
                 'scoring_min_range' => $scoring_min_range !=='' ? $scoring_min_range : 0,
                 'scoring_max_range' => $scoring_max_range !=='' ? $scoring_max_range : 0,
@@ -942,6 +998,10 @@ class FormQuestionCreateController extends CI_Controller {
         endif;
 
         if($answer_type == 'Bluetooth'):
+            //@kiran@30092026 - Minimum value greater than maximum value must not be saved
+            if ($this->rejectMinGreaterThanMax($bluetooth_min_range, $bluetooth_max_range, 'Minimum value cannot be greater than maximum value.', false)) {
+                return;
+            }
             $updateQnData = [
                 'number_min_range' => $bluetooth_min_range !=='' ? $bluetooth_min_range : NULL,
                 'number_max_range' => $bluetooth_max_range !=='' ? $bluetooth_max_range : NULL,

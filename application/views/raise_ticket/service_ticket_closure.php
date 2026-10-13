@@ -5,6 +5,7 @@
 </style>
 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="ticketClosureForm" action="<?=site_url();?>admin/TicketController/closeTicket" enctype="multipart/form-data" novalidate>
     <input type="hidden" name="ticket_id" value="<?=$ticket_data->id?>">
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
     <div class="m-portlet__body">
         <div class="row">
             <div class="col-md-12">

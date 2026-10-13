@@ -4,7 +4,7 @@
   }
 </style>
 <form class="m-form m-form--fit" method="post" action="<?=site_url();?>admin/digital-twin-new/bot-add-store" id="bot_insert_form" novalidate>
-  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
   <input type="hidden" id="bot_id_id" name="bot_id" value="<?=$bot_data->bot_id ?? '';?>">
   <div class="m-portlet__body">
     <label class="error-message" style="color:red;display:none;"></label>

@@ -901,7 +901,7 @@ class OPDDashboardController extends CI_Controller
                             // $already = $this->CommonConnectionModel->checkAlreadyInserted("users",'email',addslashes($data[2]),"company_id",$company_id);
                         	$already = "";
                             if($already ==''){
-                                $password = $this->Sitefunction->encrypt(addslashes($data[5]));
+                                $password = $this->Sitefunction->hashPassword(addslashes($data[5]));
                                 $insert_user = array(
                                     "department_id"=>addslashes($data[0]),
                                     "employee_id_no"=>addslashes($data[1]),

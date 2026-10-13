@@ -288,4 +288,83 @@ class AmberProductionApiController extends REST_Controller
 
         return true;
     }
+    // @Nilesh@08092026## - api for amber production runs
+    public function productionRunsNew_get()
+    {
+        if (!$this->isAuthorized()) {
+            return;
+        }
+
+        try {
+            $plantScopes = $this->resolvePlantScopes();
+            if ($plantScopes === false) {
+                return;
+            }
+
+            $scopeParam = strtolower(trim((string) $this->input->get('scope')));
+            $start      = trim((string) $this->input->get('start'));
+            $end        = trim((string) $this->input->get('end'));
+            $isActive   = ($scopeParam === 'active') || ($start === '' && $end === '');
+
+            if (!$isActive && ($start === '' || $end === '')) {
+                return $this->response([
+                    'status'  => 'error',
+                    'message' => 'Historical runs require start and end (Asia/Kolkata Y-m-d H:i:s or ISO 8601), or use scope=active',
+                    'Root'    => [],
+                ], 400);
+            }
+
+            $limit = (int) $this->input->get('limit');
+            if ($limit < 1) {
+                $limit = (int) ($this->productionConfig['cursor_default_limit'] ?? 1000);
+            }
+            $maxLimit = (int) ($this->productionConfig['cursor_max_limit'] ?? 10000);
+            if ($limit > $maxLimit) {
+                $limit = $maxLimit;
+            }
+
+            $this->load->model('AmberIotProductionModel');
+
+            $cursor = $this->AmberIotProductionModel->decodeCursor($this->input->get('cursor'));
+            if ($cursor === null) {
+                return $this->response([
+                    'status'  => 'error',
+                    'message' => 'Invalid cursor',
+                    'Root'    => [],
+                ], 400);
+            }
+
+            $root = $this->AmberIotProductionModel->getProductionRuns([
+                'plant_scopes'      => $plantScopes,
+                'is_active'         => $isActive,
+                'start'             => $isActive ? null : $start,
+                'end'               => $isActive ? null : $end,
+                'machine_group_id'  => $this->input->get('machine_group_id'),
+                'status'            => $this->input->get('status'),
+                'limit'             => $limit,
+                'offset'            => $cursor,
+            ]);
+
+            if (empty($root['runs'])) {
+                return $this->response([
+                    'status'  => 'error',
+                    'message' => 'No record found',
+                    'Root'    => $root,
+                ], 200);
+            }
+
+            return $this->response([
+                'status'  => 'success',
+                'message' => 'Production runs fetched successfully',
+                'Root'    => $root,
+            ], 200);
+        } catch (Throwable $e) {
+            return $this->response([
+                'status'  => 'error',
+                'message' => 'An unexpected error occurred: ' . $e->getMessage(),
+                'Root'    => [],
+            ], 500);
+        }
+    }
+    // end
 }

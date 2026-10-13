@@ -19,7 +19,7 @@
                 <?php $this->load->view("layout/flash_messages"); ?>
                 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/main/checksheet-gallery-store" enctype="multipart/form-data">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?=$checksheet_data->fvf_main_form_id;?>">
                     <div class="m-portlet__body row" style="padding: 10px 0 0;">
                         <div class="form-group m-form__group col-md-6">

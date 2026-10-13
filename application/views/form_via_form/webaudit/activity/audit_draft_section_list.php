@@ -134,6 +134,9 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 							if($fvf_schedule_id)://@kiran@25012024
 								$url .= "&fvf_schedule_id=".$fvf_schedule_id;
 							endif;
+							if(!empty($fvf_schedule_interval_id)): //@mitesh@05102026#ScheduleVsNormalAudit
+								$url .= "&fvf_schedule_interval_id=".$fvf_schedule_interval_id;
+							endif;
 							//vipin@11Apr2024
 							if(!empty($redirect)):
 								$url .= "&redirect=".$redirect;

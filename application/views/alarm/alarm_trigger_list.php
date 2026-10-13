@@ -147,7 +147,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
             </div>
             <form name="closureForm" method="post" action="<?= site_url(); ?>admin/alarms/alarm/AlarmController/alarmClosure" enctype="multipart/form-data">
 
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="id" id="notification_id" value="">
                 <div class="modal-body">

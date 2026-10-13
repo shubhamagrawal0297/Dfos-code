@@ -39,7 +39,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
             <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/location/additionalinfo/store" method="post" enctype="multipart/form-data">
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="location_id" value="<?=$location_data->location_id;?>">
                 <input type="hidden" name="screen" value="<?=$_GET['screen'] ? $_GET['screen'] : "";?>">
                 <input type="hidden" name="resource_qrcode" value="<?=$location_data->resource_qrcode;?>">

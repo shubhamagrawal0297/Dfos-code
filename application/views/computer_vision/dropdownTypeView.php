@@ -1,5 +1,5 @@
 <form name="limitForm" method="post" action="<?=site_url();?>admin/computervision/ComputerVisionController/tagClassificationManualFieldDropdown">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
     <input type="hidden" name="tag_id" value="<?=$value->tag_id;?>">
     <div class="m-portlet__body">

@@ -22,10 +22,19 @@
                 $statusClass = $data->process_cate_auditcolor == '' 
                     ? ($data->audit_workflow_status == '2' ? 'completed' : 'pending') 
                     : '';
+                //@mitesh@21092026#ShowUiNumberInActivity
+                $activityFormDisplayName = activity_form_display_name($data->fvf_main_form_name, $data);
                 ?>
-                <a href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank" title="<?=htmlspecialchars($data->fvf_main_form_name, ENT_QUOTES, 'UTF-8')?>">
-                    <span class="tbl-form-name-text"><b class="<?= $statusClass ?>"><?=$data->fvf_main_form_name?></b></span>
+                <a href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank" title="<?=htmlspecialchars($activityFormDisplayName, ENT_QUOTES, 'UTF-8')?>">
+                    <span class="tbl-form-name-text"><b class="<?= $statusClass ?>"><?=htmlspecialchars($activityFormDisplayName, ENT_QUOTES, 'UTF-8')?></b></span>
                 </a>
+            </td>
+            <td class="td-status">
+                <?php $isWorkflowCompleted = (string) $data->audit_workflow_status === '2'; ?>
+                <span class="tbl-status-badge <?= $isWorkflowCompleted ? 'badge-completed' : 'badge-pending' ?>">
+                    <span class="tbl-status-dot"></span>
+                    <?= $isWorkflowCompleted ? 'Completed' : 'Pending' ?>
+                </span>
             </td>
             <td>
                 <?=$data->fvf_main_audit_id?>

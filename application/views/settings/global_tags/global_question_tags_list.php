@@ -20,7 +20,7 @@
         <div class="m-portlet__body">
             <!--begin::Form-->
             <form class="m-form m-form--fit m-form--label-align-right" id="que_tag_form" method="post" action="<?= site_url(); ?>admin/global/question/tag/store">
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <?php if (isset($global_tag_id)) { ?>
                     <input type="hidden" name="global_tag_id" value="<?= $global_tag_id; ?>">

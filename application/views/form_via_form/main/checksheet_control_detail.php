@@ -134,7 +134,7 @@ if ($mainform_data->is_secondary == '1') {
                 </div>
             </div>
             <div class="m-portlet__body p-4">
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                 <!-- <div class="col-12 row " style="<?= $display; ?>">
                     <div class="form-group m-form__group pt-4 col-md-12">
@@ -253,6 +253,23 @@ if ($mainform_data->is_secondary == '1') {
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
+
+                    <!-- //@mitesh@06072026#sub_section - Shown when Enable Section Wise Audit + Is Section Show are on; gates sub-section feature per form -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 <?= ($mainform_data->is_section_wise_audit == '1' && $mainform_data->is_section_show == '1') ? 'd-flex' : ''; ?> is_enable_sub_section"
+                        style="display: <?= ($mainform_data->is_section_wise_audit == '1' && $mainform_data->is_section_show == '1') ? 'block' : 'none'; ?>;">
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" name="enable_sub_section" id="enable_sub_section"
+                                    <?= !empty($mainform_data->enable_sub_section) && $mainform_data->enable_sub_section == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Enable Sub Section</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to add sub section inside main section">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <!-- end@mitesh@06072026#sub_section -->
 
                     <!-- //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode) -->
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 <?= $mainform_data->is_section_show == '1' ? 'd-flex' : 'none'; ?> is_checksheet_offline"
@@ -666,6 +683,21 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
                     <!-- end@kiran -->
 
+                    <!-- //@mitesh@21092026#ShowUiNumberInActivity -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning ">
+                            <label>
+                                <input type="checkbox" name="show_ui_number_in_activity" <?= isset($mainform_data->show_ui_number_in_activity) && $mainform_data->show_ui_number_in_activity == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Show UI Number in Activity</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="When enabled, the checksheet Unique Number (UI No from Manage Control) is shown next to the form name on Activity list and Activity detail screens as Form name (UI Number).">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <!-- end@mitesh@21092026#ShowUiNumberInActivity -->
+
                     <!-- //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user -->
                     <?php if($mainform_data->is_secondary == 1):?>
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -695,6 +727,21 @@ if ($mainform_data->is_secondary == '1') {
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
+
+                    <!-- //@mitesh@05052026#PreviewMandatoryFlag -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning ">
+                            <label>
+                                <input type="checkbox" name="is_preview_mandatory" <?= $mainform_data->is_preview_mandatory == '1' ? 'checked' : ''; ?>>
+                                <span></span> 
+                            </label>
+                        </span>
+                        <span class="switch-label">Enforce Preview Before Final Audit Submit</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="Enforce preview if user is submitting the final section">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <!-- //end@mitesh@05052026#PreviewMandatoryFlag -->
                     <!--@Nilesh@29052026##show RNC & NA button base on Question count flag  -->
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex"  >
                         <span class="m-switch m-switch--outline m-switch--warning">
@@ -782,6 +829,7 @@ if ($mainform_data->is_secondary == '1') {
                 </div>
                 <div class="m-portlet__body">
                     <form method="post" action="<?= site_url(); ?>admin/formviaform/process-categorization/checksheet-level-store">
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                         <div class="m-portlet__body p-4">
                             <div class="p-2 process-fdiv">
                                 <table class="table table-bordered resourceTbl" style="width:100%;">
@@ -869,7 +917,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/question/assign">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <div class="row">
@@ -937,7 +985,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/hidden-question/assign">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <div class="row">
@@ -1003,7 +1051,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url('admin/form_via_form/FormViaFormMainQuestionController/checksheetSubmissionAdd'); ?>">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <!-- <div class="col-md-12"> -->
@@ -1069,7 +1117,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/imagequestion/assign">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body pb-0">
                         <div class="row">
@@ -1124,7 +1172,7 @@ if ($mainform_data->is_secondary == '1') {
 
         <!-- <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <div class="col-12 row">
@@ -1170,7 +1218,7 @@ if ($mainform_data->is_secondary == '1') {
                 <div class="row">
                     <div class="col-md-4 pr-0" style="border-right: 1px solid lightgrey;">
                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncusers/store">
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <div class="m-portlet__body">
                                 <div class="row">
@@ -1213,7 +1261,7 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
                     <div class="col-md-4 pl-0 pr-0" style="border-right: 1px solid lightgrey;">
                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncapprovers/store">
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <div class="m-portlet__body">
                                 <div class="row">
@@ -1266,7 +1314,7 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
                     <div class="col-md-4 pl-0">
                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncform/store">
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                             <div class="m-portlet__body pb-2">
                                 <div class="row">
@@ -1322,7 +1370,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
             <div class="m-portlet__body">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/global-tag-store">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body" style="padding-left: 30px;padding-right: 30px;padding-top: 22px;padding-bottom: 36px;">
                         <div class="row">
@@ -1711,6 +1759,17 @@ if ($mainform_data->is_secondary == '1') {
         }
     }
 
+    //@mitesh@06072026#sub_section - Show/hide Enable Sub Section toggle when both section-wise audit and section show are on
+    function toggleEnableSubSectionVisibility() {
+        if ($("#is_section_wise_audit").is(":checked") && $("#is_section_show").is(":checked")) {
+            $(".is_enable_sub_section").css("display", "block");
+            $(".is_enable_sub_section").addClass("d-flex");
+        } else {
+            $(".is_enable_sub_section").css("display", "none");
+            $(".is_enable_sub_section").removeClass("d-flex");
+        }
+    }
+
     $(document).on("change", "#is_section_wise_audit", function() {
 
         if ($(this).is(":checked")) {
@@ -1724,6 +1783,8 @@ if ($mainform_data->is_secondary == '1') {
             $(".is_checksheet_offline").css("display", "none");
             $(".is_checksheet_offline").removeClass("d-flex");
         }
+
+        toggleEnableSubSectionVisibility(); //@mitesh@06072026#sub_section
     });
 
     //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
@@ -1735,6 +1796,8 @@ if ($mainform_data->is_secondary == '1') {
             $(".is_checksheet_offline").css("display", "none");
             $(".is_checksheet_offline").removeClass("d-flex");
         }
+
+        toggleEnableSubSectionVisibility(); //@mitesh@06072026#sub_section
     });
     //end@kiran
 

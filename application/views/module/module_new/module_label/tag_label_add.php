@@ -212,7 +212,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addBooleanTag');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">

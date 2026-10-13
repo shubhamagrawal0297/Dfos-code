@@ -21,7 +21,7 @@ class FormViaFormGuiController extends CI_Controller
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
-        $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+        $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'] ?? null;
     }
 
     public function formViaFormGuiFlow()
@@ -101,7 +101,7 @@ class FormViaFormGuiController extends CI_Controller
         } else {
             $this->session->set_flashdata('error', 'Please complete all fields.');
         }
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        $this->redirectBackToGuiFlow($fvf_main_form_id, 'refresh');
     }
 
     public function updateNotificationUser()
@@ -123,7 +123,7 @@ class FormViaFormGuiController extends CI_Controller
         } else {
             $this->session->set_flashdata('error', 'Please complete all fields.');
         }
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        $this->redirectBackToGuiFlow($fvf_main_form_id, 'refresh');
     }
 
     public function form_flow_create_new_10032023()
@@ -178,8 +178,12 @@ class FormViaFormGuiController extends CI_Controller
     {
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
-        
+
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id,'create');
+
         $totalCountLists = $this->FormViaFormMainModel->formViaFormMainListCount(array("company_id" => $this->company_id, "module_id" => $this->module_id));
         if (!$fvf_main_form_id) {
 
@@ -188,7 +192,7 @@ class FormViaFormGuiController extends CI_Controller
 
                 $msg = "Maximum workflow creation limit exceeded.";
                 $this->session->set_flashdata('error', $msg);
-                redirect($_SERVER['HTTP_REFERER'], 'refresh');
+                redirect_back('admin/formviaform/gui/flow', 'refresh');
             }
         }
 
@@ -423,7 +427,7 @@ class FormViaFormGuiController extends CI_Controller
         // echo '<pre>';print_r($_REQUEST);exit;
         $this->db->trans_start();
         $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
-        $flowdata = $this->input->post("flowdata");
+        $flowdata = $this->input->post("flowdata", FALSE);
         // $module_id_new = $this->input->post("module_id");
         $module_id_new = $this->module_id;
         clearstatcache();
@@ -436,6 +440,13 @@ class FormViaFormGuiController extends CI_Controller
             exit();
         endif;
         //End@kiran
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess(0,'create');
+
+        if (empty($_POST['main_node']) || !is_array($_POST['main_node'])) {
+            $this->echoFlowyCommitError('Please add a main form and fill the required details before committing.');
+        }
 
         foreach ($_POST['main_node'] as $key => $value) {
             //checking main form assign user
@@ -512,21 +523,20 @@ class FormViaFormGuiController extends CI_Controller
             $is_section_wise_audit = $_REQUEST['is_section_wise_audit'];
 
             $is_ncclose_mandatory = $_REQUEST['is_ncclose_mandatory'];
-            $secondary_form = $_REQUEST['secondary_form_name'][$key];
+            $secondary_form = $_REQUEST['secondary_form_name'][$key] ?? null;
             // @maulik@09092024 backscreen navigation issue
             $backScreen = $_REQUEST['backScreen'];
             // end@maulik
-            //@kiran@05022024-main-form-name required
-            if (!$fvf_main_form_name) {
-                $this->session->set_flashdata('error', 'Checksheet name required');
-                redirect($_SERVER['HTTP_REFERER']);
-            }
-
             //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
             //$fvf_main_form_name = str_replace("'", " ", $fvf_main_form_name);
 
             //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
-            $fvf_main_form_name = str_replace(array("'", '"'), ' ', $fvf_main_form_name);
+            $fvf_main_form_name = trim(str_replace(array("'", '"'), ' ', (string) $fvf_main_form_name));
+
+            //@kiran@05022024-main-form-name required
+            if ($fvf_main_form_name === '') {
+                $this->echoFlowyCommitError('Checksheet name required');
+            }
 
             //$arr = $_REQUEST['node'];
             //$subFormKey = array_filter ($arr, 'sub_form');
@@ -860,8 +870,7 @@ class FormViaFormGuiController extends CI_Controller
                         
                         // @Maulik 14-05-24 checking for main form and secondary form name can;t be the same
                         if($fvf_main_form_name === $secondaryFormName){
-                            $this->session->set_flashdata('error',  'Main form and secondary form name should be different.');
-                            redirect($_SERVER['HTTP_REFERER'], 'refresh');
+                            $this->echoFlowyCommitError('Main form and secondary form name should be different.');
                         }
 
                         //@kiran@07112025 - Bug - QA - When we are using form name which includes single quote / double quotes, in this case workflow is getting crashed
@@ -1223,6 +1232,7 @@ class FormViaFormGuiController extends CI_Controller
             // echo $url_txt = site_url() . 'admin/formviaform/gui/flow/create/new?fvf_main_form_id=' . $inserted_id;
             // @maulik@09092024 - pass back screen value in url
             // echo $url_txt = site_url() . 'admin/formviaform/gui/flow/create/new?fvf_main_form_id=' . $inserted_id . '&screen='.$backScreen;
+            $this->session->set_flashdata('success', 'Workflow saved successfully.');
             echo $url_txt = site_url() . 'admin/formviaform/gui/flow/create/new?fvf_main_form_id=' . $inserted_id . '&screen=' . (!empty($backScreen) ? $backScreen : 'workflow_list');
 
             //$insert_data['assigned_users'] = $assigned_users ? implode(',', $assigned_users) : "";
@@ -1318,8 +1328,7 @@ class FormViaFormGuiController extends CI_Controller
                     $already = $this->Sitefunction->checkAlreadyExitsName($array_arg_check);
 
                     if ($already != '') {
-                        $this->session->set_flashdata('error', 'Name is already exits subform. ' . $array_arg_check['fvf_sub_form_name']);
-                        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+                        $this->echoFlowyCommitError('Name is already exits subform. ' . $array_arg_check['fvf_sub_form_name']);
                     }
 
                     //$sub_form_update_dataArray['order_sequence'] = $this->FormViaFormSubModel->getOrderSequenceNumberSubForm($inserted_id);
@@ -1384,8 +1393,7 @@ class FormViaFormGuiController extends CI_Controller
                     $already = $this->Sitefunction->checkAlreadyExitsName($array_arg_check);
 
                     if ($already != '') {
-                        $this->session->set_flashdata('error', 'Name is already exits.');
-                        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+                        $this->echoFlowyCommitError('Name is already exits.');
                     }
                     $sub_form_dataArray['order_sequence'] = $this->FormViaFormSubModel->getOrderSequenceNumberSubForm($inserted_id);
 
@@ -1818,7 +1826,7 @@ class FormViaFormGuiController extends CI_Controller
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $dataArray);
             $this->session->set_flashdata('success', 'Updated Successfully.');
         }
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        $this->redirectBackToGuiFlow($fvf_main_form_id, 'refresh');
     }
 
     public function formViaFormMainRemoveNode()
@@ -2079,7 +2087,7 @@ class FormViaFormGuiController extends CI_Controller
             $statusData = array("cronjob_ncremainder_time" => $cronjob_ncremainder_time);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $statusData);
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        $this->redirectBackToGuiFlow($fvf_main_form_id);
     }
 
     public function subformStatusAction()
@@ -2317,7 +2325,7 @@ class FormViaFormGuiController extends CI_Controller
 
         if (!$fvf_main_form_id) {
             $this->session->set_flashdata('error', 'Form-Id Can not be blank. Please try again.');
-            redirect($_SERVER['HTTP_REFERER']);
+            $this->redirectBackToGuiFlow();
         }
 
         /* @kiran Already check Form number unique disabled 10-04-2023*/
@@ -2333,7 +2341,7 @@ class FormViaFormGuiController extends CI_Controller
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $statusData);
 
         $this->session->set_flashdata('success', 'Unique Number updated.');
-        redirect($_SERVER['HTTP_REFERER']);
+        $this->redirectBackToGuiFlow($fvf_main_form_id);
     }
 
     public function fun_detail()
@@ -2470,7 +2478,7 @@ class FormViaFormGuiController extends CI_Controller
         // end@mitesh@08052026#AuditScreenSettings
 
         if (!$fvf_main_form_id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            $this->redirectBackToGuiFlow();
         }
 
         // @mitesh@08052026#AuditScreenSettings
@@ -2485,7 +2493,7 @@ class FormViaFormGuiController extends CI_Controller
         );
 
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_data);
-        redirect($_SERVER['HTTP_REFERER']);
+        $this->redirectBackToGuiFlow($fvf_main_form_id);
     }
 
     // @maulik@27012025 ## is_allow_share_report
@@ -2781,4 +2789,38 @@ class FormViaFormGuiController extends CI_Controller
             WHERE fvf_main_form_id =" . $secFormId);
     }
     //end@mitesh@25052026#FlowyChanges
+
+    private function echoFlowyCommitError($message)
+    {
+        echo 'flowy_error::' . $message;
+        exit();
+    }
+
+    private function redirectBackToGuiFlow($fvf_main_form_id = null, $method = 'auto')
+    {
+        redirect_back($this->buildGuiFlowFallback($fvf_main_form_id), $method);
+    }
+
+    private function buildGuiFlowFallback($fvf_main_form_id = null)
+    {
+        $formId = (int) $fvf_main_form_id;
+        if ($formId <= 0) {
+            return 'admin/formviaform/gui/flow';
+        }
+
+        $path = 'admin/formviaform/gui/flow-new/view-controls/' . $formId;
+        $screen = $this->input->post('screen') ?: $this->input->get('screen');
+        $referenceId = $this->input->post('reference_form_id') ?: $this->input->get('reference_form_id');
+        $query = array();
+        if (!empty($screen)) {
+            $query['screen'] = $screen;
+        }
+        if (!empty($referenceId)) {
+            $query['reference_form_id'] = $referenceId;
+        }
+        if (empty($query)) {
+            return $path;
+        }
+        return $path . '?' . http_build_query($query);
+    }
 }

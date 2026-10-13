@@ -720,7 +720,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                         <table id="sample_1" class="nclist_datatable table-bordered display nowrap" style="width:100%">
                             <thead>
                                 <tr>
-                                    <th></th>
+                                    <th><input type="checkbox" name="" class="selectAllCheckbox" id="selectAll"> All</th>
                                     <?php if ($listItem && $listItem->resource_name !== NULL && $listItem->resource_name !== '') { ?>
                                         <th><?= $listItem->resource_label ?></th>
                                     <?php } ?>
@@ -728,7 +728,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                         <th><?= $listItem->sku_label ?></th>
                                     <?php } ?>
                                     <th><?= $dynamic_labels->app_question ?></th>
-                                    <?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '' && $listItem && $listItem->answer !== '') { ?>
+                                    <?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
                                         <th><?= $dynamic_labels->app_answer ?></th>
                                     <?php } ?>
                                     <?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
@@ -751,6 +751,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                     $statusText = '';
                                     $backgroundColor = '';
 
+                                    $rejection_remark = ""; //@mitesh@06042026#RejectRemarkForNCAudit
                                     if ($data->process_cate_auditcolor != "") {
                                         $backgroundColor = $data->process_cate_auditcolor;
                                     } else {
@@ -758,8 +759,13 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                             $statusText = 'Pending';
                                             $backgroundColor = '#ffc107';
                                         } elseif ($data->task_status == 2) {
-                                            $statusText = 'Completed';
-                                            $backgroundColor = '#28a745';
+                                            if ($_SERVER['HTTP_HOST'] == HERO_URL) {
+                                                $statusText = 'Submitted';
+                                                $backgroundColor = '#90ee90';
+                                            } else {
+                                                $statusText = 'Completed';
+                                                $backgroundColor = '#28a745';
+                                            }
                                         }
                                     }
 
@@ -794,6 +800,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                     if ($data->is_remark_checked == 3) {
                                         $approveStatus = 'Reject';
                                         $approveStatusbackgroundColor = '#f4516c';
+                                        $rejection_remark = $data->rejection_remark ?? ''; //@mitesh@06042026#RejectRemarkForNCAudit
                                     }
 
                                     $closureStatusTextColor = ttm_nc_status_text_color($backgroundColor);
@@ -822,7 +829,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                             ?>
                                             <a href="<?= $redirectUrl; ?>"><?= $data->question_name ?></a>
                                         </td>
-                                        <?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '' && $listItem && $listItem->answer !== '') { ?>
+                                        <?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== '') { ?>
                                             <td class="td-answer"><?= $data->answer ?></td>
                                         <?php } ?>
                                         <?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
@@ -842,6 +849,10 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                         </td>
                                         <td class="td-status">
                                             <span class="btn btn-status ttm-nc-status-pill" style="background-color: <?= $approveStatusbackgroundColor; ?>; color: <?= $approveStatusTextColor; ?>;"><?= $approveStatus; ?></span>
+                                            <?php if ($rejection_remark != "") { //@mitesh@06042026#RejectRemarkForNCAudit ?>
+                                                <br>
+                                                <small>Remark : <?= $rejection_remark; ?></small>
+                                            <?php } ?>
                                         </td>
                                     </tr>
                                 <?php $i++;
@@ -933,13 +944,41 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
 
 <script>
     function checkBox() {
-        var checkedCount = $('.rowCheckbox:checked').length;
-        if (checkedCount > 0) {
-            $('#approvalButton').show();
+        //@bhavesh-25022026 Code modificaation for showing approval button / select-all sync
+        if ($.fn.DataTable.isDataTable('#sample_1')) {
+            var visibleRows = $('#sample_1').DataTable().rows({ page: 'current' }).nodes();
+            var getCheckedBoxes = $(visibleRows).find('input.rowCheckbox').filter(':checked').length;
+            var visibleCheckboxes = $(visibleRows).find('input.rowCheckbox').length;
+
+            if (visibleCheckboxes === 0) {
+                $('#selectAll').hide();
+            } else {
+                $('#selectAll').show();
+            }
+
+            if (getCheckedBoxes === 0) {
+                $('#approvalButton').hide();
+            } else {
+                $('#approvalButton').show();
+            }
+
+            var total = $('input.rowCheckbox', visibleRows).length;
+            var checked = $('input.rowCheckbox:checked', visibleRows).length;
+            $('#selectAll').prop('checked', total > 0 && total === checked);
         } else {
-            $('#approvalButton').hide();
+            var checkedCount = $('.rowCheckbox:checked').length;
+            if (checkedCount > 0) {
+                $('#approvalButton').show();
+            } else {
+                $('#approvalButton').hide();
+            }
         }
     }
+
+    $('#selectAll').click(function() {
+        $('.rowCheckbox').prop('checked', this.checked);
+        checkBox();
+    });
 
     function wrapNcAuditDetailDataTableFooter(tableSelector) {
         var $wrapper = $(tableSelector).closest('.dataTables_wrapper');

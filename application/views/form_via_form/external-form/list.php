@@ -17,6 +17,7 @@ $this->load->view("layout/header");
         </div>
         <div class="m-portlet__body">
             <form action="<?= site_url(); ?>admin/formviaform/mainform/external-form-store" method="post">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="form_id" value="<?= $form_id; ?>">
                 <input type="hidden" name="remove_ids" id="remove_ids" value="">
                 <div class="m-portlet__body">

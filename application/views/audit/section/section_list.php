@@ -23,7 +23,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/section/insert">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <?php if(isset($section_id)) { ?>
                         <input type="hidden" name="section_id" value="<?=$section_id;?>">
                     <?php } ?>

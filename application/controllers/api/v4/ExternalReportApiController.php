@@ -40,6 +40,7 @@ class ExternalReportApiController extends REST_Controller
             $this->db->where("company_id", $decodedToken->company_id);
             $this->db->where("module_id !=", 0);
             $this->db->where("module_id", $input['module_id']);
+            $this->db->where("deleted_at", "0000-00-00 00:00:00"); //@mitesh@01092026#HideSoftDeletedExternalReports
             $res = $this->db->get("tbl_external_reports");
             $external_reports = $res->result();
             

@@ -243,7 +243,7 @@
                                         <!-- Modal content -->
                                         <div class="modal-body">
                                             <form class="m-form m-form--fit m-form--label-align-right module-add-form" id="datanew" method="post" action="<?= site_url(); ?>admin/dashboard/module_add" enctype="multipart/form-data">
-                                                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                 <input type="hidden" name="company_id" value="<?= $company_id; ?>">
 
                                                 <div class="m-portlet__body">
@@ -520,7 +520,7 @@
                                 <!-- Modal content -->
                                 <div class="modal-body">
                                     <form class="m-form m-form--fit m-form--label-align-right module-add-form" id="datanew" method="post" action="<?= site_url(); ?>admin/dashboard/module_add" enctype="multipart/form-data">
-                                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                         <input type="hidden" name="company_id" value="<?= $company_id; ?>">
 
                                         <div class="m-portlet__body">
@@ -797,7 +797,7 @@
                                         <span class="close" style="margin-top: 0px;padding-right: 25px;padding-top: 9px;" data-dismiss="modal" aria-label="Close">&times;</span>
                                     </div>
                                     <div class="modal-body p-0">
-                                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                         <input type="hidden" name="company_id" value="<?= $company_id; ?>">
 
                                         <div class="m-portlet__body">

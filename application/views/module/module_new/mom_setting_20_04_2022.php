@@ -26,7 +26,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addMomLabel');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" id="module_id" name="module_id" value="<?=$module_id;?>">
                 <table id="sample_1" class="table-bordered display">
                     <thead>
@@ -88,7 +88,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
         <div class="m-portlet__body">
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addMomLabel');?>" >
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <table id="sample_2" class="table-bordered display">
                     <thead>

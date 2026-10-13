@@ -76,7 +76,7 @@
     }
 </style>
 <form action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/shiftTimeManagement');?>" method="post" id="submit_map">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="shift_id" value="<?=$shift_id;?>">
 
     <div class="m-portlet__body">

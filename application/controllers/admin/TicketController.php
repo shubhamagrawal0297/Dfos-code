@@ -52,19 +52,19 @@ class TicketController extends CI_Controller
         $onbehalf = $this->input->post('onbehalf');
         if(isset($onbehalf) && $onbehalf == 'other'){
             $insert_data['service_type'] = 'other';
-            $insert_data['user_id'] = $this->input->post('user_id');
-            $insert_data['user_name'] = $this->input->post('username');
+            $insert_data['user_id'] = $this->input->post('user_id') ? strip_tags($this->input->post('user_id')) : '';
+            $insert_data['user_name'] = $this->input->post('username') ? strip_tags($this->input->post('username')) : '';
             $insert_data['requester_id'] = $this->user_id;
         }else{
-            $insert_data['user_name'] = $this->input->post('name');
+            $insert_data['user_name'] = $this->input->post('name') ? strip_tags($this->input->post('name')) : '';
             $insert_data['user_id'] = $this->user_id;
             $insert_data['service_type'] = 'self';
         }
 
-        $insert_data['module_id'] = $this->input->post('module_id');
-        $insert_data['service_subject'] = $this->input->post('subject');
-        $insert_data['service_remark'] = $this->input->post('description');
-        $insert_data['contact_number'] = $this->input->post('contact_number');
+        $insert_data['module_id'] = $this->input->post('module_id') ? strip_tags($this->input->post('module_id')) : '';
+        $insert_data['service_subject'] = $this->input->post('subject') ? strip_tags($this->input->post('subject')) : '';
+        $insert_data['service_remark'] = $this->input->post('description') ? strip_tags($this->input->post('description')) : '';
+        $insert_data['contact_number'] = $this->input->post('contact_number') ? strip_tags($this->input->post('contact_number')) : '';
         // $insert_data['service_severity'] = $this->input->post('severity');
         // $insert_data['service_category'] = $this->input->post('category');
         $insert_data['insert_type'] = 'web';
@@ -77,12 +77,23 @@ class TicketController extends CI_Controller
             die();
         }
 
-        // Process multiple images
+        //@kiran@25022026#newvapt2026 - Application is vulnerable to Stored XSS via SVG Upload ## added mime type check for security
         $imagesArray = [];
+        $allowed_types = ['image/jpeg', 'image/png', 'image/webp'];
         if (isset($_FILES["service_images"]) && is_array($_FILES["service_images"]["tmp_name"])) {
             foreach ($_FILES["service_images"]["tmp_name"] as $index => $tmpName) {
                 if ($_FILES["service_images"]["error"][$index] == UPLOAD_ERR_OK) {
-                    $imagesArray["service_images[$index]"] = new CURLFile($tmpName, $_FILES["service_images"]["type"][$index], $_FILES["service_images"]["name"][$index]);
+                    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                    $mime = finfo_file($finfo, $tmpName);
+                    finfo_close($finfo);
+                    if (!in_array($mime, $allowed_types)) {
+                        continue;
+                    }
+                    $imagesArray["service_images[$index]"] = new CURLFile(
+                        $tmpName,
+                        $mime,
+                        basename($_FILES["service_images"]["name"][$index])
+                    );
                 }
             }
         }

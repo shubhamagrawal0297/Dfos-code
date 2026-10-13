@@ -175,7 +175,9 @@ class ScheduleReportController extends CI_Controller {
             $value->area_id = $value->area_id ? $value->area_id : "";
             $value->plant_id = $value->plant_id ? $value->plant_id : "";
 
-            $value->fvf_schedule_frequency = $value->fvf_schedule_frequency == 'Custom' ? $value->fvf_schedule_frequency." ( ".$value->fvf_schedule_frequency_days." Days)" : $value->fvf_schedule_frequency;
+            $frequencyDaysLabel = htmlspecialchars((string)$value->fvf_schedule_frequency_days, ENT_QUOTES, 'UTF-8');
+            $value->fvf_schedule_frequency_days = $frequencyDaysLabel;
+            $value->fvf_schedule_frequency = $value->fvf_schedule_frequency == 'Custom' ? $value->fvf_schedule_frequency." ( ".$frequencyDaysLabel." Days)" : $value->fvf_schedule_frequency;
 
             $data[] = $value;
         }

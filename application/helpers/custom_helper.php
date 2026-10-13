@@ -123,11 +123,28 @@ if (!function_exists('decode_audit_backbtn_value')) { //@mitesh@15072026#LongBac
      */
     function decode_audit_backbtn_value($backbtn) //@mitesh@15072026#LongBackUrlManagement
     {
+        $backbtn = trim((string) $backbtn); //@mitesh@26082026#ScheduleBackBtn - strip stray quotes from legacy schedule links
+        $backbtn = trim($backbtn, "'\""); //@mitesh@26082026#ScheduleBackBtn
+
         $decoded = base64_decode($backbtn, true); //@mitesh@15072026#LongBackUrlManagement
         if ($decoded === false || $decoded === '') { //@mitesh@15072026#LongBackUrlManagement
             return array('url' => $backbtn, 'encoded' => base64_encode($backbtn)); //@mitesh@15072026#LongBackUrlManagement
         }
         return array('url' => $decoded, 'encoded' => $backbtn); //@mitesh@15072026#LongBackUrlManagement
+    }
+}
+
+if (!function_exists('deny_direct_audit_unless_workflow_accepted')) {
+    //@mitesh@29092026#acceptedAuditGate - Block section/question pages when My Forms would hide the checksheet (not Accepted)
+    function deny_direct_audit_unless_workflow_accepted($form)
+    {
+        $CI = &get_instance();
+        $isOpenUrl = $CI->input->get('is_open_url') ? true : false;
+        if ($CI->FormViaFormMainModel->isDirectMyFormAuditAllowed($form, $isOpenUrl)) {
+            return;
+        }
+        $CI->session->set_flashdata('error', 'Unauthorized Access');
+        redirect(site_url() . 'admin/web/formviaform/main/formlist');
     }
 }
 
@@ -218,10 +235,10 @@ if (!function_exists('resolve_audit_backbtn')) { //@mitesh@15072026#LongBackUrlM
             if ($persist) { //@mitesh@15072026#LongBackUrlManagement
                 store_audit_back_url($backbtn); //@mitesh@15072026#LongBackUrlManagement - smart sticky origin (do not force-overwrite with section URLs)
             }
-            $decoded = base64_decode($backbtn, true); //@mitesh@15072026#LongBackUrlManagement
+            $parsed = decode_audit_backbtn_value($backbtn); //@mitesh@26082026#ScheduleBackBtn - same decode path as section list BACK
             return array( //@mitesh@15072026#LongBackUrlManagement
-                'encoded' => $backbtn, //@mitesh@15072026#LongBackUrlManagement
-                'url' => ($decoded !== false && $decoded !== '') ? $decoded : $backbtn, //@mitesh@15072026#LongBackUrlManagement
+                'encoded' => $parsed['encoded'], //@mitesh@15072026#LongBackUrlManagement
+                'url' => $parsed['url'], //@mitesh@15072026#LongBackUrlManagement
             );
         }
 
@@ -300,6 +317,65 @@ if (!function_exists('validate_password')) {
             return 'Make sure you use at least 10 characters.Your password should have at least one capital letter, one small letter, one special character (~`!@#$%^&*()-_+={}[]|\;:"<>,./?), and one numeric. ';
         }
         return true; // Password is valid
+    }
+}
+//@end
+
+//@kiran@27072026#mobileOtpLogin - Shared mobile validation by country dial code
+if (!function_exists('normalize_mobile_number')) {
+    /**
+     * Strip a mobile number down to digits only.
+     *
+     * @param string $mobile_number
+     * @return string
+     */
+    function normalize_mobile_number($mobile_number)
+    {
+        return preg_replace('/\D/', '', (string) $mobile_number);
+    }
+}
+
+if (!function_exists('validate_mobile_number')) {
+    /**
+     * Validate mobile number length based on country dial code.
+     * - +91 (or empty country code): exactly 10 digits
+     * - Other country codes: 6-15 digits
+     *
+     * @param string $country_code e.g. +91
+     * @param string $mobile_number Raw or digit-only mobile number
+     * @param array  $options {
+     *   @type bool $required Require a non-empty mobile number. Default false.
+     *   @type bool $require_country_code Require country code when mobile is present. Default false.
+     * }
+     * @return true|string Returns true if valid, or an error message if invalid.
+     */
+    function validate_mobile_number($country_code, $mobile_number, array $options = [])
+    {
+        $required = !empty($options['required']);
+        $requireCountryCode = !empty($options['require_country_code']);
+        $country_code = trim((string) $country_code);
+        $digits = normalize_mobile_number($mobile_number);
+
+        if ($digits === '') {
+            return $required ? 'Please enter a valid mobile number.' : true;
+        }
+
+        if ($requireCountryCode && $country_code === '') {
+            return 'Please select a country code for the mobile number.';
+        }
+
+        if ($country_code === '+91' || $country_code === '') {
+            if (strlen($digits) !== 10) {
+                return 'Please enter a valid 10-digit mobile number.';
+            }
+            return true;
+        }
+
+        if (strlen($digits) < 6 || strlen($digits) > 15) {
+            return 'Please enter a valid mobile number.';
+        }
+
+        return true;
     }
 }
 //@end
@@ -432,6 +508,14 @@ if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and ot
         {
             return true;
         }
+        //@mitesh@21092026 - Treat web.dfos.co/workspace as php-fpm request
+        if (
+            isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
+            && $_SERVER['HTTP_HOST'] === 'web.dfos.co'
+            && strpos($_SERVER['REQUEST_URI'], 'workspace') !== false
+        ) {
+            return true;
+        }
         return false;
     }
 }
@@ -471,6 +555,10 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
             {
                 $flag = true;
             }
+        }
+        else if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com' && strpos($_SERVER['REQUEST_URI'], 'hero_qa'))
+        {
+            $flag = true;
         }
         else if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
         {
@@ -531,6 +619,34 @@ if (!function_exists('canShowWorkspaceReassignUsersAction')) { //@mitesh@2606202
     }
 }
 
+if (!function_exists('external_bot_airflow_base_url')) {
+    function external_bot_airflow_base_url()
+    {
+        $host = '';
+        $hostPath = '';
+        if (function_exists('site_url')) {
+            $parts = parse_url(site_url());
+            $host = isset($parts['host']) ? strtolower((string) $parts['host']) : '';
+            $path = isset($parts['path']) ? (string) $parts['path'] : '';
+            $hostPath = rtrim($host . '/' . trim($path, '/'), '/');
+        }
+        if ($host === 'devn.dfos.co' || $host === 'dev.dfos.co' || $host === 'qa.dfos.co') {
+            return 'https://qabot.dfos.co:8080/';
+        }
+
+        $qaBases = array(
+            'web.dfos.co/workspace',
+        );
+        foreach ($qaBases as $base) {
+            if ($hostPath === $base || strpos($hostPath, $base . '/') === 0) {
+                return 'https://qabot.dfos.co:8080/';
+            }
+        }
+
+        return 'https://bot.dfos.co:8080/';
+    }
+}
+
 if (!function_exists('unauthorized_access')) { //@mitesh@26062026#ChangeUserButtonForWorkspaceOnly - Shared unauthorized handler
     function unauthorized_access($message = 'Unauthorized Access')
     {
@@ -547,18 +663,49 @@ if (!function_exists('unauthorized_access')) { //@mitesh@26062026#ChangeUserButt
     }
 }
 //@kiran@29012026#headernamechangephpfpm - Improvement - Headers parameter name to be changed for PHP FPM - Admin & API
+if (!function_exists('getNormalizedRequestHeaders')) {
+    //@mitesh@28092026#webDraftListApiVersion - Lowercase header map from getallheaders + $_SERVER HTTP_* (Apache may title-case; getallheaders can miss keys)
+    function getNormalizedRequestHeaders()
+    {
+        $headers = [];
+        if (function_exists('getallheaders')) {
+            $allHeaders = getallheaders();
+            if (is_array($allHeaders)) {
+                $headers = $allHeaders;
+            }
+        }
+
+        $normalized = [];
+        foreach ($headers as $key => $value) {
+            $normalized[strtolower((string) $key)] = $value;
+        }
+
+        foreach ($_SERVER as $serverKey => $serverValue) {
+            if (strpos($serverKey, 'HTTP_') !== 0) {
+                continue;
+            }
+            $headerName = strtolower(str_replace('_', '-', substr($serverKey, 5)));
+            if (!isset($normalized[$headerName])) {
+                $normalized[$headerName] = $serverValue;
+            }
+        }
+
+        return $normalized;
+    }
+}
+
 if(!function_exists('getHeaderDataByName')) {
     function getHeaderDataByName($name) {
 
-        $headers = function_exists('getallheaders') ? getallheaders() : [];
+        $headers = getNormalizedRequestHeaders();
 
         $map = [
-            'platform_type' => ['X-Platform-Type','x-platform-type','platform_type'],
-            'login_method'  => ['X-Login-Method','x-login-method','login_method'],
-            'api_version'   => ['X-Api-Version','x-api-version','api_version'],
-            'user_id'       => ['X-User-Id','x-user-id','user_id'],
-            'filter_json'   => ['X-Filter-Json','x-filter-json','filter_json'],
-            'general_search'=> ['X-General-Search','x-general-search','general_search'], //@mitesh@20072026#TTM_Search - Map TTM/Activity general_search header aliases
+            'platform_type' => ['x-platform-type','platform_type'],
+            'login_method'  => ['x-login-method','login_method'],
+            'api_version'   => ['x-api-version','api_version'],
+            'user_id'       => ['x-user-id','user_id'],
+            'filter_json'   => ['x-filter-json','filter_json'],
+            'general_search'=> ['x-general-search','general_search'], //@mitesh@20072026#TTM_Search - Map TTM/Activity general_search header aliases
         ];
 
         if (isset($map[$name])) {
@@ -567,7 +714,8 @@ if(!function_exists('getHeaderDataByName')) {
             }
         }
 
-        return isset($headers[$name]) ? $headers[$name] : null;
+        $directKey = strtolower((string) $name);
+        return isset($headers[$directKey]) ? $headers[$directKey] : null;
     }
 }
 //end@kiran@29012026#headernamechange
@@ -686,3 +834,203 @@ if (!function_exists('activity_audit_edit_url')) {
     }
 }
 //end@mitesh@17062026#AuditEditLoadPreviousAnswers
+
+//@mitesh@21092026#ShowUiNumberInActivity
+if (!function_exists('activity_form_display_name')) {
+    /**
+     * Append checksheet UI Number to form name when Show UI Number in Activity is enabled.
+     */
+    function activity_form_display_name($form_name, $data = null)
+    {
+        if (!is_object($data)) {
+            return $form_name;
+        }
+        $showFlag = isset($data->show_ui_number_in_activity) ? (int) $data->show_ui_number_in_activity : 0;
+        $uiNumber = isset($data->checksheet_ui_number) ? trim((string) $data->checksheet_ui_number) : '';
+        if ($showFlag === 1 && $uiNumber !== '') {
+            return $form_name . ' (' . $uiNumber . ')';
+        }
+        return $form_name;
+    }
+}
+//end@mitesh@21092026#ShowUiNumberInActivity
+
+//@mitesh@31082026#Announcements
+if (!function_exists('enable_announcement_popup')) {
+    function enable_announcement_popup()
+    {
+        $CI = &get_instance();
+        $CI->session->set_userdata('announcement_popup_pending', 1);
+        $CI->session->unset_userdata('announcement_popup_fetch');
+        $CI->session->unset_userdata('announcement_auto_shown_ids');
+        $CI->session->unset_userdata('announcement_module_popup_id');
+    }
+}
+
+if (!function_exists('announcement_popup_is_pending')) {
+    function announcement_popup_is_pending()
+    {
+        $CI = &get_instance();
+        if ((int) $CI->session->userdata('announcement_popup_pending') !== 1) {
+            return false;
+        }
+        $CI->session->unset_userdata('announcement_popup_pending');
+        $CI->session->set_userdata('announcement_popup_fetch', 1);
+        return true;
+    }
+}
+
+if (!function_exists('consume_announcement_popup')) {
+    function consume_announcement_popup()
+    {
+        $CI = &get_instance();
+        if ((int) $CI->session->userdata('announcement_popup_fetch') === 1) {
+            $CI->session->unset_userdata('announcement_popup_fetch');
+            return true;
+        }
+        if ((int) $CI->session->userdata('announcement_popup_pending') === 1) {
+            $CI->session->unset_userdata('announcement_popup_pending');
+            return true;
+        }
+        return false;
+    }
+}
+
+if (!function_exists('enable_module_announcement_popup')) {
+    function enable_module_announcement_popup($module_id)
+    {
+        $CI = &get_instance();
+        $CI->session->set_userdata('announcement_module_popup_id', (int) $module_id);
+    }
+}
+
+if (!function_exists('consume_module_announcement_popup')) {
+    function consume_module_announcement_popup()
+    {
+        $CI = &get_instance();
+        $moduleId = (int) $CI->session->userdata('announcement_module_popup_id');
+        $CI->session->unset_userdata('announcement_module_popup_id');
+        return $moduleId;
+    }
+}
+
+if (!function_exists('announcement_auto_shown_ids')) {
+    function announcement_auto_shown_ids()
+    {
+        $CI = &get_instance();
+        $ids = $CI->session->userdata('announcement_auto_shown_ids');
+        if (!is_array($ids)) {
+            return [];
+        }
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+}
+
+if (!function_exists('announcement_remember_shown')) {
+    function announcement_remember_shown($announcement_id)
+    {
+        $id = (int) $announcement_id;
+        if ($id < 1) {
+            return;
+        }
+        $CI = &get_instance();
+        $ids = announcement_auto_shown_ids();
+        if (in_array($id, $ids, true)) {
+            return;
+        }
+        $ids[] = $id;
+        $CI->session->set_userdata('announcement_auto_shown_ids', $ids);
+    }
+}
+
+if (!function_exists('clear_announcement_popup')) {
+    function clear_announcement_popup()
+    {
+        $CI = &get_instance();
+        $CI->session->unset_userdata('announcement_popup_pending');
+        $CI->session->unset_userdata('announcement_popup_fetch');
+        $CI->session->unset_userdata('announcement_auto_shown_ids');
+        $CI->session->unset_userdata('announcement_module_popup_id');
+    }
+}
+
+if (!function_exists('is_same_site_url')) {
+    function is_same_site_url($url)
+    {
+        if (!is_string($url) || $url === '') {
+            return false;
+        }
+        $base = rtrim(site_url(), '/');
+        return strpos($url, $base) === 0;
+    }
+}
+
+if (!function_exists('same_site_back_url')) {
+    function same_site_back_url($fallback = 'admin/dashboard')
+    {
+        $referer = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '';
+        if (is_same_site_url($referer)) {
+            return $referer;
+        }
+
+        $CI =& get_instance();
+        $redirectParam = $CI->input->post_get('redirect');
+        if (is_string($redirectParam) && $redirectParam !== '') {
+            $redirectParam = urldecode($redirectParam);
+            if (is_same_site_url($redirectParam)) {
+                return $redirectParam;
+            }
+        }
+
+        if (is_same_site_url($fallback)) {
+            return $fallback;
+        }
+
+        return site_url($fallback);
+    }
+}
+
+if (!function_exists('redirect_back')) {
+    function redirect_back($fallback = 'admin/dashboard', $method = 'auto')
+    {
+        redirect(same_site_back_url($fallback), $method);
+    }
+}
+
+if (!function_exists('respond_ajax_or_redirect_back')) {
+    function respond_ajax_or_redirect_back($fallback, $payload = null, $method = 'auto')
+    {
+        $CI =& get_instance();
+        if ($CI->input->is_ajax_request()) {
+            echo json_encode($payload !== null ? $payload : array('success' => true));
+            return;
+        }
+        redirect_back($fallback, $method);
+    }
+}
+
+if (!function_exists('formviaform_view_controls_query_hidden_fields')) {
+    function formviaform_view_controls_query_hidden_fields($screen = null, $reference_form_id = null)
+    {
+        $html = '';
+        if ($screen !== null && $screen !== false && $screen !== '') {
+            $html .= '<input type="hidden" name="screen" value="' . htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8') . '">';
+        }
+        if ($reference_form_id !== null && $reference_form_id !== false && $reference_form_id !== '') {
+            $html .= '<input type="hidden" name="reference_form_id" value="' . htmlspecialchars((string) $reference_form_id, ENT_QUOTES, 'UTF-8') . '">';
+        }
+        return $html;
+    }
+}
+
+if (!function_exists('redirect_back_formviaform')) {
+    function redirect_back_formviaform($base_path, $form_id = null, $method = 'auto')
+    {
+        $formId = (int) $form_id;
+        if ($formId > 0) {
+            redirect_back(rtrim($base_path, '/') . '/' . $formId, $method);
+            return;
+        }
+        redirect_back('admin/formviaform/gui/flow', $method);
+    }
+}

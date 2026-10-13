@@ -46,7 +46,7 @@ $this->load->view("layout/header");
 		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
 			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStore');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="location_id" value="<?=$location_id;?>">
 				<input type="hidden" name="plan_production_type" value="shift">
 				<!-- <input type="hidden" name="total_npa" id="npaCount_1" value="0"> -->
@@ -210,10 +210,10 @@ $this->load->view("layout/header");
                 			$minutesDiff = round(abs($to_time - $from_time) / 60);
                 			$tt_prod = 0;
                 			
-                			$tt_prod = round(($row->total_plan_production / $total_minutes_active) / 60,2);
+                			$tt_prod = ($total_minutes_active > 0) ? round(($row->total_plan_production / $total_minutes_active) / 60,2) : 0;
                 			$total_available_min = $minutesDiff - $row->plan_npa;
 
-                			$total_acutalProd = round(($total_minutes_active / $ideal_cycle_time) * $active_cavities); 
+                			$total_acutalProd = ($ideal_cycle_time > 0) ? round(($total_minutes_active / $ideal_cycle_time) * $active_cavities) : 0;
                 			$production_weight = 0;
                 			if($cavity_weight > 0){
                 				$production_weight = round($row->total_plan_production * $cavity_weight,7);
@@ -236,7 +236,7 @@ $this->load->view("layout/header");
 								<td><?=$row->total_plan_production;?></td>
 								<td><?=$tt_prod;?></td>
 								<td><?=!empty($production_weight) ? $production_weight : 0;?></td>
-								<td><?=!empty($production_weight) ? round($production_weight / $minutesDiff,7) : 0;?></td>
+								<td><?=(!empty($production_weight) && $minutesDiff > 0) ? round($production_weight / $minutesDiff,7) : 0;?></td>
 								<td><?=$row->plan_npa;?></td>
 								<td><?=$total_available_min;?></td> -->
 								<td><?=date('d-m-Y',strtotime($row->start_date));?></td>
@@ -251,7 +251,7 @@ $this->load->view("layout/header");
 									rel_tpp="<?=$row->total_plan_production;?>"
 									rel_pps="<?=$tt_prod;?>"
 									rel_ppw="<?=!empty($production_weight) ? $production_weight : 0;?>"
-									rel_pwm="<?=!empty($production_weight) ? round($production_weight / $minutesDiff ,7) : 0;?>"
+									rel_pwm="<?=(!empty($production_weight) && $minutesDiff > 0) ? round($production_weight / $minutesDiff ,7) : 0;?>"
 									rel_tam="<?=$total_available_min;?>"
 									rel_pn="<?=$row->plan_npa;?>" >
 									View Details</button>
@@ -335,6 +335,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body">
                 <form method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/extend_plan');?>">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 	<input type="hidden" name="planning_id" id="planning_id" value="">
 					<div class="m-portlet__body">
 						<div class="row">
@@ -387,6 +388,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body">
 				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
 					<input type="hidden" id="status_input" name="status" value="" >
 					<div class="m-portlet__body">
@@ -474,6 +476,7 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body">
                 <form method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/extend_plan');?>">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 	<!-- <input type="hidden" name="planning_id" id="planning_id" value=""> -->
 					<div class="m-portlet__body">
 						<div class="row">

@@ -1115,8 +1115,24 @@
     margin-bottom: 12px;
 }
 
-.sf-user-select-card__head > label.clone-text {
+.sf-user-modal .sf-user-assign-form .sf-user-select-card__head > label.clone-text {
     margin-bottom: 0;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+.sf-user-select-error {
+    display: none;
+    margin-top: 8px;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sf-user-select-card.is-invalid {
+    border-color: #f87171;
 }
 
 .sf-user-filter-card.is-select2-open {
@@ -2506,6 +2522,18 @@ button.dt-button.buttons-excel:hover:not(.disabled) {
 .sf-flow-page .btn.btn-status.cloned-color {
     background-color: #FFE4E6 !important;
     color: #BE123C !important;
+}
+
+.sf-flow-page .btn.btn-status.uat-color,
+.btn.btn-status.uat-color,
+.uat-color {
+    background-color: #F59E0B !important;
+    color: #FFFFFF !important;
+}
+
+.form-uat-badge {
+    background-color: #F59E0B !important;
+    color: #FFFFFF !important;
 }
 
 /* Version pill */

@@ -99,9 +99,7 @@
                         <input type="hidden" name="field_id" value="<?= htmlspecialchars($field_id, ENT_QUOTES, 'UTF-8'); ?>">
                         
                         <!-- CSRF token if needed -->
-                        <?php if (isset($this->security)): ?>
                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
-                        <?php endif; ?>
                         
                         <!-- Answer type for identification -->
                         <input type="hidden" name="answer_type" value="<?= htmlspecialchars($answer_type ?? '', ENT_QUOTES, 'UTF-8'); ?>">

@@ -39,6 +39,9 @@ class FormViaFormScheduleController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+
         $screen_type = $this->input->get("type");
 
         $fvf_schedule_id = $this->input->get("id");
@@ -89,6 +92,10 @@ class FormViaFormScheduleController extends CI_Controller
         $fvfOverdueReminderUsers = $this->input->post("fvf_overdue_reminder_users");
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
+        
         $fvf_schedule_type = $this->input->post("fvf_schedule_type");
         $fvf_schedule_users = $this->input->post("fvf_schedule_users");
         $fvf_overdue_reminder_users = $fvfOverdueReminderUsers ? (trim(implode(',', $fvfOverdueReminderUsers), ',')) : '';
@@ -100,6 +107,7 @@ class FormViaFormScheduleController extends CI_Controller
         $is_allow_once = $this->input->post("is_allow_once");
         $is_not_planned = $this->input->post("is_not_planned");
         $is_overdue_reminder = $this->input->post("is_overdue_reminder");
+        $is_allow_previous_day_schedule = $this->input->post("is_allow_previous_day_schedule");
         $area_id = $this->input->post("area_id");
         $resource_id = $this->input->post("resource_id");
         $subresource_id = $this->input->post("subresource_id");
@@ -123,15 +131,13 @@ class FormViaFormScheduleController extends CI_Controller
         //@kiran@06032025 - Improvement : QA Server : After adding Schedule from bulk upload, we need a validation for schedule node whether it is present in the flowy or not
         $isScheduleIcon = $this->FormViaFormScheduleModel->isScheduleIconAvailable(['fvf_main_form_id'=>$fvf_main_form_id]);
         if(!$isScheduleIcon){
-            $this->session->set_flashdata('error', 'The schedule functionality is not available for this checksheet.');
-            redirect($_SERVER['HTTP_REFERER']);
+            $this->redirectWithScheduleFormError('The schedule functionality is not available for this checksheet.');
         }
 
         //@kiran@03122024 - validated selected module before storing data schedule create
         $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "module_id");
         if ($formData && $this->module_id != $formData->module_id) {
-            $this->session->set_flashdata('error', 'Something went wrong. Please select a valid workflow to update for the current module');
-            redirect($_SERVER['HTTP_REFERER']);
+            $this->redirectWithScheduleFormError('Something went wrong. Please select a valid workflow to update for the current module');
         }
 
         // Function to check if JSON is valid
@@ -149,8 +155,7 @@ class FormViaFormScheduleController extends CI_Controller
                     echo json_encode(array("message" => "Invalid JSON format! Please provide a valid JSON.", "status" => 0));
                     die();
                 } else {
-                    $this->session->set_flashdata('error', 'Invalid JSON format! Please provide a valid JSON.');
-                    redirect($_SERVER['HTTP_REFERER']);
+                    $this->redirectWithScheduleFormError('Invalid JSON format! Please provide a valid JSON.');
                 }
             }
             // If JSON is valid, remove unnecessary whitespace and compact it
@@ -191,7 +196,7 @@ class FormViaFormScheduleController extends CI_Controller
                 $is_overdue_reminder = 0;
                 $fvf_overdue_reminder_users = null;
             }
-            $update_sc = array("fvf_schedule_users" => implode(',', $fvf_schedule_users_final), "is_overdue_reminder" => $is_overdue_reminder, "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, "schedule_json_data" => $compactJsonData ?? ""); // @maulik@22112024 - ##schedulejsondata for update
+            $update_sc = array("fvf_schedule_users" => implode(',', $fvf_schedule_users_final), "is_overdue_reminder" => $is_overdue_reminder, "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, "schedule_description" => $schedule_description ?? "", "schedule_json_data" => $compactJsonData ?? "", "is_allow_previous_day_schedule" => $is_allow_previous_day_schedule ? 1 : 0);
 
             // @kiran@05112025#scheduledayselection
             $update_sc['active_days'] = $active_days_selection ? $active_days_selection : NULL;
@@ -260,8 +265,7 @@ class FormViaFormScheduleController extends CI_Controller
 
             $is_schedule = $this->FormViaFormScheduleModel->checkScheduleEnabled($this->company_id);
             if (!$is_schedule):
-                $this->session->set_flashdata('error', 'Schedule feature is not enabled for your company.');
-                redirect($_SERVER['HTTP_REFERER']);
+                $this->redirectWithScheduleFormError('Schedule feature is not enabled for your company.');
             endif;
 
             if (!$fvf_schedule_users || !$fvf_schedule_startdate || !$fvf_main_form_id || !$fvf_schedule_enddate) {
@@ -269,8 +273,7 @@ class FormViaFormScheduleController extends CI_Controller
                     echo json_encode(array("message" => "Please complete all fields", "status" => 0));
                     die();
                 } else {
-                    $this->session->set_flashdata('error', 'Please complete all fields.');
-                    redirect($_SERVER['HTTP_REFERER']);
+                    $this->redirectWithScheduleFormError('Please complete all fields.');
                 }
             }
 
@@ -292,12 +295,28 @@ class FormViaFormScheduleController extends CI_Controller
                     echo json_encode(array("message" => "Schedule already exits for this user between date range.", "status" => 0));
                     die();
                 } else {
-                    $this->session->set_flashdata('error', 'Schedule already exits for this user between date range.');
-                    redirect($_SERVER['HTTP_REFERER']);
+                    $this->redirectWithScheduleFormError('Schedule already exits for this user between date range.');
                 }
             }
 
             $fvf_schedule_users = implode(',', $fvf_schedule_users_final);
+
+            $frequencyDaysToSave = $this->scheduleFrequencyForSave($fvf_schedule_frequency_days, true, false);
+            if ($fvf_schedule_frequency === 'Custom' && $frequencyDaysToSave === false) {
+                $this->rejectScheduleFrequencyInput('Frequency Days must be a positive number.', $is_ajax_edit);
+            }
+            if ($frequencyDaysToSave === false) {
+                $frequencyDaysToSave = '';
+            }
+
+            $dailyEmptyDefault = $fvf_schedule_frequency_daily === null ? 1 : false;
+            $frequencyDailyToSave = $this->scheduleFrequencyForSave($fvf_schedule_frequency_daily, true, $dailyEmptyDefault);
+            if ($fvf_schedule_frequency === 'Daily' && $frequencyDailyToSave === false) {
+                $this->rejectScheduleFrequencyInput('Frequency Daily must be a positive number.', $is_ajax_edit);
+            }
+            if ($frequencyDailyToSave === false) {
+                $frequencyDailyToSave = '';
+            }
 
             if ($area_id) {
                 $area_data = $this->Sitefunction->fetchData("departments", array("department_id" => $area_id ?? 0), "plant_id")[0] ?? "";
@@ -317,17 +336,18 @@ class FormViaFormScheduleController extends CI_Controller
                 "fvf_schedule_frequency" => $fvf_schedule_frequency,
                 "fvf_schedule_startdate" => $fvf_schedule_startdate,
                 "fvf_schedule_enddate" => $fvf_schedule_enddate,
-                "fvf_schedule_frequency_days" => $fvf_schedule_frequency_days,
+                "fvf_schedule_frequency_days" => $frequencyDaysToSave,
                 "is_allow_once" => $is_allow_once ? 1 : 0,
                 "is_not_planned" => $is_not_planned ? 1 : 0,
                 "is_overdue_reminder" => $is_overdue_reminder ? 1 : 0,
+                "is_allow_previous_day_schedule" => $is_allow_previous_day_schedule ? 1 : 0,
                 "site_id" => $site_id ?? null,
                 "plant_id" => $plant_id ?? null,
                 "area_id" => $area_id ? $area_id : 0,
                 "shift_id" => $shift_id ?? 0,
                 "resource_id" => $resource_id ? $resource_id : 0,
                 "subresource_id" => $subresource_id ? $subresource_id : 0,
-                "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1,
+                "fvf_schedule_frequency_daily" => $frequencyDailyToSave,
                 //@maulik@12072024 - schedule description
                 "schedule_description" => $schedule_description ?? "",
                 "schedule_json_data" => $compactJsonData ?? "", // @maulik@22112024 - ##schedulejsondata
@@ -359,8 +379,7 @@ class FormViaFormScheduleController extends CI_Controller
                     echo json_encode(array("message" => "Assign error.", "status" => 0));
                     die();
                 } else {
-                    $this->session->set_flashdata('error', 'Assign error.');
-                    redirect($_SERVER['HTTP_REFERER']);
+                    $this->redirectWithScheduleFormError('Assign error.');
                 }
             }
 
@@ -733,22 +752,28 @@ class FormViaFormScheduleController extends CI_Controller
             $objPHPExcel = IOFactory::load($path);
             $worksheet = $objPHPExcel->getSheet(0);
             $highestRow = $worksheet->getHighestRow();
+            $reorderColumns = $this->scheduleReorderColumns($worksheet);
+            $scheduleIdColumn = $reorderColumns['idColumn'];
+            $orderColumn = $reorderColumns['orderColumn'];
 
             $chunkSize = 2;
-            for ($startRow = 2; $startRow <= $highestRow; $startRow += $chunkSize) {
+            for ($startRow = $reorderColumns['headerRow'] + 1; $startRow <= $highestRow; $startRow += $chunkSize) {
                 $endRow = min($startRow + $chunkSize - 1, $highestRow);
                 for ($row = $startRow; $row <= $endRow; $row++) {
                     //@kiran@22112023
-                    $schedule_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(1) . $row)->getValue();
+                    $schedule_id = $worksheet->getCell(Coordinate::stringFromColumnIndex($scheduleIdColumn) . $row)->getValue();
                     if (!$schedule_id)
                         continue;
                     $scheduleData = $this->Sitefunction->fetchData("form_via_form_schedules", array("fvf_schedule_id" => $schedule_id), "fvf_schedule_id")[0] ?? "";
                     if (!$scheduleData)
                         continue;
 
-                    $schedule_order_no = $worksheet->getCell(Coordinate::stringFromColumnIndex(21) . $row)->getValue();
-                    if (!$schedule_order_no)
+                    $schedule_order_no = $this->scheduleReorderValue(
+                        $worksheet->getCell(Coordinate::stringFromColumnIndex($orderColumn) . $row)->getValue()
+                    );
+                    if ($schedule_order_no === false) {
                         continue;
+                    }
 
                     $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $schedule_id, ["schedule_order_no" => $schedule_order_no]);
 
@@ -761,6 +786,56 @@ class FormViaFormScheduleController extends CI_Controller
         }
 
         redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    private function scheduleReorderColumns($worksheet)
+    {
+        $highestColumn = Coordinate::columnIndexFromString($worksheet->getHighestColumn());
+        $scanUntil = min(10, (int) $worksheet->getHighestRow());
+
+        for ($row = 1; $row <= $scanUntil; $row++) {
+            $idColumn = null;
+            $orderColumn = null;
+            for ($col = 1; $col <= $highestColumn; $col++) {
+                $header = trim((string) $worksheet->getCell(Coordinate::stringFromColumnIndex($col) . $row)->getValue());
+                if (strcasecmp($header, 'Id') === 0) {
+                    $idColumn = $col;
+                }
+                if (strcasecmp($header, 'Schedule Order No') === 0) {
+                    $orderColumn = $col;
+                }
+            }
+            if ($orderColumn !== null) {
+                return array(
+                    'headerRow' => $row,
+                    'idColumn' => $idColumn !== null ? $idColumn : 1,
+                    'orderColumn' => $orderColumn,
+                );
+            }
+        }
+
+        return array(
+            'headerRow' => 1,
+            'idColumn' => 1,
+            'orderColumn' => 21,
+        );
+    }
+
+    private function scheduleReorderValue($value)
+    {
+        if ($value === null) {
+            return false;
+        }
+        if (is_string($value)) {
+            $value = trim($value);
+        }
+        if ($value === '') {
+            return false;
+        }
+        if (is_numeric($value) && (int) $value === 0) {
+            return null;
+        }
+        return $value;
     }
 
     //@kiran@03112025 - function commented for BUG - While uploading schedule, message should be changed
@@ -1008,6 +1083,18 @@ class FormViaFormScheduleController extends CI_Controller
                     $plant_id = $plant_data->plant_id;
 
                     $frequency_days = $frequency_days ? $frequency_days : 1;
+                    $frequency_days = $this->scheduleFrequencyForSave($frequency_days, trim((string)$frequency) === 'Custom', 1);
+                    if ($frequency_days === false) {
+                        $this->session->set_flashdata('error', 'Frequency Days must be a positive number.');
+                        redirect($_SERVER['HTTP_REFERER']);
+                        exit;
+                    }
+                    $frequency_daily = $this->scheduleFrequencyForSave($frequency_daily, trim((string)$frequency) === 'Daily', '');
+                    if ($frequency_daily === false) {
+                        $this->session->set_flashdata('error', 'Frequency Daily must be a positive number.');
+                        redirect($_SERVER['HTTP_REFERER']);
+                        exit;
+                    }
 
                     // @maulik@27022025 - ## start date can not be older then today's date
                     if (strtotime($start_date) < strtotime(date('Y-m-d'))) {
@@ -1221,7 +1308,7 @@ class FormViaFormScheduleController extends CI_Controller
 
             $excel_row = 2;
             foreach ($schedules as $schedule) {
-                if (!$schedule->fvf_schedule_enddate || !$schedule->fvf_schedule_startdate || !$schedule->fvf_schedule_users || !$schedule->area_id) {
+                if (!$schedule->fvf_schedule_enddate || !$schedule->fvf_schedule_startdate || !$schedule->fvf_schedule_users) {
                     continue;
                 }
 
@@ -1244,18 +1331,21 @@ class FormViaFormScheduleController extends CI_Controller
                 $form_name = $schedule->fvf_main_form_id
                     ? $this->Sitefunction->fetchData("form_via_form_main_forms", ["fvf_main_form_id" => $schedule->fvf_main_form_id, "deleted_at" => '0000-00-00 00:00:00'], 'fvf_main_form_name as form_name')[0]->form_name ?? ""
                     : "";
+                
+                $area_name = "";
+                if($schedule->area_id){
+                    $area_name = $this->Sitefunction->fetchData("departments", ["department_id" => $schedule->area_id, "deleted_at" => '0000-00-00 00:00:00'], 'department_name as area_name')[0]->area_name ?? "";
+                }
 
-                $area_name = $schedule->area_id
-                    ? $this->Sitefunction->fetchData("departments", ["department_id" => $schedule->area_id, "deleted_at" => '0000-00-00 00:00:00'], 'department_name as area_name')[0]->area_name ?? ""
-                    : "";
+                $resource_name = "";
+                if($schedule->resource_id){
+                    $resource_name = $this->Sitefunction->fetchData("locations", ["location_id" => $schedule->resource_id, "deleted_at" => '0000-00-00 00:00:00'], 'location_name as resource_name')[0]->resource_name ?? "";
+                }
 
-                $resource_name = $schedule->resource_id
-                    ? $this->Sitefunction->fetchData("locations", ["location_id" => $schedule->resource_id, "deleted_at" => '0000-00-00 00:00:00'], 'location_name as resource_name')[0]->resource_name ?? ""
-                    : "";
-
-                $subresource_name = $schedule->subresource_id
-                    ? $this->Sitefunction->fetchData("subresources", ["subresource_id" => $schedule->subresource_id, "deleted_at" => '0000-00-00 00:00:00'], 'subresource_name')[0]->subresource_name ?? ""
-                    : "";
+                $subresource_name = "";
+                if($schedule->subresource_id){
+                    $subresource_name = $this->Sitefunction->fetchData("subresources", ["subresource_id" => $schedule->subresource_id, "deleted_at" => '0000-00-00 00:00:00'], 'subresource_name')[0]->subresource_name ?? "";
+                }
 
                 $usernames = $schedule->fvf_schedule_users
                     ? $this->User->getUsernamesFromIds($schedule->fvf_schedule_users)
@@ -1511,6 +1601,16 @@ class FormViaFormScheduleController extends CI_Controller
                         //end@kiran@24022026
 
                         $frequency_days = $frequency_days ? $frequency_days : 1;
+                        $frequency_days = $this->scheduleFrequencyForSave($frequency_days, trim((string)$frequency) === 'Custom', 1);
+                        if ($frequency_days === false) {
+                            $this->db->trans_rollback();
+                            throw new Exception("Row $row: Frequency Days must be a positive number.");
+                        }
+                        $frequency_daily = $this->scheduleFrequencyForSave($frequency_daily, trim((string)$frequency) === 'Daily', '');
+                        if ($frequency_daily === false) {
+                            $this->db->trans_rollback();
+                            throw new Exception("Row $row: Frequency Daily must be a positive number.");
+                        }
 
                         // @maulik@27022025 - ## start date can not be older then today's date
                         if (strtotime($start_date) < strtotime(date('Y-m-d'))) {
@@ -1832,5 +1932,81 @@ class FormViaFormScheduleController extends CI_Controller
         }
 
         return false;
+    }
+
+    private function schedulePositiveNumber($value)
+    {
+        $value = trim((string)$value);
+        if ($value === '' || !is_numeric($value)) {
+            return null;
+        }
+
+        $number = (float)$value;
+        if ($number < 1 || floor($number) != $number) {
+            return null;
+        }
+
+        return (int)$number;
+    }
+
+    private function scheduleFrequencyForSave($value, $rejectInvalidText, $emptyDefault)
+    {
+        $trimmed = trim((string)$value);
+        if ($trimmed === '') {
+            return $emptyDefault;
+        }
+
+        $number = $this->schedulePositiveNumber($trimmed);
+        if ($number === null) {
+            return $rejectInvalidText ? false : $emptyDefault;
+        }
+
+        return $number;
+    }
+
+    private function rejectScheduleFrequencyInput($message, $isAjaxEdit)
+    {
+        if ($isAjaxEdit) {
+            echo json_encode(array("message" => $message, "status" => 0));
+            die();
+        }
+
+        $this->redirectWithScheduleFormError($message);
+    }
+
+    private function rememberScheduleCreateInput()
+    {
+        $fields = array(
+            'area_id',
+            'resource_id',
+            'subresource_id',
+            'fvf_schedule_users',
+            'fvf_schedule_startdate',
+            'fvf_schedule_enddate',
+            'fvf_schedule_frequency',
+            'active_days_selection',
+            'fvf_schedule_frequency_days',
+            'fvf_schedule_frequency_daily',
+            'shift_id',
+            'schedule_description',
+            'schedule_json_data',
+            'is_allow_once',
+            'is_not_planned',
+            'is_overdue_reminder',
+            'is_allow_previous_day_schedule',
+            'fvf_overdue_reminder_users',
+        );
+        $old = array();
+        foreach ($fields as $field) {
+            $old[$field] = $this->input->post($field);
+        }
+        $this->session->set_flashdata('schedule_create_old', $old);
+    }
+
+    private function redirectWithScheduleFormError($message)
+    {
+        $this->rememberScheduleCreateInput();
+        $this->session->set_flashdata('error', $message);
+        redirect($_SERVER['HTTP_REFERER']);
     }
 }

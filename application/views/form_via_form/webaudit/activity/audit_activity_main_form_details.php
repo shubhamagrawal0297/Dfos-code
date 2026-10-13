@@ -421,7 +421,7 @@ if (!empty($main_form)) {
             aria-expanded="false"
             onclick="getFormData(<?= $main_form->fvf_main_form_id; ?>,<?= $main_form->lastAuditData->fvf_main_audit_id ?>)">
             <span class="m-accordion__item-title detail-success activity-main-form-title">
-                <h4><?= $main_form->fvf_main_form_name; ?></h4>
+                <h4><?= htmlspecialchars(activity_form_display_name($main_form->fvf_main_form_name, $main_form), ENT_QUOTES, 'UTF-8'); ?></h4>
                 <?php if (isset($dynamic_labels->submitted_by_details)) {
                     $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
                         'icon' => 'user',
@@ -435,6 +435,16 @@ if (!empty($main_form)) {
                         'label' => $dynamic_labels->audit_date_details,
                         'value' => (new DateTime($main_form->lastAuditData->created_at))->format('d F, Y | h:i a'),
                     ]);
+                }
+                ?>
+                <?php
+                //@mitesh17032026#PQCSLinkage
+                if (!empty($main_form->lastAuditData->linked_pqcs_forms)) {
+                    $forms = explode(',', $main_form->lastAuditData->linked_pqcs_forms);
+
+                    foreach ($forms as $form) {
+                        echo '<strong>Linked PQCS </strong>' . trim($form) . '<br>';
+                    }
                 }
                 ?>
             </span>

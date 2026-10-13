@@ -153,7 +153,7 @@
             <div class="">
               <!-- <?=site_url();?>admin/dashboard/module_add -->
               <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/dashboard/module_add" enctype="multipart/form-data">
-                  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                   <input type="hidden" name="company_id" value="<?= $company_id;?>">
 
                   <div class="m-portlet__body">

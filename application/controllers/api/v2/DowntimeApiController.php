@@ -219,8 +219,11 @@ class DowntimeApiController extends REST_Controller
         $company_id = $this->input->get('company_id');
         $location_id = $this->input->get('location_id');
         $shift_id = $this->input->get('shift_id');
+        $shift_name = $this->input->get('shift_name');
         $module_id = $this->input->get('module_id');
         $fromdate = $this->input->get('fromdate');
+        $todate = $this->input->get('todate');
+        $offset = $this->input->get("offset");
 
         if(empty($location_id) || empty($user_id) || !$module_id){
             $status = 'incomplete';
@@ -249,6 +252,8 @@ class DowntimeApiController extends REST_Controller
             $fromdate = date('Y-m-d');
         }
 
+        $todate = $todate ? date('Y-m-d',strtotime($todate)) : $fromdate;
+
         $tablename = "tbl_oee_partitioned_".$module_id; 
         if(empty($location_id) || !$this->db->table_exists($tablename)){
             $status = EMPTY_STATUS;
@@ -261,134 +266,24 @@ class DowntimeApiController extends REST_Controller
         $company_id = $location_data->company_id ?? 0;
 
         $resource_id = explode(",",$location_id);
-        $arg = array("company_id"=>$company_id, "fromdate"=>$fromdate,"todate"=>$fromdate,"is_limit"=>1,"resource_id"=>$resource_id,"tablename"=>$tablename,"is_app"=>true); 
-        //    print_r($arg);exit;
-        // "shift"=>$shift_id,"rowperpage"=>$rowperpage,"start"=>$start,
+        $pagelimit = 10;
+        $offset = $offset ?? 0;
+        $arg = array("company_id"=>$company_id, "fromdate"=>$fromdate,"todate"=>$todate,"is_limit"=>1,"resource_id"=>$resource_id,"tablename"=>$tablename,"shift"=>$shift_name,"is_app"=>true,"rowperpage"=>$pagelimit,"start"=>$offset); 
 		$records = $this->ThingsConnectReportModel->downtimeReportData($arg);
+
+        $is_more_data = count($records) === $pagelimit;
+        $offset = $is_more_data ? count($records) + (int) $offset : $offset;
 
         if(!empty($records) && count($records) > 0){
             $status = "success";
             $message = '';
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$records), 200);
+            $this->response(array('status'=>$status,'message'=>$message,'is_more_data'=>$is_more_data,'offset'=>$offset,'Root'=>$records), 200);
         }else{
             $status = EMPTY_STATUS;
             $message = "Record not found.";
             $techfiles = array(); 
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
-
-        // print_r($records);exit;
-
-
-        // $curMonth = date("m", strtotime($fromdate));
-        // $curYear = date("Y", strtotime($fromdate));
-        // $curQuarter = ceil($curMonth / 3);
-        // $quarter_table = "plc_floattable_".$location_id."_processed_q".$curQuarter."_".$curYear;
-       
-        // $shift_hour = $this->ComputerVisionModel->shift_Hours_list($company_id,$shift_id ?? 0);
-        // if($this->db->table_exists($quarter_table)){
-        //     $tablename = $quarter_table;
-        // }
-        // else{
-        //     $tablename = "plc_floattable_".$location_id."_countbool";
-        // }
-        // $response_array = array();
-        // $d_count = 0;
-        // foreach ($shift_hour as $key => $srow) {
-        //     $minutes_diff = !empty($srow->MinuteDiff) ? $srow->MinuteDiff : 0;
-        //     $npa_time = $srow->npa_time ?? 0;
-        //     $reason_hours = !empty($srow->hour_start_time) ? date('H',strtotime($srow->hour_start_time)) : 0;
-        //     $next_day = date('Y-m-d',strtotime($fromdate.'+1 day'));
-        //     if($d_count > 0){
-        //         $todate = date('Y-m-d H:i:s',strtotime($next_day.' '.$srow->hour_end_time));
-        //         $formdate = date('Y-m-d H:i:s',strtotime($next_day.' '.$srow->hour_start_time));
-        //     }else{
-        //         if(strtotime($srow->hour_start_time) >  strtotime($srow->hour_end_time) || $srow->hour_end_time == '23:59:59'){
-        //             if($srow->hour_end_time == '23:59:59'){
-        //                 $todate = date('Y-m-d H:i:s',strtotime($fromdate.' '.$srow->hour_end_time));
-        //             }else{
-        //                 $todate = date('Y-m-d H:i:s',strtotime($next_day.' '.$srow->hour_end_time));
-        //             }
-        //             $d_count++;
-        //         }else{
-        //             $todate = date('Y-m-d H:i:s',strtotime($fromdate.' '.$srow->hour_end_time));
-        //         }
-        //         $formdate = date('Y-m-d H:i:s',strtotime($fromdate.' '.$srow->hour_start_time));
-        //     }
-        //     $plan_data = $this->SitefunctionIot->get_data_by_id("tbl_production_planning_data","resource_id",$location_id,"model_id",array("DATE(report_date)"=>$fromdate,"starttime_working >= "=>$formdate,"endtime_working <= "=>$todate))[0] ?? "";
-        //     $model_id = $plan_data->model_id ?? 0;
-        //     $model_data = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_id",$model_id,"ict_frequency")[0] ?? "";
-        //     $ict_frequency = $model_data->ict_frequency ?? 1;
-            
-        //     $tag_data = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$location_id,'tag_id,tag_type',array("parameter_name"=>"boolean","deleted_at"=>"0000-00-00 00:00:00","virtual_production_status"=>"1"),"","","","row");
-        //     $tag_id = !empty($tag_data) ? 'tag'.$tag_data->tag_id : '';
-        //     $productionTagList = $this->Sitefunction->fetchDataSingleRow('ank_tags', array('deleted_at'=>'0000-00-00 00:00:00', 'resource_id'=>$location_id, 'parameter_datatype'=>1,'parameter_name'=>'counter'));
-        //     $production_tag = "";
-        //     $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE 'tag".$productionTagList->tag_id."' ");
-        //     $tagid = "";
-        //     if($rCheck->num_rows() > 0) {
-        //         $production_tag = "tag".$productionTagList->tag_id;
-        //         $tagid = $productionTagList->tag_id;
-        //     }
-        //     $array_arg = array("table_name"=>$tablename,"fromdate"=>$formdate,"todate"=>$todate,"tag_id"=>$tag_id,"tag_status"=>"0");
-        //     $total_timeup = $this->IOTModel->getUptime($array_arg);
-        //     $downtime = $total_timeup - $npa_time; 
-        //     $array_arg_nw = array("table_name"=>$tablename,"fromdate"=>$formdate,"todate"=>$todate,"tag_id"=>$tag_id,"tag_status"=>"1");
-        //     $uptimedata = $this->IOTModel->getUptime($array_arg_nw);
-        //     $uptimeup = !empty($uptimedata) ? round($uptimedata * $ict_frequency) : 0; 
-                    
-        //     $array_arg2 = array("tablename"=>$tablename,"tag_id"=>$tag_id,"production_tag"=>$production_tag,"fromdate"=>$formdate,"todate"=>$todate);
-        //     $tag_data = $this->IOTModel->get_count_bool_data($array_arg2);
-        //     $reason_date = !empty($tag_data) ? date('Y-m-d',strtotime($tag_data->shift_time)) : '';
-        //     $array_arg_new = array("resource_id"=>$location_id,"tag_id"=>$tagid,"reason_date"=>$reason_date,"reason_hour"=>$reason_hours,"hour_id"=>$srow->id);
-        //     $rejection_qty = $this->SitefunctionIot->rejected_qty($array_arg_new);
-
-        //     $downtime_reason = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","hour_id",$srow->id,"GROUP_CONCAT(rejection_id) as rejection_assigned",array("resource_id"=>$location_id,"DATE(rejection_date)"=>date('Y-m-d',strtotime($fromdate))),"","","","row");
-        //     $station_master = $this->SitefunctionIot->get_station_master($location_id,$srow->id,date('Y-m-d',strtotime($fromdate)));
-        //     $downtime_data = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","hour_id",$srow->id,"SUM(downtime_minutes) as downtime_minutes",array("resource_id"=>$location_id,"DATE(rejection_date)"=>date('Y-m-d',strtotime($fromdate))),"","","","row");
-        //     $downtime_minutes = $downtime_data->downtime_minutes ?? 0;
-
-        //     $reasons_ids = explode(",",$downtime_reason->rejection_assigned) ?? array();
-        //     $static_reason = "";
-        //     if(!empty($reasons_ids) && in_array(123456,$reasons_ids)){
-        //         $static_reason .= "Planned Downtime,";
-        //     }
-        //     if(!empty($reasons_ids) && in_array(123457,$reasons_ids)){
-        //         $static_reason .= "Preventive Maintenance,";
-        //     }
-        //     if(!empty($reasons_ids) && in_array(123458,$reasons_ids)){
-        //         $static_reason .= "Tool Preventive Maintenance,";
-        //     }
-        //     if(!empty($reasons_ids) && in_array(123459,$reasons_ids)){
-        //         $static_reason .= "Other Downtime No Plan,";
-        //     }
-        //     $reasons_list = $this->SitefunctionIot->get_reason_list($reasons_ids);
-        //     $downtime_count = round($minutes_diff - $uptimeup);
-
-        //     $downtime_data = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","hour_id",$srow->id,"id,resource_id,rejection_id,hour_id,station_master_id,rejection_date,downtime_minutes,created_at",array("resource_id"=>$location_id,"DATE(rejection_date)"=>$fromdate));
-
-        //     $response_array[] = (object) array(
-        //         "id" => $srow->id,
-        //         "fromdate" => $fromdate,
-        //         "shift_name" => $srow->shift_name,
-        //         "shift_time" => $srow->hour_start_time.'-'.$srow->hour_end_time,
-        //         "location_name" => $location_data->location_name,
-        //         "uptime" => $uptimeup,
-        //         "available_minutes" => $minutes_diff,
-        //         "npa_time" => $npa_time,
-        //         "stop_time" => $downtime,
-        //         "downtime_minutes" => $downtime_count,
-        //         "plan_downtime_minutes" => $downtime_minutes,
-        //         "station_master" => $station_master ?? '',
-        //         "downtime_reason" => $static_reason.$reasons_list,
-        //         "downtime_data_list" => !empty($downtime_data) ? $downtime_data : array(),
-        //     );
-        // }
-       
-        // $status = "success";
-        // $message = '';
-        // $techfiles = (object) array();
-        // $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
     }
     function downtimeInsert_post(){
         $user_id = $this->input->post("user_id");
@@ -618,8 +513,11 @@ class DowntimeApiController extends REST_Controller
         $user_id = $this->input->get("user_id");
         $location_id = $this->input->get('location_id');
         $shift_id = $this->input->get('shift_id');
+        $shift_name = $this->input->get('shift_name');
         $module_id = $this->input->get('module_id');
         $fromdate = $this->input->get('fromdate');
+        $todate = $this->input->get('todate');
+        $offset = $this->input->get("offset");
         if(empty($location_id) || empty($user_id) || !$module_id){
             $status = 'incomplete';
             $message = 'Please complete all fields.';
@@ -647,7 +545,7 @@ class DowntimeApiController extends REST_Controller
         }else{
             $fromdate = date('Y-m-d');
         }
-
+        $todate = $todate ? date('Y-m-d',strtotime($todate)) : $fromdate;
         $tablename = "tbl_oee_partitioned_".$module_id; 
         if(empty($location_id) || !$this->db->table_exists($tablename)){
             $status = EMPTY_STATUS;
@@ -660,18 +558,19 @@ class DowntimeApiController extends REST_Controller
         $company_id = $location_data->company_id ?? 0;
 
         $resource_id = explode(",", $location_id);
-
-        $arg = array("company_id"=>$company_id, "user_id"=>$user_id,"fromdate"=>$fromdate,"todate"=>$fromdate,"resource_id"=>$resource_id,"shift"=>$shift_id,"tablename"=>$tablename,"is_api"=>true);  
-        //"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,
+        $pagelimit = 10;
+        $offset = $offset ?? 0;
+        $arg = array("company_id"=>$company_id, "user_id"=>$user_id,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift_name,"tablename"=>$tablename,"is_api"=>true,"rowperpage"=>$pagelimit,"start"=>$offset,"is_limit"=>1);  
 
 		$records = $this->ThingsConnectReportModel->rejectionReportData($arg);
 
-        // echo "<pre>";print_r($records);exit;
+        $is_more_data = count($records) === $pagelimit;
+        $offset = $is_more_data ? count($records) + (int) $offset : $offset;
 
         if(!empty($records) && count($records) > 0){
             $status = "success";
             $message = '';
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$records), 200);
+            $this->response(array('status'=>$status,'message'=>$message,'is_more_data'=>$is_more_data,'offset'=>$offset,'Root'=>$records), 200);
         }else{
             $status = EMPTY_STATUS;
             $message = "Record not found.";

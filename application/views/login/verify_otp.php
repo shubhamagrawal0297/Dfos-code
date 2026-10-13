@@ -97,6 +97,32 @@ $login_logo = $logo_data['login_logo'];
 		.otp-input-container {
 			margin-top: 0.25rem;
 		}
+
+		.otp-back-row {
+			margin-top: 1.25rem;
+			text-align: center;
+		}
+
+		.otp-back-link {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.875rem;
+			color: var(--login-link);
+			text-decoration: none;
+			font-weight: 500;
+		}
+
+		.otp-back-link:hover {
+			color: #1d4ed8;
+			text-decoration: underline;
+		}
+
+		.otp-back-link svg {
+			width: 1rem;
+			height: 1rem;
+			flex-shrink: 0;
+		}
 	</style>
 </head>
 <!-- end::Head -->
@@ -108,18 +134,21 @@ $login_logo = $logo_data['login_logo'];
 		<div class="login-form-panel">
 			<div class="login-form-inner">
 				<h2 class="login-welcome-title">Enter the One-Time Password (OTP)</h2>
-				<p class="login-welcome-subtitle">We have sent an OTP to your registered email address.</p>
+				<p class="login-welcome-subtitle">
+					We have sent an OTP to your registered mobile number
+					<?php if (!empty($otp_masked_mobile)): ?>
+						<strong><?= htmlspecialchars($otp_masked_mobile); ?></strong>
+					<?php endif; ?>.
+				</p>
 
 				<div class="login-flash-wrap">
 					<?php $this->load->view("layout/flash_messages"); ?>
 					<div id="responseDiv" style="display: none;"></div>
 				</div>
 
-				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="otp-form" novalidate>
+				<form class="m-login__form m-form" action="#" method="post" id="otp-form" novalidate>
 					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-					<input type="hidden" name="email" id="userEmail" value="<?= $otp_userEmail ?>" />
-					<!-- <input type="text" name="email" id="userEmail" value="<?= htmlspecialchars($otp_userEmail); ?>" /> -->
-					<input type="hidden" name="dataValue" id="dataValue" value="<?= !empty($otp_userData) ? htmlspecialchars($otp_userData) : ''; ?>" />
+					<input type="hidden" name="otp_session_token" id="otpSessionToken" value="<?= !empty($otp_session_token) ? htmlspecialchars($otp_session_token) : ''; ?>" />
 
 					<div class="otp-input-container">
 						<input class="text-center form-control otp m-input" type="text" id="digit-1" name="digit-1" data-next="digit-2" maxlength="1" autocomplete="off" />
@@ -137,6 +166,15 @@ $login_logo = $logo_data['login_logo'];
 						<button type="button" class="login-outline-btn" id="resendOtp">RESEND OTP</button>
 					</div>
 				</form>
+
+				<div class="otp-back-row">
+					<a href="<?= site_url('user/cancelOtp'); ?>" class="otp-back-link">
+						<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+						Back to sign in
+					</a>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -237,6 +275,25 @@ $login_logo = $logo_data['login_logo'];
 			return otp;
 		}
 
+		function parseAjaxMessage(xhr) {
+			if (xhr.responseJSON && xhr.responseJSON.message) {
+				return xhr.responseJSON.message;
+			}
+
+			try {
+				var parsed = JSON.parse(xhr.responseText || '{}');
+				return parsed.message || '';
+			} catch (e) {
+				return '';
+			}
+		}
+
+		function showVerifyError(message) {
+			var msg = message || 'An error occurred while verifying the OTP. Please try again.';
+			$('.error-msg').text('');
+			showOtpBanner('error', msg);
+		}
+
 		function showOtpBanner(type, message) {
 			var isSuccess = type === 'success';
 			var typeClass = isSuccess ? 'sf-flash-banner--success alert-success' : 'sf-flash-banner--error alert-danger';
@@ -258,89 +315,121 @@ $login_logo = $logo_data['login_logo'];
 					'<button type="button" class="sf-flash-banner__close" aria-label="Dismiss">&times;</button>'
 				);
 			$banner.find('.sf-flash-banner__message').text(message);
-			$banner.css({ display: 'flex', opacity: '', transform: '' }).show();
+			$banner.css({ display: 'flex', opacity: '', transform: '' });
 		}
 
 		// Submit OTP on form submit
 		document.getElementById('otp-form').addEventListener('submit', function(e) {
-			e.preventDefault(); // Prevent default form submission
+			e.preventDefault();
 			const otp = getOtp();
-			console.log('OTP entered:', otp);
+			var otpSessionToken = $('#otpSessionToken').val();
 
-			// Now send the OTP value via an AJAX request or proceed with form submission
-			var userEmail = $('#userEmail').val();
-			var dataValue = document.getElementById('dataValue').value;
-			//var dataValue = JSON.parse(dataValue);
-			//var dataValue = 1;
-
-			if (!otp || !userEmail) {
+			if (!otp || !otpSessionToken) {
 				$(".error-msg").text('Please enter OTP');
-
 				setTimeout(function() {
-					$(".error-msg").text(''); // Clear the message after 3 seconds
+					$(".error-msg").text('');
 				}, 3000);
 				return;
 			}
-			//alert(otp);
+
 			$.ajax({
 				type: 'POST',
-				url: '<?= site_url(); ?>api/v4/verify_otp',
+				url: '<?= site_url(); ?>api/v1/auth/otp/verify',
+				dataType: 'json',
 				data: {
+					otp_session_token: otpSessionToken,
 					otp: otp,
-					userEmail: userEmail,
-					dataValue: dataValue,
+					device_type: 'web',
 					csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
 				},
 				success: function(response) {
+					var redirectUrl = (response.Root && response.Root.redirect_url) || response.redirect_url;
 
 					if (response.status == 'error') {
-						showOtpBanner('error', response.message);
+						showVerifyError(response.message);
 						$('.otp-input-container .otp').val('');
-					} else { //console.log('Response:', response.redirect_url);
-						//window.location.href = '<?= site_url(); ?>admin/dashboard'; // Redirect on success
-						window.location.href = response.redirect_url;
+					} else if (redirectUrl) {
+						window.location.href = redirectUrl;
+					} else {
+						window.location.href = '<?= site_url(); ?>admin/dashboard';
 					}
 				},
-				error: function(xhr, status, error) {
-					//console.log('AJAX Error:', status, error);
-					showOtpBanner('error', "An error occurred while verifying the OTP. Please try again.");
+				error: function(xhr) {
+					showVerifyError(parseAjaxMessage(xhr) || 'An error occurred while verifying the OTP. Please try again.');
 					$('.otp-input-container .otp').val('');
 				}
 			});
 		});
 
+		//@kiran@25082026#mobileMfaOtp - Cooldown enforced server-side in api/v1/auth/otp/resend.
+		var RESEND_COOLDOWN_SECONDS = 60;
+		var $resendBtn = $('#resendOtp');
+		var resendLabel = $resendBtn.text();
+		var resendTimer = null;
+
+		function startResendCooldown(seconds) {
+			var remaining = parseInt(seconds, 10);
+			if (isNaN(remaining) || remaining <= 0) {
+				remaining = RESEND_COOLDOWN_SECONDS;
+			}
+
+			if (resendTimer) {
+				clearInterval(resendTimer);
+			}
+
+			$resendBtn.prop('disabled', true).css('opacity', 0.6);
+
+			function tick() {
+				if (remaining <= 0) {
+					clearInterval(resendTimer);
+					resendTimer = null;
+					$resendBtn.prop('disabled', false).css('opacity', '').text(resendLabel);
+					return;
+				}
+				$resendBtn.text(resendLabel + ' (' + remaining + 's)');
+				remaining--;
+			}
+
+			tick();
+			resendTimer = setInterval(tick, 1000);
+		}
+
+		// An OTP was just sent to get here, so the cooldown is already running.
+		startResendCooldown(RESEND_COOLDOWN_SECONDS);
+
 		// Resend OTP logic
 		document.getElementById('resendOtp').addEventListener('click', function() {
-			var userEmail = $('#userEmail').val(); // Get user email
-			//var encryptedEmail = $('#userEmail').val(); // Get encrypted email
-			// if (!userEmail) {
-			//     alert('Email is missing.');
-			//     return;
-			// }
+			if ($resendBtn.prop('disabled')) {
+				return;
+			}
+
+			var otpSessionToken = $('#otpSessionToken').val();
 
 			$.ajax({
 				type: 'POST',
-				url: '<?= site_url(); ?>api/v4/send_otp',
+				url: '<?= site_url(); ?>api/v1/auth/otp/resend',
+				dataType: 'json',
 				data: {
-					email_encrypted: userEmail,
+					otp_session_token: otpSessionToken,
+					device_type: 'web',
 					csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
 				},
 				success: function(response) {
-					console.log('Response:', response);
-
 					if (response.status === 'error') {
-						//alert(response.message); // Show error message
 						showOtpBanner('error', response.message);
+						var retryAfter = (response.Root && response.Root.retry_after) || response.retry_after;
+						if (retryAfter) {
+							startResendCooldown(retryAfter);
+						}
 					} else {
-						$(".otp-input-container .otp").val(""); //@mitesh@29102024
+						$(".otp-input-container .otp").val("");
 						showOtpBanner('success', response.message);
-						//alert(response.message); // Show success message
+						startResendCooldown(RESEND_COOLDOWN_SECONDS);
 					}
 				},
-				error: function(xhr, status, error) {
-					showOtpBanner('error', "An error occurred while verifying the OTP. Please try again.");
-					//console.log('AJAX Error:', status, error);
-					//alert('An error occurred while resending the OTP. Please try again.');
+				error: function(xhr) {
+					var response = xhr.responseJSON || {};
+					showOtpBanner('error', response.message || "An error occurred while resending the OTP. Please try again.");
 				}
 			});
 		});

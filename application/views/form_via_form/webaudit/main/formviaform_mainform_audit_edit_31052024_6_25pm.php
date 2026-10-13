@@ -49,7 +49,7 @@
         <input type="hidden" name="fvf_main_audit_id" value="<?= $audit_data->fvf_main_audit_id; ?>"> <!--@shraddha@23052024- pass Audit_id with input field-->
         <input type="hidden" name="fvf_section_id" value="<?= $fvf_section_id; ?>"> <!--@shraddha@23052024- pass section-id with input field-->
         <input type="hidden" name="fvf_main_ans_id" value="<?= $audit_data->fvf_main_ans_id; ?>">
-        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
         <input type="hidden" name="answer_image" value="<?= $audit_data->answer_image; ?>">
         <input type="hidden" name="date" id="date_id" value="<?= $audit_data->created_at; ?>">
         <input type="hidden" name="fvf_main_field_option_id" id='fvf_main_field_option_id'

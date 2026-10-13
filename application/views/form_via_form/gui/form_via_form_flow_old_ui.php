@@ -348,6 +348,9 @@ $this->load->view("layout/header");
 
     <div class="m-portlet m-portlet--mobile">
         <?php $this->load->view("layout/flash_messages"); ?>
+        <?php
+        $hideSecondaryFormsColumn = ($_SERVER['HTTP_HOST'] == HERO_URL && isset($moduleDepartment) && $moduleDepartment == 2); // PQCS
+        ?>
         <div class="m-portlet__body">
             <div class="form-group col-md-3 sort-option" style="display: none;">
                 <label for="sort_order" style="position: relative;top:7px !important;">Sorting : &nbsp;&nbsp;</label>
@@ -482,6 +485,7 @@ $this->load->view("layout/header");
 <div class="modal hide fade" role="dialog" aria-labelledby="clone_chesheet_modal" aria-hidden="true" id="clone_chesheet_modal" data-backdrop="static" data-keyboard="false" aria-modal="true">
     <div class="modal-dialog modal-md">
         <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy">
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             <div class="modal-content modal-content-560width">
                 <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
                     <h3 class="modal-title">
@@ -500,8 +504,11 @@ $this->load->view("layout/header");
                         <div class="container form-check create_new_version">
                             <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked>
                             <!-- <input class="form-check-input creation" onClick="" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked> -->
-                            <label class="form-check-label" for="create_new_type_version">
+                            <label class="form-check-label normal_status_label" for="create_new_type_version">
                                 Create a new version
+                            </label>
+                            <label class="form-check-label rejected_status_label" for="create_new_type_version" style="display:none">
+                                Create a new version <small class="text-danger">(Previous version is Rejected so you cannot create new version)</small>
                             </label>
                         </div>
                         <div class="container form-check create_copy">
@@ -593,6 +600,7 @@ $this->load->view("layout/header");
     <div class="modal-dialog modal-md">
         <!-- <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy"> -->
         <form method="post" id="form_name_edit">
+            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             <div class="modal-content modal-content-560width">
                 <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
                     <h3 class="modal-title">
@@ -818,6 +826,9 @@ $this->load->view("layout/header");
                 'data': function(d) {
                     d.sort_order = $('#sort_order').val(); // Pass the selected sort order to the server
                     d.reference_form_id = '<?= $reference_form_id; ?>';
+                    if (typeof window.getCsrfHash === 'function') {
+                        d.csrf_token = window.getCsrfHash();
+                    }
                 }
             },
             columns: [
@@ -1097,6 +1108,8 @@ $this->load->view("layout/header");
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #633aad;color: white;">NPD QAV</a>';
                         } else if (data == 12) { // maulik@27122024 - add 'Cloned From Library' status type showing for company admin only
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color:rgb(240, 11, 68);color: white;">Cloned From Library </a>';
+                        } else if (data == 14) {
+                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #FFF4E5;color: #D97706;">Hold</a>';
                         } 
                         else {
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
@@ -1156,6 +1169,7 @@ $this->load->view("layout/header");
                 // Secondary Forms
                 {
                     data: null,
+                    visible: <?php echo !empty($hideSecondaryFormsColumn) ? 'false' : 'true'; ?>,
                     render: function(data, type, row) {
                         let fvf_main_form_id = row.fvf_main_form_id;
                         let html = '';
@@ -1821,7 +1835,7 @@ $(document).on("click", '.users_mainform_model', function(){
         // API endpoint and parameters
         var apiUrl = site_url + 'admin/form_via_form/FormViaFormGuiNewController/sendToMaster';
         var postData = {
-            form_id: formId,
+            form_id: formId
         };
 
         Swal.fire({
@@ -1942,6 +1956,26 @@ $(document).on("click", '.users_mainform_model', function(){
         const heroUrl = '<?=HERO_URL;?>';
         let userRole = `<?=$user_role;?>`;
         
+         //@mitesh@09022026#WorflowVersioning
+        $.ajax({
+            url: '<?= site_url('admin/form_via_form/FormViaFormGuiNewController/isPreviousVesrionRejected'); ?>',
+            type: 'GET',
+            data: { formId: formId },
+            dataType: 'json',
+            success: function(response) {
+                if (response.status == 1) {
+                    modal.find("input#create_new_type_version").attr('disabled',true).prop('checked',false);
+                    $(".normal_status_label").hide();
+                    $(".rejected_status_label").show();
+                }
+                else{
+                    modal.find("input#create_new_type_version").attr('disabled',false).prop('checked',true);
+                    $(".normal_status_label").show();
+                    $(".rejected_status_label").hide();
+                }
+            }
+        });
+        
         /*
             Pending = 0
             Accepted = 1
@@ -1954,6 +1988,7 @@ $(document).on("click", '.users_mainform_model', function(){
             NPD Master = 9
             NPD Draft = 10
             NPD QAV = 11
+            Hold = 14
         */
 
         // Initialize modal with default state

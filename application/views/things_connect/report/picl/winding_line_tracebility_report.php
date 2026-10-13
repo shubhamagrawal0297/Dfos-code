@@ -373,19 +373,44 @@ $this->load->view("layout/header");
 		animation: sf-dt-spin 0.8s linear infinite;
 	}
 
+	.sf-dt-page .sf-flow-table-area.is-loading:has(.sf-dt-table-panel)::before,
+	.sf-dt-page .sf-flow-table-area.is-loading:has(.sf-dt-table-panel)::after {
+		display: none !important;
+	}
+
+	.sf-dt-page .sf-flow-table-area.is-loading .sf-dt-table-panel {
+		position: relative;
+		min-height: 180px;
+	}
+
+	.sf-dt-page .sf-flow-table-area.is-loading .sf-dt-table-panel::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 4;
+		background: rgba(255, 255, 255, 0.85);
+	}
+
+	.sf-dt-page .sf-flow-table-area.is-loading .sf-dt-table-panel::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		z-index: 5;
+		width: 36px;
+		height: 36px;
+		margin: -18px 0 0 -18px;
+		border: 3px solid #e2e8f0;
+		border-top-color: #5670F1;
+		border-radius: 50%;
+		animation: sf-dt-spin 0.8s linear infinite;
+	}
+
 	@keyframes sf-dt-spin {
 		to { transform: rotate(360deg); }
 	}
 
-	.sf-dt-page .sf-flow-table-area.is-loading .sf-flow-table-main > .d-flex,
-	.sf-dt-page .sf-flow-table-area.is-loading .sf-dt-table-panel,
 	.sf-dt-page .sf-flow-table-area.is-loading .sf-dt-footer,
-	.sf-dt-page .sf-flow-table-area.is-loading .sf-dt-toolbar-filters,
-	.sf-dt-page .sf-flow-table-area.is-loading #sample_1_filter,
-	.sf-dt-page .sf-flow-table-area.is-loading .sf-flow-toolbar-right,
-	.sf-dt-page .sf-flow-table-area.is-loading .dt-buttons,
-	.sf-dt-page .sf-flow-table-area.is-loading .buttons-excel,
-	.sf-dt-page .sf-flow-table-area.is-loading .dataTables_scroll,
 	.sf-dt-page .sf-flow-table-area.is-loading .dataTables_processing,
 	.sf-dt-page .dataTables_processing {
 		opacity: 0 !important;
@@ -417,6 +442,9 @@ $this->load->view("layout/header");
 		padding: 16px 16px 14px !important;
 		border-bottom: 1px solid #eef2f7 !important;
 		margin: 0 !important;
+		position: relative;
+		z-index: 6;
+		background: #fff;
 	}
 
 	.sf-dt-page .sf-flow-toolbar-right {
@@ -442,25 +470,10 @@ $this->load->view("layout/header");
 
 	.sf-dt-page #sample_1_filter,
 	.sf-dt-page .dataTables_filter {
-		float: none !important;
-		margin: 0 !important;
-		margin-right: auto !important;
-		order: 1;
-		position: static !important;
-	}
-
-	.sf-dt-page #sample_1_filter label {
-		margin: 0 !important;
-		display: block;
-		width: 100%;
-		max-width: 320px;
-	}
-
-	.sf-dt-page #sample_1_filter img {
 		display: none !important;
 	}
 
-	.sf-dt-page #sample_1_filter input[type="search"] {
+	.sf-dt-page #sf_dt_search {
 		box-sizing: border-box !important;
 		width: 100% !important;
 		min-width: 220px !important;
@@ -478,7 +491,7 @@ $this->load->view("layout/header");
 		color: #1f2937 !important;
 	}
 
-	.sf-dt-page #sample_1_filter input[type="search"]:focus {
+	.sf-dt-page #sf_dt_search:focus {
 		outline: none;
 		border-color: #93c5fd !important;
 		box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
@@ -558,12 +571,6 @@ $this->load->view("layout/header");
 
 	.sf-dt-page .sf-flow-toolbar-right {
 		order: 3;
-	}
-
-	.sf-dt-page #sample_1_filter {
-		order: 1;
-		flex: 0 0 auto;
-		margin-right: 0 !important;
 	}
 
 	.sf-dt-page #sample_1.table-bordered,
@@ -649,6 +656,15 @@ $this->load->view("layout/header");
 		color: #334155 !important;
 		font-size: 14px;
 		background: transparent !important;
+	}
+
+	.sf-dt-page #sample_1 tbody td.sf-dt-line-name,
+	.sf-dt-page #sample_1 thead th.sf-dt-line-name,
+	.sf-dt-page .dataTables_scrollHead thead th.sf-dt-line-name,
+	.sf-dt-page .dataTables_scrollBody tbody td.sf-dt-line-name {
+		white-space: nowrap !important;
+		min-width: 160px !important;
+		max-width: none !important;
 	}
 
 	.sf-dt-page #sample_1 tbody tr:hover td {
@@ -767,6 +783,10 @@ $this->load->view("layout/header");
 		<div class="m-portlet__body pt-0 sf-flow-table-area is-loading">
 			<?php $this->load->view("layout/flash_messages"); ?>
 			<div class="hidden sf-dt-toolbar-filters date_filter datefilter">
+				<div class="form-group sf-dt-field mb-0 sf-dt-search-field">
+					<label class="sf-dt-label">Search</label>
+					<input type="text" id="sf_dt_search" class="form-control" placeholder="Search" autocomplete="off" />
+				</div>
 				<div class="form-group sf-dt-field mb-0">
 					<label class="sf-dt-label">Date</label>
 					<input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
@@ -892,6 +912,56 @@ $this->load->view("layout/header");
 		$wrapper.children('.dataTables_paginate').appendTo($footer);
 	}
 
+	function parseLossTimeToSeconds(timeStr) {
+		if (timeStr == null || timeStr === '') {
+			return 0;
+		}
+		var parts = String(timeStr).trim().split(':');
+		if (parts.length < 3) {
+			return 0;
+		}
+		var hours = parseInt(parts[0], 10) || 0;
+		var minutes = parseInt(parts[1], 10) || 0;
+		var seconds = parseFloat(parts[2]) || 0;
+		return Math.round((hours * 3600) + (minutes * 60) + seconds);
+	}
+
+	function formatSecondsAsLossTime(totalSeconds) {
+		totalSeconds = Math.round(Number(totalSeconds) || 0);
+		if (totalSeconds < 0) {
+			totalSeconds = 0;
+		}
+		var hours = Math.floor(totalSeconds / 3600);
+		var minutes = Math.floor((totalSeconds % 3600) / 60);
+		var seconds = totalSeconds % 60;
+		return String(hours).padStart(2, '0') + ':' +
+			String(minutes).padStart(2, '0') + ':' +
+			String(seconds).padStart(2, '0');
+	}
+
+	function updateTotalLossTimeFooter(api, rows, columnIndex) {
+		if (!api) {
+			return;
+		}
+		var totalSeconds = 0;
+		var i;
+		var rowCount = rows && rows.length ? rows.length : 0;
+		for (i = 0; i < rowCount; i++) {
+			totalSeconds += parseLossTimeToSeconds(rows[i] ? rows[i].loss_time : '');
+		}
+		var html = formatSecondsAsLossTime(totalSeconds);
+		$(api.column(columnIndex).footer()).html(html);
+		$(api.table().container()).find('.dataTables_scrollFootInner tfoot tr:first th').eq(columnIndex).html(html);
+	}
+
+	function refreshTotalLossTimeFooter(tableSelector, columnIndex) {
+		if (!$.fn.dataTable.isDataTable(tableSelector)) {
+			return;
+		}
+		var api = $(tableSelector).DataTable();
+		updateTotalLossTimeFooter(api, api.rows({ page: 'current' }).data(), columnIndex);
+	}
+
 	function initLineSelect2() {
 		var $line = $('#line_id');
 		if (!$line.length) {
@@ -923,11 +993,7 @@ $this->load->view("layout/header");
 		}
 
 		var $dateFilter = $('.date_filter').first();
-		var alreadyReady = $toolbar.find('#sample_1_filter').length
-			&& $toolbar.find('.date_filter').length
-			&& $toolbar.find('.sf-flow-toolbar-right').length;
-
-		if (alreadyReady) {
+		if ($toolbar.find('.date_filter').length && $toolbar.find('.sf-flow-toolbar-right').length) {
 			$dateFilter.removeClass('hidden');
 			return;
 		}
@@ -936,18 +1002,15 @@ $this->load->view("layout/header");
 			$('#line_id').select2('destroy');
 		}
 
-		var $filter = $('#sample_1_filter').detach();
 		$dateFilter = $dateFilter.detach();
 		var $btnContainer = $wrapper.find('div.dt-buttons').detach().addClass('sf-flow-dt-buttons');
 		var $rightGroup = $('<div class="sf-flow-toolbar-right"></div>');
 		$rightGroup.append($btnContainer);
 
 		$toolbar.empty();
-		$toolbar.append($filter).append($dateFilter).append($rightGroup);
+		$toolbar.append($dateFilter).append($rightGroup);
 
 		$dateFilter.removeClass('hidden');
-		$filter.find('img').remove();
-		$filter.find('input[type="search"]').attr('placeholder', 'Search');
 		initLineSelect2();
 	}
 
@@ -984,6 +1047,18 @@ $this->load->view("layout/header");
 	$(document).on('click', '.applydatefilter', function(e) {
 		e.preventDefault();
 		functionReportDrow();
+	});
+
+	var sfDtSearchTimer = null;
+	$(document).off('input.sfDtSearch', '#sf_dt_search').on('input.sfDtSearch', '#sf_dt_search', function() {
+		var searchVal = this.value;
+		clearTimeout(sfDtSearchTimer);
+		sfDtSearchTimer = setTimeout(function() {
+			if (!$.fn.dataTable.isDataTable('#sample_1')) {
+				return;
+			}
+			$('#sample_1').DataTable().search(searchVal).draw();
+		}, 400);
 	});
 
 	$(document).on('click', '.edit-row', function(e) {
@@ -1059,7 +1134,6 @@ $this->load->view("layout/header");
 
 	$(document).on('xhr.dt', '#sample_1', function() {
 		setSfDtTableLoading(false);
-		setupSfDtToolbar();
 	});
 
 	function functionReportDrow() {
@@ -1079,10 +1153,13 @@ $this->load->view("layout/header");
 
 		windingTable = $('#sample_1').DataTable({
 			order: [],
-			dom: '<"d-flex justify-content-between align-items-center"fB>rtlip',
+			dom: '<"d-flex justify-content-between align-items-center"B>rtlip',
 			scrollY: '500px',
 			scrollX: true,
 			scrollCollapse: true,
+			search: {
+				search: $('#sf_dt_search').val() || ''
+			},
 			buttons: [
 				{
 					extend: 'excelHtml5',
@@ -1112,7 +1189,7 @@ $this->load->view("layout/header");
 			ajax: {
 				url: site_url + 'admin/winding/line/tracebility/report/filter',
 				data: function(data) {
-					data.line_id = $("#line_id").find("option:selected").val();
+					data.line_id = $("#line_id").val() || '';
 					data.fromdate = $('input[name="fromdate"]').val();
 					data.todate = $('input[name="todate"]').val();
 					data[csrf_name] = csrf_token;
@@ -1122,9 +1199,9 @@ $this->load->view("layout/header");
 				},
 				complete: function() {
 					setSfDtTableLoading(false);
-					setupSfDtToolbar();
 					if ($.fn.dataTable.isDataTable('#sample_1')) {
 						$('#sample_1').DataTable().columns.adjust();
+						refreshTotalLossTimeFooter('#sample_1', 7);
 					}
 				}
 			},
@@ -1139,7 +1216,13 @@ $this->load->view("layout/header");
 				},
 				{ data: 'Production_date' },
 				{ data: 'cus_shift' },
-				{ data: 'line_name' },
+				{
+					data: 'line_name',
+					className: 'sf-dt-line-name',
+					createdCell: function(td) {
+						td.style.setProperty('white-space', 'nowrap', 'important');
+					}
+				},
 				{ data: 'model' },
 				{ data: 'loss_start_time' },
 				{ data: 'loss_end_time' },
@@ -1157,36 +1240,8 @@ $this->load->view("layout/header");
 					}
 				}
 			],
-			footerCallback: function(row, data, start, end, display) {
-				var api = this.api();
-
-				var timeToSeconds = function(timeStr) {
-					if (!timeStr || typeof timeStr !== 'string') return 0;
-					var parts = timeStr.split(':');
-					if (parts.length < 3) return 0;
-					var hours = parseInt(parts[0], 10) || 0;
-					var minutes = parseInt(parts[1], 10) || 0;
-					var seconds = parseInt(parts[2], 10) || 0;
-					return (hours * 3600) + (minutes * 60) + seconds;
-				};
-
-				var secondsToTime = function(totalSeconds) {
-					var hours = Math.floor(totalSeconds / 3600);
-					var minutes = Math.floor((totalSeconds % 3600) / 60);
-					var seconds = totalSeconds % 60;
-					return hours.toString().padStart(2, '0') + ':' +
-						minutes.toString().padStart(2, '0') + ':' +
-						seconds.toString().padStart(2, '0');
-				};
-
-				var totalSeconds = api
-					.column(7, { page: 'current' })
-					.data()
-					.reduce(function(accumulator, currentValue) {
-						return accumulator + timeToSeconds(currentValue);
-					}, 0);
-
-				$(api.column(7).footer()).html(secondsToTime(totalSeconds));
+			footerCallback: function(row, data) {
+				updateTotalLossTimeFooter(this.api(), data || [], 7);
 			},
 			initComplete: function() {
 				wrapSfDtDataTableFooter('#sample_1');
@@ -1197,14 +1252,13 @@ $this->load->view("layout/header");
 					setupSfDtToolbar();
 					if ($.fn.dataTable.isDataTable('#sample_1')) {
 						$('#sample_1').DataTable().columns.adjust();
+						refreshTotalLossTimeFooter('#sample_1', 7);
 					}
 				}, 50);
 			},
 			drawCallback: function() {
 				wrapSfDtDataTableFooter('#sample_1');
-				if (!$('.sf-dt-page .sf-flow-table-area').hasClass('is-loading')) {
-					setupSfDtToolbar();
-				}
+				refreshTotalLossTimeFooter('#sample_1', 7);
 				setSfDtTableLoading(false);
 			}
 		});

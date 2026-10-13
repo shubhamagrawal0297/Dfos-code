@@ -63,10 +63,10 @@ class FormViaFormReportController extends CI_Controller
         // $data['audit_list'] = $this->FormViaFormReportModel->getReportAuditList(array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"plant_id"=>$this->plant_id,"fromdate"=>$fromdate,"todate"=>$todate));
 
         //@mitesh@30102024
-        $token = generate_csrf_token("custom_csrf_token_fvf_audit_delete");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_fvf_audit_delete");
+        //$data['csrf'] = $token;
 
-        $this->load->view('form_via_form/report/report_audit_list', $data);
+        $this->load->view('form_via_form/report/report_audit_list');
     }
     // function to make filter and pagintion of audit report #vipin@14Apr2023
     public function reportAuditListFilter()
@@ -2130,7 +2130,8 @@ class FormViaFormReportController extends CI_Controller
         $data['rp_type'] = $rp_type;
 
         $fvf_main_form_id = $main_audit->fvf_main_form_id;
-        $data['question_information'] = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth")[0] ?? "";
+        $data['question_information'] = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_total_score")[0] ?? "";
+        // @Nilesh@260826##-added[is_total_score] to show score column base on question information
 
         $this->load->view('form_via_form/report/checksheetreport/checksheet_audit_view', $data);
     }
@@ -2843,7 +2844,7 @@ class FormViaFormReportController extends CI_Controller
     public function deleteFormAudit()
     {
         //Validate CSRF token //@mitesh@30102024
-        validateCsrf("custom_csrf_token_fvf_audit_delete");
+        //validateCsrf("custom_csrf_token_fvf_audit_delete");
         $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
 
         //@kiran@18032025 - Bug :- Normal adnin is unable to delete audit

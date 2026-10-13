@@ -142,6 +142,9 @@ class ModuleFlagController extends CI_Controller
 
         $module_id = !empty($module_list) ? $module_list[0]->module_id : '';
 
+        //@kiran@24022026#newvapt2026
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         $data['module_id'] = $module_id;
         $data['module_list'] = $module_list;
         $array_arg = array("label_type" => 2, 'module_id' => $module_id, "is_flag" => 1);

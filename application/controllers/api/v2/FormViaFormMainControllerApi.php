@@ -28,6 +28,10 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         //vipin@26Mar2024
         $filter_search = $this->input->get("filter_search");
+
+        //@mitesh@31072026#MyFormsNewUI - web sends include_uat=1; mobile omits it and stays Live only
+        $include_uat = $this->input->get("include_uat");
+        $sort = $this->input->get("sort");
                 
         if(!$user_id || !$module_id) {
             $status = 'incomplete';
@@ -67,14 +71,36 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //#vipin@23Mar2024
         $pagelimit = 20;
         
-        $array_arg = array("company_id"=>$decodedToken->company_id,"module_id"=>$module_id,"user_id"=>$user_id,"location_qrcode_id"=>$location_qrcode_id,"form_unique_number"=>$form_unique_number,"offset"=>$offset,"pagelimit"=>$pagelimit,"filter_search"=>$filter_search);
+        $array_arg = array(
+            "company_id"=>$decodedToken->company_id,
+            "module_id"=>$module_id,
+            "user_id"=>$user_id,
+            "location_qrcode_id"=>$location_qrcode_id,
+            "form_unique_number"=>$form_unique_number,
+            "offset"=>$offset,
+            "pagelimit"=>$pagelimit,
+            "filter_search"=>$filter_search,
+            "include_uat"=>$include_uat,
+            "sort"=>$sort,
+        );
         $data = $this->FormViaFormMainModel->getMainFormListApi($array_arg);
+        //@mitesh@01102026#MyFormsCountsAlways - counts are returned for every caller; include_uat still controls the list
+        $formCounts = $this->FormViaFormMainModel->getMainFormListCountsApi($array_arg);
+        //@mitesh@01102026#MyFormsUatLabel - label copy only; status 15 still means Under UAT
+        $uatStatusText = 'Awaiting UAT';
 
         if(count($data) == 0){
             $status = "error";
             $message = "No record found";
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $returnData = array(
+                'status'=>$status,
+                'message'=>$message,
+                'Root'=>$techfiles,
+                'form_counts'=>$formCounts,
+                'uat_status_text'=>$uatStatusText
+            );
+            $this->response($returnData, 200);
         }
 
         $status = "success";
@@ -84,7 +110,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $returnData = array(
             'status'=>$status,
             'message'=>$message,
-            'Root'=>$techfiles
+            'Root'=>$techfiles,
+            'form_counts'=>$formCounts,
+            'uat_status_text'=>$uatStatusText
         );
 
         //vipin@23Mar2024
@@ -1125,7 +1153,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //$formdata = $this->FormViaFormMainModel->getMainFormDetailApi($fvf_main_form_id);//@kiran@27052025 - line commented
         //@kiran@27052025 - new code added with deleted_at check and status check //@kiran@14102025#checksheetofflineapi
         //@mitesh@09062026#RepeatSectionIssue - Added fv.enable_edit_auditing in select to allow repeat section when edit auditing is enabled
-        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users,fvf_main_form_status,is_checksheet_offline,linked_main_form,fv.is_allow_multiple_audit,fv.enable_edit_auditing')
+        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users,fvf_main_form_status,is_checksheet_offline,linked_main_form,fv.is_allow_multiple_audit,fv.enable_edit_auditing,fv.workflow_approve_status')
             ->from('form_via_form_main_forms fv')
             ->where('fvf_main_form_id', $fvf_main_form_id)
             ->where('deleted_at','0000-00-00 00:00:00')
@@ -1140,6 +1168,16 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+ 
+        //@kiran@30092026 - Bug [Internal] Scanning a Pending status form redirects to No Record Found page on mobile
+        $workflowStatus = (int) $formdata->workflow_approve_status;
+        if (!in_array($workflowStatus, array(1, 15), true)) { //Accepted , UAT
+            $status = "error";
+            $message = "This checksheet is not approved for audit. Please contact your administrator.";
+            $techfiles = (object) array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        //end@kiran@30092026
 
         //@kiran@27062025 - 389265 - Improvement - Form QR Scanning Message Change (On scanning the the checksheet QR if its status is disabled)
         if($formdata->fvf_main_form_status == 1){
@@ -2073,6 +2111,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $fvf_main_ans_id = $this->input->post("fvf_main_ans_id");
         $sentForApproval = $this->input->post("sentForApproval"); //Sent for approval flag when NC audit is sent for approval fro NC audit Tab
         $is_remark_checked = $this->input->post("is_remark_checked"); // is_remark_checked flag is 2 which means audit is closed after approve or reject
+        $rejection_remark = $this->input->post("rejection_remark"); //@mitesh@06042026#RejectRemarkForNCAudit
 
         if(!$nc_approve_status || !$user_id || !$fvf_main_ans_id){
             $status = 'incomplete';
@@ -2128,12 +2167,15 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $approve_status_name  = $nc_approve_status == 1 ? "NC Approved" : ($nc_approve_status == 3 ? "NC Return" : "NC Rejected");
 
             if($nc_approve_status == 3 || $nc_approve_status == 2){ //@gunjan@10082024 - enabled task pending flow for Nc reject
-                $update_nc = array("task_status"=>1,"is_remark_checked" => 3); //@gunjan@13082024 - add is_remark_checked=3 while returning or rejecting NC form for approval status
+                $update_nc = array(
+                    "task_status"=>1,
+                    "is_remark_checked" => 3,
+                    "rejection_remark" => $rejection_remark //@mitesh@06042026#RejectRemarkForNCAudit
+                ); //@gunjan@13082024 - add is_remark_checked=3 while returning or rejecting NC form for approval status
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$update_nc);
                 $this->db->query("delete FROM form_via_form_nc_approvers where fvf_main_ans_id = $fvf_main_ans_id"); //@gunjan@12082024 - Audit status is deleted when user reject and add new form to activate sent for approval option.
             }
             
-
             //@kiran@11072024#botforbuttonNew - Button BOT on NC approval
             $this->load->model("v3/BotModel");
             $ansData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",["fvf_main_ans_id"=>$fvf_main_ans_id],"fvf_main_form_id,fvf_main_audit_id")[0] ?? false;

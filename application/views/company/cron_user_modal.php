@@ -5,7 +5,7 @@
 </style>
 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/company/CompanyController/cronUserUpdate');?>" enctype="multipart/form-data">
     
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="company_id" value="<?=$company_id;?>">
     <div class="m-portlet__body">
         <div class="row">
@@ -41,6 +41,8 @@
 </form>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script type="text/javascript">
-    $('#cron_user').select2({placeholder:"Select Users",});
-    // $("#cron_user").select2({placeholder:'Select Users'});
+    $('#cron_user').select2({
+        placeholder: "Select Users",
+        allowClear: true
+    });
 </script>

@@ -33,7 +33,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 			</div>
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/mom/task/tome/insert" enctype="multipart/form-data">
 
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				
                                 <input type="hidden" name="referal_url" value="<?=$_SERVER['HTTP_REFERER'];?>">
 				<input type="hidden" name="mom_task_id" value="<?=$mom_data->mom_task_id;?>">

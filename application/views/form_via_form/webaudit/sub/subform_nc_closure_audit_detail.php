@@ -131,7 +131,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 								<?php if($value->is_task_submit && $value->ncform_obj->is_nc_form_btn == 0) : ?>
 								<hr>
 								<form method="post" action="<?=site_url();?>admin/web/formviaform/task/insert" enctype="multipart/form-data">
-									<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+									<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 									<input type="hidden" name="id" value="<?=$value->fvf_sub_ans_id;?>">
 									<input type="hidden" name="audit_id" value="<?=$other_data->fvf_sub_audit_id;?>">
 									<input type="hidden" name="form_type" value="sub_form">
@@ -181,7 +181,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 							<?php if($audit_data->approve_detail->is_apr_rjc_btn):?>
 								<div>
 									<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/web/formviaform/sub/auditedform/approval/store">
-										<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 										<input type="hidden" name="fvf_sub_audit_id" value="<?=$fvf_sub_audit_id;?>">
 										<div class="col-12" style="margin-top: 20px;">
 							                <div class="mt-3">

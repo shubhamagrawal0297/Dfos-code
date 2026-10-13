@@ -23,6 +23,7 @@ class ModuleDynamicButtonController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     }
 
     public function dynamiButtonScreen()
@@ -47,6 +48,8 @@ class ModuleDynamicButtonController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         //$this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));//@kiran@31072025 - line commented as this is not required for this screen
 
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));//@kiran@23022026#newvapt2026
+
         //@kiran@11072024#botforbuttonNew - Location Array
         $btnLocationArray = array(
             "1"=>"NC",
@@ -57,6 +60,10 @@ class ModuleDynamicButtonController extends CI_Controller
             "12" => "Schedule-card Calendar", //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule)
             "13" => "NC Audit Approval", //@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
         );
+        //@mitesh@22092026#TtmSendForAcceptanceLocation - option 99 only on Hero
+        if ($_SERVER['HTTP_HOST'] === HERO_URL) {
+            $btnLocationArray["99"] = "Send for acceptance";
+        }
         $botLocationArray = array(
             "6"=>"Audit Approval (BOT)",
             "7"=>"Audit Rejection (BOT)",
@@ -117,7 +124,7 @@ class ModuleDynamicButtonController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$moduleId,"is_page"=>"module"));
 
-        if(!$moduleId){
+        if(!$moduleId || $this->buttonUrlFormIsBlank($button_url_type, $checksheetId, $buttonTitle, $reportURL, $ttmLocation)){
             $this->session->set_flashdata('error', 'please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -188,6 +195,28 @@ class ModuleDynamicButtonController extends CI_Controller
         redirect($url_redirect);
     }
     
+    private function buttonUrlFormIsBlank($buttonUrlType, $checksheetId, $buttonTitle, $reportURL, $ttmLocation)
+    {
+        if (!in_array((string) $buttonUrlType, array('1', '2'), true)) {
+            return false;
+        }
+        if (trim((string) $checksheetId) === '') {
+            return true;
+        }
+        if (trim((string) $buttonTitle) === '' || trim((string) $reportURL) === '') {
+            return true;
+        }
+        if (!is_array($ttmLocation)) {
+            return trim((string) $ttmLocation) === '';
+        }
+        foreach ($ttmLocation as $location) {
+            if (trim((string) $location) !== '') {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public function dynamiButtonDelete($modules_url_id)
     {
         if($modules_url_id){

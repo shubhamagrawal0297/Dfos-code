@@ -149,6 +149,9 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 				if ($fvf_schedule_id): //@kiran@25012024
 					$url .= "&fvf_schedule_id=" . $fvf_schedule_id;
 				endif;
+				if (!empty($fvf_schedule_interval_id)): //@kiran@22092026
+					$url .= "&fvf_schedule_interval_id=" . $fvf_schedule_interval_id;
+				endif;
 				
 				//@kiran@02032026
 				if($fvf_main_audit_id){

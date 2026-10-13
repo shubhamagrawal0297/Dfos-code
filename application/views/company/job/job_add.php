@@ -30,7 +30,7 @@ $this->load->view("layout/header");
                 <?php $this->load->view("layout/flash_messages"); ?>
 				<form class="m-login__form m-form" action="<?=site_url('admin/company/CompanyController/addComapnyJobs');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 					
 					<input type="hidden" name="company_id" value="<?=$company_id;?>">
 					<input type="hidden" name="id" value="<?=(!empty($edit_data) && $edit_data->id != '' ? $edit_data->id : '');?>">

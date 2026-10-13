@@ -231,7 +231,7 @@ $this->load->view("layout/header");
                                         
                                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/question/reportflow/assign/store/subform">
 
-                                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                                             <input type="hidden" name="id" value="<?=isset($id) ? $id : '';?>">
                                             <input type="hidden" name="fvf_sub_form_id" value="<?=$fvf_sub_form_id?>">
@@ -361,7 +361,7 @@ $this->load->view("layout/header");
                                         
                                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/question/reportflow/assign/area/store">
 
-                                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                                             <input type="hidden" name="form_id" value="<?=$form_id?>">
                                             <input type="hidden" name="form_type" value="<?=$form_type;?>">

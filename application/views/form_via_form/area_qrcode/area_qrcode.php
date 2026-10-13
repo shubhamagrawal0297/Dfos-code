@@ -31,7 +31,7 @@ $this->load->view("layout/header");
 
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/areaqrcode/store">
 
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="form_id" value="<?= $form_id; ?>">
                 <input type="hidden" name="qr_type" value="<?= $qr_type; ?>">

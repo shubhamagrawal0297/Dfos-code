@@ -27,7 +27,7 @@ $plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" id="mod_pref_form" method="post" action="<?=site_url();?>admin/module/prefix/insert">
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <?php if(isset($mp_id)) { ?>
                         <input type="hidden" name="mp_id" value="<?=$mp_id;?>">

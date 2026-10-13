@@ -1,5 +1,50 @@
 <?php
 ob_start(); // Start output buffering// Rest of the CI index.php code
+
+//@kiran@14082026#env_variable_credentials
+$envFile = __DIR__ . '/.env';
+$envLines = (is_file($envFile) && is_readable($envFile))
+    ? file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)
+    : false;
+if (is_array($envLines)) {
+    foreach ($envLines as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#') {
+            continue;
+        }
+        if (strpos($line, '=') === false) {
+            continue;
+        }
+        list($name, $value) = explode('=', $line, 2);
+        $name = trim($name);
+        $value = trim($value);
+        if ($value !== '' && ($value[0] === '"' || $value[0] === "'")) {
+            $quote = $value[0];
+            if (substr($value, -1) === $quote) {
+                $value = substr($value, 1, -1);
+            }
+        }
+        putenv($name . '=' . $value);
+        $_ENV[$name] = $value;
+        $_SERVER[$name] = $value;
+    }
+}
+
+if (!function_exists('env')) {
+    function env($key, $default = '')
+    {
+        if (array_key_exists($key, $_ENV) && $_ENV[$key] !== '') {
+            return $_ENV[$key];
+        }
+        if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
+            return $_SERVER[$key];
+        }
+        $value = getenv($key);
+        return ($value !== false && $value !== '') ? $value : $default;
+    }
+}
+//end@kiran@14082026#env_variable_credentials
+
 /**
  * CodeIgniter
  *
@@ -79,7 +124,7 @@ ob_start(); // Start output buffering// Rest of the CI index.php code
 switch (ENVIRONMENT)
 {
 	case 'development':
-		error_reporting(-1);
+		error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 		ini_set('display_errors', 1);
 	break;
 

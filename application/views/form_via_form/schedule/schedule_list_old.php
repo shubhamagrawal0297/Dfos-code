@@ -61,7 +61,7 @@ $this->load->view("layout/header");
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/schedule/store">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <?php if (!$edit_data): ?>
                         <div class="m-portlet__body pb-0 pt-10">
@@ -161,13 +161,13 @@ $this->load->view("layout/header");
                                 <div class="col-md-4 mt-2" id="scheduleFrequencyDays">
                                     <div class="form-group m-form__group row">
                                         <label class="form-label">Frequency Days</label>
-                                        <input class="form-control m-input" type="text" value="" placeholder="" name="fvf_schedule_frequency_days" id="fvf_schedule_frequency_days_id">
+                                        <input class="form-control m-input" type="number" min="1" step="1" inputmode="numeric" value="" placeholder="" name="fvf_schedule_frequency_days" id="fvf_schedule_frequency_days_id">
                                     </div>
                                 </div>
                                 <div class="col-md-4 mt-2" id="scheduleFrequencyDaily">
                                     <div class="form-group m-form__group row">
                                         <label class="form-label">Frequency Daily (Shift)</label>
-                                        <input class="form-control m-input" type="text" value="" placeholder="" name="fvf_schedule_frequency_daily" id="fvf_schedule_frequency_daily_id">
+                                        <input class="form-control m-input" type="number" min="1" step="1" inputmode="numeric" value="" placeholder="" name="fvf_schedule_frequency_daily" id="fvf_schedule_frequency_daily_id">
                                     </div>
                                 </div>
                                 <div class="col-md-4 mt-2">
@@ -249,11 +249,11 @@ $this->load->view("layout/header");
                                         <label style="width:100%;text-align: left;" class="form-label"><strong>Id : </strong><?= $edit_data->fvf_schedule_id; ?></label>
                                         <label style="width:100%;text-align: left;" class="form-label"><strong>Frequency : </strong><?= $edit_data->fvf_schedule_frequency; ?></label>
                                         <?php if ($edit_data->fvf_schedule_frequency == 'Custom'): ?>
-                                            <label style="width:100%;text-align: left;" class="form-label"><strong>Frequency Days: </strong><?= $edit_data->fvf_schedule_frequency_days; ?></label>
+                                            <label style="width:100%;text-align: left;" class="form-label"><strong>Frequency Days: </strong><?= htmlspecialchars((string)$edit_data->fvf_schedule_frequency_days, ENT_QUOTES, 'UTF-8'); ?></label>
                                         <?php endif; ?>
                                         <label style="width:100%;text-align: left;" class="form-label"><strong>Start-date : </strong><?= $edit_data->fvf_schedule_startdate; ?></label>
                                         <label style="width:100%;text-align: left;" class="form-label"><strong>End-date : </strong><?= $edit_data->fvf_schedule_enddate; ?></label>
-                                        <label style="width:100%;text-align: left;" class="form-label"><strong>Frequency Daily (Shift): </strong><?= $edit_data->fvf_schedule_frequency_daily; ?></label>
+                                        <label style="width:100%;text-align: left;" class="form-label"><strong>Frequency Daily (Shift): </strong><?= htmlspecialchars((string)$edit_data->fvf_schedule_frequency_daily, ENT_QUOTES, 'UTF-8'); ?></label>
                                     </div>
 
                                     <div class="form-group m-form__group row">
@@ -473,6 +473,7 @@ $this->load->view("layout/header");
                                                 </div>
                                                 <div class="modal-body pt-0">
                                                     <form method="post" action="<?= site_url(); ?>admin/schedule/skip-schedule/store">
+                                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                                         <input type="hidden" name="fvf_schedule_id" value="<?= $value->fvf_schedule_id; ?>">
                                                         <div class="row mt-2">
                                                             <div class="col-md-6">
@@ -641,6 +642,16 @@ $this->load->view("layout/header");
             $("#scheduleActiveDayDiv").show();
         }
         //end@kiran@05112025#scheduledayselection
+    });
+    function keepPositiveScheduleNumber(input) {
+        if (!input) {
+            return;
+        }
+        var digits = input.value.replace(/\D/g, '').replace(/^0+/, '');
+        input.value = digits;
+    }
+    $('#fvf_schedule_frequency_days_id, #fvf_schedule_frequency_daily_id').on('input', function() {
+        keepPositiveScheduleNumber(this);
     });
     //vipin@06Apr2023
     $('#is_overdue_reminder').on('change', function() {

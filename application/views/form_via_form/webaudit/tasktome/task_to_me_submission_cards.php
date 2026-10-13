@@ -134,6 +134,9 @@ foreach ($ttm_items as $data) {
 
         case 'nc_audit':
             $redirectUrl = site_url() . 'admin/web/formviaform/tasktome/nc-audit-list-detail/' . $data->audit_id;
+            if ($_SERVER['HTTP_HOST'] == HERO_URL) { //@mitesh@11022026#AnswerRemarkColumn - Default Tabular view for Hero only
+                $redirectUrl .= '?screen=tabular_view';
+            }
             $title = $data->form_name;
             $ticket = isset($data->fvf_main_audit_id) ? $data->fvf_main_audit_id : $data->audit_id;
             $auditDate = $data->audit_date;

@@ -11,7 +11,7 @@
 </style>
 <form action="<?=site_url();?>admin/mapmachine/store" method="post">
 
-	<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+	<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	
 	<input type="hidden" name="machine_id" value="<?=$machine_id;?>">
 		<p class="mb-3 pl-0" style="text-align: left;">Machine Name:&nbsp;<?=$machine_data->location_name;?></p>

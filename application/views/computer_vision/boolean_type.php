@@ -87,7 +87,7 @@ $this->load->view("layout/header");
                 <?php $this->load->view("layout/flash_messages"); ?>
 				<form class="m-login__form m-form" action="<?=site_url();?>admin/computervision/booleanInserts" method="post" id="registerForm" novalidate <?php echo $style; ?>>
 
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 					
 					<?php if(isset($boolean_id)) { ?>
                         <input type="hidden" name="boolean_id" value="<?=$boolean_id;?>">

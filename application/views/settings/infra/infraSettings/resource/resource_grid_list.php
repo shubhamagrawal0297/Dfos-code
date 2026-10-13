@@ -43,6 +43,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/dashboard/grid/resource/add');?>" id="grid_form" enctype="multipart/form-data">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="grid_id" id="grid_id" value="<?=$resource_grid['grid_id']?>">
                     <div class="m-portlet__body">
                         <div class="form-group m-form__group row">

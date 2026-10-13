@@ -853,11 +853,21 @@ if (isset($_GET['filter_status'])) {
 			syncActivityQuickSearchActions();
 		}
 
+		var postData = {
+			offset: offset,
+			filter: formDataObject,
+			general_search: generalSearch,
+			newUrl: newUrl
+		};
+		if (typeof withTtmCsrfToken === 'function') {
+			postData = withTtmCsrfToken(postData);
+		}
+
 		xhr =  $.ajax({
 			type: 'POST',
 			global: false,
 			url: site_url+'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncTaskAuditListFilterTableView',
-			data:{offset:offset,filter:formDataObject,general_search:generalSearch,newUrl:newUrl},
+			data: postData,
 			success:function(data){
 				removeShimmers();
 				makeFilterBtnActive();

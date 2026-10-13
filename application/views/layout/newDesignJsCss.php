@@ -284,6 +284,19 @@
         background-color: rgb(240, 11, 68) !important;
         color: #ffffff;
     }
+    .uat-color {
+        background-color: #F59E0B !important;
+        color: #ffffff !important;
+    }
+    /* //@mitesh@16032026#PQCSLinkage */
+    .linked-color {
+        background-color: #1e5c8f !important;
+        color: #ffffff;
+    }
+    .hold-color {
+        background-color: #FFF4E5 !important;
+        color: #D97706;
+    }
     .btn-status {
         text-align: center;
         border-radius: 8px;

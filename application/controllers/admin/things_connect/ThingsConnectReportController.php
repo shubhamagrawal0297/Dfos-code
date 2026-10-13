@@ -23,6 +23,7 @@
         	$this->load->model('IOTModel');
             $this->load->model('ThingsConnectReportModel');
             $this->load->model('ReportColumnDynamicModel');
+            $this->load->model('DepartmentModel');
 
 			// ini_set('display_errors', '1');
        		// error_reporting(E_ALL);
@@ -1831,18 +1832,77 @@
             $row_id = $this->input->get('row_id');
             // loss_type: 0 = Assembly, 1 = Winding
             $loss_type = intval($this->input->get('loss_type') ?? 0);
-            $this->data['loss_category'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220863,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
+            $table = $this->getLossDataModelTable($loss_type);
+            $this->data['loss_category'] = $this->getLossCategoryGrouped($table);
+            $this->data['loss_reason'] = $this->SitefunctionIot->get_data_by_id($table,"deleted_at","0000-00-00 00:00:00","id,Loss_Reason,Loss_Category");
 
-            $this->data['loss_reason'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220864,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
-
-            $this->data['department'] = $this->SitefunctionIot->get_data_by_id("form_via_form_main_field_options","fvf_main_field_id",220865,"fvf_main_field_option_id,fvf_main_field_id,fvf_main_field_option_name",array("deleted_at"=>"0000-00-00 00:00:00"));
+            $this->data['department'] = $this->DepartmentModel->getAllDepartmentList($this->company_id);
 
             $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason","downtime_id",$row_id,"*",array("deleted_at"=>null,"loss_type"=>$loss_type))[0] ?? [];
             $this->data['row_id'] = $row_id;
             $this->data['loss_type'] = $loss_type;
             // echo "<pre>";print_r($this->data);exit;
             $this->load->view('things_connect/report/picl/production_loss_data_model', $this->data);
-           
+        }
+
+        public function getLossReasonsByCategory(){
+            $loss_category = trim($this->input->get('loss_category'));
+            $loss_type = intval($this->input->get('loss_type') ?? 0);
+
+            if($loss_category === ''){
+                echo json_encode(['status' => 'success', 'data' => []]);
+                return;
+            }
+
+            $table = $this->getLossDataModelTable($loss_type);
+            $reasons = $this->SitefunctionIot->get_data_by_id(
+                $table,
+                "Loss_Category",
+                $loss_category,
+                "id,Loss_Reason,Loss_Category",
+                array("deleted_at" => "0000-00-00 00:00:00")
+            );
+
+            echo json_encode(['status' => 'success', 'data' => $this->uniqueLossReasonList($reasons)]);
+        }
+
+        private function getLossDataModelTable($loss_type){
+            return ($loss_type == 1) ? 'data_model_11' : 'data_model_10';
+        }
+
+        private function getLossCategoryGrouped($table){
+            if(!$this->db->table_exists($table)){
+                return [];
+            }
+            $this->db->select('Loss_Category');
+            $this->db->from($table);
+            $this->db->where('deleted_at', '0000-00-00 00:00:00');
+            $this->db->where("Loss_Category IS NOT NULL", null, false);
+            $this->db->where("Loss_Category !=", '');
+            $this->db->group_by('Loss_Category');
+            $this->db->order_by('Loss_Category', 'ASC');
+            $res = $this->db->get();
+            return $res->num_rows() > 0 ? $res->result() : [];
+        }
+
+        private function uniqueLossReasonList($reasons){
+            $unique = [];
+            $list = [];
+            if(empty($reasons)){
+                return $list;
+            }
+            foreach($reasons as $reason){
+                $name = trim($reason->Loss_Reason ?? '');
+                if($name === '' || isset($unique[$name])){
+                    continue;
+                }
+                $unique[$name] = true;
+                $list[] = [
+                    'id' => $reason->id,
+                    'Loss_Reason' => $name
+                ];
+            }
+            return $list;
         }
 
         public function productionLossUpdate(){
@@ -1924,7 +1984,7 @@
                 'todate' => $todate,
                 'line_id' => $line_id
             ];
-            $this->data['search_data']->line_id = !empty($line_id) ? $line_id : 'Winding Line 1';
+            $this->data['search_data']->line_id = !empty($line_id) ? $line_id : '';
 
             $this->load->view('things_connect/report/picl/winding_line_tracebility_report', $this->data);
         }

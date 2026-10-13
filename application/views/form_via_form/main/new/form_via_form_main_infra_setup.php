@@ -29,7 +29,7 @@ $this->load->view("layout/header");
                     </div>
                 </div>
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/mainform/infra/store">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id;?>">
                     <div class="m-portlet__body">
                         <div class="col-12 row">

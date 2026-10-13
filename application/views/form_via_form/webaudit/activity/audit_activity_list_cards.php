@@ -71,8 +71,12 @@
                             <line x1="16" y1="17" x2="8" y2="17"/>
                         </svg>
                     </span>
-                    <div class="card-title-marquee" title="<?=htmlspecialchars($data->fvf_main_form_name, ENT_QUOTES, 'UTF-8')?>">
-                        <h3 class="card-title"><span class="card-title-text"><?=$data->fvf_main_form_name?></span></h3>
+                    <?php
+                    //@mitesh@21092026#ShowUiNumberInActivity
+                    $activityFormDisplayName = activity_form_display_name($data->fvf_main_form_name, $data);
+                    ?>
+                    <div class="card-title-marquee" title="<?=htmlspecialchars($activityFormDisplayName, ENT_QUOTES, 'UTF-8')?>">
+                        <h3 class="card-title"><span class="card-title-text"><?=htmlspecialchars($activityFormDisplayName, ENT_QUOTES, 'UTF-8')?></span></h3>
                     </div>
                     <span class="card-status-badge <?=($data->audit_workflow_status == '2' ? 'badge-completed' : 'badge-pending')?>">
                         <span class="badge-dot"></span>
@@ -80,6 +84,7 @@
                     </span>
                 </div>
 
+                <div class="card-audit-align">
                 <?php if($hasTicketRow){ ?>
                 <div class="card-ticket-duration-row">
                     <div class="card-ticket-duration-line1">
@@ -160,7 +165,7 @@
                             </div>
                             <?php } ?>
                             <?php if($hasAuditDate){ ?>
-                            <div class="card-meta-item">
+                            <div class="card-meta-item card-meta-item--audit-date">
                                 <div class="card-label-row">
                                     <span class="card-field-icon" aria-hidden="true">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -207,6 +212,7 @@
                     <?php } ?>
                 </div>
                 <?php } ?>
+                </div>
 
                 <?php if($hasDynamicBottom){ ?>
                 <!-- Dynamic answers -->

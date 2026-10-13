@@ -27,7 +27,7 @@ $this->load->view("layout/header");
 				<?php $this->load->view("layout/flash_messages"); ?>
 				<!--begin::Form-->
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/schedule/insert" id="userInsert" novalidate>
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 					<?php if(isset($schedule_unique_id)) { ?>
 						<input type="hidden" name="schedule_unique_id" id="schedule_id_id" value="<?=$schedule_unique_id;?>">
 						<input type="hidden" name="unselected_user" id="unselected_user" value="">

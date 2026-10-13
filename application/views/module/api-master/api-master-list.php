@@ -33,6 +33,7 @@ $nameLabel = "API";
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/api-master/store" autocomplete="off">
                     <div class="m-portlet__body">
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                         <input type="hidden" name="api_url_id" value="<?= $api_url_id; ?>">
 

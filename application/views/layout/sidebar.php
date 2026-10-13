@@ -110,6 +110,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 	//$external_report = $this->Sitefunction->getIdWiseDataAllData("tbl_external_reports","company_id",$this->company_id);
 	$query_string_status = false;
+	$this->db->where("deleted_at", "0000-00-00 00:00:00"); //@mitesh@01092026#HideSoftDeletedExternalReports
 	if (empty($module_id)) {
 		$query_string_status = true;
 		$this->db->where("company_id", $company_id);
@@ -649,6 +650,16 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<i class="m-menu__link-icon fa fa-group"></i>
 							<span class="m-menu__link-text">
 								App Users
+							</span>
+						</a>
+					</li>
+					<!-- @Nilesh@11092026## - user acknowledgement, super admin sidebar only -->
+					<?php $isAckMenuActive = strpos((string) uri_string(), 'admin/user/acknowledgement') !== false; ?>
+					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
+						<a href="<?= site_url('admin/user/acknowledgement/list'); ?>" class="m-menu__link<?= $isAckMenuActive ? ' m-menu__item--active' : ''; ?>">
+							<i class="m-menu__link-icon flaticon-file-2"></i>
+							<span class="m-menu__link-text">
+							User Consent
 							</span>
 						</a>
 					</li>

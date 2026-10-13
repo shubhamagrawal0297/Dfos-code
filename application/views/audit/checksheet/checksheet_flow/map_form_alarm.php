@@ -10,8 +10,7 @@
 <form action="<?=site_url();?>admin/audit/ChecksheetController/mapClosureFormStore" method="post" id="editAnsForm">
     
     <input type="hidden" name="alarm_id" id="alarm_id" value="<?=$alarm_data->alarm_id;?>">
-
-    <input type="hidden" name="csrf_token" id="csrf_token_id" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
     <div class="m-portlet__body">
         <div class="row">
             <div class="col-md-12">

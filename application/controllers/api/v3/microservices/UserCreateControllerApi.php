@@ -142,7 +142,7 @@ class UserCreateControllerApi extends REST_Controller
             }
 
             if ($password) {
-                $password_en = $this->Sitefunction->encrypt($password);
+                $password_en = $this->Sitefunction->hashPassword($password);
             }
             $user_modules = !empty($user_modules) && is_array($user_modules) ? implode(',', $user_modules) : ($user_modules ?: "");
             $user_forms = !empty($user_forms) ? (is_array($user_forms) ? $user_forms : explode(',', $user_forms)) : [];

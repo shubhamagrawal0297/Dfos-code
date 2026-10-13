@@ -40,3 +40,16 @@
 	</svg>
 </span>
 <?php endif; ?>
+
+<?php if (!isset($login_icon_only) || $login_icon_only === 'mail'): ?>
+<svg class="login-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+	<rect x="3" y="5" width="18" height="14" rx="2"/>
+	<path d="M3 7l9 7 9-7"/>
+</svg>
+<?php endif; ?>
+
+<?php if (!isset($login_icon_only) || $login_icon_only === 'phone'): ?>
+<svg class="login-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+	<path d="M7 3h4l1.5 4-2 1.5a12 12 0 006 6L18 12.5 22 14v4a2 2 0 01-2.2 2A17 17 0 015 7.2 2 2 0 017 3z"/>
+</svg>
+<?php endif; ?>

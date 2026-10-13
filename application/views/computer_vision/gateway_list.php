@@ -43,7 +43,7 @@ $this->load->view("layout/header");
                 </div>
                 <?php $this->load->view("layout/flash_messages"); ?>				
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/gateway/gatewayinsert">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <?php if(isset($gateway_id)) { ?>
                         <input type="hidden" name="gateway_id" value="<?=$gateway_id;?>">
                     <?php } ?>

@@ -62,7 +62,7 @@
                 ?>
                 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/questionwithoutanswer/insert/csv" enctype="multipart/form-data">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="checksheet_id" value="<?=$checksheet_id;?>">
 
                     <div class="m-portlet__body">
@@ -87,7 +87,7 @@
 
 
     <form class="m-form m-form--fit m-form--label-align-right" method="post" id="questionForm" action="<?=site_url();?>admin/question/answertype/insert" enctype="multipart/form-data" novalidate>
-        <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <div class="row"  id="add_answer_type" style="display:none;" >
         <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">

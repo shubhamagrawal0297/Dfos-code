@@ -105,7 +105,7 @@ class FormViaFormMainController extends CI_Controller
     public function formViaFormMainDelete_28082025()
     {
         //Validate CSRF token //@mitesh@30102024
-        validateCsrf("custom_csrf_token_view_controls");
+        //validateCsrf("custom_csrf_token_view_controls");
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
@@ -374,8 +374,14 @@ class FormViaFormMainController extends CI_Controller
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
-
+        
         if ($id != '') {
+
+            $qnData = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $id), "fvf_main_form_id,fvf_main_field_name,fvf_main_field_type,fvf_main_field_id")[0] ?? "";
+
+            //@kiran@24022026#newvapt2026 - check workflow access
+            $this->UrlAccessModel->validateFormAccess($qnData->fvf_main_form_id);
+
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $delete_result = $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $id, $deleteUp);
 
@@ -483,7 +489,7 @@ class FormViaFormMainController extends CI_Controller
 
             $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
     //to save all checks of comtrol of form #vipin@27mar2023 
     public function formViaFormMainMaskingAssign()
@@ -569,6 +575,8 @@ class FormViaFormMainController extends CI_Controller
 
         //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
         $is_checksheet_offline = $this->input->post("is_checksheet_offline");
+        //@mitesh@06072026#sub_section - Read enable_sub_section toggle from checksheet control form
+        $enable_sub_section = $this->input->post("enable_sub_section");
 
         //@kiran@31122025 - FR - Option to set dynamic information on audit QR code.
         $show_auditqr_dynamicdata = $this->input->post("show_auditqr_dynamicdata");
@@ -576,8 +584,14 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
         $enable_conditional_sections = $this->input->post("enable_conditional_sections");
 
+        //@mitesh@21092026#ShowUiNumberInActivity
+        $show_ui_number_in_activity = $this->input->post("show_ui_number_in_activity");
+
         //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
         $allow_main_auditor_secondary_edit = $this->input->post("allow_main_auditor_secondary_edit");
+        
+        //@mitesh@05052026#PreviewMandatoryFlag
+        $is_preview_mandatory = $this->input->post("is_preview_mandatory");
 
         // @Nilesh@01062026## - watermark for date time and location
         $is_watermark_datetime = $this->input->post("is_watermark_datetime");
@@ -662,8 +676,14 @@ class FormViaFormMainController extends CI_Controller
             //@kiran@20012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
             $array_up['enable_conditional_sections'] = $enable_conditional_sections ? 1 : 0;
 
+            //@mitesh@21092026#ShowUiNumberInActivity
+            $array_up['show_ui_number_in_activity'] = $show_ui_number_in_activity ? 1 : 0;
+
             //@kiran@18022026#allowmainauditorsecondaryedit - Option to edit secondary form answer to the main form audit user by giving special access to the user.
             $array_up['allow_main_auditor_secondary_edit'] = $allow_main_auditor_secondary_edit ? 1 : 0;
+            
+            //@mitesh@05052026#PreviewMandatoryFlag
+            $array_up['is_preview_mandatory'] = $is_preview_mandatory ? 1 : 0;
 
             $array_up['is_watermark_datetime'] = $is_watermark_datetime ? 1 : 0;
             $array_up['is_watermark_location'] = $is_watermark_location ? 1 : 0;
@@ -679,6 +699,8 @@ class FormViaFormMainController extends CI_Controller
             }
 
             $array_up['is_checksheet_offline'] = $is_checksheet_offline && $array_up['is_section_show'] == 1 ? 1 : 0; //@kiran@14102025#checksheetofflineapi
+            //@mitesh@06072026#sub_section - Save only when section-wise audit and section show are both on (same gating as is_checksheet_offline)
+            $array_up['enable_sub_section'] = ($enable_sub_section == 'on' && $array_up['is_section_wise_audit'] == 1 && $array_up['is_section_show'] == 1) ? 1 : 0;
 
             $array_up['is_audit_question_flag_count'] = $is_audit_question_flag_count ? 1 : 0; 
             //@Nilesh@29052026##-question count flag added
@@ -688,7 +710,7 @@ class FormViaFormMainController extends CI_Controller
 
             $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
 
@@ -704,7 +726,7 @@ class FormViaFormMainController extends CI_Controller
         $array_up = array("fvf_form_main_image_question" => $fvf_form_main_image_question);
         $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
         $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function formExcelGenerate($fvf_main_form_id)
@@ -1058,7 +1080,7 @@ class FormViaFormMainController extends CI_Controller
 
         if (!$fvf_main_form_id) {
             $this->session->set_flashdata('error', 'Please fill all field.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);
             die();
         }
 
@@ -1106,7 +1128,7 @@ class FormViaFormMainController extends CI_Controller
         } else {
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);
     }
 
     public function displayResource()
@@ -1116,7 +1138,7 @@ class FormViaFormMainController extends CI_Controller
         $update_check = array("is_display_resource" => $value);
         $updated = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $update_check);
         //$this->session->set_flashdata('success', 'Updated Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
     public function fvfMainInfraView($fvf_main_form_id)
@@ -1124,6 +1146,9 @@ class FormViaFormMainController extends CI_Controller
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($fvf_main_form_id);
 
         // add is_fvf_main_sku,fvf_main_skus #vipin@27june2023
         // add fvf_main_lines,is_fvf_main_line #vipin@08Aug2023
@@ -1168,7 +1193,7 @@ class FormViaFormMainController extends CI_Controller
 
         $checksheet_data = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $checksheet_id, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_form_id,fvf_main_form_name")[0] ?? "";
         if (!$checksheet_data) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/field/sections', $checksheet_id);
         }
 
         $directory = "uploads/form_via_form/checksheet_gallery/" . $checksheet_id;
@@ -1203,7 +1228,7 @@ class FormViaFormMainController extends CI_Controller
 
         $checksheet_data = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $checksheet_id, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_form_id,fvf_main_form_name")[0] ?? "";
         if (!$checksheet_data) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-control', $checksheet_id);
         }
 
         $directory = "uploads/form_via_form/checksheet_gallery/" . $checksheet_id;
@@ -1242,7 +1267,7 @@ class FormViaFormMainController extends CI_Controller
 
         if (!$fvf_main_form_id && count($gallery_images) > 0) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-gallery', $fvf_main_form_id);
         }
 
         $upload_path = "uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/";
@@ -1260,7 +1285,7 @@ class FormViaFormMainController extends CI_Controller
         }
 
         $this->session->set_flashdata('success', 'Images uploaded to gallery.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-gallery', $fvf_main_form_id);
     }
     public function checksheetGalleryDelete()
     {
@@ -1291,7 +1316,7 @@ class FormViaFormMainController extends CI_Controller
         $sap_id = $this->input->post("sap_id");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!$fvf_main_form_id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
         }
         $global_tag_id = $global_tag_id ?: NULL; // @maulik@18102024 - add option to deselect global tag id
         $array_up = array(
@@ -1301,7 +1326,7 @@ class FormViaFormMainController extends CI_Controller
         );
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
         $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
     /* end */
 
@@ -1314,11 +1339,11 @@ class FormViaFormMainController extends CI_Controller
         $is_mpcp_tag_id = $this->input->post("is_mpcp_tag_id");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!$fvf_main_form_id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
         }
         $array_up = array("is_mpcp_tag_id" => $is_mpcp_tag_id ?? NULL);
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
 
@@ -1326,14 +1351,14 @@ class FormViaFormMainController extends CI_Controller
     public function formViaFormMainDelete()
     {
         // Validate CSRF token
-        validateCsrf("custom_csrf_token_view_controls");
+        //validateCsrf("custom_csrf_token_view_controls");
 
         // Validate module access
         $this->UrlAccessModel->validateModuleAccess();
 
         $id = $this->Sitefunction->decrypt($this->input->post('fvf_main_form_id'));
         if (!$id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/formviaform/gui/flow');
         }
 
         // Fetch form data with specific columns only
@@ -1344,10 +1369,28 @@ class FormViaFormMainController extends CI_Controller
         )[0] ?? null;
 
         if (!$formdata) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/formviaform/gui/flow');
         }
 
         $this->db->trans_start(); # Start Transaction
+
+        //@mitesh@20032026#When Delete Verison its linked PQCS should be revert to the previous one
+        if($_SERVER['HTTP_HOST'] == HERO_URL)
+        {
+            $this->db->query("UPDATE form_via_form_main_forms 
+                SET pqcs_linked_with = (
+                    SELECT t.fvf_main_form_id 
+                    FROM (
+                        SELECT fvf_main_form_id 
+                        FROM form_via_form_main_forms 
+                        WHERE clone_reference_id = {$id} 
+                        ORDER BY fvf_main_form_id DESC 
+                        LIMIT 1
+                    ) AS t
+                ) 
+                WHERE pqcs_linked_with = {$id}
+            ");
+        }
 
         # Activity Log
         $logData = [

@@ -55,6 +55,9 @@ class ImageUpload extends CI_Model
 
         // Attempt to move the uploaded file
         if (move_uploaded_file($tmp, $movefilename)) {
+            // @bhavesh@27032026#newvapt2026 - Strip EXIF data from images.
+            $this->stripExifData($movefilename, $fileType);
+            
             return $imagename; // Return the uploaded file's name on success
         }
 
@@ -203,17 +206,35 @@ class ImageUpload extends CI_Model
 
     public function uploadbase64Image($img, $path, $imagename)
     {
+        if (empty($img) || empty($path) || empty($imagename)) {
+            return "";
+        }
 
         $image_parts = explode(";base64,", $img);
-        $image_type_aux = explode("image/", $image_parts[0]);
-        $image_type = $image_type_aux[1];
+        if (count($image_parts) < 2) {
+            log_message('error', 'uploadbase64Image received invalid base64 image data.');
+            return "";
+        }
+
         $image_base64 = base64_decode($image_parts[1]);
+        if ($image_base64 === false) {
+            log_message('error', 'uploadbase64Image failed to decode base64 image data.');
+            return "";
+        }
+
         $file = $path . $imagename;
 
         $array_cmd = array("pathInfo" => $path);
-        $this->Sitefunction->createDirectoryMultiple($array_cmd);
+        if (!$this->Sitefunction->createDirectoryMultiple($array_cmd)) {
+            log_message('error', 'uploadbase64Image failed to prepare directory for path: ' . $path);
+            return "";
+        }
 
-        file_put_contents($file, $image_base64);
+        if (file_put_contents($file, $image_base64) === false) {
+            log_message('error', 'uploadbase64Image failed to write file: ' . $file);
+            return "";
+        }
+
         return $imagename;
     }
 
@@ -391,7 +412,7 @@ class ImageUpload extends CI_Model
         $date = $arg->date ? $arg->date : date('Y-m-d', strtotime(CURRENT_DATETIME));
         $upload_path = $arg->upload_path;
         $fileName = $arg->fileName;
-        $is_name = $arg->is_name;
+        $is_name = $arg->is_name ?? null;
         $original_name = $_FILES[$fileName]['name'];
         
         if ($is_name) :
@@ -434,6 +455,11 @@ class ImageUpload extends CI_Model
         if ($this->upload->do_upload($fileName)) {
             $data = $this->upload->data();
             $uploaded_file = $upload_path . $data['file_name'];
+            
+            // @bhavesh@27032026#newvapt2026 - Strip EXIF data after upload
+            $fileType = ltrim($data['file_ext'], '.'); // Remove the dot from .jpg
+            $this->stripExifData($uploaded_file, $fileType);
+            // @bhavesh@27032026#newvapt2026 - End
             
             //@kiran@19062025 - Code commented related to image re-save exif remove
             // Check if the uploaded file is an image and remove EXIF data
@@ -660,17 +686,76 @@ class ImageUpload extends CI_Model
     }
 
     //@kiran@28-6-23 return answer-image-url
+    //@mitesh@05102026#DraftImageMonthMismatch - Reopening a draft uses answer created_at for the folder, while the file is stored in the upload month
     public function getAnswerImageUrl($name, $date = null)
     {
-        $path = ANSWER_IMAGE_PATH . date('Y/m', strtotime($date)) . '/' . $name;
-        //$path = ANSWER_IMAGE_PATH.$name;
-        return file_exists($path) ? site_url() . $path : '';
+        $path = $this->resolveExistingAnswerImagePath($name, $date);
+        return $path !== '' ? site_url() . $path : '';
     }
 
     //@mitesh@10092024 - get file name with full path
     public function getAnswerImagePath($name, $date = null)
     {
-        return $path = ANSWER_IMAGE_PATH . date('Y/m', strtotime($date)) . '/' . $name;
+        $existingPath = $this->resolveExistingAnswerImagePath($name, $date);
+        if ($existingPath !== '') {
+            return $existingPath;
+        }
+        return $this->buildAnswerImagePath($name, $date);
+    }
+
+    //@mitesh@05102026#DraftImageMonthMismatch - Prefer the created_at folder, then the month encoded in the upload filename
+    private function resolveExistingAnswerImagePath($name, $date = null)
+    {
+        $fileName = $this->answerImageFileName($name);
+        if ($fileName === '') {
+            return '';
+        }
+
+        $createdAtPath = $this->buildAnswerImagePath($fileName, $date);
+        if (file_exists($createdAtPath)) {
+            return $createdAtPath;
+        }
+
+        $uploadMonth = $this->answerImageMonthFromFileName($fileName);
+        if ($uploadMonth === '') {
+            return '';
+        }
+
+        $uploadPath = ANSWER_IMAGE_PATH . $uploadMonth . '/' . $fileName;
+        if ($uploadPath !== $createdAtPath && file_exists($uploadPath)) {
+            return $uploadPath;
+        }
+
+        return '';
+    }
+
+    private function buildAnswerImagePath($name, $date = null)
+    {
+        $fileName = $this->answerImageFileName($name);
+        return ANSWER_IMAGE_PATH . date('Y/m', strtotime($date)) . '/' . $fileName;
+    }
+
+    private function answerImageFileName($name)
+    {
+        $name = trim((string) $name);
+        if ($name === '') {
+            return '';
+        }
+        return basename(str_replace('\\', '/', $name));
+    }
+
+    private function answerImageMonthFromFileName($fileName)
+    {
+        if (!preg_match('/^(\d{10})/', $fileName, $matches)) {
+            return '';
+        }
+
+        $timestamp = (int) $matches[1];
+        if ($timestamp < 1000000000) {
+            return '';
+        }
+
+        return date('Y/m', $timestamp);
     }
     
     //@kiran@31102023 - return URL based on store-path in db
@@ -700,5 +785,152 @@ class ImageUpload extends CI_Model
         }
     }
     // end
+
+
+    // @bhavesh@27032026#newvapt2026 - Strip EXIF data from images.
+    /**
+     * Strip EXIF data from uploaded images (CI3 compatible)
+     */
+    private function stripExifData($filepath, $fileType) {
+        // Only strip EXIF for image files
+        $imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        
+        if (!in_array(strtolower($fileType), $imageTypes)) {
+            return true;
+        }
+        
+        if (!file_exists($filepath)) {
+            return false;
+        }
+        
+        // Method 1: Using Imagick (Recommended for CI3)
+        if (extension_loaded('imagick')) {
+            return $this->stripExifWithImagick($filepath);
+        }
+        
+        // Method 2: Using GD (Fallback for CI3)
+        if (extension_loaded('gd')) {
+            return $this->stripExifWithGD($filepath, $fileType);
+        }
+        
+        // Log that EXIF stripping wasn't possible (CI3 logging)
+        log_message('error', 'No EXIF stripping method available for: ' . $filepath);
+        
+        return false;
+    }
+    
+    /**
+     * Strip EXIF using Imagick
+     */
+    private function stripExifWithImagick($filepath) {
+        try {
+            $imagick = new Imagick($filepath);
+            
+            // Strip all metadata including EXIF
+            $imagick->stripImage();
+            
+            // Preserve image quality
+            $imagick->setImageCompressionQuality(90);
+            
+            // Save the stripped image
+            $imagick->writeImage($filepath);
+            $imagick->clear();
+            $imagick->destroy();
+            
+            log_message('info', 'EXIF data stripped using Imagick: ' . $filepath);
+            return true;
+            
+        } catch (Exception $e) {
+            log_message('error', 'Imagick EXIF strip failed: ' . $e->getMessage());
+            return false;
+        }
+    }
+    
+    /**
+     * Strip EXIF using GD (Creates new image without metadata)
+     */
+    private function stripExifWithGD($filepath, $fileType) {
+        try {
+            // Create a temporary file
+            $tempPath = $filepath . '.tmp';
+            
+            // Load image based on type
+            switch (strtolower($fileType)) {
+                case 'jpg':
+                case 'jpeg':
+                    $image = imagecreatefromjpeg($filepath);
+                    if ($image) {
+                        imagejpeg($image, $tempPath, 90);
+                        imagedestroy($image);
+                    }
+                    break;
+                    
+                case 'png':
+                    $image = imagecreatefrompng($filepath);
+                    if ($image) {
+                        // Preserve transparency for PNG
+                        imagealphablending($image, true);
+                        imagesavealpha($image, true);
+                        imagepng($image, $tempPath, 9);
+                        imagedestroy($image);
+                    }
+                    break;
+                    
+                case 'gif':
+                    $image = imagecreatefromgif($filepath);
+                    if ($image) {
+                        imagegif($image, $tempPath);
+                        imagedestroy($image);
+                    }
+                    break;
+                    
+                case 'webp':
+                    if (function_exists('imagecreatefromwebp')) {
+                        $image = imagecreatefromwebp($filepath);
+                        if ($image) {
+                            imagewebp($image, $tempPath, 90);
+                            imagedestroy($image);
+                        }
+                    }
+                    break;
+                    
+                default:
+                    return false;
+            }
+            
+            // Replace original with stripped version
+            if (file_exists($tempPath)) {
+                unlink($filepath);
+                rename($tempPath, $filepath);
+                log_message('info', 'EXIF data stripped using GD: ' . $filepath);
+                return true;
+            }
+            
+            return false;
+            
+        } catch (Exception $e) {
+            log_message('error', 'GD EXIF strip failed: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Check if image contains GPS data (CI3 compatible)
+     */
+    public function hasGpsData($filepath) {
+        if (!function_exists('exif_read_data')) {
+            return false;
+        }
+        
+        $exif = @exif_read_data($filepath);
+        if ($exif === false) {
+            return false;
+        }
+        
+        return (isset($exif['GPSLatitude']) || isset($exif['GPSLongitude']) || 
+                isset($exif['GPSLatitudeRef']) || isset($exif['GPSLongitudeRef']));
+    }
+
+    //@bhavesh@27032026#newvapt2026 - End
 
 }

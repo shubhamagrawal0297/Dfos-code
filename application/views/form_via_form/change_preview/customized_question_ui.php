@@ -76,12 +76,18 @@
                 <div class="col-md-12 pr-5">
                         <a href="javascript:void(0)" 
                         id="clearAllLink" 
-                        data-href="<?= site_url('admin/formviaform/main/field/customized-ui/clear/'.$section_data->fvf_section_id) ?>">
+                        data-href="<?= site_url('admin/formviaform/main/field/customized-ui/clear/'.$section_data->fvf_section_id.'?fvf_main_form_id='.(int)$fvf_main_form_id.($redirect ? '&redirect='.rawurlencode($redirect) : '')) ?>">
                         <button id="clearAllBtn" class="btn btn-white btn-sm">Clear All UI Options</button>
                         </a>
                 </div>
             </div>
             <form method="post" action="<?=site_url('admin/formviaform/main/field/customized-ui/save')?>">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                <input type="hidden" name="fvf_main_form_id" value="<?= (int) $fvf_main_form_id; ?>">
+                <input type="hidden" name="fvf_section_id" value="<?= (int) $section_data->fvf_section_id; ?>">
+                <?php if (!empty($redirect)) : ?>
+                <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect, ENT_QUOTES, 'UTF-8'); ?>">
+                <?php endif; ?>
                 <div class="m-portlet__body pt-0">
                     <table id="questionsTable" class="table-bordered display nowrap hidden dataTable no-footer">
                         <thead>

@@ -928,6 +928,14 @@ class DashboardController extends CI_Controller
                 echo json_encode(['status' => false,'message' => 'Failed to insert, Try again']); exit;
             }
 
+            // @Nilesh@24092026#license-key-generation module based license key generation
+            $licenseKey = $this->Sitefunction->getLicenseKey($data_insert_id);
+            if($licenseKey != ''){
+                $updateData['license_key'] = $licenseKey;
+                $this->CommonConnectionModel->updateData("modules", "module_id", $data_insert_id, $updateData);
+            }
+            // end @Nilesh@24092026#license-key-generation module based license key generation
+
             if($this->user_role == 7) {
                 // Fetch the existing user_admin_modules value
                 $userModuleData = $this->Sitefunction->fetchData(
@@ -1022,7 +1030,10 @@ class DashboardController extends CI_Controller
                     "tab_audit_approval", 
                     "tab_nc_audit_approval", 
                     "tab_nc_assign",
-                    "show_nextsecondary_ttmcard"
+                    "show_nextsecondary_ttmcard",
+                    "audit_qr_list",
+                    "audit_qr_details",
+                    "proxy_date_list"
                 ];
 
                 $insert_label_default_array = [];
@@ -6757,9 +6768,15 @@ class DashboardController extends CI_Controller
         }
         //end@Nilesh@22062026
 
-        //@kiran@23022026 - IF logged in user have theme type 1(OLD) then change it to 2(NEW) for dashboard module listing screen Expect Hero server
-        if($this->selected_theme != 2 && $_SERVER['HTTP_HOST'] != HERO_URL){
-            $this->session->set_userdata("theme_type", 2);
+        //@kiran@23022026 - IF logged in user have theme type 1(OLD) then change it to 2(NEW) for dashboard module listing screen
+        //@mitesh@19092026#ForceThemeType2 - include Hero; persist theme_type=2 on users
+        if ($this->selected_theme != 2) {
+            $this->Sitefunction->updateData("users", "user_id", $this->user_id, array("theme_type" => 2));
+            $sessionData = $this->session->userdata("is_user_logged_in");
+            if (is_array($sessionData)) {
+                $sessionData['selected_theme'] = 2;
+                $this->session->set_userdata('is_user_logged_in', $sessionData);
+            }
             $this->selected_theme = 2;
         }
         //end@kiran@23022026
@@ -6792,10 +6809,14 @@ class DashboardController extends CI_Controller
 
             //@mitesh@01122025#DepartmentSorting
             $data['all_data'] = $module_list; // @bhavesh@11072025 - pass module list to view
+            //@Nilesh@20082026 - Get dashboard insight status
+            $data['dashboard_insight_status'] = $this->SitefunctionIot->get_data_by_id("companies", "company_id", $this->company_id, "dashboard_insight_status")[0]->dashboard_insight_status ?? 0;
 
-            $url  = site_url()."api/v3/dashboard/data/api?company_id=".$this->company_id;
-            $data['dashboard_data'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
-            
+            if($data['dashboard_insight_status'] == 1){
+                $url  = site_url()."api/v3/dashboard/data/api?company_id=".$this->company_id;
+                $data['dashboard_data'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
+            }
+            //end@Nilesh@20082026
 
             $data['search_option'] = false;
             $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
@@ -6803,7 +6824,7 @@ class DashboardController extends CI_Controller
 
             //@kiran@08122025 - Import new icons in static icons directory
             $data['static_icons'] = $this->ModuleModel->getModuleStaticIcons();
-
+           
             //@mitesh@08122025#AddModule-ShowModuleDepartmentInPopup
             $data['departments'] = $this->SitefunctionIot->get_data_by_id("tbl_department_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),'order_sequence','asc');
             
@@ -6941,7 +6962,8 @@ class DashboardController extends CI_Controller
     //@bhavesh@15072025 - New function to set theme for user
     public function setTheme()
     {
-        $theme = $this->input->post('theme');
+        //@mitesh@19092026#ForceThemeType2 - theme_type must always be 2 (new UI); ignore posted old-UI value
+        $theme = 2;
         if ($theme) {
             //echo $this->user_id;die;
             $this->Sitefunction->updateData("users","user_id",$this->user_id,array("theme_type" => $theme, 'created_at' => CURRENT_DATETIME));

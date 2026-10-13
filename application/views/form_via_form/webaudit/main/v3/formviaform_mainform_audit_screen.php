@@ -44,7 +44,7 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                     // Get the previous URL from the cookie
                     if (isset($_GET['backbtn']) && $_GET['backbtn']) {
                         store_audit_back_url($_GET['backbtn']); //@mitesh@15072026#LongBackUrlManagement - sticky origin (intermediate does not overwrite)
-                        $backUrl = base64_decode($_GET['backbtn']); // page-level BACK (e.g. section list) — keep one-level-up behavior //@mitesh@15072026#LongBackUrlManagement
+                        $backUrl = decode_audit_backbtn_value($_GET['backbtn'])['url']; // page-level BACK (e.g. section list) — keep one-level-up behavior //@mitesh@15072026#LongBackUrlManagement
                     } elseif ($storedBackUrl = get_stored_audit_back_url()) { //@mitesh@15072026#LongBackUrlManagement
                         //@mitesh@15072026#LongBackUrlManagement - session fallback when backbtn omitted from URL
                         $backUrl = $storedBackUrl; //@mitesh@15072026#LongBackUrlManagement
@@ -83,8 +83,21 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                         class="btn btn-secondary mb-2 ml-0 open_url_back_btn">BACK</button>
                 <?php } ?>
                 <!-- end@maulik -->
+                <?php
+                //@mitesh@08072026#sub_sectionTitleParent - For sub-section audit pages show form name + main section name in top title
+                $mainFormTitleText = $other_data ? $other_data->fvf_main_form_name : '';
+                $parentSectionTitleName = '';
+                if (!empty($sectionlist) && is_array($sectionlist)) {
+                    foreach ($sectionlist as $titleSection) {
+                        if (!empty($titleSection->parent_section_id) && !empty($titleSection->parent_section_name)) {
+                            $parentSectionTitleName = $titleSection->parent_section_name;
+                            break;
+                        }
+                    }
+                }
+                ?>
                 <strong
-                    class="main_form_title"><?= $other_data ? $other_data->fvf_main_form_name : '&nbsp;'; ?></strong>
+                    class="main_form_title"><?= $mainFormTitleText !== '' ? htmlspecialchars($mainFormTitleText, ENT_QUOTES, 'UTF-8') : '&nbsp;'; ?></strong>
                 <!-- @Maulik @27-05-2024 secondary dynamic report button -->
 
                 <!-- Audit Dynamic buttons -->
@@ -123,7 +136,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm"
                     action="<?= site_url(); ?>admin/web/formviaform/store-audit">
                     <input type="hidden" name="audit_view_type" value="<?=isset($_GET['view'])?$_GET['view']:''?>">
-                    <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                    <input type="hidden" name="csrf_token"
+                                                        value="<?= $this->security->get_csrf_hash(); ?>" />
                     <?php //@mitesh@15072026#LongBackUrlManagement - session fallback for hidden backbtn when query param omitted ?>
                     <input type="hidden" name="backbtn"
                         value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : (get_stored_audit_backbtn_encoded() ? get_stored_audit_backbtn_encoded() : '') ?>">
@@ -143,6 +157,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                     <input type="hidden" name="last_question_repeat_id" value="<?= $last_question_repeat_id; ?>">
                     <input type="hidden" name="clone_reference_audit_id" value="<?= $clone_reference_audit_id; ?>">
                     <input type="hidden" name="fvf_schedule_id" value="<?= $fvf_schedule_id; ?>">
+                    <input type="hidden" name="fvf_schedule_interval_id" value="<?= $fvf_schedule_interval_id ?? ''; ?>">
+                    <input type="hidden" name="is_schedule_audit" value="<?= !empty($is_schedule_audit) ? 1 : 0; ?>">
                     <input type="hidden" name="is_open_url" value="<?= $is_open_url; ?>">
                     <input type="hidden" name="encode_url" value="<?= $encode_url; ?>">
 
@@ -209,7 +225,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                                 'main_form' => $main_form->main_form,
                                                 'secondary_forms' => $main_form->secondary_forms,
                                                 'dynamic_labels' => $dynamic_labels,
-                                                'call_from' => 'audit_screen'
+                                                'call_from' => 'audit_screen',
+                                                'linkedPQCSForms' => $linkedPQCSForms //@mitesh17032026#PQCSLinkage
                                             ]); ?>
                                             <!-- /.@mitesh@21062024-ttm_secondary_form_view-bind common view for main form details -->
                                         </div>
@@ -267,7 +284,12 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
 
                         <?php
                         //Setup Infra Questions, Total Score and Min max UI and Questions
-                        $this->load->view('form_via_form/webaudit/main/v3/infra_questions');
+                        //@mitesh@08072026#sub_sectionTitleParent - parentSectionTitleName shown left of Total Score inside infra_questions (conditional)
+                        //@mitesh@16072026#cloneMainSectionHeader - On clone/closure, parent name is shown above each sub-section strip instead of a single top title
+                        $cloneOrClosureParentInStrip = !empty($is_clone_icon) || (!empty($other_data->is_closure_form) && (int) $other_data->is_closure_form === 1);
+                        $this->load->view('form_via_form/webaudit/main/v3/infra_questions', [
+                            'parentSectionTitleName' => $cloneOrClosureParentInStrip ? '' : ($parentSectionTitleName ?? ''),
+                        ]);
                         ?>
 
                         <!-- Section Main Div Start -->
@@ -293,6 +315,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                             // Section for loop starts
                             $sectionLoop = 0;
                             $validation_fields = []; #@mitesh@16012025 - #Answer_Formula
+                            //@mitesh@16072026#cloneMainSectionHeader - Clone/closure list: show parent main section above each sub-section blue strip
+                            $isClosureFormView = !empty($other_data->is_closure_form) && (int) $other_data->is_closure_form === 1;
 
                             foreach ($sectionlist as $keyS => $value_sec) {
                                 if ($sectionLoop > 0) {
@@ -317,7 +341,8 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
 
                                 $uniqueSectionId = $value_sec->fvf_section_id;
 
-                                if ($is_draft_audit && $fvf_section_id_audit != $value_sec->fvf_section_id) //if this is draft audit then dont show other section details other than selected one from dtaft screen
+                                //@mitesh@06072026#sub_section - Draft filter only for section-wise audit; main section with sub-sections loads child fvf_section_id rows (URL keeps parent id)
+                                if ($is_draft_audit && $is_section_wise_audit && $fvf_section_id_audit != $value_sec->fvf_section_id) //if this is draft audit then dont show other section details other than selected one from dtaft screen
                                 {
                                     continue;
                                 }
@@ -360,7 +385,7 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                 ?>
                                     <!-- Section Div Start -->
                                      <!-- @mitesh@02032026#SectionWiseNA -- Added a class section-<?=$value_sec->fvf_section_id?> below-->
-                                    <div class="section-div <?= $add_pt1_class ?> section-<?=$value_sec->fvf_section_id?>" data-preview-flag-count-show="<?= $show_question_flag_count ? 1 : 0 ?>" data-preview-na-count-show="<?= $show_section_na_count ? 1 : 0 ?>" data-preview-na-count-label="<?= htmlspecialchars($section_na_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-rnc-count-show="<?= $show_section_rnc_count ? 1 : 0 ?>" data-preview-rnc-count-label="<?= htmlspecialchars($section_rnc_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-id="<?= htmlspecialchars(isset($value_sec->universal_tag_id) ? trim((string)$value_sec->universal_tag_id) : '', ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-name="<?= htmlspecialchars(isset($other_data->fvf_main_question_specification_first) ? trim((string)$other_data->fvf_main_question_specification_first) : '', ENT_QUOTES, 'UTF-8') ?>">
+                                    <div class="section-div <?= $add_pt1_class ?> section-<?=$value_sec->fvf_section_id?>" data-preview-flag-count-show="<?= $show_question_flag_count ? 1 : 0 ?>" data-preview-na-count-show="<?= $show_section_na_count ? 1 : 0 ?>" data-preview-na-count-label="<?= htmlspecialchars($section_na_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-rnc-count-show="<?= $show_section_rnc_count ? 1 : 0 ?>" data-preview-rnc-count-label="<?= htmlspecialchars($section_rnc_count_label, ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-id="<?= htmlspecialchars(isset($value_sec->universal_tag_id) ? trim((string)$value_sec->universal_tag_id) : '', ENT_QUOTES, 'UTF-8') ?>" data-preview-section-tag-name="<?= htmlspecialchars(isset($other_data->fvf_main_question_specification_first) ? trim((string)$other_data->fvf_main_question_specification_first) : '', ENT_QUOTES, 'UTF-8') ?>" data-preview-main-section-name="<?= htmlspecialchars(isset($value_sec->parent_section_name) ? trim((string)$value_sec->parent_section_name) : '', ENT_QUOTES, 'UTF-8') ?>" data-preview-sub-section-name="<?= htmlspecialchars(isset($value_sec->fvf_section_name) ? trim((string)$value_sec->fvf_section_name) : '', ENT_QUOTES, 'UTF-8') ?>">
                                     <?php
                                 }
                                     ?>
@@ -374,20 +399,33 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                                     $should_show_section_name = 1;
 
                                     if ($should_show_section_name):
+                                        //@mitesh@16072026#cloneMainSectionHeader - On clone/closure, print main section name above every sub-section (top title alone is not enough for later parents)
+                                        $currentParentSectionId = !empty($value_sec->parent_section_id) ? (int) $value_sec->parent_section_id : 0;
+                                        $currentParentSectionName = !empty($value_sec->parent_section_name) ? trim((string) $value_sec->parent_section_name) : '';
+                                        $showCloneMainSectionHeader = ($is_clone_icon || $isClosureFormView)
+                                            && $currentParentSectionId > 0
+                                            && $currentParentSectionName !== '';
                                     ?>
+                                        <?php if ($showCloneMainSectionHeader): ?>
+                                            <div class="audit-parent-section-title clone-main-section-header mb-2" data-clone-main-section-id="<?= (int) $currentParentSectionId; ?>">
+                                                <span class="audit-parent-section-title__text"><?= htmlspecialchars($currentParentSectionName, ENT_QUOTES, 'UTF-8'); ?></span>
+                                            </div>
+                                        <?php endif; ?>
                                         <div class="section-name">
+                                            <div class="section-name__content">
                                             <label class="form-label">
-                                                <strong>
+                                                <strong class="section-name__title">
                                                     <?php if ($value_sec->section_image): ?>
-                                                        <a title="Click here to preview" class="image-preview-a" href="javascript:void(0)" onclick="showDetails('<?= $value_sec->section_image ?>')">
+                                                        <a title="Click here to preview" class="image-preview-a section-name__icon-link" href="javascript:void(0)" onclick="showDetails('<?= $value_sec->section_image ?>')">
                                                             <img src="<?= $value_sec->section_image ?>" class="cursor-pointer sectionInfoIcon">
                                                         </a>
                                                     <?php else: ?>
-                                                        <i class="fa fa-circle pl-2"></i>
+                                                        <i class="fa fa-circle section-name__icon-dot" aria-hidden="true"></i>
                                                     <?php endif; ?>
-                                                    <span class="ml-1"><?= $value_sec->fvf_section_name; ?></span>
+                                                    <span class="section-name__text"><?= $value_sec->fvf_section_name; ?></span>
                                                 </strong>
                                             </label>
+                                            </div>
                                             <?php
                                                 // @mitesh@02032026#SectionWiseNA
                                                 if($value_sec->is_section_na == 1)
@@ -578,6 +616,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 <!-- /.Modals HTML -->
 
 <?php $this->load->view("layout/footer"); ?>
+<script>
+    //@mitesh@28092026#previewModalAfterJquery - Bind after footer jQuery; inline $ in modals.php ran before jquery and threw "$ is not defined"
+    $(document).on('shown.bs.modal', '#previewModal', function () {
+        $('.modal-backdrop').last().addClass('preview-modal-backdrop');
+    });
+    $(document).on('hidden.bs.modal', '#previewModal', function () {
+        $('.modal-backdrop.preview-modal-backdrop').removeClass('preview-modal-backdrop');
+    });
+</script>
 <?php $this->load->view("layout/image_preview"); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.css">
 <script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.js"></script>
@@ -777,6 +824,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 'is_clone_icon': '<?= $is_clone_icon ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
                 'is_draft_audit': '0', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time  @mitesh07052025#FeatureAuditEdit -- Passed 0 manually as it featch previous section's answers
                 'linked_mainaudit_id': '<?= $linked_mainaudit_id ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'is_audit_edit': isAuditEditMode //@mitesh@31072026#AuditEditQuestionLevelLock
             },
             dataType: 'json',
             success: function(res) {
@@ -888,6 +936,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         });
     }
 
+    //@mitesh@28092026#SubSectionDraftDeleteBtn - Same hide rule as FeatureAuditEdit, keyed by the rendered section id (child id for sub-sections)
+    function hideSectionDeleteBtnIfSingleCopy(sectionId) {
+        if (!sectionId) {
+            return 0;
+        }
+        var sameSectionCount = $(".section_div_" + sectionId).length;
+        if (sameSectionCount === 1) {
+            $(".section_delete_div_" + sectionId).hide();
+        }
+        return sameSectionCount;
+    }
+
     function deleteSection(id, thiselement, section_id) {
         Swal.fire({
             title: 'Are you sure you want to remove this section?',
@@ -929,10 +989,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $(thiselement).closest(id).remove();
 
                 // start@mitesh07052025#FeatureAuditEdit - Hide delete button if only 1 section left of same section id in repeat
-                let sameSectionCount = $(".section_div_" + section_id).length;
-                if (sameSectionCount == 1) {
-                    $(".section_delete_div_" + section_id).hide();
-                }
+                hideSectionDeleteBtnIfSingleCopy(section_id);
                 // end@mitesh07052025#FeatureAuditEdit - Hide delete button if only 1 section left of same section id in repeat
 
                 repeatSectionNumberBinding(section_id);
@@ -1664,6 +1721,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom);
 
+        //@mitesh@11082026#AttachmentAtOptionLevel - Show attachment if any checked checkbox option has attachment required (same pattern as remark)
+        var attachmentCheck = $('.chk_que_' + questionSelector + ':checked').toArray().some(function(checkbox) {
+            return $(checkbox).attr("attachmentcheck") == 1;
+        });
+        hideShowAttachment(attachmentCheck, question_id, cloneId, questionCounter, callFrom);
+
         $(".checkboxquestionvalue_" + questionSelector).val(data);
     }
 
@@ -1726,6 +1789,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         var remarkCheck = option_data_json.is_option_remark_required;
         hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom);
+
+        //@mitesh@11082026#AttachmentAtOptionLevel - Show/require attachment when selected dropdown option has is_option_attachment_required
+        var attachmentCheck = option_data_json.is_option_attachment_required;
+        hideShowAttachment(attachmentCheck, question_id, cloneId, questionCounter, callFrom);
 
         let max_number = parseFloat(selectedDropdown.attr("maxqnum"));
         let scoreradio_value = parseFloat(selectedDropdown.find('option:selected').attr("dropdownvalue"));
@@ -2407,6 +2474,71 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         return $('#is_na_id_' + questionSelector).val() == '1';
     }
 
+    //@mitesh@31082026#DrillDownRequiredValidation - Select2 hides the native select so jquery.validate ignore:":hidden" skips it
+    function isDrillDownRequiredExempt($select) {
+        if (isDraftClicked || !$select.is('[required]') || $select.prop('disabled')) {
+            return true;
+        }
+        var $questionDiv = $select.closest('.question-div');
+        if (!$questionDiv.length || $questionDiv.is(':hidden') || $questionDiv.hasClass('question-div-disable') || $questionDiv.hasClass('disableAllInputs')) {
+            return true;
+        }
+        if ($select.closest('.disabledbutton').length) {
+            return true;
+        }
+        if ($questionDiv.find('input[id^="is_na_id_"]').val() === '1') {
+            return true;
+        }
+        if ($questionDiv.find('input[id^="is_not_audited_id_"]').val() === '1') {
+            return true;
+        }
+        return false;
+    }
+
+    function toggleDrillDownRequiredError($select, showError) {
+        var errorId = $select.attr('id') + '-error';
+        var $error = $('#' + errorId);
+        if (!showError) {
+            $error.hide();
+            return $error;
+        }
+        if (!$error.length) {
+            $error = $('<label class="error"></label>').attr({
+                id: errorId,
+                for: $select.attr('id')
+            });
+            var $select2 = $select.next('.select2-container');
+            ($select2.length ? $select2 : $select).after($error);
+        }
+        $error.text('This field is required.').show();
+        return $error;
+    }
+
+    function validateRequiredDrillDownFields() {
+        if (isDraftClicked) {
+            return true;
+        }
+        var $firstError = null;
+        $('select.drillDown-select').each(function() {
+            var $select = $(this);
+            if (isDrillDownRequiredExempt($select) || $select.val()) {
+                toggleDrillDownRequiredError($select, false);
+                return;
+            }
+            var $error = toggleDrillDownRequiredError($select, true);
+            if (!$firstError) {
+                $firstError = $error;
+            }
+        });
+        if (!$firstError) {
+            return true;
+        }
+        $('html, body').animate({
+            scrollTop: $firstError.offset().top - 200
+        }, 500);
+        return false;
+    }
+
     function clearQuestionScoreFromTotal(questionSelector) {
         if (!questionSelector) {
             return;
@@ -2457,6 +2589,69 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 clearRemark(question_id, cloneId, questionCounter); //Clear the remark if any
             }
             remarkField.removeAttr('required');
+        }
+    }
+
+    //@mitesh@11082026#AttachmentAtOptionLevel - Show/hide attachment: option-level first, then question-level Enable Attachment (1=Mandatory, 2=Non Mandatory) as fallback so it stays when option flag is off
+    function hideShowAttachment(attachmentCheck, question_id, cloneId, questionCounter, callFrom = "") {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
+        var attachmentDiv = $('#AnswerAttachmentDiv_' + questionSelector);
+        var attachmentField = $('#answer_image_' + questionSelector);
+        var attachmentTemp = $('#ans_attachment_temp_file_id_' + questionSelector);
+        var reqStar = $('.label_' + questionSelector);
+
+        if (!attachmentDiv.length) {
+            return;
+        }
+
+        //@mitesh@11082026#AttachmentAtOptionLevel - enable_attachment can be 1 (Mandatory) or 2 (Non Mandatory); both mean question-level attachment is ON
+        var enableAttachmentVal = parseInt(attachmentDiv.attr('data-enable-attachment') || '0', 10);
+        var enableAttachment = enableAttachmentVal > 0;
+        var isQuestionAttachmentMandatory = enableAttachmentVal === 1;
+        var hasSavedAttachment = attachmentTemp.length && attachmentTemp.val();
+        var isOptionAttachmentRequired = (attachmentCheck == 1 || attachmentCheck === true || attachmentCheck == '1');
+
+        // Priority 1: option-level Is Attachment Required
+        if (isOptionAttachmentRequired) {
+            attachmentDiv.css('display', 'block');
+            if (!hasSavedAttachment) {
+                attachmentField.attr('required', true);
+                reqStar.text('*');
+            } else {
+                attachmentField.removeAttr('required');
+                reqStar.text('');
+            }
+            attachmentField.attr('data-is-attachment-required', '1');
+            return;
+        }
+
+        // Priority 2: question-level Enable Attachment — keep visible when option-level is not set
+        if (enableAttachment) {
+            attachmentDiv.css('display', 'block');
+            if (isQuestionAttachmentMandatory && !hasSavedAttachment) {
+                attachmentField.attr('required', true);
+                reqStar.text('*');
+                attachmentField.attr('data-is-attachment-required', '1');
+            } else {
+                //@mitesh@11082026#AttachmentAtOptionLevel - Restore Non Mandatory / already-uploaded question-level state after leaving an option that forced attachment
+                attachmentField.removeAttr('required');
+                reqStar.text('');
+                attachmentField.attr('data-is-attachment-required', isQuestionAttachmentMandatory ? '1' : '0');
+            }
+            return;
+        }
+
+        // Neither option-level nor question-level: hide
+        attachmentDiv.css('display', 'none');
+        attachmentField.removeAttr('required');
+        attachmentField.attr('data-is-attachment-required', '0');
+        reqStar.text('');
+        if (callFrom == "") {
+            //@mitesh@11082026#AttachmentAtOptionLevel - Clear only when user changes option (not draft/onload)
+            attachmentField.val('');
+            attachmentTemp.val('');
+            $('.attachment_container_' + questionSelector).hide();
+            $('#preview_ans_attachment_' + questionSelector).attr('href', '').hide();
         }
     }
 
@@ -2984,6 +3179,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
         hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom);
 
+        //@mitesh@11082026#AttachmentAtOptionLevel - Read attachment required from radio option attribute (mirrors remarkcheck behavior)
+        let attachmentCheck = ($(thiselement).attr("attachmentcheck") == '1');
+        hideShowAttachment(attachmentCheck, question_id, cloneId, questionCounter, callFrom);
+
         var radioSelector = '.radio_view_button_' + questionSelector + '_' + fvf_main_field_option_id;
         /*@kiran@31-5-23 radio as button color change on select*/
         $('.radio_view_button_' + questionSelector).css('background-color', '#eee').css('color', '#000'); //Radio other than clickable one
@@ -3296,12 +3495,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if ($is_draft_audit) #start@mitesh07052025#FeatureAuditEdit
         {
         ?>
-            let sameSectionCount = $(".section_div_" + <?= $fvf_section_id_audit ?>).length;
-            if (sameSectionCount == 1) {
-                $(".section_delete_div_" + <?= $fvf_section_id_audit ?>).hide();
-            }
-
-            repeatSectionCount[<?= $fvf_section_id_audit ?>] = (sameSectionCount - 1);
+            let sameSectionCount = hideSectionDeleteBtnIfSingleCopy(<?= (int) $fvf_section_id_audit ?>);
+            repeatSectionCount[<?= (int) $fvf_section_id_audit ?>] = (sameSectionCount - 1);
+            //@mitesh@28092026#SubSectionDraftDeleteBtn - Parent URL id does not match child sub-section buttons; apply the same single-copy hide per rendered id
+            $(".section-delete-btn").each(function () {
+                hideSectionDeleteBtnIfSingleCopy($(this).attr("data-section-id"));
+            });
         <?php
         }
         #end@mitesh07052025#FeatureAuditEdit
@@ -3561,6 +3760,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                     //end@mitesh@25052026#DateTimeManualChangesAndValidation
 
+                    //@mitesh@31082026#DrillDownRequiredValidation
+                    if (!validateRequiredDrillDownFields()) {
+                        is_error = 1;
+                        event.preventDefault();
+                        return false;
+                    }
+
                     if ($("#fvfAuditForm").valid() && is_error == 0) {
                         // Disable the submit button
                         var submitBtn = $('#submitBtn');
@@ -3572,7 +3778,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             ?>
                             if(!isPreviewButtonClicked)
                             {
-                            swal.fire("Please click on the 'Preview' button to view all section answers.");
+                            swal.fire("<?= $confirmation_message ?>");
                             return false;
                             }
                             else
@@ -3606,8 +3812,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             //event.preventDefault();
 
             //Form Submission
-            // Gather form data
-            var formData = $("#fvfAuditForm").serialize();
+            // Gather form data — always send a single CSRF token synced with the cookie
+            var csrfToken = (typeof window.getCsrfHash === 'function')
+                ? window.getCsrfHash()
+                : $("#fvfAuditForm input[name=csrf_token]").first().val();
+            $("#fvfAuditForm input[name=csrf_token]").val(csrfToken);
+            var formDataArray = $("#fvfAuditForm").serializeArray().filter(function(item) {
+                return item.name !== 'csrf_token';
+            });
+            formDataArray.push({name: 'csrf_token', value: csrfToken});
+            var formData = $.param(formDataArray);
             // Get the form action URL dynamically
             var actionUrl = $("#fvfAuditForm").attr('action');
             // Perform the AJAX request
@@ -3639,7 +3853,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         // response = JSON.parse(response);
                         //console.log(response);
                         if (response.csrf_token) {
-                            $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
+                            $("#fvfAuditForm input[name=csrf_token]").val(response.csrf_token);
                         }
 
                         if (response.redirection_url) {
@@ -3663,14 +3877,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                     },
                     error: function(xhr, status, error) {
-                        // Handle AJAX errors
-                        // console.log(xhr);
-                        // console.log(status);
-                        // console.log(error);
-
-                        // swal.fire("An error occurred: " + error);
-                        swal.fire("Something went wrong! Please reload the page and try again");
-                        // Re-enable the buttons
+                        if (xhr.status === 403) {
+                            swal.fire("Session expired or access denied. Please reload the page and try again.");
+                        } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                            swal.fire(xhr.responseJSON.message);
+                        } else {
+                            swal.fire("Something went wrong! Please reload the page and try again");
+                        }
                         submitBtn.prop('disabled', false);
                         $("#draftBtn").prop('disabled', false);
                     }
@@ -3889,6 +4102,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 'linked_mainaudit_id': '<?= $linked_mainaudit_id ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
                 'question_count': question_count,
                 'api_question_selected_answers': apiQuestionSelectedAnswers, //To Exclude Selected API Answer Type's answers @mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
+                'is_audit_edit': isAuditEditMode //@mitesh@31072026#AuditEditQuestionLevelLock
             },
             dataType: 'json',
             success: function(res) {
@@ -3989,9 +4203,29 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     {
         let previewHtml = '';
         const showQuestionFlagCount = <?= $show_question_flag_count ? 'true' : 'false'; ?>;
+        let previewSectionCounter = 0;
         // 1. Loop through each Section Div
         $('.section-div').each(function() {
-            const sectionName = $(this).find('.section-name span').text().trim();
+            previewSectionCounter++;
+            //@mitesh@07072026#sub_sectionCloneStrip - Read full strip text (pill + sub-section) for preview modal after clone UI split
+            const sectionName = $(this).find('.section-name').text().replace(/\s+/g, ' ').trim();
+            const previewMainSectionName = $.trim($(this).attr('data-preview-main-section-name') || '');
+            const previewSubSectionName = $.trim($(this).attr('data-preview-sub-section-name') || sectionName);
+            const hasDistinctSubSectionHeader = previewMainSectionName !== '' && previewMainSectionName !== previewSubSectionName;
+            const previewHeaderLabelHtml = hasDistinctSubSectionHeader
+                ? `<div class="audit-main-sub-stack">
+                        <div class="audit-main-section-header">
+                            <span class="audit-main-section-text" title="${escapePreviewHtml(previewMainSectionName)}">${escapePreviewHtml(previewMainSectionName)}</span>
+                        </div>
+                        <div class="audit-sub-section-header">
+                            <span class="audit-sub-section-text" title="${escapePreviewHtml(previewSubSectionName)}">${escapePreviewHtml(previewSubSectionName)}</span>
+                        </div>
+                   </div>`
+                : `<div class="audit-main-section-header">
+                        <!-- <span class="audit-section-number-badge">${previewSectionCounter}</span> -->
+                        <!-- <i class="fa fa-folder-open-o"></i> -->
+                        <span class="audit-main-section-text" title="${escapePreviewHtml(sectionName)}">${escapePreviewHtml(sectionName)}</span>
+                   </div>`;
             // @Nilesh@18052026 - Count NA and RNC answers in the section
             const sectionNaCount = getSectionNaCount($(this));
             const sectionRncCount = getSectionRncCount($(this));
@@ -4002,14 +4236,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             // end@Nilesh
             // #d6eded
             previewHtml += `
-                <div class="preview-section-wrapper mb-4 border shadow-sm bg-white">
-                    <div class="preview-section-header p-2 text-white d-flex align-items-center" style="background-color: #3f6ad8 !important;">
-                        <div class="d-flex align-items-center">
-                            <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
-                            <strong style="font-size: 1.1rem;">${sectionName}</strong>
-                        </div>
+                <div class="preview-section-wrapper audit-section-group">
+                    <div class="preview-section-header">
+                        ${previewHeaderLabelHtml}
                     </div>
-                    <div class="preview-section-body p-3 bg-light">
+                    <div class="preview-section-body">
                         ${showQuestionFlagCount ? `
                         <div class="preview-section-counts">
                             ${sectionRncCountMeta.show ? `
@@ -4019,7 +4250,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 </span>
                             ` : ``}
                             ${sectionNaCountMeta.show ? `
-                                <span class="preview-count-badge preview-count-na">
+                                <span class="preview-count-badge preview-count-na audit-na-badge">
                                     <span class="count-label">${sectionNaCountMeta.label}:</span>
                                     <span class="count-value">${sectionNaCount}</span>
                                 </span>
@@ -4035,7 +4266,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         ` : ``}`;
 
                 // 2. Target the actual question rows inside the section
+                let previewQuestionCounter = 0;
                 $(this).find('.sectionQuestions .form-group').each(function() {
+                    previewQuestionCounter++;
                     const labelElement = $(this).find('label').first();
                     const label = labelElement.text().replace('*', '').trim();
                     let value = '';
@@ -4129,7 +4362,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         if (src && !src.includes('default')) { // Avoid showing default placeholders
                             attachmentHtml += `
                                 <div class="d-inline-block m-1 text-center">
-                                    <img src="${src}" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
+                                    <img src="${src}" class="img-thumbnail" title="Click here to preview" onclick="showDetails(this.src)" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;cursor:pointer;">
                                 </div>`;
                         }
                     });
@@ -4223,11 +4456,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         let background_color = (value && value.trim() !== "") ? "#d6eded" : "#fcfcfc";
                         
                         previewHtml += `
-                            <div class="preview-question-card mb-3 p-3 border rounded bg-white shadow-xs">
+                            <div class="preview-question-card audit-question-card">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="font-weight-bold text-dark">${label}</span>
+                                    <span class="font-weight-bold text-dark audit-question-label"><span class="audit-question-number">${previewQuestionCounter}</span>${label}</span>
                                 </div>
-                                <div class="p-2 border rounded text-dark bg-white" style="min-height: 38px; border-color: #ebedf2 !important; background-color:${background_color} !important;">
+                                <div class="p-2 border rounded text-dark bg-white audit-answer-box" style="min-height: 38px; border-color: #ebedf2 !important; background-color:${background_color} !important;">
                                     ${value ? value : '<span class="text-muted"><i>No answer provided</i></span>'}
                                 </div>
                             </div>`;
@@ -4528,6 +4761,21 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     {
         return $('<div>').text(value).html();
     }
+
+    //@mitesh@16072026#preview-all-sections-subsection - collect all rendered section ids from current page (normal + sub-sections)
+    function getCurrentPageSectionIds()
+    {
+        var sectionIds = [];
+        $('.section-div').each(function() {
+            var className = $(this).attr('class') || '';
+            var match = className.match(/\bsection-(\d+)\b/);
+            if (match && match[1] && $.inArray(match[1], sectionIds) === -1) {
+                sectionIds.push(match[1]);
+            }
+        });
+
+        return sectionIds;
+    }
 </script>
 <!-- @end@Nilesh -->
 
@@ -4556,10 +4804,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 if(response.status){
                     $('#previewContent').html(response.view);
                     let currentSectionId = "<?= $fvf_section_id_audit ?>";
-                    let $existingSection = $(`.preview_section_${currentSectionId}`);
+                    let currentSectionIds = getCurrentPageSectionIds();
+                    let $existingSection = $();
                     let currentSectionPreviewHtml = getPreviewHtml();
                     let isEditAudit = '<?=$is_audit_edit?>';
-                    console.log(`.preview_section_${currentSectionId}`);
+                    if (currentSectionIds.length > 0) {
+                        $.each(currentSectionIds, function(_, sectionId) {
+                            $existingSection = $existingSection.add(`.preview_section_${sectionId}`);
+                        });
+                    } else {
+                        $existingSection = $(`.preview_section_${currentSectionId}`);
+                    }
+
                     if ($existingSection.length) {
                         // Replace first occurrence
                         $existingSection.first().replaceWith(currentSectionPreviewHtml);
@@ -4680,6 +4936,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 </script>
+<!-- //@mitesh@09042026#preview-all-sections -->
 <!-- @Nilesh@15052026## marked as N/A if section is fully marked -->
 <script>
     var is_mark_na_clicked = "<?= $is_mark_na ?? 0 ?>";
@@ -4695,6 +4952,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     });
 </script>
+<!-- //end@mitesh@09042026#preview-all-sections -->
+
 <!-- @end@Nilesh -->
 <?php
 //JS code for setup infra

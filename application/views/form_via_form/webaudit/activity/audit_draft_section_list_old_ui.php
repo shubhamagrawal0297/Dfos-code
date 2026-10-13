@@ -96,6 +96,31 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 	.repeat_section_btn .section_na_check {
 		background: #4b5563;
 	}
+
+	.draft-section-row {
+		display: flex;
+		align-items: center;
+		width: 100%;
+	}
+	.draft-section-row__link {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		color: black;
+		text-decoration: none;
+	}
+	.draft-section-row__actions {
+		margin-left: auto;
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+		gap: 8px;
+	}
+	.draft-section-row .section_na_btn {
+		float: none;
+		margin-top: 0;
+	}
 	/* end@Nilesh@18052026 */
 </style>
 <!-- <div class="m-content" style="height: 650px;overflow-y: scroll;"> -->
@@ -162,6 +187,9 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 					if($fvf_schedule_id)://@kiran@25012024
 						$url .= "&fvf_schedule_id=".$fvf_schedule_id;
 					endif;
+					if(!empty($fvf_schedule_interval_id)): //@mitesh@05102026#ScheduleVsNormalAudit
+						$url .= "&fvf_schedule_interval_id=".$fvf_schedule_interval_id;
+					endif;
 					//vipin@11Apr2024
 					if(!empty($redirect)):
 						$url .= "&redirect=".$redirect;
@@ -207,16 +235,16 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 					}
 					#End@mitesh@14042025#PQCS_Warning_Popup
 			?>
-				<a 
-				class="show_loader confirm-link" 
-				style="color: black;text-decoration: none;<?=$disable_click;?>"
-				href="<?= $url; ?>"
-				data-href="<?=$dataHrefUrl?>"
-				data-showalert="<?=$showAlert?>"
-				data-alert-message="<?=$alertMessage?>"
-				 >
-					<div class="AuditView <?=$value->section_audit_status;?>" style="display:flex;align-items:center;">
-						<strong style="font-size: 16px;flex:1;">
+				<div class="AuditView <?=$value->section_audit_status;?> draft-section-row">
+					<a 
+					class="show_loader confirm-link draft-section-row__link" 
+					style="color: black;text-decoration: none;<?=$disable_click;?>"
+					href="<?= $url; ?>"
+					data-href="<?=$dataHrefUrl?>"
+					data-showalert="<?=$showAlert?>"
+					data-alert-message="<?=$alertMessage?>"
+					 >
+						<strong style="font-size: 16px;">
 							<?php
 							if($value->section_image)
 							{
@@ -231,12 +259,20 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 						<?php if (!empty($is_sectionwise_score_detail) && !empty($value->section_score_display)) { ?>
 							<span style="font-size:14px;font-weight:600;color:#45464E;margin-right:16px;white-space:nowrap;"><?= htmlspecialchars($value->section_score_display, ENT_QUOTES, 'UTF-8'); ?></span>
 						<?php } ?>
+					</a>
 
 						<!-- @Nilesh@15052026##show na button section wise if all questions are marked as N/A -->
 						<?php
-						if($value->is_na_all_question == 1 && $value->is_section_na == 1 && $value->section_audit_status != 'Completed' && $value->section_audit_status != 'Submitted' && $value->section_audit_status_new != 2) 
+						$showSectionNaBtn = ($value->is_na_all_question == 1 && $value->is_section_na == 1 && $value->section_audit_status != 'Completed' && $value->section_audit_status != 'Submitted' && $value->section_audit_status_new != 2);
+						$showRepeatSectionBtn = ($value->is_repeat_section && $value->section_audit_status_new==2 && !$allowEditAudit);
+						if($showSectionNaBtn || $showRepeatSectionBtn)
+						{
+						?>
+						<div class="draft-section-row__actions">
+						<?php
+						if($showSectionNaBtn) 
 						{ ?>
-							<a href="<?= $url; ?>&mark_na=1" class="btn btn-sm section_na_btn float-right"><span class="section_na_check"><i class="fa fa-check"></i></span><?=$value->section_na_label ?? 'Mark All NA'?></a>
+							<a href="<?= $url; ?>&mark_na=1" class="btn btn-sm section_na_btn"><span class="section_na_check"><i class="fa fa-check"></i></span><?=$value->section_na_label ?? 'Mark All NA'?></a>
 
 						<?php }	
 						?>
@@ -244,7 +280,7 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 
 						<?php
 						//@mitesh@24042026#SecondaryFormRepeatSection-ForAuditedSection
-						if($value->is_repeat_section && $value->section_audit_status_new==2 && !$allowEditAudit)
+						if($showRepeatSectionBtn)
 						{
 							$repeatLabel = $value->is_repeat_label??'Repeat Section';
 							$current_url = base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
@@ -252,13 +288,14 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 							$linked_mainaudit_id = $value->linked_mainaudit_id??0; 
 							$repeatSecitonUrl = $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$value->fvf_main_audit_id."&fvf_section_id=".$value->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&repeat_section=1&backbtn=" . ($current_url); //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection --  added repeat_section=1
 							?>
-							<a href="<?=$repeatSecitonUrl?>" class="btn btn-sm section_na_btn repeat_section_btn float-right mr-2"><span class="section_na_check"><i class="fa fa-plus"></i></span><?=$repeatLabel?></a>
+							<a href="<?=$repeatSecitonUrl?>" class="btn btn-sm section_na_btn repeat_section_btn"><span class="section_na_check"><i class="fa fa-plus"></i></span><?=$repeatLabel?></a>
 							<?php
 						}
 						?>
+						</div>
+						<?php } ?>
 						
-					</div>
-				</a>
+				</div>
 						
 
 			<?php

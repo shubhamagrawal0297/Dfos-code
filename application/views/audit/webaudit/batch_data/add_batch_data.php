@@ -71,6 +71,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 		<div class="m-portlet__body">
             <form method="post" action="<?=site_url('admin/audit/webaudit/AuditDashModuleController/updateBatchTableData');?>" >
                 <input type="hidden" name="resource_id" value="<?=$resource_id?>">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <div class="table-responsive">
                     <table id="sample_2" class="table-bordered display nowrap">
                         <thead>

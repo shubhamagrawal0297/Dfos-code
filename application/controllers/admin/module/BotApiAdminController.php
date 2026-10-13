@@ -126,7 +126,7 @@ class BotApiAdminController extends CI_Controller
         $buttonTitle = $this->input->post("button_title");
         $reportURL = $this->input->post("report_url");
         $ttmLocation = $this->input->post("tasktome_location");
-        $disp_new_tab = 2;
+        $disp_new_tab = '2';
         $bot_conf = $this->input->post("bot_conf");
         $bot_note = $this->input->post("bot_note");
 
@@ -140,7 +140,7 @@ class BotApiAdminController extends CI_Controller
             "url" => $reportURL,
             "disp_new_tab" => $disp_new_tab,
             "is_button_location" => $ttmLocationStr,
-            "button_url_type" => 3,
+            "button_url_type" => '3',
             "company_id" => $this->company_id
         );
 
@@ -155,33 +155,14 @@ class BotApiAdminController extends CI_Controller
             $url_redirect = 'admin/bot-api/add';
             //redirect($url_redirect);//@kiran@10062025 - Update issue on bot_configurations resolved by commenting this line
         } else {
-            // Check for uniqueness based on module_id and company_id
-            if ($moduleId != '0') {
-                // When module_id is not 0, check uniqueness based on module_id and company_id
-                $existingRecord = $this->Sitefunction->fetchData("modules_url", [
-                    "is_button_location" => $ttmLocationStr,
-                    // "company_id" => $this->company_id,
-                    "module_id" => $moduleId // Ensure we check for both module_id and company_id
-                ]);
-                if ($existingRecord) {
-                    // If a record exists, show a specific error message for module_id not being 0
-                    $this->session->set_flashdata('error', 'A record with the same bot location and module already exists. Please edit or add a new value.');
-                    redirect($_SERVER['HTTP_REFERER']);
-                }
-            } else {
-                // When module_id is 0, check uniqueness based only on company_id
-                $existingRecord = $this->Sitefunction->fetchData("modules_url", [
-                    "is_button_location" => $ttmLocationStr,
-                    "company_id" => $this->company_id,
-                    "module_id" => NULL // Check for no module_id in this case
-                ]);
-                if ($existingRecord) {
-                    // If a record exists, show a specific error message for module_id being 0
-                    $this->session->set_flashdata('error', 'A record with the same bot location and company already exists. Please edit or add a new value.');
-                    redirect($_SERVER['HTTP_REFERER']);
-                }
+            // Unique per BOT API location + module (or company when No Module). Ignore TTM dynamic buttons.
+            if ($this->botApiDuplicateExists($ttmLocationStr, $moduleId)) {
+                $errorMessage = $this->isBotApiNoModule($moduleId)
+                    ? 'A record with the same bot location and company already exists. Please edit or add a new value.'
+                    : 'A record with the same bot location and module already exists. Please edit or add a new value.';
+                $this->session->set_flashdata('error', $errorMessage);
+                redirect($_SERVER['HTTP_REFERER']);
             }
-            // end
             
             $insert_data['created_at'] = CURRENT_DATETIME;
             $modules_url_id = $this->Sitefunction->insertData("modules_url", $insert_data);
@@ -294,5 +275,26 @@ class BotApiAdminController extends CI_Controller
             $this->session->set_flashdata('success', 'Deleted Successfully');
             redirect($_SERVER['HTTP_REFERER']);
         }
+    }
+
+    private function isBotApiNoModule($moduleId)
+    {
+        return $moduleId === null || $moduleId === '' || $moduleId === '0' || $moduleId === 0;
+    }
+
+    private function botApiDuplicateExists($ttmLocationStr, $moduleId)
+    {
+        $where = array(
+            'is_button_location' => $ttmLocationStr,
+            'button_url_type' => '3',
+            'company_id' => $this->company_id,
+        );
+        if ($this->isBotApiNoModule($moduleId)) {
+            $where['module_id'] = null;
+        } else {
+            $where['module_id'] = $moduleId;
+        }
+        $existingRecord = $this->Sitefunction->fetchData('modules_url', $where);
+        return !empty($existingRecord);
     }
 }

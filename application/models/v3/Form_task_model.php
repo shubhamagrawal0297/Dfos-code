@@ -151,7 +151,9 @@ Class Form_task_model extends CI_Model {
                 ans.answer_nc_approvers,
                 ans.closureform_audit_id,
                 ans.fvf_main_field_id as question_id,
-                a.process_cate_auditcolor
+                ans.fvf_section_name,
+                a.process_cate_auditcolor,
+                ans.rejection_remark
             FROM
                 form_via_form_main_audit_answers ans
            
@@ -1013,6 +1015,12 @@ Class Form_task_model extends CI_Model {
         $this->db->where("a.nc_id", NULL);//@kiran@12062024#ncClosureworkflow - NC closure form workflow trigger commented line//@kiran@05092024#showsecondarycount - This line uncommented because NC closure form workflow secondary closure option added in NC detail
         $this->db->where("a.is_draft_save",0);
         $this->db->where('sf.fvf_main_form_status',0);
+        $this->db->where('sf.open_url_status',0); //@kiran@14082026 - Do not consider open-URL secondary forms in Task To Me listing (same as detail API)
+
+        // Optional single-audit filter (TTM secondary detail access check). Unset for normal listing.
+        if (!empty($arg->fvf_main_audit_id)) {
+            $this->db->where('a.fvf_main_audit_id', (int) $arg->fvf_main_audit_id);
+        }
         
         //$this->db->like('sf.assigned_users', $arg->user_id, 'both');//@kiran@22042025-line commmented
         //@kiran@22042025 - Bug :- Unauthorized approval is being triggered to the end user. Checked the platform configuration, seems to be okay but the approval flow is not working as expected. Refer details: Ticket Number- 98953 //fixes the issue with LIKE matching for user IDs (e.g., matching both 330 and 2330):
@@ -1045,10 +1053,11 @@ Class Form_task_model extends CI_Model {
             $this->db->where("sts.is_auditable",1);
 
             //Match user in ifblock users
+            //@kiran@14082026 - Use FIND_IN_SET instead of LIKE so user 8 does not match ifblock_users 81/18/80 (same fix as assigned_users ticket 98953) - The **"Task to Me"** section in the **Visitor** module is displaying tasks that were not assigned to the selected person
+            //@kiran@17082026 - REPLACE spaces so FIND_IN_SET matches IDs like " 340" / " 446" in ifblock_users (e.g. 62,484,...,42, 340, 446)
             $this->db->group_start();
-            $this->db->where('sts.ifblock_users IS NOT NULL');
-            $this->db->like('sts.ifblock_users', $arg->user_id, 'both');
-            $this->db->or_where('sts.ifblock_users IS NULL');
+            $this->db->where('sts.ifblock_users IS NULL');
+            $this->db->or_where("FIND_IN_SET('".$arg->user_id."', REPLACE(sts.ifblock_users, ' ', '')) !=", 0);
             $this->db->group_end();
             //Code commented @kiran@29012024
             /*$this->db->group_start();
@@ -1077,10 +1086,11 @@ Class Form_task_model extends CI_Model {
             $this->db->where("sts.is_auditable",1); //@kiran@14042025-Wrong NC card visible to all secondary form users in task to me completed filter
 
             //@kiran@10032025 - Improvement - In the 'Task to Me' section of the secondary audit list, only assigned audits should be shown to the user in the completed filter.
+            //@kiran@14082026 - FIND_IN_SET instead of LIKE (substring false positives e.g. 8 vs 81)
+            //@kiran@17082026 - REPLACE spaces so FIND_IN_SET matches IDs like " 340" / " 446"
             $this->db->group_start();
-            $this->db->where('sts.ifblock_users IS NOT NULL');
-            $this->db->like('sts.ifblock_users', $arg->user_id, 'both');
-            $this->db->or_where('sts.ifblock_users IS NULL');
+            $this->db->where('sts.ifblock_users IS NULL');
+            $this->db->or_where("FIND_IN_SET('".$arg->user_id."', REPLACE(sts.ifblock_users, ' ', '')) !=", 0);
             $this->db->group_end();
             //End
             
@@ -1098,6 +1108,59 @@ Class Form_task_model extends CI_Model {
 
         $data = $res->result();
         return $data;
+    }
+
+    /**
+     * Check whether the given main audit would appear on TTM Secondary Form list
+     * (Pending or Completed) for this user. Reuses secondaryFormclosureMainAuditsApi filters.
+     */
+    public function canUserViewTtmSecondaryMainAudit($arg)
+    {
+        $auditId = isset($arg->fvf_main_audit_id) ? (int) $arg->fvf_main_audit_id : 0;
+        $formId = isset($arg->fvf_main_form_id) ? (int) $arg->fvf_main_form_id : 0;
+        if ($auditId <= 0 || $formId <= 0) {
+            return false;
+        }
+
+        $auditRow = $this->db
+            ->select('fvf_main_form_id, module_id')
+            ->from('form_via_form_main_audits')
+            ->where('fvf_main_audit_id', $auditId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if (!$auditRow) {
+            return false;
+        }
+
+        if ((int) $auditRow->fvf_main_form_id !== $formId) {
+            return false;
+        }
+
+        if ((int) $auditRow->module_id !== (int) $arg->module_id) {
+            return false;
+        }
+
+        foreach (array(1, 2) as $filterStatus) {
+            $listArg = (object) array(
+                'user_id' => $arg->user_id,
+                'module_id' => $arg->module_id,
+                'offset' => 0,
+                'pagelimit' => 1,
+                'fvf_main_audit_id' => $auditId,
+                'filter_json' => (object) array('filter_status' => $filterStatus),
+                'general_search' => '',
+            );
+
+            $result = $this->secondaryFormclosureMainAuditsApi($listArg);
+            if (!empty($result)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function allNcListApi($arg)
@@ -1141,7 +1204,7 @@ Class Form_task_model extends CI_Model {
                 AND adt.fvf_main_audit_id IS NULL
                 AND (
                     FIND_IN_SET('{$arg->user_id}', fvf.assigned_users) != 0 
-                    AND (st.ifblock_users IS NULL OR FIND_IN_SET('{$arg->user_id}', st.ifblock_users) != 0)
+                    AND (st.ifblock_users IS NULL OR FIND_IN_SET('{$arg->user_id}', REPLACE(st.ifblock_users, ' ', '')) != 0)
                 )
                 LIMIT 1
             )
@@ -1523,7 +1586,7 @@ Class Form_task_model extends CI_Model {
                  ->where("FIND_IN_SET('{$user_id}', fvf.assigned_users) !=", 0)
                  ->group_start()
                  ->where('st.ifblock_users IS NULL')
-                 ->or_where("FIND_IN_SET('{$user_id}', st.ifblock_users) !=", 0)
+                 ->or_where("FIND_IN_SET('{$user_id}', REPLACE(st.ifblock_users, ' ', '')) !=", 0)
                  ->group_end()
              ->group_end()
              //end@kiran
@@ -1540,7 +1603,7 @@ Class Form_task_model extends CI_Model {
         $nextSecondaryUsers = $nextSecondaryData->ifblock_users ? $nextSecondaryData->ifblock_users : $nextSecondaryData->assigned_users;
 
         // Check whether login user is exists in secondary form users
-        $next_ncsecondary_name = $nextSecondaryUsers && in_array($user_id, explode(',', $nextSecondaryUsers)) ? $nextSecondaryData->fvf_main_form_name : '';
+        $next_ncsecondary_name = $nextSecondaryUsers && in_array($user_id, array_map('trim', explode(',', $nextSecondaryUsers))) ? $nextSecondaryData->fvf_main_form_name : '';
 
         return $next_ncsecondary_name;
     }
@@ -1549,7 +1612,6 @@ Class Form_task_model extends CI_Model {
     public function getSecondaryCountsApi($arg){
         $user_id = (int) $arg->user_id;
         $module_id = (int) $arg->module_id;
-        $user_like = $this->db->escape_like_str((string) $user_id);
 
         $sql = "
             SELECT COUNT(DISTINCT a.fvf_main_audit_id) AS total
@@ -1561,6 +1623,7 @@ Class Form_task_model extends CI_Model {
                 ON sf.linked_main_form = f.fvf_main_form_id
                 AND sf.deleted_at = '0000-00-00 00:00:00'
                 AND sf.fvf_main_form_status = 0
+                AND sf.open_url_status = 0
                 AND FIND_IN_SET({$user_id}, sf.assigned_users) != 0
             INNER JOIN form_via_form_ifblock_status sts
                 ON sts.audit_id = a.fvf_main_audit_id
@@ -1577,16 +1640,26 @@ Class Form_task_model extends CI_Model {
                     OR (sf.is_approval_required = 1 AND a.approve_status = 1)
                 )
                 AND (
-                    (sts.ifblock_users IS NOT NULL AND sts.ifblock_users LIKE '%{$user_like}%')
-                    OR sts.ifblock_users IS NULL
+                    sts.ifblock_users IS NULL
+                    OR FIND_IN_SET({$user_id}, REPLACE(sts.ifblock_users, ' ', '')) != 0
                 )
+                -- Pending when the latest secondary audit is missing or still a draft. Same rule as the secondary Task To Me list.
                 AND NOT EXISTS (
                     SELECT 1
                     FROM form_via_form_main_audits sa
                     WHERE sa.linked_mainaudit_id = a.fvf_main_audit_id
                         AND sa.fvf_main_form_id = sf.fvf_main_form_id
                         AND sa.deleted_at = '0000-00-00 00:00:00'
-                    LIMIT 1
+                        AND (sa.enable_audit_resubmission = 0 OR sa.enable_audit_resubmission IS NULL)
+                        AND sa.is_draft_save = 0
+                        AND sa.fvf_main_audit_id = (
+                            SELECT MAX(latest.fvf_main_audit_id)
+                            FROM form_via_form_main_audits latest
+                            WHERE latest.linked_mainaudit_id = a.fvf_main_audit_id
+                                AND latest.fvf_main_form_id = sf.fvf_main_form_id
+                                AND latest.deleted_at = '0000-00-00 00:00:00'
+                                AND (latest.enable_audit_resubmission = 0 OR latest.enable_audit_resubmission IS NULL)
+                        )
                 )
         ";
 
@@ -1615,7 +1688,7 @@ Class Form_task_model extends CI_Model {
                  ->where("FIND_IN_SET('{$user_id}', fvf.assigned_users) !=" , 0)
                  ->group_start()
                  ->where('st.ifblock_users IS NULL')
-                 ->or_where("FIND_IN_SET('{$user_id}', st.ifblock_users) !=" , 0)
+                 ->or_where("FIND_IN_SET('{$user_id}', REPLACE(st.ifblock_users, ' ', '')) !=" , 0)
                  ->group_end()
              ->group_end()
              //end@kiran

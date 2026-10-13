@@ -2,6 +2,14 @@
     var video_data = {};
     var canvas;
     var answer_type_img;
+
+    function updateAuditCsrfToken(token) {
+        if (!token) {
+            return;
+        }
+        $("input[name='csrf_token']").val(token);
+        $("#csrf_token_id").val(token);
+    }
     
     function fnStartCamera(question_id, cloneId, questionCounter = '0', callFrom) {
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
@@ -220,7 +228,6 @@
     function uploadFileCamera(image_asfile) {
         var data = new FormData();
         data.append('answer_image', image_asfile);
-        data.append('csrf_token', $("#csrf_token_id").val());
         return uploadImageAjaxWebcam(data).done(function(value) {});
     }
 
@@ -452,7 +459,6 @@
 
         var data = new FormData();
         data.append('answer_image', $(answerFile + questionSelector).get(0).files[index]);
-        data.append('csrf_token', $("#csrf_token_id").val());
         uploadImageAjax(thisa, data, id, index, cloneId, questionCounter, callFrom, imgSelector);
     }
 
@@ -516,7 +522,7 @@
                         }
 
                         if (data.audit_temp_image != '' && data.audit_temp_image != undefined) {
-                            $("#csrf_token_id").val(data.csrf_token);
+                            updateAuditCsrfToken(data.csrf_token);
                             // concat image of camera uploaded. #vipin@15may2023
                             var new_names = old_names != '' ? old_names + "," + data.audit_temp_image : data
                                 .audit_temp_image;
@@ -695,7 +701,6 @@
 
         var data = new FormData();
         data.append('answer_attachment', $("#answer_attachment_file_" + questionSelector).get(0).files[index]);
-        data.append('csrf_token', $("#csrf_token_id").val());
 
         let previousAttachment = false;
         $.ajax({
@@ -714,7 +719,7 @@
             success: function(res) {
                 var data = JSON.parse(res);
                 if ($.trim(data)) {
-                    $("#csrf_token_id").val(data.csrf_token);
+                    updateAuditCsrfToken(data.csrf_token);
                     //$("#audit_temp_file_id_" + questionSelector).val(data.audit_temp_file);
 
                     var existingValue = $("#audit_temp_file_id_" + questionSelector).val();
@@ -769,7 +774,6 @@
 
         var data = new FormData();
         data.append('answer_image', $("#answer_image_" + questionSelector).get(0).files[0]);
-        data.append('csrf_token', $("#csrf_token_id").val());
         $.ajax({
             url: site_url + "admin/web/formviaform/tempimage/upload?is_open_url=<?= $is_open_url ?>",
             type: "POST",
@@ -785,7 +789,7 @@
             success: function(res) {
                 var data = JSON.parse(res);
                 if ($.trim(data)) {
-                    $("#csrf_token_id").val(data.csrf_token);
+                    updateAuditCsrfToken(data.csrf_token);
                     $("#ans_attachment_temp_file_id_" + questionSelector).val(data.audit_temp_image);
                     $(".attachment_container_" + questionSelector).show();
                     $("#preview_ans_attachment_" + questionSelector).attr("href", data.audit_temp_image_url);
@@ -835,8 +839,10 @@
                         $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI
                     }
                 } else if (callFrom == "saved_ans_attachment") { //For Saved Attachment (In Case of Saved as Draft)
+                    $(auditTempImageSelector + questionSelector).val(""); //@mitesh@28092026#clearSavedAnsAttachment - Same as realtime_ans_attachment; hidden name must empty or draft save re-posts the file
                     $(".view_attachment_" + questionSelector).remove();
                     $(".delete_saved_attachment_" + questionSelector).remove();
+                    $(answerFileSelector + questionSelector).val("");
                     if ($(answerFileSelector + questionSelector).attr("data-is-attachment-required") == 1) {
                         $(answerFileSelector + questionSelector).attr("required", true); //If attachment is deleted then based on attachment flag for required --- make it required
                         $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI
@@ -957,8 +963,10 @@
                                 $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI
                             }
                         } else if (callFrom == "saved_ans_attachment") { //For Saved Attachment (In Case of Saved as Draft)
+                            $(auditTempImageSelector + questionSelector).val(""); //@mitesh@28092026#clearSavedAnsAttachment
                             $(".view_attachment_" + questionSelector).remove();
                             $(".delete_saved_attachment_" + questionSelector).remove();
+                            $(answerFileSelector + questionSelector).val("");
                             if ($(answerFileSelector + questionSelector).attr("data-is-attachment-required") == 1) {
                                 $(answerFileSelector + questionSelector).attr("required", true); //If attachment is deleted then based on attachment flag for required --- make it required
                                 $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI
@@ -1039,7 +1047,6 @@
 
         var data = new FormData();
         data.append('audit_temp_voice_record_file', input.files[0]);
-        data.append('csrf_token', $("#csrf_token_id").val() || $("input[name='csrf_token']").val());
         data.append('user_id', '<?= $user_id ?>');
         data.append('is_open_url', '<?= $is_open_url ? 1 : 0 ?>');
 
@@ -1058,10 +1065,7 @@
             success: function(res) {
                 var data = JSON.parse(res);
                 if (data && data.status === "success") {
-                    if (data.csrf_token) {
-                        $("#csrf_token_id").val(data.csrf_token);
-                        $("input[name='csrf_token']").val(data.csrf_token);
-                    }
+                    updateAuditCsrfToken(data.csrf_token);
                     $("#voice_recording_temp_file_id_" + questionSelector).val(data.Root.audit_temp_voice);
                     
                     let container = $("#voice_recording_preview_container_" + questionSelector);

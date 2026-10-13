@@ -94,6 +94,10 @@ class Worker extends CI_Controller
             case 'manage_fvf_schedule_combined':
                 return $this->processApiJob($payload);
 
+            //@mitesh@25082026#PqcsVendorMaterialBot
+            case 'pqcs_generate_master_forms':
+                return $this->processApiJob($payload);
+
             default:
                 return false;
         }
@@ -294,6 +298,39 @@ class Worker extends CI_Controller
 
                         $this->db->where('id', $job->id)->update('jobs', $updateData);
                         
+                        break;
+                    //@mitesh@25082026#PqcsVendorMaterialBot
+                    case 'pqcs_generate_master_forms':
+
+                        $this->db->where('id', $job->id)->update('jobs', [
+                            'status' => 'queued',
+                            'updated_at' => date("Y-m-d H:i:s"),
+                        ]);
+
+                        $apiUrl = $payload['api_url'];
+
+                        $curl = curl_init();
+                        curl_setopt($curl, CURLOPT_URL, $apiUrl);
+                        curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
+                        curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+                        $result   = curl_exec($curl);
+                        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+                        $curlErr  = curl_error($curl);
+                        curl_close($curl);
+
+                        $updateData = [
+                            'updated_at' => date("Y-m-d H:i:s"),
+                        ];
+
+                        if ($result === false || !empty($curlErr) || $httpCode !== 200) {
+                            log_message('error', "Job ID {$job->id} PQCS master form generation failed | HTTP: {$httpCode} | Curl Error: {$curlErr}");
+                            $updateData['status'] = 'failed';
+                        } else {
+                            $updateData['status'] = 'done';
+                        }
+
+                        $this->db->where('id', $job->id)->update('jobs', $updateData);
+
                         break;
                     default:
                         $this->db->where('id', $job->id)->update('jobs', [

@@ -271,7 +271,7 @@
             </div>
             <form class="m-form m-form--fit m-form--label-align-right" id="site_form" method="post" action="<?=site_url();?>admin/site/insert">
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <div class="modal-body">
                     <div class="m-portlet__body">
@@ -309,7 +309,7 @@
                         </div>
                         <form class="m-form m-form--fit m-form--label-align-right" id="plant_form" method="post" action="<?=site_url();?>admin/plant/insert">
 
-                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                             <div class="modal-body">
                                 <input type="hidden" name="plant_id" value="<?=$p_row->plant_id;?>">
@@ -346,7 +346,7 @@
                         </div>
                         <form class="m-form m-form--fit m-form--label-align-right" id="dept_form" method="post" action="<?=site_url();?>admin/department/insert">
 
-                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                             <div class="modal-body">
                                 <input type="hidden" name="site_id" value="<?=$row->site_id;?>">
@@ -385,7 +385,7 @@
                                 </div>
                                 <form class="m-form m-form--fit m-form--label-align-right" id="dept_form" method="post" action="<?=site_url();?>admin/department/insert">
 
-                                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                     
                                     <div class="modal-body">
                                         <?php // echo "<pre>"; print_r($d_row); ?>
@@ -436,7 +436,7 @@
                                 </div>
                                 <form class="m-form m-form--fit m-form--label-align-right" id="line_form" method="post" action="<?=site_url();?>admin/line/insert">
 
-                                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                                     <div class="modal-body">
                                  <!--        <input type="hidden" name="site_id" value="<?=$row->site_id;?>">
@@ -474,7 +474,7 @@
                                         </div>
                                         <form class="m-form m-form--fit m-form--label-align-right" id="line_form" method="post" action="<?=site_url();?>admin/line/insert">
 
-                                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                     
                                             <div class="modal-body">
                                                 <input type="hidden" name="department_id" value="<?=$d_row->department_id;?>">
@@ -515,7 +515,7 @@
             </div>
             <form class="m-form m-form--fit m-form--label-align-right" id="plant_form" method="post" action="<?=site_url();?>admin/plant/insert">
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <div class="modal-body">
                     <input type="hidden" name="site_id" value="<?=$row->site_id;?>">
@@ -553,7 +553,7 @@
             </div>
             <form class="m-form m-form--fit m-form--label-align-right" id="site_form" method="post" action="<?=site_url();?>admin/site/insert">
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <div class="modal-body">
                     <div class="m-portlet__body">

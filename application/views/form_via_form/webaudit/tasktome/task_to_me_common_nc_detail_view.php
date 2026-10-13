@@ -309,7 +309,13 @@
                                 <br>
                             <?php endif; ?>
                             <?php if ($value->task_status_name) : ?>
-                                <p class="col-md-6"><strong>Task Status : </strong><?= $value->task_status_name; ?></p>
+                                <p class="col-md-6"><strong>Task Status : </strong><?= $value->task_status_name; ?></p>  
+                                <br>
+                            <?php endif; ?>
+                            <?php if ($value->task_status == 1 && $value->rejection_remark) : ?>
+                                <p class="col-md-6">
+                                    <strong>Rejection Remark : </strong><?= $value->rejection_remark; ?>
+                                </p>  
                                 <br>
                             <?php endif; ?>
 
@@ -323,7 +329,8 @@
                                 <br>
                             <?php endif; ?>
 
-                            <?php if ($value->task_target_date) : ?>
+                            <?php 
+                            if ($value->task_target_date) : ?>
                                 <p class="col-md-6"><strong>Task Target Date : </strong><?= $value->task_target_date; ?></p>
                                 <br>
                             <?php endif; ?>

@@ -32,7 +32,8 @@ class FormViaFormCloneServiceModel extends CI_Model
      * Clone a complete workflow (main + secondary + information forms).
      *
      * @param array $options Keys: fvf_main_form_id, moduleID, cloneType, selectType, remark,
-     *                       clone_assigned_users, user_id, company_id, user_role, session_module_id
+     *                       clone_assigned_users, user_id, company_id, user_role, session_module_id,
+     *                       form_overrides (optional column => value map applied to the cloned main form)
      * @return array{success:bool, new_form_id?:int, message:string}
      */
     public function cloneWorkflow(array $options)
@@ -145,6 +146,7 @@ class FormViaFormCloneServiceModel extends CI_Model
         $formInsert['updated_at'] = CURRENT_DATETIME;
         $formInsert['openurl_qr_code'] = '';
         $formInsert['nc_form_open_url'] = '';
+        $formInsert = $this->applyPqcsFreshCloneFlags($formInsert, empty($formData->linked_main_form));
 
         if ($formInsert['nc_form_id']) {
             $checkNCForm = $this->db->select('fvf_main_form_id')
@@ -194,17 +196,36 @@ class FormViaFormCloneServiceModel extends CI_Model
 
         $versionData = null;
         if (!$formData->linked_main_form && $formData->cloneType === 'create_new_type_version') {
-            $versionData = $this->db->select('workflow_version')
+            //@mitesh@09022026#WorflowVersioning - integer versions (2,3,4...) instead of 1.1/2.1
+            // Last cloned version count (exclude rejected)
+            $versionData = $this->db->select('count(workflow_version) as workflow_version')
                 ->from('form_via_form_main_forms')
                 ->where('clone_reference_id', $formData->fvf_main_form_id)
+                ->where('workflow_approve_status !=', '2') // 2 = Rejected
                 ->where('deleted_at', '0000-00-00 00:00:00')
                 ->order_by('fvf_main_form_id', 'DESC')
-                ->limit(1)
                 ->get()
                 ->row();
-            $formInsert['workflow_version'] = ($versionData && $versionData->workflow_version != 0)
-                ? $versionData->workflow_version + 0.2
-                : 1.1;
+
+            $rejectedVersionData = $this->db->select('workflow_version as rejected_workflow_version')
+                ->from('form_via_form_main_forms')
+                ->where('fvf_main_form_id', $formData->fvf_main_form_id)
+                ->where('workflow_approve_status', '2') // 2 = Rejected
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->order_by('fvf_main_form_id', 'ASC')
+                ->get()
+                ->row();
+
+            $newVersion = ($versionData && $versionData->workflow_version != 0)
+                ? $versionData->workflow_version + 2
+                : 2;
+            if ($rejectedVersionData) {
+                $newVersion = $rejectedVersionData->rejected_workflow_version == 0
+                    ? 1
+                    : $rejectedVersionData->rejected_workflow_version;
+            }
+
+            $formInsert['workflow_version'] = $newVersion; //@mitesh@13042026#WorflowVersioning
             $formInsert['clone_reference_id'] = 0;
         }
 
@@ -224,6 +245,15 @@ class FormViaFormCloneServiceModel extends CI_Model
             }
         }
 
+        //@mitesh@25082026#PqcsVendorMaterialBot - caller supplied column values for the cloned main form
+        if (!$formData->linked_main_form && !empty($this->context->form_overrides) && is_array($this->context->form_overrides)) {
+            foreach ($this->context->form_overrides as $column => $value) {
+                if (array_key_exists($column, $formInsert)) {
+                    $formInsert[$column] = $value;
+                }
+            }
+        }
+
         $this->db->insert('form_via_form_main_forms', $formInsert);
         $new_form_id = (int) $this->db->insert_id();
         if (!$new_form_id) {
@@ -231,6 +261,19 @@ class FormViaFormCloneServiceModel extends CI_Model
         }
 
         $this->formIdMap[(int) $formData->fvf_main_form_id] = $new_form_id;
+
+        //@mitesh@18032026#PQCSLinkage - same remap as FormCloneNewController
+        if (array_key_exists('pqcs_linked_with', $formInsert)) {
+            $existingFormId = (int) $formData->fvf_main_form_id;
+            $this->db->query(
+                "UPDATE form_via_form_main_forms SET pqcs_linked_with = {$new_form_id} WHERE pqcs_linked_with = {$existingFormId}"
+            );
+        }
+
+        //@mitesh@09022026#WorflowVersioning - renumber prior versions as 1,2,3...
+        if (!$formData->linked_main_form && $formData->cloneType === 'create_new_type_version') {
+            $this->updateWorkflowVersion($formData->fvf_main_form_id);
+        }
 
         if (!$linkedMainForm && $formData->selectType === 'with_question') {
             $this->cloneIFblockconditions($formData, $new_form_id);
@@ -241,8 +284,8 @@ class FormViaFormCloneServiceModel extends CI_Model
 
         if (!$formData->linked_main_form && $formData->cloneType === 'create_new_type_version') {
             $versionNew = ($versionData && $versionData->workflow_version != 0)
-                ? $versionData->workflow_version + 0.1
-                : 1.0;
+                ? $versionData->workflow_version + 1
+                : 1; //@mitesh@09022026#WorflowVersioning
             $this->Sitefunction->updateData(
                 'form_via_form_main_forms',
                 'fvf_main_form_id',
@@ -273,6 +316,395 @@ class FormViaFormCloneServiceModel extends CI_Model
         }
 
         return $new_form_id;
+    }
+
+    /**
+     * Clone must start PQCS upload at step 1. Do not copy source progress flags.
+     * Same confirmation reset as FormCloneNewController.
+     */
+    //@mitesh@27082026#PqcsCloneResetConfirmation
+    private function applyPqcsFreshCloneFlags(array $formInsert, $isMainForm)
+    {
+        if (array_key_exists('pqcs_confirmation', $formInsert)) {
+            $formInsert['pqcs_confirmation'] = 0;
+        }
+        if (!$isMainForm) {
+            return $formInsert;
+        }
+        if (array_key_exists('pqcs_linked_with', $formInsert)) {
+            $formInsert['pqcs_linked_with'] = null;
+        }
+        if (array_key_exists('previous_workflow_status', $formInsert)) {
+            $formInsert['previous_workflow_status'] = 0;
+        }
+
+        return $formInsert;
+    }
+
+    //@mitesh@09022026#WorflowVersioning
+    private function updateWorkflowVersion($fvf_main_form_id)
+    {
+        $fvf_main_form_id = (int) $fvf_main_form_id;
+        $query = "SELECT f.fvf_main_form_id,f.clone_reference_id,f.workflow_version 
+            FROM form_via_form_main_forms f 
+            WHERE f.clone_reference_id={$fvf_main_form_id} 
+            AND f.workflow_approve_status!='2'
+            AND f.deleted_at='0000-00-00 00:00:00' 
+            ORDER BY f.fvf_main_form_id ASC";
+
+        $result = $this->db->query($query)->result();
+        $version = 1;
+        foreach ($result as $row) {
+            $this->db->where('fvf_main_form_id', $row->fvf_main_form_id);
+            $this->db->update('form_via_form_main_forms', ['workflow_version' => $version]);
+            $version++;
+        }
+    }
+
+    /**
+     * One-time bulk convert of decimal workflow versions (1, 1.1, 1.2...) to integers (1, 2, 3...).
+     * Families are grouped by clone chain only (clone_reference_id), so versions never mix across forms.
+     * Rejected (workflow_approve_status=2) keeps the same number as the next live version, matching cloneChecksheet.
+     *
+     * @param array $options Keys: dry_run (bool), chunk_size (int), last_id (int), limit (int), form_id (int), company_id (int)
+     * @return array
+     */
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    public function bulkConvertWorkflowVersions(array $options = [])
+    {
+        $dryRun = !empty($options['dry_run']);
+        $chunkSize = max(1, (int) ($options['chunk_size'] ?? 50));
+        $lastId = (int) ($options['last_id'] ?? 0);
+        $limit = (int) ($options['limit'] ?? 0);
+        $formId = (int) ($options['form_id'] ?? 0);
+        $companyId = (int) ($options['company_id'] ?? 0);
+
+        $forms = $this->fetchVersionedMainForms($formId, $companyId);
+        $families = $this->groupFormsIntoVersionFamilies($forms);
+
+        ksort($families, SORT_NUMERIC);
+
+        $summary = [
+            'success' => true,
+            'dry_run' => $dryRun,
+            'families_found' => count($families),
+            'families_total' => 0,
+            'families_processed' => 0,
+            'families_skipped' => 0,
+            'rows_updated' => 0,
+            'last_family_id' => $lastId,
+            'has_more' => false,
+            'changes' => [],
+            'errors' => [],
+        ];
+
+        $processed = 0;
+        $chunkCount = 0;
+        $pendingUpdates = [];
+        $pendingRowCount = 0;
+        $pendingFamilyCount = 0;
+        $lastCommittedFamilyId = $lastId;
+
+        foreach ($families as $familyKey => $familyForms) {
+            $familyKey = (int) $familyKey;
+            if ($familyKey <= $lastId) {
+                continue;
+            }
+            if ($limit > 0 && $processed >= $limit) {
+                $summary['has_more'] = true;
+                break;
+            }
+
+            $summary['families_total']++;
+            usort($familyForms, function ($a, $b) {
+                return (int) $a->fvf_main_form_id <=> (int) $b->fvf_main_form_id;
+            });
+
+            $assignments = $this->assignIntegerVersionsForFamily($familyForms);
+            $familyUpdates = [];
+            foreach ($familyForms as $form) {
+                $formIdRow = (int) $form->fvf_main_form_id;
+                if (!isset($assignments[$formIdRow])) {
+                    continue;
+                }
+                $newVersion = (int) $assignments[$formIdRow];
+                $oldVersion = $form->workflow_version;
+                if ((float) $oldVersion == (float) $newVersion) {
+                    continue;
+                }
+                $familyUpdates[$formIdRow] = $newVersion;
+                if (count($summary['changes']) < 200) {
+                    $summary['changes'][] = [
+                        'family_id' => $familyKey,
+                        'fvf_main_form_id' => $formIdRow,
+                        'workflow_approve_status' => (int) $form->workflow_approve_status,
+                        'old_version' => $oldVersion,
+                        'new_version' => $newVersion,
+                    ];
+                }
+            }
+
+            if (empty($familyUpdates)) {
+                $summary['families_skipped']++;
+                $summary['last_family_id'] = $familyKey;
+                $lastCommittedFamilyId = $familyKey;
+                $processed++;
+                continue;
+            }
+
+            $pendingUpdates[] = $familyUpdates;
+            $pendingRowCount += count($familyUpdates);
+            $pendingFamilyCount++;
+            $chunkCount++;
+            $summary['last_family_id'] = $familyKey;
+            $processed++;
+
+            if ($chunkCount >= $chunkSize) {
+                if (!$dryRun) {
+                    $error = $this->flushWorkflowVersionUpdates($pendingUpdates);
+                    if ($error) {
+                        $summary['success'] = false;
+                        $summary['errors'][] = $error;
+                        $summary['last_family_id'] = $lastCommittedFamilyId;
+                        return $summary;
+                    }
+                }
+                $summary['families_processed'] += $pendingFamilyCount;
+                $summary['rows_updated'] += $pendingRowCount;
+                $lastCommittedFamilyId = $familyKey;
+                $pendingUpdates = [];
+                $pendingRowCount = 0;
+                $pendingFamilyCount = 0;
+                $chunkCount = 0;
+                usleep(20000);
+            }
+        }
+
+        if (!empty($pendingUpdates)) {
+            if (!$dryRun) {
+                $error = $this->flushWorkflowVersionUpdates($pendingUpdates);
+                if ($error) {
+                    $summary['success'] = false;
+                    $summary['errors'][] = $error;
+                    $summary['last_family_id'] = $lastCommittedFamilyId;
+                    return $summary;
+                }
+            }
+            $summary['families_processed'] += $pendingFamilyCount;
+            $summary['rows_updated'] += $pendingRowCount;
+        }
+
+        return $summary;
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function fetchVersionedMainForms($formId = 0, $companyId = 0)
+    {
+        $formId = (int) $formId;
+        if ($formId > 0) {
+            $formId = $this->resolveLiveVersionHeadId($formId);
+        }
+
+        $this->db->select('fvf_main_form_id, clone_reference_id, workflow_version, workflow_approve_status, linked_main_form, company_id, module_id');
+        $this->db->from('form_via_form_main_forms');
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->group_start();
+        $this->db->where('linked_main_form IS NULL', null, false);
+        $this->db->or_where('linked_main_form', 0);
+        $this->db->group_end();
+        if ($companyId > 0) {
+            $this->db->where('company_id', $companyId);
+        }
+        if ($formId > 0) {
+            $this->db->group_start();
+            $this->db->where('fvf_main_form_id', $formId);
+            $this->db->or_where('clone_reference_id', $formId);
+            $this->db->group_end();
+        } else {
+            $this->db->group_start();
+            $this->db->where('workflow_version !=', 0);
+            $this->db->or_where('clone_reference_id !=', 0);
+            $this->db->group_end();
+        }
+
+        $forms = $this->db->get()->result();
+        return $this->appendMissingFamilyHeads($forms);
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function resolveLiveVersionHeadId($formId)
+    {
+        $guard = 0;
+        $currentId = (int) $formId;
+        while ($currentId > 0 && $guard < 100) {
+            $row = $this->db->select('fvf_main_form_id, clone_reference_id')
+                ->from('form_via_form_main_forms')
+                ->where('fvf_main_form_id', $currentId)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->get()
+                ->row();
+            if (!$row) {
+                return $currentId;
+            }
+            $cloneRef = (int) $row->clone_reference_id;
+            if ($cloneRef <= 0 || $cloneRef === (int) $row->fvf_main_form_id) {
+                return (int) $row->fvf_main_form_id;
+            }
+            $currentId = $cloneRef;
+            $guard++;
+        }
+
+        return (int) $formId;
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function appendMissingFamilyHeads(array $forms)
+    {
+        $byId = [];
+        $missingHeadIds = [];
+        foreach ($forms as $form) {
+            $byId[(int) $form->fvf_main_form_id] = true;
+        }
+        foreach ($forms as $form) {
+            $headId = (int) $form->clone_reference_id;
+            if ($headId > 0 && empty($byId[$headId])) {
+                $missingHeadIds[$headId] = $headId;
+            }
+        }
+        if (empty($missingHeadIds)) {
+            return $forms;
+        }
+
+        $heads = $this->db->select('fvf_main_form_id, clone_reference_id, workflow_version, workflow_approve_status, linked_main_form, company_id, module_id')
+            ->from('form_via_form_main_forms')
+            ->where_in('fvf_main_form_id', array_values($missingHeadIds))
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->group_start()
+            ->where('linked_main_form IS NULL', null, false)
+            ->or_where('linked_main_form', 0)
+            ->group_end()
+            ->get()
+            ->result();
+
+        return array_merge($forms, $heads);
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function groupFormsIntoVersionFamilies(array $forms)
+    {
+        $byId = [];
+        foreach ($forms as $form) {
+            $byId[(int) $form->fvf_main_form_id] = $form;
+        }
+
+        $families = [];
+        foreach ($forms as $form) {
+            $headId = $this->resolveVersionFamilyHead($form, $byId);
+            $families[$headId][] = $form;
+        }
+
+        return $families;
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function resolveVersionFamilyHead($form, array $byId)
+    {
+        $seen = [];
+        $current = $form;
+        while ($current && (int) $current->clone_reference_id > 0 && (int) $current->clone_reference_id !== (int) $current->fvf_main_form_id) {
+            $currentId = (int) $current->fvf_main_form_id;
+            if (isset($seen[$currentId])) {
+                break;
+            }
+            $seen[$currentId] = true;
+            $nextId = (int) $current->clone_reference_id;
+            if (!isset($byId[$nextId])) {
+                return $nextId;
+            }
+            $current = $byId[$nextId];
+        }
+
+        return (int) $current->fvf_main_form_id;
+    }
+
+    /**
+     * Same numbering as create_new_type_version:
+     * non-rejected forms become 1,2,3... by fvf_main_form_id ASC.
+     * Rejected forms reuse the next live version number (rejected 3 => next is also 3).
+     */
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function assignIntegerVersionsForFamily(array $familyForms)
+    {
+        $assignments = [];
+        $nonRejectedCount = 0;
+
+        foreach ($familyForms as $form) {
+            if ((int) $form->workflow_approve_status === 2) {
+                continue;
+            }
+            $nonRejectedCount++;
+            $assignments[(int) $form->fvf_main_form_id] = $nonRejectedCount;
+        }
+
+        $total = count($familyForms);
+        for ($i = 0; $i < $total; $i++) {
+            $form = $familyForms[$i];
+            if ((int) $form->workflow_approve_status !== 2) {
+                continue;
+            }
+
+            $sharedVersion = null;
+            for ($j = $i + 1; $j < $total; $j++) {
+                if ((int) $familyForms[$j]->workflow_approve_status !== 2) {
+                    $sharedVersion = $assignments[(int) $familyForms[$j]->fvf_main_form_id];
+                    break;
+                }
+            }
+            if ($sharedVersion === null) {
+                $sharedVersion = $nonRejectedCount + 1;
+            }
+            $assignments[(int) $form->fvf_main_form_id] = $sharedVersion;
+        }
+
+        return $assignments;
+    }
+
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    private function flushWorkflowVersionUpdates(array $pendingUpdates)
+    {
+        if (empty($pendingUpdates)) {
+            return null;
+        }
+
+        $this->db->trans_begin();
+        try {
+            foreach ($pendingUpdates as $familyUpdates) {
+                $ids = array_map('intval', array_keys($familyUpdates));
+                if (empty($ids)) {
+                    continue;
+                }
+                $cases = '';
+                foreach ($familyUpdates as $id => $version) {
+                    $cases .= ' WHEN ' . (int) $id . ' THEN ' . (int) $version;
+                }
+                $sql = 'UPDATE form_via_form_main_forms
+                    SET workflow_version = CASE fvf_main_form_id ' . $cases . ' END
+                    WHERE fvf_main_form_id IN (' . implode(',', $ids) . ')';
+                $this->db->query($sql);
+            }
+
+            if ($this->db->trans_status() === false) {
+                $this->db->trans_rollback();
+                return 'Transaction failed while updating workflow versions.';
+            }
+            $this->db->trans_commit();
+        } catch (Exception $e) {
+            $this->db->trans_rollback();
+            log_message('error', 'Workflow version bulk convert failed: ' . $e->getMessage());
+            return $e->getMessage();
+        }
+
+        return null;
     }
 
     private function cloneSecondaryForms($formData, $new_form_id)
@@ -347,18 +779,33 @@ class FormViaFormCloneServiceModel extends CI_Model
             return true;
         }
 
+        //@mitesh@24072026#sub_sectionWorkflowClone - Map old→new section ids so nested parent_section_id can be remapped after insert
+        $sectionIdMap = [];
+        $parentRemap = [];
+
         foreach ($sections as $section) {
+            $oldParentSectionId = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+            $isSubSection = !empty($section->is_sub_section) ? 1 : 0;
+
+            //@mitesh@24072026#sub_sectionWorkflowClone - Do not copy source parent ids (belong to old form); keep is_sub_section and remap parent after all sections exist
             $dataSection = $this->prepareInsertData((array) $section, [
                 'fvf_section_id' => null,
                 'fvf_main_form_id' => $new_form_id,
                 'order_sequence' => 0,
                 'created_at' => CURRENT_DATETIME,
                 'updated_at' => CURRENT_DATETIME,
+                'parent_section_id' => null,
+                'is_sub_section' => $isSubSection,
             ]);
             $this->db->insert('form_via_form_main_sections', $dataSection);
             $new_section_id = (int) $this->db->insert_id();
 
             if ($new_section_id) {
+                $sectionIdMap[(int) $section->fvf_section_id] = $new_section_id;
+                if ($isSubSection && $oldParentSectionId > 0) {
+                    $parentRemap[$new_section_id] = $oldParentSectionId;
+                }
+
                 $questions = $this->db->from('form_via_form_main_fields')
                     ->where('fvf_main_form_id', $formData->fvf_main_form_id)
                     ->where('fvf_section_id', $section->fvf_section_id)
@@ -370,6 +817,18 @@ class FormViaFormCloneServiceModel extends CI_Model
                 $this->cloneQuestions($questions, $new_form_id, $new_section_id, $isCrossModule);
                 $this->updateNextSectionIdOptions($formData, $new_form_id, $section->fvf_section_id, $new_section_id);
             }
+        }
+
+        //@mitesh@24072026#sub_sectionWorkflowClone - Link each cloned sub-section to its cloned main parent (no-op when form has no sub-sections)
+        foreach ($parentRemap as $newSectionId => $oldParentId) {
+            if (empty($sectionIdMap[$oldParentId])) {
+                continue;
+            }
+            $this->db->where('fvf_section_id', (int) $newSectionId)
+                ->update('form_via_form_main_sections', [
+                    'parent_section_id' => (int) $sectionIdMap[$oldParentId],
+                    'is_sub_section' => 1,
+                ]);
         }
 
         return true;

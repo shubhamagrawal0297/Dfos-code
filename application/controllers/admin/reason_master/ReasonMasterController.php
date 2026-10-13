@@ -29,7 +29,7 @@ class ReasonMasterController extends CI_Controller
 	}
     
     public function addStationMaster(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $master_id = $this->input->get("master_id");
         if(!empty($master_id) && $master_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_station_master","id",$master_id);
@@ -60,7 +60,7 @@ class ReasonMasterController extends CI_Controller
         Created By: Vipin
     */
     public function addDepartmentMaster(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $master_id = $this->input->get("master_id");
         if(!empty($master_id) && $master_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_department_master","id",$master_id);
@@ -79,7 +79,7 @@ class ReasonMasterController extends CI_Controller
         Created By: Vipin
     */
     public function department_master_add(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
 
         $id = $this->input->post("id");
         $master_name = $this->input->post("master_name");
@@ -150,7 +150,7 @@ class ReasonMasterController extends CI_Controller
         redirect('admin/station/master/add','refresh');
     }
     public function delete_station_master($id){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_station_master","id",$id);
             $this->session->set_flashdata('success', 'Deleted succesfully.');
@@ -163,7 +163,7 @@ class ReasonMasterController extends CI_Controller
         Created By: Vipin
     */
     public function delete_department_master($id){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_department_master","id",$id);
             //added by vipin #26Oct2023
@@ -174,7 +174,7 @@ class ReasonMasterController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER'],'refresh');
     }
     public function addRejectionReason(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $reason_id = $this->input->get("reason_id");
         if(!empty($reason_id) && $reason_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_reason_master","id",$reason_id);
@@ -197,7 +197,7 @@ class ReasonMasterController extends CI_Controller
         $this->load->view("reason_master/rejection_reason",$this->data);
     }
     public function rejectionStore(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         // echo "<pre>";print_r($this->input->post());exit();
         $id = $this->input->post("id");
         $rejection_reason = $this->input->post("rejection_reason");
@@ -238,7 +238,7 @@ class ReasonMasterController extends CI_Controller
         redirect($url,'refresh');
     }
     public function deleteRejectionReason($id){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         if(!empty($id) && $id > 0){
 
             $deleted_arr = array("deleted_at" => CURRENT_DATETIME);
@@ -249,7 +249,7 @@ class ReasonMasterController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER'],'refresh');
     }
     public function deletedReason(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $id = $this->input->get('id');
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_reason_master","id",$id);
@@ -257,7 +257,7 @@ class ReasonMasterController extends CI_Controller
     }
 
     public function addDowntimeReason(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $reason_id = $this->input->get("reason_id");
         if(!empty($reason_id) && $reason_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_reason_master","id",$reason_id);
@@ -705,7 +705,7 @@ class ReasonMasterController extends CI_Controller
     * Goto Model Add Screen
     */
     public function addModel(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         /*
         * get model id form get paramete to edit data
         */
@@ -763,6 +763,7 @@ class ReasonMasterController extends CI_Controller
     /*@Nilesh @24/01/2024 */
     /*model qr code pdf generate*/
     public function modelQRPDF(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $mould_ids = $this->input->get("mould_ids");
         $off_set = $this->input->get("offset");
         $limit = $this->input->get("limit");
@@ -779,6 +780,7 @@ class ReasonMasterController extends CI_Controller
         $this->load->view("reason_master/model/bulk_upload",array("location_id"=>$location_id ?? "", "active_twin"=>"machine"));
     }
     public function modelBulkUploadNew(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $this->load->view("reason_master/model/bulk_upload_new");
     }
 
@@ -790,7 +792,7 @@ class ReasonMasterController extends CI_Controller
 
     /*upload Model CSV*/
     public function uploadModelCSV(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         if(!$_FILES['model_csv']['size'] > 0){
             $this->session->set_flashdata('error', 'Please upload file.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -899,7 +901,7 @@ class ReasonMasterController extends CI_Controller
     * store model list 
     */
     public function model_store(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         /*
         * get list of model parameter
         */
@@ -1090,7 +1092,7 @@ class ReasonMasterController extends CI_Controller
     * 
     */
     public function interLockMapping(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         /*
         * get model mapping id form get paramete to edit data
         */
@@ -1156,7 +1158,7 @@ class ReasonMasterController extends CI_Controller
     * interlock model mapping delete
     */
     public function delete_mapping($id){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         if(!empty($id) && $id > 0){
             // delete from database 
             $this->SitefunctionIot->deleteData("tbl_model_mapping","id",$id);
@@ -1182,7 +1184,7 @@ class ReasonMasterController extends CI_Controller
 
     // @Nilesh@16082024 ##- model status update 
     public function modelStatusChange(){
-        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $status = $this->input->post("status");
         $id = $this->input->post("id");
         $statusType = ($status == 'Enable') ? 1 : 0;
@@ -1203,6 +1205,7 @@ class ReasonMasterController extends CI_Controller
 
     // @Nilesh@22012025##-downtime reason bulk upload function
     public function reasonMasterCSV(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         // check user logged in
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             $this->load->view("reason_master/rejection_reason_csv",$this->data);
@@ -1215,6 +1218,7 @@ class ReasonMasterController extends CI_Controller
     // @Nilesh@22012025##-rejection reason csv store
     public function rejectionReasonInsertCSV()
     {
+         $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         // validate files required
         if (!$_FILES['user_csv']['size'] > 0) {
             $this->session->set_flashdata('error', 'Please upload file.');
@@ -1291,6 +1295,7 @@ class ReasonMasterController extends CI_Controller
 
     // @Nilesh@23012025##- downtime reason csv upload
     public function addDowntimeCSV(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         // check user logged in
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             $this->load->view("reason_master/downtime_reason_csv",$this->data);
@@ -1302,6 +1307,7 @@ class ReasonMasterController extends CI_Controller
     // @Nilesh@22012025##-rejection reason csv store
     public function downtimeReasonInsertCSV()
     {
+         $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         // validate files required
         if (!$_FILES['user_csv']['size'] > 0) {
             $this->session->set_flashdata('error', 'Please upload file.');
@@ -1383,6 +1389,7 @@ class ReasonMasterController extends CI_Controller
     // end
     // @Nilesh@04032025##-delete multiple model 
     public function deleteMultiModel(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $mould_id = $this->input->get("mould_id");
         if(!empty($mould_id)){
             $array_mould_ids = explode(",",$mould_id);
@@ -1398,6 +1405,7 @@ class ReasonMasterController extends CI_Controller
 
       // @Nilesh@04032025##-delete multiple model 
     public function deleteMultiReason(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $reason_id = $this->input->get("reason_id");
         if(!empty($reason_id)){
             $array_reason_ids = explode(",",$reason_id);
@@ -1412,6 +1420,7 @@ class ReasonMasterController extends CI_Controller
 
     // @Nilesh@280325##-sub reason add/show 
     public function subReasonAdd($reason_id){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         if($reason_id){
             $id = $this->input->get('id');
             $this->data['reason_master'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","id",$reason_id)[0];
@@ -1432,6 +1441,7 @@ class ReasonMasterController extends CI_Controller
 
     // @Nilesh@280325 Sub Reason store 
     public function subReasonStore(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $id = $this->input->post("id");
         $reason_name = $this->input->post("reason_name");
         $reason_id = $this->input->post("reason_id");
@@ -1474,6 +1484,7 @@ class ReasonMasterController extends CI_Controller
 
     // @Nilesh@280325##delete sub reason 
     public function deletedSubReason(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $id = $this->input->get('id');
         if(!empty($id) && $id > 0){
             $this->SitefunctionIot->deleteData("tbl_sub_reason","id",$id);
@@ -1485,13 +1496,14 @@ class ReasonMasterController extends CI_Controller
     #@mitesh@01122025#DepartmentSorting
     function sortDepartment()
     {
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_department_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),'order_sequence','asc');
         $this->load->view("reason_master/department_sorting",$this->data);
     }
 
     function saveDepartmentSorting()
     {
-        //echo '<pre>';print_r($_REQUEST);exit;
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         $department = array_filter(is_array($_POST['department']) ? $_POST['department'] : []);
         $q = 1;
         foreach ($department as $key => $value) {

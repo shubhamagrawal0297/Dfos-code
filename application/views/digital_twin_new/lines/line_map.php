@@ -10,7 +10,7 @@
 	}
 </style>
 <form id="submit_map" method="post" action="<?=site_url();?>admin/digitaltwin/linemapping/store" enctype="multipart/form-data">
-  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
   <input type="hidden" name="line_id" value="<?=$line_id;?>">
     <div class="m-portlet__body">
       <div class="row">

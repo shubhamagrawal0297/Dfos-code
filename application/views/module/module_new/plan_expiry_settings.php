@@ -26,6 +26,7 @@ $this->load->view("layout/header");
         <div class="m-portlet__body">
             <?php $this->load->view("layout/flash_messages"); ?>
             <form action="<?= site_url(); ?>admin/module/ModuleController/alertDataStore" method="post">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                 <input type="hidden" name="id" value="<?= ($id ?? 0); ?>">
                 <input type="hidden" name="alert_type" value="plan_expiry">

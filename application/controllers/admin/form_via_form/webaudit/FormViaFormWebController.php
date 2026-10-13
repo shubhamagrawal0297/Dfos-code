@@ -180,7 +180,12 @@ class FormViaFormWebController extends CI_Controller
         $form_unique_number  = $this->input->post('form_unique_number'); //@udit@10122024 this variable was not initalize  
     
         $filter_search = urlencode($this->input->post('filter_search'));
-        $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number . "&offset=" . $offset . "&filter_search=" . $filter_search;
+        //@mitesh@31072026#MyFormsNewUI - pass include_uat + sort for web listing AJAX
+        $sort = $this->input->post('sort');
+        if (!in_array($sort, array('name_asc', 'name_desc', 'created_asc', 'created_desc'), true)) {
+            $sort = 'created_desc';
+        }
+        $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number . "&offset=" . $offset . "&filter_search=" . $filter_search . "&include_uat=1&sort=" . urlencode($sort);
         $form_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
 
         if($theme == 'new')
@@ -189,6 +194,7 @@ class FormViaFormWebController extends CI_Controller
             $form_list = $form_list->Root;
             if($form_list)
             {
+                $req_data = array();
                 foreach ($form_list as $key => $value_f) {
                     if($value_f->fvf_main_form_style == 4)
                     {
@@ -249,18 +255,21 @@ class FormViaFormWebController extends CI_Controller
                         'is_tblank' => $is_tblank, 
                         'fvf_main_form_name' => $value_f->fvf_main_form_name, 
                         'last_audited_date' => $value_f->last_audited_date, 
-                        'is_lastsubmitdate_show' => $value_f->is_lastsubmitdate_show, 
-                        'last_audited_date' => $value_f->last_audited_date,
+                        'is_lastsubmitdate_show' => $value_f->is_lastsubmitdate_show,
+                        'workflow_approve_status' => isset($value_f->workflow_approve_status) ? $value_f->workflow_approve_status : 1,
                     );
                 }
                 $data['req_data'] = $req_data;
+                $data['uat_status_text'] = isset($form_list_data->uat_status_text) ? $form_list_data->uat_status_text : 'Awaiting UAT';
                 $view = $this->load->view('form_via_form/webaudit/main/formviaform_mainform_list', $data, true);
                 $response = [
                     'status'=>true,
                     'message'=>'Form list',
                     'data'=>$view,
                     'is_more_data'=>$form_list_data->is_more_data,
-                    'offset'=>$form_list_data->offset
+                    'offset'=>$form_list_data->offset,
+                    'form_counts'=> isset($form_list_data->form_counts) ? $form_list_data->form_counts : null,
+                    'uat_status_text'=> $data['uat_status_text'],
                 ];
             }
             else
@@ -268,7 +277,9 @@ class FormViaFormWebController extends CI_Controller
                 $response = [
                     'status'=>false,
                     'message'=>'Form list not found',
-                    'data'=>[]
+                    'data'=>[],
+                    'form_counts'=> isset($form_list_data->form_counts) ? $form_list_data->form_counts : (object) array('total_count' => 0, 'live_count' => 0, 'uat_count' => 0),
+                    'uat_status_text'=> isset($form_list_data->uat_status_text) ? $form_list_data->uat_status_text : 'Awaiting UAT',
                 ];
             }
             echo json_encode($response);
@@ -344,22 +355,33 @@ class FormViaFormWebController extends CI_Controller
         $form_unique_number = $this->input->get("form_unique_number");
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
         $fvf_schedule_id = $this->input->get("fvf_schedule_id"); //#vipin@07feb2024
+        $fvf_schedule_interval_id = $this->input->get("fvf_schedule_interval_id"); //@kiran@22092026
 
         //@kiran@23052024#informationForm
         $is_informationform = $this->input->get('is_informationform');
         $data['is_informationform'] = $is_informationform;
         //End
 
+        //@mitesh@29092026#acceptedAuditGate - Same Accepted check as My Forms before the section list is loaded
+        $auditForm = $this->Sitefunction->fetchDataSingleRow(
+            "form_via_form_main_forms",
+            array("fvf_main_form_id" => $fvf_main_form_id),
+            "fvf_main_form_id,workflow_approve_status,is_secondary,is_closure_form,is_schedule_audit_form,is_informationform"
+        );
+        deny_direct_audit_unless_workflow_accepted($auditForm);
+
         //vipin@11Apr2024
         $redirect = $this->input->get("redirect");
         $url  = site_url() . "api/v3/formviaform/sections?user_id=" . $this->user_id . "&fvf_main_form_id=" . $fvf_main_form_id . "&fvf_main_audit_id=" . $fvf_main_audit_id; //@mitesh@05082024 - Section list new api binded
         $sectionlist = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        // echo "<pre>";print_r($sectionlist);die;
         $data['sectionlist'] = $sectionlist->section_list;
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['fvf_main_audit_id'] = $fvf_main_audit_id;
         $data['form_unique_number'] = $form_unique_number;
         $data['linked_mainaudit_id'] = $linked_mainaudit_id; //@kiran@13-6-23
         $data['fvf_schedule_id'] = $fvf_schedule_id;
+        $data['fvf_schedule_interval_id'] = $fvf_schedule_interval_id;
         //vipin@11Apr2024
         $data['redirect'] = $redirect;
         // echo "<pre>";print_r($data['sectionlist']);die;
@@ -422,6 +444,14 @@ class FormViaFormWebController extends CI_Controller
             }
         }
         // end
+
+        //@mitesh@29092026#acceptedAuditGate - Same Accepted check as My Forms before questions load
+        $auditForm = $this->Sitefunction->fetchDataSingleRow(
+            "form_via_form_main_forms",
+            array("fvf_main_form_id" => $fvf_main_form_id),
+            "fvf_main_form_id,workflow_approve_status,is_secondary,is_closure_form,is_schedule_audit_form,is_informationform"
+        );
+        deny_direct_audit_unless_workflow_accepted($auditForm);
 
         $fvf_section_id = $this->input->get("fvf_section_id");
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
@@ -1756,9 +1786,16 @@ class FormViaFormWebController extends CI_Controller
 
             $url = site_url() . "api/v2/formviaform/tempimage/upload";
             $post_data = array("user_id" => $this->user_id, "audit_temp_image" => $answer_image, "date" => $date, "is_open_url" => $is_open_url);
-            $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
+            $api_result = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, 'return');
 
-            if ($api_response) {
+            if (!empty($api_result->status) && $api_result->status === 'success' && !empty($api_result->Root)) {
+                $api_response = $api_result->Root;
+                $api_response->csrf_token = $this->security->get_csrf_hash();
+            } else {
+                $api_response = (object) array(
+                    'status' => !empty($api_result->status) ? $api_result->status : 'error',
+                    'message' => !empty($api_result->message) ? $api_result->message : 'Something went wrong while uploading image',
+                );
                 $api_response->csrf_token = $this->security->get_csrf_hash();
             }
             print_r(json_encode($api_response));
@@ -2198,7 +2235,10 @@ class FormViaFormWebController extends CI_Controller
                 $post_data['created_on'] = $created_on;
             }
             $url = site_url() . "api/v2/formviaform/schedule/remarkstore";
-            $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
+            $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, true);
+            if (is_object($api_response) && isset($api_response->status) && $api_response->status === 'success') {
+                $this->session->set_flashdata('success', 'Remark added successfully.');
+            }
             redirect($_SERVER['HTTP_REFERER']);
         }
 

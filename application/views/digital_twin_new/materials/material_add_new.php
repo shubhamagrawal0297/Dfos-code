@@ -4,7 +4,7 @@
   }
 </style>
 <form class="m-form m-form--fit" method="post" action="<?=site_url();?>admin/digital-twin-new/materials/material-add-store" id="material_insert_form" novalidate>
-  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
   <input type="hidden" id="material_id_id" name="material_id" value="<?=$material_data->material_id ?? '';?>">
   <input type="hidden" name="material_qrcode" value="<?=$material_data->material_qrcode ?? '';?>">
   <div class="m-portlet__body">

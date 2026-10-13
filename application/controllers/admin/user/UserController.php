@@ -208,7 +208,7 @@ class UserController extends CI_Controller
                     } else {
                         $insertData['user_role'] = isset($_POST['user_role']) ? $_POST['user_role'] : 3;
                         $insertData['company_id'] = $company_id;
-                        $insertData['password'] = $this->Sitefunction->encrypt($_POST['password']);
+                        $insertData['password'] = $this->Sitefunction->hashPassword($_POST['password']);
 
                         if (isset($_POST['user_id'])) {
                             $user_id = $_POST['user_id'];
@@ -365,7 +365,7 @@ class UserController extends CI_Controller
                 );
 
                 $this->session->set_flashdata('success', 'User Deleted Successfully.');
-                redirect($_SERVER['HTTP_REFERER']);
+                redirect_back('admin/digital-twin-new/users');
             }
         }
     }
@@ -452,7 +452,7 @@ class UserController extends CI_Controller
 
                             if ($already == '') {
 
-                                $password = $this->Sitefunction->encrypt(addslashes($data[5]));
+                                $password = $this->Sitefunction->hashPassword(addslashes($data[5]));
 
                                 $insert_user = array(
                                     "firstname" => addslashes($data[0]),
@@ -537,11 +537,21 @@ class UserController extends CI_Controller
             $data['user_id'] = $user_id;
             $data['edit_data'] = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $user_id);
 
-            $token = generate_csrf_token("custom_csrf_token_user_controller");
-            $data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_user_controller");
+            //$data['csrf'] = $token;
 
             // @maulik@26122024 - ## pass company prefix
             $data['emp_id_prefix'] = $this->Sitefunction->fetchData("companies", array("company_id" => $this->company_id), "emp_id_prefix")[0]->emp_id_prefix ?? "";
+
+            $data['is_mobile_verified'] = false;
+            $data['masked_mobile'] = '';
+            $this->load->model('OtpServiceModel');
+            if (!empty($data['edit_data']->mobile_number)
+                && $this->OtpServiceModel->isMobileVerifiedViaOtpLogin($user_id)) {
+                $data['is_mobile_verified'] = true;
+                $data['masked_mobile'] = $this->OtpServiceModel->getMaskedMobileForUser($data['edit_data']);
+            }
+
             $this->load->view('user/user_profile', $data);
         } else {
             redirect("login", 'refresh');
@@ -562,7 +572,7 @@ class UserController extends CI_Controller
                 $array_update = array("firstname" => $firstname, "lastname" => $lastname, "employee_id" => $employee_id, "email" => $email, "updated_at" => CURRENT_DATETIME);
 
                 if ($change_password != '') {
-                    $array_update['password'] = $this->Sitefunction->encrypt($change_password);
+                    $array_update['password'] = $this->Sitefunction->hashPassword($change_password);
                 }
 
                 if (isset($_FILES['user_avatar']) && $_FILES['user_avatar'] != '' && isset($_FILES['user_avatar']['name']) && $_FILES['user_avatar']['name'] != '') {
@@ -701,7 +711,7 @@ class UserController extends CI_Controller
                     $insertData['company_id'] = $company_id;
                     $insertData['site_id'] = $userData->site_id;
                     $insertData['plant_id'] = $userData->plant_id;
-                    $insertData['password'] = $this->Sitefunction->encrypt('12345');
+                    $insertData['password'] = $this->Sitefunction->hashPassword('12345');
 
 
                     $insertData['created_at'] = CURRENT_DATETIME;
@@ -865,14 +875,14 @@ class UserController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
+        $password_en = $this->Sitefunction->hashPassword($password);
 
         if($user_modules){
             $user_modules = implode(',', $user_modules);
         }*/
 
         if ($user_id) {
-            $password_en = $this->Sitefunction->encrypt($_POST['password'][0]);
+            $password_en = $this->Sitefunction->hashPassword($_POST['password'][0]);
 
             $array_arg_check = array("table" => "users", "fieldname" => "email", "id" => $_POST['email'][0], "fieldnotequal" => "user_id", "fieldnotid" => $user_id);
             $already = $this->CommonConnectionModel->checkAlreadyExitsName($array_arg_check);
@@ -919,7 +929,7 @@ class UserController extends CI_Controller
             foreach ($_POST['firstname'] as $key => $value) {
 
                 if ($value) {
-                    $password_en = $this->Sitefunction->encrypt($_POST['password'][$key]);
+                    $password_en = $this->Sitefunction->hashPassword($_POST['password'][$key]);
 
                     $array_arg_check = array("table" => "users", "fieldname" => "email", "id" => $_POST['email'][$key], "fieldnotequal" => "user_id", "fieldnotid" => $user_id);
                     $already = $this->CommonConnectionModel->checkAlreadyExitsName($array_arg_check);
@@ -1062,7 +1072,6 @@ class UserController extends CI_Controller
         $departmentId = $postData['department_id'];
         $userModules = $postData['user_modules'];
         $userRole = $postData['user_role'];
-        $mobileNumber = $postData['mobile_number'];
         $aggregatorStatus = $postData['user_aggregator_status'];
         $userResources = $postData['user_resources'];
         $userType = $postData['user_type'];
@@ -1088,13 +1097,6 @@ class UserController extends CI_Controller
         }
         //end
 
-        //@maulik20062024 Validate mobile number length
-        if ($mobileNumber !== '' && strlen($mobileNumber) !== 10) {
-            $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
-            echo json_encode($response);
-            return false;
-        }
-
         //@kiran17062024#userAdminModule - Note - This user has now been made an admin for the selected modules, and can therefore view all audits submitted in those modules in activity tab.
         // @maulik@18072024 - Allow user role IT admin to select admin modules.
         // $adminModules = $adminModules && $userRole == 5 ? implode(',', $adminModules) : '';
@@ -1106,7 +1108,6 @@ class UserController extends CI_Controller
             'user_resources' => $userResources ?: '',
             'user_admin_modules' => $adminModules ?: '',
             'user_role' => $userRole,
-            'mobile_number' => $mobileNumber,
             'user_aggregator_status' => isset($aggregatorStatus) && $aggregatorStatus != '' ? $aggregatorStatus : '0',
             'group_id' => $user_group !=='' ? $user_group : null, // @maulik@29-08-2024 ##Userpersona
             'is_man_power_planning' => $is_man_power_planning // @Nilesh@27012025##-manpower planning checked added
@@ -1216,11 +1217,34 @@ class UserController extends CI_Controller
         $email = $this->input->post("email");
         $employee_id = $this->input->post("employee_id");
         $employee_id_prefix = $this->input->post("employee_id_prefix"); // @maulik@06012025 - ## add employee prefix along with employee id
+        //@kiran@24072026#mobileOtpLogin - Optional mobile + country code on web edit profile
+        $mobile_number = trim((string) $this->input->post('mobile_number'));
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== '' ? preg_replace('/\D/', '', $mobile_number) : '';
         // $change_password = $this->input->post("change_password");
         // $old_password = $this->input->post("old_password");
 
         //@gunjan@10092024 - #vaptreport - Account Takeover via IDOR on Profile Update
         $user_id = $this->Sitefunction->decrypt($user_id);
+
+        //@kiran@25082026#mobileOtpLogin - Verified mobile (OTP login) cannot be changed from profile edit
+        $this->load->model('OtpServiceModel');
+        if ($this->OtpServiceModel->isMobileVerifiedViaOtpLogin((int) $user_id)) {
+            $existingMobile = $this->db
+                ->select('mobile_number, country_code')
+                ->from('users')
+                ->where('user_id', (int) $user_id)
+                ->limit(1)
+                ->get()
+                ->row();
+            if ($existingMobile) {
+                $mobile_number = preg_replace('/\D/', '', (string) ($existingMobile->mobile_number ?? ''));
+                $country_code = trim((string) ($existingMobile->country_code ?? ''));
+                if ($country_code === '') {
+                    $country_code = '+91';
+                }
+            }
+        }
         $logged_in_user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         if ($logged_in_user_id != $user_id) {
             $this->session->set_flashdata('error', 'Unauthorized action detected.');
@@ -1248,6 +1272,36 @@ class UserController extends CI_Controller
             //"email" => $email, //@kiran@10042025 - email & emp edit removed profile
             "updated_at" => CURRENT_DATETIME
         );
+
+        //@kiran@24072026#mobileOtpLogin - Optional: update only when mobile number is entered
+        if ($mobile_number !== '') {
+            $mobileValidation = validate_mobile_number($country_code, $mobile_number, [
+                'require_country_code' => true,
+            ]);
+            if ($mobileValidation !== true) {
+                $this->session->set_flashdata('error', $mobileValidation);
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            //@kiran@28072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
+            if ($this->User->isMobileNumberAlreadyInUse(
+                $mobile_number,
+                $user_id,
+                $this->user_role,
+                $this->company_id
+            )) {
+                $this->session->set_flashdata('error', 'This mobile number is already in use.');
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            $array_update['mobile_number'] = $mobile_number;
+            $array_update['country_code'] = $country_code;
+        }else{
+            $array_update['mobile_number'] = null;
+            $array_update['country_code'] = null;
+        }
 
         // @gunjan@20092024 - Call the custom helper function to validate the password
         // if ($change_password) {
@@ -1370,7 +1424,7 @@ class UserController extends CI_Controller
     
         if(!$area_ids){
             $this->Sitefunction->deleteData("user_areas","user_id",$user_id);
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/users');
         }
 
         $assigned_data = $this->User->userAssignedAreas($user_id);
@@ -1398,7 +1452,7 @@ class UserController extends CI_Controller
             }
         }*/
 
-        redirect($_SERVER['HTTP_REFERER']);
+        respond_ajax_or_redirect_back('admin/digital-twin-new/users');
     }
     public function mapPlantView()
     {
@@ -1541,7 +1595,7 @@ class UserController extends CI_Controller
             $this->Sitefunction->deleteData("user_lines", "user_id", $user_id);//@kiran@13052025 - Bug :- Area mapping to user getting disabled if we click on submit again or mapp other area to the user again.
         }
         if (!$plant_ids && !$area_ids && !$area_ids) {
-            redirect($_SERVER['HTTP_REFERER']);
+            respond_ajax_or_redirect_back('admin/digital-twin-new/users');
         }
         
         //$assigned_data = $this->User->userAssignedPlants($user_id);//@mitesh@02042025#UserLog - Code commented and moved same line above
@@ -1631,7 +1685,7 @@ class UserController extends CI_Controller
         $additionalData['lines'] = $assignedLine_data->line_assigned;
         $this->addUserLog('plant','update', $user_id,null,$additionalData);
 
-        redirect($_SERVER['HTTP_REFERER']);
+        respond_ajax_or_redirect_back('admin/digital-twin-new/users');
     }
 
     public function delete_user_plant()
@@ -1749,7 +1803,7 @@ class UserController extends CI_Controller
                     }
                 }
 
-                $password_new = $this->Sitefunction->encrypt($password);
+                $password_new = $this->Sitefunction->hashPassword($password);
                 $plant_id = isset($data[10]) ? addslashes($data[10]) : '';
                 $plantdata = $this->Sitefunction->fetchData("plants", array("plant_id" => $plant_id), "site_id")[0] ?? "";
 
@@ -1931,7 +1985,7 @@ class UserController extends CI_Controller
                 continue;
             }
             // echo '<pre>';print_r($data);exit;
-            $password_new = $this->Sitefunction->encrypt($password);
+            $password_new = $this->Sitefunction->hashPassword($password);
             $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
             $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -2156,7 +2210,7 @@ class UserController extends CI_Controller
                 continue;
             }
             // echo '<pre>';print_r($data);exit;
-            $password_new = $this->Sitefunction->encrypt($password);
+            $password_new = $this->Sitefunction->hashPassword($password);
             $plant_id = !empty($data[9]) ? addslashes($data[9]) : '';
 
             $area_ids_str = !empty($data[10]) ? addslashes($data[10]) : '';
@@ -2416,7 +2470,7 @@ class UserController extends CI_Controller
                 continue;
             }
 
-            $password_new = $this->Sitefunction->encrypt($password);
+            $password_new = $this->Sitefunction->hashPassword($password);
             $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
             $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -2725,7 +2779,7 @@ class UserController extends CI_Controller
                     }
                 }
 
-                $password_new = $this->Sitefunction->encrypt($password);
+                $password_new = $this->Sitefunction->hashPassword($password);
                 $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
                 $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -2919,7 +2973,7 @@ class UserController extends CI_Controller
                     continue;
                 }
 
-                $password_new = $this->Sitefunction->encrypt($password);
+                $password_new = $this->Sitefunction->hashPassword($password);
                 $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
                 $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -3095,7 +3149,7 @@ class UserController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
+        $password_en = $this->Sitefunction->hashPassword($password);
         $user_modules = $user_modules ? implode(',', $user_modules) : "";
 
         $insert_array = array(
@@ -3161,17 +3215,27 @@ class UserController extends CI_Controller
     {
         // echo "<pre>";print_r($this->input->post());exit();
         $company_id = $this->input->post("company_id");
-        $user_id = $this->input->post("user_id");
+        $user_id = $this->input->post("user_id"); // signup_temp.id
         $firstname = $this->input->post("firstname");
         $lastname = $this->input->post("lastname");
-        $password = $this->input->post("password");
         $email = $this->input->post("email");
         $employee_id = $this->input->post("employee_id");
         $user_modules = $this->input->post("user_modules");
         $user_qrcode = $this->input->post("user_qrcode");
         $user_role = $this->input->post("user_role");
         $user_type = $this->input->post("user_type");
-        $password_en = $this->Sitefunction->encrypt($password);
+        //@kiran@19082026#mobileOtpLogin - Persist signup country code and mobile onto users
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $this->input->post('mobile_number');
+        $mobile_number = $mobile_number !== null && $mobile_number !== '' ? preg_replace('/\D/', '', (string) $mobile_number) : '';
+
+        header('Content-Type: application/json');
+
+        //@kiran@19082026 - Assign company is required before creating the user
+        if ($company_id === null || $company_id === '' || $company_id === '0') {
+            echo json_encode(array('success' => false, 'error' => 'Please select a company'));
+            return;
+        }
 
         $insert_array = array(
             "company_id" => $company_id,
@@ -3182,19 +3246,34 @@ class UserController extends CI_Controller
             "user_type" => $user_type ?? 'Normal'
         );
 
-        if ($password) {
-            $insert_array['password'] = $password_en;
+        if ($mobile_number !== '') {
+            $insert_array['mobile_number'] = $mobile_number;
+            $insert_array['country_code'] = $country_code !== '' ? $country_code : '+91';
+        }
+
+        //@kiran@22082026#passwordHashMigration - carry the already-hashed password straight from signup_temp; it can no longer be decrypted/re-entered via the approval form
+        $signupTemp = $this->Sitefunction->fetchData("signup_temp", array("id" => $user_id))[0] ?? null;
+        if ($signupTemp && $signupTemp->password) {
+            $insert_array['password'] = $signupTemp->password;
         }
 
         $insert_array['created_at'] = CURRENT_DATETIME;
         $this->Sitefunction->insertData("users", $insert_array);
+
+        $company_row = $this->Sitefunction->fetchData("companies", array("company_id" => $company_id), "company_name")[0] ?? null;
+        $company_name = $company_row->company_name ?? '';
+        echo json_encode(array(
+            'success' => true,
+            'company_name' => $company_name,
+            'message' => 'User assigned to ' . $company_name
+        ));
     }
 
 
 
     public function subUserDelete($id)
     {
-        if (isset($this->session->userdata("is_user_logged_in")['USER_ID']) && $this->session->userdata('is_user_logged_in')['USER_ROLE'] == 2) {
+        if (isset($this->session->userdata("is_user_logged_in")['USER_ID']) && $this->session->userdata('is_user_logged_in')['USER_ROLE'] == 1) {
             if ($id != '') {
                 $deleteUp = array("deleted_at" => CURRENT_DATETIME);
                 $this->CommonConnectionModel->updateData("signup_temp", "id", $id, $deleteUp);
@@ -3237,6 +3316,31 @@ class UserController extends CI_Controller
         $user_type = trim($this->input->post("user_type"));
         $emp_id_prefix = $this->input->post("emp_id_prefix");
         $mobile_number = $this->input->post("mobile_number");
+        //@kiran@24072026#mobileOtpLogin - Country dial code from Digital Twin user form
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== null && $mobile_number !== '' ? preg_replace('/\D/', '', (string) $mobile_number) : '';
+
+        //@kiran@25082026#mobileOtpLogin - Verified mobile (OTP login) cannot be changed from admin edit
+        if ($user_id) {
+            $this->load->model('OtpServiceModel');
+            if ($this->OtpServiceModel->isMobileVerifiedViaOtpLogin((int) $user_id)) {
+                $existingMobile = $this->db
+                    ->select('mobile_number, country_code')
+                    ->from('users')
+                    ->where('user_id', (int) $user_id)
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                if ($existingMobile) {
+                    $mobile_number = preg_replace('/\D/', '', (string) ($existingMobile->mobile_number ?? ''));
+                    $country_code = trim((string) ($existingMobile->country_code ?? ''));
+                    if ($country_code === '') {
+                        $country_code = '+91';
+                    }
+                }
+            }
+        }
+
         // $mobile_number2 = $this->input->post("mobile_number2");
         $land_line_no1 = $this->input->post("land_line_no1");
         // $land_line_no2 = $this->input->post("land_line_no2");
@@ -3256,10 +3360,14 @@ class UserController extends CI_Controller
             return false;
         }
         //@maulik23jan2024 Validate mobile number length
-        if ($mobile_number !== '' && strlen($mobile_number) !== 10) {
-            $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
-            echo json_encode($response);
-            return false;
+        //@kiran@27072026#mobileOtpLogin - Shared country-code mobile validation via custom_helper
+        if ($mobile_number !== '') {
+            $mobileValidation = validate_mobile_number($country_code, $mobile_number);
+            if ($mobileValidation !== true) {
+                $response = array('success' => false, 'error' => $mobileValidation);
+                echo json_encode($response);
+                return false;
+            }
         }
 
         // @gunjan@20092024 - Call the custom helper function to validate the password
@@ -3297,30 +3405,39 @@ class UserController extends CI_Controller
         }
 
         /* -------@kiran@14042025 ---*/
-        //Check if email already exists with join to companies table
-        $this->db->select('email');
-        $this->db->from('users u');
-        $this->db->join('companies c','u.company_id = c.company_id','inner');
-        $this->db->where('u.email',$email);
-        $this->db->where('u.deleted_at',"0000-00-00 00:00:00");
-        $this->db->where('c.deleted_at',"0000-00-00 00:00:00");
-        if ($user_role == 7) {
-            $this->db->where('u.company_id',$this->company_id);
-        }
-        if ($user_id) {
-            $this->db->where('u.user_id !=',$user_id);
-        }
-        $this->db->limit(1);
-        $email_already = $this->db->get();
-        if ($email_already->num_rows() > 0) {
+        //@kiran@04082026#mobileOtpLogin - Shared email uniqueness (same rules as mobile)
+        $target_user_role = empty($user_role) ? 3 : $user_role;
+        if ($this->User->isEmailAlreadyInUse(
+            $email,
+            $user_id ?: null,
+            $target_user_role,
+            $this->company_id
+        )) {
             $response = array(
-                'success' => false, 
+                'success' => false,
                 'error' => 'Email already exists.'
             );
             echo json_encode($response);
             return false;
         }
         //End email
+
+        //@kiran@04082026#mobileOtpLogin - Block insert/update when mobile number already exists
+        if ($mobile_number !== '' && $this->User->isMobileNumberAlreadyInUse(
+            $mobile_number,
+            $user_id ?: null,
+            $target_user_role,
+            $this->company_id
+        )) {
+            $response = array(
+                'success' => false,
+                'error' => 'This mobile number is already in use.'
+            );
+            echo json_encode($response);
+            return false;
+        }
+        //End mobile
+
         //Check if employee already exists with join to companies table
         if (strpos($employee_id, $emp_id_prefix) !== 0) {
             $employee_id = $emp_id_prefix . $employee_id;
@@ -3349,7 +3466,7 @@ class UserController extends CI_Controller
         /*---------@kiran@end@14042025-------*/
 
         if ($password) {
-            $password_en = $this->Sitefunction->encrypt($password);
+            $password_en = $this->Sitefunction->hashPassword($password);
 
         }
         $user_modules = $user_modules ? implode(',', $user_modules) : "";
@@ -3360,10 +3477,11 @@ class UserController extends CI_Controller
         $existing_user = $this->Sitefunction->fetchData("users", array("user_id" => $user_id), "password")[0] ?? "";
 
         //@bhavesh - 26022026 - password history check
-        if($password && $existing_user && ($password != $this->Sitefunction->decrypt($existing_user->password))){
+        //@kiran@22082026#passwordHashMigration - compare via password_verify(), and pass plaintext to verifyPasswordHistory (oldPassword is already a hash)
+        if($password && $existing_user && !$this->Sitefunction->verifyPassword($password, $existing_user->password)){
             $passwordData = [
                 'user_id' => $user_id,
-                'password' => $password_en,
+                'password' => $password,
                 'oldPassword' => $existing_user->password
             ];
             $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
@@ -3398,6 +3516,13 @@ class UserController extends CI_Controller
             'employee_salary' => $employee_salary ?? null
         );
 
+        //@kiran@24072026#mobileOtpLogin - Persist country code when provided (default +91 on form)
+        if ($country_code !== '') {
+            $insert_array['country_code'] = $country_code;
+        } elseif ($mobile_number !== '') {
+            $insert_array['country_code'] = '+91';
+        }
+
         // echo "<pre>";print_r($insert_array);exit;
 
         if ($this->user_role == 5) {
@@ -3411,9 +3536,12 @@ class UserController extends CI_Controller
         }
         // for mandatory password change #vipin@24Apr2024
         // removed user role 2 condition #maulik@08102024
-        $insert_array['is_new_password'] = empty($is_new_password) ? '0' : $is_new_password;
-        if (!empty($is_new_password)) {
-            $insert_array['Authorization'] = NULL;
+        // Edit form no longer posts is_new_password (managed via list toggle); preserve DB flags on update.
+        if (!$user_id || $this->input->post('is_new_password') !== null) {
+            $insert_array['is_new_password'] = empty($is_new_password) ? '0' : $is_new_password;
+            if (!empty($is_new_password)) {
+                $insert_array['Authorization'] = NULL;
+            }
         }
         //end
 
@@ -3421,6 +3549,7 @@ class UserController extends CI_Controller
 
             //@kiran@11032025- Improvement - Password to view option to be hidden & Mandatory Change Password Change to be default enabled for new user
             $insert_array['is_new_password'] = 1;
+            $insert_array['is_reset_password'] = 1;
             //End
 
             $insert_array['created_at'] = CURRENT_DATETIME;
@@ -3830,8 +3959,8 @@ class UserController extends CI_Controller
             $data['user_id'] = $user_id;
 
             //Generate Custom Csrf Token
-            $token = generate_csrf_token("custom_csrf_token_user_controller");
-            $data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_user_controller");
+            //$data['csrf'] = $token;
 
             // $this->load->view('user/mandatory_password', $data); //Old UI - @mitesh@12112024
             $this->load->view('login/mandatory_password', $data); //New UI - @mitesh@12112024
@@ -3841,7 +3970,7 @@ class UserController extends CI_Controller
     public function mandatoryNewPasswordStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_user_controller");
+        //validateCsrf("custom_csrf_token_user_controller");
 
         // print_r($this->input->post());
         $user_id = $this->input->post("user_id");
@@ -3861,8 +3990,8 @@ class UserController extends CI_Controller
             $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
             if ($matchdata->num_rows() > 0) {
                 $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                $newPassword = $this->Sitefunction->encrypt($password);
-                if ($currentPassword != $newPassword) //@mitesh@28102024
+                //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
+                if (!$this->Sitefunction->verifyPassword($password, $currentPassword)) //@mitesh@28102024
                 {
                     $this->load->model('AuditDashModel');
                     $this->Authorization = $this->AuditDashModel->getUserAuthToken($user_id);
@@ -3896,23 +4025,118 @@ class UserController extends CI_Controller
 
 
     // @maulik@27092024 - ##MFA
+    //@kiran@26082026#authFlagsEmail - MFA, reset password, SSO, and 90-day password update all active users by email ID
+    private function resolveAuthFlagEmail($email = null, $user_id = null)
+    {
+        $email = trim((string) $email);
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $email;
+        }
+
+        if ($user_id) {
+            $user = $this->db->select('email')
+                ->from('users')
+                ->where('user_id', (int) $user_id)
+                ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                ->limit(1)
+                ->get()
+                ->row();
+
+            $email = trim((string) ($user->email ?? ''));
+            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return $email;
+            }
+        }
+
+        return null;
+    }
+
+    private function respondAuthFlagValidationError($message)
+    {
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'status'  => 'error',
+                'message' => $message,
+            ]));
+    }
+
+    private function respondAuthFlagSuccess($message)
+    {
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'status'  => 'success',
+                'message' => $message,
+            ]));
+    }
+
+    private function getActiveUsersByEmail($email)
+    {
+        return $this->db->select('user_id, mobile_number')
+            ->from('users')
+            ->where('email', $email)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->get()
+            ->result();
+    }
+
+    private function userHasMobileForMfa($users)
+    {
+        foreach ($users as $user) {
+            $mobileNumber = preg_replace('/\D/', '', (string) ($user->mobile_number ?? ''));
+            if ($mobileNumber !== '') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function updateUsersAuthFlagByEmail($email, array $statusData)
+    {
+        $users = $this->getActiveUsersByEmail($email);
+        if (empty($users)) {
+            return 0;
+        }
+
+        foreach ($users as $user) {
+            $existingUser = $this->getUserDetails($user->user_id);
+            $this->Sitefunction->updateData('users', 'user_id', $user->user_id, $statusData);
+            $this->addUserLog('user', 'update', $user->user_id, $existingUser);
+        }
+
+        return count($users);
+    }
+
     public function updateUserMFAStatus()
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
-        $mfa_status = $this->input->post("mfa_status");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            $statusData = array("enable_mfa" => $mfa_status);
-            
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
+        $mfa_status = (int) $this->input->post("mfa_status");
+        $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
 
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating MFA.');
+            return;
         }
+
+        if ($mfa_status === 1) {
+            $users = $this->getActiveUsersByEmail($email);
+            if (!$this->userHasMobileForMfa($users)) {
+                $this->respondAuthFlagValidationError('Mobile number is not added for this user. Please add a mobile number before enabling MFA.');
+                return;
+            }
+        }
+
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, array('enable_mfa' => $mfa_status));
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
+        }
+
+        $this->respondAuthFlagSuccess('MFA status has been updated for all accounts with this email ID.');
     }
 
     // @maulik@30092024 ##changePasswordNewForm
@@ -3931,8 +4155,8 @@ class UserController extends CI_Controller
 
             $data['user_id_new'] = $this->Sitefunction->encrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
-            $token = generate_csrf_token("custom_csrf_token_user_controller");
-            $data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_user_controller");
+            //$data['csrf'] = $token;
 
             $this->load->view("user/change_password", $data);
         }
@@ -3967,17 +4191,18 @@ class UserController extends CI_Controller
         $user_id = $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
         if ($new_password && $old_password && $confirm_password) {
-            $old_password_encrypt = $this->Sitefunction->encrypt($old_password);
-            $matchdata = $this->db->query("SELECT user_id FROM users WHERE user_id = " . $user_id . " AND password = '" . $old_password_encrypt . "'");
-            if ($matchdata->num_rows() > 0) {
-                $newPasswordEncrypt = $this->Sitefunction->encrypt($new_password); //@mitesh@28102024
-                if ($old_password_encrypt != $newPasswordEncrypt) //@mitesh@28102024
+            //@kiran@22082026#passwordHashMigration - fetch by user_id only, verify old password via password_verify() (bcrypt hashes can't be matched in SQL)
+            $matchdata = $this->db->query("SELECT user_id, password FROM users WHERE user_id = " . $user_id);
+            if ($matchdata->num_rows() > 0 && $this->Sitefunction->verifyPassword($old_password, $matchdata->row()->password)) {
+                $currentPasswordHash = $matchdata->row()->password;
+                if (!$this->Sitefunction->verifyPassword($new_password, $currentPasswordHash)) //@mitesh@28102024
                 {
                     //@bhavesh - 26022026 - password history check
+                    //@kiran@22082026#passwordHashMigration - 'password' is plaintext (verified against history hashes), 'oldPassword' is already a hash
                     $passwordData = [
                         'user_id' => $user_id,
-                        'password' => $newPasswordEncrypt,
-                        'oldPassword' => $old_password_encrypt
+                        'password' => $new_password,
+                        'oldPassword' => $currentPasswordHash
                     ];
                     $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
                     if($isPasswordUsed == false){
@@ -3986,7 +4211,7 @@ class UserController extends CI_Controller
                     }
                     //@bhavesh - 26022026 - password history check end
 
-                    $array_update['password'] = $newPasswordEncrypt;
+                    $array_update['password'] = $this->Sitefunction->hashPassword($new_password);
                     $array_update['password_updated_at'] = CURRENT_DATETIME;
                     $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
                     $this->session->set_flashdata('success', 'Password Changed Successfully.');
@@ -4023,21 +4248,25 @@ class UserController extends CI_Controller
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
-        $password_status = $this->input->post("password_status");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            // Check password status and set dateTime accordingly
-            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
-            $statusData = array("enable_password" => $password_status, "password_updated_at" => $dateTime);
+        $password_status = (int) $this->input->post("password_status");
+        $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
 
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
-
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating 90 days password.');
+            return;
         }
+
+        $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
+        $statusData = array("enable_password" => $password_status, "password_updated_at" => $dateTime);
+
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, $statusData);
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
+        }
+
+        $this->respondAuthFlagSuccess('90 days password status has been updated for all accounts with this email ID.');
     }
     //@end
 
@@ -4046,21 +4275,28 @@ class UserController extends CI_Controller
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
-        $password_status = $this->input->post("password_status");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            // Check password status and set dateTime accordingly
-            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
-            $statusData = array("is_new_password" => $password_status);
+        $password_status = (int) $this->input->post("password_status");
+        $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
 
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
-
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating reset password.');
+            return;
         }
+
+        $statusData = array(
+            "is_new_password"   => $password_status,
+            //@kiran@25082026#forcedPasswordReset - 1 = reset required, 0 = cleared
+            "is_reset_password" => ($password_status == 1) ? 1 : 0,
+        );
+
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, $statusData);
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
+        }
+
+        $this->respondAuthFlagSuccess('Reset password status has been updated for all accounts with this email ID.');
     }
     //@end
 
@@ -4081,12 +4317,22 @@ class UserController extends CI_Controller
     //@kiran@25032025#ssoMultiEmail
     public function updateSSOloginFlag(){
         $this->UrlAccessModel->canAcessDigitalTwin();
-        $enable_sso = $this->input->post("enable_sso");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            $statusData = array("enable_sso" => $enable_sso);
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+        $enable_sso = (int) $this->input->post("enable_sso");
+        $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
+
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating SSO.');
+            return;
         }
+
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, array('enable_sso' => $enable_sso));
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
+        }
+
+        $this->respondAuthFlagSuccess('SSO login status has been updated for all accounts with this email ID.');
     }
     //@end
 
@@ -4103,13 +4349,13 @@ class UserController extends CI_Controller
 
         if (!$_FILES['user_csv']['size'] > 0) {
             $this->session->set_flashdata('error', 'Please upload file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $ext = pathinfo($_FILES['user_csv']['name'], PATHINFO_EXTENSION);
         if ($ext != 'csv') {
             $this->session->set_flashdata('error', 'Please upload csv file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $file = $_FILES['user_csv']['tmp_name'];
@@ -4121,7 +4367,7 @@ class UserController extends CI_Controller
         if (!$headerCheck['valid']) {
             fclose($handle);
             $this->session->set_flashdata('error', 'Invalid CSV format. Please download and use the sample file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $hasSalaryColumn = $headerCheck['has_salary'];
@@ -4162,14 +4408,34 @@ class UserController extends CI_Controller
             $user_type = ($user_type != 'Approver') ? "Normal" : $user_type;
 
             $password = !empty($data[6]) ? addslashes($data[6]) : 12345;
-            $password_new = $this->Sitefunction->encrypt($password);
+            $password_new = $this->Sitefunction->hashPassword($password);
 
             $mobile1 = isset($data[7]) ? sprintf('%.0F', $data[7]) : '';
             $land_line_no1 = isset($data[8]) ? sprintf('%.0F', $data[8]) : '';
+            //@kiran@04082026#mobileOtpLogin - country_code is last CSV column (index 17 with salary, 16 without)
+            $countryCodeIndex = $hasSalaryColumn ? 17 : 16;
+            $country_code = trim((string) ($data[$countryCodeIndex] ?? ''));
 
-            if (!empty($mobile1) && !preg_match('/^[0-9]{10}$/', $mobile1)) {
-                $second_incre++;
-                continue;
+            if (!empty($mobile1)) {
+                $mobile1 = normalize_mobile_number($mobile1);
+                if ($country_code === '') {
+                    $country_code = '+91';
+                }
+                $mobileValidation = validate_mobile_number($country_code, $mobile1);
+                if ($mobileValidation !== true) {
+                    $second_incre++;
+                    continue;
+                }
+                // Bulk CSV creates Normal users (role 3) — IT-admin mobiles elsewhere must block
+                if ($this->User->isMobileNumberAlreadyInUse(
+                    $mobile1,
+                    null,
+                    3,
+                    $this->company_id
+                )) {
+                    $second_incre++;
+                    continue;
+                }
             }
 
             $plant_id = addslashes($data[9] ?? '');
@@ -4214,6 +4480,11 @@ class UserController extends CI_Controller
                 "date_of_joining" => $doj,
             ];
 
+            //@kiran@28072026#mobileOtpLogin - Persist country code with mobile
+            if ($country_code !== '' && !empty($mobile1)) {
+                $insert_user['country_code'] = $country_code;
+            }
+            
             if ($canApplySalary && $hasSalaryColumn && $employee_salary_value !== '') {
                 $insert_user['employee_salary'] = addslashes($employee_salary_value);
             }
@@ -4381,7 +4652,7 @@ class UserController extends CI_Controller
             $this->session->set_flashdata('success', $message);
         }
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/user/csv_upload');
     }
 
     public function userMappingUpdateCSV()
@@ -4392,13 +4663,13 @@ class UserController extends CI_Controller
 
         if (empty($_FILES['user_mapping_csv']['size'])) {
             $this->session->set_flashdata('error', 'Please upload file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $ext = strtolower(pathinfo($_FILES['user_mapping_csv']['name'], PATHINFO_EXTENSION));
         if ($ext !== 'csv') {
             $this->session->set_flashdata('error', 'Please upload csv file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $expectedHeadersWithSalary = $this->getBulkMappingCsvHeaders(true);
@@ -4417,7 +4688,7 @@ class UserController extends CI_Controller
         } elseif ($headers !== $expectedHeadersWithoutSalary) {
             fclose($handle);
             $this->session->set_flashdata('error', 'Invalid CSV format. Please use the sample file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $canApplySalary = $this->canApplyEmployeeSalaryInBulk();
@@ -4587,7 +4858,7 @@ class UserController extends CI_Controller
             $this->session->set_flashdata('error', 'No records were updated.');
         }
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/user/csv_upload');
     }
 
     private function parseMappingCsvIdList($value)
@@ -5113,6 +5384,9 @@ class UserController extends CI_Controller
         if ($withSalary) {
             $headers[] = 'employee_salary';
         }
+
+        //@kiran@04082026#mobileOtpLogin - country_code is always the last CSV column
+        $headers[] = 'country_code';
 
         return $headers;
     }

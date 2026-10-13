@@ -33,6 +33,8 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             $data['opt_question_id'] = $opt_question_id;
         }
 
+        $main_field = $this->Sitefunction->getIdWiseData("form_via_form_main_fields","fvf_main_field_id",$fvf_main_field_id);
+
         if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDown
         {
             $ques_data = $this->Sitefunction->getIdWiseData("form_via_form_main_fields_opt_questions","opt_question_id",$rel_option_id);
@@ -41,7 +43,7 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         }
         else //@mitesh@02072025#HiddenQuestionDrillDown
         {
-            $ques_data = $this->Sitefunction->getIdWiseData("form_via_form_main_fields","fvf_main_field_id",$fvf_main_field_id);
+            $ques_data = $main_field;
             $options = $this->Sitefunction->getIdWiseDataAllData("form_via_form_main_field_options","fvf_main_field_id",$fvf_main_field_id);
             $data['question_name'] = $ques_data->fvf_main_field_name;
         }
@@ -57,12 +59,15 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $data['fvf_main_field_id'] = $fvf_main_field_id;
         $data['options'] = $options;
         $data['question_list'] = $questionlist;
-        $data['fvf_main_form_id'] = $ques_data->fvf_main_form_id;
-        $data['fvf_section_id'] = $ques_data->fvf_section_id;
+        $data['fvf_main_form_id'] = $main_field->fvf_main_form_id;
+        $data['fvf_section_id'] = $main_field->fvf_section_id;
         $data['rel_option_id'] = $rel_option_id;//@mitesh@02072025#HiddenQuestionDrillDown
 
         $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $data['material_list'] = $this->MaterialModel->getAssignedMaterialDropdown($array_arg);
+
+        //@kiran@24022026#newvapt2026 - check workflow access
+        $this->UrlAccessModel->validateFormAccess($data['fvf_main_form_id']);
 
         //@bhavesh@01092025 - New design for section questions
         if($this->selected_theme == 2){ 

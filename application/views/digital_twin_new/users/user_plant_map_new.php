@@ -14,7 +14,7 @@
     .addNewRowDiv { border-top: 1px solid #E1E2E9; padding: 20px; }
 </style>
 <form class="m-form m-form--fit" id="submit_map" action="<?= site_url('admin/user/UserController/mapPlantStore_new'); ?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="user_id" value="<?= $user_id; ?>">
     <div class="m-portlet__body">
         <div class="row">

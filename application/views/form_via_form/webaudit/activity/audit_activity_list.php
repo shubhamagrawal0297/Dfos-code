@@ -85,6 +85,10 @@
         box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         white-space: nowrap;
     }
+    .status-filter-btn:focus,
+    .status-filter-btn:focus-visible {
+        outline: none;
+    }
     .status-filter-btn:hover:not(.active) {
         background: #F9FAFB;
         border-color: #D1D5DB;
@@ -92,10 +96,11 @@
         box-shadow: 0 2px 4px rgba(0,0,0,0.07);
     }
 
-    /* All — active */
-    .status-filter-btn.active {
+    /* All — active. Full border so .filter-btn-selected (black) does not show after click. */
+    .status-filter-btn.active,
+    .status-filter-btn.filter-btn-selected {
         background: #EEF2FF;
-        border-color: #818CF8;
+        border: 1.5px solid #818CF8;
         color: #1E40AF;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(79,70,229,0.14);
@@ -119,9 +124,10 @@
         background: #FFFBEB;
         border-color: #FCD34D;
     }
-    .status-filter-btn.pending.active {
+    .status-filter-btn.pending.active,
+    .status-filter-btn.pending.filter-btn-selected {
         background: #FEF3C7;
-        border-color: #F59E0B;
+        border: 1.5px solid #F59E0B;
         color: #92400E;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(245,158,11,0.20);
@@ -138,9 +144,10 @@
         background: #ECFDF5;
         border-color: #6EE7B7;
     }
-    .status-filter-btn.completed.active {
+    .status-filter-btn.completed.active,
+    .status-filter-btn.completed.filter-btn-selected {
         background: #D1FAE5;
-        border-color: #10B981;
+        border: 1.5px solid #10B981;
         color: #065F46;
         font-weight: 600;
         box-shadow: 0 1px 4px rgba(16,185,129,0.18);
@@ -498,9 +505,9 @@
         animation-play-state: paused;
     }
     @keyframes card-title-marquee-scroll {
-        0%, 18%   { transform: translateX(0); }
-        42%, 58%  { transform: translateX(var(--marquee-distance, 0)); }
-        82%, 100% { transform: translateX(0); }
+        0%, 6%    { transform: translateX(0); }
+        50%, 56%  { transform: translateX(var(--marquee-distance, 0)); }
+        100%      { transform: translateX(0); }
     }
     @media (prefers-reduced-motion: reduce) {
         .card-header-row .card-title-marquee.is-overflow .card-title-text {
@@ -1478,6 +1485,67 @@
             width: 100%;
         }
     }
+    .card-audit-align {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        width: 100%;
+    }
+    @media (min-width: 769px) {
+        .submission-card:not(:has(.card-body-qr)) .card-audit-align {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) max-content;
+            column-gap: 20px;
+            align-items: start;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-audit-align:has(.card-fixed-top-row--before-footer) {
+            margin-bottom: 16px;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-ticket-duration-row,
+        .submission-card:not(:has(.card-body-qr)) .card-ticket-duration-line1,
+        .submission-card:not(:has(.card-body-qr)) .card-fixed-top-row,
+        .submission-card:not(:has(.card-body-qr)) .card-fixed-top,
+        .submission-card:not(:has(.card-body-qr)) .card-fixed-fields-stack,
+        .submission-card:not(:has(.card-body-qr)) .card-meta-grid--fixed-top {
+            display: contents;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-divider,
+        .submission-card:not(:has(.card-body-qr)) .card-audit-align .card-stack-field {
+            grid-column: 1 / -1;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-audit-align .card-stack-field {
+            margin-top: 14px;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-ticket-id-group {
+            grid-column: 1;
+            margin-top: 6px;
+            max-width: 100%;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-ticket-right-col {
+            grid-column: 2;
+            justify-self: stretch;
+            align-items: flex-start;
+            width: auto;
+            max-width: none;
+            margin-top: 6px;
+            margin-left: 0;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-ticket-right-col .card-duration-col {
+            justify-content: flex-start;
+            width: auto;
+            max-width: none;
+            margin-left: 0;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-meta-grid--fixed-top > .card-meta-item:not(.card-meta-item--audit-date) {
+            grid-column: 1;
+            min-width: 0;
+        }
+        .submission-card:not(:has(.card-body-qr)) .card-meta-item--audit-date {
+            grid-column: 2;
+            justify-self: stretch;
+            min-width: 0;
+        }
+    }
 </style>
 <?php $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles'); ?>
 <div class="m-content activity-page-content">
@@ -1488,8 +1556,8 @@
 			<div class="activity-page-header">
 				<div class="activity-page-header__top">
 					<div class="activity-page-header__intro">
-						<h1 class="activity-page-header__title">Activity</h1>
-						<p class="activity-page-header__subtitle">Track and manage all your submissions</p>
+						<h1 class="activity-page-header__title"><?=htmlspecialchars(isset($activity_page_title) && $activity_page_title !== '' ? $activity_page_title : 'Activity', ENT_QUOTES, 'UTF-8')?></h1>
+						<p class="activity-page-header__subtitle"><?=((int)$activity_type === 2) ? 'Track and manage all your drafts' : 'Track and manage all your submissions'?></p>
 					</div>
 					<div class="filter-bar activity-page-header__tools">
 
@@ -1533,7 +1601,7 @@
 				<?php } ?>
 				<!-- end@kiran -->
 
-				<button type="button" class="filter-action-btn" data-toggle="modal" data-target="#exampleModal" id="filterBtn">
+				<button type="button" class="filter-action-btn" id="filterBtn" aria-expanded="false" aria-controls="exampleModal">
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
 						<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
 					</svg>
@@ -1545,10 +1613,12 @@
 					</svg>
 					Clear Filter
 				</a>
+				<span class="filter-bar-divider" aria-hidden="true"></span>
+				<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>false,'dynamic_labels'=>$dynamic_labels]); ?>
 				</div>
 					</div>
 				</div>
-				<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>false,'dynamic_labels'=>$dynamic_labels]); ?>
+				<div id="activityInlineFilterSlot" class="activity-inline-filter-slot"></div>
 			</div>
 			</div>
 		</div>
@@ -1647,6 +1717,7 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
     'auditDateFilterLabel' => $auditDateFilterLabel,
     'isDraftActivityList' => ($activity_type == 2),
     'dynamic_labels' => $dynamic_labels,
+    'inlineActivityFilter' => true,
 ]);
 ?>
 
@@ -1744,6 +1815,13 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 	}
 
 	// ── Form name marquee (overflow only) ─────────────────────────────
+	// Same pace as My Forms: one direction is 44% of the cycle at 36px/s.
+	function cardTitleMarqueeDuration(distance) {
+		var travelShare = 0.44;
+		var pixelsPerSecond = 36;
+		var duration = (distance / pixelsPerSecond) / travelShare;
+		return Math.max(28, duration).toFixed(1) + 's';
+	}
 	function refreshCardTitleMarquee(scope) {
 		var root = scope || document;
 		root.querySelectorAll('.card-title-marquee').forEach(function(wrap) {
@@ -1758,7 +1836,7 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 				var distance = Math.ceil(overflowPx) + 8;
 				wrap.classList.add('is-overflow');
 				text.style.setProperty('--marquee-distance', '-' + distance + 'px');
-				text.style.setProperty('animation-duration', Math.max(8, Math.min(18, distance / 28 + 6)) + 's');
+				text.style.setProperty('animation-duration', cardTitleMarqueeDuration(distance));
 			}
 		});
 	}
@@ -1991,7 +2069,9 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 
 				isLoading = false; // ready for next scroll trigger
 
-				$('#exampleModal').modal('hide');
+				if (!$('#exampleModal').hasClass('activity-inline-filter')) {
+					$('#exampleModal').modal('hide');
+				}
 
 				// @mitesh@28042025#filter_btn_ttm
 				if (typeof updateActivityClearFilterVisibility === 'function') {
@@ -2077,12 +2157,22 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 </script>
 <script>
 	// #@mitesh@07102025#ActivityScreenTableView
-	if (window.location.search.indexOf('is_draft=1') !== -1) {
+	function applyActivityViewSwitchQuery(switchValue) {
 		var switchLink = document.getElementById('switchToTabularView');
-		if (switchLink) {
-			var url = switchLink.href;
-			switchLink.href = url.indexOf('?') !== -1 ? url + '&is_draft=1' : url + '?is_draft=1';
+		if (!switchLink) {
+			return;
 		}
+		var params = new URLSearchParams(window.location.search);
+		params.delete('is_uiSwitch');
+		params.set('is_uiSwitch', switchValue);
+		switchLink.href = switchLink.href.split('?')[0] + '?' + params.toString();
+	}
+	applyActivityViewSwitchQuery('2');
+	var activityViewSwitchLink = document.getElementById('switchToTabularView');
+	if (activityViewSwitchLink) {
+		activityViewSwitchLink.addEventListener('click', function () {
+			applyActivityViewSwitchQuery('2');
+		});
 	}
 </script>
 <!-- Added by @mitesh@24072024 -->

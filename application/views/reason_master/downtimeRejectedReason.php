@@ -16,7 +16,7 @@
     }
 </style>
 <form action="<?=site_url('admin/reason_master/ReasonMasterController/storeDownTimeRejection');?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="shift_id" value="<?=$shift_id;?>">
     <input type="hidden" name="fromdate" value="<?=$fromdate;?>">
     <input type="hidden" name="todate" value="<?=$todate;?>">

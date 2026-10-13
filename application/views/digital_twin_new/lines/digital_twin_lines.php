@@ -197,6 +197,9 @@ function ajaxTableLoad(is_filter=null){
         'ajax': {
             'url':site_url+'admin/digital-twin-new/lines-filter',
             'data': function(data){
+                if (typeof window.getCsrfHash === 'function') {
+                    data.csrf_token = window.getCsrfHash();
+                }
             }
         },
         'columns': [

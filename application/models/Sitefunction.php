@@ -449,6 +449,7 @@ class SiteFunction extends CI_Model
 
     protected $table_form_via_form_audit_required_sections = "form_via_form_audit_required_sections"; //@kiran@22012026##conditionalsectionopen
     protected $table_custom_query = "custom_query"; //@mitesh@17022026#CustomQueryTable
+    protected $table_pqcs_vendor_material_validation = "pqcs_vendor_material_validation"; //@mitesh@06032026#PQCSConfirmation
     
     public function __construct()
     {
@@ -588,11 +589,12 @@ class SiteFunction extends CI_Model
         //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
         $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
+        $csrf_fields = array('csrf_token', 'ci_csrf_token');
         foreach ($data1 as $key => $value):
-            if ($key == "csrf_token") {
+            if (in_array($key, $csrf_fields, true)) {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)):
+            if (!in_array($key, $exclude_fields) && is_string($value)):
                 if ($value !== NULL): //@kiran@11082023
                     $value = trim(strip_tags($value));
                 endif;
@@ -612,17 +614,18 @@ class SiteFunction extends CI_Model
         }
         return $this->db->insert_id();
     }
-
+    
     public function updateData($table, $id_field_name, $id, $data1)
     {
         //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
         $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
+        $csrf_fields = array('csrf_token', 'ci_csrf_token');
         foreach ($data1 as $key => $value):
-            if ($key == "csrf_token") {
+            if (in_array($key, $csrf_fields, true)) {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)):
+            if (!in_array($key, $exclude_fields) && is_string($value)):
                 if ($value !== NULL): //@kiran@11082023
                     $value = trim(strip_tags($value));
                 endif;
@@ -699,7 +702,12 @@ class SiteFunction extends CI_Model
     public function checkValueAlreadyExits($table, $fieldname, $id, $fieldname2, $id2)
     {
         $tablename = 'table_' . $table;
-        $this->db->where($fieldname, $id);
+        if (($table === 'companies' || $table === 'table_companies') && $fieldname === 'company_name') {
+            $normalized_name = strtolower(trim(preg_replace('/\s+/', ' ', (string)$id)));
+            $this->db->where("LOWER(TRIM(REGEXP_REPLACE(company_name, '[[:space:]]+', ' '))) = " . $this->db->escape($normalized_name), NULL, FALSE);
+        } else {
+            $this->db->where($fieldname, $id);
+        }
         if ($fieldname2 != null && $id2 != null) {
             $this->db->where($fieldname2 . "!=", $id2);
         }
@@ -777,6 +785,23 @@ class SiteFunction extends CI_Model
         }
         return $result;
     }
+
+    //@kiran@22082026#passwordHashMigration
+    public function hashPassword($plainPassword)
+    {
+        return password_hash($plainPassword, PASSWORD_BCRYPT);
+    }
+
+    public function verifyPassword($plainPassword, $hash)
+    {
+        return password_verify($plainPassword, $hash);
+    }
+
+    public function isBcryptHash($value)
+    {
+        return is_string($value) && preg_match('/^\$2[aby]\$/', $value) === 1;
+    }
+    //@kiran@22082026#passwordHashMigration
 
     public function getRoleList()
     {
@@ -1001,15 +1026,22 @@ class SiteFunction extends CI_Model
         $initialPath = '/';
         foreach ($splitPath as $paths) {
             $initialPath = $initialPath . $paths . '/';
-            if (!file_exists(FCPATH . $initialPath)) {
-
-                mkdir(FCPATH . $initialPath, 0777);
-                chmod(FCPATH . $initialPath, 0777); //Set Permission
+            $fullPath = FCPATH . $initialPath;
+            if (!file_exists($fullPath)) {
+                if (!@mkdir($fullPath, 0777, true) && !is_dir($fullPath)) {
+                    log_message('error', 'createDirectoryMultiple failed to create directory: ' . $fullPath);
+                    return false;
+                }
+                @chmod($fullPath, 0777); //Set Permission
 
                 $content = "<!DOCTYPE html><html><head>
                     <title>403 Forbidden</title></head>
                 <body><p>Directory access is forbidden.</p></body></html>";
-                $fp = fopen(FCPATH . $initialPath . "/index.html", "wb");
+                $fp = @fopen($fullPath . "index.html", "wb");
+                if ($fp === false) {
+                    log_message('error', 'createDirectoryMultiple failed to create index.html in: ' . $fullPath);
+                    return false;
+                }
                 fwrite($fp, $content);
                 fclose($fp);
             }
@@ -2715,18 +2747,18 @@ class SiteFunction extends CI_Model
     //end@kiran@11022026#tableviewuisession
 
     //@bhavesh-26022026#user_password_history
+    //@kiran@22082026#passwordHashMigration - $data['password'] is now plaintext, compared via password_verify against stored hashes (bcrypt hashes are salted, never string-equal for the same plaintext); $data['oldPassword'] is already a hash (users.password), inserted as-is
     public function verifyPasswordHistory($data)
     {
         $user = $this->db->get_where('users', ['user_id' => $data['user_id']])->row();
         $password = $data['password'];
-        
+
         //Verifying against password history
         $this->db->select('*');
         $this->db->from('user_password_history');
         $this->db->where('user_id', $data['user_id']);
         $this->db->order_by('id', 'desc');
         $this->db->limit(5);
-        //$this->db->where('password', $data['password']);
         $query = $this->db->get();
         $history = $query->result();
 
@@ -2734,7 +2766,7 @@ class SiteFunction extends CI_Model
         {
             foreach($history as $key => $value)
             {
-                if($value->password == $password)
+                if($this->verifyPassword($password, $value->password))
                 {
                     return false;
                 }
@@ -2753,7 +2785,7 @@ class SiteFunction extends CI_Model
         //Store current password into password history table
         $insertData = [
             'user_id' => $data['user_id'],
-            'password' => $password,
+            'password' => $this->hashPassword($password),
             'created_at' => date('Y-m-d H:i:s'),
             'updated_at' => date('Y-m-d H:i:s'),
         ];
@@ -2815,4 +2847,53 @@ class SiteFunction extends CI_Model
         return count($result);
     }
 
+    // @Nilesh@24092026#getLicenseKey build a unique 20 character license key from module id
+    public function getLicenseKey($module_id)
+    {
+        $moduleId = trim((string) $module_id);
+        if ($moduleId === '' || ctype_digit($moduleId) !== true) {
+            return '';
+        }
+        $idBytes = pack('J', (int) $moduleId);
+       
+        $checksum = pack('n', crc32($idBytes) & 0xFFFF);
+      
+        $licenseKey = strtoupper(bin2hex($this->applyLicenseKeyMask($idBytes . $checksum)));
+        return implode('-', str_split($licenseKey, 4));
+    }
+    // @Nilesh@24092026#decryptLicenseKey return the original module id from a license key
+    public function decryptLicenseKey($licenseKey)
+    {
+        $licenseKey = strtoupper(str_replace('-', '', trim((string) $licenseKey)));
+        if (strlen($licenseKey) !== 20 || ctype_xdigit($licenseKey) !== true) {
+            return '';
+        }
+        $bytes = $this->applyLicenseKeyMask(hex2bin($licenseKey));
+        if (strlen($bytes) !== 10) {
+            return '';
+        }
+        $idBytes = substr($bytes, 0, 8);
+        $checksum = substr($bytes, 8, 2);
+        if ($checksum !== pack('n', crc32($idBytes) & 0xFFFF)) {
+            return '';
+        }
+        $unpacked = unpack('Jid', $idBytes);
+        if (!isset($unpacked['id'])) {
+            return '';
+        }
+        return (string) $unpacked['id'];
+    }
+    
+    // @Nilesh@24092026#applyLicenseKeyMask mask and unmask license key bytes
+    private function applyLicenseKeyMask($bytes)
+    {
+        $mask = 'DFOSLICKEY2026';
+        $length = strlen($bytes);
+        $masked = '';
+        for ($i = 0; $i < $length; $i++) {
+            $masked .= chr(ord($bytes[$i]) ^ ord($mask[$i % strlen($mask)]));
+        }
+        return $masked;
+    }
+    // end @Nilesh@24092026#license-key
 }

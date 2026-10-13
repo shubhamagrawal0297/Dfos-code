@@ -12,7 +12,7 @@
 	}
 </style>
 <form id="submit_map" action="<?= site_url('admin/data_model/DataModelController/dataModelUserMapStore'); ?>" method="post">
-	<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+	<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	<input type="hidden" name="tag_id" value="<?= $tag_id; ?>">
 	<div class="m-portlet__body">
 		

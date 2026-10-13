@@ -37,7 +37,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
         <div class="m-portlet__body">
             <!--begin::Form-->
             <form class="m-form m-form--fit m-form--label-align-right" id="location_csv_form" method="post" action="<?= site_url(); ?>admin/resource/tag/csv/store" enctype="multipart/form-data">
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <div class="m-portlet__body">
                     <div class="row">
                         <div class="col-md-6">

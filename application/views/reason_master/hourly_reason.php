@@ -21,7 +21,7 @@
     }
 </style>
 <form action="<?=site_url('admin/reason_master/ReasonMasterController/upTimeRejectionReason');?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="reason_date" value="<?=$reason_date;?>">
     <input type="hidden" name="filter_date" value="<?=$filter_date;?>">
     <input type="hidden" name="reason_hour" value="<?=$reason_hour;?>">

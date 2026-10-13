@@ -16,6 +16,72 @@
     .datepicker {
         z-index: 10001 !important; /* Ensure it's above the modal (z-index of Bootstrap modal is 1050) */
     }
+    /* @kiran@24072026#mobileOtpLogin - Country code + mobile on Digital Twin user form */
+    .dt-mobile-input-row {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .dt-country-code-select {
+        flex: 0 0 110px;
+        width: 110px;
+        min-width: 110px;
+        height: 38px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        padding: 0 28px 0 8px;
+        background: #fff;
+        box-sizing: border-box;
+        appearance: auto;
+        -webkit-appearance: menulist;
+        overflow: visible;
+        text-overflow: clip;
+        white-space: nowrap;
+    }
+    .dt-mobile-input-row .form-control {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .mobile-verified-label-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .mobile-verified-label-icon {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: #16a34a;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+    }
+    .mobile-verified-label-icon svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+    .mobile-verified-input {
+        background-color: #f3f4f6 !important;
+        border-color: #e5e7eb !important;
+        color: #6b7280 !important;
+        cursor: not-allowed;
+        opacity: 1;
+    }
+    .dt-employee-id-row {
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+    }
+    .dt-employee-id-field {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    #userInsertNew label.error {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+    }
 </style>
 
 <div id="validationMessageContainer" class="col-md-12 mt-1"></div>
@@ -36,7 +102,7 @@
                     </label>
                     <!-- add onkeypress #vipin@10Apr2023 -->
                     <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" name="firstname" required="" placeholder="First Name *" onkeypress="return (event.charCode > 64 && 
-        event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)" title="First Name">
+        event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)">
                 </div>
             </div>
             <div class="col-md-4">
@@ -51,19 +117,19 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" title="Email"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
+                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
                 </div>
             </div>
 
             <!-- @maulik@25102024 ## password masking -->
             <!-- @kiran@19032025 - Improvement - Password hide for all the users  -->
-            <?php if(!$user_data || $user_role == 2){?>
+            <?php if(!$user_data){?>
             <div class="col-md-4 mt-1">
                 <div class="form-group">
-                    <label class="form-label">Password <span id="alert">*</span></label>
+                    <label class="form-label">Temporary Password<span id="alert">&nbsp;*</span></label>
                     <!-- @maulik@25102024 ## password masking -->
                     <div class="input-group toggle-password" id="show_hide_password">
-                        <input class="form-control m-input" type="password" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" title="Password">
+                        <input class="form-control m-input" type="password" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" required>
                         <div class="input-group-addon">
                             <a href=""><i class="fa fa-eye-slash" aria-hidden="true"></i></a>
                         </div>
@@ -82,10 +148,39 @@
             
             <div class="col-md-4 mt-1">
                 <div class="form-group">
-                    <label class="form-label">Mobile No</label>
-                    <input id="mobile_number" class="form-control m-input" type="number" value="<?= $user_data->mobile_number ?? ''; ?>" name="mobile_number" placeholder="Mobile number" oninput="validateMobileNumber1()" title="Mobile No">
-                    <small><span><strong>&nbsp;(Note : </strong>Please do not enter prefix country code.)</span></small>
-                    <div id="mobileNumberError1" class="error"></div>
+                    <label class="form-label mobile-verified-label-wrap">
+                        Mobile No
+                        <?php if (!empty($is_mobile_verified)): ?>
+                            <span class="mobile-verified-label-icon" title="Verified via mobile OTP login">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                </svg>
+                                Verified
+                            </span>
+                        <?php endif; ?>
+                    </label>
+                    <?php
+                        $dtCountryCode = !empty($user_data->country_code) ? $user_data->country_code : '';
+                        $isMobileVerified = !empty($is_mobile_verified);
+                    ?>
+                    <?php if ($isMobileVerified): ?>
+                        <input type="hidden" name="country_code" value="<?= htmlspecialchars($dtCountryCode !== '' ? $dtCountryCode : '+91', ENT_QUOTES, 'UTF-8'); ?>">
+                        <input type="hidden" name="mobile_number" value="<?= htmlspecialchars($user_data->mobile_number ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                        <input
+                            class="form-control m-input mobile-verified-input"
+                            type="text"
+                            value="<?= htmlspecialchars($masked_mobile ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                            readonly
+                            disabled
+                            title="Verified mobile number">
+                    <?php else: ?>
+                        <div class="dt-mobile-input-row">
+                            <select class="dt-country-code-select" id="dt-country-code" name="country_code" aria-label="Country code" title="Country code" disabled>
+                            </select>
+                            <input id="mobile_number" class="form-control m-input" type="tel" value="<?= htmlspecialchars($user_data->mobile_number ?? '', ENT_QUOTES, 'UTF-8'); ?>" name="mobile_number" placeholder="Mobile number" inputmode="numeric" maxlength="15" oninput="validateMobileNumber1()" title="Mobile No">
+                        </div>
+                        <div id="mobileNumberError1" class="error"></div>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="col-md-4 mt-1">
@@ -148,7 +243,7 @@
             <div class="col-md-8 mt-1">
                 <div class="form-group">
                     <label class="form-label" style="width:100%;">Employee ID <span id="alert">*</span><small>(No prefix needed in employee ID field.)</small></label>
-                    <div style="display:flex;width: 100%;">
+                    <div class="dt-employee-id-row">
                         <!-- @maulik@23-07-2024 add condition of emp id prefix -->
                         <?php if ($emp_id_prefix) : ?> 
                             <input type="text" class="form-control col-3 mr-3" name="emp_id_prefix" id="emp_id_prefix" value="<?= $emp_id_prefix; ?>" placeholder="Employee Prefix" readonly>
@@ -160,7 +255,9 @@
                         }
                         ?>
                         <!-- end@maulik -->
-                        <input class="form-control m-input" type="text" value="<?= $employee_id_new ?? ''; ?>" name="employee_id" placeholder="Employee Id *" required title="Employee ID" >
+                        <div class="dt-employee-id-field">
+                            <input class="form-control m-input" type="text" value="<?= $employee_id_new ?? ''; ?>" name="employee_id" placeholder="Employee Id *" required>
+                        </div>
                     </div>
                     <!-- @kiran@21042025 -->
                     <?php if($user_data->employee_id):?>
@@ -188,7 +285,7 @@
                 <div class="form-group">
                     <label>User modules</label>
                     <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" id="user_modules_create" multiple>
-                        <option value="">Select Module</option>
+                        <option value="" disabled>Select Module</option>
                         <?php $selected_modules = $user_data->user_modules ?? array(); ?>
                         <?php foreach ($module_list as $module) : ?>
                             <option value="<?= $module->module_id; ?>" <?=(is_array($selected_modules) && in_array($module->module_id, $selected_modules)) ? 'selected' : ''; ?>><?= $module->module_name; ?></option>
@@ -214,7 +311,8 @@
                     <input class="checkbox" type="checkbox" name="special_access[can_access_data_api]" value="1" <?= (isset($special_access['can_access_data_api']) && $special_access['can_access_data_api'] == 1) ? 'checked' : '' ?>> Can Access Data API Builder<br>
                     <input class="checkbox" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access BOT API Builder<br>
                     <input class="checkbox" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model<br>
-                    <input class="checkbox" type="checkbox" name="special_access[can_access_dfos_chat_ai]" value="1" <?= (isset($special_access['can_access_dfos_chat_ai']) && $special_access['can_access_dfos_chat_ai'] == 1) ? 'checked' : '' ?>> Can Access Df-OS Chat AI<br>
+                    <!-- <input class="checkbox" type="checkbox" name="special_access[can_access_dfos_chat_ai]" value="1" <?= (isset($special_access['can_access_dfos_chat_ai']) && $special_access['can_access_dfos_chat_ai'] == 1) ? 'checked' : '' ?>> Can Access Df-OS Chat AI<br> -->
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_manage_supervisor_jobs]" value="1" <?= (isset($special_access['can_access_manage_supervisor_jobs']) && $special_access['can_access_manage_supervisor_jobs'] == 1) ? 'checked' : '' ?>> Can Access Manage Supervisor Jobs<br>
                 </div> 
             </div>
             <?php
@@ -265,7 +363,7 @@
                         $('#sample_1').DataTable().ajax.reload(null, false);
                         $('#userAddEditView').modal('hide');
                     } else {
-                        let errorHtml = `<p class="error">* ${response.error}</p>`;
+                        let errorHtml = `<p class="error">* ${response.error ? response.error : 'Something went wrong'}</p>`;
                         $('#validationMessageContainer').html(errorHtml);
                     }
 
@@ -284,14 +382,26 @@
     function validateMobileNumber1() {
         var mobileNumberInput = document.getElementById('mobile_number');
         var mobileNumberError = document.getElementById('mobileNumberError1');
+        var countryCodeSelect = document.getElementById('dt-country-code');
+        if (!mobileNumberInput || !mobileNumberError) {
+            return;
+        }
 
-        var mobileNumber = mobileNumberInput.value.trim(); // Remove leading/trailing spaces
+        mobileNumberInput.value = mobileNumberInput.value.replace(/\D/g, '');
+        var mobileNumber = mobileNumberInput.value.trim();
+        var countryCode = countryCodeSelect ? countryCodeSelect.value : '+91';
 
-        // checking number length and also checking it should be numeric only
-        if ((mobileNumber.length === 10 && /^\d+$/.test(mobileNumber)) || (mobileNumber.length === 0)) {
+        if (mobileNumber.length === 0) {
             mobileNumberError.textContent = '';
+            return;
+        }
+
+        if (countryCode === '+91') {
+            mobileNumberError.textContent = (mobileNumber.length === 10) ? '' : 'Please enter a valid 10-digit mobile number';
+        } else if (mobileNumber.length < 6 || mobileNumber.length > 15) {
+            mobileNumberError.textContent = 'Please enter a valid mobile number';
         } else {
-            mobileNumberError.textContent = 'Please enter a valid 10-digit mobile number';
+            mobileNumberError.textContent = '';
         }
     }
 
@@ -305,6 +415,72 @@
             mobileNumberError.textContent = 'Please enter a valid 10-digit mobile number';
         }
     }
+
+    //@kiran@24072026#mobileOtpLogin - Load country codes for Digital Twin user mobile field
+    (function () {
+        var isMobileVerified = <?= !empty($is_mobile_verified) ? 'true' : 'false'; ?>;
+        if (isMobileVerified) {
+            return;
+        }
+
+        var selectEl = document.getElementById('dt-country-code');
+        var mobileInput = document.getElementById('mobile_number');
+        if (!selectEl) {
+            return;
+        }
+
+        var selectedValue = <?= json_encode(!empty($user_data->country_code) ? $user_data->country_code : ''); ?>;
+
+        function applyMaxLength(code) {
+            if (!mobileInput) {
+                return;
+            }
+            mobileInput.maxLength = (code === '+91') ? 10 : 15;
+            mobileInput.placeholder = (code === '+91') ? '10-digit mobile number' : 'Mobile number';
+            validateMobileNumber1();
+        }
+
+        applyMaxLength(selectEl.value || selectedValue);
+        selectEl.addEventListener('change', function () {
+            applyMaxLength(selectEl.value);
+        });
+
+        //@kiran@27072026#mobileOtpLogin - Country listing only from country-codes API
+        var siteUrl = <?= json_encode(site_url()); ?>;
+        fetch(siteUrl + 'api/v1/auth/otp/country-codes', {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        })
+            .then(function (res) { return res.json(); })
+            .then(function (payload) {
+                if (!payload || payload.status !== 'success' || !payload.Root || !payload.Root.country_codes) {
+                    selectEl.disabled = true;
+                    return;
+                }
+                var codes = payload.Root.country_codes;
+                var apiDefault = payload.Root.default || '';
+                var keep = selectedValue || apiDefault;
+                var keepExists = codes.some(function (item) { return item.code === keep; });
+                if (!keepExists) {
+                    keep = apiDefault || (codes[0] ? codes[0].code : '');
+                }
+                selectEl.innerHTML = '';
+                codes.forEach(function (item) {
+                    var opt = document.createElement('option');
+                    opt.value = item.code;
+                    opt.textContent = item.label || item.code;
+                    if (item.code === keep) {
+                        opt.selected = true;
+                    }
+                    selectEl.appendChild(opt);
+                });
+                selectEl.disabled = codes.length === 0;
+                applyMaxLength(selectEl.value);
+            })
+            .catch(function () {
+                selectEl.disabled = true;
+            });
+    })();
 </script>
 
 <!-- @maulik@25102024 ## password masking -->
@@ -345,8 +521,10 @@
     $("#checkAllModules_create").click(function() {
         var isChecked = $(this).prop('checked');
         if (isChecked) {
-            // Select all modules when "Select All" is checked
-            $("#user_modules_create > option").prop("selected", "selected");
+            // Select real modules only. Skip the empty placeholder option.
+            $("#user_modules_create > option").each(function() {
+                $(this).prop("selected", $(this).val() !== "");
+            });
         } else {
             if (initiallySelectedModules.length === 0) {
                 // If initiallySelectedModules is empty, unselect everything

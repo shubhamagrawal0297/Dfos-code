@@ -204,12 +204,138 @@
 
 <script type="text/javascript">
 	var site_url = "<?= site_url(); ?>";
+
+	//@bhavesh@19032026#newvapt2026 - CSRF token for ajax requests
+	// Robust Universal CSRF Token Injection
+	(function() {
+		// var csrfName = '<?= $this->security->get_csrf_token_name(); ?>';
+		// var csrfCookieName = '<?= $this->config->item("csrf_cookie_name"); ?>';
+
+		var csrfName = '<?= $this->config->item("csrf_token_name"); ?>';
+		var csrfCookieName = '<?= $this->config->item("csrf_cookie_name"); ?>';
+		
+		function getCsrfHash() {
+			var match = document.cookie.match(new RegExp('(^|;\\s*)' + csrfCookieName + '=([^;]+)'));
+			if (match) {
+				return decodeURIComponent(match[2]);
+			}
+			var meta = document.querySelector('meta[name="csrf-token"]');
+			if (meta && meta.getAttribute('content')) {
+				return meta.getAttribute('content');
+			}
+			return '<?= $this->security->get_csrf_hash(); ?>';
+		}
+
+		function applyCsrfToPostData(data, hash) {
+			if (typeof FormData !== 'undefined' && data instanceof FormData) {
+				if (typeof data.delete === 'function') {
+					data.delete(csrfName);
+				}
+				data.append(csrfName, hash);
+				return data;
+			}
+
+			if (Array.isArray(data)) {
+				data = data.filter(function(item) {
+					return item.name !== csrfName;
+				});
+				data.push({name: csrfName, value: hash});
+				return data;
+			}
+
+			if (typeof data === 'string') {
+				var parts = data ? data.split('&') : [];
+				var encodedName = encodeURIComponent(csrfName) + '=';
+				parts = parts.filter(function(part) {
+					return part.indexOf(csrfName + '=') !== 0 && part.indexOf(encodedName) !== 0;
+				});
+				parts.push(encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash));
+				return parts.join('&');
+			}
+
+			if (typeof data === 'object' && data !== null) {
+				data[csrfName] = hash;
+			}
+
+			return data;
+		}
+
+		window.getCsrfHash = getCsrfHash;
+		window.applyCsrfToPostData = applyCsrfToPostData;
+
+		console.log("[CSRF] Protector Loaded at: " + new Date().toLocaleTimeString());
+
+		// Hook Fetch API (Catches native modern calls)
+		var originalFetch = window.fetch;
+		window.fetch = function() {
+			var args = Array.from(arguments);
+			var init = args[1];
+			if (init && init.method && init.method.toUpperCase() === 'POST') {
+				var hash = getCsrfHash();
+				if (init.body instanceof FormData) {
+					init.body = applyCsrfToPostData(init.body, hash);
+				} else if (typeof init.body === 'string') {
+					try {
+						var obj = JSON.parse(init.body);
+						obj[csrfName] = hash;
+						init.body = JSON.stringify(obj);
+					} catch (e) {
+						init.body = applyCsrfToPostData(init.body, hash);
+					}
+				}
+			}
+			return originalFetch.apply(this, args);
+		};
+
+		// 3. Hook XMLHttpRequest (Direct XHR)
+		var originalSend = XMLHttpRequest.prototype.send;
+		XMLHttpRequest.prototype.send = function(body) {
+			// This is just a placeholder to ensure XHR starts being tracked
+			return originalSend.apply(this, arguments);
+		};
+	})();
+	//@bhavesh@19032026#newvapt2026 - End
 </script>
 
 <!--begin::Base Scripts -->
 <script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
 <!--end::Base Scripts -->
+<script type="text/javascript">
+	// Hook jQuery AJAX after vendors.bundle.js loads jQuery
+	if (typeof jQuery !== 'undefined' && typeof window.applyCsrfToPostData === 'function' && typeof window.getCsrfHash === 'function') {
+		var csrfName = '<?= $this->config->item("csrf_token_name"); ?>';
+		jQuery.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+			var method = (options.type || options.method || '').toLowerCase();
+			if (method === 'post' && typeof options.data !== 'function') {
+				var hash = window.getCsrfHash();
+				if (options.data === undefined || options.data === null) {
+					options.data = encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash);
+				} else {
+					options.data = window.applyCsrfToPostData(options.data, hash);
+				}
+			}
+		});
+		jQuery(document).on('submit', 'form', function () {
+			var $form = jQuery(this);
+			var method = ($form.attr('method') || 'get').toLowerCase();
+			if (method !== 'post' || typeof window.getCsrfHash !== 'function') {
+				return;
+			}
+			var hash = window.getCsrfHash();
+			var $existing = $form.find('input[name="' + csrfName + '"]');
+			if ($existing.length) {
+				$existing.val(hash);
+				return;
+			}
+			jQuery('<input>', {
+				type: 'hidden',
+				name: csrfName,
+				value: hash
+			}).appendTo($form);
+		});
+	}
+</script>
 <!--begin::Page Snippets -->
 <script src="<?= site_url(); ?>assets/app/js/dashboard.js" type="text/javascript"></script>
 <!--end::Page Snippets -->
@@ -268,6 +394,46 @@
 	}
 </style>
 <script type="text/javascript">
+	function sidebarQueryHas(search, key) {
+		return new RegExp('(?:^|[?&])' + key + '=').test(search);
+	}
+
+	function markSidebarMenuActive(selector) {
+		var $link = $(selector).find('a.m-menu__link').first();
+		if (!$link.length || $link.hasClass('m-menu__item--active')) {
+			return;
+		}
+		$link.addClass('m-menu__item--active');
+		var img = $link.find('img');
+		var src = img.attr('src');
+		if (!src || src.indexOf('/new/') === -1) {
+			return;
+		}
+		img.attr('data-original-src', src);
+		img.attr('src', src.replace('/new/', '/new_white/'));
+	}
+
+	function highlightActivityDraftSidebar() {
+		var path = window.location.pathname;
+		var search = window.location.search || '';
+		var isDraftList = /(?:^|[?&])is_draft=1(?:&|$)/.test(search) && path.indexOf('/formviaform/main/auditedforms') !== -1;
+		var isDraftSection = path.indexOf('/formviaform/main/draft/section/list/') !== -1;
+		var isDraftForm = path.indexOf('/formviaform/main/formfields/') !== -1 && /(?:^|[?&])is_draft_audit=1(?:&|$)/.test(search);
+		if (isDraftList || isDraftSection || isDraftForm) {
+			markSidebarMenuActive('.fvfdraft-menu');
+			return;
+		}
+		if (sidebarQueryHas(search, 'is_screen') || sidebarQueryHas(search, 'redirect') || sidebarQueryHas(search, 'screentype')) {
+			return;
+		}
+		var isActivityList = path.indexOf('/formviaform/main/auditedforms') !== -1;
+		var isActivityDetail = path.indexOf('/formviaform/main/auditedform/list/detail/') !== -1
+			|| path.indexOf('/formviaform/main/auditedform/detail/new/') !== -1;
+		if (isActivityList || isActivityDetail) {
+			markSidebarMenuActive('.fvfactivity-menu');
+		}
+	}
+
 	$(function() {
 
 		//@kiran@18082025#sidebardesign - Change the image source on hover for sidebar menu items (excluding submenus)
@@ -322,6 +488,7 @@
 				$(this).closest("li").addClass("m-menu__item--active");
 			}
 		});
+		highlightActivityDraftSidebar();
 
 		// Start@mitesh@22042024#scoring_in_hidden_question
 		$(".number-input").keypress(function (e)
@@ -409,12 +576,12 @@
         e.preventDefault(); // Prevent immediate toggle
         var $this = $(this);
         var status_state = e.target.checked;
-		var theme = 1; // Default theme value
-        if(status_state == true) {
-			theme = 2; // Set theme to 2 if checkbox is checked
-            var redirection_url = site_url + 'admin/dashboard/new';
-        } else {
-            var redirection_url = site_url + 'admin/dashboard';
+		//@mitesh@19092026#ForceThemeType2 - theme_type must stay 2; do not write old UI (1)
+		var theme = 2;
+		var redirection_url = site_url + 'admin/dashboard/new';
+		if(status_state != true) {
+			// Keep checkbox reflecting new UI requirement
+			$this.prop('checked', true);
         }
 
 		$.ajax({
@@ -716,3 +883,21 @@
 	})();
 </script>
 <!-- end -->
+<?php
+//@mitesh@31082026#Announcements
+$sessionUser = $this->session->userdata("is_user_logged_in");
+$isLoggedIn = is_array($sessionUser) && !empty($sessionUser['USER_ID']);
+$isAnnouncementAdminPage = strpos((string) uri_string(), 'admin/settings/announcements') !== false;
+if ($isLoggedIn) {
+    $this->load->view('layout/announcement_popup', [
+        'ann_auto_popup' => !$isAnnouncementAdminPage,
+        'ann_module_popup_id' => function_exists('consume_module_announcement_popup') ? consume_module_announcement_popup() : 0,
+    ]);
+}
+//@Nilesh@11092026## - user acknowledgement popup from status/update APIs, no hook
+$isAckAdminPage = strpos((string) uri_string(), 'admin/user/acknowledgement') !== false;
+$isSuperAdmin = is_array($sessionUser) && (int) $sessionUser['USER_ROLE'] === 1;
+if ($isLoggedIn && !$isAckAdminPage && !$isSuperAdmin) {
+    $this->load->view('layout/user_acknowledgement_popup');
+}
+?>

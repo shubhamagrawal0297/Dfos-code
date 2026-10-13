@@ -107,6 +107,108 @@ $this->load->view("layout/header");
     .controls_btn .btn {
         padding: 16px 0px 0px;
     }
+    .license-key-tile .license-key-icon {
+        display: inline-block;
+        padding-top: 16px;
+        line-height: 0;
+    }
+    .license-key-tile .license-key-icon svg {
+        width: 40px;
+        height: 40px;
+        display: inline-block;
+    }
+    .license-key-tile .license-key-mask {
+        margin: 6px 0 0;
+        color: #74777b;
+        font-size: 11px;
+        line-height: 1.3;
+        letter-spacing: 0.2px;
+        word-break: break-all;
+    }
+    .license-key-tile .license-key-view-more,
+    .license-key-tile .license-key-view-more:hover,
+    .license-key-tile .license-key-view-more:focus,
+    .license-key-tile .license-key-view-more:active {
+        appearance: none;
+        -webkit-appearance: none;
+        background: transparent !important;
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+        padding: 4px 0 0;
+        margin-top: 2px;
+        color: #5867dd !important;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    .license-key-tile .license-key-view-more:hover {
+        text-decoration: underline;
+    }
+    #licenseKeyViewModal .modal-dialog {
+        max-width: 460px;
+        width: calc(100% - 32px);
+        margin: 1.75rem auto;
+    }
+    #licenseKeyViewModal .modal-content {
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+    }
+    #licenseKeyViewModal .modal-header {
+        align-items: center;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 16px 20px;
+    }
+    #licenseKeyViewModal .modal-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #2f3036;
+    }
+    #licenseKeyViewModal .modal-body {
+        padding: 20px;
+    }
+    #licenseKeyViewModal .license-key-copy-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    #licenseKeyViewModal .license-key-full {
+        flex: 1;
+        margin: 0;
+        padding: 14px 16px;
+        background: #f6f7fb;
+        border: 1px solid #e6e8f0;
+        border-radius: 8px;
+        color: #2f3036;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        text-align: center;
+        word-break: break-all;
+    }
+    #licenseKeyViewModal .license-key-copy-btn {
+        flex: 0 0 auto;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border: 1px solid #e6e8f0;
+        border-radius: 8px;
+        background: #fff;
+        color: #5867dd;
+        cursor: pointer;
+        line-height: 0;
+    }
+    #licenseKeyViewModal .license-key-copy-btn:hover {
+        background: #f6f7fb;
+    }
+    #licenseKeyViewModal .license-key-copy-btn.is-copied {
+        color: #0abb87;
+        border-color: #b7ebc6;
+        background: #f3fbf6;
+    }
     .controls_btn span.m-switch {
         padding-top: 20px;
     }
@@ -265,7 +367,7 @@ $this->load->view("layout/header");
                                 <div class="col-md-2 controls_btn">
                                     <!-- 'delete' -->
                                     <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" class="delete-form">
-                                        <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                         <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
                                         <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">
                                             <img src="<?= $base_url ?>assets/image_used/module_control/trash.png" style="height: 40px; width: 40px;" alt="Delete Icon" />
@@ -589,6 +691,36 @@ $this->load->view("layout/header");
                                 <a class="btn module_status_type" rel="<?= $module_id ?>" title="Module Status Type Settings"><img src="<?= $base_url ?>assets/image_used/story.svg" style="height: 40px; width: 40px;" alt="no img" />
                                     <h5 class="pt-2">App State(<?= isset($module_data->module_status_type) ? $module_data->module_status_type : '' ?>)</h5>
                                 </a>
+                            </div>
+                            <?php
+                            $LKey = $module_data->license_key ?? '';
+                            if($LKey != ''){
+                                $LKeyParts = explode('-', (string) $LKey);
+                                
+                                $LKeyLastPart = array_pop($LKeyParts);
+                                $LKeyMaskedParts = array();
+                                foreach ($LKeyParts as $LKeyPart) {
+                                    $LKeyMaskedParts[] = '****';
+                                }
+                                if ($LKeyLastPart !== null && $LKeyLastPart !== '') {
+                                    $LKeyMaskedParts[] = $LKeyLastPart;
+                                }
+                                $LKeyMasked = implode('-', $LKeyMaskedParts);
+                            }else{
+                                $LKeyMasked = 'No License Key Found';
+                            }
+                            ?>
+                            <div class="col-md-2 controls_btn license-key-tile">
+                                <span class="license-key-icon" title="License Key">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z" stroke="#45464E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </span>
+                                <h5 class="pt-2"> License Key</h5>
+                                <p class="license-key-mask"><?= htmlspecialchars($LKeyMasked, ENT_QUOTES, 'UTF-8') ?></p>
+                                <?php if ($LKey !== '') : ?>
+                                    <button type="button" class="license-key-view-more" data-toggle="modal" data-target="#licenseKeyViewModal">View More</button>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -983,6 +1115,29 @@ $this->load->view("layout/header");
     </div>
 </div>
 <!-- end  -->
+<div class="modal fade" id="licenseKeyViewModal" tabindex="-1" role="dialog" aria-labelledby="licenseKeyViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="licenseKeyViewModalLabel">License Key</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="license-key-copy-row">
+                    <p class="license-key-full" id="licenseKeyFullText"><?= htmlspecialchars(isset($LKey) ? $LKey : '', ENT_QUOTES, 'UTF-8') ?></p>
+                    <button type="button" class="license-key-copy-btn" id="licenseKeyCopyBtn" title="Copy license key">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
@@ -990,6 +1145,52 @@ $this->load->view("layout/header");
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script type="text/javascript">
+    function copyLicenseKeyToClipboard(licenseKey) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(licenseKey);
+        }
+        return new Promise(function(resolve, reject) {
+            var helper = document.createElement('textarea');
+            helper.value = licenseKey;
+            helper.setAttribute('readonly', 'readonly');
+            helper.style.position = 'fixed';
+            helper.style.left = '-9999px';
+            document.body.appendChild(helper);
+            helper.select();
+            var copied = document.execCommand('copy');
+            document.body.removeChild(helper);
+            if (copied) {
+                resolve();
+                return;
+            }
+            reject();
+        });
+    }
+
+    function markLicenseKeyCopied(button) {
+        button.addClass('is-copied').attr('title', 'Copied');
+        window.setTimeout(function() {
+            button.removeClass('is-copied').attr('title', 'Copy license key');
+        }, 1500);
+    }
+
+    $('#licenseKeyCopyBtn').on('click', function() {
+        var button = $(this);
+        var licenseKey = $.trim($('#licenseKeyFullText').text());
+        if (licenseKey === '') {
+            return;
+        }
+        copyLicenseKeyToClipboard(licenseKey).then(function() {
+            markLicenseKeyCopied(button);
+        }).catch(function() {
+            button.attr('title', 'Copy failed');
+        });
+    });
+
+    $('#licenseKeyViewModal').on('hidden.bs.modal', function() {
+        $('#licenseKeyCopyBtn').removeClass('is-copied').attr('title', 'Copy license key');
+    });
+
     // @Nilesh@09072024##Linked rejection form model 
     $(".module_controls").on("click", ".linkExternalFrom", function() {
         var module_id = $(this).attr("rel");

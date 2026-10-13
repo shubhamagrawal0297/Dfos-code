@@ -49,7 +49,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 
                 <form class="m-form m-form--fit m-form--label-align-right" id="dep_form" method="post" action="<?=site_url();?>admin/department/csv/store" enctype="multipart/form-data">
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <div class="m-portlet__body">
                     		<?php if(isset($department_list_menu) && $department_list_menu !=''){ ?>
@@ -131,7 +131,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" id="dept_form" method="post" action="<?=site_url();?>admin/department/insert">
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <?php if(isset($department_id)) { ?>
                         <input type="hidden" name="department_id" value="<?=$department_id;?>">

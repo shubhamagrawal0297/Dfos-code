@@ -272,7 +272,7 @@ if($user_role == 2){
             </div>
             <div class="modal-body">
                 <form class="m-form m-form--fit" id="site_form" method="post" action="<?=site_url();?>admin/site/insert">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <div class="m-portlet__body">
                         <input type="hidden" name="site_id" value="">
                         <div class="row">
@@ -317,7 +317,7 @@ if($user_role == 2){
             </div>
             <div class="modal-body">
                 <form class="m-form m-form--fit" id="plant_form" method="post" action="<?=site_url();?>admin/plant/insert">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="plant_id" value="">
                     <input type="hidden" name="site_id" value="">
                     <input type="hidden" name="return_url" value="<?=site_url();?>admin/infra/view/new"> <!--//@kiran@13062025-->
@@ -376,7 +376,7 @@ if($user_role == 2){
             </div>
             <div class="modal-body">
                 <form class="m-form m-form--fit" id="dept_form" method="post" action="<?=site_url();?>admin/department/insert">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="site_id" value="">
                     <input type="hidden" name="plant_id" value="">
                     <input type="hidden" name="department_id" value="">
@@ -424,7 +424,7 @@ if($user_role == 2){
             </div>
             <div class="modal-body">
                 <form class="m-form m-form--fit m-form--label-align-right" id="line_form" method="post" action="<?=site_url();?>admin/line/insert">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="line_id" value="">
                     <input type="hidden" name="site_id" value="">
                     <input type="hidden" name="plant_id" value="">

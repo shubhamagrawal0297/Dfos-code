@@ -3,6 +3,9 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
 $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 $is_screen = $this->input->get("is_screen");
+// @Nilesh@260826##-Score, Total and Percentage columns follow checksheet Total Score flag
+$show_score_column = (is_object($question_information) && isset($question_information->is_total_score) && $question_information->is_total_score == 1);
+// @Nilesh@260826##-end
 ?>
 <?php $this->load->view("layout/header"); ?>
 
@@ -61,7 +64,11 @@ $is_screen = $this->input->get("is_screen");
 								<tr>
 									<th class="borderremove"><?= $main_audit->fvf_main_form_name; ?>&nbsp;<?= $main_audit->control_number ? " (" . $main_audit->control_number . ")" : ""; ?></th>
 									<?php if (empty($rp_type) && $rp_type != 'qa_report') : ?>
+										<!-- @Nilesh@260826##-show score column base on checksheet control Total Score flag  -->
+										<?php if ($show_score_column) : ?>
 										<th class="borderremove"></th>
+										<?php endif; ?>
+										<!-- @Nilesh@260826##-end -->
 										<td class="borderremove"></td>
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
@@ -71,8 +78,11 @@ $is_screen = $this->input->get("is_screen");
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
+										<!-- @Nilesh@240926##-spacer cells for Total and Percentage, same Total Score flag as Score -->
+										<?php if ($show_score_column) : ?>
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
+										<?php endif; ?>
 									<?php endif; ?>
 									<th>Area : <?= $area_name; ?> <?= $resource_name ? " <br> Resource : " . $resource_name : ''; ?> <?= $subresource_name ? " <br> Subresource : " . $subresource_name : ''; ?></th>
 									<th><?= $main_audit->audited_by; ?></th>
@@ -87,7 +97,11 @@ $is_screen = $this->input->get("is_screen");
 									<th class="questiontd">Answer Image</th>
 
 									<?php if (empty($rp_type) && $rp_type != 'qa_report') : ?>
+										<!-- @Nilesh@260826##-show score column base on checksheet control Total Score flag  -->
+										<?php if ($show_score_column) : ?>
 										<th class="questiontd">Score</th>
+										<?php endif; ?>
+										<!-- @Nilesh@260826##-end -->
 										<th class="questiontd">Remark</th>
 										<th class="questiontd"><?= $question_information->fvf_main_question_specification_first ? $question_information->fvf_main_question_specification_first : "Specification 1" ?></th>
 										<th class="questiontd"><?= $question_information->fvf_main_question_specification_second ? $question_information->fvf_main_question_specification_second : "Specification 2" ?></th>
@@ -97,8 +111,11 @@ $is_screen = $this->input->get("is_screen");
 										<th class="questiontd">NC marked</th>
 										<th class="questiontd">NC remark</th>
 										<th class="questiontd">Completion Image</th>
+										<!-- @Nilesh@240926##-Total and Percentage follow the same Total Score flag as Score -->
+										<?php if ($show_score_column) : ?>
 										<th class="questiontd">Total</th>
 										<th class="questiontd">Percentage</th>
+										<?php endif; ?>
 									<?php endif; ?>
 								</tr>
 								<?php
@@ -137,6 +154,18 @@ $is_screen = $this->input->get("is_screen");
 										if ($value_q->fvf_main_field_type == 'Radio') :
 											$sum += $value_q->answer_option_value;
 											$score = $value_q->answer_option_value;
+										elseif ($value_q->fvf_main_field_type === 'Scoring' && is_numeric($value_q->answer)) :
+											// @Nilesh@250926##-Scoring answer joins the same section sum as Radio
+											$score = $value_q->answer;
+											$sum += $score;
+										elseif ($value_q->fvf_main_field_type === 'Dropdown' && !empty($value_q->fvf_main_field_option_id)) :
+											$dropdown_option = $this->Sitefunction->fetchData("form_via_form_main_field_options", array("fvf_main_field_option_id" => $value_q->fvf_main_field_option_id), "fvf_main_field_option_value");
+											$dropdown_option = $dropdown_option[0] ?? null;
+											if (is_object($dropdown_option) && is_numeric($dropdown_option->fvf_main_field_option_value)) {
+												// @Nilesh@250926##-Dropdown option value joins the same section sum as Radio
+												$score = $dropdown_option->fvf_main_field_option_value;
+												$sum += $score;
+											}
 										endif;
 
 										//$fvf_max_question_number = $this->FormViaFormReportModel->fvfMainMaxQuestionNumberValue($value_q->fvf_main_field_id);
@@ -192,7 +221,11 @@ $is_screen = $this->input->get("is_screen");
 											</td>
 
 											<?php if (empty($rp_type) && $rp_type != 'qa_report') : ?>
+												<!-- @Nilesh@260826##-show score column base on checksheet control Total Score flag  -->
+												<?php if ($show_score_column) : ?>
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $score; ?></td>
+												<?php endif; ?>
+												<!-- @Nilesh@260826##-end -->
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $value_q->answer_remark; ?></td>
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $question_data->fvf_main_field_info; ?></td>
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $question_data->fvf_main_field_info2; ?></td>
@@ -207,8 +240,11 @@ $is_screen = $this->input->get("is_screen");
 														</strong>
 													<?php } ?>
 												</td>
+												<!-- @Nilesh@240926##-Total and Percentage follow the same Total Score flag as Score -->
+												<?php if ($show_score_column) : ?>
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $fvf_max_question_number; ?></td>
 												<td <?php if ($value_q->is_nc_marked == 1) { ?> class="ncarea" <?php } else { ?> class="" <?php } ?>><?= $percentage; ?></td>
+												<?php endif; ?>
 											<?php endif; ?>
 
 											<!-- Edit model -->
@@ -223,7 +259,7 @@ $is_screen = $this->input->get("is_screen");
 														</div>
 														<div class="modal-body">
 															<form action="<?= site_url(); ?>admin/formviaform/mainaudit/edit/action" method="post">
-																<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+																<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 																<input type="hidden" name="fvf_main_ans_id" value="<?= $value_q->fvf_main_ans_id; ?>">
 																<div class="row">
 																	<div class="col-md-12">
@@ -257,7 +293,7 @@ $is_screen = $this->input->get("is_screen");
 									<?php
 									endforeach;
 									?>
-									<?php if ($main_audit->view_score_form == 0 && $is_screen != 'audit') {
+									<?php if ($main_audit->view_score_form == 0 && $is_screen != 'audit' && $show_score_column) {
 										$total_score += $sum;
 
 										if ($rp_type != 'qa_report') {
@@ -267,7 +303,11 @@ $is_screen = $this->input->get("is_screen");
 												<td class="borderremove"></td>
 												<td class="borderremove"></td>
 												<td class="borderremove"><strong>Total Score : </strong></td>
+												<!-- @Nilesh@260826##-show score column base on checksheet control Total Score flag  -->
+												<?php if ($show_score_column) : ?>
 												<td class="borderremove"><strong><?= $sum; ?></strong></td>
+												<?php endif; ?>
+												<!-- @Nilesh@260826##-end -->
 												<td class="borderremove"></td>
 												<td class="borderremove"></td>
 												<td class="borderremove"></td>
@@ -295,7 +335,11 @@ $is_screen = $this->input->get("is_screen");
 										<td class="borderremove"></td>
 										<td class="borderremove"><strong>Overall Score : </strong></strong></td>
 										<!-- <td class="borderremove">Average Score : <strong><?= number_format($average, 2); ?></strong></td> -->
+										 <!-- @Nilesh@260826##-show score column base on checksheet control Total Score flag  -->
+										<?php if ($show_score_column) : ?>
 										<td class="borderremove"><strong><?= $total_score; ?></td>
+										<?php endif; ?>
+										<!-- @Nilesh@260826##-end -->
 										<td class="borderremove"></td>
 										<td class="borderremove"></td>
 										<td class="borderremove"></td>
@@ -317,8 +361,11 @@ $is_screen = $this->input->get("is_screen");
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
 										<td class="borderremove"></td>
+										<!-- @Nilesh@240926##-spacer cells for Total and Percentage, same Total Score flag as Score -->
+										<?php if ($show_score_column) : ?>
 										<th class="borderremove"></th>
 										<th class="borderremove"></th>
+										<?php endif; ?>
 										<th><?= $value->audited_by; ?></th>
 										<th><?= date("d/m/Y h:i A", strtotime($value->created_at)); ?></th>
 									</tr>
@@ -332,8 +379,11 @@ $is_screen = $this->input->get("is_screen");
 										<th class="questiontd">NC marked</th>
 										<th class="questiontd">NC remark</th>
 										<th class="questiontd">Completion Image</th>
+										<!-- @Nilesh@240926##-Total and Percentage follow the same Total Score flag as Score -->
+										<?php if ($show_score_column) : ?>
 										<th class="questiontd">Total</th>
 										<th class="questiontd">Percentage</th>
+										<?php endif; ?>
 									</tr>
 
 									<?php
@@ -379,8 +429,11 @@ $is_screen = $this->input->get("is_screen");
 													</strong>
 												<?php } ?>
 											</td>
+											<!-- @Nilesh@240926##-Total and Percentage follow the same Total Score flag as Score -->
+											<?php if ($show_score_column) : ?>
 											<td><?= $fvf_max_question_number; ?></td>
 											<td><?= $percentage; ?></td>
+											<?php endif; ?>
 
 											<!-- Sub Edit model -->
 											<div class="modal fade" id="auditsubedit<?= $value_q->fvf_sub_ans_id; ?>" tabindex="-1" role="dialog" aria-hidden="true">
@@ -394,7 +447,7 @@ $is_screen = $this->input->get("is_screen");
 														</div>
 														<div class="modal-body">
 															<form action="<?= site_url(); ?>admin/formviaform/subaudit/edit/action" method="post">
-																<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+																<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 																<input type="hidden" name="fvf_sub_ans_id" value="<?= $value_q->fvf_sub_ans_id; ?>">
 																<div class="row">
 																	<div class="col-md-12">
@@ -463,63 +516,11 @@ $is_screen = $this->input->get("is_screen");
 			],
 			paging: false,
 			// scrollX: true,
+			// @Nilesh@010926##-omit aTargets 15 when Score column is hidden so DataTable init (and export buttons) still run
 			aoColumnDefs: [{
-					bSortable: false,
-					aTargets: [0]
-				},
-				{
-					bSortable: false,
-					aTargets: [1]
-				},
-				{
-					bSortable: false,
-					aTargets: [2]
-				},
-				{
-					bSortable: false,
-					aTargets: [3]
-				},
-				{
-					bSortable: false,
-					aTargets: [4]
-				},
-				{
-					bSortable: false,
-					aTargets: [5]
-				},
-				{
-					bSortable: false,
-					aTargets: [6]
-				},
-				{
-					bSortable: false,
-					aTargets: [7]
-				},
-				{
-					bSortable: false,
-					aTargets: [8]
-				},
-				{
-					bSortable: false,
-					aTargets: [9]
-				},
-				{
-					bSortable: false,
-					aTargets: [10]
-				},
-				{
-					bSortable: false,
-					aTargets: [11]
-				},
-				{
-					bSortable: false,
-					aTargets: [12]
-				},
-				{
-					bSortable: false,
-					aTargets: [15]
-				}
-			]
+				bSortable: false,
+				aTargets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12<?php if ($show_score_column) : ?>, 15<?php endif; ?>]
+			}]
 		});
 	});
 </script>

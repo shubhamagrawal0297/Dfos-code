@@ -27,6 +27,7 @@ $this->load->view("layout/header");
                     <?php $this->load->view("layout/flash_messages"); ?>
                     <div class="reportColumns col-md-12 mt-3">
                         <form method="post" action="<?= site_url(); ?>admin/formviaform/notification/template-store">
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                             <?php if ($edit_data) : ?>
                                 <input type="hidden" name="id" value="<?= $edit_data->id; ?>">

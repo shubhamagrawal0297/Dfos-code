@@ -259,6 +259,9 @@
 
 		.company-div {
 			cursor: pointer;
+			display: block;
+			text-decoration: none;
+			color: inherit;
 		}
 
 		.sc-company-card {
@@ -613,7 +616,7 @@
 
 						$icon = $category_icons[$index % count($category_icons)];
 					?>
-						<div class="company-div" onclick="window.location.href = '<?= site_url(); ?>admin/user/outlook/OutlookLoginController/selectCompanyStore/<?= $company->company_id; ?>/<?= $company->user_id; ?>'">
+						<a class="company-div" href="<?= site_url(); ?>admin/user/outlook/OutlookLoginController/selectCompanyStore/<?= $company->company_id; ?>/<?= $company->user_id; ?>">
 							<div class="sc-company-card">
 								<div class="sc-company-logo-wrap">
 									<img src="<?= $company_logo; ?>" alt="" />
@@ -631,7 +634,7 @@
 									</svg>
 								</span>
 							</div>
-						</div>
+						</a>
 					<?php endforeach; ?>
 				</div>
 			</div>

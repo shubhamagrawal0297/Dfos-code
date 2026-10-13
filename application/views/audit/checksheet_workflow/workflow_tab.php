@@ -251,7 +251,7 @@
                                         </div>
                                         <?php $this->load->view("layout/flash_messages"); ?>
                                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/checksheet/workflow/checksheetlevel/insert">
-                                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                             <input type="hidden" name="checksheet_id" value="<?=$checksheet_id;?>">
 
                                             <div class="m-portlet__body">
@@ -364,7 +364,7 @@
                                             <label class="form-label"><strong>Checksheet Name</strong> : <?=$edit_data->checksheet_name;?></label>
                                         </div>
                                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/checksheet/workflow/insert">
-                                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                             <input type="hidden" name="checksheet_id" value="<?=$checksheet_id;?>">
                                             
                                             <div class="m-portlet__body">
@@ -420,7 +420,7 @@
                                         </div>
                                         <?php $this->load->view("layout/flash_messages"); ?>
                                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/checksheet/reportflow/insert">
-                                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                             <input type="hidden" name="checksheet_id" value="<?=$checksheet_id;?>">
                                             <div class="m-portlet__body">
                                                 <div class="form-group m-form__group row">
@@ -540,7 +540,7 @@
                                         </div>
                                         <?php $this->load->view("layout/flash_messages"); ?>
                                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/checksheet/optionworkflow/insert">
-                                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                             <input type="hidden" name="checksheet_id" value="<?=$checksheet_id;?>">
                                             <div class="m-portlet__body">
                                                 <div class="form-group m-form__group row">
@@ -660,7 +660,7 @@
                                         </div>
                                         <?php $this->load->view("layout/flash_messages"); ?>
                                         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/checksheet/option/color/insert">
-                                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                             <input type="hidden" name="checksheet_id" value="<?=$checksheet_id;?>">
                                             <div class="m-portlet__body">
                                                 <div class="form-group m-form__group row">

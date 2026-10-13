@@ -264,6 +264,7 @@
         border: 1px solid #E5E7EB;
         background: #F9FAFB;
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        cursor: pointer;
     }
     .submission-edit-modal .submission-edit-image-item > .col-md-8,
     .submission-edit-modal .submission-edit-image-item > .float-left.max-w-100,
@@ -605,6 +606,17 @@
         text-transform: uppercase;
         letter-spacing: 0.04em;
     }
+    .submission-edit-modal label.error,
+    .submission-edit-modal .question-ans-options label.error,
+    .submission-edit-modal #showErrMsg.error {
+        font-weight: 400;
+        font-size: 12px;
+        text-transform: none;
+        letter-spacing: normal;
+        color: #DC2626;
+        margin-top: 4px;
+        margin-bottom: 0;
+    }
     .submission-edit-modal .question-ans-options .form-control {
         border-radius: 8px;
         border-color: #D1D5DB;
@@ -633,6 +645,38 @@
         color: #64748B;
         text-transform: uppercase;
         letter-spacing: 0.04em;
+    }
+    .submission-edit-modal .req-star {
+        color: #DC2626;
+        margin-left: 2px;
+        font-weight: 700;
+    }
+    .submission-edit-modal .answer-attachment-preview-wrap {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .submission-edit-modal .delete-saved-attachment-icon {
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff !important;
+        border-radius: 50%;
+        background-color: #ff5268;
+        height: 22px;
+        width: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: none;
+        line-height: 1;
+        vertical-align: middle;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+    .submission-edit-modal .delete-saved-attachment-icon:hover {
+        background-color: #e03b54;
     }
     /* NA / RNC / NC / Not Audited — Submission Edit modal only */
     .submission-edit-modal .submission-edit-new-answer .question-flags-icons {
@@ -909,7 +953,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
         <input type="hidden" name="fvf_main_audit_id" value="<?= $audit_data->fvf_main_audit_id; ?>"> <!--@shraddha@23052024- pass Audit_id with input field-->
         <input type="hidden" name="fvf_section_id" value="<?= $fvf_section_id; ?>"> <!--@shraddha@23052024- pass section-id with input field-->
         <input type="hidden" name="fvf_main_ans_id" value="<?= $audit_data->fvf_main_ans_id; ?>">
-        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
         <input type="hidden" name="answer_image" value="<?= $audit_data->answer_image; ?>">
         <input type="hidden" name="date" id="date_id" value="<?= $audit_data->created_at; ?>">
         <input type="hidden" name="fvf_main_field_option_id" id='fvf_main_field_option_id'
@@ -1040,7 +1084,10 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                                         src="<?= $image ? $image : site_url('assets/app/media/img/no_image1.png') ?>"
                                         alt="<?= $image ? 'Image' : 'No Image Attached' ?>"
                                         width="100"
-                                        id="imagepreview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>">
+                                        id="imagepreview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>"
+                                        title="Click here to preview"
+                                        onclick="showDetails(this.src)"
+                                        style="cursor:pointer;">
                                 </div>
                                 <div class="col-md-8 mt-4 float-left max-w-100 submission-edit-image-controls">
                                     <div class="submission-edit-image-actions">
@@ -1279,7 +1326,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                                 data-is-parent-question="<?= $value_op->is_parent_question ?>"
                                 data-optionid='<?= $value_op->fvf_main_field_option_id ?>'
                                 value="<?= $value_op->fvf_main_field_option_name; ?>"
-                                data-remark-required="<?= $value_op->is_option_remark_required ?>"
+                                data-remark-required="<?= isset($value_op->is_option_remark_required) ? (int) $value_op->is_option_remark_required : 0; ?>"
+                                data-attachment-required="<?= isset($value_op->is_option_attachment_required) ? (int) $value_op->is_option_attachment_required : 0; //@mitesh@11082026#AttachmentAtOptionLevel ?>"
                                 jsonobject='<?= json_encode($value_op); ?>'
                                 rel="<?= $value_op->is_notok_flag; ?>"
                                 data-color-flag="<?= $value_op->is_color_flag; ?>"
@@ -1446,6 +1494,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                                 <input class="img-radio" type="radio" name="answer"
                                     value="<?= $value_op->fvf_main_field_option_name; ?>"
                                     idname="<?= $value_op->fvf_main_field_option_id; ?>" rel="<?= $value_op->is_notok_flag; ?>"
+                                    attachmentcheck="<?= isset($value_op->is_option_attachment_required) ? (int) $value_op->is_option_attachment_required : 0; //@mitesh@11082026#AttachmentAtOptionLevel ?>"
+                                    data-remark-required="<?= isset($value_op->is_option_remark_required) ? (int) $value_op->is_option_remark_required : 0; ?>"
                                     data-rel="<?= $audit_data->workflow_type; ?>" class="img-radio" <?= $checked ?>>
                                 <?php
                                 $a = str_replace('#', '', $value_op->is_color_flag);
@@ -1485,6 +1535,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                                     <?= $checked ?> style="padding-left: 5px;" required
                                     onchange="return changeRadio(this,<?= $audit_data->fvf_main_field_id; ?>,'<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>', '<?= $a ?>','<?= $audit_data->is_answer_remark ?>','<?= $audit_data->is_answer_remark_required ?>','<?= $value_op->is_option_remark_required; ?>' )"
                                     radiovalue="<?= $value_op->fvf_main_field_option_value; ?>"
+                                    data-remark-required="<?= isset($value_op->is_option_remark_required) ? (int) $value_op->is_option_remark_required : 0; ?>"
+                                    attachmentcheck="<?= isset($value_op->is_option_attachment_required) ? (int) $value_op->is_option_attachment_required : 0; //@mitesh@11082026#AttachmentAtOptionLevel ?>"
                                     idname="<?= $value_op->fvf_main_field_option_id; ?>">
                                 <span class="" style=""><?= $value_op->fvf_main_field_option_name; ?></span>
                             </label>
@@ -1503,6 +1555,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                             <input type="checkbox" value="<?= $value_op->fvf_main_field_option_name; ?>"
                                 <?php echo in_array($value_op->fvf_main_field_option_name, explode(',', $audit_data->answer)) ?  "checked" : "";  ?>
                                 style="width: 20px; height: 20px;" class="checkboxquestion" onclick="checkboxchecked(this)"
+                                data-remark-required="<?= isset($value_op->is_option_remark_required) ? (int) $value_op->is_option_remark_required : 0; ?>"
+                                attachmentcheck="<?= isset($value_op->is_option_attachment_required) ? (int) $value_op->is_option_attachment_required : 0; //@mitesh@11082026#AttachmentAtOptionLevel ?>"
                                 idname="<?= $value_op->fvf_main_field_option_id; ?>" required>&nbsp;&nbsp;&nbsp;<strong>
                                 <font><?= $value_op->fvf_main_field_option_name; ?></font>
                             </strong>
@@ -1710,22 +1764,46 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                 </div>
                 <!-- @mitesh@04072024 -->
 
-                <?php $is_answer_remark = 'display:none;';
+                <?php
+                $is_option_remark_required = 0;
+                if (!empty($audit_data->field_options) && in_array($audit_data->fvf_main_field_type, ['Dropdown', 'Radio', 'Checkbox'], true)) {
+                    $selectedRemarkAnswers = $audit_data->fvf_main_field_type === 'Checkbox'
+                        ? array_map('trim', explode(',', (string) $audit_data->answer))
+                        : array(trim((string) $audit_data->answer));
+                    $selectedRemarkOptionIds = array_filter(array_map('trim', explode(',', (string) $audit_data->fvf_main_field_option_id)));
+                    foreach ($audit_data->field_options as $opRemarkCheck) {
+                        $optionName = trim((string) $opRemarkCheck->fvf_main_field_option_name);
+                        $optionId = isset($opRemarkCheck->fvf_main_field_option_id) ? (string) $opRemarkCheck->fvf_main_field_option_id : '';
+                        $nameMatched = in_array($optionName, $selectedRemarkAnswers, true);
+                        $idMatched = $optionId !== '' && in_array($optionId, $selectedRemarkOptionIds, true);
+                        if (!$nameMatched && !$idMatched) {
+                            continue;
+                        }
+                        if (!empty($opRemarkCheck->is_option_remark_required) && (int) $opRemarkCheck->is_option_remark_required === 1) {
+                            $is_option_remark_required = 1;
+                            break;
+                        }
+                    }
+                }
+                $remarkRequired = !empty($audit_data->is_answer_remark_required) || !empty($is_option_remark_required);
+                $is_answer_remark = 'display:none;';
+                $required = '';
                 if ($audit_data->is_answer_remark || $audit_data->answer_remark || $is_option_remark_required) {
                     $is_answer_remark = '';
-                    $required = '';
-                    if ($audit_data->is_answer_remark_required || $is_option_remark_required) {
+                    if ($remarkRequired) {
                         $required = 'required';
                     }
                 }
                 ?>
                 <!-- <br> -->
-                <div id="AnswerRemarkDiv" style="<?= $is_answer_remark ?>" class="mt-2">
+                <div id="AnswerRemarkDiv" style="<?= $is_answer_remark ?>" class="mt-2" data-question-remark="<?= !empty($audit_data->is_answer_remark) ? '1' : '0'; ?>" data-question-remark-required="<?= !empty($audit_data->is_answer_remark_required) ? '1' : '0'; ?>">
                     <!-- @kiran@04072025#feature_answer_remark_label_web -->
-                    <label class="form-label"><?=$audit_data->answer_remark_label ? $audit_data->answer_remark_label : 'Remark';?></label>
+                    <label class="form-label"><?=$audit_data->answer_remark_label ? $audit_data->answer_remark_label : 'Remark';?>
+                        <span class="req-star label_edit_remark_star" title="Remark mandatory"><?= $remarkRequired ? '*' : ''; ?></span>
+                    </label>
                     <!-- end -->
                     <input type="text" name="answer_remark" id="answerRemark"
-                     value="<?php echo $audit_data->answer_remark; ?>" class="form-control" <?= $required ?>>
+                     value="<?php echo $audit_data->answer_remark; ?>" class="form-control<?= $remarkRequired ? ' required' : ''; ?>" data-is-remark-required="<?= $remarkRequired ? '1' : '0'; ?>" <?= $required ?>>
                 </div>
 
                 <?php //if($audit_data->answer_image): 
@@ -1751,7 +1829,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         <?php
                                 }
                         ?>
-                        <img src="<?= $image_url_multi ?>" width="100">
+                        <img src="<?= $image_url_multi ?>" width="100" title="Click here to preview" onclick="showDetails(this.src)" style="cursor:pointer;">
                     </div>
             <?php }
                         } ?>
@@ -1813,24 +1891,52 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
             </p>
         <?php endif; ?>
         <!-- #M01@maulik@01072024 - show attachment in audit edit view -->
-        <?php if ($audit_data->answer_attachment) : ?>
-            <?php //@Nilesh@31072026#DynamicRenamingAttachmentLabel
-            $attachmentLabel = !empty($audit_data->attachment_label) ? $audit_data->attachment_label : 'Attachment';
-            ?>
-            <p class="mt-4" style="word-break: break-all;display: <?= $audit_data->enable_attachment ? 'block' : 'none'; ?>;"><strong><?= $attachmentLabel ?> : </strong>
-                <a href="<?= $audit_data->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
+        <?php
+        //@mitesh@11082026#AttachmentAtOptionLevel - Also show attachment when any Dropdown/Radio/Checkbox option has is_option_attachment_required
+        $hasOptionAttachmentRequired = false;
+        if (!empty($audit_data->field_options) && in_array($audit_data->fvf_main_field_type, ['Dropdown', 'Radio', 'Checkbox'], true)) {
+            foreach ($audit_data->field_options as $opCheck) {
+                if (!empty($opCheck->is_option_attachment_required) && (int) $opCheck->is_option_attachment_required === 1) {
+                    $hasOptionAttachmentRequired = true;
+                    break;
+                }
+            }
+        }
+        $showEditAttachmentBlock = !empty($audit_data->enable_attachment) || $hasOptionAttachmentRequired || !empty($audit_data->answer_attachment);
+        $attachmentLabel = !empty($audit_data->attachment_label) ? $audit_data->attachment_label : 'Attachment';
+        $editEnableAttachmentVal = isset($audit_data->enable_attachment) ? (int) $audit_data->enable_attachment : 0;
+        $editAttachmentInitialDisplay = ($editEnableAttachmentVal > 0) ? 'block' : 'none';
+        if ($hasOptionAttachmentRequired && $editEnableAttachmentVal <= 0) {
+            // Option-level only: hide by default; JS shows when a required option is selected / already selected
+            $editAttachmentInitialDisplay = 'none';
+        }
+        if ($showEditAttachmentBlock) :
+        ?>
+            <?php if (!empty($audit_data->answer_attachment_fileurl)) : ?>
+            <p class="mt-4 answer-attachment-preview-wrap" id="AnswerAttachmentPreview<?= $audit_data->fvf_main_ans_id; ?>" style="word-break: break-all;display: <?= $editAttachmentInitialDisplay ?>;"><strong><?= htmlspecialchars($attachmentLabel, ENT_QUOTES, 'UTF-8'); ?> : </strong>
+                <a href="<?= $audit_data->answer_attachment_fileurl; ?>" target="_blank" id="preview_ans_attachment_edit_<?= $audit_data->fvf_main_ans_id; ?>">View Attachment</a>
+                <button type="button"
+                    class="delete-saved-attachment-icon"
+                    title="Remove attachment"
+                    onclick="deleteSavedAttachmentEdit(this, '<?= $audit_data->fvf_main_ans_id; ?>')">&times;</button>
             </p>
+            <?php endif; ?>
             <!-- @maulik@21062024 -->
-            <div id="AnswerAttachmentDiv<?= $audit_data->fvf_main_ans_id; ?>" class="mt-2" style="display: <?= $audit_data->enable_attachment ? 'block' : 'none'; ?>;">
-                <!-- <label class="form-label">Attachment</label> -->
+            <div id="AnswerAttachmentDiv<?= $audit_data->fvf_main_ans_id; ?>"
+                 class="mt-2 option-level-attachment-div"
+                 data-attachment-label="<?= htmlspecialchars($attachmentLabel, ENT_QUOTES, 'UTF-8'); ?>"
+                 data-enable-attachment="<?= $editEnableAttachmentVal; ?>"
+                 data-option-attachment="<?= $hasOptionAttachmentRequired ? 1 : 0; ?>"
+                 style="display: <?= $editAttachmentInitialDisplay ?>;">
                 <div id="AnswerAttachmentFieldDiv<?= $audit_data->fvf_main_ans_id; ?>">
-                    <input type="hidden" value="<?= $audit_data->answer_attachment ?>" name="answer_attachment" id="audit_temp_file_id<?= $audit_data->fvf_main_ans_id; ?>">
-                    <input type="file" id="answer_image<?= $audit_data->fvf_main_ans_id; ?>" name="answer_image" onchange="readEnableAttachmentFileUploadQues(this,'<?= $audit_data->fvf_main_ans_id; ?>')" class="form-control" <?= ($audit_data->enable_attachment == 1) ? '' : '' ?> />
+                    <label class="form-label font-weight-bold"><?= htmlspecialchars($attachmentLabel, ENT_QUOTES, 'UTF-8'); ?>
+                        <span class="req-star label_edit_attachment_<?= $audit_data->fvf_main_ans_id; ?>" title="<?= htmlspecialchars($attachmentLabel, ENT_QUOTES, 'UTF-8'); ?> mandatory"><?= ($editEnableAttachmentVal === 1 && empty($audit_data->answer_attachment)) ? '*' : ''; ?></span>
+                    </label>
+                    <input type="hidden" value="<?= htmlspecialchars((string) ($audit_data->answer_attachment ?? ''), ENT_QUOTES, 'UTF-8'); ?>" name="answer_attachment" id="audit_temp_file_id<?= $audit_data->fvf_main_ans_id; ?>">
+                    <input type="file" id="answer_image<?= $audit_data->fvf_main_ans_id; ?>" name="answer_image" onchange="readEnableAttachmentFileUploadQues(this,'<?= $audit_data->fvf_main_ans_id; ?>')" class="form-control" data-is-attachment-required="<?= ($editEnableAttachmentVal === 1) ? '1' : '0'; ?>" <?= ($editEnableAttachmentVal === 1 && empty($audit_data->answer_attachment)) ? 'required' : ''; ?> />
                     <!-- #M01@maulik@01072024 - show error msg for invalid file -->
                     <p style="margin-top: 5px;color:red;"><span id="error_msg<?= $audit_data->fvf_main_ans_id; ?>"></span></p>
                 </div>
-                <!-- <button type="button" class="btn btn-primary mt-2" onclick="cloneNumberValue(<?= $value->fvf_main_field_id; ?>)">Add
-                            new</button> -->
             </div>
             <!-- end -->
         <?php endif; ?>
@@ -2009,9 +2115,89 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                 //End@kiran
 
             }
+
+            if (!blockEditSubmitIfInvalid(event)) {
+                return false;
+            }
         }
         // return false;
     }); //end
+
+    $("#submitQuestionForm").on("click", "button[type='Submit'], button[type='submit']", function (event) {
+        if ($('#is_na_id').val() == 1 || $('#is_not_audited_id').val() == 1) {
+            return;
+        }
+        if (!blockEditSubmitIfInvalid(event)) {
+            return false;
+        }
+    });
+
+    function blockEditSubmitIfInvalid(event) {
+        if (isEditRemarkMissing()) {
+            if (event) {
+                event.preventDefault();
+            }
+            $("#showErrMsg").css('display', 'block').html("Please enter remark");
+            $('#answerRemark').focus();
+            return false;
+        }
+        if (isEditRequiredAttachmentMissing()) {
+            if (event) {
+                event.preventDefault();
+            }
+            $("#showErrMsg").css('display', 'block').html("Please upload attachment");
+            return false;
+        }
+        return true;
+    }
+
+    function isSelectedEditOptionRemarkRequired() {
+        if (typeof getCurrentEditRemarkCheck === 'function') {
+            return getCurrentEditRemarkCheck();
+        }
+        var $dropdownOption = $('#dropdownAnswerType option:selected');
+        var $radioOption = $('input[name="answer"][type="radio"]:checked');
+        if ($dropdownOption.attr('data-remark-required') == 1 || $dropdownOption.attr('remarkcheck') == 1) {
+            return true;
+        }
+        if ($radioOption.attr('data-remark-required') == 1 || $radioOption.attr('remarkcheck') == 1) {
+            return true;
+        }
+        return $('.checkboxquestion:checked').toArray().some(function (checkbox) {
+            return $(checkbox).attr('data-remark-required') == 1 || $(checkbox).attr('remarkcheck') == 1;
+        });
+    }
+
+    function isEditRemarkMissing() {
+        var $remarkField = $('#answerRemark');
+        if (!$remarkField.length || $remarkField.prop('disabled')) {
+            return false;
+        }
+        if ($('#is_na_id').val() == 1 || $('#is_not_audited_id').val() == 1) {
+            return false;
+        }
+        var isRequired = $remarkField.prop('required')
+            || $remarkField.attr('data-is-remark-required') == 1
+            || isSelectedEditOptionRemarkRequired();
+        if (!isRequired) {
+            return false;
+        }
+        return !$.trim($remarkField.val());
+    }
+
+    function isEditRequiredAttachmentMissing() {
+        var ansId = '<?= $audit_data->fvf_main_ans_id; ?>';
+        var $attachDiv = $('#AnswerAttachmentDiv' + ansId);
+        var $attachInput = $('#answer_image' + ansId);
+        var $attachHidden = $('#audit_temp_file_id' + ansId);
+        if (!$attachDiv.length || !$attachDiv.is(':visible')) {
+            return false;
+        }
+        if ($attachInput.attr('data-is-attachment-required') != 1) {
+            return false;
+        }
+        return !$attachHidden.val() && !$attachInput.val();
+    }
 
     /* Keep Select2 dropdown inside modal so search input accepts keyboard focus */
     function submissionEditSelect2DropdownParent() {
@@ -2192,6 +2378,17 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
         $(".checkboxquestionvalue").val("");
         $(".checkboxquestionvalue").val(data);
         getOptionId(thisa, 'checked', 'idname');
+        //@mitesh@11082026#AttachmentAtOptionLevel - Show attachment if any checked checkbox option requires it
+        var attachmentCheck = $(thisa).parents('.question-ans-options').find('.checkboxquestion:checked').toArray().some(function(checkbox) {
+            return readEditOptionAttachmentFlag($(checkbox));
+        });
+        hideShowAttachmentEdit(attachmentCheck);
+        if (typeof applyEditRemarkRequiredState === 'function') {
+            var remarkCheck = $(thisa).parents('.question-ans-options').find('.checkboxquestion:checked').toArray().some(function(checkbox) {
+                return typeof readEditOptionRemarkFlag === 'function' && readEditOptionRemarkFlag($(checkbox));
+            });
+            applyEditRemarkRequiredState(remarkCheck);
+        }
     }
     //End@kiran
 </script>
@@ -2265,7 +2462,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                 onclick='deleteCaptureImage(this,${question_id})' 
                 rel="${data_return.audit_temp_image}"></i>
                 <img src="${data_base64}" rel="${data_return.audit_temp_image}"
-                style="margin-right:2px;border:1px solid grey;padding:3px;width:150px;">
+                title="Click here to preview" onclick="showDetails(this.src)"
+                style="margin-right:2px;border:1px solid grey;padding:3px;width:150px;cursor:pointer;">
                 </div>`;
                 this_preview.append(image_html);
                 $("#answer_file" + question_id).removeAttr('required');
@@ -3325,6 +3523,11 @@ if ($audit_data->is_nc_marked){
             $row.find('.delete-file').show();
         });
 
+        //@mitesh@11082026#AttachmentAtOptionLevel - Apply current option attachment state before other onload handlers
+        syncEditOptionAttachmentVisibility();
+        syncEditOptionRemarkVisibility();
+        bindEditOptionAttachmentEvents();
+
         //@mitesh@04072024
         $('.dropdownTypeAnswers').each(function() {
             if ($(this).val()) {
@@ -3358,15 +3561,288 @@ if ($audit_data->is_nc_marked){
 
             }
             var is_option_remark_required_flag = selectedOption.attr('data-remark-required');
-            if (is_option_remark_required_flag == 1) {
+            if (typeof applyEditRemarkRequiredState === 'function') {
+                applyEditRemarkRequiredState(is_option_remark_required_flag == 1);
+            } else if (is_option_remark_required_flag == 1) {
                 $('#AnswerRemarkDiv').show();
             } else {
                 $('#AnswerRemarkDiv').hide();
             }
+            //@mitesh@11082026#AttachmentAtOptionLevel
+            hideShowAttachmentEdit(readEditOptionAttachmentFlag(selectedOption));
         }
+
+        //@mitesh@11082026#AttachmentAtOptionLevel - Sync again after Select2 init from the parent detail page
+        syncEditOptionAttachmentVisibility();
+        if (typeof syncEditOptionRemarkVisibility === 'function') {
+            syncEditOptionRemarkVisibility();
+        }
+        setTimeout(syncEditOptionAttachmentVisibility, 0);
+        setTimeout(function () {
+            syncEditOptionAttachmentVisibility();
+            if (typeof syncEditOptionRemarkVisibility === 'function') {
+                syncEditOptionRemarkVisibility();
+            }
+        }, 200);
     });
     // end
+
+    //@mitesh@11082026#AttachmentAtOptionLevel - Match audit screen: option json / data-attachment-required / attachmentcheck
+    function readEditOptionAttachmentFlag($el) {
+        if (!$el || !$el.length) {
+            return false;
+        }
+        var attrFlag = $el.attr('data-attachment-required');
+        if (attrFlag === undefined) {
+            attrFlag = $el.attr('attachmentcheck');
+        }
+        if (attrFlag == 1 || attrFlag === true || attrFlag === '1') {
+            return true;
+        }
+        var jsonRaw = $el.attr('jsonobject');
+        if (!jsonRaw) {
+            return false;
+        }
+        try {
+            var parsed = JSON.parse(jsonRaw);
+            return parsed.is_option_attachment_required == 1 || parsed.is_option_attachment_required === true || parsed.is_option_attachment_required == '1';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function readEditOptionRemarkFlag($el) {
+        if (!$el || !$el.length) {
+            return false;
+        }
+        var attrFlag = $el.attr('data-remark-required');
+        if (attrFlag === undefined) {
+            attrFlag = $el.attr('remarkcheck');
+        }
+        if (attrFlag == 1 || attrFlag === true || attrFlag === '1') {
+            return true;
+        }
+        var jsonRaw = $el.attr('jsonobject');
+        if (!jsonRaw) {
+            return false;
+        }
+        try {
+            var parsed = JSON.parse(jsonRaw);
+            return parsed.is_option_remark_required == 1 || parsed.is_option_remark_required === true || parsed.is_option_remark_required == '1';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function getCurrentEditRemarkCheck() {
+        var answerType = '<?= $audit_data->fvf_main_field_type; ?>';
+        if (answerType === 'Dropdown') {
+            return readEditOptionRemarkFlag($('#dropdownAnswerType option:selected'));
+        }
+        if (answerType === 'Radio') {
+            return readEditOptionRemarkFlag($('input[name="answer"]:checked'));
+        }
+        if (answerType === 'Checkbox') {
+            return $('.checkboxquestion:checked').toArray().some(function (checkbox) {
+                return readEditOptionRemarkFlag($(checkbox));
+            });
+        }
+        return false;
+    }
+
+    function applyEditRemarkRequiredState(isOptionRemarkRequired) {
+        if ($('#is_na_id').val() == 1 || $('#is_not_audited_id').val() == 1) {
+            return;
+        }
+        var $remarkDiv = $('#AnswerRemarkDiv');
+        var $remarkField = $('#answerRemark');
+        var $star = $('.label_edit_remark_star');
+        if (!$remarkDiv.length || !$remarkField.length) {
+            return;
+        }
+        var questionRemarkOn = $remarkDiv.attr('data-question-remark') == 1;
+        var questionRemarkRequired = $remarkDiv.attr('data-question-remark-required') == 1;
+        var isRequired = isOptionRemarkRequired === true || isOptionRemarkRequired == 1 || isOptionRemarkRequired == '1' || questionRemarkRequired;
+        if (isRequired) {
+            $remarkDiv.show();
+            $remarkField.removeAttr('disabled').attr('required', true).attr('data-is-remark-required', '1').addClass('required');
+            $star.text('*');
+            syncEditRemarkValidateRule(true);
+            return;
+        }
+        if (questionRemarkOn) {
+            $remarkDiv.show();
+            $remarkField.removeAttr('disabled').removeAttr('required').attr('data-is-remark-required', '0').removeClass('required');
+            $star.text('');
+            syncEditRemarkValidateRule(false);
+            return;
+        }
+        $remarkDiv.hide();
+        $remarkField.removeAttr('required').attr('data-is-remark-required', '0').removeClass('required');
+        $star.text('');
+        syncEditRemarkValidateRule(false);
+    }
+
+    function syncEditRemarkValidateRule(isRequired) {
+        var $form = $('#submitQuestionForm');
+        var $remarkField = $('#answerRemark');
+        if (!isRequired) {
+            clearEditRemarkSubmitError();
+        }
+        if (!$form.length || !$remarkField.length || !$form.data('validator')) {
+            return;
+        }
+        if (isRequired) {
+            $remarkField.rules('add', { required: true });
+            return;
+        }
+        $remarkField.rules('remove', 'required');
+    }
+
+    function clearEditRemarkSubmitError() {
+        var $err = $('#showErrMsg');
+        if ($err.length && $.trim($err.text()) === 'Please enter remark') {
+            $err.hide().empty();
+        }
+        $('#answerRemark').removeClass('error');
+        $('#answerRemark-error, label[for="answerRemark"].error').remove();
+    }
+
+    function syncEditOptionRemarkVisibility() {
+        applyEditRemarkRequiredState(getCurrentEditRemarkCheck());
+    }
+
+    function getCurrentEditAttachmentCheck() {
+        var answerType = '<?= $audit_data->fvf_main_field_type; ?>';
+        if (answerType === 'Dropdown') {
+            return readEditOptionAttachmentFlag($('#dropdownAnswerType option:selected'));
+        }
+        if (answerType === 'Radio') {
+            return readEditOptionAttachmentFlag($('input[name="answer"]:checked'));
+        }
+        if (answerType === 'Checkbox') {
+            return $('.checkboxquestion:checked').toArray().some(function (checkbox) {
+                return readEditOptionAttachmentFlag($(checkbox));
+            });
+        }
+        return false;
+    }
+
+    function bindEditOptionAttachmentEvents() {
+        $(document).off('.optionAttachmentEdit');
+        $(document).on('change.optionAttachmentEdit select2:select.optionAttachmentEdit', '#dropdownAnswerType', function () {
+            var $option = $(this).find('option:selected');
+            hideShowAttachmentEdit(readEditOptionAttachmentFlag($option));
+            applyEditRemarkRequiredState(readEditOptionRemarkFlag($option));
+        });
+        $(document).on('change.optionAttachmentEdit', '.question-ans-options input[type="radio"][name="answer"]', function () {
+            hideShowAttachmentEdit(readEditOptionAttachmentFlag($(this)));
+            applyEditRemarkRequiredState(readEditOptionRemarkFlag($(this)));
+        });
+        $(document).on('change.optionAttachmentEdit', '.question-ans-options .checkboxquestion', function () {
+            hideShowAttachmentEdit(getCurrentEditAttachmentCheck());
+            applyEditRemarkRequiredState(getCurrentEditRemarkCheck());
+        });
+    }
+
+    //@mitesh@11082026#AttachmentAtOptionLevel - Edit modal: option-level first, then question-level enable_attachment (1=Mandatory, 2=Non Mandatory)
+    function hideShowAttachmentEdit(attachmentCheck, callFrom) {
+        callFrom = callFrom || '';
+        var ansId = '<?= $audit_data->fvf_main_ans_id; ?>';
+        var attachmentDiv = $('#AnswerAttachmentDiv' + ansId);
+        var attachmentField = $('#answer_image' + ansId);
+        var attachmentTemp = $('#audit_temp_file_id' + ansId);
+        var attachmentPreview = $('#AnswerAttachmentPreview' + ansId);
+        var reqStar = $('.label_edit_attachment_' + ansId);
+
+        if (!attachmentDiv.length) {
+            return;
+        }
+
+        var enableAttachmentVal = parseInt(attachmentDiv.attr('data-enable-attachment') || '0', 10);
+        var enableAttachment = enableAttachmentVal > 0;
+        var isQuestionAttachmentMandatory = enableAttachmentVal === 1;
+        var hasSavedAttachment = attachmentTemp.length && attachmentTemp.val();
+        var isOptionAttachmentRequired = (attachmentCheck == 1 || attachmentCheck === true || attachmentCheck == '1');
+        setEditAttachmentPreviewVisible(attachmentPreview, hasSavedAttachment);
+
+        if (isOptionAttachmentRequired) {
+            attachmentDiv.css('display', 'block');
+            if (!hasSavedAttachment) {
+                attachmentField.attr('required', true);
+                reqStar.text('*');
+            } else {
+                attachmentField.removeAttr('required');
+                reqStar.text('');
+            }
+            attachmentField.attr('data-is-attachment-required', '1');
+            return;
+        }
+
+        if (enableAttachment) {
+            attachmentDiv.css('display', 'block');
+            if (isQuestionAttachmentMandatory && !hasSavedAttachment) {
+                attachmentField.attr('required', true);
+                reqStar.text('*');
+                attachmentField.attr('data-is-attachment-required', '1');
+            } else {
+                attachmentField.removeAttr('required');
+                reqStar.text('');
+                attachmentField.attr('data-is-attachment-required', isQuestionAttachmentMandatory ? '1' : '0');
+            }
+            return;
+        }
+
+        attachmentDiv.css('display', 'none');
+        attachmentField.removeAttr('required');
+        attachmentField.attr('data-is-attachment-required', '0');
+        reqStar.text('');
+        if (callFrom === '') {
+            attachmentField.val('');
+            if (!hasSavedAttachment) {
+                attachmentTemp.val('');
+            }
+        }
+    }
+
+    function setEditAttachmentPreviewVisible(attachmentPreview, hasSavedAttachment) {
+        if (!attachmentPreview.length) {
+            return;
+        }
+        attachmentPreview.css('display', hasSavedAttachment ? 'flex' : 'none');
+    }
+
+    function deleteSavedAttachmentEdit(thiselement, ansId) {
+        Swal.fire({
+            title: 'Are you sure you want to delete this?',
+            text: "You won't be able to revert this!",
+            showCancelButton: true,
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'No, cancel!',
+            allowOutsideClick: false
+        }).then(function (result) {
+            if (!result.isConfirmed) {
+                return;
+            }
+            $('#audit_temp_file_id' + ansId).val('');
+            $('#answer_image' + ansId).val('');
+            $('#preview_ans_attachment_edit_' + ansId).attr('href', 'javascript:void(0)');
+            $('#AnswerAttachmentPreview' + ansId).hide();
+            $(thiselement).remove();
+            if (typeof hideShowAttachmentEdit === 'function' && typeof getCurrentEditAttachmentCheck === 'function') {
+                hideShowAttachmentEdit(getCurrentEditAttachmentCheck(), 'onload');
+            }
+        });
+    }
+
+    function syncEditOptionAttachmentVisibility() {
+        hideShowAttachmentEdit(getCurrentEditAttachmentCheck(), 'onload');
+    }
+
     function changeDropdown(thiselement, question_id) {
+        //@mitesh@11082026#AttachmentAtOptionLevel - Run before getOptionId so Select2/json parse cannot skip it
+        hideShowAttachmentEdit(readEditOptionAttachmentFlag($(thiselement).find('option:selected')));
+        applyEditRemarkRequiredState(readEditOptionRemarkFlag($(thiselement).find('option:selected')));
         getOptionId(thiselement, 'selected', 'optionid');
 
         //@mitesh@02072024-get hidden question=>if selected option has value is_parent_question == 1 then call api to get hidden question
@@ -3500,17 +3976,16 @@ if ($audit_data->is_nc_marked){
         getOptionId(thiselement, 'checked', 'idname');
 
         if (is_option_remark_required == '1') {
-            $('#AnswerRemarkDiv').show();
-            $('#answerRemark').attr('required', true);
+            applyEditRemarkRequiredState(true);
         } else if (is_option_remark_required == '0') {
+            applyEditRemarkRequiredState(false);
             if (is_answer_remark == '0') {
-                $('#AnswerRemarkDiv').hide();
                 $('#answerRemark').val('');
             }
-            if (is_answer_remark_required == 0) {
-                $('#answerRemark').removeAttr('required');
-            }
         }
+
+        //@mitesh@11082026#AttachmentAtOptionLevel
+        hideShowAttachmentEdit(readEditOptionAttachmentFlag($(thiselement)));
 
         $(thiselement).parents('.question-ans-options').find('.radio-view-button').css('background-color', '#eee');
         $(thiselement).parents('.question-ans-options').find('.radio-view-button').css('color', '#000');
@@ -3566,6 +4041,11 @@ if ($audit_data->is_nc_marked){
             $('#fvf_main_field_jsonobject').val(selected_option_jsonobject);
             var selectedOption = $(thiselement).find("option:selected");
 
+            //@mitesh@11082026#AttachmentAtOptionLevel - Apply before JSON.parse so a bad jsonobject cannot skip attachment
+            if (currentQnAnswerType == 'Dropdown') {
+                hideShowAttachmentEdit(readEditOptionAttachmentFlag(selectedOption));
+            }
+
             //@kiran@13052024 - Check dropdown answer type
             if (selected_option_jsonobject) {
                 var jsonValue = selected_option_jsonobject;
@@ -3607,12 +4087,7 @@ if ($audit_data->is_nc_marked){
 
             // answer remark div
             if (currentQnAnswerType == 'Dropdown') { //@kiran@13052024 - Check dropdown answer type
-                var is_option_remark_required_flag = $(thiselement).find('option:selected').attr('data-remark-required');
-                if (is_option_remark_required_flag == 1) {
-                    $('#AnswerRemarkDiv').show();
-                } else {
-                    $('#AnswerRemarkDiv').hide();
-                }
+                applyEditRemarkRequiredState(readEditOptionRemarkFlag($(thiselement).find('option:selected')));
             }
         }
         if (type == 'checked') {

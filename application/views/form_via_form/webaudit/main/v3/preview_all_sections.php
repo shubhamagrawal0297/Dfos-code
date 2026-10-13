@@ -14,8 +14,8 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        min-width: 92px;
-        padding: 7px 14px;
+        min-width: 60px;
+        padding: 7px 10px;
         border-radius: 10px;
         font-size: 14px;
         line-height: 1.2;
@@ -73,7 +73,7 @@
         color: #101828;
     }
 </style>
-<div class="preview-section-wrapper mb-4 border shadow-sm bg-white">
+<div class="preview-section-wrapper mb-4">
     <?php
     $section_data = $apidata->section_data;
     $show_question_flag_count = isset($apidata->other_data->is_audit_question_flag_count) && $apidata->other_data->is_audit_question_flag_count == 1;
@@ -245,14 +245,32 @@
         $section_rnc_count_label = $show_section_rnc_count && $section_rnc_unique_labels[0] !== '' ? $section_rnc_unique_labels[0] : 'RNC';
         // end@Nilesh
     ?>
-    <div class="preview_section_<?=$section->fvf_section_id?>">
-        <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-header p-2 text-white d-flex align-items-center justify-content-between" style="background-color: #3f6ad8 !important;">
-            <div class="d-flex align-items-center">
-                <i class="fa fa-circle mr-2" style="font-size: 10px;"></i>
-                <strong style="font-size: 1.1rem;"><?=$section->fvf_section_name?></strong>
-            </div>
+    <?php
+        $preview_main_section_name = isset($section->parent_section_name) ? trim((string)$section->parent_section_name) : '';
+        $preview_sub_section_name = isset($section->fvf_section_name) ? trim((string)$section->fvf_section_name) : '';
+        $has_distinct_sub_section_header = $preview_main_section_name !== '' && $preview_main_section_name !== $preview_sub_section_name;
+    ?>
+    <div class="preview_section_<?=$section->fvf_section_id?> audit-section-group">
+        <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-header">
+            <?php if($has_distinct_sub_section_header) { ?>
+                <div class="audit-main-section-header">
+                    <!-- <span class="audit-section-number-badge"><?=$section_no + 1?></span> -->
+                    <!-- <i class="fa fa-folder-open-o"></i> -->
+                    <span class="audit-main-section-text" title="<?=htmlspecialchars($preview_main_section_name, ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars($preview_main_section_name, ENT_QUOTES, 'UTF-8')?></span>
+                </div>
+                <div class="audit-sub-section-header">
+                    <!-- <i class="fa fa-level-up fa-rotate-90"></i> -->
+                    <span class="audit-sub-section-text" title="<?=htmlspecialchars($preview_sub_section_name, ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars($preview_sub_section_name, ENT_QUOTES, 'UTF-8')?></span>
+                </div>
+            <?php } else { ?>
+                <div class="audit-main-section-header">
+                    <!-- <span class="audit-section-number-badge"><?=$section_no + 1?></span> -->
+                    <!-- <i class="fa fa-folder-open-o"></i> -->
+                    <span class="audit-main-section-text" title="<?=htmlspecialchars($section->fvf_section_name, ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars($section->fvf_section_name, ENT_QUOTES, 'UTF-8')?></span>
+                </div>
+            <?php } ?>
         </div>
-        <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-body p-3 bg-light">
+        <div data-preview-section-id="<?=$section->fvf_section_id?>" class="preview-section-body">
             <!-- @Nilesh@18052026 - Display NA and RNC counts -->
             <?php if($show_question_flag_count) { ?>
                 <div class="preview-section-counts">
@@ -263,7 +281,7 @@
                         </span>
                     <?php } ?>
                     <?php if($show_section_na_count) { ?>
-                        <span class="preview-count-badge preview-count-na">
+                        <span class="preview-count-badge preview-count-na audit-na-badge">
                             <span class="count-label"><?=$section_na_count_label?>:</span>
                             <span class="count-value"><?=$section_na_count?></span>
                         </span>
@@ -305,9 +323,9 @@
             foreach($question_data as $question_no=>$question)
             {
             ?>
-            <div class="preview-question-card mb-3 p-3 border rounded bg-white shadow-xs">
+            <div class="preview-question-card audit-question-card">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="font-weight-bold text-dark"><?=$question_no+1?>: <?=$question->fvf_main_field_name?></span>
+                    <span class="font-weight-bold text-dark audit-question-label"><span class="audit-question-number"><?=$question_no+1?></span> <?=$question->fvf_main_field_name?></span>
                 </div>
             
                 <?php
@@ -319,13 +337,13 @@
                         {
                             $answer = explode(",", $question->answer_object->answer_multiple_image_url);
                             ?>
-                            <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
+                            <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper audit-answer-box">
                                 <span class="text-muted">
                                 <?php
                                 foreach($answer as $ans)
                                 {
                                     ?>
-                                    <img src="<?=$ans?>" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
+                                    <img src="<?=$ans?>" class="img-thumbnail" title="Click here to preview" onclick="showDetails(this.src)" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;cursor:pointer;">
                                     <?php
                                 }
                                 ?>
@@ -354,7 +372,7 @@
                         else
                         {
                         ?>
-                        <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
+                        <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper audit-answer-box">
                             <span class="text-muted">
                                 <?=$question->answer_object->answer?>
                             </span>
@@ -365,7 +383,7 @@
                     else if($question->answer_object->is_na == 1)
                     {
                         ?>
-                        <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
+                        <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper audit-answer-box">
                             <span class="text-muted">
                                 NA
                             </span>
@@ -375,7 +393,7 @@
                     else if($question->answer_object->is_not_audited == 1)
                     {
                         ?>
-                        <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
+                        <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper audit-answer-box">
                             <span class="text-muted">
                                 Not Audited
                             </span>
@@ -385,7 +403,7 @@
                     else
                     {
                         ?>
-                        <div class="p-2 border rounded text-dark bg-white">
+                        <div class="p-2 border rounded text-dark bg-white audit-answer-box">
                             <span class="text-muted">
                                 No answer provided
                             </span>
@@ -398,7 +416,7 @@
                 if(isset($question->answer_object) && $question->answer_object && $question->answer_object->answer_remark)
                 {
                 ?>
-                <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
+                <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper audit-answer-box">
                     <span class="text-muted">      
                         <?=$question->answer_remark_label && $question->answer_remark_label != ''?$question->answer_remark_label:'Remark'?> : <?=$question->answer_object->answer_remark?>
                     </span>
@@ -411,7 +429,7 @@
                 if(isset($question->answer_object) && $question->answer_object && $question->answer_object->answer_number_value)
                 {
                 ?>
-                <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
+                <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper audit-answer-box">
                     <span class="text-muted">      
                         <?=$question->number_value_label??'Number Value'?> : <?=$question->answer_object->answer_number_value?>
                     </span>
@@ -424,10 +442,10 @@
                 if(isset($question->answer_object) && $question->answer_object && $question->answer_object->answer_image_url)
                 {
                 ?>
-                <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper">
+                <div class="p-2 border rounded text-dark bg-white preview-answer-wrapper audit-answer-box">
                     <span class="text-muted">        
                         <div class="d-inline-block m-1 text-center">
-                            <img src="<?=$question->answer_object->answer_image_url?>" class="img-thumbnail" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;">
+                            <img src="<?=$question->answer_object->answer_image_url?>" class="img-thumbnail" title="Click here to preview" onclick="showDetails(this.src)" style="width:70px;height:70px;object-fit:cover;border:2px solid #007bff;cursor:pointer;">
                             <div style="font-size:10px;color:#007bff;">Image Attachment</div>
                         </div>
                     </span>

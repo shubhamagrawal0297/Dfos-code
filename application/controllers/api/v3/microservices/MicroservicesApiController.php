@@ -283,19 +283,31 @@ class MicroservicesApiController extends REST_Controller
     {
         ini_set('display_errors', 1);
         $moduleId = $_GET['module_id']; //Get module Id
+
+        $formId = isset($_GET['form_id'])?$_GET['form_id']:false; //Get form Id //@mitesh17032026#PQCSLinkage
+
         $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
         $modName = $getModuleName->module_name; //Get module name
         $moduleName = substr($modName, 0, 6); // Get first 6 letter of Module name
         // Get information forms of module
+
+        //@mitesh17032026#PQCSLinkage
+        $whereCondition = "f.module_id = '" . $moduleId . "' and f.is_informationform='1' ";
+        if($formId)
+        {
+            $whereCondition.= " and f.linked_main_form = $formId ";
+        }
+       
         $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id,f.linked_main_form FROM form_via_form_main_forms as f 
-        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '" . $moduleId . "' and f.is_informationform='1' 
+        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE  $whereCondition   
         and f.gn_api_flg = '0' ")->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
+        
         if ($informationFormResult) {
             $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
             if ($form_ids) {
                 $formIds = implode(',', $form_ids); // implode form ids
                 //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
-                $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '-') AS new_form_name,qn.fvf_main_form_id
+                $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '_') AS new_form_name,qn.fvf_main_form_id
                                             FROM form_via_form_main_audit_answers ans
                                             JOIN form_via_form_main_fields qn ON ans.fvf_main_field_id = qn.fvf_main_field_id
                                             WHERE ans.fvf_main_form_id IN ($formIds) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id")->result();
@@ -312,10 +324,11 @@ class MicroservicesApiController extends REST_Controller
 
                     if ($answerData && $answerData->new_form_name) {
                         //Concate audit answsers with module first 6 letters and with static P letter in statrting.
-                        $formName = 'P-' . $moduleName . '-' . $answerData->new_form_name;
+                        $formName = 'P_' . $moduleName . '_' . $answerData->new_form_name; //@mitesh@18032026#PQCSLinkage
 
                         //@gunjan@18122024 - Remove special characters from $formName
-                        $formName = preg_replace('/[^A-Za-z0-9\-]/', '', $formName); // Keeps letters, numbers, and dashes
+                        //@mitesh@17092026#FormNameAppendKeepAllChars - allow all special chars; only collapse 2+ spaces to one
+                        $formName = preg_replace('/ {2,}/', ' ', $formName);
 
                         //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
                         // Fetch data to check if form name already exists
@@ -1116,7 +1129,7 @@ class MicroservicesApiController extends REST_Controller
                 if ($decodedToken) {
 
                     $update_data = array(
-                        $field => $value,
+                        $field => $this->blankToNullIfAllowed($table, $field, $value),
                     );
                     $this->Sitefunction->updateData($table, $condField, $condValue, $update_data);
                     // echo  $this->db->last_query();
@@ -1350,5 +1363,30 @@ class MicroservicesApiController extends REST_Controller
             ]);
         }
         
+    }
+
+    private function blankToNullIfAllowed($table, $field, $value)
+    {
+        if (!is_string($value) || trim($value) !== '') {
+            return $value;
+        }
+        if ($this->columnAllowsNull($table, $field)) {
+            return null;
+        }
+        return '';
+    }
+
+    private function columnAllowsNull($table, $field)
+    {
+        if ($table === '' || $field === '') {
+            return false;
+        }
+        $sql = 'SHOW COLUMNS FROM ' . $this->db->protect_identifiers($table, true, null, false)
+            . ' LIKE ' . $this->db->escape($field);
+        $query = $this->db->query($sql);
+        if (!$query || $query->num_rows() === 0) {
+            return false;
+        }
+        return strtoupper((string) $query->row()->Null) === 'YES';
     }
 }

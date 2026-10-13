@@ -34,6 +34,7 @@ database_log.sql
 /uploads_workspace/
 
 # Ignore environment-specific files
+application/config/dag_ai_local.php
 /.env
 
 # Ignore system folder
@@ -72,6 +73,7 @@ build/
 
 #@bhavesh280726
 application/config/firebase.php
+application/config/integrations.php
 application/config/keys/*.json
 !application/config/keys/*.json.example
 application/config/keys/Grafana_*.pem

@@ -10,7 +10,7 @@
 	<div class="m-portlet__body">
 		<?php $this->load->view("layout/flash_messages"); ?>
 		<form class="m-login__form m-form" action="<?=site_url('admin/digital_twin_new/DigitalTwinNewMachineController/updatedBatchData');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-			<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+			<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 			<input type="hidden" name="machine_id" value="<?=$machine_id;?>">
 			<div class="m-portlet__body">
 				<div class="row">

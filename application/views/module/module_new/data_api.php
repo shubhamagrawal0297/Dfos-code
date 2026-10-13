@@ -413,6 +413,14 @@ PHP;
         min-height: auto;
         resize: vertical;
     }
+    .data-api-builder-page .data-api-field-error {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        color: #E74C68;
+        font-size: 12px;
+        font-weight: 600;
+    }
     .data-api-builder-page .argument_wrapper .argument_row {
         align-items: stretch;
         margin-bottom: 10px !important;
@@ -576,8 +584,8 @@ $isDataApiEdit = isset($edit_data) && !empty($edit_data);
         <?php $this->load->view("layout/flash_messages"); ?>
 
         <div class="m-portlet__body p-0">
-            <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/data_api/store" id="data_api_forms" enctype="multipart/form-data" autocomplete="off">
-                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+            <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/data_api/store" id="data_api_forms" enctype="multipart/form-data" autocomplete="off" novalidate>
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="edit_file" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" />
 
                 <div class="data-api-form-body">
@@ -589,7 +597,7 @@ $isDataApiEdit = isset($edit_data) && !empty($edit_data);
                                 <label class="form-label" for="request_type">
                                     Request Type
                                 </label>
-                                <select class="form-control m-input" name="request_type" id="request_type" required>
+                                <select class="form-control m-input" name="request_type" id="request_type">
                                     <option value="">Select Request Type</option>
                                     <option value="GET" <?= isset($edit_data) && $edit_data->request_type == 'GET' ? 'selected' : ''; ?>>GET</option>
                                     <option value="POST" <?= isset($edit_data) && $edit_data->request_type == 'POST' ? 'selected' : ''; ?>>DrillDown</option>
@@ -604,7 +612,7 @@ $isDataApiEdit = isset($edit_data) && !empty($edit_data);
                                 <label for="api_url" class="form-label">
                                     API Name
                                 </label>
-                                <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="e.g. PlantListApi" <?= isset($edit_data) && $edit_data->api_name ? 'disabled' : 'required'; ?>>
+                                <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="e.g. PlantListApi" <?= isset($edit_data) && $edit_data->api_name ? 'disabled' : ''; ?>>
                             </div>
                         </div>
                     <div class="col-lg-4 col-md-6 table_name_section" style="display: <?= isset($edit_data) && $edit_data->request_type == 'INSERT' ? 'block' : 'none'; ?>;">
@@ -950,18 +958,83 @@ $isDataApiEdit = isset($edit_data) && !empty($edit_data);
     //     document.getElementById("code").value = editor.getValue();
     // });
 
-    $('form').on('submit', function(e) {
-        console.log("jQuery submit event fired!");
-        //alert("Form submitting via jQuery!");
+    function dataApiTypeNeedsArgument(requestType) {
+        return requestType === 'POST' || requestType === 'VALIDATION';
+    }
 
+    function clearDataApiFieldError($field) {
+        var $row = $field.closest('.argument_row');
+        if ($row.length) {
+            $row.next('.data-api-field-error').remove();
+            return;
+        }
+        $field.next('.data-api-field-error').remove();
+    }
+
+    function showDataApiFieldError($field, message) {
+        clearDataApiFieldError($field);
+        var $error = $('<div class="data-api-field-error"></div>').text(message);
+        var $row = $field.closest('.argument_row');
+        if ($row.length) {
+            $row.after($error);
+            return;
+        }
+        $field.after($error);
+    }
+
+    function validateDataApiForm() {
+        var isValid = true;
+        var $requestType = $('#request_type');
+        var $apiName = $('#api_url');
+        var requestType = $requestType.val();
+
+        clearDataApiFieldError($requestType);
+        clearDataApiFieldError($apiName);
+        clearDataApiFieldError($('#table_name'));
+        $('.argument_row').next('.data-api-field-error').remove();
+
+        if (!requestType) {
+            showDataApiFieldError($requestType, 'Please select Request Type.');
+            isValid = false;
+        }
+
+        if (!$apiName.prop('disabled') && $.trim($apiName.val()) === '') {
+            showDataApiFieldError($apiName, 'Please enter API Name.');
+            isValid = false;
+        }
+
+        if (requestType === 'INSERT' && $.trim($('#table_name').val()) === '') {
+            showDataApiFieldError($('#table_name'), 'Please enter Table Name.');
+            isValid = false;
+        }
+
+        if (dataApiTypeNeedsArgument(requestType)) {
+            $('.argument_row input[name="argument_key[]"]').each(function() {
+                if ($.trim($(this).val()) === '') {
+                    showDataApiFieldError($(this), 'Please enter a parameter key.');
+                    isValid = false;
+                }
+            });
+        }
+
+        return isValid;
+    }
+
+    $('#data_api_forms').on('submit', function(e) {
         e.preventDefault();
+        document.getElementById('code').value = editor.getValue();
+        if (!validateDataApiForm()) {
+            var $firstError = $('#data_api_forms .data-api-field-error').first();
+            if ($firstError.length) {
+                $firstError.prev(':input').trigger('focus');
+            }
+            return;
+        }
+        this.submit();
+    });
 
-        var code = editor.getValue();
-        console.log("Editor value retrieved:", code.substring(0, 50) + "...");
-        console.log("Full value:", code);
-
-        document.getElementById("code").value = code;
-        this.submit(); // Proceed with form submission
+    $('#data_api_forms').on('input change', 'input, select, textarea', function() {
+        clearDataApiFieldError($(this));
     });
 </script>
 <script type="text/javascript">
@@ -1042,6 +1115,28 @@ $isDataApiEdit = isset($edit_data) && !empty($edit_data);
         }
     }
 
+    function argumentRowHtml() {
+        return '<div class="input-group mb-3 argument_row">' +
+            '<input type="text" class="form-control m-input" name="argument_key[]" placeholder="Parameter key (e.g. plant_id)">' +
+            '<div class="input-group-append">' +
+            '<span class="input-group-text data-api-arg-btn data-api-arg-btn--remove remove_argument_btn">Remove</span>' +
+            '</div></div>';
+    }
+
+    function requestTypeNeedsArgument(requestType) {
+        return requestType === 'POST' || requestType === 'VALIDATION';
+    }
+
+    function ensureRequiredArgumentRow(requestType) {
+        if (!requestTypeNeedsArgument(requestType)) {
+            return;
+        }
+        if ($('.argument_row').length > 0) {
+            return;
+        }
+        $('.argument_wrapper').append(argumentRowHtml());
+    }
+
     $('#request_type').on('change', function() {
         var selectedType = $(this).val();
         if (selectedType === 'INSERT') {
@@ -1078,35 +1173,23 @@ $isDataApiEdit = isset($edit_data) && !empty($edit_data);
             });
             editor.session.setUseWrapMode(true);
         }
+        ensureRequiredArgumentRow(selectedType);
     });
 
     // Add argument row     <input type="text" class="form-control m-input" name="argument_value[]" placeholder="Value">
     $('.add_argument_btn').on('click', function() {
-        var newRow = `<div class="input-group mb-3 argument_row">
-                        <input type="text" class="form-control m-input" name="argument_key[]" placeholder="Parameter key (e.g. plant_id)">
-                        <div class="input-group-append">
-                            <span class="input-group-text data-api-arg-btn data-api-arg-btn--remove remove_argument_btn">Remove</span>
-                        </div>
-                    </div>`;
-        $('.argument_wrapper').append(newRow);
+        $('.argument_wrapper').append(argumentRowHtml());
     });
 
     // Remove argument row
     $(document).on('click', '.remove_argument_btn', function() {
-        if($('#request_type').val() === 'POST' || $('#request_type').val() === 'VALIDATION') {
-            if ($('.argument_row').length > 1) { // Ensure at least one row remains
-                $(this).closest('.argument_row').remove();
-            }  else {
-                alert('At least one argument row is required.');
-            }
-        } else {
-            if($('#request_type').val() === '' || typeof $('#request_type').val() === 'undefined') {
-                alert('Please select Request Type first.');
-                return false;
-
-            }
-            $(this).closest('.argument_row').remove();
+        if (requestTypeNeedsArgument($('#request_type').val()) && $('.argument_row').length <= 1) {
+            alert('At least one argument row is required.');
+            return;
         }
+        var $row = $(this).closest('.argument_row');
+        $row.next('.data-api-field-error').remove();
+        $row.remove();
     });
 
 

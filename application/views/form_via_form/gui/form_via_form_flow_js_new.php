@@ -1,4 +1,44 @@
 <script type="text/javascript">
+    function plainWorkflowText(value) {
+        return String(value === null || value === undefined ? '' : value)
+            .replace(/<[^>]*>/g, '')
+            .replace(/javascript\s*:/gi, '')
+            .trim();
+    }
+
+    function sanitizeIfBlockNodeHtml(html) {
+        var cleaned = String(html || '')
+            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+            .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+            .replace(/javascript\s*:/gi, '');
+        return cleaned.replace(/(<span[^>]*\bif_block_name\b[^>]*>)([\s\S]*?)(<\/span>)/gi, function(fullMatch, open, inner, close) {
+            if (!open || !close) {
+                return fullMatch;
+            }
+            return open + plainWorkflowText(inner) + close;
+        });
+    }
+
+    function sanitizeIfBlockNamesInDrawflow(drawflowState) {
+        if (!drawflowState || !drawflowState.drawflow) {
+            return;
+        }
+        var modules = drawflowState.drawflow;
+        Object.keys(modules).forEach(function(moduleName) {
+            var moduleData = modules[moduleName];
+            if (!moduleData || !moduleData.data) {
+                return;
+            }
+            Object.keys(moduleData.data).forEach(function(nodeId) {
+                var node = moduleData.data[nodeId];
+                if (!node || !node.html || (node.class !== 'deviation' && node.name !== 'deviation')) {
+                    return;
+                }
+                node.html = sanitizeIfBlockNodeHtml(node.html);
+            });
+        });
+    }
+
     var dataArray = {};
     var checksheetArray = {};
     var checksheet_name = [];
@@ -66,9 +106,23 @@
                     //return ' M '+ line_x +' '+ line_y + ' q ' + (x-line_x)/2 + ' ' + (y-line_y) + ' '   + (x-line_x) +' ' + (y-line_y) ;
             }
         }
-        <?php if(!empty($edit_data)) : ?>
-            editor.drawflow = <?=($edit_data->flowdata);?>
-        <?php endif;?>
+        <?php
+        $flowdataLoaded = false;
+        if (!empty($edit_data) && !empty($edit_data->flowdata)) :
+            $flowdataRaw = $edit_data->flowdata;
+            $flowdataDecoded = json_decode($flowdataRaw);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $flowdataDecoded = json_decode(stripslashes($flowdataRaw));
+            }
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $flowdataDecoded = json_decode(html_entity_decode($flowdataRaw, ENT_QUOTES, 'UTF-8'));
+            }
+            if (json_last_error() === JSON_ERROR_NONE && $flowdataDecoded !== null) :
+                $flowdataLoaded = true;
+            ?>
+            editor.drawflow = <?= json_encode($flowdataDecoded, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); ?>;
+        <?php endif;
+        endif; ?>
        
         //Rules for editor -- defined by Mitesh
         var editorRules = <?=json_encode($editorRules)?>;
@@ -624,6 +678,7 @@
             suppressConnectionRemovedDialog = false;
         }
 
+        sanitizeIfBlockNamesInDrawflow(editor.drawflow);
         editor.start();
         bindSecondaryFormNodeDeleteHandler();
         //end@mitesh@25052026#FlowyChanges
@@ -631,9 +686,7 @@
         // Events!
         editor.on('nodeCreated', function(id) {
             nodeNumber = id;
-            console.log("Node created " + id);
             var class_name = $("#node-"+id).attr('class').split(' ')[1];
-            console.log(class_name);
             if(class_name == "main_form"){
                // totalCut = totalCut + 1;
                //var appendHTML = '<input type="hidden" name="main_node['+id+']" value="'+class_name+'" />';
@@ -664,7 +717,6 @@
                 
                 //@kiran@27052024 - Allow only single information node
                 let infoNodeCount = $('.title-box').has('img.informationForm').length;
-                console.log(infoNodeCount);
                 if (infoNodeCount > 1) {
                     Swal.fire({ title: "You can add only one information node in workflow." });
                     let NodeID = 'node-'+id;
@@ -817,12 +869,9 @@
             // $(".schedule").removeAttr("ondragstart");
             // $(this).attr("draggable", "False");
             // $(this).removeAttr("ondragstart");
-            //console.log(dataArray);
-
         })
 
         editor.on('nodeRemoved', function(id) {
-            console.log("Node removed " + id);
             $('form#createFlow').find('[name="main_node['+id+']"]').remove();
             $('form#createFlow').find('[name="sub_form['+id+'][]"]').remove();
             $('form#createFlow').find('[name="sub_form_name['+id+']"]').remove();
@@ -838,7 +887,7 @@
             $('form#createFlow').find('[name="information_form_name['+id+']"]').remove();
 
             $('form#createFlow').find('[name="node['+id+']"]').remove();
-            $('form#createFlow').find('[name="selected_user_id['+id+']"').remove();
+            $('form#createFlow').find('[name="selected_user_id['+id+']"]').remove();
             $('form#createFlow').find('[name="user_group['+id+']"]').remove();
             $('form#createFlow').find('[name="selected_approver_id['+id+']"]').remove();
             $('form#createFlow').find('[name="approver_group['+id+']"]').remove();
@@ -866,18 +915,6 @@
             //End@kiran@01072024#botApiImplementation
 
             $('form#createFlow').find('[name="alarm['+id+']"]').remove();
-        })
-
-        editor.on('nodeSelected', function(id) {
-            console.log("Node selected " + id);
-        })
-
-        editor.on('moduleCreated', function(name) {
-            console.log("Module Created " + name);
-        })
-
-        editor.on('moduleChanged', function(name) {
-            console.log("Module Changed " + name);
         })
 
         editor.on('connectionCreated', function(connection) {
@@ -973,9 +1010,6 @@
             }
             var output_class = $("#node-"+connection.output_id).attr('class').split(' ')[1];
             var input_class = $("#node-"+connection.input_id).attr('class').split(' ')[1];
-            
-            console.log(output_class+"_"+connection.output_id);
-            console.log(input_class+"_"+connection.input_id);
 
             if(input_class == 'squentialApprover')
             {   
@@ -1012,18 +1046,12 @@
             // data_txt.push(input_class);
             // data_txt[output_class] = input_class;
             checksheetArray.output_id = data_txt;
-            // console.log(checksheetArray.output_id);
 
             // data_txt = checksheetArray[connection.output_id];
             // data_txt[connection.output_id] = connection.output_id 
 
             // checksheetArray[connection.input_id] = 
-            // console.log('Connection created');
-            // console.log(connection);
 
-            // console.log(dataArray);
-            // console.log(connection.input_id);
-            // console.log(connection.output_id);
         })
 
         editor.on('connectionRemoved', function(connection) { 
@@ -1042,7 +1070,6 @@
                 return;
             }
 
-            // console.log('Connection removed');
             let inputNodeDetails = editor.getNodeFromId(connection.input_id);
             if (!inputNodeDetails) return;
             let inputNodeName = (inputNodeDetails.data['name']?inputNodeDetails.data['name']:inputNodeDetails.name);
@@ -1061,8 +1088,6 @@
                 return false;
             }*/ //Delete option enabled for flowy
             //end@kiran
-
-            console.log(inputNodeName);
 
             if(inputNodeName == 'Secondary Form' || inputNodeName == 'secondary_form')
             {
@@ -1096,14 +1121,6 @@
             //end@mitesh@25052026#FlowyChanges
         })
  
-        editor.on('nodeMoved', function(id) {
-          // console.log("Node moved " + id);
-        })
-
-        editor.on('zoom', function(zoom) {
-          // console.log('Zoom level ' + zoom);
-        })
-
         editor.on('translate', function(position) {
            $('.modal').each(function() {
                if ($(this).closest('#flowy-right-panel').length) {
@@ -1112,14 +1129,6 @@
                $(this).css('left', -(position.x) + 'px');
                $(this).css('top', -(position.y) + 'px');
            });
-        })
-
-        editor.on('addReroute', function(id) {
-          // console.log("Reroute added " + id);
-        })
-
-        editor.on('removeReroute', function(id) {
-          // console.log("Reroute removed " + id);
         })
         /* DRAG EVENT */
 
@@ -1142,13 +1151,70 @@
             ev.preventDefault();
         }
 
+        function draggedNodeName(ev) {
+            var source = ev.target && ev.target.closest ? ev.target.closest('.drag-drawflow') : ev.target;
+            return source ? source.getAttribute('data-node') : '';
+        }
+
+        function workflowHasDiceNode() {
+            var moduleData = {};
+            if (editor && editor.drawflow && editor.drawflow.drawflow && editor.drawflow.drawflow[editor.module]) {
+                moduleData = editor.drawflow.drawflow[editor.module].data || {};
+            }
+            for (var nodeId in moduleData) {
+                if (moduleData.hasOwnProperty(nodeId) && moduleData[nodeId].class === 'main_form') {
+                    return true;
+                }
+            }
+            return document.querySelectorAll('#drawflow .drawflow-node.main_form').length > 0;
+        }
+
+        function lockDicePalette() {
+            var items = document.querySelectorAll('.drag-drawflow.main_form');
+            for (var i = 0; i < items.length; i++) {
+                items[i].setAttribute('draggable', 'false');
+            }
+        }
+
+        function lockSubFormPalette() {
+            var items = document.querySelectorAll('.drag-drawflow.sub_form');
+            for (var i = 0; i < items.length; i++) {
+                items[i].setAttribute('draggable', 'false');
+                if (items[i].getAttribute('data-subform-locked') === '1') {
+                    continue;
+                }
+                items[i].setAttribute('data-subform-locked', '1');
+                items[i].addEventListener('click', function (event) {
+                    event.preventDefault();
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({ title: 'You cannot add a new Sub Form.' });
+                    }
+                });
+            }
+        }
+
         function drag(ev) {
-            console.log(ev);
+            var nodeName = draggedNodeName(ev);
+            if (nodeName === 'sub_form') {
+                if (ev.type === 'touchstart') {
+                    mobile_item_selec = '';
+                } else if (ev.preventDefault) {
+                    ev.preventDefault();
+                }
+                return;
+            }
+            if (nodeName === 'main_form' && workflowHasDiceNode()) {
+                if (ev.type === 'touchstart') {
+                    mobile_item_selec = '';
+                } else if (ev.preventDefault) {
+                    ev.preventDefault();
+                }
+                return;
+            }
             if (ev.type === "touchstart") {
                 mobile_item_selec = ev.target.closest(".drag-drawflow").getAttribute('data-node');
             } else {
-                var dragEl = ev.target.closest ? ev.target.closest(".drag-drawflow") : ev.target;
-                ev.dataTransfer.setData("node", dragEl ? dragEl.getAttribute('data-node') : ev.target.getAttribute('data-node'));
+                ev.dataTransfer.setData("node", nodeName);
             }
         }
 
@@ -1183,17 +1249,15 @@
 
         switch (name) {
             case 'main_form':
-                if (document.querySelector('#drawflow .drawflow-node.main_form')) {
+                if (workflowHasDiceNode()) {
                     if (typeof Swal !== 'undefined') {
-                        Swal.fire({ title: "You can add only one DICE node in workflow." });
+                        Swal.fire({ title: 'You can add only one DICE in a workflow.' });
                     }
                     return false;
                 }
                 // var ChecksheetFormCnt = $('.checksheet_name').length;
                 // alert(ChecksheetFormCnt);
                 // var currentLen = ChecksheetFormCnt - 1;
-                console.log('node no:'+ n);
-
                 var currentLen = totalCut - 1;
                 var checksheetFormMV = document.getElementById("newForm_model").innerHTML;
                 //var main_form = '<div class="main_form" id="check_sheet"><div class="title-box"><img src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/dice.svg" width="35px"><span class="checksheetShow ml-2" data-rel='+n+'>Checksheet</span> </div><div class="box"><input type="text" df-name></div></div>';
@@ -1210,9 +1274,9 @@
                     $('form#createFlow').append('<input type="hidden" name="is_schedule_audit_form" id="is_schedule_audit_form1" value="">');
                     $('form#createFlow').append('<input type="hidden" name="nc_types" id="nc_types" value="1">');
                     editor.addNode('main_form', 0,  1, pos_x, pos_y, 'main_form', {'name':'Main Form'}, main_form );
+                    lockDicePalette();
             break;
             case 'users':
-                console.log('node no:'+ n);
                 var userFormMV = document.getElementById("userModel").innerHTML;
                 var users = '<div>\
                                 <div class="title-box"><img class="usersShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/users.svg" width="35px">\
@@ -1306,24 +1370,9 @@
                 editor.addNode('schedule', 1, 1, pos_x, pos_y, 'schedule', { "channel": 'channel_3','name':'Schedule'}, schedule );
             break;
             case 'sub_form':
-                console.log('node no:'+ n);
-                var subFormCnt = $('[name="sub_form_name[]"]').length;
-                var subFormMV = $("#subForm_model").clone();  //document.getElementById("subForm_model").innerHTML;
-                subFormMV.find(':text').attr('id', 'sub_form_name_'+subFormCnt);
-                subFormMV.find(':text').attr('data-value', subFormCnt);
-                subFormMV.find('[name="control_number_subform[]"]').attr("id",'control_number_subform'+n);
-                var subHtml = subFormMV.wrap("<div />").html();
-                var sub_form = '<div>\
-                            <div class="title-box"><img class="subForm" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/sub-form.svg" width="35px">\
-                                <div class="sub_form_model modal" id="model_sub_form_'+n+'" data-rel="'+n+'" >'+subHtml+'</div>\
-                            <span class="subFormText" data-rel='+n+'>Sub Form <color class="grayColor"></color></span>\
-                            </div>\
-                        </div>\
-                        ';
-
-                $('form#createFlow').append('<input type="hidden" name="control_number_subform['+n+']" id="control_number_subform'+n+'" value="">');
-                //$('form#createFlow').append('<input type="hidden" name="sub_form_name['+n+']" id="sub_form_name_'+n+'" value="">');
-                editor.addNode('sub_form', 1, 1, pos_x, pos_y, 'sub_form', {'name':'Sub Form'}, sub_form );
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({ title: 'You cannot add a new Sub Form.' });
+                }
             break;
             case 'secondary_form':
                 var secFormCnt = $('[name="secondary_form_name[]"]').length;
@@ -1483,7 +1532,6 @@
             break;
             case 'bot':
                 var botMV = document.getElementById("bot_model").innerHTML;
-                // console.log(botMV);
                 var bot = '\
                     <div>\
                         <div class="title-box"> <img class="botShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/bot.svg" width="35px">\
@@ -1559,7 +1607,6 @@
     }
 
     function removeNode(output_id, input_id) {
-        //console.log('node1: '+output_id+' , node2: '+input_id);
         var csrf_token = $('[name="csrf_token"]').val();
 
         $.ajax({
@@ -1614,4 +1661,41 @@
             }
         });   
     }
+
+    <?php if (!empty($edit_data)) : ?>
+    (function recoverMissingWorkflowCanvas() {
+        var moduleData = editor.drawflow.drawflow[editor.module].data || {};
+        var hasMainForm = false;
+
+        for (var nodeId in moduleData) {
+            if (moduleData.hasOwnProperty(nodeId) && moduleData[nodeId].class === 'main_form') {
+                hasMainForm = true;
+                break;
+            }
+        }
+
+        if (!hasMainForm) {
+            var parentNodeNo = <?= !empty($edit_data->parent_node_no) ? (int) $edit_data->parent_node_no : 1 ?>;
+            nodeNumber = parentNodeNo > 0 ? parentNodeNo - 1 : 0;
+            totalCut = parentNodeNo > 0 ? parentNodeNo : 1;
+
+            var drawflowEl = document.getElementById('drawflow');
+            if (drawflowEl) {
+                var rect = drawflowEl.getBoundingClientRect();
+                addNodeToDrawFlow('main_form', rect.left + (rect.width / 2), rect.top + 120);
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Workflow restored',
+                        text: 'Saved workflow data was invalid. A main form node was recreated — please review your workflow and click Commit to save.'
+                    });
+                }
+            }
+        }
+    })();
+    <?php endif; ?>
+    if (workflowHasDiceNode()) {
+        lockDicePalette();
+    }
+    lockSubFormPalette();
 </script>

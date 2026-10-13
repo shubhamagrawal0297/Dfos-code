@@ -50,7 +50,7 @@ class FormWorkflowCloneController extends CI_Controller
 
         if (!$fvf_main_form_id || !$moduleID || !$cloneType) {
             $this->session->set_flashdata('error', 'Invalid request');
-            redirect($_SERVER['HTTP_REFERER'], 'refresh');
+            redirect_back('admin/formviaform/gui/flow', 'refresh');
         }
 
         $totalForms = $this->db->select('COUNT(f.fvf_main_form_id) as total_workflow,m.workflow_limit_flag')
@@ -65,7 +65,7 @@ class FormWorkflowCloneController extends CI_Controller
 
         if ($totalForms->total_workflow > 0 && ($totalForms->total_workflow >= $totalForms->workflow_limit_flag)) {
             $this->session->set_flashdata('error', 'Maximum workflow creation limit exceeded.');
-            redirect($_SERVER['HTTP_REFERER'], 'refresh');
+            redirect_back('admin/formviaform/gui/flow', 'refresh');
         }
 
         $this->db->trans_start();
@@ -97,7 +97,43 @@ class FormWorkflowCloneController extends CI_Controller
             $this->session->set_flashdata('error', 'Cloning failed. Error - ' . $e->getMessage());
         }
 
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        redirect_back('admin/formviaform/gui/flow', 'refresh');
+    }
+
+    /**
+     * One-time: convert decimal workflow versions (1, 1.1, 1.2) to integers (1, 2, 3)
+     * per form family, keeping rejected-version reuse from cloneChecksheet.
+     *
+     * URL: admin/formviaform/form/bulk-convert-workflow-versions
+     * Query: dry_run=1, confirm=1, form_id, company_id, last_id, limit, chunk_size
+     */
+    //@mitesh@21082026#WorkflowIntegerVersionBulk
+    public function bulkConvertWorkflowVersions()
+    {
+        set_time_limit(0);
+        ini_set('max_execution_time', 0);
+        ini_set('memory_limit', '512M');
+
+        $dryRun = ((int) $this->input->get('dry_run') === 1) || ((int) $this->input->get('confirm') !== 1);
+        $result = $this->FormViaFormCloneServiceModel->bulkConvertWorkflowVersions([
+            'dry_run' => $dryRun,
+            'chunk_size' => (int) ($this->input->get('chunk_size') ?: 50),
+            'last_id' => (int) $this->input->get('last_id'),
+            'limit' => (int) $this->input->get('limit'),
+            'form_id' => (int) $this->input->get('form_id'),
+            'company_id' => (int) $this->input->get('company_id'),
+        ]);
+
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<h3>Workflow version bulk convert</h3>';
+        echo $dryRun
+            ? '<p><b>DRY RUN</b> - no rows were updated. Add <code>&confirm=1</code> to apply.</p>'
+            : '<p><b>APPLIED</b> - versions were updated in chunks.</p>';
+        echo '<pre>' . htmlspecialchars(json_encode($result, JSON_PRETTY_PRINT)) . '</pre>';
+        if (!empty($result['has_more'])) {
+            $nextLastId = (int) $result['last_family_id'];
+            echo '<p>More families remain. Re-run with <code>&last_id=' . $nextLastId . '&confirm=1</code></p>';
+        }
     }
 
     public function getUsersList()

@@ -1639,7 +1639,7 @@ PHP;
 
         endforeach;
         
-        $this->load->view("module/module_new/data_api", ["api_files" => $api_files, "edit_data" => $editData ]);
+        $this->load->view("module/module_new/data_api_builder", ["api_files" => $api_files, "edit_data" => $editData ]);
     }
 
     public function botExternalAPI()
@@ -1697,19 +1697,30 @@ PHP;
                 $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '',"id" => $fetchData->id ?? '', "bot_type" => $fetchData->bot_type ?? '');
             }
         }
+
+        if (!$redirect && !empty($editData) && !empty($editData->id)) {
+            redirect(site_url('admin/bot_external_api/bot_runs?bot_id=' . (int) $editData->id));
+            return;
+        }
         
         //@kiran@16012026#viewbotbuttonflowy - Show only single api in list if redirection from flowy
-        if($redirect && $editData->id){
-            $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND id = '.$editData->id.' ORDER BY created_at DESC LIMIT 1')->result();
-        }else if($redirect && !$editData->id){
+        $listFilterId = ($redirect && !empty($editData) && !empty($editData->id)) ? (int) $editData->id : 0;
+        if($redirect && $listFilterId){
+            $data['list'] = $this->externalBotList($listFilterId);
+        }else if($redirect && !$listFilterId){
             $data['list'] = [];
         }else{
-            $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result();
+            $data['list'] = $this->externalBotList();
         }
         $redirect = false; //No need to show back button if redirection from flowy
         //end@kiran
 
-        $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'], 'redirect' => $redirect ]);
+        $this->refreshPendingExternalBotDeploys(isset($data['list']) ? $data['list'] : array());
+        if (!empty($data['list'])) {
+            $data['list'] = $listFilterId ? $this->externalBotList($listFilterId) : $this->externalBotList();
+        }
+
+        $this->load->view("module/module_new/bot_external_api", ["edit_data" => '', 'list' => $data['list'], 'redirect' => $redirect ]);
     }
 
     public function validateCommandSafety($input) {
@@ -1776,20 +1787,29 @@ PHP;
         
         $api_name        = $this->input->post("api_url");
         $api_description = $this->input->post("api_description");
-        $bot_type        = $this->input->post("api_type");
+        $bot_type        = $this->normalizeExternalBotCreatorType(
+            $this->input->post("api_type"),
+            $this->input->post("api_type_main")
+        );
         $code            = $this->input->post("code");
+        $version_comment = $this->botVersionComment($this->input->post("version_comment"));
         $edit_file       = $this->input->post("edit_file");
         $edit_dag        = $this->input->post("dag_run_id");
         $redirect        = $this->input->post("redirect"); //@kiran@13012026#viewbotbuttonflowy - line added
+        $botRunsReturn   = $this->botRunsReturnUrl();
+        $isBotEditSave   = ($edit_file && $edit_file !== '');
 
-        // Ensure PHP tag exists
-        // if (strpos(trim($code), '<?php') !== 0) {
-        //     $code = "<?php\n" . $code;
-        // }
+        if ($isBotEditSave !== true) {
+            $code = $this->defaultExternalBotStarterCode($bot_type);
+            $api_description = '';
+            if ($version_comment === '') {
+                $version_comment = 'Initial bot created';
+            }
+        }
 
         if($this->validateCommandSafety($code) === false) {
             $this->session->set_flashdata('error', 'We have identified some keyword which are not allowed for further operation. Kindly check the code.');
-            redirect(site_url('admin/bot_api_builder')); //@kiran@13012026#viewbotbuttonflowy - Redirect to flowy if coming from flowy
+            redirect($botRunsReturn !== '' ? $botRunsReturn : site_url('admin/bot_api_builder')); //@kiran@13012026#viewbotbuttonflowy - Redirect to flowy if coming from flowy
             die;
         }
         
@@ -1850,17 +1870,40 @@ PHP;
         if (!is_writable($save_path)) {
             die("Directory is not writable: " . $save_path);
         }
+
+        //@nishant@29092026#botcodehistory - keep the previous file bytes before this save overwrites them
+        $existingBot = null;
+        $previousCode = null;
+        if ($edit_file && $edit_file != '') {
+            $existingBot = $this->db->where('dag_run_id', $edit_dag)->where('deleted_at', null)->get('externalBotApi')->row();
+            $liveFile = $save_path . $api_name;
+            if (is_file($liveFile)) {
+                $previousCode = file_get_contents($liveFile);
+            }
+        }
+
+        if ($version_comment === '' && $this->botCodeChangeNeedsComment($existingBot, $previousCode, $code)) {
+            $this->session->set_flashdata('error', 'A version comment is required when the bot code changes.');
+            if ($botRunsReturn !== '') {
+                redirect($botRunsReturn);
+                return;
+            }
+            $back = site_url('admin/bot_api_builder');
+            if ($edit_file) {
+                $back .= '?file=' . rawurlencode($edit_file);
+            }
+            redirect($back);
+            return;
+        }
         
-        if(!file_put_contents($save_path . $api_name, $code)) {
+        if (file_put_contents($save_path . $api_name, $code) === false) {
             die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
         }
 
         //DAG file create
         // Suppose you already handled upload
         $filePath = base_url('uploads/botApis/' . $api_name);
-        $miliseconds = substr(str_replace('.', '', microtime(true)), -3); 
-        $randomNo = rand(100, 999);
-        $dag_run_id = $miliseconds.$randomNo;
+        $dag_run_id = $this->makeDagRunId();
         // Prepare payload (replace null with empty string)
         if($edit_file && $edit_file != ''){
             $payload = [
@@ -1880,26 +1923,8 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
-
-            // API endpoint
-            if($bot_type == 'Auto Run'){
-                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
-            } else if($bot_type == 'On Submission'){
-                $url = $burl . "api/v1/dags/dag_creator_process_on_submission_v1/dagRuns";
-            } else if ($bot_type == 'Iot' || $bot_type == 'Ems'){
-                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
-            } else {
-                $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
+            $url = $burl . $this->externalBotCreatorDagRunsPath($bot_type, $this->input->post("api_type_main"));
             
             $apiUser = 'bot_engine';
             $apiPass = ')zY^D9z=5;j`vHyh';
@@ -1956,22 +1981,45 @@ PHP;
         }*/
 
         if($edit_file && $edit_file != ''){
-            // Update existing record
-            $insert_data["updated_at"] = date("Y-m-d H:i:s");
+            // Update existing record. Leave user_id as the original creator.
+            $update_data = $insert_data;
+            unset($update_data['user_id'], $update_data['company_id']);
+            $update_data["updated_at"] = date("Y-m-d H:i:s");
 
             $this->db->where('dag_run_id', $edit_dag);
-            $this->db->update('externalBotApi', $insert_data);
+            $this->db->update('externalBotApi', $update_data);
+            if ($existingBot) {
+                $this->recordBotCodeRevision($existingBot, $previousCode, $code, $api_description, $bot_type, $version_comment);
+            }
         } else {
             // Insert new record
             $insert_data["dag_run_id"] = $dag_run_id;
             $insert_data["created_at"] = date("Y-m-d H:i:s");
 
             $this->db->insert('externalBotApi', $insert_data);
+            $newBotId = $this->db->insert_id();
+            if ($newBotId) {
+                $newBot = $this->db->get_where('externalBotApi', array('id' => $newBotId))->row();
+                if ($newBot) {
+                    $this->appendBotCodeHistory($newBot, $code, 'created', (int) $this->user_id, $newBot->created_at, $api_description, $bot_type, $version_comment);
+                    $trigger = $this->triggerExternalBotDag($newBot, $dag_run_id);
+                    if (!empty($trigger['ok'])) {
+                        $this->saveExternalBotCreatorRunId($newBot, $trigger['message']);
+                    }
+                }
+            }
         }
 
-        echo "DAG created successfully! Run ID: " . $result['dag_run_id'];
-        log_message('info', "BOT External DAG API response: " . $result['dag_run_id'] ?? 'No dag_run_id in response');
+        if (isset($result) && is_array($result) && isset($result['dag_run_id'])) {
+            echo "DAG created successfully! Run ID: " . $result['dag_run_id'];
+            log_message('info', "BOT External DAG API response: " . $result['dag_run_id']);
+        }
         // Redirect to appropriate page
+        if ($botRunsReturn !== '') {
+            redirect($botRunsReturn);
+            return;
+        }
+
         $url_redirect = 'admin/bot_api_builder';
         
         //@kiran@13012026#viewbotbuttonflowy
@@ -1982,6 +2030,48 @@ PHP;
         //end@kiran
 
         redirect($url_redirect);
+    }
+
+    public function botExternalAPIUpdateDetails()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $bot = $this->findAccessibleBot((int) $this->input->post('bot_id'));
+        if (!$bot) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot was not found.'));
+        }
+
+        $botType = $this->normalizeExternalBotCreatorType(
+            $this->input->post('api_type'),
+            $this->input->post('api_type_main')
+        );
+        $displayName = trim((string) $this->input->post('api_url'));
+        if ($displayName === '' || $botType === '') {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot name and type are required.'));
+        }
+
+        $update = array(
+            'bot_type' => $botType,
+            'updated_at' => date('Y-m-d H:i:s'),
+        );
+
+        $runStatus = (int) $bot->run_status;
+        if ($runStatus === 0 || $runStatus === 5) {
+            $newName = $this->externalBotFileNameFromDisplay($displayName, (string) $bot->name);
+            if ($newName !== $bot->name) {
+                if (!$this->renameExternalBotFile((string) $bot->name, $newName)) {
+                    $this->jsonBotHistory(array('success' => false, 'message' => 'The bot file could not be renamed.'));
+                }
+                $update['name'] = $newName;
+            }
+        }
+
+        $this->db->where('id', (int) $bot->id);
+        $this->db->update('externalBotApi', $update);
+        $this->session->set_flashdata('success', 'Bot details were saved.');
+        $this->jsonBotHistory(array('success' => true));
     }
 
     public function run($fileName = '', $methodName = 'index')
@@ -2037,10 +2127,11 @@ PHP;
         // Retrieve form data
         $dag_run_id        = $this->input->post("dag_run_id");
         $data = $this->Sitefunction->getIdWiseData("externalBotApi","dag_run_id",$dag_run_id);
+        $airflowRunId = $this->makeDagRunId();
         // Insert into database
         try {
             $payload = [
-                "dag_run_id" => $dag_run_id,
+                "dag_run_id" => $airflowRunId,
                 "conf" => [
                     "dfos_file_path" => base_url('uploads/botApis/' . $data->name) ?? "",
                     "url"            => site_url(),
@@ -2056,26 +2147,8 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
-
-            // API endpoint
-            if($data->bot_type == 'Auto Run'){
-                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
-            } else if($data->bot_type == 'On Submission'){
-                $url = $burl . "api/v1/dags/dag_creator_process_on_submission_v1/dagRuns";
-            } else if ($data->bot_type == 'Iot' || $data->bot_type == 'Ems'){
-                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
-            } else {
-                $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
+            $url = $burl . $this->externalBotCreatorDagRunsPath($data->bot_type);
             $apiUser = 'bot_engine';
             $apiPass = ')zY^D9z=5;j`vHyh';
             // cURL init
@@ -2119,9 +2192,7 @@ PHP;
             
             // Handle success / failure
             if (isset($result['dag_run_id'])) {
-                $this->db->where('dag_run_id', $dag_run_id);
-                $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 1, "dag_user" => $this->user_id));
-
+                $this->saveExternalBotCreatorRunId($data, $result['dag_run_id'], 1);
                 echo "DAG triggered successfully! Run ID: " . $result['dag_run_id'];
                 $this->session->set_flashdata('success', "DAG triggered successfully! Run ID: " . $result['dag_run_id']);
             } else {
@@ -2167,15 +2238,7 @@ PHP;
 
         // Validate DAG creation using curl (check if DAG exists)
         try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
@@ -2290,79 +2353,1782 @@ PHP;
             exit;
         }
 
-        // Retrieve form data
         $dag_run_id = $this->input->post("dag_run_id");
-        $data = $this->Sitefunction->getIdWiseData("externalBotApi","dag_run_id",$dag_run_id);
-        $php_dag_id = str_replace('.txt', '', $data->name);
-
-        // Validate DAG creation using curl (check if DAG exists)
-        try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
-
-            // First, verify DAG exists
-            $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
-            
-            $ch = curl_init($checkUrl);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_ENCODING, '');
-            curl_setopt($ch, CURLOPT_MAXREDIRS, 10);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 0);
-            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-            curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
-            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-
-            $response = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-            if (curl_errno($ch)) {
-                $error_msg = curl_error($ch);
-                log_message('error', "Failed to verify DAG creation: $error_msg");
-                curl_close($ch);
-                echo "Failed to verify DAG creation: $error_msg"; die;
-            }
-
-            curl_close($ch);
-
-            // Check if DAG exists (HTTP 200)
-            if ($httpCode !== 200) {
-                $this->session->set_flashdata('error', "DAG does not exist or is inaccessible.");
-                echo "DAG does not exist or is inaccessible."; die;
-            }
-
-            $dagData = json_decode($response, true);
-            if (!isset($dagData['dag_id'])) {
-                echo "Invalid DAG response from server"; die;
-            }
-            
-            $this->db->where('dag_run_id', $dag_run_id);
-            $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 4, "dag_user" => $this->user_id));
-            
-            $this->session->set_flashdata('success', "DAG is active now start dag!");
-            echo "DAG is active now start DAG"; die;
-        } catch (Exception $e) {
-            log_message('error', "DAG operation failed: " . $e->getMessage());
-            $this->session->set_flashdata('error', $e->getMessage());
-            echo "Error: " . $e->getMessage(); die;
+        $data = $this->Sitefunction->getIdWiseData("externalBotApi", "dag_run_id", $dag_run_id);
+        if (!$data) {
+            $this->jsonBotHistory(array(
+                'success' => false,
+                'state' => 'missing',
+                'reload' => false,
+                'message' => 'Bot was not found.',
+            ));
         }
+
+        $this->jsonBotHistory($this->syncExternalBotCreatorRun($data));
+    }
+
+    //@nishant@29092026#botcodehistory
+    private function canAccessExternalBotApi()
+    {
+        if ((int) $this->user_role === 2) {
+            return true;
+        }
+
+        $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+        return $specialAccess && isset($specialAccess->can_access_external_bot_api) && (int) $specialAccess->can_access_external_bot_api === 1;
+    }
+
+    private function externalBotList($botId = null)
+    {
+        $sql = 'SELECT b.*, TRIM(CONCAT(IFNULL(u.firstname, ""), " ", IFNULL(u.lastname, ""))) AS created_by_name
+                FROM externalBotApi b
+                LEFT JOIN users u ON u.user_id = b.user_id
+                WHERE b.deleted_at IS NULL';
+        $params = array();
+        if ($botId) {
+            $sql .= ' AND b.id = ?';
+            $params[] = (int) $botId;
+        } else {
+            $sql .= ' AND (b.company_id IS NULL OR b.company_id = ?)';
+            $params[] = $this->company_id;
+        }
+        $sql .= ' ORDER BY b.created_at DESC';
+
+        return $this->db->query($sql, $params)->result();
+    }
+
+    private function jsonBotHistory($payload, $status = 200)
+    {
+        http_response_code($status);
+        header('Content-Type: application/json');
+        $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($json === false) {
+            $json = json_encode(array('success' => false, 'message' => 'Unable to encode the response.'));
+        }
+        echo $json;
+        exit;
+    }
+
+    private function formatBotHistoryDate($datetime)
+    {
+        if (empty($datetime) || $datetime === '0000-00-00 00:00:00') {
+            return '';
+        }
+
+        $time = strtotime($datetime);
+        if ($time === false) {
+            return '';
+        }
+
+        return date('d M, Y', $time) . ' | ' . date('h:i A', $time);
+    }
+
+    private function botApiHistoryDir()
+    {
+        return rtrim(FCPATH, '/\\') . '/uploads/botApis/history/';
+    }
+
+    private function findAccessibleBot($botId)
+    {
+        $bot = $this->db->where('id', (int) $botId)->where('deleted_at', null)->get('externalBotApi')->row();
+        if (!$bot) {
+            return null;
+        }
+        if ($bot->company_id !== null && $bot->company_id !== '' && (int) $bot->company_id !== (int) $this->company_id) {
+            return null;
+        }
+
+        return $bot;
+    }
+
+    private function findAccessibleHistory($historyId)
+    {
+        if (!$this->db->table_exists('externalBotApiHistory')) {
+            return null;
+        }
+
+        $history = $this->db->get_where('externalBotApiHistory', array('id' => (int) $historyId))->row();
+        if (!$history) {
+            return null;
+        }
+
+        $bot = $this->findAccessibleBot($history->bot_id);
+        if (!$bot) {
+            return null;
+        }
+
+        $history->bot = $bot;
+        return $history;
+    }
+
+    private function latestBotHistory($botId)
+    {
+        if (!$this->db->table_exists('externalBotApiHistory')) {
+            return null;
+        }
+
+        return $this->db->where('bot_id', (int) $botId)->order_by('version', 'DESC')->limit(1)->get('externalBotApiHistory')->row();
+    }
+
+    private function readBotHistoryCode($relativeName)
+    {
+        $relativeName = str_replace(array('..', '\\'), '', (string) $relativeName);
+        $relativeName = ltrim($relativeName, '/');
+        if ($relativeName === '') {
+            return null;
+        }
+
+        $base = $this->botApiHistoryDir();
+        $full = $base . $relativeName;
+        $realBase = realpath($base);
+        $realFile = realpath($full);
+        if ($realBase === false || $realFile === false) {
+            return null;
+        }
+        if (strpos($realFile, $realBase . DIRECTORY_SEPARATOR) !== 0 && $realFile !== $realBase) {
+            return null;
+        }
+        if (!is_file($realFile)) {
+            return null;
+        }
+
+        $code = file_get_contents($realFile);
+        return $code === false ? null : $code;
+    }
+
+    private function botCodeChangeNeedsComment($existingBot, $previousCode, $newCode)
+    {
+        if (!$existingBot) {
+            return true;
+        }
+
+        $latest = $this->latestBotHistory($existingBot->id);
+        if (!$latest) {
+            $baseline = $previousCode !== null ? $previousCode : $newCode;
+            return $baseline !== $newCode;
+        }
+
+        $latestCode = $this->readBotHistoryCode($latest->file_name);
+        if ($latestCode !== null && $latestCode === $newCode) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function botVersionComment($comment)
+    {
+        if (is_array($comment)) {
+            return '';
+        }
+        $comment = trim((string) $comment);
+        if ($comment === '') {
+            return '';
+        }
+        if (function_exists('mb_substr')) {
+            return mb_substr($comment, 0, 2000);
+        }
+
+        return substr($comment, 0, 2000);
+    }
+
+    private function appendBotCodeHistory($bot, $code, $action, $userId, $createdAt, $description, $botType, $comment = '')
+    {
+        if (!$bot || empty($bot->id) || !$this->db->table_exists('externalBotApiHistory')) {
+            return false;
+        }
+
+        $historyRoot = $this->botApiHistoryDir();
+        if (!is_dir($historyRoot) && !mkdir($historyRoot, 0777, true) && !is_dir($historyRoot)) {
+            log_message('error', 'BOT history folder could not be created: ' . $historyRoot);
+            return false;
+        }
+        $rootIndex = $historyRoot . 'index.html';
+        if (!file_exists($rootIndex)) {
+            write_file($rootIndex, '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>');
+        }
+
+        $dir = $historyRoot . (int) $bot->id . '/';
+        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+            log_message('error', 'BOT history folder could not be created: ' . $dir);
+            return false;
+        }
+
+        $indexPath = $dir . 'index.html';
+        if (!file_exists($indexPath)) {
+            write_file($indexPath, '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>');
+        }
+
+        $max = $this->db->select_max('version')->where('bot_id', (int) $bot->id)->get('externalBotApiHistory')->row();
+        $version = ($max && $max->version) ? ((int) $max->version + 1) : 1;
+        $storedName = 'v' . $version . '_' . date('Ymd_His') . '.txt';
+        $written = file_put_contents($dir . $storedName, $code);
+        if ($written === false) {
+            log_message('error', 'BOT history file could not be written: ' . $dir . $storedName);
+            return false;
+        }
+
+        $historyRow = array(
+            'bot_id' => (int) $bot->id,
+            'version' => $version,
+            'file_name' => (int) $bot->id . '/' . $storedName,
+            'action' => $action,
+            'user_id' => (int) $userId,
+            'description' => $description,
+            'bot_type' => $botType,
+            'created_at' => $createdAt ? $createdAt : date('Y-m-d H:i:s'),
+        );
+        $comment = $this->botVersionComment($comment);
+        if ($comment !== '' && $this->db->field_exists('comment', 'externalBotApiHistory')) {
+            $historyRow['comment'] = $comment;
+        }
+
+        $dbDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        $saved = $this->db->insert('externalBotApiHistory', $historyRow);
+        $dbError = $this->db->error();
+        $this->db->db_debug = $dbDebug;
+        if (!$saved) {
+            @unlink($dir . $storedName);
+            log_message('error', 'BOT history row could not be saved: ' . ($dbError['message'] ?? ''));
+            return false;
+        }
+
+        return $version;
+    }
+
+    private function recordBotCodeRevision($bot, $previousCode, $newCode, $description, $botType, $comment = '')
+    {
+        $comment = $this->botVersionComment($comment);
+        $latest = $this->latestBotHistory($bot->id);
+        if (!$latest) {
+            $baseline = $previousCode !== null ? $previousCode : $newCode;
+            $baselineUser = !empty($bot->user_id) ? (int) $bot->user_id : (int) $this->user_id;
+            $baselineAt = !empty($bot->created_at) ? $bot->created_at : date('Y-m-d H:i:s');
+            $baselineComment = ($baseline === $newCode) ? $comment : '';
+            $this->appendBotCodeHistory($bot, $baseline, 'created', $baselineUser, $baselineAt, $bot->description, $bot->bot_type, $baselineComment);
+            if ($baseline === $newCode) {
+                return;
+            }
+        } else {
+            $latestCode = $this->readBotHistoryCode($latest->file_name);
+            if ($latestCode !== null && $latestCode === $newCode) {
+                return;
+            }
+        }
+
+        $this->appendBotCodeHistory($bot, $newCode, 'updated', (int) $this->user_id, date('Y-m-d H:i:s'), $description, $botType, $comment);
+    }
+
+    private function ensureBotHistoryBaseline($bot)
+    {
+        if ($this->latestBotHistory($bot->id)) {
+            return;
+        }
+
+        $live = rtrim(FCPATH, '/\\') . '/uploads/botApis/' . $bot->name;
+        if (!is_file($live)) {
+            return;
+        }
+
+        $code = file_get_contents($live);
+        if ($code === false) {
+            return;
+        }
+
+        $userId = !empty($bot->user_id) ? (int) $bot->user_id : 0;
+        $when = !empty($bot->created_at) ? $bot->created_at : date('Y-m-d H:i:s');
+        $this->appendBotCodeHistory($bot, $code, 'created', $userId, $when, $bot->description, $bot->bot_type);
+    }
+
+    private function botHistoryUserName($userId)
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return 'Unknown';
+        }
+
+        $user = $this->db->select('firstname, lastname')->get_where('users', array('user_id' => $userId))->row();
+        if (!$user) {
+            return 'Unknown';
+        }
+
+        $name = trim($user->firstname . ' ' . $user->lastname);
+        return $name !== '' ? $name : 'Unknown';
+    }
+
+    private function externalBotFileStem($fileName)
+    {
+        $base = preg_replace('/\.txt$/i', '', (string) $fileName);
+        $stem = preg_replace('/\d{8}_\d{6}(_\d+)?$/', '', (string) $base);
+        $stem = strtolower(preg_replace('/[^A-Za-z0-9_]/', '', (string) $stem));
+
+        return $stem;
+    }
+
+    private function externalBotFileNameFromDisplay($displayName, $currentName)
+    {
+        $newStem = $this->externalBotFileStem(str_replace(' ', '_', (string) $displayName));
+        if ($newStem === '') {
+            $newStem = 'bot';
+        }
+        if ($newStem === $this->externalBotFileStem($currentName)) {
+            return $currentName;
+        }
+
+        return $this->nextBotFileName($newStem . '.txt');
+    }
+
+    private function renameExternalBotFile($currentName, $newName)
+    {
+        if ($currentName === $newName) {
+            return true;
+        }
+
+        $dir = rtrim(FCPATH, '/\\') . '/uploads/botApis/';
+        $from = $dir . $currentName;
+        $to = $dir . $newName;
+        if (!is_file($from)) {
+            return true;
+        }
+
+        return rename($from, $to);
+    }
+
+    private function nextBotFileName($currentName)
+    {
+        $base = preg_replace('/\.txt$/i', '', (string) $currentName);
+        $base = preg_replace('/\d{8}_\d{6}$/', '', $base);
+        $base = strtolower(preg_replace('/[^A-Za-z0-9_]/', '', (string) $base));
+        if ($base === '') {
+            $base = 'bot';
+        }
+        $base = substr($base, 0, 120);
+
+        $savePath = rtrim(FCPATH, '/\\') . '/uploads/botApis/';
+        for ($i = 0; $i < 20; $i++) {
+            $name = $base . date('Ymd_His') . ($i ? '_' . $i : '') . '.txt';
+            $taken = is_file($savePath . $name) || $this->db->where('name', $name)->count_all_results('externalBotApi') > 0;
+            if (!$taken) {
+                return $name;
+            }
+        }
+
+        return $base . date('Ymd_His') . '_' . rand(1000, 9999) . '.txt';
+    }
+
+    private function makeDagRunId()
+    {
+        return 'bot_' . date('YmdHis') . '_' . substr(str_replace('.', '', uniqid('', true)), -8);
+    }
+
+    private function triggerExternalBotDag($bot, $dagRunId)
+    {
+        $payload = array(
+            'dag_run_id' => $dagRunId,
+            'conf' => array(
+                'dfos_file_path' => base_url('uploads/botApis/' . $bot->name),
+                'url' => site_url(),
+                'php_dag_id' => str_replace('.txt', '', $bot->name),
+                'date' => date('Y_m_d'),
+                'description' => $bot->description ?? '',
+                'user_id' => $this->user_id ?? 0,
+                'company_id' => $this->company_id ?? 0,
+            ),
+        );
+        $jsonData = json_encode($payload);
+
+        $burl = $this->externalBotAirflowBaseUrl();
+        $url = $burl . $this->externalBotCreatorDagRunsPath($bot->bot_type);
+
+        $apiUser = 'bot_engine';
+        $apiPass = ')zY^D9z=5;j`vHyh';
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_ENCODING, '');
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 10);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 0);
+        curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+        curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+
+        $response = curl_exec($ch);
+        if (curl_errno($ch)) {
+            $errorMsg = curl_error($ch);
+            curl_close($ch);
+            log_message('error', 'BOT history deploy DAG API error: ' . $errorMsg);
+            return array('ok' => false, 'message' => $errorMsg);
+        }
+        curl_close($ch);
+
+        $result = json_decode($response, true);
+        if (isset($result['dag_run_id'])) {
+            return array('ok' => true, 'message' => $result['dag_run_id']);
+        }
+
+        log_message('error', 'BOT history deploy DAG API response: ' . $response);
+        return array('ok' => false, 'message' => 'The bot service did not accept this code.');
+    }
+
+    public function botExternalAPIHistory()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+        if (!$this->db->table_exists('externalBotApiHistory')) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Code history is not available yet.'));
+        }
+
+        $bot = $this->findAccessibleBot((int) $this->input->post('bot_id'));
+        if (!$bot) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot was not found.'));
+        }
+
+        $this->ensureBotHistoryBaseline($bot);
+
+        $rows = $this->db->query(
+            'SELECT h.*, TRIM(CONCAT(IFNULL(u.firstname, ""), " ", IFNULL(u.lastname, ""))) AS user_name
+             FROM externalBotApiHistory h
+             LEFT JOIN users u ON u.user_id = h.user_id
+             WHERE h.bot_id = ?
+             ORDER BY h.version DESC',
+            array((int) $bot->id)
+        )->result();
+
+        $items = array();
+        foreach ($rows as $row) {
+            $userName = trim((string) $row->user_name);
+            $fileParts = explode('/', (string) $row->file_name);
+            $items[] = array(
+                'id' => (int) $row->id,
+                'version' => (int) $row->version,
+                'action' => $row->action === 'created' ? 'Created' : 'Updated',
+                'user_name' => $userName !== '' ? $userName : 'Unknown',
+                'created_at' => $this->formatBotHistoryDate($row->created_at),
+                'file_name' => end($fileParts),
+                'comment' => isset($row->comment) ? (string) $row->comment : '',
+            );
+        }
+
+        $fileParts = explode('.', (string) $bot->name);
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'bot_name' => $fileParts[0],
+            'created_by' => $this->botHistoryUserName($bot->user_id),
+            'created_at' => $this->formatBotHistoryDate($bot->created_at),
+            'items' => $items,
+        ));
+    }
+
+    public function botExternalAPIHistoryCode()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $history = $this->findAccessibleHistory((int) $this->input->post('history_id'));
+        if (!$history) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'History version was not found.'));
+        }
+
+        $code = $this->readBotHistoryCode($history->file_name);
+        if ($code === null) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Code file for this version is missing.'));
+        }
+        if (!mb_check_encoding($code, 'UTF-8')) {
+            $code = mb_convert_encoding($code, 'UTF-8', 'UTF-8, ISO-8859-1, Windows-1252');
+        }
+
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'history_id' => (int) $history->id,
+            'version' => (int) $history->version,
+            'code' => $code,
+        ));
+    }
+
+    private function defaultExternalBotStarterCode($botType = '')
+    {
+        $typeLabel = trim(str_replace(array("\r", "\n"), ' ', (string) $botType));
+        if ($typeLabel === '') {
+            $typeLabel = 'Unknown';
+        }
+
+        // Per-type starter bodies can replace the hello-world sample below.
+        return '# Bot type: ' . $typeLabel . "\n"
+            . '# Sample starter code for this DAG type. Replace this with your bot logic.' . "\n"
+            . "print(\"hello world\")\n";
+    }
+
+    private function externalBotAirflowBaseUrl()
+    {
+        return external_bot_airflow_base_url();
+    }
+
+    private function firstExternalBotTypeValue($botType)
+    {
+        if (!is_array($botType)) {
+            return trim((string) $botType);
+        }
+
+        $preferred = '';
+        foreach ($botType as $candidate) {
+            $value = trim((string) $candidate);
+            if ($value === 'Machine Offline Alert') {
+                return $value;
+            }
+            if ($value !== '') {
+                $preferred = $value;
+            }
+        }
+
+        return $preferred;
+    }
+
+    private function normalizeExternalBotCreatorType($botType, $mainType = '')
+    {
+        $botType = $this->firstExternalBotTypeValue($botType);
+        $mainType = trim((string) $mainType);
+        if (strcasecmp($botType, 'Machine Offline Alert') === 0) {
+            return 'Machine Offline Alert';
+        }
+        if ($mainType === 'IoT' && $botType === 'On Submission') {
+            return '';
+        }
+
+        return $botType;
+    }
+
+    private function externalBotCreatorDagRunsPath($botType, $mainType = '')
+    {
+        $botType = $this->normalizeExternalBotCreatorType($botType, $mainType);
+        if ($botType === 'Machine Offline Alert') {
+            return 'api/v1/dags/universal_standard_automatic_dag_creator_iot_schedule_no_data_alert_v5_1/dagRuns';
+        }
+        if ($botType === 'Auto Run') {
+            return 'api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns';
+        }
+        if ($botType === 'On Submission') {
+            return 'api/v1/dags/dag_creator_process_on_submission_v1/dagRuns';
+        }
+        if ($botType === 'Iot' || $botType === 'IoT' || $botType === 'Ems') {
+            return 'api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns';
+        }
+
+        return 'api/v1/dags/dag_creator_trial_v3_2/dagRuns';
+    }
+
+    private function externalBotCreatorDagId($botType)
+    {
+        if (!preg_match('#dags/([A-Za-z0-9_-]+)/dagRuns#', $this->externalBotCreatorDagRunsPath($botType), $matches)) {
+            return '';
+        }
+
+        return $matches[1];
+    }
+
+    private function ensureCreatorDagRunIdColumn()
+    {
+        if ($this->db->field_exists('creator_dag_run_id', 'externalBotApi')) {
+            return;
+        }
+
+        $this->load->dbforge();
+        $this->dbforge->add_column('externalBotApi', array(
+            'creator_dag_run_id' => array(
+                'type' => 'VARCHAR',
+                'constraint' => 80,
+                'null' => TRUE,
+                'after' => 'dag_run_id',
+            ),
+        ));
+    }
+
+    private function saveExternalBotCreatorRunId($bot, $creatorRunId, $runStatus = null)
+    {
+        if (empty($bot->id) && empty($bot->dag_run_id)) {
+            return;
+        }
+
+        $this->ensureCreatorDagRunIdColumn();
+        $update = array(
+            'creator_dag_run_id' => (string) $creatorRunId,
+            'updated_at' => date('Y-m-d H:i:s'),
+            'dag_user' => $this->user_id,
+        );
+        if ($runStatus !== null) {
+            $update['run_status'] = (int) $runStatus;
+        }
+        if (!empty($bot->id)) {
+            $this->db->where('id', (int) $bot->id);
+        } else {
+            $this->db->where('dag_run_id', $bot->dag_run_id);
+        }
+        $this->db->update('externalBotApi', $update);
+    }
+
+    private function markExternalBotDeployFailed($bot)
+    {
+        $this->db->where('id', (int) $bot->id);
+        $this->db->update('externalBotApi', array(
+            'updated_at' => date('Y-m-d H:i:s'),
+            'run_status' => 5,
+            'dag_user' => $this->user_id,
+        ));
+    }
+
+    private function failExternalBotDeploy($bot, $message)
+    {
+        $this->markExternalBotDeployFailed($bot);
+        return array(
+            'success' => true,
+            'state' => 'failed',
+            'reload' => true,
+            'message' => $message,
+        );
+    }
+
+    private function keepExternalBotDeploying($message)
+    {
+        return array(
+            'success' => true,
+            'state' => 'running',
+            'reload' => false,
+            'message' => $message,
+        );
+    }
+
+    private function refreshPendingExternalBotDeploys($bots)
+    {
+        if (!is_array($bots)) {
+            return;
+        }
+        foreach ($bots as $bot) {
+            if ((int) $bot->run_status === 1) {
+                $this->syncExternalBotCreatorRun($bot);
+            }
+        }
+    }
+
+    private function finishExternalBotDeployIfDagExists($bot)
+    {
+        $phpDagId = str_replace('.txt', '', (string) $bot->name);
+        if ($phpDagId === '' || !preg_match('/^[A-Za-z0-9_-]+$/', $phpDagId)) {
+            return $this->keepExternalBotDeploying('Waiting for the bot DAG id.');
+        }
+
+        $check = $this->airflowGetJson('api/v1/dags/' . rawurlencode($phpDagId));
+        if (empty($check['ok']) || empty($check['data']['dag_id'])) {
+            return $this->keepExternalBotDeploying('Creator succeeded. Waiting for the new DAG to appear.');
+        }
+
+        $isPaused = !empty($check['data']['is_paused']);
+        $runStatus = $isPaused ? 3 : 2;
+        $this->db->where('id', (int) $bot->id);
+        $this->db->update('externalBotApi', array(
+            'updated_at' => date('Y-m-d H:i:s'),
+            'run_status' => $runStatus,
+            'dag_user' => $this->user_id,
+        ));
+
+        return array(
+            'success' => true,
+            'state' => $isPaused ? 'paused' : 'active',
+            'reload' => true,
+            'message' => $isPaused ? 'DAG is created and paused.' : 'DAG is created and active.',
+        );
+    }
+
+    private function syncExternalBotCreatorRun($bot)
+    {
+        $this->ensureCreatorDagRunIdColumn();
+        $creatorRunId = isset($bot->creator_dag_run_id) ? trim((string) $bot->creator_dag_run_id) : '';
+        if ($creatorRunId === '') {
+            return $this->keepExternalBotDeploying('Waiting for the creator run id.');
+        }
+
+        $creatorDagId = $this->externalBotCreatorDagId($bot->bot_type);
+        if ($creatorDagId === '') {
+            return $this->keepExternalBotDeploying('Waiting for the creator DAG.');
+        }
+
+        $result = $this->airflowGetJson(
+            'api/v1/dags/' . rawurlencode($creatorDagId) . '/dagRuns/' . rawurlencode($creatorRunId)
+        );
+        if (empty($result['ok'])) {
+            return $this->keepExternalBotDeploying('Waiting for the creator run.');
+        }
+
+        $state = strtolower((string) ($result['data']['state'] ?? ''));
+        if ($state === 'failed' || $state === 'upstream_failed') {
+            return $this->failExternalBotDeploy($bot, 'Creator DAG failed. You can deploy again.');
+        }
+        if ($state !== 'success') {
+            return $this->keepExternalBotDeploying('Creator DAG is still running.');
+        }
+
+        return $this->finishExternalBotDeployIfDagExists($bot);
+    }
+
+    private function fetchAirflowDagRunTotals($bots)
+    {
+        $jobs = array();
+        foreach ($bots as $bot) {
+            $dagId = str_replace('.txt', '', (string) $bot->name);
+            if (!preg_match('/^[A-Za-z0-9_-]+$/', $dagId)) {
+                continue;
+            }
+            $jobs[(int) $bot->id] = $dagId;
+        }
+        if (!$jobs) {
+            return array();
+        }
+
+        $base = $this->externalBotAirflowBaseUrl();
+        $apiUser = 'bot_engine';
+        $apiPass = ')zY^D9z=5;j`vHyh';
+        $queries = array(
+            'total' => '',
+            'success' => 'success',
+            'failed' => 'failed',
+        );
+        $multi = curl_multi_init();
+        $handles = array();
+
+        foreach ($jobs as $botId => $dagId) {
+            foreach ($queries as $key => $state) {
+                $url = $base . 'api/v1/dags/' . rawurlencode($dagId) . '/dagRuns?limit=1';
+                if ($state !== '') {
+                    $url .= '&state=' . rawurlencode($state);
+                }
+                $ch = curl_init($url);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_ENCODING, '');
+                curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
+                curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 8);
+                curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+                curl_setopt($ch, CURLOPT_HTTPGET, true);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, array('Accept: application/json'));
+                curl_multi_add_handle($multi, $ch);
+                $handles[] = array('ch' => $ch, 'bot_id' => $botId, 'key' => $key);
+            }
+        }
+
+        $running = null;
+        do {
+            $status = curl_multi_exec($multi, $running);
+            if ($running) {
+                curl_multi_select($multi, 1.0);
+            }
+        } while ($running && $status === CURLM_OK);
+
+        $counts = array();
+        foreach ($handles as $handle) {
+            $ch = $handle['ch'];
+            $botId = $handle['bot_id'];
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $body = curl_multi_getcontent($ch);
+            if (!isset($counts[$botId])) {
+                $counts[$botId] = array('total' => null, 'success' => null, 'failed' => null, 'ok' => false);
+            }
+            if ($httpCode === 200) {
+                $payload = json_decode($body, true);
+                $counts[$botId][$handle['key']] = (is_array($payload) && isset($payload['total_entries'])) ? (int) $payload['total_entries'] : 0;
+                $counts[$botId]['ok'] = true;
+            }
+            curl_multi_remove_handle($multi, $ch);
+            curl_close($ch);
+        }
+        curl_multi_close($multi);
+
+        $items = array();
+        foreach ($jobs as $botId => $dagId) {
+            if (empty($counts[$botId]['ok']) || $counts[$botId]['total'] === null) {
+                $items[] = array('bot_id' => $botId, 'available' => false);
+                continue;
+            }
+            $items[] = array(
+                'bot_id' => $botId,
+                'available' => true,
+                'total' => (int) $counts[$botId]['total'],
+                'success_count' => $counts[$botId]['success'] === null ? 0 : (int) $counts[$botId]['success'],
+                'failed_count' => $counts[$botId]['failed'] === null ? 0 : (int) $counts[$botId]['failed'],
+            );
+        }
+
+        return $items;
+    }
+
+    public function botDagPerformance()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $ids = $this->input->post('bot_ids');
+        if (!is_array($ids)) {
+            $ids = array();
+        }
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $ids)))), 0, 50);
+        $bots = array();
+        foreach ($ids as $id) {
+            $bot = $this->findAccessibleBot($id);
+            if ($bot) {
+                $bots[] = $bot;
+            }
+        }
+
+        // Release the session before the Airflow calls so the rest of the page stays usable.
+        session_write_close();
+
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'items' => $this->fetchAirflowDagRunTotals($bots),
+        ));
+    }
+
+    private function externalBotAirflowAuth()
+    {
+        return array(
+            'base' => $this->externalBotAirflowBaseUrl(),
+            'user' => 'bot_engine',
+            'pass' => ')zY^D9z=5;j`vHyh',
+        );
+    }
+
+    private function airflowDagIdFromBot($bot)
+    {
+        $dagId = str_replace('.txt', '', (string) $bot->name);
+        if (!preg_match('/^[A-Za-z0-9_-]+$/', $dagId)) {
+            return '';
+        }
+
+        return $dagId;
+    }
+
+    private function airflowGetJson($path, $timeout = 20)
+    {
+        $auth = $this->externalBotAirflowAuth();
+        $url = rtrim($auth['base'], '/') . '/' . ltrim($path, '/');
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_ENCODING, '');
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+        curl_setopt($ch, CURLOPT_TIMEOUT, (int) $timeout);
+        curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+        curl_setopt($ch, CURLOPT_USERPWD, $auth['user'] . ':' . $auth['pass']);
+        curl_setopt($ch, CURLOPT_HTTPGET, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array('Accept: application/json'));
+        $body = curl_exec($ch);
+        $error = curl_error($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($body === false) {
+            return array('ok' => false, 'status' => 0, 'data' => null, 'message' => $error !== '' ? $error : 'Airflow request failed.');
+        }
+
+        $decoded = json_decode($body, true);
+        if ($httpCode !== 200 || !is_array($decoded)) {
+            $message = 'Airflow returned HTTP ' . $httpCode . '.';
+            if (is_array($decoded) && !empty($decoded['detail'])) {
+                $message = is_string($decoded['detail']) ? $decoded['detail'] : $message;
+            } elseif (is_array($decoded) && !empty($decoded['title'])) {
+                $message = (string) $decoded['title'];
+            }
+
+            return array('ok' => false, 'status' => $httpCode, 'data' => $decoded, 'message' => $message);
+        }
+
+        return array('ok' => true, 'status' => $httpCode, 'data' => $decoded, 'message' => '');
+    }
+
+    private function formatAirflowDate($value)
+    {
+        if ($value === null || $value === '') {
+            return '';
+        }
+
+        $time = strtotime((string) $value);
+        if ($time === false) {
+            return (string) $value;
+        }
+
+        return date('d M, Y', $time) . ' | ' . date('h:i A', $time);
+    }
+
+    private function humanizeAirflowDuration($seconds)
+    {
+        $seconds = (int) $seconds;
+        if ($seconds < 60) {
+            return $seconds . 's';
+        }
+        $minutes = (int) floor($seconds / 60);
+        $remain = $seconds % 60;
+        if ($minutes < 60) {
+            return $remain === 0 ? $minutes . 'm' : $minutes . 'm ' . $remain . 's';
+        }
+        $hours = (int) floor($minutes / 60);
+        $minutes = $minutes % 60;
+        return $minutes === 0 ? $hours . 'h' : $hours . 'h ' . $minutes . 'm';
+    }
+
+    private function formatAirflowDuration($start, $end)
+    {
+        $startTs = ($start !== null && $start !== '') ? strtotime((string) $start) : false;
+        if ($startTs === false) {
+            return '—';
+        }
+        $endTs = ($end !== null && $end !== '') ? strtotime((string) $end) : false;
+        if ($endTs === false) {
+            $endTs = time();
+        }
+
+        return $this->humanizeAirflowDuration(max(0, $endTs - $startTs));
+    }
+
+    private function airflowErrorMessage($httpCode, $decoded, $fallback)
+    {
+        if (is_array($decoded) && isset($decoded['detail']) && is_string($decoded['detail']) && $decoded['detail'] !== '') {
+            return $decoded['detail'];
+        }
+        if (is_array($decoded) && !empty($decoded['title'])) {
+            return (string) $decoded['title'];
+        }
+        if ($fallback !== '') {
+            return $fallback;
+        }
+
+        return 'Airflow returned HTTP ' . (int) $httpCode . '.';
+    }
+
+    private function isAirflowTaskId($taskId)
+    {
+        return is_string($taskId) && preg_match('/^[A-Za-z0-9._-]+$/', $taskId) === 1;
+    }
+
+    private function isAirflowDagRunId($dagRunId)
+    {
+        $dagRunId = (string) $dagRunId;
+        return $dagRunId !== '' && strpos($dagRunId, '/') === false && strpos($dagRunId, '..') === false;
+    }
+
+    private function airflowPostJson($path, $payload, $timeout = 20)
+    {
+        $auth = $this->externalBotAirflowAuth();
+        $url = rtrim($auth['base'], '/') . '/' . ltrim($path, '/');
+        $bodyJson = json_encode($payload, JSON_UNESCAPED_SLASHES);
+        if ($bodyJson === false) {
+            return array('ok' => false, 'status' => 0, 'data' => null, 'message' => 'Unable to encode the Airflow request.');
+        }
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_ENCODING, '');
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+        curl_setopt($ch, CURLOPT_TIMEOUT, (int) $timeout);
+        curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+        curl_setopt($ch, CURLOPT_USERPWD, $auth['user'] . ':' . $auth['pass']);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $bodyJson);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+            'Accept: application/json',
+            'Content-Type: application/json',
+        ));
+        $body = curl_exec($ch);
+        $error = curl_error($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($body === false) {
+            return array('ok' => false, 'status' => 0, 'data' => null, 'message' => $error !== '' ? $error : 'Airflow request failed.');
+        }
+
+        $decoded = json_decode($body, true);
+        if (!in_array($httpCode, array(200, 201), true) || ($body !== '' && !is_array($decoded))) {
+            return array(
+                'ok' => false,
+                'status' => $httpCode,
+                'data' => $decoded,
+                'message' => $this->airflowErrorMessage($httpCode, $decoded, $error),
+            );
+        }
+
+        return array('ok' => true, 'status' => $httpCode, 'data' => is_array($decoded) ? $decoded : array(), 'message' => '');
+    }
+
+    private function airflowTriggerDagRun($dagId)
+    {
+        $path = 'api/v1/dags/' . rawurlencode($dagId) . '/dagRuns';
+        $runId = 'manual__testrun__' . date('Ymd_His');
+        $stamp = gmdate('Y-m-d\TH:i:s\Z');
+        $payloads = array(
+            array('dag_run_id' => $runId, 'conf' => array('source' => 'bot_runs_test')),
+            array('dag_run_id' => $runId, 'execution_date' => $stamp, 'conf' => array('source' => 'bot_runs_test')),
+            array('dag_run_id' => $runId, 'logical_date' => $stamp, 'conf' => array('source' => 'bot_runs_test')),
+        );
+        $last = array('ok' => false, 'message' => 'Unable to trigger this bot.', 'data' => null);
+        foreach ($payloads as $payload) {
+            $last = $this->airflowPostJson($path, $payload);
+            if ($last['ok']) {
+                return $last;
+            }
+        }
+
+        return $last;
+    }
+
+    private function airflowTaskTryCount($task)
+    {
+        $tryNumber = (int) ($task['try_number'] ?? 0);
+        return $tryNumber > 0 ? $tryNumber : 1;
+    }
+
+    private function mapAirflowTaskInstance($task)
+    {
+        $taskId = (string) ($task['task_id'] ?? '');
+        $tryCount = $this->airflowTaskTryCount($task);
+        $tries = array();
+        for ($i = 1; $i <= $tryCount; $i++) {
+            $tries[] = $i;
+        }
+
+        return array(
+            'task_id' => $taskId,
+            'state' => (string) ($task['state'] ?? ''),
+            'try_number' => $tryCount,
+            'tries' => $tries,
+            'start_date' => $this->formatAirflowDate($task['start_date'] ?? ''),
+            'end_date' => $this->formatAirflowDate($task['end_date'] ?? ''),
+            'duration' => $this->formatAirflowDuration($task['start_date'] ?? '', $task['end_date'] ?? ''),
+            'execution_date' => (string) ($task['execution_date'] ?? ''),
+        );
+    }
+
+    private function airflowListTaskInstances($dagId, $dagRunId)
+    {
+        $path = 'api/v1/dags/' . rawurlencode($dagId)
+            . '/dagRuns/' . rawurlencode($dagRunId)
+            . '/taskInstances';
+        $result = $this->airflowGetJson($path);
+        if (!$result['ok']) {
+            return $result;
+        }
+
+        $tasks = isset($result['data']['task_instances']) && is_array($result['data']['task_instances'])
+            ? $result['data']['task_instances']
+            : array();
+        $items = array();
+        foreach ($tasks as $task) {
+            $taskId = (string) ($task['task_id'] ?? '');
+            if (!$this->isAirflowTaskId($taskId)) {
+                continue;
+            }
+            $items[] = $this->mapAirflowTaskInstance($task);
+        }
+
+        $result['items'] = $items;
+        return $result;
+    }
+
+    private function airflowClearTasks($dagId, $dagRunId, $taskIds, $executionDate)
+    {
+        $path = 'api/v1/dags/' . rawurlencode($dagId) . '/clearTaskInstances';
+        $attempts = array(
+            array(
+                'dry_run' => false,
+                'task_ids' => array_values($taskIds),
+                'dag_run_id' => $dagRunId,
+                'only_failed' => false,
+                'only_running' => false,
+                'reset_dag_runs' => true,
+            ),
+            array(
+                'dry_run' => false,
+                'task_ids' => array_values($taskIds),
+                'start_date' => $executionDate,
+                'end_date' => $executionDate,
+                'only_failed' => false,
+                'reset_dag_runs' => true,
+            ),
+            array(
+                'dry_run' => false,
+                'start_date' => $executionDate,
+                'end_date' => $executionDate,
+                'only_failed' => false,
+                'reset_dag_runs' => true,
+            ),
+        );
+
+        $last = array('ok' => false, 'message' => 'Unable to rerun this task.');
+        foreach ($attempts as $body) {
+            if (isset($body['start_date']) && $body['start_date'] === '') {
+                continue;
+            }
+            $last = $this->airflowPostJson($path, $body);
+            if ($last['ok']) {
+                return $last;
+            }
+        }
+
+        return $last;
+    }
+
+    private function requireAccessibleBotDagRun()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $bot = $this->findAccessibleBot((int) $this->input->post('bot_id'));
+        if (!$bot) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot was not found.'));
+        }
+
+        $dagId = $this->airflowDagIdFromBot($bot);
+        $dagRunId = trim((string) $this->input->post('dag_run_id'));
+        if ($dagId === '' || !$this->isAirflowDagRunId($dagRunId)) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'This bot run is not valid.'));
+        }
+
+        return array('dag_id' => $dagId, 'dag_run_id' => $dagRunId);
+    }
+
+    private function latestAirflowDagRuns($dagId, $limit = 5)
+    {
+        $path = 'api/v1/dags/' . rawurlencode($dagId) . '/dagRuns?limit=50';
+        $result = $this->airflowGetJson($path);
+        if (!$result['ok']) {
+            return $result;
+        }
+
+        $runs = isset($result['data']['dag_runs']) && is_array($result['data']['dag_runs'])
+            ? $result['data']['dag_runs']
+            : array();
+        usort($runs, function ($left, $right) {
+            $leftDate = (string) ($left['execution_date'] ?? $left['start_date'] ?? '');
+            $rightDate = (string) ($right['execution_date'] ?? $right['start_date'] ?? '');
+            return strcmp($rightDate, $leftDate);
+        });
+        $runs = array_slice($runs, 0, $limit);
+        $items = array();
+        foreach ($runs as $run) {
+            $items[] = array(
+                'dag_run_id' => (string) ($run['dag_run_id'] ?? ''),
+                'state' => (string) ($run['state'] ?? ''),
+                'run_type' => (string) ($run['run_type'] ?? ''),
+                'execution_date' => $this->formatAirflowDate($run['execution_date'] ?? ''),
+                'start_date' => $this->formatAirflowDate($run['start_date'] ?? ''),
+                'end_date' => $this->formatAirflowDate($run['end_date'] ?? ''),
+                'duration' => $this->formatAirflowDuration($run['start_date'] ?? '', $run['end_date'] ?? ''),
+            );
+        }
+
+        $result['items'] = $items;
+        return $result;
+    }
+
+    private function normalizeAirflowLogText($text)
+    {
+        $text = (string) $text;
+        if ($text === '') {
+            return '';
+        }
+
+        if ($text[0] === '"' || $text[0] === '[') {
+            $decoded = json_decode($text, true);
+            if (is_string($decoded)) {
+                $text = $decoded;
+            } elseif (is_array($decoded)) {
+                $text = implode("\n", array_map('strval', $decoded));
+            }
+        }
+
+        $text = str_replace(array("\r\n", "\r"), "\n", $text);
+        $literalBreaks = substr_count($text, '\\n');
+        $realBreaks = substr_count($text, "\n");
+        if ($literalBreaks > 0 && $literalBreaks >= $realBreaks) {
+            $text = str_replace(array('\\r\\n', '\\n', '\\t'), array("\n", "\n", "\t"), $text);
+        }
+
+        return $text;
+    }
+
+    private function airflowLogContent($payload)
+    {
+        if (!is_array($payload)) {
+            return '';
+        }
+        if (isset($payload['content']) && is_string($payload['content'])) {
+            return $this->normalizeAirflowLogText($payload['content']);
+        }
+        if (isset($payload['content']) && is_array($payload['content'])) {
+            $lines = array();
+            foreach ($payload['content'] as $row) {
+                if (is_string($row)) {
+                    $lines[] = $this->normalizeAirflowLogText($row);
+                    continue;
+                }
+                if (!is_array($row)) {
+                    continue;
+                }
+                $event = isset($row['event']) ? (string) $row['event'] : '';
+                $timestamp = isset($row['timestamp']) ? (string) $row['timestamp'] : '';
+                $lines[] = $this->normalizeAirflowLogText(trim($timestamp . ' ' . $event));
+            }
+            return implode("\n", $lines);
+        }
+
+        return '';
+    }
+
+    private function airflowLogGroupMarker($line)
+    {
+        if (preg_match('/::group::\s*(.+?)\s*$/', $line, $match)) {
+            return array('kind' => 'start', 'title' => trim($match[1]));
+        }
+        if (preg_match('/(?:^|[\s-])start::\s*(.+?)\s*$/i', $line, $match)) {
+            return array('kind' => 'start', 'title' => trim($match[1]));
+        }
+        if (preg_match('/::endgroup::|(?:^|[\s-])end::\s*$/i', $line)) {
+            return array('kind' => 'end', 'title' => '');
+        }
+
+        return null;
+    }
+
+    private function airflowLogGroupSection($title)
+    {
+        if (preg_match('/^\s*pre[- ]?(task[- ]?)?execut/i', $title)) {
+            return 'pre';
+        }
+        if (preg_match('/^\s*post[- ]?(task[- ]?)?execut/i', $title)) {
+            return 'post';
+        }
+
+        return 'body';
+    }
+
+    private function extractAirflowGroupedBodyLog($text)
+    {
+        $kept = array();
+        $skipDepth = 0;
+        foreach (preg_split("/\n/", $text) as $line) {
+            $marker = $this->airflowLogGroupMarker($line);
+            if ($marker === null) {
+                if ($skipDepth === 0) {
+                    $kept[] = $line;
+                }
+                continue;
+            }
+            if ($marker['kind'] === 'start') {
+                if ($skipDepth > 0) {
+                    $skipDepth++;
+                    continue;
+                }
+                if ($this->airflowLogGroupSection($marker['title']) !== 'body') {
+                    $skipDepth = 1;
+                    continue;
+                }
+                $kept[] = $line;
+                continue;
+            }
+            if ($skipDepth > 0) {
+                $skipDepth--;
+                continue;
+            }
+            $kept[] = $line;
+        }
+
+        return implode("\n", $kept);
+    }
+
+    private function airflowLogLineIsFrameworkChrome($line)
+    {
+        $line = trim($line);
+        if ($line === '') {
+            return false;
+        }
+        if (strpos($line, '***') === 0) {
+            return true;
+        }
+        if (preg_match('/\{(taskinstance|local_task_job(?:_runner)?|standard_task_runner|task_command|dagbag)\.py:\d+\}/i', $line)) {
+            return true;
+        }
+
+        return (bool) preg_match('/\b(Dependencies all met|Starting attempt|Exporting (the following )?env vars|Marking task as|Task exited with return code|downstream tasks scheduled)\b/i', $line);
+    }
+
+    private function extractAirflowHeuristicBodyLog($text)
+    {
+        $lines = preg_split("/\n/", $text);
+        $start = 0;
+        $end = count($lines);
+        while ($start < $end && (trim($lines[$start]) === '' || $this->airflowLogLineIsFrameworkChrome($lines[$start]))) {
+            $start++;
+        }
+        while ($end > $start && (trim($lines[$end - 1]) === '' || $this->airflowLogLineIsFrameworkChrome($lines[$end - 1]))) {
+            $end--;
+        }
+
+        return implode("\n", array_slice($lines, $start, $end - $start));
+    }
+
+    private function extractAirflowTaskBodyLog($text)
+    {
+        $text = $this->normalizeAirflowLogText($text);
+        if (trim($text) === '') {
+            return $text;
+        }
+
+        $body = preg_match('/::group::\s*(pre|post)/i', $text)
+            ? $this->extractAirflowGroupedBodyLog($text)
+            : $this->extractAirflowHeuristicBodyLog($text);
+        $body = trim($body, "\n");
+        if (trim($body) === '') {
+            return 'No task body log was returned.';
+        }
+
+        return $body;
+    }
+
+    private function airflowFetchTaskLog($dagId, $dagRunId, $taskId, $tryNumber)
+    {
+        $basePath = 'api/v1/dags/' . rawurlencode($dagId)
+            . '/dagRuns/' . rawurlencode($dagRunId)
+            . '/taskInstances/' . rawurlencode($taskId)
+            . '/logs/' . $tryNumber;
+        $chunks = array();
+        $token = '';
+        $page = 0;
+        while ($page < 20) {
+            $path = $basePath . '?full_content=true';
+            if ($token !== '') {
+                $path .= '&token=' . rawurlencode($token);
+            }
+            $logResult = $this->airflowGetJson($path, 30);
+            if (!$logResult['ok']) {
+                if ($chunks !== array()) {
+                    break;
+                }
+                return $logResult;
+            }
+            $chunks[] = $this->airflowLogContent($logResult['data']);
+            $next = isset($logResult['data']['continuation_token']) && is_string($logResult['data']['continuation_token'])
+                ? $logResult['data']['continuation_token']
+                : '';
+            if ($next === '' || $next === $token) {
+                break;
+            }
+            $token = $next;
+            $page += 1;
+        }
+
+        return array('ok' => true, 'log' => $this->extractAirflowTaskBodyLog(implode('', $chunks)), 'message' => '');
+    }
+
+    private function airflowTaskLogsForRun($dagId, $dagRunId)
+    {
+        $tasksPath = 'api/v1/dags/' . rawurlencode($dagId)
+            . '/dagRuns/' . rawurlencode($dagRunId)
+            . '/taskInstances';
+        $tasksResult = $this->airflowGetJson($tasksPath);
+        if (!$tasksResult['ok']) {
+            return $tasksResult;
+        }
+
+        $tasks = isset($tasksResult['data']['task_instances']) && is_array($tasksResult['data']['task_instances'])
+            ? $tasksResult['data']['task_instances']
+            : array();
+        if ($tasks === []) {
+            return array('ok' => true, 'log' => 'No task instances were found for this DAG run.', 'message' => '');
+        }
+
+        $parts = array();
+        foreach ($tasks as $task) {
+            $taskId = (string) ($task['task_id'] ?? '');
+            if ($taskId === '' || !preg_match('/^[A-Za-z0-9._-]+$/', $taskId)) {
+                continue;
+            }
+            $tryNumber = (int) ($task['try_number'] ?? 1);
+            if ($tryNumber < 1) {
+                $tryNumber = 1;
+            }
+            $logResult = $this->airflowFetchTaskLog($dagId, $dagRunId, $taskId, $tryNumber);
+            $body = $logResult['ok'] ? $logResult['log'] : ('Unable to load this task log: ' . $logResult['message']);
+            $state = (string) ($task['state'] ?? '');
+            $parts[] = array(
+                'task_id' => $taskId,
+                'try_number' => $tryNumber,
+                'state' => $state,
+                'body' => $body,
+            );
+        }
+
+        if ($parts === array()) {
+            return array('ok' => true, 'log' => 'No readable task logs were found for this DAG run.', 'message' => '');
+        }
+        if (count($parts) === 1) {
+            return array('ok' => true, 'log' => $parts[0]['body'], 'message' => '');
+        }
+
+        $chunks = array();
+        foreach ($parts as $part) {
+            $label = $part['task_id'] . ' (try ' . $part['try_number'] . ($part['state'] !== '' ? ', ' . $part['state'] : '') . ')';
+            $chunks[] = '===== ' . $label . ' =====' . "\n" . $part['body'];
+        }
+
+        return array('ok' => true, 'log' => implode("\n\n", $chunks), 'message' => '');
+    }
+
+    public function botDagRuns()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $bot = $this->findAccessibleBot((int) $this->input->post('bot_id'));
+        if (!$bot) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot was not found.'));
+        }
+
+        $dagId = $this->airflowDagIdFromBot($bot);
+        if ($dagId === '') {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'This bot does not have a valid DAG id.'));
+        }
+
+        session_write_close();
+        $result = $this->latestAirflowDagRuns($dagId, 5);
+        if (!$result['ok']) {
+            $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
+        }
+
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'dag_id' => $dagId,
+            'items' => $result['items'],
+        ));
+    }
+
+    public function botDagRunLog()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $bot = $this->findAccessibleBot((int) $this->input->post('bot_id'));
+        if (!$bot) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot was not found.'));
+        }
+
+        $dagId = $this->airflowDagIdFromBot($bot);
+        $dagRunId = trim((string) $this->input->post('dag_run_id'));
+        if ($dagId === '' || $dagRunId === '' || strpos($dagRunId, '/') !== false || strpos($dagRunId, '..') !== false) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'This DAG run is not valid.'));
+        }
+
+        session_write_close();
+        $result = $this->airflowTaskLogsForRun($dagId, $dagRunId);
+        if (!$result['ok']) {
+            $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
+        }
+
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'dag_id' => $dagId,
+            'dag_run_id' => $dagRunId,
+            'log' => $result['log'],
+        ));
+    }
+
+    public function botDagRunTasks()
+    {
+        $ctx = $this->requireAccessibleBotDagRun();
+        session_write_close();
+        $result = $this->airflowListTaskInstances($ctx['dag_id'], $ctx['dag_run_id']);
+        if (!$result['ok']) {
+            $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
+        }
+
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'dag_id' => $ctx['dag_id'],
+            'dag_run_id' => $ctx['dag_run_id'],
+            'items' => $result['items'],
+        ));
+    }
+
+    public function botDagRunTaskLog()
+    {
+        $ctx = $this->requireAccessibleBotDagRun();
+        $taskId = trim((string) $this->input->post('task_id'));
+        $tryNumber = (int) $this->input->post('try_number');
+        if (!$this->isAirflowTaskId($taskId) || $tryNumber < 1 || $tryNumber > 100) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'This task try is not valid.'));
+        }
+
+        session_write_close();
+        $result = $this->airflowFetchTaskLog($ctx['dag_id'], $ctx['dag_run_id'], $taskId, $tryNumber);
+        if (!$result['ok']) {
+            $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
+        }
+
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'dag_id' => $ctx['dag_id'],
+            'dag_run_id' => $ctx['dag_run_id'],
+            'task_id' => $taskId,
+            'try_number' => $tryNumber,
+            'log' => $result['log'],
+        ));
+    }
+
+    public function botDagRunRerun()
+    {
+        $ctx = $this->requireAccessibleBotDagRun();
+        $taskId = trim((string) $this->input->post('task_id'));
+        if ($taskId !== '' && !$this->isAirflowTaskId($taskId)) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'This task is not valid.'));
+        }
+
+        session_write_close();
+        $listed = $this->airflowListTaskInstances($ctx['dag_id'], $ctx['dag_run_id']);
+        if (!$listed['ok']) {
+            $this->jsonBotHistory(array('success' => false, 'message' => $listed['message']));
+        }
+
+        $taskIds = array();
+        $executionDate = '';
+        foreach ($listed['items'] as $item) {
+            if ($taskId !== '' && $item['task_id'] !== $taskId) {
+                continue;
+            }
+            $taskIds[] = $item['task_id'];
+            if ($executionDate === '' && !empty($item['execution_date'])) {
+                $executionDate = $item['execution_date'];
+            }
+        }
+        if ($taskId !== '' && $taskIds === array()) {
+            $taskIds[] = $taskId;
+        }
+        if ($taskIds === array()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'No task was found to rerun.'));
+        }
+
+        $cleared = $this->airflowClearTasks($ctx['dag_id'], $ctx['dag_run_id'], $taskIds, $executionDate);
+        if (!$cleared['ok']) {
+            $this->jsonBotHistory(array('success' => false, 'message' => $cleared['message']));
+        }
+
+        $refreshed = $this->airflowListTaskInstances($ctx['dag_id'], $ctx['dag_run_id']);
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'dag_id' => $ctx['dag_id'],
+            'dag_run_id' => $ctx['dag_run_id'],
+            'message' => 'Airflow cleared the task so it can run again.',
+            'items' => $refreshed['ok'] ? $refreshed['items'] : $listed['items'],
+        ));
+    }
+
+    public function botDagRunTest()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $bot = $this->findAccessibleBot((int) $this->input->post('bot_id'));
+        if (!$bot) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot was not found.'));
+        }
+
+        $dagId = $this->airflowDagIdFromBot($bot);
+        if ($dagId === '') {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'This bot does not have a valid DAG id.'));
+        }
+
+        session_write_close();
+        $result = $this->airflowTriggerDagRun($dagId);
+        if (!$result['ok']) {
+            $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
+        }
+
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'dag_id' => $dagId,
+            'dag_run_id' => (string) (($result['data']['dag_run_id'] ?? '')),
+            'state' => (string) (($result['data']['state'] ?? '')),
+            'message' => 'A test run was triggered.',
+        ));
+    }
+
+    private function botRunsReturnUrl()
+    {
+        $botId = (int) $this->input->post('bot_runs_id');
+        if ($botId < 1) {
+            return '';
+        }
+        if (!$this->findAccessibleBot($botId)) {
+            return '';
+        }
+
+        return site_url('admin/bot_external_api/bot_runs?bot_id=' . $botId);
+    }
+
+    private function readLiveBotApiFile($fileName)
+    {
+        $fileName = str_replace(array('..', '\\'), '', (string) $fileName);
+        $fileName = ltrim($fileName, '/');
+        if ($fileName === '' || strpos($fileName, '/') !== false) {
+            return '';
+        }
+
+        $path = FCPATH . 'uploads/botApis/' . $fileName;
+        if (!is_file($path)) {
+            return '';
+        }
+        $code = file_get_contents($path);
+        return $code === false ? '' : $code;
+    }
+
+    public function botRunsPage()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
+
+        $this->UrlAccessModel->canAcessSettings($this->user_role, 1);
+        $bot = $this->findAccessibleBot((int) $this->input->get('bot_id'));
+        if (!$bot) {
+            show_error('Bot was not found.', 404);
+            exit;
+        }
+
+        if ((int) $bot->run_status === 1) {
+            $this->syncExternalBotCreatorRun($bot);
+            $bot = $this->findAccessibleBot((int) $bot->id);
+            if (!$bot) {
+                show_error('Bot was not found.', 404);
+                exit;
+            }
+        }
+
+        $botCode = $this->readLiveBotApiFile($bot->name);
+        if ($botCode === '' && isset($bot->query)) {
+            $botCode = (string) $bot->query;
+        }
+
+        $this->load->view('module/module_new/bot_runs', array(
+            'bot' => $bot,
+            'bot_id' => (int) $bot->id,
+            'bot_name' => str_replace('.txt', '', (string) $bot->name),
+            'bot_file' => (string) $bot->name,
+            'bot_code' => $botCode,
+            'bot_dag_run_id' => (string) $bot->dag_run_id,
+            'bot_description' => (string) $bot->description,
+            'bot_type' => (string) $bot->bot_type,
+        ));
+    }
+
+    public function deployBotHistoryAsNew()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $history = $this->findAccessibleHistory((int) $this->input->post('history_id'));
+        if (!$history) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'History version was not found.'));
+        }
+
+        $code = $this->readBotHistoryCode($history->file_name);
+        if ($code === null) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Code file for this version is missing.'));
+        }
+        if ($this->validateCommandSafety($code) === false) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'This version contains a keyword that is not allowed.'));
+        }
+
+        $source = $history->bot;
+        $newName = $this->nextBotFileName($source->name);
+        $dagRunId = $this->makeDagRunId();
+        $savePath = rtrim(FCPATH, '/\\') . '/uploads/botApis/';
+        if (!is_dir($savePath) && !mkdir($savePath, 0777, true) && !is_dir($savePath)) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'The bot folder could not be created.'));
+        }
+        if (file_put_contents($savePath . $newName, $code) === false) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'The new bot file could not be saved.'));
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $dbDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        $savedBot = $this->db->insert('externalBotApi', array(
+            'name' => $newName,
+            'description' => $source->description,
+            'bot_type' => $source->bot_type,
+            'query' => $code,
+            'user_id' => (int) $this->user_id,
+            'company_id' => $this->company_id ?? 0,
+            'dag_run_id' => $dagRunId,
+            'run_status' => 0,
+            'created_at' => $now,
+        ));
+        $this->db->db_debug = $dbDebug;
+        if (!$savedBot) {
+            @unlink($savePath . $newName);
+            $this->jsonBotHistory(array('success' => false, 'message' => 'The new bot could not be saved.'));
+        }
+        $newBotId = $this->db->insert_id();
+        $newBot = $newBotId ? $this->db->get_where('externalBotApi', array('id' => $newBotId))->row() : null;
+        if ($newBot) {
+            $sourceComment = isset($history->comment) ? $history->comment : '';
+            $this->appendBotCodeHistory($newBot, $code, 'created', (int) $this->user_id, $now, $newBot->description, $newBot->bot_type, $sourceComment);
+        }
+
+        $displayName = str_replace('.txt', '', $newName);
+        $trigger = $newBot ? $this->triggerExternalBotDag($newBot, $dagRunId) : array('ok' => false, 'message' => 'The new bot record could not be saved.');
+        if (!empty($trigger['ok'])) {
+            $this->db->where('dag_run_id', $dagRunId);
+            $this->db->update('externalBotApi', array(
+                'updated_at' => date('Y-m-d H:i:s'),
+                'run_status' => 1,
+                'dag_user' => $this->user_id,
+            ));
+            $message = 'Version ' . (int) $history->version . ' was saved and deployed as a new bot: ' . $displayName . '.';
+            $this->session->set_flashdata('success', $message);
+            $this->jsonBotHistory(array(
+                'success' => true,
+                'saved' => true,
+                'deployed' => true,
+                'message' => $message,
+                'name' => $displayName,
+            ));
+        }
+
+        $message = 'Version ' . (int) $history->version . ' was saved as a new bot (' . $displayName . '). Deploy did not complete, so you can deploy it from the list.';
+        $this->session->set_flashdata('error', $message);
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'saved' => true,
+            'deployed' => false,
+            'message' => $message,
+            'name' => $displayName,
+        ));
     }
     // @bhavesh@18092025 - End Data API
 
-    // @mitesh@11012026 - Query builder - Start
+    // @bhavesh@11012026 - Query builder - Start
     public function queryBuilderView()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]);
-
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
+        
         $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
         
         $this->load->view("module/module_new/query_builder", $data);
@@ -2400,9 +4166,103 @@ PHP;
         }
     }
 
+    // Validate and sanitize form IDs
+    function validate_form_id($id) {
+        if (!is_numeric($id) || $id <= 0) {
+            return false;
+        }
+        // Verify the ID exists in database
+        $query = $this->db->select('fvf_main_form_id')
+                        ->from('form_via_form_main_forms')
+                        ->where('fvf_main_form_id', $id)
+                        ->where('deleted_at', '0000-00-00 00:00:00')
+                        ->get();
+        return $query->num_rows() > 0 ? intval($id) : false;
+    }
+
+    // Validate and sanitize array of form IDs
+    function validate_form_ids_array($ids) {
+        if (empty($ids) || !is_array($ids)) {
+            return [];
+        }
+        
+        $validIds = [];
+        foreach ($ids as $id) {
+            $validId =  $this->validate_form_id($id);
+            if ($validId !== false) {
+                $validIds[] = $validId;
+            }
+        }
+        return $validIds;
+    }
+    // Validate and sanitize form type
+    function validate_form_type($type) {
+        $allowedTypes = ['audit', 'schedule'];
+        return in_array($type, $allowedTypes) ? $type : 'audit';
+    }
+
+    private function queryBuilderSkipGenericFields()
+    {
+        return [
+            'main_form_name' => true,
+            'user_name' => true,
+            'created_at' => true,
+        ];
+    }
+
+    private function queryBuilderGenericSelect($genericFields, $suffix)
+    {
+        if (empty($genericFields) || !is_array($genericFields)) {
+            return '';
+        }
+
+        $skip = $this->queryBuilderSkipGenericFields();
+        $parts = [];
+        foreach ($genericFields as $field) {
+            $field = (string) $field;
+            if ($field === '' || isset($skip[$field])) {
+                continue;
+            }
+            $parts[] = 'ANY_VALUE(' . $field . ') AS ' . $field . $suffix;
+        }
+
+        return $parts === [] ? '' : implode(', ', $parts);
+    }
+
+    private function queryBuilderQuestionColumnName($question, $suffix)
+    {
+        $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffix ?? '');
+        $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName));
+
+        return 'question_' . $columnName;
+    }
+
+    private function queryBuilderAuditIdWhere($alias, $suffix)
+    {
+        return "\n                WHERE " . $alias . ".audit_id" . ($suffix ?? '') . " = {audit_id}";
+    }
+
+    private function queryBuilderAuditMetaSelect($suffix)
+    {
+        $suffix = (string) $suffix;
+        return "audit_id AS audit_id{$suffix},
+                                date_format(ANY_VALUE(created_at), '%Y-%b-%d') as submission_date{$suffix},
+                                date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date{$suffix},
+                                ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id{$suffix},
+                                ANY_VALUE(section_repeat_id) AS section_repeat_id{$suffix},
+                                ANY_VALUE(user_id) AS user_id{$suffix},
+                                ANY_VALUE(user_name) AS submission_user_name{$suffix},
+                                ANY_VALUE(main_form_name) AS form_name_submitted{$suffix}";
+    }
+
     public function generateQuery()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]);
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
+
+        // Verify AJAX request
+        if (!$this->input->is_ajax_request()) {
+            return $this->jsonResponse('error', 'Invalid request');
+        }
 
         if ($this->input->is_ajax_request()) {
 
@@ -2412,6 +4272,20 @@ PHP;
             $identify_by        = $this->input->post('identify_by');
             $suffix             = $this->input->post('suffix');
             $form_type          = $this->input->post('form_type'); // 'audit' or 'schedule'
+            
+            // Validate all inputs
+            $mainFormId = $this->validate_form_id($mainFormId);
+            if (!$mainFormId) {
+                http_response_code(400);
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'Invalid main form ID' 
+                ]);
+                return;
+            }
+            $secondaryFormId = $this->validate_form_ids_array($secondaryFormId);
+            $form_type = $this->validate_form_type($form_type);
 
             $suffix = !empty($suffix) ? '_' . trim($suffix, '_') : '';
             $secondaryFormIds = [];   
@@ -2422,6 +4296,8 @@ PHP;
                 $mainForm = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$mainFormId);
                 $mainFormName = $mainForm->fvf_main_form_name;
                 if(empty($mainFormName)){
+                    http_response_code(404);
+                    header('Content-Type: application/json');
                     echo json_encode([
                         'status' => 'error',
                         'message' => 'Main form not found for the selected schedule form.'
@@ -2453,6 +4329,8 @@ PHP;
                 }
                 
                 if(empty($questionList)){
+                    http_response_code(404);
+                    header('Content-Type: application/json');
                     echo json_encode([
                         'status' => 'error',
                         'message' => 'Data not found in the table. Pls do at least one submission for each form of the workflow.'
@@ -2460,26 +4338,13 @@ PHP;
                     return;
                 }
 
-                if(!empty($genericFields)){
-                    foreach($genericFields as $field){
-                        $genericSelect .= " 
-                            ANY_VALUE(" . $field . ") AS " . $field.$suffix . ', ';
-                        //$genericSelect .= "\n";
-                    }
-                    $genericSelect = rtrim($genericSelect, ', ');
-                }
+                $genericSelect = $this->queryBuilderGenericSelect($genericFields, $suffix);
 
                 $cond = '';
                 foreach($questionList as $question){
-                    $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffix ?? '');
-                    // Here you can build your query parts based on the question IDs
-                    // For example, you might want to select these columns
-
-                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
-                    //$cond .= "\n";
+                    $columnName = $this->queryBuilderQuestionColumnName($question, $suffix ?? '');
                     $cond .= "
                             MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
-                    // each condition on new line for clarity
                 }
 
                 // remove trailing comma and space
@@ -2510,12 +4375,13 @@ PHP;
                             audit_id                                  AS audit_id".($suffix ?? '').",
                             fvf_schedule_interval_id                  AS interval_id".($suffix ?? '').",
                             created_date                              AS audit_date".($suffix ?? '').",
-                            DATE_FORMAT(created_at, '%Y-%m-%d')       AS created_at".($suffix ?? '').",
+                            DATE_FORMAT(created_at, '%Y-%m-%d')       AS submission_date".($suffix ?? '').",
                             DATE_FORMAT(proxy_date, '%Y-%m-%d')       AS proxy_date".($suffix ?? '').",
                             linked_mainaudit_id                       AS linked_mainaudit_id".($suffix ?? '').",
                             section_repeat_id                         AS section_repeat_id".($suffix ?? '').",
                             user_id                                   AS user_id".($suffix ?? '').",
-                            user_name                                 AS user_name".($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
+                            user_name                                 AS submission_user_name".($suffix ?? '').",
+                            main_form_name                            AS form_name_submitted".($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
                             ". ($genericSelect ? ($cond ? $genericSelect.', ' : $genericSelect) : '') ."
                             ".$cond."
                         FROM fvf_combined 
@@ -2542,6 +4408,8 @@ PHP;
                         $questionListSecondary = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
                         
                         if(empty($questionListSecondary)){
+                            http_response_code(404);
+                            header('Content-Type: application/json');
                             echo json_encode([
                                 'status' => 'error',
                                 'message' => 'No questions found for the selected secondary form: '.$secFormName
@@ -2549,27 +4417,13 @@ PHP;
                             return;
                         }
 
-                        $genericSecondarySelect = '';
-                        if(!empty($genericFields)){
-                            foreach($genericFields as $field){
-                                $genericSecondarySelect .= "
-                            ANY_VALUE (". $field . ") AS " . $field.$suffixSecondary . ", ";
-                                //$genericSecondarySelect .= "\n";
-                            }
-                            $genericSecondarySelect = rtrim($genericSecondarySelect, ', ');
-                        }
+                        $genericSecondarySelect = $this->queryBuilderGenericSelect($genericFields, $suffixSecondary);
 
                         $condSecondary = '';
                         foreach($questionListSecondary as $question){
-                            $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffixSecondary ?? '');
-                            // Here you can build your query parts based on the question IDs
-                            // For example, you might want to select these columns
-
-                            $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
-                            //$condSecondary .= "\n";
+                            $columnName = $this->queryBuilderQuestionColumnName($question, $suffixSecondary ?? '');
                             $condSecondary .= "
                             MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
-                            // each condition on new line for clarity
                         }
                         $condSecondary = rtrim($condSecondary, ', ');
                         
@@ -2579,12 +4433,13 @@ PHP;
                             audit_id                                  AS audit_id".($suffixSecondary ?? '').",
                             fvf_schedule_interval_id                  AS interval_id".($suffixSecondary ?? '').",
                             created_date                              AS audit_date".($suffixSecondary ?? '').",
-                            DATE_FORMAT(created_at, '%Y-%m-%d')       AS created_at".($suffixSecondary ?? '').",
+                            DATE_FORMAT(created_at, '%Y-%m-%d')       AS submission_date".($suffixSecondary ?? '').",
                             DATE_FORMAT(proxy_date, '%Y-%m-%d')       AS proxy_date".($suffixSecondary ?? '').",
                             linked_mainaudit_id                       AS linked_mainaudit_id".($suffixSecondary ?? '').",
                             section_repeat_id                         AS section_repeat_id".($suffixSecondary ?? '').",
                             user_id                                   AS user_id".($suffixSecondary ?? '').",
-                            user_name                                 AS user_name".($suffixSecondary ?? '').(empty($condSecondary) && empty($genericSecondarySelect) ? '' : ', ')."
+                            user_name                                 AS submission_user_name".($suffixSecondary ?? '').",
+                            main_form_name                            AS form_name_submitted".($suffixSecondary ?? '').(empty($condSecondary) && empty($genericSecondarySelect) ? '' : ', ')."
                             ". ($genericSecondarySelect ? ($condSecondary ? $genericSecondarySelect.', ' : $genericSecondarySelect) : '') ."
                             ".$condSecondary."
                         FROM fvf_combined 
@@ -2612,7 +4467,10 @@ PHP;
                 LEFT JOIN `".$secFormName."` AS ".$secondaryFormAlias." ON `".$secondaryFormAlias."`.linked_mainaudit_id".$suffixSecondary." = t2.audit_id".($suffix ?? '');
                     //$query .= "\n";
                 }
+                $query .= $this->queryBuilderAuditIdWhere('t2', $suffix ?? '');
 
+                http_response_code(200);
+                header('Content-Type: application/json');
                 echo json_encode([
                     'status' => 'success',
                     'query'  => trim($query)
@@ -2635,6 +4493,8 @@ PHP;
                 }
                 
                 if(empty($questionList)){
+                    http_response_code(404);
+                    header('Content-Type: application/json');
                     echo json_encode([
                         'status' => 'error',
                         'message' => 'Data not found in the table. Pls do at least one submission for each form of the workflow.' //'No questions found for the selected form.'
@@ -2642,23 +4502,11 @@ PHP;
                     return;
                 }
 
-                if(!empty($genericFields)){
-                    foreach($genericFields as $field){
-                        $genericSelect .= '
-                                ANY_VALUE('. $field .') AS '. $field.$suffix . ', ';
-                        //$genericSelect .= "\n";
-                    }
-                    $genericSelect = rtrim($genericSelect, ', ');
-                }
+                $genericSelect = $this->queryBuilderGenericSelect($genericFields, $suffix);
                 
                 $cond = '';
                 foreach($questionList as $question){
-                    $columnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffix ?? '');
-                    // Here you can build your query parts based on the question IDs
-                    // For example, you might want to select these columns
-
-                    $columnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $columnName)); // Sanitize column name
-                    //$cond .= "\n";
+                    $columnName = $this->queryBuilderQuestionColumnName($question, $suffix ?? '');
                     if($identify_by == 'universal_tag'){
                         $cond .= "
                                 MAX(CASE WHEN universal_tag_question = ".$question->universal_tag_question." THEN answer END) AS `".$columnName."`, ";
@@ -2666,7 +4514,6 @@ PHP;
                         $cond .= "
                                 MAX(CASE WHEN question_id = ".$question->question_id." THEN answer END) AS `".$columnName."`, ";
                     }
-                    // each condition on new line for clarity
                 }
                 $mainForm = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$mainFormId);
                 $mainFormName = $mainForm->fvf_main_form_name;
@@ -2681,13 +4528,7 @@ PHP;
                 $query = "
                             WITH `".$mainFormName."` AS (
                                 SELECT
-                                audit_id AS audit_id".($suffix ?? '').",
-                                date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at".($suffix ?? '').",
-                                date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date".($suffix ?? '').",
-                                ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".($suffix ?? '').",
-                                ANY_VALUE(section_repeat_id) AS section_repeat_id".($suffix ?? '').",
-                                ANY_VALUE(user_id) AS user_id".($suffix ?? '').",
-                                ANY_VALUE(user_name) AS user_name".($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
+                                ".$this->queryBuilderAuditMetaSelect($suffix ?? '').(empty($cond) && empty($genericSelect) ? '' : ', ')."
                                 ". ($genericSelect ? (empty($cond) ? $genericSelect : $genericSelect.', ') : '') ."
                                 ".$cond."
                                 FROM `fvf_combined`
@@ -2718,21 +4559,12 @@ PHP;
                             $secondaryQuestionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
                         }
 
-                        $genericSecondarySelect = '';
-                        if(!empty($genericFields)){
-                            foreach($genericFields as $field){
-                                $genericSecondarySelect .= '
-                                ANY_VALUE('. $field .') AS '.$field.$suffixSecondary . ', ';
-                                //$genericSecondarySelect .= "\n";
-                            }
-                            $genericSecondarySelect = rtrim($genericSecondarySelect, ', ');
-                        }
+                        $genericSecondarySelect = $this->queryBuilderGenericSelect($genericFields, $suffixSecondary);
 
                         // Build the select conditions for the secondary form based on its questions
                         $secondaryCond = '';
                         foreach($secondaryQuestionList as $question){   // Loop through questions of the secondary form to build select conditions
-                            $secondaryColumnName = substr($question->question_name, 0, 20) . '_' . $question->question_id . ($suffixSecondary ?? ''); // Column name with suffix for secondary form
-                            $secondaryColumnName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secondaryColumnName)); // Sanitize column name for secondary form 
+                            $secondaryColumnName = $this->queryBuilderQuestionColumnName($question, $suffixSecondary ?? ''); 
                             //$secondaryCond .= "\n";
                             if($identify_by == 'universal_tag'){    // If identify_by is universal_tag, use universal_tag_question in CASE statement
                                 $secondaryCond .= "
@@ -2748,13 +4580,7 @@ PHP;
                         $query .= "
                             `".$secFormName."` AS (
                                 SELECT 
-                                audit_id AS audit_id".$suffixSecondary.",
-                                date_format(ANY_VALUE(created_at), '%Y-%b-%d') as created_at".$suffixSecondary.",
-                                date_format(ANY_VALUE(proxy_date), '%Y-%b-%d') as proxy_date".$suffixSecondary.",
-                                ANY_VALUE(linked_mainaudit_id) AS linked_mainaudit_id".$suffixSecondary.",
-                                ANY_VALUE(section_repeat_id) AS section_repeat_id".$suffixSecondary.",
-                                ANY_VALUE(user_id) AS user_id".$suffixSecondary.",
-                                ANY_VALUE(user_name) AS user_name".$suffixSecondary.(empty($secondaryCond) && empty($genericSecondarySelect) ? '' : ', ')."
+                                ".$this->queryBuilderAuditMetaSelect($suffixSecondary).(empty($secondaryCond) && empty($genericSecondarySelect) ? '' : ', ')."
                                 ". ($genericSecondarySelect ? ($secondaryCond ? $genericSecondarySelect.', ' : $genericSecondarySelect) : '') ."
                                 ".$secondaryCond."
                                 FROM `fvf_combined` 
@@ -2788,9 +4614,12 @@ PHP;
                         //$query .= "\n";
                     }
                 }
+                $query .= $this->queryBuilderAuditIdWhere('t1', $suffix ?? '');
                 //echo '<pre>'; print_r($query);die;
                 // @Nilesh@23012025#remove ORDER BY audit_id & add suffix to all selected variable name
 
+                http_response_code(200);
+                header('Content-Type: application/json');
                 echo json_encode([
                     'status' => 'success',
                     'query'  => trim($query)
@@ -2798,6 +4627,8 @@ PHP;
             }
 
         } else {
+            http_response_code(400);
+            header('Content-Type: application/json');
             echo json_encode([
                 'status' => 'error',
                 'message' => 'Invalid request'
@@ -2807,7 +4638,7 @@ PHP;
 
     public function runQuery()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]);
+        $this->UrlAccessModel->canAcessSettings([2,7]); 
 
         $this->ci =& get_instance();
         $this->db = $this->ci->load->database('queryBuilderRun', TRUE);
@@ -2938,6 +4769,7 @@ PHP;
         if(in_array($filename, array('ems', 'filter', 'iot'))) {
             $this->UrlAccessModel->canAcessSettings([2,7]); 
         }
+        
 
         // 1. Check if user is logged in
         // Adjust 'is_logged_in' to whatever key you use in your session

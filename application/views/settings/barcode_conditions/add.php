@@ -33,7 +33,7 @@ $this->load->view("layout/header");
                     <?php $this->load->view("layout/flash_messages"); ?>
                     <div class="reportColumns col-md-12 mt-3">
                         <form method="post" action="<?= site_url(); ?>admin/module/barcode-conditions/store">
-                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                             <input type="hidden" name="delete_ids" id="delete_ids" value="">
                             <style type="text/css">
