@@ -1426,7 +1426,7 @@
                         <p id="ifb_name_error" style="color:red;display:none;">Please enter if block name</p>
                     </span>
                     <input type="button" name="btn" value="Add Name" class="btn btn-primary add_ifb_name" style="margin-top: 15px;" />
-                    <a href="" class="btn btn-success add_condition" title="Add Condition" style="margin-top: 15px;" >Add Condition</a>
+                    <a href="javascript:void(0)" class="btn btn-success add_condition" title="Add Condition" style="margin-top: 15px;" >Add Condition</a>
                 </div>
             </div>
         </div>
@@ -1751,25 +1751,27 @@
             openUrl = openUrl + "new/list/"+fvf_main_form_id+"?iconclick=ifblock&connector_id="+deviation_id+next_connector_id;
         }
         
+        var selectedNode = $(this).closest('.drawflow-node').attr('id') || '';
+        var modelCnt = selectedNode.split('-');
+        var modelNode = modelCnt[1] || '';
+        var $ifbModal = $('#ifb_model_' + modelNode);
+        var $addCondition = $ifbModal.find('.add_condition');
         if(!deviation_id)
         {
-            $(".add_condition").hide();
+            $addCondition.hide();
         }
         else{
-            $(".add_condition").show();
+            $addCondition.show();
         }
 
-        var selectedNode = $(this).closest(".deviation").attr('id');
-        var modelCnt = selectedNode.split('-');        
-        var modelNode = modelCnt[1];
         //alert(modelNode);
         var currentIfbName = $("#node-"+modelNode+" .if_block_name").text();
-        $('#node-'+modelNode).find('[name="ifb_block_name[]"]').val(currentIfbName);
-        $('#node-'+modelNode).find("#ifb_model_"+modelNode).show();
+        $ifbModal.find('[name="ifb_block_name[]"]').val(currentIfbName);
         if(fvf_main_form_id){
-            //window.location.href = openUrl; //Prevent old action of redirection
-            $('#node-'+modelNode+" .add_condition").attr("href",openUrl);
+            // Same destination as before. Set it before show(), which moves the modal to document.body.
+            $addCondition.attr("href", openUrl);
         }
+        $ifbModal.show();
     });
 
     $(document).on('click','.processCategoriRedirect img',function(){
