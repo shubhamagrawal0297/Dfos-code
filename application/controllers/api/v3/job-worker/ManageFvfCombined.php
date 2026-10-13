@@ -651,7 +651,7 @@ class ManageFvfCombined extends REST_Controller {
         a.approver_id,
         a.approver_remark,
         a.is_secondary_audit,
-        a.updated_at,
+        ans.updated_at,
         ans.deleted_at,
         a.site_id,
         a.plant_id,
