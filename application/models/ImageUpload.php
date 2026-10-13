@@ -441,6 +441,7 @@ class ImageUpload extends CI_Model
         
         //@kiran@03032026#newvapt2026 - Call VAPT validation
         if (!$this->validateUploadedFile($_FILES[$fileName]['tmp_name'], $_FILES[$fileName]['name'])) {
+            log_message('error', 'Image upload rejected for file: ' . $original_name);
             return "";
         }
         $extensions = $this->allowedExtensions(true);
@@ -505,6 +506,7 @@ class ImageUpload extends CI_Model
         }
         //@end
 
+        log_message('error', 'Image upload failed: ' . strip_tags($this->upload->display_errors('', '')));
         return false;
     }
 
@@ -535,6 +537,11 @@ class ImageUpload extends CI_Model
             return false;
         }
 
+        // Real JPEG/PNG/GIF files are accepted even when finfo reports a nonstandard MIME.
+        if ($this->acceptedImageByContent($tmpPath, $extension)) {
+            return true;
+        }
+
         // 3️⃣ Block executable header (MZ)
         $handle = fopen($tmpPath, 'rb');
         $firstBytes = fread($handle, 4);
@@ -550,10 +557,10 @@ class ImageUpload extends CI_Model
         finfo_close($finfo);
   
         $mimeMap = [
-            'jpg'  => ['image/jpeg'],
-            'jpeg' => ['image/jpeg'],
-            'png'  => ['image/png'],
-            'gif'  => ['image/gif'],
+            'jpg'  => ['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/x-citrix-jpeg'],
+            'jpeg' => ['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/x-citrix-jpeg'],
+            'png'  => ['image/png', 'image/x-png', 'image/x-citrix-png'],
+            'gif'  => ['image/gif', 'image/x-gif'],
             'webp' => ['image/webp'],
             'pdf'  => ['application/pdf'],
             'mp4'  => ['video/mp4'],
@@ -641,6 +648,24 @@ class ImageUpload extends CI_Model
 
         return true;
     }
+
+    //@mitesh@13102026#ImageUploadContentCheck - Browser-previewable JPEG/PNG/GIF can report image/jpg or octet-stream
+    private function acceptedImageByContent(string $tmpPath, string $extension): bool
+    {
+        $expectedTypes = [
+            'jpg' => IMAGETYPE_JPEG,
+            'jpeg' => IMAGETYPE_JPEG,
+            'png' => IMAGETYPE_PNG,
+            'gif' => IMAGETYPE_GIF,
+        ];
+        if (!isset($expectedTypes[$extension])) {
+            return false;
+        }
+
+        $imageInfo = @getimagesize($tmpPath);
+        return is_array($imageInfo) && isset($imageInfo[2]) && $imageInfo[2] === $expectedTypes[$extension];
+    }
+
     function allowedExtensions($is_config = false){
         $allowedExtensions = [
             'jpg','jpeg','png', 'PNG','gif','webp','pdf','mp4','webm','ogg',
