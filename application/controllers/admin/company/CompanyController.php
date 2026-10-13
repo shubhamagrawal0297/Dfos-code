@@ -283,6 +283,10 @@ class CompanyController extends CI_Controller {
         
         if($company_name && $industry_id && $firstname && $email)
         {
+            if (mb_strlen($company_name) > 100) {
+                $this->session->set_flashdata('error', 'Company name cannot exceed 100 characters.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
 
             $id = $id !=null && $id !='' ? $id : null;
             $company_already = $this->Sitefunction->checkValueAlreadyExits("companies","company_name",$company_name,"company_id",$id);
@@ -431,6 +435,11 @@ class CompanyController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        if (mb_strlen($company_name) > 100) {
+            $this->session->set_flashdata('error', 'Company name cannot exceed 100 characters.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
         // @gunjan@20092024 - Call the custom helper function to validate the password
         if($password)
         {
@@ -449,6 +458,29 @@ class CompanyController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        $formatted_valid_till = '0000-00-00';
+        if (!empty($valid_till)) {
+            $clean_date_str = str_replace('/', '-', $valid_till);
+            $parsed_time = strtotime($clean_date_str);
+            if ($parsed_time !== false) {
+                $formatted_valid_till = date('Y-m-d', $parsed_time);
+            }
+            if ($formatted_valid_till !== '0000-00-00') {
+                $today = date('Y-m-d');
+                if ($formatted_valid_till < $today) {
+                    $existing_valid_till = null;
+                    if ($id) {
+                        $existing_company = $this->Sitefunction->getIdWiseData("companies", "company_id", $id);
+                        $existing_valid_till = $existing_company ? $existing_company->valid_till : null;
+                    }
+                    if (!$id || $formatted_valid_till !== $existing_valid_till) {
+                        $this->session->set_flashdata('error', 'Valid Till date cannot be a past date.');
+                        redirect($_SERVER['HTTP_REFERER']);
+                    }
+                }
+            }
+        }
+
         $insert_company = array(
             "company_name"=>$company_name,
             "company_postal_code"=>$company_postal_code,
@@ -457,7 +489,7 @@ class CompanyController extends CI_Controller {
             "company_status"=>$register_admin !=null && $register_admin !='' ? 0 : 1,
             "super_dashboard_status"=>$dashboard_status !=null && $dashboard_status == '1' ? '1' : '0',
             "company_base_url"=>$company_base_url !=null ? $company_base_url : "",
-            "valid_till" => !empty($valid_till) ? date('Y-m-d',strtotime($valid_till)) : '0000-00-00',
+            "valid_till" => $formatted_valid_till,
             "production_planning_type"=>$production_planning_type !=null ? $production_planning_type : "quantity",
             "emp_id_prefix"=>$emp_id_prefix ?? NULL,
             //@gunjan@11062024-Add theme color
@@ -499,6 +531,7 @@ class CompanyController extends CI_Controller {
             "email"=>$email,
             "user_role"=>2,
             "user_status"=>0,
+            "updated_at"=>CURRENT_DATETIME
         );
         if ($password) {
             $insert_admin["password"] = $this->Sitefunction->hashPassword($password);
@@ -508,7 +541,6 @@ class CompanyController extends CI_Controller {
             return;
         }
         if($id){
-            $insert_company['updated_at'] = CURRENT_DATETIME;
             $user_id = $this->Sitefunction->updateData("users","user_id",$company_admin_id,$insert_admin);
             $user_id = $company_admin_id;
 
@@ -516,7 +548,7 @@ class CompanyController extends CI_Controller {
             redirect("admin/company/list");
 
         }else{
-            $insert_company['created_at'] = CURRENT_DATETIME;
+            $insert_admin['created_at'] = CURRENT_DATETIME;
             $user_id = $this->Sitefunction->insertData("users",$insert_admin);
 
             $this->session->set_flashdata('success', 'Inserted Successfully.');
@@ -619,14 +651,15 @@ class CompanyController extends CI_Controller {
     public function cronUserUpdate(){
         $company_id = $this->input->post('company_id');
         $cron_users = $this->input->post('cron_users');
-        if($company_id && !empty($cron_users)){
-            $dataArray = array("cron_active_users" => implode(",", $cron_users));
+        if(!empty($company_id)){
+            $cron_active_users = (!empty($cron_users) && is_array($cron_users)) ? implode(",", array_filter($cron_users)) : "";
+            $dataArray = array("cron_active_users" => $cron_active_users);
             $this->Sitefunction->updateData("companies","company_id",$company_id,$dataArray);
             $this->session->set_flashdata('success', 'Updated Successfully.');
         }else{
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER'],'refresh');
+        redirect(!empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : 'admin/company', 'refresh');
     }
     public function companyUserList(){
         $this->data['company_list'] = $this->CompanyModel->getCompanyList("companies","deleted");
@@ -1396,36 +1429,68 @@ class CompanyController extends CI_Controller {
     {
         $industry_names = $this->input->post('industry_name');
         $industry_id = $this->input->post('industry_id');
-        foreach ($industry_names as $industry_name) {
-            if(empty($industry_name)){
-                continue;
+        $has_saved = false;
+        $duplicate_found = false;
+        $blank_found = false;
+
+        if (!empty($industry_names) && is_array($industry_names)) {
+            foreach ($industry_names as $industry_name) {
+                $trimmed_name = trim(preg_replace('/\s+/', ' ', (string)$industry_name));
+                if(empty($trimmed_name)){
+                    $blank_found = true;
+                    continue;
+                }
+
+                // Check if another active industry already has this name (case-insensitive)
+                $this->db->where('LOWER(TRIM(industry_name)) =', strtolower($trimmed_name));
+                $this->db->where('deleted_at', '0000-00-00 00:00:00');
+                if(!empty($industry_id)){
+                    $this->db->where('industry_id !=', $industry_id);
+                }
+                $is_exist = $this->db->get('industries')->row_array();
+
+                if(!empty($is_exist)){
+                    $duplicate_found = true;
+                    continue;
+                }
+
+                $dataArray = array(
+                    "industry_name" => $trimmed_name,
+                    "updated_at" => CURRENT_DATETIME
+                );
+                if(!empty($industry_id)){
+                    //$this->db->update('industries',$dataArray,array('industry_id' => $industry_id));
+                    $this->Sitefunction->updateData('industries','industry_id',$industry_id,$dataArray);
+                    $this->session->set_flashdata('success', 'Updated Successfully.');
+                    $has_saved = true;
+                }
+                else
+                {
+                    $dataArray['user_id'] = $this->user_id;
+                    $dataArray['created_at'] = CURRENT_DATETIME;
+                    //$this->db->insert('industries',$dataArray);
+                    $this->Sitefunction->insertData('industries',$dataArray);
+                    $this->session->set_flashdata('success', 'Added Successfully.');
+                    $has_saved = true;
+                }
             }
-            $is_exist = $this->db->get_where('industries',array('industry_name' => $industry_name))->row_array();
-            if(!empty($is_exist)){
-                continue;
-            }
-            $dataArray = array(
-                "industry_name" => $industry_name,
-                "updated_at" => CURRENT_DATETIME
-            );
-            if(!empty($industry_id)){
-                //$this->db->update('industries',$dataArray,array('industry_id' => $industry_id));
-                $this->Sitefunction->updateData('industries','industry_id',$industry_id,$dataArray);
-                $this->session->set_flashdata('success', 'Updated Successfully.');
-            }
-            else
-            {
-                $dataArray['user_id'] = $this->user_id;
-                $dataArray['created_at'] = CURRENT_DATETIME;
-                //$this->db->insert('industries',$dataArray);
-                $this->Sitefunction->insertData('industries',$dataArray);
-                $this->session->set_flashdata('success', 'Added Successfully.');
+        }
+
+        if (!$has_saved && empty($this->session->flashdata('success'))) {
+            if ($duplicate_found) {
+                $this->session->set_flashdata('error', 'This industry name already exists.');
+            } else if ($blank_found) {
+                $this->session->set_flashdata('error', 'Industry name cannot be blank or whitespace only.');
+            } else {
+                $this->session->set_flashdata('error', 'Please enter a valid industry name.');
             }
         }
         
-   
-        redirect("admin/industry/list",'refresh');
-        // redirect($_SERVER['HTTP_REFERER'],'refresh');
+        if (!empty($industry_id) && $duplicate_found) {
+            redirect("admin/industry/list?industry_id=" . $industry_id, 'refresh');
+        } else {
+            redirect("admin/industry/list", 'refresh');
+        }
     }
 
     /*  delete  of industry

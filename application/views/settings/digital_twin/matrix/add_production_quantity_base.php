@@ -31,6 +31,81 @@ $this->load->view("layout/header");
 	div.dt-buttons{ right: 0 !important;}
     button.dt-button { margin-right: 0 !important;}
     table#sample_1.dataTable.no-footer, table#sample_6.dataTable.no-footer ,table#sample_7.dataTable.no-footer { border-bottom: none !important;}
+	#sample_2 td {
+		vertical-align: top !important;
+		position: relative;
+		padding: 10px !important;
+	}
+	#sample_2 th {
+		vertical-align: middle !important;
+		white-space: nowrap;
+	}
+	#sample_2 .form-group {
+		margin-bottom: 0 !important;
+	}
+	.qty-field-error {
+		color: #f4516c;
+		font-size: 11px;
+		font-weight: 500;
+		display: block;
+		width: 100%;
+		margin-top: 4px;
+		line-height: 1.3;
+		text-align: left;
+		word-break: break-word;
+	}
+	#sample_2 .form-control.is-invalid,
+	#sample_2 input.is-invalid,
+	#sample_2 select.is-invalid {
+		border-color: #f4516c !important;
+	}
+	#sample_2 .select2-container.is-invalid .select2-selection {
+		border-color: #f4516c !important;
+	}
+	#sample_2 .input-group.is-invalid input {
+		border-color: #f4516c !important;
+	}
+	#sample_2 .input-group.is-invalid .input-group-addon {
+		border-color: #f4516c !important;
+	}
+	/* Column widths for sample_2 to ensure Start Date and End Date show full date without cutoff */
+	#sample_2 {
+		min-width: 1200px !important;
+		width: 100% !important;
+	}
+	#sample_2_wrapper {
+		margin-top: 0;
+		width: 100%;
+		overflow-x: auto;
+	}
+	#sample_2 th:nth-child(1), #sample_2 td:nth-child(1) { min-width: 150px; }
+	#sample_2 th:nth-child(2), #sample_2 td:nth-child(2) { min-width: 130px; }
+	#sample_2 th:nth-child(3), #sample_2 td:nth-child(3) { min-width: 180px !important; width: 180px !important; }
+	#sample_2 th:nth-child(4), #sample_2 td:nth-child(4) { min-width: 125px; }
+	#sample_2 th:nth-child(5), #sample_2 td:nth-child(5) { min-width: 110px; }
+	#sample_2 th:nth-child(6), #sample_2 td:nth-child(6) { min-width: 180px !important; width: 180px !important; }
+	#sample_2 th:nth-child(7), #sample_2 td:nth-child(7) { min-width: 125px; }
+	#sample_2 th:nth-child(8), #sample_2 td:nth-child(8) { min-width: 110px; }
+	#sample_2 th:nth-child(9), #sample_2 td:nth-child(9) { min-width: 110px; }
+	#sample_2 .input-group.date {
+		min-width: 155px !important;
+		width: 100% !important;
+		display: flex !important;
+		flex-wrap: nowrap !important;
+	}
+	#sample_2 .input-group.date input.form-control {
+		min-width: 115px !important;
+		padding-left: 10px !important;
+		padding-right: 6px !important;
+		font-size: 13px !important;
+		letter-spacing: 0.2px;
+	}
+	#sample_2 .input-group.date .input-group-addon {
+		padding: 6px 10px !important;
+		display: flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+	}
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -43,18 +118,18 @@ $this->load->view("layout/header");
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title">
 					<h3 class="m-portlet__head-text"><?=$locations ? $locations->location_name : '';?> / Quantity Based Production Planning Add</h3>
-					<a href="javascript:void(0)" onclick="functionModelChange('1')" title="Click here to Calculate End Date and Time" class="btn btn-white hidden btn-calculate"><img src="<?=site_url();?>assets/image_used/calculator.svg" width="16px" style="margin-right: 8px;">Calculate</a>
+					<a href="javascript:void(0)" onclick="functionModelChange('1')" title="Click here to Calculate End Date and Time" class="btn btn-white btn-calculate"><img src="<?=site_url();?>assets/image_used/calculator.svg" width="16px" style="margin-right: 8px;">Calculate</a>
 				</div>
 			</div>
 		</div>
 		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
-			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStore');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStore');?>" method="post" id="quantityProductionForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="location_id" value="<?=$location_id;?>">
 				<input type="hidden" name="total_npa" id="total_npa" value="0">
 				<input type="hidden" name="plan_production_type" value="quantity" >
-				<div class="m-portlet__body">
+				<div class="m-portlet__body table-responsive" style="overflow-x: auto;">
 					<table id="sample_2" class="table table-bordered resourceTbl" style="width:100%;">
 						<thead>
 							<tr>
@@ -83,7 +158,7 @@ $this->load->view("layout/header");
 									</select>
 								</td>
 								<td>
-									<input type='number' class="form-control m-input" onmouseup="functionClear('1')" onkeyup="functionClear('1')" name="total_plan_production[]" id="totalProduction_1" min="0"  value="<?=(!empty($edit_data) ? $edit_data->total_plan_production : 0);?>"  />
+									<input type='number' class="form-control m-input" onmouseup="functionClear('1')" onkeyup="functionClear('1')" name="total_plan_production[]" id="totalProduction_1" min="1"  value="<?=(!empty($edit_data) ? $edit_data->total_plan_production : '');?>" placeholder="Enter Planned Production" />
 								</td>
 								<td>
 									<div class='input-group date' id='datefilter'>
@@ -94,16 +169,16 @@ $this->load->view("layout/header");
 										</span>
 									</div>
 								</td>
-								<td style="display:inline-flex;">
-									<div class="form-group">
+								<td>
+									<div class="form-group mb-0">
 										<!-- onchange="functionModelChange('1')"  -->
-										<input class="form-control m-input startTime_1" id="start_time" type="text" value="<?=(!empty($edit_data) ? $edit_data->start_time : '');?>" name="start_time[]" onmouseup="functionClear('1')" onkeyup="functionClear('1')" name="start_time[]" required="" placeholder="00:00:00" >
+										<input class="form-control m-input startTime_1" id="start_time" type="text" value="<?=(!empty($edit_data) ? $edit_data->start_time : '');?>" name="start_time[]" onmouseup="functionClear('1')" onkeyup="functionClear('1')" placeholder="00:00:00" >
 									</div>
 									<!-- <a href="javascript:void(0)" onclick="functionModelChange('1')" class=" ml-1 mt-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;" ></i></a> -->
 									
 								</td>
 								<td>		
-									<input type='number' class="form-control m-input" onmouseup="functionClear('1')" onkeyup="functionClear('1')" name="active_multipler[]" id="active_multipler_1" min="0"  value="<?=(!empty($edit_data) ? $edit_data->total_plan_production : 0);?>"  />
+									<input type='number' class="form-control m-input" onmouseup="functionClear('1')" onkeyup="functionClear('1')" name="active_multipler[]" id="active_multipler_1" min="1"  value="<?=(!empty($edit_data) && !empty($edit_data->active_multipler) ? $edit_data->active_multipler : (!empty($edit_data) ? 1 : '1'));?>" placeholder="1" />
 									<!-- <button type="Submit" class="btn btn-success">
 								Submit
 							</button> -->
@@ -117,16 +192,16 @@ $this->load->view("layout/header");
 									</div>
 								</td>
 								<td>
-									<div class="form-group" style="display: flex;" >
-										<input class="timeEnd form-control m-input endTime_1" type="text" value="<?=(!empty($edit_data) ? $edit_data->end_time : '');?>" name="end_time[]" required="" placeholder="00:00:00" readonly >
+									<div class="form-group mb-0">
+										<input class="timeEnd form-control m-input endTime_1" type="text" value="<?=(!empty($edit_data) ? $edit_data->end_time : '');?>" name="end_time[]" placeholder="00:00:00" readonly >
 										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable"></i> -->
 									</div>
 								</td>
 								<td>
-									<input class="form-control m-input planned_weight_1" type="number" value="" name="planned_weight[]" disabled >
+									<input class="form-control m-input planned_weight_1" type="number" value="" name="planned_weight[]" disabled placeholder="0" >
 								</td>
 								<td>
-									<input class="form-control m-input planned_energy_1" type="number" value="" name="planned_energy_1[]" disabled >
+									<input class="form-control m-input planned_energy_1" type="number" value="" name="planned_energy_1[]" disabled placeholder="0" >
 								</td>
 								<!-- <td>
 									<a href="javascript:void(0)" onclick="functionModelChange('1')" class=" ml-1 mt-1 btn btn-dark" title="Click here to Calculate End Date and Time">Calculate</a>
@@ -598,10 +673,11 @@ $this->load->view("layout/header");
         ]
     });
     $('#sample_2').dataTable({
-        "paging":   false,
-        "ordering": false,
-        "info":     false,
-        "searching": false
+        "paging":    false,
+        "ordering":  false,
+        "info":      false,
+        "searching": false,
+        "autoWidth": false
     });
     $('#start_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false,defaultTime: moment().add(5, 'minutes').format('HH:mm:ss')});
     $('#plan_end_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
@@ -671,6 +747,212 @@ $this->load->view("layout/header");
         	$(divRow).remove();
         }
     }
+    function getQtyFieldAnchor($field) {
+        if ($field.hasClass('model-id')) {
+            var $s2 = $field.next('.select2');
+            if ($s2.length) return $s2;
+        }
+        var $grp = $field.closest('.input-group');
+        if ($grp.length) return $grp;
+        return $field;
+    }
+
+    function clearQtyFieldError($field) {
+        if (!$field || !$field.length) return;
+        var $anchor = getQtyFieldAnchor($field);
+        $field.removeClass('is-invalid');
+        $anchor.removeClass('is-invalid');
+        if ($field.hasClass('model-id')) {
+            $field.next('.select2').removeClass('is-invalid');
+        }
+        $anchor.closest('td').find('.qty-field-error').remove();
+    }
+
+    function showQtyFieldError($field, message) {
+        if (!$field || !$field.length) return;
+        clearQtyFieldError($field);
+        var $anchor = getQtyFieldAnchor($field);
+        $field.addClass('is-invalid');
+        $anchor.addClass('is-invalid');
+        if ($field.hasClass('model-id')) {
+            $field.next('.select2').addClass('is-invalid');
+        }
+        $anchor.after('<span class="qty-field-error">' + message + '</span>');
+    }
+
+    function validateModelField($model, showError) {
+        var val = $.trim($model.val());
+        if (!val) {
+            if (showError) showQtyFieldError($model, "Please select a model.");
+            return false;
+        }
+        clearQtyFieldError($model);
+        return true;
+    }
+
+    function validateProductionField($prod, showError) {
+        var val = $.trim($prod.val());
+        if (!val) {
+            if (showError) showQtyFieldError($prod, "Please enter total planned production.");
+            return false;
+        }
+        var num = Number(val);
+        if (isNaN(num) || num <= 0) {
+            if (showError) showQtyFieldError($prod, "Total planned production must be greater than 0.");
+            return false;
+        }
+        clearQtyFieldError($prod);
+        return true;
+    }
+
+    function validateStartDateField($startDate, showError) {
+        var val = $.trim($startDate.val());
+        if (!val) {
+            if (showError) showQtyFieldError($startDate, "Please select start date.");
+            return false;
+        }
+        var mDate = moment(val, ['DD-MM-YYYY', 'DD/MM/YYYY']);
+        if (!mDate.isValid()) {
+            if (showError) showQtyFieldError($startDate, "Please enter a valid date (DD-MM-YYYY).");
+            return false;
+        }
+        var today = moment().startOf('day');
+        if (mDate.isBefore(today)) {
+            if (showError) showQtyFieldError($startDate, "Start date cannot be in the past.");
+            return false;
+        }
+        clearQtyFieldError($startDate);
+        return true;
+    }
+
+    function validateStartTimeField($startTime, $startDate, showError) {
+        var timeVal = $.trim($startTime.val());
+        if (!timeVal) {
+            if (showError) showQtyFieldError($startTime, "Please enter start time.");
+            return false;
+        }
+        var timeRegex = /^([01]\d|2[0-3]):([0-5]\d)(:([0-5]\d))?$/;
+        if (!timeRegex.test(timeVal)) {
+            if (showError) showQtyFieldError($startTime, "Please enter a valid time (HH:mm:ss).");
+            return false;
+        }
+        var dateVal = $.trim($startDate.val());
+        if (dateVal) {
+            var startDateTime = moment(dateVal + ' ' + timeVal, ['DD-MM-YYYY HH:mm:ss', 'DD-MM-YYYY HH:mm', 'DD/MM/YYYY HH:mm:ss']);
+            if (startDateTime.isValid() && startDateTime.isBefore(moment())) {
+                if (showError) showQtyFieldError($startTime, "Start time cannot be less than current time.");
+                return false;
+            }
+        }
+        clearQtyFieldError($startTime);
+        return true;
+    }
+
+    function validateMultiplierField($multiplier, $model, showError) {
+        var val = $.trim($multiplier.val());
+        if (!val) {
+            if (showError) showQtyFieldError($multiplier, "Please enter active multiplier.");
+            return false;
+        }
+        var num = Number(val);
+        if (isNaN(num) || num <= 0) {
+            if (showError) showQtyFieldError($multiplier, "Active multiplier must be greater than 0.");
+            return false;
+        }
+        var maxCavities = parseInt($model.find("option:selected").attr('data-id'), 10) || 0;
+        if (maxCavities > 0 && num > maxCavities) {
+            if (showError) showQtyFieldError($multiplier, "Active multiplier cannot be greater than multiplier (" + maxCavities + ").");
+            return false;
+        }
+        clearQtyFieldError($multiplier);
+        return true;
+    }
+
+    function validateEndDateField($endDate, $startDate, showError) {
+        var endVal = $.trim($endDate.val());
+        if (!endVal) {
+            if (showError) showQtyFieldError($endDate, "Please click Calculate to determine end date.");
+            return false;
+        }
+        var startVal = $.trim($startDate.val());
+        if (startVal) {
+            var mEnd = moment(endVal, ['DD-MM-YYYY', 'DD/MM/YYYY']);
+            var mStart = moment(startVal, ['DD-MM-YYYY', 'DD/MM/YYYY']);
+            if (mEnd.isValid() && mStart.isValid() && mEnd.isBefore(mStart, 'day')) {
+                if (showError) showQtyFieldError($endDate, "End date cannot be earlier than start date.");
+                return false;
+            }
+        }
+        clearQtyFieldError($endDate);
+        return true;
+    }
+
+    function validateEndTimeField($endTime, $endDate, $startTime, $startDate, showError) {
+        var endVal = $.trim($endTime.val());
+        if (!endVal) {
+            if (showError) showQtyFieldError($endTime, "Please click Calculate to determine end time.");
+            return false;
+        }
+        var endDateVal = $.trim($endDate.val());
+        var startDateVal = $.trim($startDate.val());
+        var startTimeVal = $.trim($startTime.val());
+
+        if (endDateVal && startDateVal && startTimeVal) {
+            var startDateTime = moment(startDateVal + ' ' + startTimeVal, ['DD-MM-YYYY HH:mm:ss', 'DD-MM-YYYY HH:mm', 'DD/MM/YYYY HH:mm:ss']);
+            var endDateTime = moment(endDateVal + ' ' + endVal, ['DD-MM-YYYY HH:mm:ss', 'DD-MM-YYYY HH:mm', 'DD/MM/YYYY HH:mm:ss']);
+            if (startDateTime.isValid() && endDateTime.isValid() && !endDateTime.isAfter(startDateTime)) {
+                if (showError) showQtyFieldError($endTime, "End date and time must be greater than start date and time.");
+                return false;
+            }
+        }
+        clearQtyFieldError($endTime);
+        return true;
+    }
+
+    function validateRow($tr, showError) {
+        var $model = $tr.find('.model-id');
+        var $prod = $tr.find('input[name="total_plan_production[]"]');
+        var $startDate = $tr.find('input[name="start_date[]"]');
+        var $startTime = $tr.find('input[name="start_time[]"]');
+        var $multiplier = $tr.find('input[name="active_multipler[]"]');
+        var $endDate = $tr.find('input[name="end_date[]"]');
+        var $endTime = $tr.find('input[name="end_time[]"]');
+
+        var isValid = true;
+        var $firstInvalid = null;
+
+        if (!validateModelField($model, showError)) {
+            isValid = false;
+            if (!$firstInvalid) $firstInvalid = $model;
+        }
+        if (!validateProductionField($prod, showError)) {
+            isValid = false;
+            if (!$firstInvalid) $firstInvalid = $prod;
+        }
+        if (!validateStartDateField($startDate, showError)) {
+            isValid = false;
+            if (!$firstInvalid) $firstInvalid = $startDate;
+        }
+        if (!validateStartTimeField($startTime, $startDate, showError)) {
+            isValid = false;
+            if (!$firstInvalid) $firstInvalid = $startTime;
+        }
+        if (!validateMultiplierField($multiplier, $model, showError)) {
+            isValid = false;
+            if (!$firstInvalid) $firstInvalid = $multiplier;
+        }
+        if (!validateEndDateField($endDate, $startDate, showError)) {
+            isValid = false;
+            if (!$firstInvalid) $firstInvalid = $endDate;
+        }
+        if (!validateEndTimeField($endTime, $endDate, $startTime, $startDate, showError)) {
+            isValid = false;
+            if (!$firstInvalid) $firstInvalid = $endTime;
+        }
+
+        return { isValid: isValid, firstInvalid: $firstInvalid };
+    }
+
     var called_count = 0;
     function functionModelChange(indexID = '1'){
     	var startTime = ".startTime_"+indexID;
@@ -681,31 +963,63 @@ $this->load->view("layout/header");
 
     	var modelSelected = "#modelId_"+indexID;
     	var productionPlan = "#totalProduction_"+indexID;
+    	var active_multipler_id = "#active_multipler_"+indexID;
 
-    	var planProductionVal = $(productionPlan).val();
-    	var model_id = $(modelSelected).find("option:selected").val();
+    	var $model = $(modelSelected);
+    	var $prod = $(productionPlan);
+    	var $startDate = $(startDate);
+    	var $startTime = $(startTime);
+    	var $multiplier = $(active_multipler_id);
+
+    	// Validate prerequisite fields before calculating
+    	var canCalculate = true;
+    	var $firstInvalid = null;
+
+    	if (!validateModelField($model, true)) {
+    		canCalculate = false;
+    		if (!$firstInvalid) $firstInvalid = $model;
+    	}
+    	if (!validateProductionField($prod, true)) {
+    		canCalculate = false;
+    		if (!$firstInvalid) $firstInvalid = $prod;
+    	}
+    	if (!validateStartDateField($startDate, true)) {
+    		canCalculate = false;
+    		if (!$firstInvalid) $firstInvalid = $startDate;
+    	}
+    	if (!validateStartTimeField($startTime, $startDate, true)) {
+    		canCalculate = false;
+    		if (!$firstInvalid) $firstInvalid = $startTime;
+    	}
+    	if (!validateMultiplierField($multiplier, $model, true)) {
+    		canCalculate = false;
+    		if (!$firstInvalid) $firstInvalid = $multiplier;
+    	}
+
+    	if (!canCalculate) {
+    		if ($firstInvalid) {
+    			if ($firstInvalid.hasClass('model-id')) {
+    				$firstInvalid.select2('open');
+    			} else {
+    				$firstInvalid.focus();
+    			}
+    		}
+    		return false;
+    	}
+
+    	var planProductionVal = $prod.val();
+    	var model_id = $model.find("option:selected").val();
+    	var active_multipler_val = $multiplier.val();
 
     	var planned_weight = ".planned_weight_"+indexID;
     	var planned_energy = ".planned_energy_"+indexID;
 
-		var active_multipler_id = "#active_multipler_"+indexID; //active multipler id
-		var active_multipler_val = $(active_multipler_id).val();
-    	// var confidence = ".confidence_"+indexID;
-
-    	var start_time = $(startTime).val();
-    	var start_date = moment($(startDate).val(), 'DD/MM/YYYY').format('MM/DD/YYYY')
+    	var start_time = $startTime.val();
+    	var start_date = moment($startDate.val(), ['DD-MM-YYYY', 'DD/MM/YYYY']).format('MM/DD/YYYY');
     	var resource_id = "<?=$location_id;?>";
 
     	if(called_count == 0){
-    		if(!model_id){
-	    		alert("Please Select Model!");
-	    		return false;
-	    	}
-	    	if(planProductionVal == 0){
-	    		alert("Please Add Total Planned Production Value!");
-	    		return false;
-	    	}
-    		// called_count++;
+    		called_count = 1;
     		$.ajax({
     			url : site_url+"admin/settings/digital_twin/DigitaltwinController/check_time",
 	            type : 'GET',
@@ -715,6 +1029,8 @@ $this->load->view("layout/header");
 	            success : function(response_data) {    
                 	var response_data = JSON.parse(response_data); 
                 	if(response_data.status == 'error'){
+                		called_count = 0;
+                		showQtyFieldError($startTime, response_data.error_message);
                 		alert(response_data.error_message);
                 	}
                 	else
@@ -729,40 +1045,48 @@ $this->load->view("layout/header");
 				            timeout: 20000,
 				            success : function(response) { 
 				            	var dataGet = JSON.parse(response);  
-
+								called_count = 0;
 								if(dataGet.status == 'error'){
+									showQtyFieldError($startTime, dataGet.error_message);
 									alert(dataGet.error_message);
 								}else{
-									// console.log(dataGet);
 									if(dataGet.newtime != ''){
 										$(startTime).val(dataGet.newtime);
+										clearQtyFieldError($(startTime));
 									}
 									$("#total_npa").val(dataGet.total_allnpa);
-									called_count = 0;   
 									if(response && response !='' && response !='false'){
 										var timestamp = dataGet.end_date;
 										$(endDate).val(moment(timestamp).format('DD-MM-YYYY'));
 										$(endTime).val(moment(timestamp).format('HH:mm:ss'));
+										clearQtyFieldError($(endDate));
+										clearQtyFieldError($(endTime));
 									}
 								}
-				            	
 				            },
 				            error : function(request,error)
 				            {
+				            	called_count = 0;
 				                $("#loading_ajax").hide();
 				                return;
 				            }
 				        });
                 	}
+                },
+                error : function(request, error) {
+                	called_count = 0;
                 }
             });
 	    }
     }
+
     function functionClear(indexID){
     	var endTime = ".endTime_"+indexID;
     	var endDate = ".endDate_"+indexID;
     	$(endTime).val('');
     	$(endDate).val('');
+    	$(".planned_weight_"+indexID).val('');
+    	$(".planned_energy_"+indexID).val('');
     }
 
     $(document).on("click", ".status_btn", function(e, state){
@@ -832,27 +1156,91 @@ $this->load->view("layout/header");
     });
 
 	$(document).on("change", ".model-id", function(){
+		var $tr = $(this).closest('tr');
 		var active_multipler = $(this).find("option:selected").attr('rel');
 		var multipler_current = $(this).find("option:selected").attr('data-id');
 		
 		if(active_multipler){
-			$("#active_multipler_1").val(active_multipler);
+			$tr.find('input[name="active_multipler[]"]').val(active_multipler);
+			clearQtyFieldError($tr.find('input[name="active_multipler[]"]'));
+		}
+		if($(this).val()){
+			clearQtyFieldError($(this));
 		}
 	});
 
-	// @Nilesh@12022025##-active multipler validation added.
+	// Active multiplier validation & real-time events
 	$(document).ready(function() {
-		$('#active_multipler_1').on('input', function() {
-			var multipler_current = parseInt($('.model-id').find("option:selected").attr('data-id'), 10) || 0;
+		$(document).on('input change', '#active_multipler_1, input[name="active_multipler[]"]', function() {
+			var $tr = $(this).closest('tr');
+			var $model = $tr.find('.model-id');
+			var multipler_current = parseInt($model.find("option:selected").attr('data-id'), 10) || 0;
 			var active_multipler = parseInt($(this).val(), 10) || 0;
 
-			console.log("default value " + multipler_current + " selected value : " + active_multipler);
+			if(multipler_current > 0 && active_multipler > multipler_current){
+				showQtyFieldError($(this), "Active multiplier cannot be greater than multiplier (" + multipler_current + ").");
+			} else if($(this).val() !== '' && active_multipler <= 0){
+				showQtyFieldError($(this), "Active multiplier must be greater than 0.");
+			} else if(active_multipler > 0){
+				clearQtyFieldError($(this));
+			}
+		});
 
-			if(active_multipler > multipler_current){
-				alert("Active multiplier cannot be greater than the multiplier.");
-				$("#active_multipler_1").val(multipler_current);
-			}else{
-				$("#active_multipler_1").val(active_multipler);
+		$(document).on('input keyup change', 'input[name="total_plan_production[]"]', function() {
+			var val = $.trim($(this).val());
+			if(val && !isNaN(val) && Number(val) > 0){
+				clearQtyFieldError($(this));
+			}
+		});
+
+		$('#datefilter').on('changeDate change', function() {
+			var $tr = $(this).closest('tr');
+			var $sDate = $(this).find('input[name="start_date[]"]');
+			var val = $.trim($sDate.val());
+			if(val){
+				var mDate = moment(val, ['DD-MM-YYYY', 'DD/MM/YYYY']);
+				if(mDate.isValid() && !mDate.isBefore(moment().startOf('day'))){
+					clearQtyFieldError($sDate);
+				}
+			}
+			var $sTime = $tr.find('input[name="start_time[]"]');
+			if($.trim($sTime.val())){
+				validateStartTimeField($sTime, $sDate, false);
+			}
+		});
+
+		$(document).on('input change changeTime.timepicker', '#start_time, input[name="start_time[]"]', function() {
+			var $tr = $(this).closest('tr');
+			var $sDate = $tr.find('input[name="start_date[]"]');
+			validateStartTimeField($(this), $sDate, false);
+		});
+
+		// Quantity Based Production Planning Form Submission Validation
+		$('#quantityProductionForm').on('submit', function (e) {
+			var allValid = true;
+			var $globalFirstInvalid = null;
+
+			$('#sample_2 tbody tr').each(function () {
+				var res = validateRow($(this), true);
+				if (!res.isValid) {
+					allValid = false;
+					if (!$globalFirstInvalid) {
+						$globalFirstInvalid = res.firstInvalid;
+					}
+				}
+			});
+
+			if (!allValid) {
+				e.preventDefault();
+				e.stopPropagation();
+				if ($globalFirstInvalid) {
+					if ($globalFirstInvalid.hasClass('model-id')) {
+						$globalFirstInvalid.select2('open');
+					} else {
+						$globalFirstInvalid.focus();
+					}
+				}
+				return false;
 			}
 		});
 	});

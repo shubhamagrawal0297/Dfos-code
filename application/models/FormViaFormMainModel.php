@@ -182,7 +182,7 @@ Class FormViaFormMainModel extends CI_Model
         //add fv.is_enable_deep_link,fv.android_package,fv.ios_package,fv.web_package,fv.android_package on #vipin@24Apr2023
         //add fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show on #vipin@01may2023
         //,fv.window_enddate for bug of window checksheet functionality not working #vipin@17Oct2023
-        $query = "SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.window_submission_count,fv.window_startdate,fv.window_enddate,fv.is_enable_deep_link,fv.android_package,fv.android_screen_package,fv.ios_package,fv.web_package,fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show,fv.is_section_shift_timecheck,fv.module_id,fv.fvf_main_form_style, fv.fvf_main_form_status,is_checksheet_offline,fv.workflow_approve_status,fv.created_at,'Awaiting UAT' AS uat_status_text FROM $this->table_form_via_form_main_forms fv WHERE company_id = '".$array_arg['company_id']."' AND module_id = '".$array_arg['module_id']."' AND deleted_at = '0000-00-00 00:00:00' AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users)) AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0) AND is_fvfmain_only_access_qrcode = 0 AND is_secondary = 0 AND fv.is_closure_form = 0 AND fv.fvf_main_form_status=0";
+        $query = "SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.window_submission_count,fv.window_startdate,fv.window_enddate,fv.is_enable_deep_link,fv.android_package,fv.android_screen_package,fv.ios_package,fv.web_package,fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show,fv.is_section_shift_timecheck,fv.module_id,fv.fvf_main_form_style, fv.fvf_main_form_status,is_checksheet_offline,fv.workflow_approve_status,fv.created_at,'Awaiting UAT' AS uat_status_text FROM $this->table_form_via_form_main_forms fv WHERE company_id = '".$array_arg['company_id']."' AND module_id = '".$array_arg['module_id']."' AND deleted_at = '0000-00-00 00:00:00' AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users)) AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0) AND is_secondary = 0 AND fv.is_closure_form = 0 AND fv.fvf_main_form_status=0";
         //if location id available, then form mapped location id will shown #vipin@28mar2023 
         if(!empty($array_arg['location_qrcode_id'])){
             $form_list = $this->db->select('GROUP_CONCAT(form_id) as forms_id')->get_where('resource_assigned_modules',array('resource_id' => $array_arg['location_qrcode_id'],'module_id' =>$array_arg['module_id'] ))->row();
@@ -195,6 +195,11 @@ Class FormViaFormMainModel extends CI_Model
 
         //@kiran@24-01-2024-Remove empty form-name forms
         $query .= " AND fv.fvf_main_form_name !=''";
+
+        //@kiran@12102026 - Suzuki - Form form unique number is not empty then allow only access qrcode enabled forms to audit
+        if(empty($array_arg['form_unique_number'])){
+            $query .= " AND fv.is_fvfmain_only_access_qrcode = 0";
+        }
 
         //@Kiran@18-4-23 form unique number scan multiple form
         if(!empty($array_arg['form_unique_number'])) {
@@ -325,7 +330,6 @@ Class FormViaFormMainModel extends CI_Model
             AND deleted_at = '0000-00-00 00:00:00'
             AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users))
             AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0)
-            AND is_fvfmain_only_access_qrcode = 0
             AND is_secondary = 0
             AND fv.is_closure_form = 0
             AND fv.fvf_main_form_status = 0
@@ -341,6 +345,11 @@ Class FormViaFormMainModel extends CI_Model
 
         if ($array_arg['filter_search'] !== NULL && $array_arg['filter_search'] !== '') {
             $query .= " AND fv.fvf_main_form_name like '%$array_arg[filter_search]%' ";
+        }
+
+        //@kiran@12102026 - Suzuki - Form form unique number is not empty then allow only access qrcode enabled forms to audit
+        if(empty($array_arg['form_unique_number'])){
+            $query .= " AND fv.is_fvfmain_only_access_qrcode = 0";
         }
 
         if (!empty($array_arg['form_unique_number'])) {
