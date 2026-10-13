@@ -563,7 +563,8 @@
                                 $("." + imgSelector).attr("data-img-url", data.audit_temp_image_url).attr("data-img-name", data.audit_temp_image);
                             }
                         } else {
-                            swal.fire('Something went wrong while uploading image! Please try again');
+                            var uploadMessage = (data && data.message) ? data.message : 'Something went wrong while uploading image! Please try again';
+                            swal.fire(uploadMessage);
 
                             $(auditTempImageIdSelector + questionSelector).val('');
                             image_file_name_div_array = image_file_name_div ? image_file_name_div.split(',') : '';
