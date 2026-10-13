@@ -1411,6 +1411,8 @@ class CompanyController extends CI_Controller {
     */
     public function industryList()
     {
+        $this->output->set_header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        $this->output->set_header('Pragma: no-cache');
         $industry_id = $this->input->get("industry_id");
         if($industry_id){
             $edit_data = $this->Sitefunction->getIdWiseData("industries","industry_id",$industry_id);
@@ -1441,15 +1443,7 @@ class CompanyController extends CI_Controller {
                     continue;
                 }
 
-                // Check if another active industry already has this name (case-insensitive)
-                $this->db->where('LOWER(TRIM(industry_name)) =', strtolower($trimmed_name));
-                $this->db->where('deleted_at', '0000-00-00 00:00:00');
-                if(!empty($industry_id)){
-                    $this->db->where('industry_id !=', $industry_id);
-                }
-                $is_exist = $this->db->get('industries')->row_array();
-
-                if(!empty($is_exist)){
+                if ($this->industryNameAlreadyExists($trimmed_name, $industry_id)) {
                     $duplicate_found = true;
                     continue;
                 }
@@ -1476,21 +1470,53 @@ class CompanyController extends CI_Controller {
             }
         }
 
-        if (!$has_saved && empty($this->session->flashdata('success'))) {
-            if ($duplicate_found) {
-                $this->session->set_flashdata('error', 'This industry name already exists.');
-            } else if ($blank_found) {
-                $this->session->set_flashdata('error', 'Industry name cannot be blank or whitespace only.');
-            } else {
-                $this->session->set_flashdata('error', 'Please enter a valid industry name.');
-            }
+        if (!$has_saved) {
+            $this->session->set_flashdata('error', $this->industrySaveErrorMessage($duplicate_found, $blank_found));
         }
-        
-        if (!empty($industry_id) && $duplicate_found) {
-            redirect("admin/industry/list?industry_id=" . $industry_id, 'refresh');
-        } else {
-            redirect("admin/industry/list", 'refresh');
+
+        $this->redirectAfterIndustrySave($industry_id, $duplicate_found);
+    }
+
+    // @Nilesh@13102026 - case-insensitive match so Manufacturing and manufacturing are the same industry
+    private function industryNameAlreadyExists($industryName, $excludeIndustryId)
+    {
+        $normalized = strtolower(trim(preg_replace('/\s+/', ' ', (string) $industryName)));
+        if ($normalized === '') {
+            return false;
         }
+
+        $this->db->from('industries');
+        $this->db->where(
+            "LOWER(TRIM(REGEXP_REPLACE(industry_name, '[[:space:]]+', ' '))) = " . $this->db->escape($normalized),
+            null,
+            false
+        );
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        if (!empty($excludeIndustryId)) {
+            $this->db->where('industry_id !=', $excludeIndustryId);
+        }
+        $existing = $this->db->get()->row_array();
+        return !empty($existing);
+    }
+
+    private function industrySaveErrorMessage($duplicateFound, $blankFound)
+    {
+        if ($duplicateFound) {
+            return 'This industry name already exists.';
+        }
+        if ($blankFound) {
+            return 'Industry name cannot be blank or whitespace only.';
+        }
+        return 'Please enter a valid industry name.';
+    }
+
+    private function redirectAfterIndustrySave($industryId, $duplicateFound)
+    {
+        if (!empty($industryId) && $duplicateFound) {
+            redirect("admin/industry/list?industry_id=" . $industryId);
+            return;
+        }
+        redirect("admin/industry/list");
     }
 
     /*  delete  of industry
@@ -1627,6 +1653,10 @@ class CompanyController extends CI_Controller {
             $insert_data['last_logged_in'] = NULL;
             $insert_data['web_session_module_id'] = NULL;
             $insert_data['group_id'] = NULL;
+            // @Nilesh@13102026 - new mapped user row should not keep a zero created_at
+            $insert_data['created_at'] = $this->mappedUserCreatedAt(
+                isset($insert_data['created_at']) ? $insert_data['created_at'] : ''
+            );
             // Insert new mapping
             $this->Sitefunction->insertData("users", $insert_data);
         }
@@ -1872,6 +1902,23 @@ class CompanyController extends CI_Controller {
             "acknowlegment_button_title" => $fields['button_title'],
             "updated_at" => CURRENT_DATETIME,
         );
+    }
+
+    // @Nilesh@13102026 - keep a real created_at when a company mapping inserts a user row
+    private function mappedUserCreatedAt($createdAt)
+    {
+        if (!is_string($createdAt)) {
+            return CURRENT_DATETIME;
+        }
+        $createdAt = trim($createdAt);
+        if ($createdAt === '' || strpos($createdAt, '0000-00-00') === 0) {
+            return CURRENT_DATETIME;
+        }
+        $date = DateTime::createFromFormat('Y-m-d H:i:s', $createdAt);
+        if (!$date instanceof DateTime || $date->format('Y-m-d H:i:s') !== $createdAt) {
+            return CURRENT_DATETIME;
+        }
+        return $createdAt;
     }
     // end@Nilesh@10092026## - user acknowledgement list
 

@@ -828,8 +828,13 @@ $this->load->view("layout/image_preview");
                 $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`).modal({
                     backdrop: 'static',
                     keyboard: false
-                }).modal('toggle').on('shown.bs.modal', function () {
-                    $(".ex5").slider('relayout'); // @mitesh@11082025
+                }).modal('toggle').off('shown.bs.modal.auditSlider').on('shown.bs.modal.auditSlider', function () {
+                    // @mitesh@11082025 - redraw a scoring slider after the modal is visible
+                    var $rangeSliders = $('.ex5');
+                    if (!$rangeSliders.length || typeof $.fn.slider !== 'function') {
+                        return;
+                    }
+                    $rangeSliders.slider('relayout');
                 });
 
                 //@shraddha@23052024- search functionality
