@@ -825,8 +825,33 @@ $this->load->view("layout/header");
         return true;
     }
 
+    function normalizeQtyClockTime(value) {
+        var trimmed = $.trim(value);
+        var parts = trimmed.split(':');
+        if (parts.length < 2 || parts.length > 3) {
+            return trimmed;
+        }
+        var hour = parseInt(parts[0], 10);
+        var minute = parseInt(parts[1], 10);
+        var second = parts.length === 3 ? parseInt(parts[2], 10) : 0;
+        if (isNaN(hour) || hour < 0 || hour > 23 || isNaN(minute) || minute < 0 || minute > 59) {
+            return trimmed;
+        }
+        if (parts.length === 3 && (isNaN(second) || second < 0 || second > 59)) {
+            return trimmed;
+        }
+        var hh = (hour < 10 ? '0' : '') + hour;
+        var mm = (minute < 10 ? '0' : '') + minute;
+        var ss = (second < 10 ? '0' : '') + second;
+        return hh + ':' + mm + ':' + ss;
+    }
+
     function validateStartTimeField($startTime, $startDate, showError) {
-        var timeVal = $.trim($startTime.val());
+        var rawTime = $.trim($startTime.val());
+        var timeVal = normalizeQtyClockTime(rawTime);
+        if (timeVal !== rawTime) {
+            $startTime.val(timeVal);
+        }
         if (!timeVal) {
             if (showError) showQtyFieldError($startTime, "Please enter start time.");
             return false;
