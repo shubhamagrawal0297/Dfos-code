@@ -1233,6 +1233,15 @@ class SiteFunction extends CI_Model
             'X-Login-Method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
         ];
 
+        //@kiran@14102026#apiHeader - Add login method to api header (SJOT - 420466 - I have created APIs in the LIMS module for the Whole Truth company)
+        if(!$curlHeader['X-Login-Method']) {
+            $loginMethod = getHeaderDataByName('login_method');
+            if ($loginMethod && $loginMethod !== '') {
+                $curlHeader['X-Login-Method'] = $loginMethod;
+            }
+        }
+        //End@kiran@14102026#apiHeader
+
         if ($header && isset($header['filter_json'])) {
             $curlHeader[] = 'X-Filter-Json: ' . $header['filter_json'];
         }
