@@ -14,10 +14,9 @@ require APPPATH . '/libraries/REST_Controller.php';
  */
 class FormRejectedCopyCloneController extends REST_Controller
 {
-    private const CLONE_TYPE = 'create_a_copy';
+    /** Same values posted by the workflow screen clone modal. */
+    private const CLONE_TYPE = 'create_new_type_version';
     private const SELECT_TYPE = 'without_question';
-    /** Draft, same code as the workflow list. */
-    private const DRAFT_WORKFLOW_STATUS = 3;
 
     public function __construct()
     {
@@ -94,11 +93,6 @@ class FormRejectedCopyCloneController extends REST_Controller
                 'company_id' => (int) $form->company_id,
                 'user_role' => (int) $user->user_role,
                 'session_module_id' => (int) $form->module_id,
-                'form_overrides' => [
-                    'workflow_approve_status' => self::DRAFT_WORKFLOW_STATUS,
-                    'assigned_users' => $form->assigned_users,
-                    'fvf_nc_users' => $form->fvf_nc_users,
-                ],
             ]);
 
             if ($this->db->trans_status() === false || empty($result['success'])) {
