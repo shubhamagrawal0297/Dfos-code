@@ -846,7 +846,7 @@ class SiteFunction extends CI_Model
 
         //@kiran@08052025 - Pass login type in all every 1 : social login , 0 : normal login #socialloginenable
         if ($screenName == null && !$login_method) {
-            $this->applyMandatoryPasswordTokenFilter();
+            $this->db->where("is_new_password", 0); //@gunjan@10122024 - Mandatory password validation
         }
         
         $this->db->where("user_id", $user_id);
@@ -881,18 +881,6 @@ class SiteFunction extends CI_Model
         }
 
         return '0';
-    }
-
-    /**
-     * Mandatory password still blocks a user who has never updated a password.
-     * A completed password update must keep the same token valid when the reset flag stays on.
-     */
-    private function applyMandatoryPasswordTokenFilter()
-    {
-        $this->db->group_start();
-        $this->db->where('is_new_password', 0); //@gunjan@10122024 - Mandatory password validation
-        $this->db->or_where('password_updated_at >', '0000-00-00 00:00:00');
-        $this->db->group_end();
     }
 
     //added
