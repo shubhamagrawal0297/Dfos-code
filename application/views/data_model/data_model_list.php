@@ -86,7 +86,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 					?>
 					<tr>
 						<!-- <td><a href="<?=site_url('admin/data/model/data/edit/');?><?=$value->data_model_id;?>" style="color: #1B7EBC;"><?=$value->data_model_name;?></a></td> -->
-                        <td><a href="<?=site_url('admin/data/model/lineup/');?><?=$value->data_model_id;?>" style="color: #1B7EBC;"><?=$value->data_model_name;?></a></td>
+                        <td><a href="<?=site_url('admin/data/model/lineup/');?><?=$value->data_model_id;?>" style="color: #1B7EBC;"><?= htmlspecialchars((string) $value->data_model_name, ENT_QUOTES, 'UTF-8'); ?></a></td>
 						<td>
                             <button class="btn btn-white hidden btn-export" title="Export File?" rel="<?=$value->data_model_id;?>" data-rel="row" >Export File</button>&nbsp;&nbsp;
                             <button class="btn btn-white hidden btn-tag-ref" title="Export Tag Reference?" rel="<?=$value->data_model_id;?>" data-rel="row" style="width:185px;" >Export Tag Reference</button>&nbsp;&nbsp;

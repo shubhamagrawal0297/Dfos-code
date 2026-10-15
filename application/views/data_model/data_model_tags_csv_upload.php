@@ -20,7 +20,7 @@
 						<i class="la la-gear"></i>
 					</span>
 					<h3 class="m-portlet__head-text">
-						<?=!empty($data_model) ? $data_model->data_model_name.' / ' : '';?>Tags CSV Upload
+						<?=!empty($data_model) ? htmlspecialchars((string) $data_model->data_model_name, ENT_QUOTES, 'UTF-8').' / ' : '';?>Tags CSV Upload
 					</h3>
 				</div>
 				<div class="action-switch">
