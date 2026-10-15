@@ -5874,6 +5874,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         endif;
         //End
 
+        //@Nilesh@15102026## - Deleted workflow excel upload must not open the default 404 page
+        $this->UrlAccessModel->redirectDeletedWorkflowPage($formId, $this->company_id);
+
         //@kiran@24022026#newvapt2026 - check workflow access
         $this->UrlAccessModel->validateFormAccess($formId, 'excel_upload'); //@mitesh@10092026#ExcelUploadHiddenHead
 
