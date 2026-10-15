@@ -363,7 +363,7 @@ class UserNewController extends CI_Controller
             ->get('users')
             ->row();
 
-        if (!$user || !$this->userMayAccessMandatoryPassword($user, $user_id)) {
+        if (!$user || !$this->userMayAccessMandatoryPassword($user)) {
             $this->session->set_flashdata('error', 'Invalid or expired password reset request.');
             redirect('login');
             return;
@@ -487,7 +487,7 @@ class UserNewController extends CI_Controller
             ->get()
             ->row();
 
-        if (!$user || !$this->userMayAccessMandatoryPassword($user, (int) $user_id)) {
+        if (!$user || !$this->userMayAccessMandatoryPassword($user)) {
             return null;
         }
 
@@ -515,7 +515,7 @@ class UserNewController extends CI_Controller
                 ->get()
                 ->row();
 
-            if ($user && $this->userMayAccessMandatoryPassword($user, (int) $sessionUserId)) {
+            if ($user && $this->userMayAccessMandatoryPassword($user)) {
                 return [
                     'user_id'         => (int) $sessionUserId,
                     'reset_token'     => null,
@@ -532,14 +532,10 @@ class UserNewController extends CI_Controller
         return null;
     }
 
-    private function userMayAccessMandatoryPassword($user, $user_id = null)
+    private function userMayAccessMandatoryPassword($user)
     {
-        $user_id = $user_id ?? (int) $user->user_id;
-        $sessionUserId = $this->session->userdata('is_user_logged_in')['USER_ID'] ?? null;
-
         return (int) $user->is_reset_password === 1
-            || (int) $user->is_new_password === 1
-            || ((int) $sessionUserId === (int) $user_id);
+            || (int) $user->is_new_password === 1;
     }
 
     private function mandatoryPasswordRedirect(array $context)
