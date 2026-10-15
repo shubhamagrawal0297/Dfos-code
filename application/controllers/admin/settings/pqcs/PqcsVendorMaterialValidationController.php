@@ -239,7 +239,7 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
         }
 
         if ($this->PqcsVendorMaterialModel->duplicateExists($row, $id ? (int) $id : null)) {
-            echo json_encode(array('success' => false, 'message' => 'A record with the same Vendor Code, Plant, Material Name and Part Name already exists.'));
+            echo json_encode(array('success' => false, 'message' => $this->vendorMaterialExistsMessage()));
             return;
         }
 
@@ -379,6 +379,7 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
 
             $inserted = 0;
             $skipped = 0;
+            $alreadyExists = 0;
             $errors = array();
             $seenInFile = array();
             $insertedIds = array(); //@mitesh@25082026#PqcsVendorMaterialBot
@@ -401,25 +402,23 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
                     continue;
                 }
 
-                $rowKey = strtolower(implode('|', array($row['scp_vendor'], $row['plant'], $row['material'], $row['part_name'])));
-                if (isset($seenInFile[$rowKey])) {
-                    $errors[] = 'Row ' . $rowNum . ': duplicate entry within the import file.';
-                    $skipped++;
+                $rowKey = strtolower($row['scp_vendor'] . '|' . $row['material']);
+                if (isset($seenInFile[$rowKey]) || $this->PqcsVendorMaterialModel->duplicateExists($row)) {
+                    $errors[] = 'Row ' . $rowNum . ': ' . $this->vendorMaterialExistsMessage();
+                    $alreadyExists++;
+                    $seenInFile[$rowKey] = true;
                     continue;
                 }
                 $seenInFile[$rowKey] = true;
-
-                if ($this->PqcsVendorMaterialModel->duplicateExists($row)) {
-                    $errors[] = 'Row ' . $rowNum . ': duplicate entry already exists in the database.';
-                    $skipped++;
-                    continue;
-                }
 
                 $insertedIds[] = $this->PqcsVendorMaterialModel->insertRow($row);
                 $inserted++;
             }
 
             $message = $inserted . ' record(s) imported successfully.';
+            if ($alreadyExists > 0) {
+                $message .= ' ' . $alreadyExists . ' record(s) are skipped as they already exist.';
+            }
             if ($skipped > 0) {
                 $message .= ' ' . $skipped . ' row(s) skipped.';
             }
@@ -433,6 +432,10 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
         } catch (Exception $e) {
             echo json_encode(array('success' => false, 'message' => 'Unable to read the import file. Please verify the format.'));
         }
+    }
+
+    private function vendorMaterialExistsMessage() {
+        return 'A record with the same Vendor Code and Material Name already exists.';
     }
 
     private function exportSpreadsheet($headers, $rows, $filename, $isTemplate) {

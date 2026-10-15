@@ -846,7 +846,7 @@ class SiteFunction extends CI_Model
 
         //@kiran@08052025 - Pass login type in all every 1 : social login , 0 : normal login #socialloginenable
         if ($screenName == null && !$login_method) {
-            $this->db->where("is_new_password", 0); //@gunjan@10122024 - Mandatory password validation
+            $this->applyMandatoryPasswordTokenFilter();
         }
         
         $this->db->where("user_id", $user_id);
@@ -858,6 +858,41 @@ class SiteFunction extends CI_Model
         } else {
             return false;
         }
+    }
+
+    /**
+     * Keep open-url and social login as login method 1.
+     * A follow-up API call has no browser session, so reuse the login method already on this request.
+     */
+    private function resolveOutboundLoginMethod($url)
+    {
+        $isSocialLogin = $this->session->userdata('is_sociallogin');
+        //@kiran@03082026#is_open_url - Check if the URL contains is_open_url=1 and set the is_sociallogin to 1 to bypass is_new_password related checkw thewholetruth client
+        if (strpos((string) $url, 'is_open_url=1') !== false) {
+            $isSocialLogin = 1;
+        }
+        if ($isSocialLogin) {
+            return '1';
+        }
+
+        $incomingLoginMethod = getHeaderDataByName('login_method');
+        if ($incomingLoginMethod !== null && $incomingLoginMethod !== '') {
+            return (string) $incomingLoginMethod;
+        }
+
+        return '0';
+    }
+
+    /**
+     * Mandatory password still blocks a user who has never updated a password.
+     * A completed password update must keep the same token valid when the reset flag stays on.
+     */
+    private function applyMandatoryPasswordTokenFilter()
+    {
+        $this->db->group_start();
+        $this->db->where('is_new_password', 0); //@gunjan@10122024 - Mandatory password validation
+        $this->db->or_where('password_updated_at >', '0000-00-00 00:00:00');
+        $this->db->group_end();
     }
 
     //added
@@ -1217,12 +1252,7 @@ class SiteFunction extends CI_Model
     {
         $curl = curl_init();
 
-        $is_sociallogin = $this->session->userdata('is_sociallogin');//@kiran@08052025
-
-        //@kiran@03082026#is_open_url - Check if the URL contains is_open_url=1 and set the is_sociallogin to 1 to bypass is_new_password related checkw thewholetruth client
-        if (strpos($url, 'is_open_url=1') !== false) {
-            $is_sociallogin = 1;
-        }
+        $loginMethod = $this->resolveOutboundLoginMethod($url);
 
         //@kiran@29012026#headernamechangephpfpm
         $curlHeader = [
@@ -1230,17 +1260,8 @@ class SiteFunction extends CI_Model
             'Content-Type: multipart/form-data',
             'X-Platform-Type: 1',  // 1 indicates web platform
             'X-Api-Version: 7',    // Required for external API validation
-            'X-Login-Method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
+            'X-Login-Method: ' . $loginMethod  // 1 for social login, 0 for regular #socialloginenable
         ];
-
-        //@kiran@14102026#apiHeader - Add login method to api header (SJOT - 420466 - I have created APIs in the LIMS module for the Whole Truth company)
-        if(!$curlHeader['X-Login-Method']) {
-            $loginMethod = getHeaderDataByName('login_method');
-            if ($loginMethod && $loginMethod !== '') {
-                $curlHeader['X-Login-Method'] = $loginMethod;
-            }
-        }
-        //End@kiran@14102026#apiHeader
 
         if ($header && isset($header['filter_json'])) {
             $curlHeader[] = 'X-Filter-Json: ' . $header['filter_json'];

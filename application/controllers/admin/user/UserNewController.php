@@ -260,6 +260,8 @@ class UserNewController extends CI_Controller
         $array_update = [
             'password' => $newPasswordEncrypt,
             'password_updated_at' => CURRENT_DATETIME,
+            'is_new_password' => 0,
+            'is_reset_password' => 0,
             'Authorization' => NULL // invalidate any active mobile/API session too
         ];
 

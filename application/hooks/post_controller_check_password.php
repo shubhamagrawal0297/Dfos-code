@@ -34,8 +34,7 @@ class Post_controller_check_password
 
     private function applyLivePasswordResetRedirect($CI, $user, $currentUri)
     {
-        $resetRequired = (int) $user->is_reset_password === 1
-            || (int) $user->is_new_password === 1;
+        $resetRequired = $this->isPasswordResetRequired($user);
         $onResetPage = $this->isMandatoryPasswordUri($currentUri);
 
         if ($onResetPage && !$resetRequired) {
@@ -65,9 +64,19 @@ class Post_controller_check_password
     private function loadPasswordResetUser($CI, $userId)
     {
         return $CI->db
-            ->select('Authorization, is_new_password, is_reset_password')
+            ->select('Authorization, is_new_password, is_reset_password, enable_sso')
             ->get_where('users', array('user_id' => $userId))
             ->row();
+    }
+
+    private function isPasswordResetRequired($user)
+    {
+        if ((int) $user->enable_sso === 1) {
+            return false;
+        }
+
+        return (int) $user->is_reset_password === 1
+            || (int) $user->is_new_password === 1;
     }
 
     private function isAuthFlowUri($currentUri)
