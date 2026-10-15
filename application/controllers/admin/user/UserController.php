@@ -4213,6 +4213,8 @@ class UserController extends CI_Controller
 
                     $array_update['password'] = $this->Sitefunction->hashPassword($new_password);
                     $array_update['password_updated_at'] = CURRENT_DATETIME;
+                    $array_update['is_new_password'] = 0;
+                    $array_update['is_reset_password'] = 0;
                     $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
                     $this->session->set_flashdata('success', 'Password Changed Successfully.');
                     //@maulik@01102024 - ##ActivityLog-start
