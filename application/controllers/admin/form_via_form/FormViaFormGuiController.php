@@ -173,6 +173,43 @@ class FormViaFormGuiController extends CI_Controller
         echo json_encode($data);
     }
 
+    //@Nilesh@15102026## - Redirect deleted workflow edit URL to the workflow list
+    private function redirectDeletedWorkflowEdit($fvfMainFormId)
+    {
+        $formId = (int)$fvfMainFormId;
+        if ($formId < 1 || (int)$this->company_id < 1) {
+            return;
+        }
+
+        $this->db->reset_query();
+        $form = $this->db->select('company_id, deleted_at')
+            ->where('fvf_main_form_id', $formId)
+            ->limit(1)
+            ->get('form_via_form_main_forms')
+            ->row();
+        if (!$this->isDeletedWorkflowForCurrentCompany($form)) {
+            return;
+        }
+
+        $this->session->set_flashdata('error', 'This workflow no longer exists.');
+        redirect('admin/formviaform/gui/flow', 'refresh');
+    }
+
+    //@Nilesh@15102026## - Deleted workflow of the current company only
+    private function isDeletedWorkflowForCurrentCompany($form)
+    {
+        if (!$form || !isset($form->deleted_at)) {
+            return false;
+        }
+
+        $deletedAt = trim((string)$form->deleted_at);
+        if ($deletedAt === '' || $deletedAt === '0000-00-00 00:00:00') {
+            return false;
+        }
+
+        return (int)$form->company_id === (int)$this->company_id;
+    }
+
     /* Create - Edit Worflow New function created by @kiran 10-03-2023 */
     public function form_flow_create_new()
     {
@@ -180,6 +217,8 @@ class FormViaFormGuiController extends CI_Controller
         $this->UrlAccessModel->validateModuleAccess();
 
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
+        //@Nilesh@15102026## - Deleted workflow edit must not open the default 404 page
+        $this->redirectDeletedWorkflowEdit($fvf_main_form_id);
 
         //@kiran@24022026#newvapt2026 - check workflow access
         $this->UrlAccessModel->validateFormAccess($fvf_main_form_id,'create');
@@ -209,6 +248,11 @@ class FormViaFormGuiController extends CI_Controller
         // print_r($data);die;
         if ($fvf_main_form_id) {
             $data['edit_data'] = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id, 'deleted_at' => '0000-00-00 00:00:00'))[0] ?? "";
+            //@Nilesh@15102026## - Missing workflow on edit goes back to the list with a message
+            if (empty($data['edit_data'])) {
+                $this->session->set_flashdata('error', 'This workflow no longer exists.');
+                redirect('admin/formviaform/gui/flow', 'refresh');
+            }
 
             //@kiran@19-4-23 form shifting from other module issue
             $data['module_id'] = $data['edit_data']->module_id;
