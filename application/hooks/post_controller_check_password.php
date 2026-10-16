@@ -34,7 +34,7 @@ class Post_controller_check_password
 
     private function applyLivePasswordResetRedirect($CI, $user, $currentUri)
     {
-        $resetRequired = $this->isPasswordResetRequired($user);
+        $resetRequired = $this->isPasswordResetRequired($CI, $user);
         $onResetPage = $this->isMandatoryPasswordUri($currentUri);
 
         if ($onResetPage && !$resetRequired) {
@@ -69,8 +69,15 @@ class Post_controller_check_password
             ->row();
     }
 
-    private function isPasswordResetRequired($user)
+    /**
+     * In-session reset popup only for email/password sessions when Password Reset is ON and SSO is OFF.
+     * Outlook/Google/Apple sessions and SSO-enabled accounts keep using the app without this popup.
+     */
+    private function isPasswordResetRequired($CI, $user)
     {
+        if (!empty($CI->session->userdata('is_sociallogin'))) {
+            return false;
+        }
         if ((int) $user->enable_sso === 1) {
             return false;
         }
