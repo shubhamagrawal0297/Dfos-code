@@ -1149,8 +1149,8 @@
         })
  
         editor.on('translate', function(position) {
-           $('.modal').css('left', -(position.x) + 'px');
-           $('.modal').css('top', -(position.y) + 'px');
+           $('.modal').not('.flow-node-modal').css('left', -(position.x) + 'px');
+           $('.modal').not('.flow-node-modal').css('top', -(position.y) + 'px');
         })
         /* DRAG EVENT */
 

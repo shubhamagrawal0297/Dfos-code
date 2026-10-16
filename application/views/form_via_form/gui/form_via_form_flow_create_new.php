@@ -85,6 +85,18 @@
    }
    body > .modal.flow-node-modal {
        z-index: 1200;
+       left: 0 !important;
+       top: 0 !important;
+       width: 100% !important;
+       height: 100% !important;
+       align-items: center;
+       justify-content: center;
+   }
+   body > .modal.flow-node-modal > .modal-content {
+       margin: 0 !important;
+       flex: 0 0 auto;
+       max-height: calc(100vh - 40px);
+       overflow: auto;
    }
    .modal-content {
        background-color: #fefefe;
@@ -92,7 +104,6 @@
        padding: 20px;
        border: 1px solid #888;
        width: 30%;
-       margin-left: 40%;
    }
    .close {
        color: #aaa;
@@ -799,7 +810,7 @@
         </div>
 
         <div class="modal" id="userModel">
-            <div class="modal-content" style="width: 862px !important;margin-left: 28%;margin-top: 7%;">
+            <div class="modal-content" style="width: 862px !important;margin-left: auto;margin-right: auto;margin-top: 7%;">
                 <span class="close">&times;</span>
                 <div class="modal-body" style="padding: 0px !important;">
                     <div class="row">
@@ -1619,16 +1630,19 @@
         var jqHide = $.fn.hide;
 
         $.fn.show = function() {
-            this.filter(function() {
+            var $flowModals = this.filter(function() {
                 return isFlowNodeModal(this);
-            }).each(function() {
+            });
+            $flowModals.each(function() {
                 var $el = $(this);
                 if (!$el.data('modalHome')) {
                     $el.data('modalHome', $el.parent());
                 }
-                $el.addClass('flow-node-modal').appendTo(document.body);
+                $el.addClass('flow-node-modal').css({ left: '', top: '' }).appendTo(document.body);
             });
-            return jqShow.apply(this, arguments);
+            var result = jqShow.apply(this, arguments);
+            $flowModals.css('display', 'flex');
+            return result;
         };
 
         $.fn.hide = function() {
