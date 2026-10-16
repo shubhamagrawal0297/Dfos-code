@@ -643,7 +643,7 @@ if (!function_exists('external_bot_airflow_base_url')) {
             }
         }
 
-        return 'https://bot.dfos.co:8080/';
+        return 'https://airflow-iot.dfos.co:8080/'; //'https://bot.dfos.co:8080/';
     }
 }
 
