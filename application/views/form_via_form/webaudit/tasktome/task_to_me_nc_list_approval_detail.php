@@ -67,6 +67,33 @@ if (!function_exists('ttm_nc_status_soft_text')) {
     }
 }
 
+if (!function_exists('ttm_nc_approval_answer_cell')) {
+    function ttm_nc_approval_answer_cell($details)
+    {
+        $answer = ($details && isset($details->answer)) ? (string) $details->answer : '';
+        if ($answer === '') {
+            return '';
+        }
+        if (!$details || ($details->fvf_main_field_type ?? '') !== 'Attachment') {
+            return $answer;
+        }
+
+        $links = [];
+        foreach (explode(',', $answer) as $file) {
+            $file = trim($file);
+            if ($file === '') {
+                continue;
+            }
+            $path = IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/answertype_attachment/' . $file;
+            $href = htmlspecialchars(site_url() . $path, ENT_QUOTES, 'UTF-8');
+            $label = htmlspecialchars($file, ENT_QUOTES, 'UTF-8');
+            $links[] = '<a class="ttm-nc-attachment-link" href="' . $href . '" target="_blank" rel="noopener noreferrer">' . $label . '</a>';
+        }
+
+        return $links ? implode(', ', $links) : $answer;
+    }
+}
+
 $this->load->view('layout/header');
 $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
 ?>
@@ -326,6 +353,18 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         word-break: break-word;
         overflow-wrap: anywhere;
         overflow: hidden !important;
+    }
+
+    .ttm-nc-approval-tabular-page a.ttm-nc-attachment-link {
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: underline;
+        word-break: break-all;
+    }
+
+    .ttm-nc-approval-tabular-page a.ttm-nc-attachment-link:hover {
+        color: #1d4ed8;
+        text-decoration: underline;
     }
 
     .ttm-nc-approval-tabular-page table.dataTable tbody td.td-question {
@@ -998,12 +1037,9 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                         ?>
                                         <?php $i = 0;
                                         for ($k = 1; $k <= $questionNumRows; $k++) {
-                                            if ($auditDetails1[$i]->answer != '') {
-                                                $ans = $auditDetails1[$i]->answer;
-                                            } else {
-                                                $ans = '';
-                                            } ?>
-                                            <td class="td-wrap"><?php echo $ans; ?></td>
+                                            $closureAnswer = $auditDetails1[$i] ?? null;
+                                            ?>
+                                            <td class="td-wrap"><?php echo ttm_nc_approval_answer_cell($closureAnswer); ?></td>
                                             <?php $i++;
                                         } ?>
                                         <td class="td-status">
