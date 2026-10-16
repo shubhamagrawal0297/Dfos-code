@@ -725,8 +725,8 @@ if (!function_exists('botTypeBadge')) {
                                     <option value="">Select Bot Type</option>
                                     <option value="On Submission">On Submission</option>
                                     <option value="Auto Run">Auto Run</option>
-                                    <option value="Ems">EMS</option>
-                                    <option value="Machine Offline Alert">Machine Offline Alert</option>
+                                    <!-- <option value="Ems">EMS</option> -->
+                                    <option value="Machine Offline Alert">IOT Schedule</option>
                                 </select>
                             </div>
                         </div>
@@ -908,8 +908,8 @@ if (!function_exists('botTypeBadge')) {
                         <option value="">Select Bot Type</option>
                         <option value="On Submission">On Submission</option>
                         <option value="Auto Run">Auto Run</option>
-                        <option value="Ems">EMS</option>
-                        <option value="Machine Offline Alert">Machine Offline Alert</option>
+                        <!-- <option value="Ems">EMS</option> -->
+                        <option value="Machine Offline Alert">IOT Schedule</option>
                     </select>
                 </div>
                 <div class="bot-edit-actions">

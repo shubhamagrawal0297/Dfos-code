@@ -499,7 +499,8 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 
                                 <div class="col-md-12">
                                     <div class="form-group">
-                                        <label class="form-label">Module Description</label>
+                                        <?php //@Nilesh@15102026## - File field stores module_document, so the label matches Module Document ?>
+                                        <label class="form-label" for="moduleDocument">Module Document</label>
                                         <input type="file" name="moduleDocument" accept="image/*, .pdf, .doc, .docx, .xls, .xlsx" class="form-control" id="moduleDocument">
                                     </div>
                                 </div>
@@ -507,7 +508,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 <?php if ($edit_data->module_document && file_exists(MAIN_UPLOAD_PATH . $edit_data->module_document)) : ?>
                                     <div class="col-md-12">
                                         <div class="form-group m-form__group row pt-0">
-                                            <a href="<?= site_url() . MAIN_UPLOAD_PATH . $edit_data->module_document ?>" target="_blank">View Document</a>
+                                            <a href="<?= site_url() . MAIN_UPLOAD_PATH . $edit_data->module_document ?>" target="_blank" rel="noopener">View Document</a>
                                         </div>
                                     </div>
                                 <?php endif; ?>

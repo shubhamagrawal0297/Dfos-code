@@ -3305,10 +3305,19 @@ class UserController extends CI_Controller
 
         $company_id = $this->session->userdata("company_data")['company_id'];
         $user_id = $this->input->post("user_id");
+        //@Nilesh@15102026## - Reject a first name that is only spaces
         $firstname = $this->input->post("firstname");
+        $firstname = is_string($firstname) ? trim($firstname) : $firstname;
+        if ($firstname === '' || $firstname === null) {
+            header('Content-Type: application/json');
+            echo json_encode(array('success' => false, 'error' => 'First name is required.'));
+            return false;
+        }
         $lastname = $this->input->post("lastname");
         $password = $this->input->post("password");
+        //@Nilesh@15102026## - Reject an incomplete email such as abc@xyz
         $email = $this->input->post("email");
+        $email = is_string($email) ? trim($email) : $email;
         $employee_id = $this->input->post("employee_id");
         $user_modules = $this->input->post("user_modules");
         $user_qrcode = $this->input->post("user_qrcode");
@@ -3342,20 +3351,29 @@ class UserController extends CI_Controller
         }
 
         // $mobile_number2 = $this->input->post("mobile_number2");
+        //@Nilesh@15102026## - Landline stays optional; a filled value must be digits
         $land_line_no1 = $this->input->post("land_line_no1");
+        $land_line_no1 = is_string($land_line_no1) ? trim($land_line_no1) : $land_line_no1;
         // $land_line_no2 = $this->input->post("land_line_no2");
         $department = $this->input->post("department"); //@pravesh-03062024-department name field to be added in main field
         $is_new_password = $this->input->post("is_new_password"); // for mandatory password change #vipin@24Apr2024
         // @maulik@13122024 - ## add user designation, role type and date of joining
         $user_designation = $this->input->post("user_designation");
         $role_type = $this->input->post("role_type");
+        //@Nilesh@15102026## - Reject a joining date that is not a real date on or before today
         $date_of_joining = $this->input->post("date_of_joining");
+        $date_of_joining = is_string($date_of_joining) ? trim($date_of_joining) : $date_of_joining;
         $specialAccess = $this->input->post("special_access");
         $employee_salary = $this->input->post("employee_salary");
 
         header('Content-Type: application/json');
         if (!$email || (!$password && !$user_id) || !$firstname || !$employee_id) {
             $response = array('success' => false, 'error' => 'Please complete all fields.');
+            echo json_encode($response);
+            return false;
+        }
+        if (!$this->isCompleteUserEmail($email)) {
+            $response = array('success' => false, 'error' => 'Enter a valid email.');
             echo json_encode($response);
             return false;
         }
@@ -3383,8 +3401,18 @@ class UserController extends CI_Controller
         }
         //@end
 
+        if (is_string($land_line_no1) && $land_line_no1 !== '' && !$this->isDigitsOnlyLandline($land_line_no1)) {
+            $response = array('success' => false, 'error' => 'Enter a valid landline number.');
+            echo json_encode($response);
+            return false;
+        }
         if ($land_line_no1 !== '' && strlen($land_line_no1) > 12 || $land_line_no2 !== '' && strlen($land_line_no2) > 12) {
             $response = array('success' => false, 'error' => 'Land Line Number should not be greater than 12 digits.');
+            echo json_encode($response);
+            return false;
+        }
+        if (is_string($date_of_joining) && $date_of_joining !== '' && !$this->isAllowedJoiningDate($date_of_joining)) {
+            $response = array('success' => false, 'error' => 'Enter a valid date of joining.');
             echo json_encode($response);
             return false;
         }
@@ -3511,7 +3539,8 @@ class UserController extends CI_Controller
             'user_designation' => $user_designation ?? null,
             // 'role_type' => strtolower($role_type) ?? null,
             'role_type' => isset($role_type) ? $role_type : null,
-            'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null,
+            //@Nilesh@15102026## - Store the DD/MM/YYYY joining date as Y-m-d
+            'date_of_joining' => $this->joiningDateForSave($date_of_joining),
             'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null,
             'employee_salary' => $employee_salary ?? null
         );
@@ -5490,6 +5519,64 @@ class UserController extends CI_Controller
         }
 
         return array_values(array_unique($validResourceIds));
+    }
+
+    //@Nilesh@15102026## - A usable email needs a domain dot and a real ending
+    private function isCompleteUserEmail($email)
+    {
+        if (!is_string($email) || $email === '') {
+            return false;
+        }
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            return false;
+        }
+        return preg_match('/\.[A-Za-z]{2,}$/', $email) === 1;
+    }
+
+    //@Nilesh@15102026## - A landline value, when present, is digits only
+    private function isDigitsOnlyLandline($landline)
+    {
+        return is_string($landline) && preg_match('/^[0-9]+$/', $landline) === 1;
+    }
+
+    //@Nilesh@15102026## - Joining date is optional; a value must be DD/MM/YYYY on or before today
+    private function isAllowedJoiningDate($value)
+    {
+        $date = $this->parseJoiningDate($value);
+        if ($value === '' || $value === null) {
+            return true;
+        }
+        if (!$date) {
+            return false;
+        }
+        $today = new DateTime('today');
+        return $date <= $today;
+    }
+
+    //@Nilesh@15102026## - Convert a DD/MM/YYYY joining date to the stored Y-m-d value
+    private function joiningDateForSave($value)
+    {
+        $date = $this->parseJoiningDate($value);
+        if (!$date) {
+            return null;
+        }
+        return $date->format('Y-m-d');
+    }
+
+    //@Nilesh@15102026## - Read a joining date only when it is exactly DD/MM/YYYY
+    private function parseJoiningDate($value)
+    {
+        if (!is_string($value) || trim($value) === '') {
+            return null;
+        }
+        $value = trim($value);
+        $date = DateTime::createFromFormat('!d/m/Y', $value);
+        $errors = DateTime::getLastErrors();
+        $hasDateError = is_array($errors) && (!empty($errors['warning_count']) || !empty($errors['error_count']));
+        if (!$date || $hasDateError || $date->format('d/m/Y') !== $value) {
+            return null;
+        }
+        return $date;
     }
 
 }
