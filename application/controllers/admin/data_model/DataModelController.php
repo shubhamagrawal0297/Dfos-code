@@ -55,6 +55,20 @@ class DataModelController extends CI_Controller
         $data_tag_column = $this->input->post('data_tag_column');
         $data_tag_data_type = $this->input->post('data_tag_data_type');
         $data_tag_length = $this->input->post('data_tag_length');
+        //@Nilesh@15102026## - Stop a reserved system column from being saved or renamed
+        $reservedMessage = $this->reservedDataModelColumnMessage($data_tag_column);
+        if ($data_model_id && $reservedMessage !== '') {
+            $this->session->set_flashdata('error', $reservedMessage);
+            redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
+            return;
+        }
+        //@Nilesh@15102026## - Reject a length that is not a positive number before any table change
+        $lengthMessage = $this->invalidDataModelLengthMessage($data_tag_length);
+        if ($data_model_id && $lengthMessage !== '') {
+            $this->session->set_flashdata('error', $lengthMessage);
+            redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
+            return;
+        }
         if($data_model_id && !empty($data_tag_name)){
 
             $tbl_name = "data_model_" . $data_model_id;
@@ -100,14 +114,29 @@ class DataModelController extends CI_Controller
                     if(!empty($id[$key]) && $id[$key] > 0){
                         $old_name = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$id[$key],"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
                         // For existing columns, we modify them
-                        $this->db->query("ALTER TABLE $tbl_name CHANGE COLUMN  `" . $old_name->data_tag_column . "`  `" . $tbl_col_name . "`  " . $size . " ");
+                        $changed = $this->runDataModelQuery("ALTER TABLE $tbl_name CHANGE COLUMN  `" . $old_name->data_tag_column . "`  `" . $tbl_col_name . "`  " . $size . " ");
+                        if ($changed === false) {
+                            $this->session->set_flashdata('error', 'Unable to save the parameter. Please try again.');
+                            redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
+                            return;
+                        }
                     } else {
-                        $rCheck = $this->db->query("SHOW COLUMNS FROM $tbl_name LIKE '" . $tbl_col_name . "' ");
+                        $rCheck = $this->runDataModelQuery("SHOW COLUMNS FROM $tbl_name LIKE '" . $tbl_col_name . "' ");
+                        if ($rCheck === false) {
+                            $this->session->set_flashdata('error', 'Unable to save the parameter. Please try again.');
+                            redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
+                            return;
+                        }
                         if ($rCheck->num_rows() > 0) {
                             //$this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN `" . $tbl_col_name . "`  " . $size . " ");
                         } else {
                             //echo "ALTER TABLE $tbl_name ADD COLUMN `" . $tbl_col_name . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ";die;
-                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN `" . $tbl_col_name . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
+                            $added = $this->runDataModelQuery("ALTER TABLE $tbl_name ADD COLUMN `" . $tbl_col_name . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
+                            if ($added === false) {
+                                $this->session->set_flashdata('error', 'Unable to save the parameter. Please try again.');
+                                redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
+                                return;
+                            }
                         }
                     }
                     
@@ -174,6 +203,13 @@ class DataModelController extends CI_Controller
         // end
         $id = $this->input->post('id');
         $data_model_name = $this->input->post('data_model_name');
+        //@Nilesh@15102026## - Reject a data model name that contains characters outside the allowed set
+        $nameMessage = $this->invalidDataModelNameMessage($data_model_name);
+        if ($nameMessage !== '') {
+            $this->session->set_flashdata('error', $nameMessage);
+            redirect('admin/data/model/add', 'refresh');
+            return;
+        }
         if(!empty($data_model_name)){
             foreach ($data_model_name as $key => $value) {
                 $insert_array = array(
@@ -267,6 +303,12 @@ class DataModelController extends CI_Controller
     {
         $data_model_id = $this->input->post('data_model_id');
         $column_name   = $this->input->post('column_name');
+        //@Nilesh@15102026## - Reserved system columns cannot be used as a parameter column
+        $reservedMessage = $this->reservedDataModelColumnMessage($column_name);
+        if ($reservedMessage !== '') {
+            echo json_encode(['status' => 'error', 'message' => $reservedMessage]);
+            return;
+        }
 
         $exists = $this->db->where('data_model_id', $data_model_id)
                         ->where('data_tag_column', $column_name)
@@ -338,6 +380,17 @@ class DataModelController extends CI_Controller
                         $error .= " Invalid column name: " . $data_tag_column . " Use only letters, numbers, and underscore, starting with a letter.</br>";
                         continue;
                     }
+                    //@Nilesh@15102026## - Reserved system columns cannot be added from a CSV upload
+                    $reservedMessage = $this->reservedDataModelColumnMessage($data_tag_column);
+                    if ($reservedMessage !== '') {
+                        $error .= ' ' . $reservedMessage . '</br>';
+                        continue;
+                    }
+                    //@Nilesh@15102026## - Reject a CSV length that is not a positive number
+                    if (!$this->isPositiveDataModelLength($data_tag_length)) {
+                        $error .= ' Length must be a positive number.</br>';
+                        continue;
+                    }
 
 
                     $exists = $this->db->where('data_model_id', $data_model_id)
@@ -386,11 +439,19 @@ class DataModelController extends CI_Controller
                             $size = 'VARCHAR(' . $d_length . ')';
                         }
 
-                        $rCheck = $this->db->query("SHOW COLUMNS FROM $tbl_name LIKE '" . $data_tag_column . "' ");
+                        $rCheck = $this->runDataModelQuery("SHOW COLUMNS FROM $tbl_name LIKE '" . $data_tag_column . "' ");
+                        if ($rCheck === false) {
+                            $error .= ' Unable to save the parameter. Please try again.</br>';
+                            continue;
+                        }
                         if ($rCheck->num_rows() > 0) {
                             //$this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN `" . $data_tag_column . "`  " . $size . " ");
                         } else {
-                            $this->db->query("ALTER TABLE $tbl_name ADD COLUMN `" . $data_tag_column . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
+                            $added = $this->runDataModelQuery("ALTER TABLE $tbl_name ADD COLUMN `" . $data_tag_column . "`  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
+                            if ($added === false) {
+                                $error .= ' Unable to save the parameter. Please try again.</br>';
+                                continue;
+                            }
                         }
                     }
 
@@ -435,6 +496,97 @@ class DataModelController extends CI_Controller
     {
         // Must start with a letter, contain only letters, numbers, and underscore
         return preg_match('/^[a-zA-Z][a-zA-Z0-9_]*$/', $name);
+    }
+
+    //@Nilesh@15102026## - Columns created with every data model table
+    private function reservedDataModelColumns()
+    {
+        return array('id', 'created_at', 'updated_at', 'deleted_at', 'reference_audit_id');
+    }
+
+    //@Nilesh@15102026## - Return a message when a column name is reserved, otherwise empty
+    private function reservedDataModelColumnMessage($columns)
+    {
+        if (!is_array($columns)) {
+            $columns = array($columns);
+        }
+        foreach ($columns as $column) {
+            $name = strtolower(trim((string) $column));
+            if (in_array($name, $this->reservedDataModelColumns(), true)) {
+                return 'Column name ' . $name . ' is a reserved column name.';
+            }
+        }
+        return '';
+    }
+
+    //@Nilesh@15102026## - A data model name may use letters, numbers, spaces, hyphens, and underscores
+    private function isAllowedDataModelName($name)
+    {
+        if (!is_string($name)) {
+            return false;
+        }
+        return preg_match('/^[A-Za-z0-9][A-Za-z0-9 _-]*$/', trim($name)) === 1;
+    }
+
+    //@Nilesh@15102026## - Message when a data model name contains a character that is not allowed
+    private function invalidDataModelNameMessage($names)
+    {
+        if ($names === null || $names === '') {
+            return '';
+        }
+        if (!is_array($names)) {
+            $names = array($names);
+        }
+        foreach ($names as $name) {
+            if (!$this->isAllowedDataModelName($name)) {
+                return 'Data model name can contain only letters, numbers, spaces, hyphens, and underscores.';
+            }
+        }
+        return '';
+    }
+
+    //@Nilesh@15102026## - A blank length keeps the existing default; any other value must be 1 or greater
+    private function isPositiveDataModelLength($length)
+    {
+        if ($length === null) {
+            return true;
+        }
+        $length = trim((string) $length);
+        if ($length === '') {
+            return true;
+        }
+        return preg_match('/^[1-9][0-9]*$/', $length) === 1;
+    }
+
+    //@Nilesh@15102026## - Message for a length that is zero, negative, or not a whole number
+    private function invalidDataModelLengthMessage($lengths)
+    {
+        if (!is_array($lengths)) {
+            $lengths = array($lengths);
+        }
+        foreach ($lengths as $length) {
+            if (!$this->isPositiveDataModelLength($length)) {
+                return 'Length must be a positive number.';
+            }
+        }
+        return '';
+    }
+
+    //@Nilesh@15102026## - Log a failed data-model query and keep the SQL off the page
+    private function runDataModelQuery($sql)
+    {
+        $dbDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        $result = $this->db->query($sql);
+        $this->db->db_debug = $dbDebug;
+        if ($result !== false) {
+            return $result;
+        }
+        $error = $this->db->error();
+        $code = is_array($error) ? (string) ($error['code'] ?? '') : '';
+        $message = is_array($error) ? (string) ($error['message'] ?? '') : '';
+        log_message('error', 'Data model query failed. Code: ' . $code . ' Message: ' . $message . ' SQL: ' . $sql);
+        return false;
     }
     // end
 
@@ -513,6 +665,12 @@ class DataModelController extends CI_Controller
     {
         $data_model_id   = $this->input->post('data_model_id');
         $column_name   = $this->input->post('column_name');
+        //@Nilesh@15102026## - Reject a data model name that contains characters outside the allowed set
+        $nameMessage = $this->invalidDataModelNameMessage($column_name);
+        if ($nameMessage !== '') {
+            echo json_encode(['status' => 'error', 'message' => $nameMessage]);
+            return;
+        }
         if($data_model_id){
             $exists = $this->db->where('data_model_name', $column_name)
                         ->where('data_model_id != ',$data_model_id)
@@ -530,7 +688,7 @@ class DataModelController extends CI_Controller
         
 
         if ($exists) {
-            echo json_encode(['status' => 'error', 'message' => 'Data Model name <strong>' . $column_name . '</strong> already exists']);
+            echo json_encode(['status' => 'error', 'message' => 'Data Model name <strong>' . htmlspecialchars((string) $column_name, ENT_QUOTES, 'UTF-8') . '</strong> already exists']);
         } else {
             echo json_encode(['status' => 'ok']);
         }
