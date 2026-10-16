@@ -84,7 +84,23 @@
        background-color: rgba(0,0,0,0.4); 
    }
    body > .modal.flow-node-modal {
-       z-index: 1200;
+       z-index: 10050 !important;
+       left: 0 !important;
+       top: 0 !important;
+       width: 100% !important;
+       height: 100% !important;
+       align-items: safe center;
+       justify-content: safe center;
+       box-sizing: border-box;
+       padding: 24px 16px;
+       overflow: auto;
+   }
+   body > .modal.flow-node-modal > .modal-content {
+       margin: auto !important;
+       flex: 0 1 auto;
+       min-height: 0;
+       max-height: calc(100vh - 48px);
+       overflow: auto;
    }
    .modal-content {
        background-color: #fefefe;
@@ -92,7 +108,6 @@
        padding: 20px;
        border: 1px solid #888;
        width: 30%;
-       margin-left: 40%;
    }
    .close {
        color: #aaa;
@@ -112,7 +127,9 @@
       margin-bottom: 15px;
    }
    
-    .modal-open .select2-dropdown {
+    .modal-open .select2-dropdown,
+    body > .modal.flow-node-modal ~ .select2-container .select2-dropdown,
+    .select2-container--open .select2-dropdown {
         z-index: 10060;
     }
 
@@ -799,7 +816,7 @@
         </div>
 
         <div class="modal" id="userModel">
-            <div class="modal-content" style="width: 862px !important;margin-left: 28%;margin-top: 7%;">
+            <div class="modal-content" style="width: 862px !important;margin-left: auto;margin-right: auto;margin-top: 7%;">
                 <span class="close">&times;</span>
                 <div class="modal-body" style="padding: 0px !important;">
                     <div class="row">
@@ -1619,16 +1636,19 @@
         var jqHide = $.fn.hide;
 
         $.fn.show = function() {
-            this.filter(function() {
+            var $flowModals = this.filter(function() {
                 return isFlowNodeModal(this);
-            }).each(function() {
+            });
+            $flowModals.each(function() {
                 var $el = $(this);
                 if (!$el.data('modalHome')) {
                     $el.data('modalHome', $el.parent());
                 }
-                $el.addClass('flow-node-modal').appendTo(document.body);
+                $el.addClass('flow-node-modal').css({ left: '', top: '' }).appendTo(document.body);
             });
-            return jqShow.apply(this, arguments);
+            var result = jqShow.apply(this, arguments);
+            $flowModals.css('display', 'flex');
+            return result;
         };
 
         $.fn.hide = function() {
@@ -1668,16 +1688,19 @@
     });
     
     $(document).on('click', '.checksheetShow', function(){
-        var id = $(this).data('rel');
-        $("#model_checksheet_"+id).find('#fvf_main_type').select2();
-        $("#model_checksheet_"+id).show();
+        var id = $(this).attr('data-rel');
+        var $diceModal = $(this).closest('.drawflow-node').find('.checksheet_model').first();
+        if (!$diceModal.length) {
+            $diceModal = $('#model_checksheet_' + id);
+        }
+        $diceModal.find('#fvf_main_type').select2();
+        $diceModal.show();
 
         var is_ncclose_mandatory = '<?=$edit_data->is_ncclose_mandatory;?>';
         var selected_ncmandatory = '';
         if(is_ncclose_mandatory == 1){ selected_ncmandatory = 'checked'; }
-        $("#model_checksheet_"+id).find('.ncclose_mandatory').remove();
-        $("#model_checksheet_"+id).find("#is_section_wise_audit").parents(".form-group").append('<div class="ncclose_mandatory"><input type="checkbox" style="width: 20px;height: 18px;margin-right: 8px;" class="" name="is_ncclose_mandatory" id="is_ncclose_mandatory" value="1" '+selected_ncmandatory+'>Enable Mandatory NC Close</div>');
-        // is_sequence_wise_audit_1
+        $diceModal.find('.ncclose_mandatory').remove();
+        $diceModal.find("#is_section_wise_audit").parents(".form-group").append('<div class="ncclose_mandatory"><input type="checkbox" style="width: 20px;height: 18px;margin-right: 8px;" class="" name="is_ncclose_mandatory" id="is_ncclose_mandatory" value="1" '+selected_ncmandatory+'>Enable Mandatory NC Close</div>');
 
         $('[name="nc_types"]').parents('.form-group').remove();
     });
@@ -2022,8 +2045,6 @@
             $('#createFlow').find('#is_signature1').attr('value','0');
         }
 
-        // new changes 01/03/2022
-         
         var is_section_wise_audit = $(this).parents('.checksheet_model').find('[name="is_section_wise_audit"]').val();
         if ($(this).parents('.checksheet_model').find('[name="is_section_wise_audit"]').is(":checked")){
           $('#createFlow').find('#is_section_wise_audit1').attr('value','1');
