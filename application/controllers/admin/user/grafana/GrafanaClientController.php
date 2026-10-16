@@ -15,75 +15,37 @@ class GrafanaClientController extends CI_Controller {
 
     public function index()
     {
-        $editId = (int) $this->input->get('id');
         $data['clients'] = $this->clientRows();
-        $data['edit_client'] = null;
-        $data['edit_client_id_mask'] = '';
-        $data['edit_client_secret_mask'] = '';
-        if ($editId > 0) {
-            $data['edit_client'] = $this->Sitefunction->fetchDataSingleRow('grafana_clients', array('id' => $editId));
-            if ($data['edit_client']) {
-                $data['edit_client_id_mask'] = $this->maskValue($data['edit_client']->client_id);
-                $data['edit_client_secret_mask'] = $this->maskValue($data['edit_client']->client_secret);
-            }
-        }
+        $data['can_create'] = count($data['clients']) === 0;
         $this->load->view('grafana/client_list', $data);
     }
 
     public function store()
     {
-        $id = (int) $this->input->post('id');
-        $url = $this->cleanUrl($this->input->post('redirect_uri'));
-        if ($url === '') {
-            $this->session->set_flashdata('error', 'Enter a valid Grafana URL using http or https, up to 150 characters.');
+        $name = $this->cleanName($this->input->post('client_name'));
+        if ($name === '') {
+            $this->session->set_flashdata('error', 'Enter a name up to 150 characters.');
             redirect('admin/grafana/clients');
             return;
         }
-        if ($this->urlExists($url, $id)) {
-            $this->session->set_flashdata('error', 'This Grafana URL is already saved.');
-            redirect('admin/grafana/clients' . ($id > 0 ? '?id=' . $id : ''));
-            return;
-        }
-
-        if ($id > 0) {
-            $this->updateClient($id, $url);
-            return;
-        }
-        $this->createClient($url);
+        $this->createClient($name);
     }
 
-    private function createClient($url)
+    private function createClient($name)
     {
+        if ($this->clientCount() > 0) {
+            $this->session->set_flashdata('error', 'Only one Grafana client can be created.');
+            redirect('admin/grafana/clients');
+            return;
+        }
+
         $this->Sitefunction->insertData('grafana_clients', array(
+            'client_name' => $name,
             'client_id' => $this->newClientId(),
-            'client_secret' => $this->newSecret(),
-            'redirect_uri' => $url
+            'client_secret' => $this->newSecret()
         ));
-        $this->session->set_flashdata('success', 'Grafana client created. Copy the client id and secret into that Grafana.');
+        $this->session->set_flashdata('success', 'Grafana client created. Use View to copy the client id and secret into Grafana.');
         redirect('admin/grafana/clients');
-    }
-
-    private function updateClient($id, $url)
-    {
-        $existing = $this->Sitefunction->fetchDataSingleRow('grafana_clients', array('id' => $id));
-        if (!$existing) {
-            $this->session->set_flashdata('error', 'Grafana client was not found.');
-            redirect('admin/grafana/clients');
-            return;
-        }
-
-        $update = array('redirect_uri' => $url);
-        $regenerate = (string) $this->input->post('regenerate_secret') === '1';
-        if ($regenerate) {
-            $update['client_secret'] = $this->newSecret();
-        }
-        $this->Sitefunction->updateData('grafana_clients', 'id', $id, $update);
-
-        $message = $regenerate
-            ? 'Grafana URL updated and a new secret was generated. Copy the new secret into Grafana.'
-            : 'Grafana URL updated.';
-        $this->session->set_flashdata('success', $message);
-        redirect('admin/grafana/clients?id=' . $id);
     }
 
     private function clientRows()
@@ -92,8 +54,7 @@ class GrafanaClientController extends CI_Controller {
         $clients = array();
         foreach ($rows as $row) {
             $clients[] = array(
-                'id' => (int) $row->id,
-                'redirect_uri' => (string) $row->redirect_uri,
+                'client_name' => $this->displayName($row),
                 'client_id' => (string) $row->client_id,
                 'client_secret' => (string) $row->client_secret,
                 'client_id_mask' => $this->maskValue($row->client_id),
@@ -103,30 +64,31 @@ class GrafanaClientController extends CI_Controller {
         return $clients;
     }
 
-    private function urlExists($url, $ignoreId)
+    private function displayName($row)
     {
-        $existing = $this->Sitefunction->fetchDataSingleRow('grafana_clients', array('redirect_uri' => $url));
-        if (!$existing) {
-            return false;
+        $name = trim((string) ($row->client_name ?? ''));
+        if ($name !== '') {
+            return $name;
         }
-        return (int) $existing->id !== $ignoreId;
+        $url = trim((string) ($row->redirect_uri ?? ''));
+        if ($url !== '') {
+            return $url;
+        }
+        return 'Grafana client';
     }
 
-    private function cleanUrl($url)
+    private function clientCount()
     {
-        $url = trim((string) $url);
-        if ($url === '' || strlen($url) > 150) {
+        return (int) $this->db->count_all('grafana_clients');
+    }
+
+    private function cleanName($name)
+    {
+        $name = trim(strip_tags((string) $name));
+        if ($name === '' || mb_strlen($name, 'UTF-8') > 150) {
             return '';
         }
-        if (filter_var($url, FILTER_VALIDATE_URL) === false) {
-            return '';
-        }
-        $parts = parse_url($url);
-        $scheme = isset($parts['scheme']) ? strtolower($parts['scheme']) : '';
-        if (($scheme !== 'http' && $scheme !== 'https') || empty($parts['host'])) {
-            return '';
-        }
-        return $url;
+        return $name;
     }
 
     private function newClientId()

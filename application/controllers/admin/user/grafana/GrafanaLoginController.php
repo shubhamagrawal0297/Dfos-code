@@ -167,8 +167,7 @@ class GrafanaLoginController extends CI_Controller {
     private function redirectIsAllowed($redirectUrl, $storedUrl)
     {
         $redirect = parse_url($redirectUrl);
-        $stored = parse_url((string) $storedUrl);
-        if (!is_array($redirect) || !is_array($stored)) {
+        if (!is_array($redirect)) {
             return false;
         }
         $scheme = isset($redirect['scheme']) ? strtolower($redirect['scheme']) : '';
@@ -178,7 +177,8 @@ class GrafanaLoginController extends CI_Controller {
         if ($this->isGrafanaCallback($redirect)) {
             return true;
         }
-        if (!$this->sameHttpHost($redirect, $stored)) {
+        $stored = parse_url((string) $storedUrl);
+        if (!is_array($stored) || !$this->sameHttpHost($redirect, $stored)) {
             return false;
         }
         $storedPath = isset($stored['path']) ? rtrim($stored['path'], '/') : '';
