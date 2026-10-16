@@ -13,8 +13,9 @@
                 <tbody>
                     <tr>
                         <td>
-                            <input type="hidden" value="<?=(!empty($edit_data) ? $edit_data->data_model_id : '');?>" name="id[]">
-                            <input class="form-control m-input" type="text" value="<?=!empty($edit_data) ? $edit_data->data_model_name : '';?>" id="data_model_name" name="data_model_name[]" rel=<?=$edit_data->data_model_id ?? 0;?> required >
+                            <input type="hidden" value="<?=(!empty($edit_data) ? (int) $edit_data->data_model_id : '');?>" name="id[]">
+                            <?php //@Nilesh@15102026## - Encode the data model name so quotes and tags stay inside the value ?>
+                            <input class="form-control m-input" type="text" value="<?= htmlspecialchars(!empty($edit_data) ? (string) $edit_data->data_model_name : '', ENT_QUOTES, 'UTF-8'); ?>" id="data_model_name" name="data_model_name[]" rel="<?= (int) ($edit_data->data_model_id ?? 0); ?>" required >
                             
                         </td>
                         <!-- <td>
@@ -85,6 +86,15 @@
 
 		if (columnName === "") return;
 
+		//@Nilesh@15102026## - Reject characters that can break the field or run as markup
+		input.closest("td").find(".error-msg").remove();
+		if (!/^[A-Za-z0-9][A-Za-z0-9 _-]*$/.test(columnName)) {
+			input.after('<span class="error-msg text-danger">Data model name can contain only letters, numbers, spaces, hyphens, and underscores.</span>');
+			input.addClass("is-invalid");
+			return;
+		}
+		input.removeClass("is-invalid");
+
 		$.ajax({
 			url: "<?= site_url('admin/data_model/DataModelController/check_model_exists'); ?>",
 			type: "POST",
@@ -106,5 +116,22 @@
 				}
 			}
 		});
+	});
+
+	//@Nilesh@15102026## - Block a data model name that contains characters outside the allowed set
+	$("#machineAddEditView form").off("submit.dataModelName").on("submit.dataModelName", function (e) {
+		var isValid = true;
+		$(this).find(".error-msg").remove();
+		$(this).find("input[name='data_model_name[]']").each(function () {
+			var columnName = $.trim($(this).val());
+			if (!/^[A-Za-z0-9][A-Za-z0-9 _-]*$/.test(columnName)) {
+				isValid = false;
+				$(this).addClass("is-invalid");
+				$(this).after('<span class="error-msg text-danger">Data model name can contain only letters, numbers, spaces, hyphens, and underscores.</span>');
+			}
+		});
+		if (!isValid) {
+			e.preventDefault();
+		}
 	});
 </script>

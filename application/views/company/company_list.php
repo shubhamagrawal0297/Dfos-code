@@ -460,13 +460,29 @@ $this->load->view('layout/home_nav_loader');
     }
 
     .sf-dt-footer .dataTables_paginate {
-        display: inline-flex !important;
+        display: flex !important;
         align-items: center !important;
+        justify-content: flex-end !important;
         flex-wrap: wrap !important;
-        gap: 6px !important;
+        max-width: 100% !important;
         margin-left: auto !important;
         float: none !important;
         padding: 0 !important;
+    }
+
+    /* @Nilesh@15102026## - Keep company-list page buttons from overlapping on narrow screens */
+    .sf-dt-footer .dataTables_paginate ul.pagination {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 6px !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        white-space: normal !important;
+        list-style: none !important;
+        float: none !important;
     }
 
     .sf-dt-footer .dataTables_paginate .paginate_button {
@@ -492,15 +508,23 @@ $this->load->view('layout/home_nav_loader');
     }
 
     .sf-dt-footer .dataTables_paginate li.paginate_button {
+        flex: 0 0 auto !important;
+        float: none !important;
+        margin: 0 !important;
         padding: 0 !important;
+        position: static !important;
     }
 
     .sf-dt-footer .dataTables_paginate li.paginate_button a {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
+        box-sizing: border-box !important;
+        float: none !important;
+        position: static !important;
         min-width: 36px !important;
         height: 36px !important;
+        margin: 0 !important;
         padding: 0 12px !important;
         color: inherit !important;
         text-decoration: none !important;
@@ -569,6 +593,39 @@ $this->load->view('layout/home_nav_loader');
     }
 
     @media (max-width: 767px) {
+        /* @Nilesh@15102026## - Stack company-list pagination so buttons stay readable on mobile */
+        .sf-dt-footer {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            padding: 12px !important;
+        }
+
+        .sf-dt-footer__meta {
+            width: 100% !important;
+            justify-content: space-between !important;
+        }
+
+        .sf-dt-footer .dataTables_info {
+            padding-left: 0 !important;
+        }
+
+        .sf-dt-footer .dataTables_info::before {
+            display: none !important;
+        }
+
+        .sf-dt-footer .dataTables_paginate,
+        .sf-dt-footer .dataTables_paginate ul.pagination {
+            width: 100% !important;
+            margin-left: 0 !important;
+            justify-content: center !important;
+        }
+
+        .sf-dt-footer .dataTables_paginate li.paginate_button a {
+            min-width: 32px !important;
+            height: 32px !important;
+            padding: 0 8px !important;
+        }
+
         #sample_1_filter {
             float: none !important;
             text-align: center !important;
