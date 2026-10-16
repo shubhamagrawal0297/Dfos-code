@@ -38,6 +38,12 @@ class ImageRepositoryController extends CI_Controller
         $start_date = $this->input->post('start_date');
         $end_date = $this->input->post('end_date');
 
+        // @Nilesh@13102026 - form download only; valid ranges still use the same zip flow
+        if (!$storeInFolder && $this->isEndDateBeforeStartDate($start_date, $end_date)) {
+            $this->session->set_flashdata('error', 'End Date cannot be earlier than Start Date.');
+            redirect('admin/image-repository');
+        }
+
         if ($companyId) {
             ini_set('memory_limit', '-1');
             $this->load->library('zip');
@@ -293,6 +299,23 @@ class ImageRepositoryController extends CI_Controller
                 $this->zip->download($zip_name);
             }
         }
+    }
+
+    private function isEndDateBeforeStartDate($startDate, $endDate)
+    {
+        if (!$this->isIsoDate($startDate) || !$this->isIsoDate($endDate)) {
+            return false;
+        }
+        return $endDate < $startDate;
+    }
+
+    private function isIsoDate($value)
+    {
+        if (!is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
+            return false;
+        }
+        $date = DateTime::createFromFormat('Y-m-d', $value);
+        return $date instanceof DateTime && $date->format('Y-m-d') === $value;
     }
 
     function add_files_to_zip($zip, $path)

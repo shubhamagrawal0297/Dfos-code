@@ -165,7 +165,32 @@ $this->load->view("layout/header");
         color: #2563EB !important;
         text-decoration: none !important;
     }
+
+    .image-repo-card .form-control.is-invalid {
+        border-color: #EF4444 !important;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
+    }
+
+    .image-repo-date-error {
+        display: none;
+        margin: 8px 0 0;
+        color: #EF4444;
+        font-family: 'Outfit', sans-serif !important;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .image-repo-card .image-repo-date {
+        cursor: pointer;
+        background-color: #FFFFFF !important;
+    }
+
+    .ui-datepicker {
+        z-index: 10050 !important;
+        font-family: 'Outfit', sans-serif;
+    }
 </style>
+<link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
 <div class="m-content">
     <div class="row">
         <div class="col-md-12">
@@ -197,13 +222,16 @@ $this->load->view("layout/header");
                                 <div class="col-md-3">
                                     <div class="form-group">
                                         <label>Start Date <span>*</span></label>
-                                        <input type="date" name="start_date" class="form-control" required>
+                                        <input type="text" id="start_date_display" class="form-control image-repo-date" placeholder="DD-MM-YYYY" autocomplete="off" required>
+                                        <input type="hidden" id="start_date" name="start_date" value="">
                                     </div>
                                 </div>
                                 <div class="col-md-3">
                                     <div class="form-group">
                                         <label>End Date <span>*</span></label>
-                                        <input type="date" name="end_date" class="form-control" required>
+                                        <input type="text" id="end_date_display" class="form-control image-repo-date" placeholder="DD-MM-YYYY" autocomplete="off" required>
+                                        <input type="hidden" id="end_date" name="end_date" value="">
+                                        <p id="image-repo-date-error" class="image-repo-date-error" role="alert" aria-live="polite"></p>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -241,9 +269,104 @@ $this->load->view("layout/header");
 </div>
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
+<script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
 <script type="text/javascript">
     $("#company_id").select2({
         placeholder: "Select Company",
         width: '100%'
     });
+
+    // @Nilesh@13102026 - jQuery UI datepicker; hidden fields stay YYYY-MM-DD for download
+    (function () {
+        var $startDisplay = $('#start_date_display');
+        var $endDisplay = $('#end_date_display');
+        var $startHidden = $('#start_date');
+        var $endHidden = $('#end_date');
+        var $error = $('#image-repo-date-error');
+        var dateRangeMessage = 'End Date cannot be earlier than Start Date.';
+        var pickerOptions = {
+            dateFormat: 'dd-mm-yy',
+            changeMonth: true,
+            changeYear: true,
+            yearRange: '1900:2100'
+        };
+
+        function formatIsoDate(date) {
+            var month;
+            var day;
+            if (!date) {
+                return '';
+            }
+            month = date.getMonth() + 1;
+            day = date.getDate();
+            return date.getFullYear() + '-' + (month < 10 ? '0' : '') + month + '-' + (day < 10 ? '0' : '') + day;
+        }
+
+        function isEndBeforeStart(startDate, endDate) {
+            if (!startDate || !endDate) {
+                return false;
+            }
+            return endDate.getTime() < startDate.getTime();
+        }
+
+        function showDateError(message) {
+            $endDisplay.toggleClass('is-invalid', message !== '');
+            $endDisplay[0].setCustomValidity(message);
+            $error.text(message).toggle(message !== '');
+        }
+
+        function refreshDateRange() {
+            var startDate = $startDisplay.datepicker('getDate');
+            var endDate = $endDisplay.datepicker('getDate');
+
+            $startHidden.val(formatIsoDate(startDate));
+            $endHidden.val(formatIsoDate(endDate));
+
+            if (isEndBeforeStart(startDate, endDate)) {
+                showDateError(dateRangeMessage);
+                return;
+            }
+            showDateError('');
+        }
+
+        function syncEndMinDate() {
+            var startDate = $startDisplay.datepicker('getDate');
+            $endDisplay.datepicker('option', 'minDate', startDate || null);
+            refreshDateRange();
+        }
+
+        $startDisplay.datepicker($.extend({}, pickerOptions, {
+            onSelect: syncEndMinDate,
+            onClose: syncEndMinDate
+        }));
+        $endDisplay.datepicker($.extend({}, pickerOptions, {
+            onSelect: refreshDateRange,
+            onClose: refreshDateRange
+        }));
+        $startDisplay.on('change', syncEndMinDate);
+        $endDisplay.on('change', refreshDateRange);
+
+        function hasUnparsedDate($display, date) {
+            return $.trim($display.val()) !== '' && !date;
+        }
+
+        $('#image-repo-form').on('submit', function (event) {
+            var startDate;
+            var endDate;
+            refreshDateRange();
+            startDate = $startDisplay.datepicker('getDate');
+            endDate = $endDisplay.datepicker('getDate');
+            if (hasUnparsedDate($startDisplay, startDate) || hasUnparsedDate($endDisplay, endDate)) {
+                event.preventDefault();
+                showDateError('Please select a valid Start Date and End Date.');
+                $endDisplay[0].reportValidity();
+                return;
+            }
+            if (!isEndBeforeStart(startDate, endDate)) {
+                return;
+            }
+            event.preventDefault();
+            $endDisplay[0].reportValidity();
+        });
+    })();
 </script>

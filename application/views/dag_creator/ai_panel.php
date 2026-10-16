@@ -10,7 +10,7 @@ window.DFOS_CSRF_TOKEN_NAME = <?= json_encode((string) $this->config->item('csrf
       <img src="<?= site_url('assets/image_used/menu/new/ai-technology.svg'); ?>" alt="" class="dag-ai-prompt-icon" width="50" height="50">
       Describe the business use case
     </label>
-    <textarea id="dag-ai-prompt" class="form-control m-input" rows="7" maxlength="1000" placeholder="Example: Send an email to me whenever this DAG is triggered."></textarea>
+    <textarea id="dag-ai-prompt" class="form-control m-input" rows="7" maxlength="1000" placeholder="Example: Fetch the submitted form with a query, then send an email or submit the next form using ManEx functions. Do not ask for for loops."><?= isset($dag_ai_prompt) ? htmlspecialchars((string) $dag_ai_prompt, ENT_QUOTES, 'UTF-8') : ''; ?></textarea>
     <p class="dag-char-count" id="dag-ai-prompt-count" aria-live="polite">0 / 1000</p>
   </div>
   <div class="dag-ai-actions">

@@ -2065,6 +2065,7 @@ $route['admin/formviaform/form/clone/(:num)'] = 'admin/form_via_form/FormViaForm
 $route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormWorkflowCloneController/cloneChecksheet'; //@kiran@20072026 - Line added to use new workflow clone controller
 $route['admin/formviaform/form/clone-users'] = 'admin/form_via_form/FormWorkflowCloneController/getUsersList'; //@kiran@20072026 - Line added to use new workflow clone controller
 $route['admin/formviaform/form/bulk-convert-workflow-versions'] = 'admin/form_via_form/FormWorkflowCloneController/bulkConvertWorkflowVersions'; //@mitesh@21082026#WorkflowIntegerVersionBulk
+$route['admin/formviaform/form/bulk-clone-npd'] = 'admin/form_via_form/FormWorkflowBulkNpdCloneController/run'; //@mitesh@05102026#NpdBulkClone
 //end
 
 /* Form via form Advanced MTBF report */
@@ -3908,6 +3909,7 @@ $route['admin/data_api/test_fields'] = "admin/DataApiController/getApiTestFields
 
 $route['admin/bot_api_builder'] = "admin/DataApiController/botExternalAPI";
 $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+$route['admin/bot_external_api/update_details'] = "admin/DataApiController/botExternalAPIUpdateDetails";
 $route['admin/bot_external_api/history'] = "admin/DataApiController/botExternalAPIHistory";
 $route['admin/bot_external_api/history_code'] = "admin/DataApiController/botExternalAPIHistoryCode";
 $route['admin/bot_external_api/history_deploy'] = "admin/DataApiController/deployBotHistoryAsNew";
@@ -3918,6 +3920,7 @@ $route['admin/bot_external_api/dag_run_log'] = "admin/DataApiController/botDagRu
 $route['admin/bot_external_api/dag_run_tasks'] = "admin/DataApiController/botDagRunTasks";
 $route['admin/bot_external_api/dag_run_task_log'] = "admin/DataApiController/botDagRunTaskLog";
 $route['admin/bot_external_api/dag_run_rerun'] = "admin/DataApiController/botDagRunRerun";
+$route['admin/bot_external_api/dag_run_test'] = "admin/DataApiController/botDagRunTest";
 $route['api/dag-ai/generate']['post'] = 'dag_ai/generate';
 
 // Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/
@@ -3992,6 +3995,7 @@ $route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterContr
 
 //@kiran@01102024
 $route['api/v4/module-list'] = 'api/v4/formviaform/ModuleControllerNewApi/moduleList';
+$route['api/v4/formviaform/clone-rejected-form'] = 'api/v4/formviaform/FormRejectedCopyCloneController/cloneRejectedForm'; //@mitesh@07102026#RejectedFormCopyApi
 //end
 
 #@mitesh@11122025#DashboardHighlights
@@ -4155,6 +4159,15 @@ $route['api/v2/service/ticket/history/get'] = 'api/v2/ServiceTicketApiController
 $route['api/v2/formviaform/voice-recording/file/upload'] = "api/v2/FormViaFormMainControllerApi/uploadVoiceRecordingFile";
 $route['admin/web/formviaform/voice-recording/file/upload'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/tempVoiceUpload'; //@Nilesh@06072026@##fileUpload
 // end
+
+//@mitesh@22092026#ManageFvfCombinedJobs
+$route['admin/settings/manage-fvf-combined'] = 'admin/settings/ManageFvfCombinedJobsController/index';
+$route['admin/settings/manage-fvf-combined/list-filter'] = 'admin/settings/ManageFvfCombinedJobsController/listFilter';
+$route['admin/settings/manage-fvf-combined/rerun'] = 'admin/settings/ManageFvfCombinedJobsController/rerun';
+$route['admin/settings/manage-fvf-combined/run-utility'] = 'admin/settings/ManageFvfCombinedJobsController/runUtility';
+$route['admin/settings/manage-fvf-combined/missed-audits-status'] = 'admin/settings/ManageFvfCombinedJobsController/missedAuditsStatus';
+$route['admin/settings/manage-fvf-combined/view-details/(:num)'] = 'admin/settings/ManageFvfCombinedJobsController/viewDetails/$1';
+//end@mitesh@22092026#ManageFvfCombinedJobs
 
 //@mitesh@11072026#PQCS_Vendor_Material_Management
 $route['admin/pqcs/vendor-material/list'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/index';

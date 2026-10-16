@@ -822,6 +822,9 @@ $this->load->view("layout/header");
                 'data': function(d) {
                     d.sort_order = $('#sort_order').val(); // Pass the selected sort order to the server
                     d.reference_form_id = '<?= $reference_form_id; ?>';
+                    if (typeof window.getCsrfHash === 'function') {
+                        d.csrf_token = window.getCsrfHash();
+                    }
                 }
             },
             columns: [
@@ -1828,7 +1831,7 @@ $(document).on("click", '.users_mainform_model', function(){
         // API endpoint and parameters
         var apiUrl = site_url + 'admin/form_via_form/FormViaFormGuiNewController/sendToMaster';
         var postData = {
-            form_id: formId,
+            form_id: formId
         };
 
         Swal.fire({

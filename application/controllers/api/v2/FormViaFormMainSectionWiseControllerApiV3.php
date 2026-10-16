@@ -830,7 +830,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         $external_api_url .= $separator . "user_id=$user_id&token=$token&url=$url";
                     }
                     // end
-                    $api_response = $this->Sitefunction->callAPI("POST", $external_api_url, $this->input->post(), '', "return_status");
+                    $api_response = $this->Sitefunction->callAPI("POST", $external_api_url, $this->input->post(), $token, "return_status");
     
                     if($api_response->status == 'error'){
                         $status = "error";

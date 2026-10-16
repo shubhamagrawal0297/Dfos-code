@@ -430,6 +430,86 @@
     </div>
 <?php endif; ?>
 
+<!-- @maulik@01012025 - ## select and upload images from image gallary -->
+<script type="text/javascript">
+    var selectImageBtn = document.getElementById('select-image-btn');
+    if (selectImageBtn) {
+    selectImageBtn.addEventListener('click', function() {
+
+        // Open the modal
+        document.getElementById('image-gallery-modal').style.display = 'block';
+        document.getElementById('overlay').style.display = 'block';
+
+        // set height=auto if not image is available
+        if (document.querySelectorAll('.gallery-image').length === 0) {
+            // Set the modal body height to 'auto' if no images are found
+            document.getElementById('modal-body').style.height = 'auto';
+        }
+
+        // Attach click events to gallery images
+        const imageElements = document.querySelectorAll('.gallery-image');
+        imageElements.forEach(img => {
+            img.addEventListener('click', function() {
+                console.log(123)
+                // Highlight the selected image
+                document.querySelectorAll('.gallery-image').forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+
+                // Update the hidden input value and preview
+                const selectedImage = this.getAttribute('alt');
+                document.getElementById('module_image').value = selectedImage;
+                document.getElementById('selected-image-preview').src = this.src;
+                document.getElementById('selected-image-preview').style.display = 'block';
+
+                // Close the modal
+                document.getElementById('image-gallery-modal').style.display = 'none';
+                document.getElementById('overlay').style.display = 'none';
+                var imagePath = $('#selected-image-preview').attr('src');
+                $('#selected-image-preview').show();
+                $('#imgPreview').attr('src', imagePath);
+                var bgColor = $("#module_bgcolor").val();
+                $("#previewBackground").css("background", bgColor);
+                $(".preview").show();
+            });
+        });
+    });
+    }
+
+    var galleryCloseBtn = document.getElementById('close-btn');
+    if (galleryCloseBtn) {
+        galleryCloseBtn.addEventListener('click', function() {
+            document.getElementById('image-gallery-modal').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        });
+    }
+</script>
+
+<script type="text/javascript">
+    function bindModuleAddFormImageCheck() {
+        if (typeof jQuery === 'undefined') {
+            return;
+        }
+        jQuery(document).ready(function() {
+            jQuery('.module-add-form').on('submit', function(e) {
+                var imageSrc = jQuery('#imgPreview').attr('src');
+                if (!imageSrc) {
+                    Swal.fire({
+                        title: 'Error!',
+                        text: 'Module image is required.',
+                        icon: 'error',
+                    });
+                    e.preventDefault();
+                }
+            });
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindModuleAddFormImageCheck);
+    } else {
+        bindModuleAddFormImageCheck();
+    }
+</script>
 <!-- @kiran@21112025 -->
 <script>
     // Simple marquee restart for tab changes

@@ -24,6 +24,41 @@ $this->load->view("layout/header");
         word-break: normal;
     }
 
+    .schedule-description-cell {
+        max-width: 280px;
+        vertical-align: top;
+    }
+
+    .schedule-description-text {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+        word-break: break-word;
+    }
+
+    .schedule-description-text.is-expanded {
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+    }
+
+    .schedule-description-toggle {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: #5867dd;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .schedule-description-toggle[hidden] {
+        display: none;
+    }
+
     div.dt-buttons{
         right: 0 !important;
     }
@@ -47,6 +82,36 @@ $this->load->view("layout/header");
             $href = site_url() . 'admin/formviaform/gui/flow/create/new?fvf_main_form_id=' . $fvf_main_form_id . '&screen=schedule_list';
         }
     }
+    $schedule_create_old = $this->session->flashdata('schedule_create_old');
+    if (!is_array($schedule_create_old)) {
+        $schedule_create_old = array();
+    }
+    $scheduleOldText = function ($key) use ($schedule_create_old) {
+        $value = $schedule_create_old[$key] ?? '';
+        if (is_array($value)) {
+            return '';
+        }
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    };
+    $scheduleOldSelected = function ($key, $optionValue) use ($schedule_create_old) {
+        if (!array_key_exists($key, $schedule_create_old) || $schedule_create_old[$key] === null || $schedule_create_old[$key] === '') {
+            return '';
+        }
+        $current = $schedule_create_old[$key];
+        if (is_array($current)) {
+            return in_array((string) $optionValue, array_map('strval', $current), true) ? 'selected' : '';
+        }
+        return (string) $current === (string) $optionValue ? 'selected' : '';
+    };
+    $scheduleOldChecked = function ($key) use ($schedule_create_old) {
+        $current = $schedule_create_old[$key] ?? null;
+        return ($current === '1' || $current === 1 || $current === 'on') ? 'checked' : '';
+    };
+    $oldScheduleFrequency = (string) ($schedule_create_old['fvf_schedule_frequency'] ?? '');
+    $hasRestoredFrequency = $oldScheduleFrequency !== '';
+    $showActiveDays = in_array($oldScheduleFrequency, array('Daily', 'Weekly', 'Monthly'), true);
+    $showFrequencyDays = !$hasRestoredFrequency || $oldScheduleFrequency === 'Custom';
+    $showFrequencyDaily = !$hasRestoredFrequency || $oldScheduleFrequency === 'Daily';
 ?>
 <div class="m-content">
     <div class="row">
@@ -80,7 +145,7 @@ $this->load->view("layout/header");
                                     <select class="form-control m-select2" name="area_id" id="area_id" style="width: 100%;" >
                                         <option value=""></option>
                                         <?php foreach ($arealist as $key => $value): ?>
-                                            <option value="<?= $value->department_id; ?>" <?= $edit_data->area_id == $value->department_id ? "selected" : ""; ?>><?= $value->department_name; ?></option>
+                                            <option value="<?= $value->department_id; ?>" <?= $scheduleOldSelected('area_id', $value->department_id); ?>><?= $value->department_name; ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
@@ -105,11 +170,11 @@ $this->load->view("layout/header");
                                 <div class="form-group m-form__group row">
                                     <label class="form-label"><strong>Users<span id="alert">*</span></strong></label>
                                     <select class="form-control m-select2" id="schedule_users" name="fvf_schedule_users[]" multiple="" required style="width: 100%;" >
-                                        <option value="0">All</option><!-- @maulik@20-11-2024 ## add value="all" -->
+                                        <option value="0" <?= $scheduleOldSelected('fvf_schedule_users', '0'); ?>>All</option><!-- @maulik@20-11-2024 ## add value="all" -->
                                         <?php
                                         foreach ($userlist as $key => $value) {
                                         ?>
-                                            <option value="<?= $value->user_id; ?>"><?= $value->name; ?></option>
+                                            <option value="<?= $value->user_id; ?>" <?= $scheduleOldSelected('fvf_schedule_users', $value->user_id); ?>><?= $value->name; ?></option>
                                         <?php
                                         }
                                         ?>
@@ -119,13 +184,13 @@ $this->load->view("layout/header");
                             <div class="col-md-4 mt-2">
                                 <div class="form-group m-form__group row ">
                                     <label class="form-label"><strong>Start Date<span id="alert">*</span></strong></label>
-                                    <input class="form-control m-input" type="text" value="" id="schedule_start_date_id" name="fvf_schedule_startdate" required="" autocomplete="off" placeholder="Enter Start Date" style="width: 100%;"  > <!-- @maulik23102024 - ## prevent autocomplete-->
+                                    <input class="form-control m-input" type="text" value="<?= $scheduleOldText('fvf_schedule_startdate'); ?>" id="schedule_start_date_id" name="fvf_schedule_startdate" required="" autocomplete="off" placeholder="Enter Start Date" style="width: 100%;"  > <!-- @maulik23102024 - ## prevent autocomplete-->
                                 </div>
                             </div>
                             <div class="col-md-4 mt-2" id="scheduleEndDate">
                                 <div class="form-group m-form__group row ">
                                     <label class="form-label"><strong>End Date<span id="alert">*</span></strong></label>
-                                    <input class="form-control m-input" type="text" value="" id="schedule_end_date_id" name="fvf_schedule_enddate" required autocomplete="off" placeholder="Enter End Date" style="width: 100%;"  > <!-- @maulik23102024 - ## prevent autocomplete-->
+                                    <input class="form-control m-input" type="text" value="<?= $scheduleOldText('fvf_schedule_enddate'); ?>" id="schedule_end_date_id" name="fvf_schedule_enddate" required autocomplete="off" placeholder="Enter End Date" style="width: 100%;"  > <!-- @maulik23102024 - ## prevent autocomplete-->
                                 </div>
                             </div>
                             <div class="col-md-4 mt-2" id="scheduleFrequencyDiv">
@@ -137,7 +202,7 @@ $this->load->view("layout/header");
                                         $data_frequency = array("Daily", "Weekly", "Monthly", "Custom");
                                         foreach ($data_frequency as $key => $value) {
                                         ?>
-                                            <option value="<?= $value; ?>"><?= $value; ?></option>
+                                            <option value="<?= $value; ?>" <?= $scheduleOldSelected('fvf_schedule_frequency', $value); ?>><?= $value; ?></option>
                                         <?php
                                         }
                                         ?>
@@ -145,7 +210,7 @@ $this->load->view("layout/header");
                                 </div>
                             </div>
                             <!-- @kiran@05112025#scheduledayselection - 397874 - A feature for weekly & monthly schedules by which admin will be able to select any particular date withing these intervals. Now this audit will be visible to user on schedule screen on that day only which is selected -->
-                            <div class="col-md-4 mt-2" id="scheduleActiveDayDiv" style="display:none;">
+                            <div class="col-md-4 mt-2" id="scheduleActiveDayDiv" style="<?= $showActiveDays ? '' : 'display:none;'; ?>">
                                 <div class="form-group m-form__group row">
                                     <label class="form-label"><strong>Active Days<small>(Leave blank for all day)</small></strong></label>
                                     <div class="d-flex flex-wrap" style="width:100% !important;">
@@ -155,7 +220,7 @@ $this->load->view("layout/header");
                                         $dayValue = 1; // 1:Monday, 2:Tuesday, ..., 7:Sunday
                                         foreach ($dayFull as $fullDay) {
                                         ?>
-                                            <option value="<?= $dayValue; ?>" ><?= $fullDay; ?></option>
+                                            <option value="<?= $dayValue; ?>" <?= $scheduleOldSelected('active_days_selection', $dayValue); ?>><?= $fullDay; ?></option>
                                         <?php
                                             $dayValue++; 
                                         } 
@@ -165,16 +230,16 @@ $this->load->view("layout/header");
                                 </div>
                             </div>
                             <!-- end@kiran@05112025#scheduledayselection -->
-                            <div class="col-md-4 mt-2" id="scheduleFrequencyDays">
+                            <div class="col-md-4 mt-2" id="scheduleFrequencyDays" style="<?= $showFrequencyDays ? '' : 'display:none;'; ?>">
                                 <div class="form-group m-form__group row">
                                     <label class="form-label"><strong>Frequency Days</strong></label>
-                                    <input class="form-control m-input" type="number" min="1" step="1" inputmode="numeric" value="" placeholder="Enter Frequency Days" name="fvf_schedule_frequency_days" id="fvf_schedule_frequency_days_id" style="width: 100%;" >
+                                    <input class="form-control m-input" type="number" min="1" step="1" inputmode="numeric" value="<?= $scheduleOldText('fvf_schedule_frequency_days'); ?>" placeholder="Enter Frequency Days" name="fvf_schedule_frequency_days" id="fvf_schedule_frequency_days_id" style="width: 100%;" >
                                 </div>
                             </div>
-                            <div class="col-md-4 mt-2" id="scheduleFrequencyDaily">
+                            <div class="col-md-4 mt-2" id="scheduleFrequencyDaily" style="<?= $showFrequencyDaily ? '' : 'display:none;'; ?>">
                                 <div class="form-group m-form__group row">
                                     <label class="form-label"><strong>Frequency Daily (Shift)</strong></label>
-                                    <input class="form-control m-input" type="number" min="1" step="1" inputmode="numeric" value="" placeholder="Enter Frequency Daily" name="fvf_schedule_frequency_daily" id="fvf_schedule_frequency_daily_id" style="width: 100%;"  >
+                                    <input class="form-control m-input" type="number" min="1" step="1" inputmode="numeric" value="<?= $scheduleOldText('fvf_schedule_frequency_daily'); ?>" placeholder="Enter Frequency Daily" name="fvf_schedule_frequency_daily" id="fvf_schedule_frequency_daily_id" style="width: 100%;"  >
                                 </div>
                             </div>
                             <div class="col-md-4 mt-2">
@@ -183,7 +248,7 @@ $this->load->view("layout/header");
                                     <select class="form-control m-select2" name="shift_id" id="shift_id" style="width: 100%;" >
                                         <option value=""></option>
                                         <?php foreach ($shift_data as $key => $srow): ?>
-                                            <option value="<?= $srow->shift_id; ?>" <?= $edit_data->shift_id == $srow->shift_id ? "selected" : ""; ?>><?= $srow->shift_name; ?>(<?= $srow->start_time; ?> - <?= $srow->end_time; ?>)</option>
+                                            <option value="<?= $srow->shift_id; ?>" <?= $scheduleOldSelected('shift_id', $srow->shift_id); ?>><?= $srow->shift_name; ?>(<?= $srow->start_time; ?> - <?= $srow->end_time; ?>)</option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
@@ -192,7 +257,7 @@ $this->load->view("layout/header");
                             <div class="col-md-4 mt-2">
                                 <div class="form-group m-form__group row">
                                     <label class="form-label" for="schedule_description"><strong>Description</strong></label>
-                                    <textarea class="form-control m-input" rows="2" value="" placeholder="Schedule Description" name="schedule_description" id="schedule_description" style="width: 100%;" ></textarea>
+                                    <textarea class="form-control m-input" rows="2" placeholder="Schedule Description" name="schedule_description" id="schedule_description" style="width: 100%;" ><?= $scheduleOldText('schedule_description'); ?></textarea>
                                 </div>
                             </div>
                             <!-- End@maulik -->
@@ -200,7 +265,7 @@ $this->load->view("layout/header");
                             <div class="col-md-4 mt-2" id="schedule_json_data_div">
                                 <div class="form-group m-form__group row">
                                     <label class="form-label"><strong>Schedule JSON Data</strong></label>
-                                    <textarea class="form-control m-input" type="text" rows="2" placeholder='Eg:- {"Part Name":"Scruw","Model Name":"Plusar-150","Qty":500}' name="schedule_json_data" id="schedule_json_data" style="width: 100%;" ></textarea>
+                                    <textarea class="form-control m-input" type="text" rows="2" placeholder='Eg:- {"Part Name":"Scruw","Model Name":"Plusar-150","Qty":500}' name="schedule_json_data" id="schedule_json_data" style="width: 100%;" ><?= $scheduleOldText('schedule_json_data'); ?></textarea>
                                     <p id="jsonStatus" style="color:red;"></p> <!-- To show status messages -->
                                 </div>
                             </div>
@@ -209,7 +274,7 @@ $this->load->view("layout/header");
                                 <div class="form-group ml-3">
                                     <div class="m-checkbox-inline mt-1">
                                         <label for="is_allow_once" class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" name="is_allow_once" id="is_allow_once" value="1"> <strong>Allow Once</strong>
+                                            <input type="checkbox" name="is_allow_once" id="is_allow_once" value="1" <?= $scheduleOldChecked('is_allow_once'); ?>> <strong>Allow Once</strong>
                                             <span></span>
                                         </label>
                                     </div>
@@ -217,7 +282,7 @@ $this->load->view("layout/header");
                                 <div class="form-group ml-3">
                                     <div class="m-checkbox-inline mt-1">
                                         <label for="is_not_planned" class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" name="is_not_planned" id="is_not_planned" value="1"> <strong>Allow Mark as not Planned</strong>
+                                            <input type="checkbox" name="is_not_planned" id="is_not_planned" value="1" <?= $scheduleOldChecked('is_not_planned'); ?>> <strong>Allow Mark as not Planned</strong>
                                             <span></span>
                                         </label>
                                     </div>
@@ -225,7 +290,7 @@ $this->load->view("layout/header");
                                 <div class="form-group ml-3">
                                     <div class="m-checkbox-inline mt-1">
                                         <label for="is_overdue_reminder" class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" name="is_overdue_reminder" id="is_overdue_reminder" value="1"> <strong>overdue reminder</strong>
+                                            <input type="checkbox" name="is_overdue_reminder" id="is_overdue_reminder" value="1" <?= $scheduleOldChecked('is_overdue_reminder'); ?>> <strong>overdue reminder</strong>
                                             <span></span>
                                         </label>
                                     </div>
@@ -233,7 +298,7 @@ $this->load->view("layout/header");
                                 <div class="form-group ml-3">
                                     <div class="m-checkbox-inline mt-1">
                                         <label for="is_allow_previous_day_schedule" class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" name="is_allow_previous_day_schedule" id="is_allow_previous_day_schedule" value="1"> <strong>Allow Previous Day Schedule</strong>
+                                            <input type="checkbox" name="is_allow_previous_day_schedule" id="is_allow_previous_day_schedule" value="1" <?= $scheduleOldChecked('is_allow_previous_day_schedule'); ?>> <strong>Allow Previous Day Schedule</strong>
                                             <span></span>
                                         </label>
                                     </div>
@@ -244,11 +309,11 @@ $this->load->view("layout/header");
                                 <div class="form-group m-form__group row">
                                     <label class="form-label"><strong>Overdue Reminder Users<span id="alert">*</span></strong></label>
                                     <select class="form-control m-select2" id="overdue_reminder_users" name="fvf_overdue_reminder_users[]" multiple="" required style="width: 100%;" >
-                                        <option value="">All</option>
+                                        <option value="" <?= $scheduleOldSelected('fvf_overdue_reminder_users', ''); ?>>All</option>
                                         <?php
                                         foreach ($userlist as $key => $value) {
                                         ?>
-                                            <option value="<?= $value->user_id; ?>"><?= $value->name; ?></option>
+                                            <option value="<?= $value->user_id; ?>" <?= $scheduleOldSelected('fvf_overdue_reminder_users', $value->user_id); ?>><?= $value->name; ?></option>
                                         <?php
                                         }
                                         ?>
@@ -291,6 +356,10 @@ $this->load->view("layout/header");
                                         }
                                         ?>
                                     </select>
+                                </div>
+                                <div class="form-group m-form__group row">
+                                    <label class="form-label"><strong>Description</strong></label>
+                                    <textarea class="form-control m-input" rows="3" placeholder="Schedule Description" name="schedule_description" id="schedule_description" style="width: 100%;"><?= htmlspecialchars((string) ($edit_data->schedule_description ?? ''), ENT_QUOTES, 'UTF-8'); ?></textarea>
                                 </div>
                                 <!-- @maulik@22112024 - ##schedulejsondata -->
                                 <div class="form-group" id="schedule_json_data_div">
@@ -459,7 +528,13 @@ $this->load->view("layout/header");
                                 <td><?= $subresource_name; ?></td>
                                 <td><?= $value->fvf_schedule_frequency; ?></td>
                                 <td><?= $value->fvf_schedule_type == 1 ? 'Dynamic' : 'Static'; ?></td>
-                                <td class="overlap"><?= $value->schedule_description; ?></td>
+                                <td class="overlap schedule-description-cell">
+                                    <?php $scheduleDescription = (string) ($value->schedule_description ?? ''); ?>
+                                    <div class="schedule-description-text"><?= nl2br(htmlspecialchars($scheduleDescription, ENT_QUOTES, 'UTF-8')); ?></div>
+                                    <?php if (trim($scheduleDescription) !== ''): ?>
+                                        <button type="button" class="schedule-description-toggle" hidden>Read more</button>
+                                    <?php endif; ?>
+                                </td>
                                 <td><?= $value->fvf_schedule_startdate != "0000-00-00" ? date("m/d/Y", strtotime($value->fvf_schedule_startdate)) : ""; ?></td>
                                 <td><?= $value->fvf_schedule_enddate != "0000-00-00" ? date("m/d/Y", strtotime($value->fvf_schedule_enddate)) : ""; ?></td>
                                 <td><?= $shift_name ?></td>
@@ -665,6 +740,37 @@ $this->load->view("layout/header");
     });
 </script>
 <script type="text/javascript">
+    function scheduleDescriptionOverflows(text) {
+        var wasExpanded = text.classList.contains('is-expanded');
+        text.classList.remove('is-expanded');
+        var clampedHeight = text.clientHeight;
+        text.classList.add('is-expanded');
+        var fullHeight = text.scrollHeight;
+        if (!wasExpanded) {
+            text.classList.remove('is-expanded');
+        }
+        return fullHeight > clampedHeight + 1;
+    }
+
+    function refreshScheduleDescriptionToggles() {
+        $('.schedule-description-text').each(function () {
+            var button = this.nextElementSibling;
+            if (!button || !button.classList.contains('schedule-description-toggle')) {
+                return;
+            }
+            button.hidden = !scheduleDescriptionOverflows(this);
+        });
+    }
+
+    $(document).on('click', '.schedule-description-toggle', function () {
+        var text = this.previousElementSibling;
+        if (!text) {
+            return;
+        }
+        var expanded = text.classList.toggle('is-expanded');
+        this.textContent = expanded ? 'Read less' : 'Read more';
+    });
+
     $('#sample_1').dataTable({
         // ordering: false, // Disable sorting for all columns
         order: [],
@@ -679,6 +785,10 @@ $this->load->view("layout/header");
                     columns: ':not(:last-child)', // Export all columns except the last one (Action column)
                     format: {
                         body: function(data, row, column, node) {
+                            var descriptionText = $(node).find('.schedule-description-text').text();
+                            if (descriptionText) {
+                                return descriptionText;
+                            }
                             if (column === 3 || column === 4) {
                                 // For columns 3 and 4, format the data as text
                                 return '="' + data + '"';  // Excel formula to force text
@@ -696,6 +806,9 @@ $this->load->view("layout/header");
             "info": '_START_ - _END_ of _TOTAL_ items',
         },
         pageLength: 50,
+        drawCallback: function () {
+            refreshScheduleDescriptionToggles();
+        },
         // aoColumnDefs: [{
         //     bSortable: false,
         //     aTargets: [-1]
@@ -778,31 +891,39 @@ $this->load->view("layout/header");
 
 <script type="text/javascript">
     //vipin@06Apr2023
-    <?php if ($edit_data->is_overdue_reminder != '1') { ?>
+    <?php
+    $keepOverdueUsersOpen = ($edit_data && $edit_data->is_overdue_reminder == '1')
+        || !empty($schedule_create_old['is_overdue_reminder']);
+    if (!$keepOverdueUsersOpen) { ?>
         $('#overdue_reminder_users').prop('required', false);
         $('#overdue_reminder_users_show').hide();
     <?php } ?>
-    $('#scheduleFrequency').on('change', function() {
-        var frequency = $(this).val();
+    function applyScheduleFrequencyVisibility(frequency) {
         $('#scheduleFrequencyDays').hide();
         $('#scheduleFrequencyDaily').hide();
-        $('#fvf_schedule_frequency_days_id').val('');
-        if (frequency == 'Custom') {
+        $('#scheduleActiveDayDiv').hide();
+        if (frequency === 'Custom') {
             $('#scheduleFrequencyDays').show();
         }
-        if (frequency == 'Daily') {
+        if (frequency === 'Daily') {
             $('#scheduleFrequencyDaily').show();
         }
+        if (frequency === 'Weekly' || frequency === 'Monthly' || frequency === 'Daily') {
+            $('#scheduleActiveDayDiv').show();
+        }
+    }
+
+    $('#scheduleFrequency').on('change', function() {
+        var frequency = $(this).val();
+        $('#fvf_schedule_frequency_days_id').val('');
         keepPositiveScheduleNumber(document.getElementById('fvf_schedule_frequency_days_id'));
         keepPositiveScheduleNumber(document.getElementById('fvf_schedule_frequency_daily_id'));
         //@kiran@05112025#scheduledayselection
-        $("#scheduleActiveDayDiv").hide();
         $('#active_days_selection').val(null).trigger('change');
-        if(frequency == 'Weekly' || frequency == 'Monthly' || frequency == 'Daily'){
-            $("#scheduleActiveDayDiv").show();
-        }
+        applyScheduleFrequencyVisibility(frequency);
         //end@kiran@05112025#scheduledayselection
     });
+    applyScheduleFrequencyVisibility($('#scheduleFrequency').val());
     //vipin@06Apr2023
     function keepPositiveScheduleNumber(input) {
         if (!input) {
@@ -828,12 +949,13 @@ $this->load->view("layout/header");
     });
 </script>
 <script type="text/javascript">
-    var area_id_edit = '<?= $edit_data ? $edit_data->area_id : ""; ?>';
-    var resource_id_edit = '<?= $edit_data ? $edit_data->resource_id : ""; ?>';
-    var subresource_id_edit = '<?= $edit_data ? $edit_data->subresource_id : ""; ?>';
+    var area_id_edit = '<?= $edit_data ? $edit_data->area_id : $scheduleOldText('area_id'); ?>';
+    var resource_id_edit = '<?= $edit_data ? $edit_data->resource_id : $scheduleOldText('resource_id'); ?>';
+    var subresource_id_edit = '<?= $edit_data ? $edit_data->subresource_id : $scheduleOldText('subresource_id'); ?>';
+    var restoreScheduleResources = <?= (!$edit_data && !empty($schedule_create_old['area_id'])) ? 'true' : 'false'; ?>;
 
-    if (area_id_edit) {
-        //resourcelistInfra(area_id_edit);
+    if (restoreScheduleResources && area_id_edit) {
+        resourcelistInfra(area_id_edit);
     }
     $("#area_id").on("change", function(e) {
         var area_id = $(this).val();
@@ -871,6 +993,10 @@ $this->load->view("layout/header");
 
                     resource_dp.append("<option value=\"" + value.resource_id + "\" " + selected + ">" + value.resource_name + "</option>");
                 });
+                if (restoreScheduleResources && resource_id_edit) {
+                    resource_dp.val(String(resource_id_edit)).trigger('change');
+                    restoreScheduleResources = false;
+                }
             }
         });
     }
@@ -904,6 +1030,9 @@ $this->load->view("layout/header");
                     }
                     subresource_dp.append("<option value=\"" + value.subresource_id + "\" " + selected + ">" + value.subresource_name + "</option>");
                 });
+                if (subresource_id_edit) {
+                    subresource_dp.val(String(subresource_id_edit)).trigger('change.select2');
+                }
             }
         });
     }

@@ -473,6 +473,7 @@ if($module_id){
                                 </li> -->
                             <?php endif; ?>
                             <?php 
+                            $can_access_manage_supervisor_jobs = false;
                             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                                 $userRole = array(2,7);
                             } else{
@@ -484,6 +485,7 @@ if($module_id){
                                $can_access_external_bot_api = true;
                                $can_access_highlights = false;
                                $can_access_dfos_chat_ai = false;
+                               $can_access_manage_supervisor_jobs = false;
 
                                if($user_role == 7)
                                {
@@ -505,6 +507,10 @@ if($module_id){
                                         if(isset($specialAccessData->can_access_dfos_chat_ai) && $specialAccessData->can_access_dfos_chat_ai == 1)
                                         {
                                             $can_access_dfos_chat_ai = true;
+                                        }
+                                        if(isset($specialAccessData->can_access_manage_supervisor_jobs) && $specialAccessData->can_access_manage_supervisor_jobs == 1)
+                                        {
+                                            $can_access_manage_supervisor_jobs = true;
                                         }
                                     }
                                 }
@@ -561,6 +567,19 @@ if($module_id){
                                     </a>
                                 </li>
                                 <!-- @bhavesh11012026 End  -->
+                            <?php endif; ?>
+
+                            <?php if ($user_role == 7 && !empty($can_access_manage_supervisor_jobs)) : ?>
+                                <!-- @mitesh@22092026#ManageFvfCombinedJobs -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/settings/manage-fvf-combined'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/task-square-active.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">Manage Supervisor Jobs</span>
+                                    </a>
+                                </li>
                             <?php endif; ?>
 
                             <?php if ($user_role == 2) : ?>
@@ -986,7 +1005,7 @@ if($module_id){
                     </div>
                 </li>
             <?php endif; ?>
-            <?php if (!empty($external_report) && (count($external_report) > 0) && ($query_string_status == true) && $user_role != 1) : ?>
+            <?php if (!empty($external_report) && (count($external_report) > 0) && ($query_string_status == true) && !in_array((int) $user_role, array(1, 5), true)) : ?>
                 <!--  && !in_array($user_role, array(8)) -->
                 <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
                     <a href="#" class="m-menu__link m-menu__toggle">

@@ -1932,7 +1932,7 @@ class ModuleController extends CI_Controller
     {
         // echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;
 
-        $module_name = $this->input->post("module_name");
+        $module_name = trim((string) $this->input->post("module_name"));
         $module_type = $this->input->post("module_type");
         $module_image = $this->input->post("oldmodule_image");
         $module_bgcolor = $this->input->post("module_bgcolor");
@@ -4632,7 +4632,7 @@ class ModuleController extends CI_Controller
             $rowperpage = $postData['length']; // Rows display per page
             $columnIndex = $postData['order'][0]['column']; // Column index
             $columnName = $postData['columns'][$columnIndex]['data']; // Column name
-            $searchValue = $postData['search']['value']; // Search value 
+            $searchValue = trim((string) $postData['search']['value']); // Search value 
 
             $user_modules = '';
             if ($this->user_role == 5 || $this->user_role == 7) { // @maulik@18072024 - add condition for it admin to get only admin purpose modules list for edit

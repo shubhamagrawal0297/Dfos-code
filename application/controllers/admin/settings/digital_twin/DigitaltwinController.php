@@ -433,7 +433,7 @@ class DigitaltwinController extends CI_Controller {
         }else{
             $this->session->set_flashdata('error', 'please complete all fields!');
         }
-        redirect($_SERVER['HTTP_REFERER'],'refresh');
+        redirect_back('admin/shift/holidys/add', 'refresh');
     }
     public function delete_holiday(){
         $id = $this->input->get("id");
@@ -2734,9 +2734,9 @@ class DigitaltwinController extends CI_Controller {
             );
 
             $this->session->set_flashdata('success', 'Area map succesfully.');
-            redirect('admin/digital/twin?machine=6','refresh');
+            respond_ajax_or_redirect_back('admin/digital-twin-new/areas', array('success' => true), 'refresh');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        respond_ajax_or_redirect_back('admin/digital-twin-new/areas');
     }
 
     /*  Map line with machine
@@ -2785,9 +2785,9 @@ class DigitaltwinController extends CI_Controller {
             );
 
             $this->session->set_flashdata('success', 'Line map succesfully.');
-            redirect('admin/digital/twin?machine=6','refresh');
+            respond_ajax_or_redirect_back('admin/digital-twin-new/lines', array('success' => true), 'refresh');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        respond_ajax_or_redirect_back('admin/digital-twin-new/lines');
     }
 
     public function addShift(){
@@ -2854,8 +2854,8 @@ class DigitaltwinController extends CI_Controller {
         }else{
             $this->session->set_flashdata('error', 'please complete all fields.');
         }
-        $url = "admin/digital/twin?machine=2";
-        redirect($url,"refresh");
+        $url = "admin/digital-twin-new/machines";
+        respond_ajax_or_redirect_back($url, array('success' => true), "refresh");
     }
 
     public function arealistAllFilter(){
@@ -2873,7 +2873,7 @@ class DigitaltwinController extends CI_Controller {
         $approver_3 = $this->input->post("approver_3");
 
         if(!$area_id || !$approver_1){
-            redirect($_SERVER['HTTP_REFERER']);
+            respond_ajax_or_redirect_back('admin/digital-twin-new/areas');
         }
         
         $this->db->query("UPDATE user_areas SET approval_sequence = 1 WHERE area_id = ".$area_id." AND user_id = ".$approver_1."");
@@ -2890,7 +2890,7 @@ class DigitaltwinController extends CI_Controller {
             $this->db->query("UPDATE user_areas SET approval_sequence = NULL WHERE area_id = ".$area_id." AND approval_sequence = 3");
         }
 
-        redirect($_SERVER['HTTP_REFERER']);
+        respond_ajax_or_redirect_back('admin/digital-twin-new/areas');
     }
 
     /*

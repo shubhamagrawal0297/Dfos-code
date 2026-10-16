@@ -1698,11 +1698,17 @@ PHP;
                 $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '',"id" => $fetchData->id ?? '', "bot_type" => $fetchData->bot_type ?? '');
             }
         }
+
+        if (!$redirect && !empty($editData) && !empty($editData->id)) {
+            redirect(site_url('admin/bot_external_api/bot_runs?bot_id=' . (int) $editData->id));
+            return;
+        }
         
         //@kiran@16012026#viewbotbuttonflowy - Show only single api in list if redirection from flowy
-        if($redirect && $editData->id){
-            $data['list'] = $this->externalBotList($editData->id);
-        }else if($redirect && !$editData->id){
+        $listFilterId = ($redirect && !empty($editData) && !empty($editData->id)) ? (int) $editData->id : 0;
+        if($redirect && $listFilterId){
+            $data['list'] = $this->externalBotList($listFilterId);
+        }else if($redirect && !$listFilterId){
             $data['list'] = [];
         }else{
             $data['list'] = $this->externalBotList();
@@ -1710,7 +1716,12 @@ PHP;
         $redirect = false; //No need to show back button if redirection from flowy
         //end@kiran
 
-        $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'], 'redirect' => $redirect ]);
+        $this->refreshPendingExternalBotDeploys(isset($data['list']) ? $data['list'] : array());
+        if (!empty($data['list'])) {
+            $data['list'] = $listFilterId ? $this->externalBotList($listFilterId) : $this->externalBotList();
+        }
+
+        $this->load->view("module/module_new/bot_external_api", ["edit_data" => '', 'list' => $data['list'], 'redirect' => $redirect ]);
     }
 
     public function validateCommandSafety($input) {
@@ -1777,21 +1788,29 @@ PHP;
         
         $api_name        = $this->input->post("api_url");
         $api_description = $this->input->post("api_description");
-        $bot_type        = $this->input->post("api_type");
+        $bot_type        = $this->normalizeExternalBotCreatorType(
+            $this->input->post("api_type"),
+            $this->input->post("api_type_main")
+        );
         $code            = $this->input->post("code");
         $version_comment = $this->botVersionComment($this->input->post("version_comment"));
         $edit_file       = $this->input->post("edit_file");
         $edit_dag        = $this->input->post("dag_run_id");
         $redirect        = $this->input->post("redirect"); //@kiran@13012026#viewbotbuttonflowy - line added
+        $botRunsReturn   = $this->botRunsReturnUrl();
+        $isBotEditSave   = ($edit_file && $edit_file !== '');
 
-        // Ensure PHP tag exists
-        // if (strpos(trim($code), '<?php') !== 0) {
-        //     $code = "<?php\n" . $code;
-        // }
+        if ($isBotEditSave !== true) {
+            $code = $this->defaultExternalBotStarterCode($bot_type);
+            $api_description = '';
+            if ($version_comment === '') {
+                $version_comment = 'Initial bot created';
+            }
+        }
 
         if($this->validateCommandSafety($code) === false) {
             $this->session->set_flashdata('error', 'We have identified some keyword which are not allowed for further operation. Kindly check the code.');
-            redirect(site_url('admin/bot_api_builder')); //@kiran@13012026#viewbotbuttonflowy - Redirect to flowy if coming from flowy
+            redirect($botRunsReturn !== '' ? $botRunsReturn : site_url('admin/bot_api_builder')); //@kiran@13012026#viewbotbuttonflowy - Redirect to flowy if coming from flowy
             die;
         }
         
@@ -1866,6 +1885,10 @@ PHP;
 
         if ($version_comment === '' && $this->botCodeChangeNeedsComment($existingBot, $previousCode, $code)) {
             $this->session->set_flashdata('error', 'A version comment is required when the bot code changes.');
+            if ($botRunsReturn !== '') {
+                redirect($botRunsReturn);
+                return;
+            }
             $back = site_url('admin/bot_api_builder');
             if ($edit_file) {
                 $back .= '?file=' . rawurlencode($edit_file);
@@ -1874,16 +1897,14 @@ PHP;
             return;
         }
         
-        if(!file_put_contents($save_path . $api_name, $code)) {
+        if (file_put_contents($save_path . $api_name, $code) === false) {
             die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
         }
 
         //DAG file create
         // Suppose you already handled upload
         $filePath = base_url('uploads/botApis/' . $api_name);
-        $miliseconds = substr(str_replace('.', '', microtime(true)), -3); 
-        $randomNo = random_int(100, 999);
-        $dag_run_id = $miliseconds.$randomNo;
+        $dag_run_id = $this->makeDagRunId();
         // Prepare payload (replace null with empty string)
         if($edit_file && $edit_file != ''){
             $payload = [
@@ -1903,26 +1924,8 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
-
-            // API endpoint
-            if($bot_type == 'Auto Run'){
-                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
-            } else if($bot_type == 'On Submission'){
-                $url = $burl . "api/v1/dags/dag_creator_process_on_submission_v1/dagRuns";
-            } else if ($bot_type == 'Iot' || $bot_type == 'Ems'){
-                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
-            } else {
-                $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
+            $url = $burl . $this->externalBotCreatorDagRunsPath($bot_type, $this->input->post("api_type_main"));
             
             $botEngineCreds = $this->getBotEngineCredentials();
             $apiUser = $botEngineCreds['username'];
@@ -2001,13 +2004,24 @@ PHP;
                 $newBot = $this->db->get_where('externalBotApi', array('id' => $newBotId))->row();
                 if ($newBot) {
                     $this->appendBotCodeHistory($newBot, $code, 'created', (int) $this->user_id, $newBot->created_at, $api_description, $bot_type, $version_comment);
+                    $trigger = $this->triggerExternalBotDag($newBot, $dag_run_id);
+                    if (!empty($trigger['ok'])) {
+                        $this->saveExternalBotCreatorRunId($newBot, $trigger['message']);
+                    }
                 }
             }
         }
 
-        echo "DAG created successfully! Run ID: " . $result['dag_run_id'];
-        log_message('info', "BOT External DAG API response: " . $result['dag_run_id'] ?? 'No dag_run_id in response');
+        if (isset($result) && is_array($result) && isset($result['dag_run_id'])) {
+            echo "DAG created successfully! Run ID: " . $result['dag_run_id'];
+            log_message('info', "BOT External DAG API response: " . $result['dag_run_id']);
+        }
         // Redirect to appropriate page
+        if ($botRunsReturn !== '') {
+            redirect($botRunsReturn);
+            return;
+        }
+
         $url_redirect = 'admin/bot_api_builder';
         
         //@kiran@13012026#viewbotbuttonflowy
@@ -2018,6 +2032,48 @@ PHP;
         //end@kiran
 
         redirect($url_redirect);
+    }
+
+    public function botExternalAPIUpdateDetails()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $bot = $this->findAccessibleBot((int) $this->input->post('bot_id'));
+        if (!$bot) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot was not found.'));
+        }
+
+        $botType = $this->normalizeExternalBotCreatorType(
+            $this->input->post('api_type'),
+            $this->input->post('api_type_main')
+        );
+        $displayName = trim((string) $this->input->post('api_url'));
+        if ($displayName === '' || $botType === '') {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot name and type are required.'));
+        }
+
+        $update = array(
+            'bot_type' => $botType,
+            'updated_at' => date('Y-m-d H:i:s'),
+        );
+
+        $runStatus = (int) $bot->run_status;
+        if ($runStatus === 0 || $runStatus === 5) {
+            $newName = $this->externalBotFileNameFromDisplay($displayName, (string) $bot->name);
+            if ($newName !== $bot->name) {
+                if (!$this->renameExternalBotFile((string) $bot->name, $newName)) {
+                    $this->jsonBotHistory(array('success' => false, 'message' => 'The bot file could not be renamed.'));
+                }
+                $update['name'] = $newName;
+            }
+        }
+
+        $this->db->where('id', (int) $bot->id);
+        $this->db->update('externalBotApi', $update);
+        $this->session->set_flashdata('success', 'Bot details were saved.');
+        $this->jsonBotHistory(array('success' => true));
     }
 
     public function run($fileName = '', $methodName = 'index')
@@ -2073,10 +2129,11 @@ PHP;
         // Retrieve form data
         $dag_run_id        = $this->input->post("dag_run_id");
         $data = $this->Sitefunction->getIdWiseData("externalBotApi","dag_run_id",$dag_run_id);
+        $airflowRunId = $this->makeDagRunId();
         // Insert into database
         try {
             $payload = [
-                "dag_run_id" => $dag_run_id,
+                "dag_run_id" => $airflowRunId,
                 "conf" => [
                     "dfos_file_path" => base_url('uploads/botApis/' . $data->name) ?? "",
                     "url"            => site_url(),
@@ -2092,26 +2149,8 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
-
-            // API endpoint
-            if($data->bot_type == 'Auto Run'){
-                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns";
-            } else if($data->bot_type == 'On Submission'){
-                $url = $burl . "api/v1/dags/dag_creator_process_on_submission_v1/dagRuns";
-            } else if ($data->bot_type == 'Iot' || $data->bot_type == 'Ems'){
-                $url = $burl . "api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns";
-            } else {
-                $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
+            $url = $burl . $this->externalBotCreatorDagRunsPath($data->bot_type);
             $botEngineCreds = $this->getBotEngineCredentials();
             $apiUser = $botEngineCreds['username'];
             $apiPass = $botEngineCreds['password'];
@@ -2147,9 +2186,7 @@ PHP;
             
             // Handle success / failure
             if (isset($result['dag_run_id'])) {
-                $this->db->where('dag_run_id', $dag_run_id);
-                $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 1, "dag_user" => $this->user_id));
-
+                $this->saveExternalBotCreatorRunId($data, $result['dag_run_id'], 1);
                 echo "DAG triggered successfully! Run ID: " . $result['dag_run_id'];
                 $this->session->set_flashdata('success', "DAG triggered successfully! Run ID: " . $result['dag_run_id']);
             } else {
@@ -2195,15 +2232,7 @@ PHP;
 
         // Validate DAG creation using curl (check if DAG exists)
         try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
+            $burl = $this->externalBotAirflowBaseUrl();
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
@@ -2319,72 +2348,18 @@ PHP;
             exit;
         }
 
-        // Retrieve form data
         $dag_run_id = $this->input->post("dag_run_id");
-        $data = $this->Sitefunction->getIdWiseData("externalBotApi","dag_run_id",$dag_run_id);
-        $php_dag_id = str_replace('.txt', '', $data->name);
-
-        // Validate DAG creation using curl (check if DAG exists)
-        try {
-            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace')) ){
-                $burl = "https://qabot.dfos.co:8080/";
-            } else {
-                if($_SERVER['HTTP_HOST'] == HERO_URL){
-                    $burl = "https://dfosreport.heromotocorp.com:8080/";
-                } else {
-                    $burl = "https://bot.dfos.co:8080/";
-                }
-            }
-
-            // First, verify DAG exists
-            $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
-            $botEngineCreds = $this->getBotEngineCredentials();
-            $apiUser = $botEngineCreds['username'];
-            $apiPass = $botEngineCreds['password'];
-            
-            $ch = curl_init($checkUrl);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_ENCODING, '');
-            curl_setopt($ch, CURLOPT_MAXREDIRS, 10);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 0);
-            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-            curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
-            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-
-            $response = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-            if (curl_errno($ch)) {
-                $error_msg = curl_error($ch);
-                log_message('error', "Failed to verify DAG creation: $error_msg");
-                curl_close($ch);
-                echo "Failed to verify DAG creation: $error_msg"; die;
-            }
-
-            curl_close($ch);
-
-            // Check if DAG exists (HTTP 200)
-            if ($httpCode !== 200) {
-                $this->session->set_flashdata('error', "DAG does not exist or is inaccessible.");
-                echo "DAG does not exist or is inaccessible."; die;
-            }
-
-            $dagData = json_decode($response, true);
-            if (!isset($dagData['dag_id'])) {
-                echo "Invalid DAG response from server"; die;
-            }
-            
-            $this->db->where('dag_run_id', $dag_run_id);
-            $this->db->update('externalBotApi', array("updated_at" => date("Y-m-d H:i:s"), "run_status" => 3, "dag_user" => $this->user_id));
-            
-            $this->session->set_flashdata('success', "DAG is created and paused. Click Play to start it.");
-            echo "DAG is created and paused. Click Play to start it."; die;
-        } catch (Exception $e) {
-            log_message('error', "DAG operation failed: " . $e->getMessage());
-            $this->session->set_flashdata('error', $e->getMessage());
-            echo "Error: " . $e->getMessage(); die;
+        $data = $this->Sitefunction->getIdWiseData("externalBotApi", "dag_run_id", $dag_run_id);
+        if (!$data) {
+            $this->jsonBotHistory(array(
+                'success' => false,
+                'state' => 'missing',
+                'reload' => false,
+                'message' => 'Bot was not found.',
+            ));
         }
+
+        $this->jsonBotHistory($this->syncExternalBotCreatorRun($data));
     }
 
     //@nishant@29092026#botcodehistory
@@ -2677,6 +2652,44 @@ PHP;
         return $name !== '' ? $name : 'Unknown';
     }
 
+    private function externalBotFileStem($fileName)
+    {
+        $base = preg_replace('/\.txt$/i', '', (string) $fileName);
+        $stem = preg_replace('/\d{8}_\d{6}(_\d+)?$/', '', (string) $base);
+        $stem = strtolower(preg_replace('/[^A-Za-z0-9_]/', '', (string) $stem));
+
+        return $stem;
+    }
+
+    private function externalBotFileNameFromDisplay($displayName, $currentName)
+    {
+        $newStem = $this->externalBotFileStem(str_replace(' ', '_', (string) $displayName));
+        if ($newStem === '') {
+            $newStem = 'bot';
+        }
+        if ($newStem === $this->externalBotFileStem($currentName)) {
+            return $currentName;
+        }
+
+        return $this->nextBotFileName($newStem . '.txt');
+    }
+
+    private function renameExternalBotFile($currentName, $newName)
+    {
+        if ($currentName === $newName) {
+            return true;
+        }
+
+        $dir = rtrim(FCPATH, '/\\') . '/uploads/botApis/';
+        $from = $dir . $currentName;
+        $to = $dir . $newName;
+        if (!is_file($from)) {
+            return true;
+        }
+
+        return rename($from, $to);
+    }
+
     private function nextBotFileName($currentName)
     {
         $base = preg_replace('/\.txt$/i', '', (string) $currentName);
@@ -2701,8 +2714,7 @@ PHP;
 
     private function makeDagRunId()
     {
-        $miliseconds = substr(str_replace('.', '', (string) microtime(true)), -3);
-        return $miliseconds . random_int(100, 999);
+        return 'bot_' . date('YmdHis') . '_' . bin2hex(random_bytes(4));
     }
 
     private function triggerExternalBotDag($bot, $dagRunId)
@@ -2721,28 +2733,11 @@ PHP;
         );
         $jsonData = json_encode($payload);
 
-        if ($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))) {
-            $burl = 'https://qabot.dfos.co:8080/';
-        } else {
-            if ($_SERVER['HTTP_HOST'] == HERO_URL) {
-                $burl = 'https://dfosreport.heromotocorp.com:8080/';
-            } else {
-                $burl = 'https://bot.dfos.co:8080/';
-            }
-        }
-
-        if ($bot->bot_type == 'Auto Run') {
-            $url = $burl . 'api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns';
-        } else if ($bot->bot_type == 'On Submission') {
-            $url = $burl . 'api/v1/dags/dag_creator_process_on_submission_v1/dagRuns';
-        } else if ($bot->bot_type == 'Iot' || $bot->bot_type == 'Ems') {
-            $url = $burl . 'api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns';
-        } else {
-            $url = $burl . 'api/v1/dags/dag_creator_trial_v3_2/dagRuns';
-        }
-
-        $apiUser = 'bot_engine';
-        $apiPass = ')zY^D9z=5;j`vHyh';
+        $burl = $this->externalBotAirflowBaseUrl();
+        $url = $burl . $this->externalBotCreatorDagRunsPath($bot->bot_type);
+        $botEngineCreds = $this->getBotEngineCredentials();
+        $apiUser = $botEngineCreds['username'];
+        $apiPass = $botEngineCreds['password'];
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_ENCODING, '');
@@ -2849,16 +2844,227 @@ PHP;
         ));
     }
 
-    private function externalBotAirflowBaseUrl()
+    private function defaultExternalBotStarterCode($botType = '')
     {
-        if ($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co' || ($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))) {
-            return 'https://qabot.dfos.co:8080/';
-        }
-        if (defined('HERO_URL') && $_SERVER['HTTP_HOST'] == HERO_URL) {
-            return 'https://dfosreport.heromotocorp.com:8080/';
+        $typeLabel = trim(str_replace(array("\r", "\n"), ' ', (string) $botType));
+        if ($typeLabel === '') {
+            $typeLabel = 'Unknown';
         }
 
-        return 'https://bot.dfos.co:8080/';
+        // Per-type starter bodies can replace the hello-world sample below.
+        return '# Bot type: ' . $typeLabel . "\n"
+            . '# Sample starter code for this DAG type. Replace this with your bot logic.' . "\n"
+            . "print(\"hello world\")\n";
+    }
+
+    private function externalBotAirflowBaseUrl()
+    {
+        return external_bot_airflow_base_url();
+    }
+
+    private function firstExternalBotTypeValue($botType)
+    {
+        if (!is_array($botType)) {
+            return trim((string) $botType);
+        }
+
+        $preferred = '';
+        foreach ($botType as $candidate) {
+            $value = trim((string) $candidate);
+            if ($value === 'Machine Offline Alert') {
+                return $value;
+            }
+            if ($value !== '') {
+                $preferred = $value;
+            }
+        }
+
+        return $preferred;
+    }
+
+    private function normalizeExternalBotCreatorType($botType, $mainType = '')
+    {
+        $botType = $this->firstExternalBotTypeValue($botType);
+        $mainType = trim((string) $mainType);
+        if (strcasecmp($botType, 'Machine Offline Alert') === 0) {
+            return 'Machine Offline Alert';
+        }
+        if ($mainType === 'IoT' && $botType === 'On Submission') {
+            return '';
+        }
+
+        return $botType;
+    }
+
+    private function externalBotCreatorDagRunsPath($botType, $mainType = '')
+    {
+        $botType = $this->normalizeExternalBotCreatorType($botType, $mainType);
+        if ($botType === 'Machine Offline Alert') {
+            return 'api/v1/dags/universal_standard_automatic_dag_creator_iot_schedule_no_data_alert_v5_1/dagRuns';
+        }
+        if ($botType === 'Auto Run') {
+            return 'api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns';
+        }
+        if ($botType === 'On Submission') {
+            return 'api/v1/dags/dag_creator_process_on_submission_v1/dagRuns';
+        }
+        if ($botType === 'Iot' || $botType === 'IoT' || $botType === 'Ems') {
+            return 'api/v1/dags/dag_creator_trial_v4_2_iot_schedule_ems/dagRuns';
+        }
+
+        return 'api/v1/dags/dag_creator_trial_v3_2/dagRuns';
+    }
+
+    private function externalBotCreatorDagId($botType)
+    {
+        if (!preg_match('#dags/([A-Za-z0-9_-]+)/dagRuns#', $this->externalBotCreatorDagRunsPath($botType), $matches)) {
+            return '';
+        }
+
+        return $matches[1];
+    }
+
+    private function ensureCreatorDagRunIdColumn()
+    {
+        if ($this->db->field_exists('creator_dag_run_id', 'externalBotApi')) {
+            return;
+        }
+
+        $this->load->dbforge();
+        $this->dbforge->add_column('externalBotApi', array(
+            'creator_dag_run_id' => array(
+                'type' => 'VARCHAR',
+                'constraint' => 80,
+                'null' => TRUE,
+                'after' => 'dag_run_id',
+            ),
+        ));
+    }
+
+    private function saveExternalBotCreatorRunId($bot, $creatorRunId, $runStatus = null)
+    {
+        if (empty($bot->id) && empty($bot->dag_run_id)) {
+            return;
+        }
+
+        $this->ensureCreatorDagRunIdColumn();
+        $update = array(
+            'creator_dag_run_id' => (string) $creatorRunId,
+            'updated_at' => date('Y-m-d H:i:s'),
+            'dag_user' => $this->user_id,
+        );
+        if ($runStatus !== null) {
+            $update['run_status'] = (int) $runStatus;
+        }
+        if (!empty($bot->id)) {
+            $this->db->where('id', (int) $bot->id);
+        } else {
+            $this->db->where('dag_run_id', $bot->dag_run_id);
+        }
+        $this->db->update('externalBotApi', $update);
+    }
+
+    private function markExternalBotDeployFailed($bot)
+    {
+        $this->db->where('id', (int) $bot->id);
+        $this->db->update('externalBotApi', array(
+            'updated_at' => date('Y-m-d H:i:s'),
+            'run_status' => 5,
+            'dag_user' => $this->user_id,
+        ));
+    }
+
+    private function failExternalBotDeploy($bot, $message)
+    {
+        $this->markExternalBotDeployFailed($bot);
+        return array(
+            'success' => true,
+            'state' => 'failed',
+            'reload' => true,
+            'message' => $message,
+        );
+    }
+
+    private function keepExternalBotDeploying($message)
+    {
+        return array(
+            'success' => true,
+            'state' => 'running',
+            'reload' => false,
+            'message' => $message,
+        );
+    }
+
+    private function refreshPendingExternalBotDeploys($bots)
+    {
+        if (!is_array($bots)) {
+            return;
+        }
+        foreach ($bots as $bot) {
+            if ((int) $bot->run_status === 1) {
+                $this->syncExternalBotCreatorRun($bot);
+            }
+        }
+    }
+
+    private function finishExternalBotDeployIfDagExists($bot)
+    {
+        $phpDagId = str_replace('.txt', '', (string) $bot->name);
+        if ($phpDagId === '' || !preg_match('/^[A-Za-z0-9_-]+$/', $phpDagId)) {
+            return $this->keepExternalBotDeploying('Waiting for the bot DAG id.');
+        }
+
+        $check = $this->airflowGetJson('api/v1/dags/' . rawurlencode($phpDagId));
+        if (empty($check['ok']) || empty($check['data']['dag_id'])) {
+            return $this->keepExternalBotDeploying('Creator succeeded. Waiting for the new DAG to appear.');
+        }
+
+        $isPaused = !empty($check['data']['is_paused']);
+        $runStatus = $isPaused ? 3 : 2;
+        $this->db->where('id', (int) $bot->id);
+        $this->db->update('externalBotApi', array(
+            'updated_at' => date('Y-m-d H:i:s'),
+            'run_status' => $runStatus,
+            'dag_user' => $this->user_id,
+        ));
+
+        return array(
+            'success' => true,
+            'state' => $isPaused ? 'paused' : 'active',
+            'reload' => true,
+            'message' => $isPaused ? 'DAG is created and paused.' : 'DAG is created and active.',
+        );
+    }
+
+    private function syncExternalBotCreatorRun($bot)
+    {
+        $this->ensureCreatorDagRunIdColumn();
+        $creatorRunId = isset($bot->creator_dag_run_id) ? trim((string) $bot->creator_dag_run_id) : '';
+        if ($creatorRunId === '') {
+            return $this->keepExternalBotDeploying('Waiting for the creator run id.');
+        }
+
+        $creatorDagId = $this->externalBotCreatorDagId($bot->bot_type);
+        if ($creatorDagId === '') {
+            return $this->keepExternalBotDeploying('Waiting for the creator DAG.');
+        }
+
+        $result = $this->airflowGetJson(
+            'api/v1/dags/' . rawurlencode($creatorDagId) . '/dagRuns/' . rawurlencode($creatorRunId)
+        );
+        if (empty($result['ok'])) {
+            return $this->keepExternalBotDeploying('Waiting for the creator run.');
+        }
+
+        $state = strtolower((string) ($result['data']['state'] ?? ''));
+        if ($state === 'failed' || $state === 'upstream_failed') {
+            return $this->failExternalBotDeploy($bot, 'Creator DAG failed. You can deploy again.');
+        }
+        if ($state !== 'success') {
+            return $this->keepExternalBotDeploying('Creator DAG is still running.');
+        }
+
+        return $this->finishExternalBotDeployIfDagExists($bot);
     }
 
     private function fetchAirflowDagRunTotals($bots)
@@ -2876,8 +3082,9 @@ PHP;
         }
 
         $base = $this->externalBotAirflowBaseUrl();
-        $apiUser = 'bot_engine';
-        $apiPass = ')zY^D9z=5;j`vHyh';
+        $botEngineCreds = $this->getBotEngineCredentials();
+        $apiUser = $botEngineCreds['username'];
+        $apiPass = $botEngineCreds['password'];
         $queries = array(
             'total' => '',
             'success' => 'success',
@@ -2982,10 +3189,11 @@ PHP;
 
     private function externalBotAirflowAuth()
     {
+        $botEngineCreds = $this->getBotEngineCredentials();
         return array(
             'base' => $this->externalBotAirflowBaseUrl(),
-            'user' => 'bot_engine',
-            'pass' => ')zY^D9z=5;j`vHyh',
+            'user' => $botEngineCreds['username'],
+            'pass' => $botEngineCreds['password'],
         );
     }
 
@@ -3140,7 +3348,7 @@ PHP;
         }
 
         $decoded = json_decode($body, true);
-        if ($httpCode !== 200 || ($body !== '' && !is_array($decoded))) {
+        if (!in_array($httpCode, array(200, 201), true) || ($body !== '' && !is_array($decoded))) {
             return array(
                 'ok' => false,
                 'status' => $httpCode,
@@ -3150,6 +3358,27 @@ PHP;
         }
 
         return array('ok' => true, 'status' => $httpCode, 'data' => is_array($decoded) ? $decoded : array(), 'message' => '');
+    }
+
+    private function airflowTriggerDagRun($dagId)
+    {
+        $path = 'api/v1/dags/' . rawurlencode($dagId) . '/dagRuns';
+        $runId = 'manual__testrun__' . date('Ymd_His');
+        $stamp = gmdate('Y-m-d\TH:i:s\Z');
+        $payloads = array(
+            array('dag_run_id' => $runId, 'conf' => array('source' => 'bot_runs_test')),
+            array('dag_run_id' => $runId, 'execution_date' => $stamp, 'conf' => array('source' => 'bot_runs_test')),
+            array('dag_run_id' => $runId, 'logical_date' => $stamp, 'conf' => array('source' => 'bot_runs_test')),
+        );
+        $last = array('ok' => false, 'message' => 'Unable to trigger this bot.', 'data' => null);
+        foreach ($payloads as $payload) {
+            $last = $this->airflowPostJson($path, $payload);
+            if ($last['ok']) {
+                return $last;
+            }
+        }
+
+        return $last;
     }
 
     private function airflowTaskTryCount($task)
@@ -3361,7 +3590,10 @@ PHP;
         if (preg_match('/::group::\s*(.+?)\s*$/', $line, $match)) {
             return array('kind' => 'start', 'title' => trim($match[1]));
         }
-        if (preg_match('/::endgroup::/', $line)) {
+        if (preg_match('/(?:^|[\s-])start::\s*(.+?)\s*$/i', $line, $match)) {
+            return array('kind' => 'start', 'title' => trim($match[1]));
+        }
+        if (preg_match('/::endgroup::|(?:^|[\s-])end::\s*$/i', $line)) {
             return array('kind' => 'end', 'title' => '');
         }
 
@@ -3701,6 +3933,66 @@ PHP;
         ));
     }
 
+    public function botDagRunTest()
+    {
+        if (!$this->canAccessExternalBotApi()) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Access forbidden.'), 403);
+        }
+
+        $bot = $this->findAccessibleBot((int) $this->input->post('bot_id'));
+        if (!$bot) {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'Bot was not found.'));
+        }
+
+        $dagId = $this->airflowDagIdFromBot($bot);
+        if ($dagId === '') {
+            $this->jsonBotHistory(array('success' => false, 'message' => 'This bot does not have a valid DAG id.'));
+        }
+
+        session_write_close();
+        $result = $this->airflowTriggerDagRun($dagId);
+        if (!$result['ok']) {
+            $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
+        }
+
+        $this->jsonBotHistory(array(
+            'success' => true,
+            'dag_id' => $dagId,
+            'dag_run_id' => (string) (($result['data']['dag_run_id'] ?? '')),
+            'state' => (string) (($result['data']['state'] ?? '')),
+            'message' => 'A test run was triggered.',
+        ));
+    }
+
+    private function botRunsReturnUrl()
+    {
+        $botId = (int) $this->input->post('bot_runs_id');
+        if ($botId < 1) {
+            return '';
+        }
+        if (!$this->findAccessibleBot($botId)) {
+            return '';
+        }
+
+        return site_url('admin/bot_external_api/bot_runs?bot_id=' . $botId);
+    }
+
+    private function readLiveBotApiFile($fileName)
+    {
+        $fileName = str_replace(array('..', '\\'), '', (string) $fileName);
+        $fileName = ltrim($fileName, '/');
+        if ($fileName === '' || strpos($fileName, '/') !== false) {
+            return '';
+        }
+
+        $path = FCPATH . 'uploads/botApis/' . $fileName;
+        if (!is_file($path)) {
+            return '';
+        }
+        $code = file_get_contents($path);
+        return $code === false ? '' : $code;
+    }
+
     public function botRunsPage()
     {
         if (!$this->canAccessExternalBotApi()) {
@@ -3715,10 +4007,29 @@ PHP;
             exit;
         }
 
+        if ((int) $bot->run_status === 1) {
+            $this->syncExternalBotCreatorRun($bot);
+            $bot = $this->findAccessibleBot((int) $bot->id);
+            if (!$bot) {
+                show_error('Bot was not found.', 404);
+                exit;
+            }
+        }
+
+        $botCode = $this->readLiveBotApiFile($bot->name);
+        if ($botCode === '' && isset($bot->query)) {
+            $botCode = (string) $bot->query;
+        }
+
         $this->load->view('module/module_new/bot_runs', array(
             'bot' => $bot,
             'bot_id' => (int) $bot->id,
             'bot_name' => str_replace('.txt', '', (string) $bot->name),
+            'bot_file' => (string) $bot->name,
+            'bot_code' => $botCode,
+            'bot_dag_run_id' => (string) $bot->dag_run_id,
+            'bot_description' => (string) $bot->description,
+            'bot_type' => (string) $bot->bot_type,
         ));
     }
 

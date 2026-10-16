@@ -216,7 +216,14 @@
 		
 		function getCsrfHash() {
 			var match = document.cookie.match(new RegExp('(^|;\\s*)' + csrfCookieName + '=([^;]+)'));
-			return match ? decodeURIComponent(match[2]) : '<?= $this->security->get_csrf_hash(); ?>';
+			if (match) {
+				return decodeURIComponent(match[2]);
+			}
+			var meta = document.querySelector('meta[name="csrf-token"]');
+			if (meta && meta.getAttribute('content')) {
+				return meta.getAttribute('content');
+			}
+			return '<?= $this->security->get_csrf_hash(); ?>';
 		}
 
 		function applyCsrfToPostData(data, hash) {
@@ -300,7 +307,7 @@
 		var csrfName = '<?= $this->config->item("csrf_token_name"); ?>';
 		jQuery.ajaxPrefilter(function (options, originalOptions, jqXHR) {
 			var method = (options.type || options.method || '').toLowerCase();
-			if (method === 'post') {
+			if (method === 'post' && typeof options.data !== 'function') {
 				var hash = window.getCsrfHash();
 				if (options.data === undefined || options.data === null) {
 					options.data = encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash);
@@ -309,7 +316,24 @@
 				}
 			}
 		});
-		console.log("[CSRF] jQuery Hooks Injected");
+		jQuery(document).on('submit', 'form', function () {
+			var $form = jQuery(this);
+			var method = ($form.attr('method') || 'get').toLowerCase();
+			if (method !== 'post' || typeof window.getCsrfHash !== 'function') {
+				return;
+			}
+			var hash = window.getCsrfHash();
+			var $existing = $form.find('input[name="' + csrfName + '"]');
+			if ($existing.length) {
+				$existing.val(hash);
+				return;
+			}
+			jQuery('<input>', {
+				type: 'hidden',
+				name: csrfName,
+				value: hash
+			}).appendTo($form);
+		});
 	}
 </script>
 <!--begin::Page Snippets -->
@@ -876,4 +900,47 @@ $isSuperAdmin = is_array($sessionUser) && (int) $sessionUser['USER_ROLE'] === 1;
 if ($isLoggedIn && !$isAckAdminPage && !$isSuperAdmin) {
     $this->load->view('layout/user_acknowledgement_popup');
 }
+// @Nilesh@13102026## - digital twin page select2 search fix end
+$digitalTwinUri = strtolower((string) uri_string());
+$isDigitalTwinPage = strpos($digitalTwinUri, 'digital-twin') !== false
+    || strpos($digitalTwinUri, 'digital_twin') !== false
+    || strpos($digitalTwinUri, 'digitaltwin') !== false
+    || strpos($digitalTwinUri, 'digital/twin') !== false;
 ?>
+<?php if ($isDigitalTwinPage) : ?>
+<style>
+	/* Keep Select2 dropdowns above an open modal so the search box can be used. */
+	body.modal-open > .select2-container--open {
+		z-index: 10060 !important;
+	}
+</style>
+<!-- @Nilesh@13102026## - digital twin page select2 search fix start -->
+<script>
+	// Modal focus trap sits outside Select2's dropdown, so search input never kept focus.
+	jQuery(document).on('focusin.dtSelect2', function (event) {
+		if (jQuery(event.target).closest('.select2-dropdown, .select2-container--open').length) {
+			event.stopImmediatePropagation();
+		}
+	});
+
+	jQuery(document).on('select2:open.dtSearch', function (e) {
+		window.setTimeout(function () {
+			var instance = jQuery(e.target).data('select2');
+			if (!instance || !instance.$dropdown) {
+				return;
+			}
+			var field = instance.$dropdown.find('.select2-search__field').get(0);
+			if (!field) {
+				return;
+			}
+			var searchWrap = field.closest('.select2-search');
+			if (searchWrap && searchWrap.classList.contains('select2-search--hide')) {
+				return;
+			}
+			field.focus();
+		}, 0);
+		});
+</script>
+<?php endif; ?>
+
+<!-- @Nilesh@13102026## - digital twin page select2 search fix end -->

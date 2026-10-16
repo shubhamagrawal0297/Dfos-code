@@ -446,7 +446,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
 
         if (!$id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/lines');
         }
         $deleteUp = array("deleted_at" => CURRENT_DATETIME);
         $this->Sitefunction->updateData("lines", "line_id", $id, $deleteUp);
@@ -477,7 +477,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         );
 
         $this->session->set_flashdata('success', 'Deleted Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/digital-twin-new/lines');
     }
     /* Get list of lines in digital twin 
      *  Created By: Vipin    
@@ -588,7 +588,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
 
         if (!$id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/areas');
         }
         $deleteUp = array("deleted_at" => CURRENT_DATETIME);
         $this->Sitefunction->updateData("departments", "department_id", $id, $deleteUp);
@@ -620,7 +620,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         );
 
         $this->session->set_flashdata('success', 'Deleted Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/digital-twin-new/areas');
     }
     public function tableActivationSetting()
     {
@@ -1096,7 +1096,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         } else {
             $this->session->set_flashdata('error', 'fields must be required!');
         }
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        redirect_back('admin/digital-twin-new/machines', 'refresh');
     }
     public function deleteUserRole()
     {
@@ -1131,7 +1131,7 @@ class DigitalTwinNewMachineController extends CI_Controller
                 $this->session->set_flashdata('success', 'Updated Successfully.');
             }
         }
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        redirect_back('admin/digital-twin-new/machines', 'refresh');
     }
     public function machine_log_list()
     {

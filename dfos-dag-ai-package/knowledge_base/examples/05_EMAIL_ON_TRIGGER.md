@@ -18,7 +18,10 @@ SELECT
     audit_id AS audit_id,
     main_form_name AS form_name_submitted,
     date_format(ANY_VALUE(created_at), '%Y-%b-%d') AS submission_date,
-    user_name AS submission_user_name
+    user_name AS submission_user_name,
+    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE,
+    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE,
+    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE
 FROM `fvf_combined`
 WHERE audit_id = {audit_id} AND deleted_at = 0
 GROUP BY audit_id, main_form_name, user_name

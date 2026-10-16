@@ -5,14 +5,18 @@ Business request: Update one field on the current audit from a query result.
 The JSON code field must be this Python only. No markdown fences. No imports. No DAG wrapper.
 Do not reuse IDs from another customer. Use REPLACE_WITH_* when the prompt did not supply them.
 
-query = f'''\
+query = f'''
 SELECT
-    audit_id,
-    '{audit_id}' AS new_answer
+    audit_id AS audit_id,
+    main_form_name AS form_name_submitted,
+    date_format(ANY_VALUE(created_at), '%Y-%b-%d') AS submission_date,
+    user_name AS submission_user_name,
+    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE,
+    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE,
+    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE
 FROM `fvf_combined`
-WHERE audit_id = {audit_id}
-  AND deleted_at = 0
-LIMIT 1
+WHERE audit_id = {audit_id} AND deleted_at = 0
+GROUP BY audit_id, main_form_name, user_name
 '''
 
 audit_data = ManEx_query_executor.call_runitme_data(query, rows=1)

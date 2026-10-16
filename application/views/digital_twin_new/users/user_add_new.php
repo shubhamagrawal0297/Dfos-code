@@ -68,6 +68,20 @@
         cursor: not-allowed;
         opacity: 1;
     }
+    .dt-employee-id-row {
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+    }
+    .dt-employee-id-field {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    #userInsertNew label.error {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+    }
 </style>
 
 <div id="validationMessageContainer" class="col-md-12 mt-1"></div>
@@ -88,7 +102,7 @@
                     </label>
                     <!-- add onkeypress #vipin@10Apr2023 -->
                     <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" name="firstname" required="" placeholder="First Name *" onkeypress="return (event.charCode > 64 && 
-        event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)" title="First Name">
+        event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)">
                 </div>
             </div>
             <div class="col-md-4">
@@ -103,7 +117,7 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" title="Email"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
+                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
                 </div>
             </div>
 
@@ -115,7 +129,7 @@
                     <label class="form-label">Temporary Password<span id="alert">&nbsp;*</span></label>
                     <!-- @maulik@25102024 ## password masking -->
                     <div class="input-group toggle-password" id="show_hide_password">
-                        <input class="form-control m-input" type="password" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" title="Password">
+                        <input class="form-control m-input" type="password" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" required>
                         <div class="input-group-addon">
                             <a href=""><i class="fa fa-eye-slash" aria-hidden="true"></i></a>
                         </div>
@@ -229,7 +243,7 @@
             <div class="col-md-8 mt-1">
                 <div class="form-group">
                     <label class="form-label" style="width:100%;">Employee ID <span id="alert">*</span><small>(No prefix needed in employee ID field.)</small></label>
-                    <div style="display:flex;width: 100%;">
+                    <div class="dt-employee-id-row">
                         <!-- @maulik@23-07-2024 add condition of emp id prefix -->
                         <?php if ($emp_id_prefix) : ?> 
                             <input type="text" class="form-control col-3 mr-3" name="emp_id_prefix" id="emp_id_prefix" value="<?= $emp_id_prefix; ?>" placeholder="Employee Prefix" readonly>
@@ -241,7 +255,9 @@
                         }
                         ?>
                         <!-- end@maulik -->
-                        <input class="form-control m-input" type="text" value="<?= $employee_id_new ?? ''; ?>" name="employee_id" placeholder="Employee Id *" required title="Employee ID" >
+                        <div class="dt-employee-id-field">
+                            <input class="form-control m-input" type="text" value="<?= $employee_id_new ?? ''; ?>" name="employee_id" placeholder="Employee Id *" required>
+                        </div>
                     </div>
                     <!-- @kiran@21042025 -->
                     <?php if($user_data->employee_id):?>
@@ -296,6 +312,7 @@
                     <input class="checkbox" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access BOT API Builder<br>
                     <input class="checkbox" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model<br>
                     <!-- <input class="checkbox" type="checkbox" name="special_access[can_access_dfos_chat_ai]" value="1" <?= (isset($special_access['can_access_dfos_chat_ai']) && $special_access['can_access_dfos_chat_ai'] == 1) ? 'checked' : '' ?>> Can Access Df-OS Chat AI<br> -->
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_manage_supervisor_jobs]" value="1" <?= (isset($special_access['can_access_manage_supervisor_jobs']) && $special_access['can_access_manage_supervisor_jobs'] == 1) ? 'checked' : '' ?>> Can Access Manage Supervisor Jobs<br>
                 </div> 
             </div>
             <?php

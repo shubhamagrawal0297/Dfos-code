@@ -662,6 +662,21 @@
             box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
         }
 
+        .support-ticket-system .support-field-error {
+            display: block;
+            margin-top: 6px;
+            color: #ef4444;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .support-ticket-system .support-input.support-field-invalid,
+        .support-ticket-system .support-textarea.support-field-invalid {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
+        }
+
         /* Premium modernization overrides for Raised Ticket Table controls */
         .sf-flow-page .status-dropdown-filter {
             height: 40px !important;

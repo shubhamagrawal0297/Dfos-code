@@ -111,7 +111,7 @@
 													<div class="col-md-12">
 														<div class="form-group">
 															<label for="example-text-input" class="form-label">Company name</label><span>*</span>
-															<input class="form-control m-input" type="text" placeholder="Company name" name="company_name" required="">
+															<input class="form-control m-input" type="text" placeholder="Company name" name="company_name" maxlength="100" required="">
 														</div>	
 													</div>
 													<div class="col-md-12">

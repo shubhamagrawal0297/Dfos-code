@@ -37,13 +37,15 @@ class FormStandardExcelController extends CI_Controller {
 
     public function standardExcelUpload()
     {
+        $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        $fallback = 'admin/formviaform/main/field/excel-upload/' . (int) $fvf_main_form_id;
+
         // Validate file upload
         if (!$this->validateFileUpload()) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back($fallback);
             return;
         }
 
-        $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $path = $_FILES["question_excel_file"]["tmp_name"];
 
         $success = true;
@@ -62,7 +64,7 @@ class FormStandardExcelController extends CI_Controller {
             // Validate columns
             if (empty($columns_array)) {
                 $this->session->set_flashdata('error', 'Invalid file. Please upload a valid file.');
-                redirect($_SERVER['HTTP_REFERER']);
+                redirect_back($fallback);
                 return;
             }
 
@@ -98,7 +100,7 @@ class FormStandardExcelController extends CI_Controller {
             $this->session->set_flashdata('error', $errorMessage);
         }
         
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back($fallback);
     }
 
     /**

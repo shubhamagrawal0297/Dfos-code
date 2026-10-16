@@ -868,10 +868,9 @@ class DashboardController extends CI_Controller
         }
 
         /** ==== CHECK NAME ALREADY EXISTS ==== **/
-        $array_arg_check = array("table" => "modules", "fieldname" => "module_name", "id" => $module_name, "fieldname2" => "company_id", "id2" => $this->company_id);
-        $already = $this->CommonConnectionModel->checkAlreadyExitsName($array_arg_check);
-        if ($already) {
-            echo json_encode(['status' => false, 'message' => 'Module name already exists']); exit;
+        // @Nilesh@13102026 - reject the same name regardless of letter case
+        if ($this->moduleNameAlreadyExists($module_name)) {
+            echo json_encode(['status' => false, 'message' => 'A module with this name already exists.']); exit;
         }
 
         try {
@@ -879,6 +878,7 @@ class DashboardController extends CI_Controller
             $this->db->trans_start();
 
             $insertData = $this->input->post();
+            $insertData['module_name'] = $module_name;
             $insertData['created_at'] = CURRENT_DATETIME;
             
             // @maulik@01012025 ## copy uploaded image to new directory
@@ -6596,6 +6596,24 @@ class DashboardController extends CI_Controller
         echo $count;
     }
 
+    // @Nilesh@13102026 - case-insensitive module name check for add module
+    private function moduleNameAlreadyExists($moduleName)
+    {
+        $normalizedName = strtolower(trim(preg_replace('/\s+/', ' ', (string) $moduleName)));
+        if ($normalizedName === '') {
+            return false;
+        }
+        $this->db->from('modules');
+        $this->db->where('company_id', $this->company_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where(
+            "LOWER(TRIM(REGEXP_REPLACE(module_name, '[[:space:]]+', ' '))) = " . $this->db->escape($normalizedName),
+            null,
+            false
+        );
+        return $this->db->get()->row() ? true : false;
+    }
+
     function createIndexHtml($path)
     {
         $directories = explode('/', $path);
@@ -6760,7 +6778,9 @@ class DashboardController extends CI_Controller
     {
         // @Nilesh@22062026 - If user is super admin then redirect to company list
         if($this->user_role &&  $this->user_role == 1){
-            redirect('admin/company/list','refresh');
+            // @Nilesh@13102026 - same company-list destination; show loader instead of a blank refresh page
+            $this->renderSuperAdminHomeLoader();
+            return;
         }
         //end@Nilesh@22062026
 
@@ -7006,4 +7026,16 @@ class DashboardController extends CI_Controller
         $this->load->view('dashboard/new/iot_dashboard_style3_filter', $data);
     }
     // end
+
+    // @Nilesh@13102026 - loading screen while super admin home icon continues to company list
+    private function renderSuperAdminHomeLoader()
+    {
+        $this->output->set_header('Cache-Control: no-store, no-cache, must-revalidate');
+        $this->output->set_header('Pragma: no-cache');
+        $data = array(
+            'redirect_url' => site_url('admin/company/list'),
+            'loader_image' => site_url('assets/css/loading.svg'),
+        );
+        $this->load->view('layout/home_redirect_loader', $data);
+    }
 }

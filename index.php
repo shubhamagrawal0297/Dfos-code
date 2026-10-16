@@ -3,7 +3,9 @@ ob_start(); // Start output buffering// Rest of the CI index.php code
 
 //@kiran@14082026#env_variable_credentials
 $envFile = __DIR__ . '/.env';
-$envLines = (is_file($envFile) ? @file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) : false);
+$envLines = (is_file($envFile) && is_readable($envFile))
+    ? file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)
+    : false;
 if (is_array($envLines)) {
     foreach ($envLines as $line) {
         $line = trim($line);

@@ -25,7 +25,7 @@ try {
         throw new RuntimeException('Vector-store creation returned no ID.');
     }
 
-    $extensions = ['md', 'py', 'txt', 'json'];
+    $extensions = ['md', 'py', 'txt', 'json', 'js'];
     $files = [];
     $iterator = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($knowledgeRoot, FilesystemIterator::SKIP_DOTS)

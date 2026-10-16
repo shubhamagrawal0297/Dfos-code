@@ -723,14 +723,21 @@ class UserLoginController extends CI_Controller
     public function checkCompanyAlready()
     {
         $company_name = $this->input->get("company_name");
-        //@maulik@03122024 ## check if company name is changed or not
         $currentCompanyName = $this->input->get('current_company_name');
-        if ($company_name === $currentCompanyName) {
+        $company_id = $this->input->get("company_id") ?: $this->input->get("user_id");
+
+        $clean_name = trim(preg_replace('/\s+/', ' ', (string)$company_name));
+        $clean_current = trim(preg_replace('/\s+/', ' ', (string)$currentCompanyName));
+
+        //@maulik@03122024 ## check if company name is changed or not
+        if ($clean_current !== '' && strcasecmp($clean_name, $clean_current) === 0) {
             echo 'true'; // Skip validation if the name matches the current name
             return;
         }
         //end
-        $data = $this->CommonConnectionModel->checkValueAlreadyExits("companies", "company_name", $company_name, null, null);
+
+        $id = (!empty($company_id) && is_numeric($company_id)) ? $company_id : null;
+        $data = $this->CommonConnectionModel->checkValueAlreadyExits("companies", "company_name", $clean_name, "company_id", $id);
         echo $data ? 'false' : 'true';
     }
 

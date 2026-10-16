@@ -1299,13 +1299,15 @@ class LocationController extends CI_Controller
 
         if (!$machine_id) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect('admin/digital/twin?machine=2', 'refresh');
+            respond_ajax_or_redirect_back('admin/digital-twin-new/machines', array('success' => false, 'error' => 'Please complete all fields.'), 'refresh');
+            return;
         }
 
         if (!$user_modules) {
             $this->Sitefunction->deleteData("machine_maps", "location_id", $machine_id);
             $this->session->set_flashdata('success', 'Material map succesfully.');
-            redirect('admin/digital/twin?machine=2', 'refresh');
+            respond_ajax_or_redirect_back('admin/digital-twin-new/machines', array('success' => true), 'refresh');
+            return;
         }
 
         $assigned_data = $this->LocationModel->getMachineAssignedModules($machine_id);
@@ -1353,7 +1355,7 @@ class LocationController extends CI_Controller
         );
 
         $this->session->set_flashdata('success', 'Machine map succesfully.');
-        redirect('admin/digital/twin?machine=2', 'refresh');
+        respond_ajax_or_redirect_back('admin/digital-twin-new/machines', array('success' => true), 'refresh');
     }
     /* end */
 

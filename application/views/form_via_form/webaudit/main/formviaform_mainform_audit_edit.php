@@ -2333,6 +2333,9 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
 
     //@mitesh@23042025#DateAndSliderInAuditEdit
     function bindSliderJs() {
+        if (typeof $.fn.slider !== 'function') {
+            return;
+        }
         //Loop of each slider to get its min max and step value and bind individually
         $(".ex5").each(function() {
             var sliderInput = $(this);

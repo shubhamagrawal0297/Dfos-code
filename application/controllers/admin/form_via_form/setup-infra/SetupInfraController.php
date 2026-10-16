@@ -71,7 +71,7 @@ class SetupInfraController extends CI_Controller {
 
         if(!$fvf_main_form_id || !$fvf_main_sites){
             $this->session->set_flashdata('error', 'Please fill all field.');
-            redirect($_SERVER['HTTP_REFERER']);die();
+            redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);die();
         }
 
         $fvf_main_sites = is_array($fvf_main_sites) ? array_filter($fvf_main_sites) : [];
@@ -86,7 +86,7 @@ class SetupInfraController extends CI_Controller {
         }else{
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);
     }//end
 
     /*
@@ -142,7 +142,7 @@ class SetupInfraController extends CI_Controller {
 
         if(!$fvf_main_form_id || !$fvf_main_plants){
             $this->session->set_flashdata('error', 'Please fill all field.');
-            redirect($_SERVER['HTTP_REFERER']);die();
+            redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);die();
         }
 
         $currentList = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"fvf_main_plants")[0] ?? "";
@@ -159,7 +159,7 @@ class SetupInfraController extends CI_Controller {
         }else{
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);
     }
     //End plant section
 
@@ -229,7 +229,7 @@ class SetupInfraController extends CI_Controller {
 
         if(!$fvf_main_form_id || !$fvf_main_areas){
             $this->session->set_flashdata('error', 'Please fill all field.');
-            redirect($_SERVER['HTTP_REFERER']);die();
+            redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);die();
         }
 
         // $checksheet_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id,"deleted_at"=>"0000-00-00 00:00:00"),"is_min_max_avg")[0] ?? "";
@@ -248,7 +248,7 @@ class SetupInfraController extends CI_Controller {
         }else{
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);
     }//End Area section
 
     /*
@@ -312,7 +312,7 @@ class SetupInfraController extends CI_Controller {
               
         if(!$fvf_main_form_id || !$fvf_main_lines) {
             $this->session->set_flashdata('error', 'Please fill all field.');
-            redirect($_SERVER['HTTP_REFERER']);die();
+            redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);die();
         }
         
         $currentList = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"fvf_main_lines")[0] ?? "";
@@ -330,7 +330,7 @@ class SetupInfraController extends CI_Controller {
         }else{
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);
     }//End Line section
 
     /*
@@ -345,7 +345,7 @@ class SetupInfraController extends CI_Controller {
               
         if(!$fvf_main_form_id || !$fvf_main_resources) {
             $this->session->set_flashdata('error', 'Please fill all field.');
-            redirect($_SERVER['HTTP_REFERER']);die();
+            redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);die();
         }
         
         $currentList = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"fvf_main_resources")[0] ?? "";
@@ -368,7 +368,7 @@ class SetupInfraController extends CI_Controller {
         }else{
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);
     }
 
     /* Get Area wise resources */
@@ -539,7 +539,7 @@ class SetupInfraController extends CI_Controller {
         
         if(!$fvf_main_form_id){
             $this->session->set_flashdata('error', 'Please fill resource question field.');
-            redirect($_SERVER['HTTP_REFERER']);die();
+            redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);die();
         }
         
         $update_data = array("fvf_main_resource_question"=>$fvf_main_resource_question ? $fvf_main_resource_question : "");
@@ -629,7 +629,7 @@ class SetupInfraController extends CI_Controller {
               
         if(!$fvf_main_form_id || !$fvf_main_subresources) {
             $this->session->set_flashdata('error', 'Please fill all field.');
-            redirect($_SERVER['HTTP_REFERER']);die();
+            redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);die();
         }
         
         $currentList = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"fvf_main_subresources,fvf_main_resources")[0] ?? "";
@@ -650,7 +650,7 @@ class SetupInfraController extends CI_Controller {
         }else{
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);
     }//End Sub-Resource
 
     public function addSubResourceQuestion()
@@ -660,7 +660,7 @@ class SetupInfraController extends CI_Controller {
         
         if(!$fvf_main_form_id){
             $this->session->set_flashdata('error', 'Please fill sub-resource question field.');
-            redirect($_SERVER['HTTP_REFERER']);die();
+            redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);die();
         }
         $update_data = array("fvf_main_subresource_question"=>$fvf_main_subresource_question ? $fvf_main_subresource_question : "");
         
@@ -745,6 +745,6 @@ class SetupInfraController extends CI_Controller {
         }else{
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back_formviaform('admin/formviaform/main/field/setup-infra', $fvf_main_form_id);
     }
 }

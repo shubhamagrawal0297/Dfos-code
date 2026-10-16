@@ -23,12 +23,13 @@ class PqcsVendorMaterialValidationModel extends CI_Model {
         );
     }
 
+    /**
+     * One live row per vendor and material. deleted_at is a timestamp, so a live row is deleted_at IS NULL.
+     */
     public function duplicateExists($row, $excludeId = null) {
         $this->db
             ->where('scp_vendor', $row['scp_vendor'])
-            ->where('plant', $row['plant'])
             ->where('material', $row['material'])
-            ->where('part_name', $row['part_name'])
             ->where('deleted_at IS NULL', null, false);
 
         if ($excludeId) {

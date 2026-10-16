@@ -619,6 +619,34 @@ if (!function_exists('canShowWorkspaceReassignUsersAction')) { //@mitesh@2606202
     }
 }
 
+if (!function_exists('external_bot_airflow_base_url')) {
+    function external_bot_airflow_base_url()
+    {
+        $host = '';
+        $hostPath = '';
+        if (function_exists('site_url')) {
+            $parts = parse_url(site_url());
+            $host = isset($parts['host']) ? strtolower((string) $parts['host']) : '';
+            $path = isset($parts['path']) ? (string) $parts['path'] : '';
+            $hostPath = rtrim($host . '/' . trim($path, '/'), '/');
+        }
+        if ($host === 'devn.dfos.co' || $host === 'dev.dfos.co' || $host === 'qa.dfos.co') {
+            return 'https://qabot.dfos.co:8080/';
+        }
+
+        $qaBases = array(
+            'web.dfos.co/workspace',
+        );
+        foreach ($qaBases as $base) {
+            if ($hostPath === $base || strpos($hostPath, $base . '/') === 0) {
+                return 'https://qabot.dfos.co:8080/';
+            }
+        }
+
+        return 'https://bot.dfos.co:8080/';
+    }
+}
+
 if (!function_exists('unauthorized_access')) { //@mitesh@26062026#ChangeUserButtonForWorkspaceOnly - Shared unauthorized handler
     function unauthorized_access($message = 'Unauthorized Access')
     {
@@ -923,5 +951,86 @@ if (!function_exists('clear_announcement_popup')) {
         $CI->session->unset_userdata('announcement_popup_fetch');
         $CI->session->unset_userdata('announcement_auto_shown_ids');
         $CI->session->unset_userdata('announcement_module_popup_id');
+    }
+}
+
+if (!function_exists('is_same_site_url')) {
+    function is_same_site_url($url)
+    {
+        if (!is_string($url) || $url === '') {
+            return false;
+        }
+        $base = rtrim(site_url(), '/');
+        return strpos($url, $base) === 0;
+    }
+}
+
+if (!function_exists('same_site_back_url')) {
+    function same_site_back_url($fallback = 'admin/dashboard')
+    {
+        $referer = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '';
+        if (is_same_site_url($referer)) {
+            return $referer;
+        }
+
+        $CI =& get_instance();
+        $redirectParam = $CI->input->post_get('redirect');
+        if (is_string($redirectParam) && $redirectParam !== '') {
+            $redirectParam = urldecode($redirectParam);
+            if (is_same_site_url($redirectParam)) {
+                return $redirectParam;
+            }
+        }
+
+        if (is_same_site_url($fallback)) {
+            return $fallback;
+        }
+
+        return site_url($fallback);
+    }
+}
+
+if (!function_exists('redirect_back')) {
+    function redirect_back($fallback = 'admin/dashboard', $method = 'auto')
+    {
+        redirect(same_site_back_url($fallback), $method);
+    }
+}
+
+if (!function_exists('respond_ajax_or_redirect_back')) {
+    function respond_ajax_or_redirect_back($fallback, $payload = null, $method = 'auto')
+    {
+        $CI =& get_instance();
+        if ($CI->input->is_ajax_request()) {
+            echo json_encode($payload !== null ? $payload : array('success' => true));
+            return;
+        }
+        redirect_back($fallback, $method);
+    }
+}
+
+if (!function_exists('formviaform_view_controls_query_hidden_fields')) {
+    function formviaform_view_controls_query_hidden_fields($screen = null, $reference_form_id = null)
+    {
+        $html = '';
+        if ($screen !== null && $screen !== false && $screen !== '') {
+            $html .= '<input type="hidden" name="screen" value="' . htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8') . '">';
+        }
+        if ($reference_form_id !== null && $reference_form_id !== false && $reference_form_id !== '') {
+            $html .= '<input type="hidden" name="reference_form_id" value="' . htmlspecialchars((string) $reference_form_id, ENT_QUOTES, 'UTF-8') . '">';
+        }
+        return $html;
+    }
+}
+
+if (!function_exists('redirect_back_formviaform')) {
+    function redirect_back_formviaform($base_path, $form_id = null, $method = 'auto')
+    {
+        $formId = (int) $form_id;
+        if ($formId > 0) {
+            redirect_back(rtrim($base_path, '/') . '/' . $formId, $method);
+            return;
+        }
+        redirect_back('admin/formviaform/gui/flow', $method);
     }
 }

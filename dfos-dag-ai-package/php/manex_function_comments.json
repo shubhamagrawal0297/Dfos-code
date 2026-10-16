@@ -1,0 +1,218 @@
+{
+  "send_mail": {
+    "on": "ManEx",
+    "title": "Send Mail",
+    "purpose": "Sends a neat, ready-designed email built from your data — optionally with a report attached.",
+    "values": "query_result, subject, send_from=donotreply|donotreply1|donotreply2|donotreply3, message_type=1|2|3|4|5, send_for_every_next_form=1|2, re_email, cc_email, bcc_email, report_name, report_link, attachment_report_type=Pdf|xlsx|csv, filter"
+  },
+  "call_runitme_data": {
+    "on": "ManEx_query_executor",
+    "title": "Run a Query",
+    "purpose": "Runs your SQL query and gives you back the rows.",
+    "values": "query, rows=all|1|5"
+  },
+  "email_ids_from_form_ids": {
+    "on": "ManEx_query_executor",
+    "title": "Emails of Form Users",
+    "purpose": "Gives you the email addresses of everyone assigned to a form.",
+    "values": "form_id=24386"
+  },
+  "users_func": {
+    "on": "ManEx_query_executor",
+    "title": "Emails of Users",
+    "purpose": "Turns user ids into email addresses.",
+    "values": "user_id=101|101,102|[101, 102]|user_id|user_ids|filter_user_ids"
+  },
+  "user_ids_email_from_department_id": {
+    "on": "ManEx_query_executor",
+    "title": "Users & Emails of an Area",
+    "purpose": "Finds everyone in one or more areas / departments, with their names and emails.",
+    "values": "query_result"
+  },
+  "fetch_user_ids": {
+    "on": "ManEx_query_executor",
+    "title": "Users of an Area",
+    "purpose": "Gives you the user ids of everyone in one or more areas / departments.",
+    "values": "query_result=[]|static_value, basis=area|department, static_value=12|12,14|[12, 14]"
+  },
+  "filter_user_ids": {
+    "on": "ManEx_query_executor",
+    "title": "Approvers Only",
+    "purpose": "From a list of users, keeps only the approvers.",
+    "values": "query_result=user_id|filter_user_ids|[101, 102], basis=user_role, value=approver, static_user_ids=101,102"
+  },
+  "universal_filter": {
+    "on": "ManEx",
+    "title": "Universal Lookup",
+    "purpose": "Look up forms or users by id and get back exactly the details you ask for.",
+    "values": "filter_type=form_id|universal_form_id|module_id|company_id|user_id|universal_form_id, module_id, match_value=1231|122,1332|rows[\"Form ID\"], source_data=match_value, return_value"
+  },
+  "excel_store_in_json": {
+    "on": "ManEx",
+    "title": "Read an Uploaded Excel",
+    "purpose": "Reads the Excel / CSV file uploaded in a form and gives you its rows.",
+    "values": "path=excel_path, mapping={\"Excel Header\": \"new name\"}, type=df, audit_data=reference_audit_id"
+  },
+  "excel_header_identifier": {
+    "on": "ManEx",
+    "title": "Read Excel with Date Columns",
+    "purpose": "Reads the uploaded Excel, renames headers, and turns date headers into simple names like day_1, day_2.",
+    "values": "query_result, column_mapping={\"Excel Header\": \"new_name\"}"
+  },
+  "excel_data_creation": {
+    "on": "ManEx",
+    "title": "Pick Columns from Excel",
+    "purpose": "Reads the uploaded Excel and keeps only the columns you list, under new names.",
+    "values": "query_result, operation=excel, headers_creation={\"new_name\": \"Excel Header\"}"
+  },
+  "merge_json": {
+    "on": "ManEx",
+    "title": "Combine Data",
+    "purpose": "Joins two or more lists of rows on a common value — like VLOOKUP in a spreadsheet.",
+    "values": "jsons=[excel_rows, forms], keys=[\"Form ID\", \"form_id\"], how=left|inner"
+  },
+  "json_convert": {
+    "on": "ManEx",
+    "title": "Build Answers for Submit Form",
+    "purpose": "Turns your rows into the answers list that Submit Form needs.",
+    "values": "query_result, json_mapping, number_of_submission=1"
+  },
+  "adjust_and_format_date_time": {
+    "on": "ManEx",
+    "title": "Dates Made Easy",
+    "purpose": "Moves a date forwards or backwards and writes it in the format you need.",
+    "values": "date_input=today|now, offset_year … offset_sec=offset_day=-1, output_type=string|datetime, output_format"
+  },
+  "app_notification": {
+    "on": "ManEx",
+    "title": "App Notification",
+    "purpose": "Sends a push notification to users’ DF-OS mobile app.",
+    "values": "source=app_notification_user_ids|101|101,102|[101, 102], static_user_ids=9684,10621, message, bot_user_id"
+  },
+  "schedule_assignment_notification": {
+    "on": "ManEx",
+    "title": "Schedule Assignment Mail",
+    "purpose": "Mails every scheduled user once, listing all the schedules assigned to them.",
+    "values": "type=mail, source, send_from=donotreply|donotreply1|donotreply2|donotreply3, message_type=6, subject, to_email / cc_email / bcc_email"
+  },
+  "send_mail_for_schedule": {
+    "on": "ManEx",
+    "title": "Schedule Reminder Mail",
+    "purpose": "Reminds people that a scheduled form starts in a few days.",
+    "values": "query_result, subject, send_from=donotreply|donotreply2|donotreply3, message_type=schedule_reminder, today_date=2026-10-06, attachment=no, re_email / cc_email / bcc_email"
+  },
+  "submit_form": {
+    "on": "ManEx",
+    "title": "Submit Form",
+    "purpose": "Fills and submits a form automatically, with the answers you give.",
+    "values": "query_result={}, submission_form_id, question_json, bot_user_id"
+  },
+  "assign_users_to_a_form": {
+    "on": "ManEx",
+    "title": "Assign Users to a Form",
+    "purpose": "Decides who should fill a form in the workflow — it then shows up in their task list.",
+    "values": "query_result, assigning_next_form=yes|no, form_id, static_user_ids=101,102"
+  },
+  "answer_update_in_an_audit": {
+    "on": "ManEx",
+    "title": "Update an Answer",
+    "purpose": "Changes one answer in a form that was already submitted.",
+    "values": "query_result, form_id, field_id, new_answer"
+  },
+  "user_assigned_to_approver": {
+    "on": "ManEx",
+    "title": "Set Approvers",
+    "purpose": "Chooses who approves an approval step in the workflow.",
+    "values": "query_result, form_id, user_id=101|101,102|[101, 102], bot_user_id"
+  },
+  "assign_users_to_nc_form_from_master": {
+    "on": "ManEx",
+    "title": "Assign Users to an NC",
+    "purpose": "Assigns people to a non-conformance (NC) raised in a submission.",
+    "values": "query_result=rows=1, bot_user_id, nc_assigned_method=action"
+  },
+  "enable_previous_form_resubmission": {
+    "on": "ManEx",
+    "title": "Send Back for Correction",
+    "purpose": "Re-opens an earlier form of the workflow so it can be filled again.",
+    "values": "query_result, form_id, bot_user_id"
+  },
+  "activate_form": {
+    "on": "ManEx",
+    "title": "Activate Forms",
+    "purpose": "Makes one or more forms of the workflow available to fill.",
+    "values": "query_result, bot_user_id, form_id=24386|24386,24387, universal_form_id"
+  },
+  "deactivate_form": {
+    "on": "ManEx",
+    "title": "Deactivate Forms",
+    "purpose": "Makes one or more forms of the workflow unavailable.",
+    "values": "query_result, bot_user_id, form_id=24386|24386,24387, universal_form_id"
+  },
+  "process_terminate": {
+    "on": "ManEx",
+    "title": "Stop the Workflow",
+    "purpose": "Ends the whole workflow. No further forms in it will open.",
+    "values": "query_result, form_id, bot_user_id"
+  },
+  "task_to_me_card_colour": {
+    "on": "ManEx",
+    "title": "Colour the Task Card",
+    "purpose": "Changes the colour of the workflow’s card in the “Task to me” list.",
+    "values": "query_result, card_colour=#FF0000, bot_user_id"
+  },
+  "create_schedule": {
+    "on": "ManEx",
+    "title": "Create Schedules",
+    "purpose": "Creates one or many schedules — a form assigned to people, repeating at a frequency.",
+    "values": "source, bot_user_id, frequency=daily|weekly|monthly|yearly|15|end_date-start_date, multiple_audit=yes|no, form_id=form_id_to_be_scheduled, schedule_user_ids=rows[\"assigned_user\"]|9684,10621|static_schedule_user_ids, static_schedule_user_ids, start_date / end_date=YYYY-MM-DD|YYYY-MM-DD HH:MM:SS|today, reference_audit_id, schedule_json"
+  },
+  "machine_add_in_the_schedule_created": {
+    "on": "ManEx",
+    "title": "Add Machine to Schedule",
+    "purpose": "Links a machine to a schedule that was already created.",
+    "values": "schedule_id, machine_id, bot_user_id"
+  },
+  "area_add_in_the_schedule_created": {
+    "on": "ManEx",
+    "title": "Add Area to Schedule",
+    "purpose": "Links an area to a schedule that was already created.",
+    "values": "schedule_id, area_id, bot_user_id"
+  },
+  "create_user_in_dfos": {
+    "on": "ManEx",
+    "title": "Create Users",
+    "purpose": "Creates new DF-OS users from your rows — for example from an onboarding form or an Excel.",
+    "values": "query_result, firstname, lastname, email, employee_id, bot_user_id, user_modules=12,13, user_forms=1245,1246"
+  },
+  "upload_excel_to_table": {
+    "on": "ManEx",
+    "title": "Excel to Table",
+    "purpose": "Takes the Excel uploaded in a form and adds its rows to a data table.",
+    "values": "query_result, table, column_mapping={\"Excel Header\": \"table_column\"}"
+  },
+  "manage_data_in_data_model": {
+    "on": "ManEx",
+    "title": "Save to a Table",
+    "purpose": "Adds or updates rows in a data table — from form answers or from an uploaded Excel.",
+    "values": "query_result=audit_id|excel_path, table, column_mapping, basis=form_submission|excel_in_form, action=insert|update, reference_column_name=part_no, reference_column_value=[\"P-100\"], bot_user_id"
+  },
+  "crud_data_model": {
+    "on": "ManEx",
+    "title": "Read & Write a Table",
+    "purpose": "Reads, adds or updates rows of a data table directly.",
+    "values": "table_name, operation=read|insert|update, condition_column_name=[\"part_no\", \"line\"], condition_column_value=[\"P-100\", \"L3\"], values_to_show, df=reference_audit_id, reference_column_name=part_no"
+  },
+  "update_data_in_data_model_via_df": {
+    "on": "ManEx",
+    "title": "Save a Prepared Table",
+    "purpose": "Adds or updates rows from a table you prepared — for example from Read Excel with Date Columns.",
+    "values": "query_result=audit_id|excel_path, df, table, reference_column_name=part_no, column_mapping / basis / action=None"
+  },
+  "trigger_api_if_allowed": {
+    "on": "ManEx",
+    "title": "Call an External System",
+    "purpose": "Sends or fetches data from another system (API) — only if that system is approved.",
+    "values": "api_url, type=GET|POST, payload, headers"
+  }
+}
