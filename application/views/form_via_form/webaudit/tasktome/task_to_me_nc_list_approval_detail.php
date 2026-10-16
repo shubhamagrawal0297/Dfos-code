@@ -428,6 +428,45 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         margin: 0 !important;
     }
 
+    .ttm-nc-approval-tabular-page table.dataTable thead th.th-nc-action,
+    .ttm-nc-approval-tabular-page .dataTables_scrollHead thead th.th-nc-action,
+    .ttm-nc-approval-tabular-page table.dataTable tbody td.td-nc-action {
+        min-width: 140px;
+        width: 150px;
+        vertical-align: middle !important;
+    }
+
+    .ttm-nc-approval-tabular-page table.dataTable thead th.th-nc-remark,
+    .ttm-nc-approval-tabular-page .dataTables_scrollHead thead th.th-nc-remark,
+    .ttm-nc-approval-tabular-page table.dataTable tbody td.td-nc-remark {
+        min-width: 180px;
+        width: 200px;
+        vertical-align: middle !important;
+    }
+
+    .ttm-nc-approval-tabular-page .action-dropdown,
+    .ttm-nc-approval-tabular-page .remark-input {
+        width: 100%;
+        margin: 0;
+        border: 1px solid #dbe3ee;
+        border-radius: 8px;
+        background: #fff;
+        color: #334155;
+        font-size: 13px;
+        box-shadow: none;
+    }
+
+    .ttm-nc-approval-tabular-page .action-dropdown {
+        height: 36px;
+        padding: 0 28px 0 10px;
+    }
+
+    .ttm-nc-approval-tabular-page .remark-input {
+        min-height: 64px;
+        padding: 8px 10px;
+        resize: vertical;
+    }
+
     .ttm-nc-approval-tabular-page .sf-id-cell__label {
         font-size: 13px;
         font-weight: 600;
@@ -466,30 +505,17 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
         transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    .ttm-nc-approval-tabular-page .ttm-nc-bulk-btn--approve {
-        background: #E8F7EE;
-        border: 1.5px solid #A7E0BF;
-        color: #2F8C56;
+    .ttm-nc-approval-tabular-page .ttm-nc-bulk-btn--submit {
+        background: #2563eb;
+        border: 1.5px solid #2563eb;
+        color: #ffffff;
     }
 
-    .ttm-nc-approval-tabular-page .ttm-nc-bulk-btn--approve:hover {
-        background: #D8F0E2;
-        border-color: #2F8C56;
-        color: #1F6B40;
-        box-shadow: 0 2px 6px rgba(47, 140, 86, 0.16);
-    }
-
-    .ttm-nc-approval-tabular-page .ttm-nc-bulk-btn--reject {
-        background: #FDEAE9;
-        border: 1.5px solid #F5C2BF;
-        color: #C13C36;
-    }
-
-    .ttm-nc-approval-tabular-page .ttm-nc-bulk-btn--reject:hover {
-        background: #F9DADA;
-        border-color: #C13C36;
-        color: #9F2D28;
-        box-shadow: 0 2px 6px rgba(193, 60, 54, 0.14);
+    .ttm-nc-approval-tabular-page .ttm-nc-bulk-btn--submit:hover {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18);
     }
 
     /* Footer card */
@@ -809,6 +835,8 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                             <span class="sf-id-cell__label">Select</span>
                                         </div>
                                     </th>
+                                    <th class="th-nc-action">Action</th>
+                                    <th class="th-nc-remark">Remark</th>
                                     <th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
                                     <?php
                                     //@mitesh@11022026#AnswerRemarkColumn
@@ -882,6 +910,20 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                                 </div>
                                             <?php } ?>
                                             <input type="hidden" name="userId" value="<?php echo $data->user_id; ?>">
+                                        </td>
+                                        <td class="td-nc-action">
+                                            <?php if ($data->show_checkbox == 1) { ?>
+                                                <select class="form-control action-dropdown" name="action_dropdown[<?= $data->answer_id ?>]" data-id="<?= $data->answer_id ?>" style="display:none;">
+                                                    <option value="" selected disabled>Select</option>
+                                                    <option value="Approve">Approve</option>
+                                                    <option value="Reject">Reject</option>
+                                                </select>
+                                            <?php } ?>
+                                        </td>
+                                        <td class="td-nc-remark">
+                                            <?php if ($data->show_checkbox == 1) { ?>
+                                                <textarea class="form-control remark-input" name="remark_input[<?= $data->answer_id ?>]" id="remark_<?= $data->answer_id ?>" style="display:none;" disabled placeholder="Rejection Remark"><?= $data->answer_remark ?? ''; ?></textarea>
+                                            <?php } ?>
                                         </td>
                                         <td class="td-question"><?= $data->question_name ?></td>
                                         <?php
@@ -980,8 +1022,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                         </table>
                     </div>
                     <div class="ttm-nc-bulk-actions" id="ttmNcBulkActions">
-                        <input type="submit" value="Approve" name="action" id="approvalButton" class="ttm-nc-bulk-btn ttm-nc-bulk-btn--approve">
-                        <input type="submit" value="Reject" name="action" id="rejectButton" class="ttm-nc-bulk-btn ttm-nc-bulk-btn--reject">
+                        <button type="submit" name="action" id="submitButton" class="ttm-nc-bulk-btn ttm-nc-bulk-btn--submit">Submit</button>
                     </div>
                 </form>
             </div>
@@ -1074,6 +1115,44 @@ function hideNcApprovalTableSkeleton() {
     $('#nc_approval_table_container').removeClass('sf-flow-table-area--loading');
 }
 
+function resetNcRowAction(actionDropdown, remarkInput) {
+    actionDropdown.hide();
+    actionDropdown.val('');
+    actionDropdown.css('border-color', '');
+    remarkInput.hide();
+    remarkInput.val('');
+    remarkInput.css('border-color', '');
+    remarkInput.prop('required', false);
+    remarkInput.prop('disabled', true);
+}
+
+function syncNcRowActionControls(visibleRows) {
+    //@mitesh@18052026 - Show per-row action dropdown only for checked rows
+    $('input.rowCheckbox', visibleRows).each(function() {
+        var rowId = $(this).val();
+        var actionDropdown = $('.action-dropdown[data-id="' + rowId + '"]');
+        var remarkInput = $('#remark_' + rowId);
+
+        if ($(this).is(':checked')) {
+            actionDropdown.show();
+            return;
+        }
+
+        resetNcRowAction(actionDropdown, remarkInput);
+    });
+}
+
+function toggleNcApprovalSubmit(hasSelection) {
+    if (hasSelection) {
+        $('#submitButton').show();
+        $('#ttmNcBulkActions').addClass('is-visible');
+        return;
+    }
+
+    $('#submitButton').hide();
+    $('#ttmNcBulkActions').removeClass('is-visible');
+}
+
 function checkBox() {
     //@bhavesh-25022026 Select-all sync for approval tabular view
     if ($.fn.DataTable.isDataTable('#sample_1')) {
@@ -1095,23 +1174,14 @@ function checkBox() {
             }
         }
 
-        if (getCheckedBoxes === 0) {
-            $('#approvalButton').hide();
-            $('#rejectButton').hide();
-            $('#ttmNcBulkActions').removeClass('is-visible');
-        } else {
-            $('#approvalButton').show();
-            $('#rejectButton').show();
-            $('#ttmNcBulkActions').addClass('is-visible');
-        }
+        toggleNcApprovalSubmit(getCheckedBoxes !== 0);
 
         var total = $('input.rowCheckbox', visibleRows).length;
         var checked = $('input.rowCheckbox:checked', visibleRows).length;
         $selectAll.prop('checked', total > 0 && total === checked);
+        syncNcRowActionControls(visibleRows);
     } else {
-        $('#approvalButton').show();
-        $('#rejectButton').show();
-        $('#ttmNcBulkActions').addClass('is-visible');
+        toggleNcApprovalSubmit(true);
     }
 }
 
@@ -1288,5 +1358,85 @@ window.addEventListener('pageshow', function() {
                 syncNcApprovalTableHorizontalScroll('#sample_1');
             }
         });
+    });
+
+    //@mitesh@18052026 - New functionality for rejecting individual NCs with remarks
+    $(document).on('change', '.action-dropdown', function() {
+        var rowId = $(this).data('id');
+        var remarkInput = $('#remark_' + rowId);
+        if ($(this).val() === 'Reject') {
+            remarkInput.prop('disabled', false);
+            remarkInput.prop('required', true);
+            remarkInput.show();
+            return;
+        }
+
+        remarkInput.prop('disabled', true);
+        remarkInput.prop('required', false);
+        remarkInput.val('');
+        remarkInput.hide();
+    });
+
+    function ncApprovalRowError(actionDropdown, remarkInput) {
+        var action = actionDropdown.val();
+        if (!action) {
+            actionDropdown.css('border-color', 'red');
+            return 'action';
+        }
+
+        actionDropdown.css('border-color', '');
+        if (action !== 'Reject') {
+            return '';
+        }
+
+        if (!remarkInput.val().trim()) {
+            remarkInput.css('border-color', 'red');
+            return 'remark';
+        }
+
+        remarkInput.css('border-color', '');
+        return '';
+    }
+
+    function ncApprovalSubmitError(form) {
+        var missingAction = false;
+        var missingRemark = false;
+
+        form.find('.rowCheckbox:checked').each(function() {
+            var rowId = $(this).val();
+            var rowError = ncApprovalRowError(
+                form.find('.action-dropdown[data-id="' + rowId + '"]'),
+                form.find('#remark_' + rowId)
+            );
+            if (rowError === 'action') {
+                missingAction = true;
+            }
+            if (rowError === 'remark') {
+                missingRemark = true;
+            }
+        });
+
+        if (missingAction) {
+            return 'Please select an action for all selected rows.';
+        }
+        if (missingRemark) {
+            return 'Please enter rejection remark for selected rejected items.';
+        }
+        return '';
+    }
+
+    $(document).on('click', '#submitButton', function(e) {
+        var errorMsg = ncApprovalSubmitError($(this).closest('form'));
+        if (errorMsg !== '') {
+            e.preventDefault();
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: errorMsg
+            });
+            return false;
+        }
+
+        $('#loading_ajax').show();
     });
 </script>
