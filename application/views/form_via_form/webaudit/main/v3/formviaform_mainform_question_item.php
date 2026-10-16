@@ -1,4 +1,34 @@
 <?php
+if (!function_exists('auditIdOptionMeta')) {
+    function auditIdOptionMeta($option, $savedOptionId, $savedAnswer, &$nameMatched, $index)
+    {
+        $optionId = (is_object($option) && isset($option->fvf_main_field_option_id)) ? trim((string) $option->fvf_main_field_option_id) : '';
+        $optionName = (is_object($option) && isset($option->fvf_main_field_option_name)) ? (string) $option->fvf_main_field_option_name : '';
+        $selected = '';
+        $savedId = trim((string) $savedOptionId);
+        if ($savedId !== '' && $savedId !== '0' && $optionId === $savedId) {
+            $selected = 'selected';
+        } elseif (($savedId === '' || $savedId === '0') && !$nameMatched && $optionName !== '' && $optionName === (string) $savedAnswer) {
+            $selected = 'selected';
+            $nameMatched = true;
+        }
+        return array(
+            'selected' => $selected,
+            'label' => $optionName . str_repeat("\xE2\x80\x8B", (int) $index),
+            'name' => $optionName,
+        );
+    }
+}
+
+if (!function_exists('auditIdOptionSyncScript')) {
+    function auditIdOptionSyncScript($fieldId, $sectionCount, $questionCount, $optionId)
+    {
+        $fieldKey = preg_replace('/[^0-9_]/', '', $fieldId . '_' . $sectionCount . '_' . $questionCount);
+        $optionIdJson = json_encode((string) $optionId);
+        echo "<script>(function(){var optionId={$optionIdJson};var idField=document.getElementById('fvf_main_field_option_id_{$fieldKey}');var valueField=document.getElementById('fvf_main_field_option_value_{$fieldKey}');if(idField){idField.value=optionId;}if(valueField){valueField.value=optionId;}})();</script>";
+    }
+}
+
 $isDefaultAnsAccept = $other_data->is_defaultans_accept; //@mitesh@09012025 #isDefaultAnsAccept
 $drillDownEnabledAnswerTypes = (isset($other_data->drilldown_enabled_answer_types) && $other_data->drilldown_enabled_answer_types) ? $other_data->drilldown_enabled_answer_types : []; //@mitesh@20052025#DrillDown-API-Json-Fields-Dynamic
 
@@ -8,6 +38,7 @@ if ($value->is_rpn_question) {
     $rpn_qtn[] = $value->fvf_main_field_id;
 }
 $queAnswer = ""; //@mitesh-saveasdraft - Question's answer will store here in case of save as draft
+$savedFieldOptionId = "";
 $queAnswerId = ""; //@mitesh-saveasdraft - Question's answer id will store here in case of save as draft
 $isValue = "";
 $queMultipleAnswer = [];
@@ -68,6 +99,7 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
     // echo "</pre>";
     $queAnswer = trim($value->answer_object->answer);
     $queAnswerId = trim($value->answer_object->fvf_main_ans_id);
+    $savedFieldOptionId = isset($value->answer_object->fvf_main_field_option_id) ? trim((string) $value->answer_object->fvf_main_field_option_id) : '';
     $queMultipleAnswer =   explode(",", $queAnswer);
 
     $isValue = $value->answer_object->is_value;
@@ -652,26 +684,32 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                 <?php
                 } else if ($value->fvf_main_field_type == "Resource") { ?>
                     <select
-                        class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                        class="required_input form-control DynamicSelect audit-id-option-select DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                         onchange='getOptionId(this,<?= $value->fvf_main_field_id; ?>,"selected","idname","<?= $uniqueSectionCount ?>","<?= $uniqueQuestionCount?>")'
                         required>
                         <option value="">--- Select Resource ---</option>
                         <?php
+                        $auditOptionNameMatched = false;
                         foreach ($value->field_options as $key_op => $value_op) {
                             //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                             if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                 $queAnswer = $value_op->fvf_main_field_option_name;
                             }
+                            $optionMeta = auditIdOptionMeta($value_op, $savedFieldOptionId, $queAnswer, $auditOptionNameMatched, $key_op);
                         ?>
                             <option
-                                value="<?= $value_op->fvf_main_field_option_name; ?>"
-                                idname="<?= $value_op->fvf_main_field_option_id; ?>"
-                                <?= $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '' ?>>
-                                <?= $value_op->fvf_main_field_option_name; ?>
+                                value="<?= htmlspecialchars($optionMeta['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                data-answer-name="<?= htmlspecialchars($optionMeta['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                idname="<?= htmlspecialchars((string) $value_op->fvf_main_field_option_id, ENT_QUOTES, 'UTF-8'); ?>"
+                                <?= $optionMeta['selected']; ?>>
+                                <?= htmlspecialchars($optionMeta['label'], ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                         <?php
+                            if ($optionMeta['selected'] === 'selected') {
+                                auditIdOptionSyncScript($value->fvf_main_field_id, $uniqueSectionCount, $uniqueQuestionCount, $value_op->fvf_main_field_option_id);
+                            }
                         }
                         ?>
                     </select>
@@ -773,82 +811,97 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
                 <?php
                 } else if ($value->fvf_main_field_type == "User") { ?>
-                    <select class=" required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                    <select class=" required_input form-control DynamicSelect audit-id-option-select DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                         onchange='getOptionId(this,<?= $value->fvf_main_field_id; ?>,"selected","idname","<?= $uniqueSectionCount ?>", "<?= $uniqueQuestionCount?>")'
                         required>
                         <option value="">--- Select User ---</option>
                         <?php
+                        $auditOptionNameMatched = false;
                         foreach ($value->field_options as $key_op => $value_op) {
                             if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                 //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                 $queAnswer = $value_op->fvf_main_field_option_name;
                             }
-                            $selected =  $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
+                            $optionMeta = auditIdOptionMeta($value_op, $savedFieldOptionId, $queAnswer, $auditOptionNameMatched, $key_op);
                         ?>
                             <option
-                                value="<?= $value_op->fvf_main_field_option_name; ?>"
-                                idname="<?= $value_op->fvf_main_field_option_id; ?>"
-                                <?= $selected ?>>
-                                <?= $value_op->fvf_main_field_option_name; ?>
+                                value="<?= htmlspecialchars($optionMeta['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                data-answer-name="<?= htmlspecialchars($optionMeta['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                idname="<?= htmlspecialchars((string) $value_op->fvf_main_field_option_id, ENT_QUOTES, 'UTF-8'); ?>"
+                                <?= $optionMeta['selected']; ?>>
+                                <?= htmlspecialchars($optionMeta['label'], ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                         <?php
+                            if ($optionMeta['selected'] === 'selected') {
+                                auditIdOptionSyncScript($value->fvf_main_field_id, $uniqueSectionCount, $uniqueQuestionCount, $value_op->fvf_main_field_option_id);
+                            }
                         }
                         ?>
                     </select>
                 <?php
                 } else if ($value->fvf_main_field_type == "Linked") { ?>
                     <select
-                        class="required_input form-control <?= ($value->is_sku == '1') ? 'isSkuValidation' : '' ?> DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                        class="required_input form-control <?= ($value->is_sku == '1') ? 'isSkuValidation' : '' ?> DynamicSelect audit-id-option-select DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                         onchange='getOptionId(this,<?= $value->fvf_main_field_id; ?>,"selected","idname","<?= $uniqueSectionCount ?>", "<?= $uniqueQuestionCount?>")'
                         required>
                         <option value="">--- Select Value ---</option>
                         <?php
+                        $auditOptionNameMatched = false;
                         foreach ($value->field_options as $key_op => $value_op) {
                             //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                             if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                 $queAnswer = $value_op->fvf_main_field_option_name;
                             }
-                            $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
+                            $optionMeta = auditIdOptionMeta($value_op, $savedFieldOptionId, $queAnswer, $auditOptionNameMatched, $key_op);
                         ?>
                             <option
-                                value="<?= $value_op->fvf_main_field_option_name; ?>"
-                                idname="<?= $value_op->fvf_main_field_option_id; ?>"
+                                value="<?= htmlspecialchars($optionMeta['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                data-answer-name="<?= htmlspecialchars($optionMeta['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                idname="<?= htmlspecialchars((string) $value_op->fvf_main_field_option_id, ENT_QUOTES, 'UTF-8'); ?>"
                                 jsonobject='<?= json_encode($value_op); ?>'
-                                <?= $selected ?>>
-                                <?= $value_op->fvf_main_field_option_name; ?>
+                                <?= $optionMeta['selected']; ?>>
+                                <?= htmlspecialchars($optionMeta['label'], ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                         <?php
+                            if ($optionMeta['selected'] === 'selected') {
+                                auditIdOptionSyncScript($value->fvf_main_field_id, $uniqueSectionCount, $uniqueQuestionCount, $value_op->fvf_main_field_option_id);
+                            }
                         }
                         ?>
                     </select>
                 <?php
                 } else if ($value->fvf_main_field_type == "Shift") {
                 ?>
-                    <select class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                    <select class="required_input form-control DynamicSelect audit-id-option-select DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                         onchange='getOptionId(this,<?= $value->fvf_main_field_id; ?>,"selected","idname","<?= $uniqueSectionCount ?>", "<?= $uniqueQuestionCount?>")'
                         required>
                         <option value="">--- Select Shift ---</option>
                         <?php
+                        $auditOptionNameMatched = false;
                         foreach ($value->field_options as $key_op => $value_op) {
                             //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                             if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                 $queAnswer = $value_op->fvf_main_field_option_name;
                             }
-                            $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
+                            $optionMeta = auditIdOptionMeta($value_op, $savedFieldOptionId, $queAnswer, $auditOptionNameMatched, $key_op);
                         ?>
                             <option
-                                value="<?= $value_op->fvf_main_field_option_name; ?>"
-                                idname="<?= $value_op->fvf_main_field_option_id; ?>"
-                                <?= $selected; ?>>
-                                <?= $value_op->fvf_main_field_option_name; ?>
+                                value="<?= htmlspecialchars($optionMeta['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                data-answer-name="<?= htmlspecialchars($optionMeta['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                idname="<?= htmlspecialchars((string) $value_op->fvf_main_field_option_id, ENT_QUOTES, 'UTF-8'); ?>"
+                                <?= $optionMeta['selected']; ?>>
+                                <?= htmlspecialchars($optionMeta['label'], ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                         <?php
+                            if ($optionMeta['selected'] === 'selected') {
+                                auditIdOptionSyncScript($value->fvf_main_field_id, $uniqueSectionCount, $uniqueQuestionCount, $value_op->fvf_main_field_option_id);
+                            }
                         }
                         ?>
                     </select>
