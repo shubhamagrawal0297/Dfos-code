@@ -440,7 +440,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 															<input type="hidden" name="answer[<?=$value_sec->fvf_section_id;?>][0-0][<?=$value->fvf_main_field_id;?>]" value="<?=$clone_answer;?>" id="audit_temp_file_id<?=$value->fvf_main_field_id;?>">
 															<input type="file" name="answer_attachment[<?=$value_sec->fvf_section_id;?>][0-0][<?=$value->fvf_main_field_id;?>]" id="answer_attachment_file<?=$value->fvf_main_field_id;?>" class="form-control" onchange="readFileUploadQues(this,'<?=$value->fvf_main_field_id;?>');">
 															<?php if($answer_object->answer_attachment_url):?>
-																<br><a href="<?=$answer_object->answer_attachment_url;?>" target="_blank">View File</a>
+																<br><a href="<?=$answer_object->answer_attachment_url;?>" target="_blank" rel="noopener">View File</a>
 															<?php endif;?>
 														</div>
 														<?php } ?>
