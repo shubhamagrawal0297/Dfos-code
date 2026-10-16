@@ -320,8 +320,6 @@ class UrlAccessModel extends CI_Model
         $this->load->model('FormViaFormMainModel');
 
         // 1️⃣ Get requested form
-        //@Nilesh@15102026## - Clear leftover filters before loading the workflow row
-        $this->db->reset_query();
         $form = $this->db->select('fvf_main_form_id,linked_main_form,clone_reference_id,company_id,deleted_at')
             ->where('fvf_main_form_id', (int)$form_id)
             ->limit(1)
@@ -344,8 +342,6 @@ class UrlAccessModel extends CI_Model
         }
 
         if ((int)$main_form_id !== (int)$form->fvf_main_form_id) {
-            //@Nilesh@15102026## - Clear leftover filters before loading the parent workflow
-            $this->db->reset_query();
             $mainForm = $this->db->select('company_id,deleted_at')
                 ->where('fvf_main_form_id', (int)$main_form_id)
                 ->limit(1)
@@ -384,48 +380,20 @@ class UrlAccessModel extends CI_Model
         return $form;
     }
 
-    //@Nilesh@15102026## - Deleted workflow excel upload must not open the default 404 page
-    public function redirectDeletedWorkflowPage($formId, $companyId)
+    private function redirectSoftDeletedWorkflow($form)
     {
-        $formId = (int)$formId;
-        $companyId = (int)$companyId;
-        if ($formId < 1 || $companyId < 1) {
+        if (!$this->isSoftDeletedWorkflow($form)) {
             return;
         }
 
-        $this->db->reset_query();
-        $form = $this->db->select('company_id, deleted_at')
-            ->where('fvf_main_form_id', $formId)
-            ->limit(1)
-            ->get('form_via_form_main_forms')
-            ->row();
-
-        $this->redirectSoftDeletedWorkflow($form, $companyId);
-    }
-
-    //@Nilesh@15102026## - Send a deleted workflow back to the list instead of a 404
-    private function redirectSoftDeletedWorkflow($form, $companyId = null)
-    {
-        $matchedCompanyId = $companyId === null ? $this->currentCompanyId() : (int)$companyId;
-        if (!$this->isSoftDeletedWorkflow($form) || $matchedCompanyId < 1 || (int)$form->company_id !== $matchedCompanyId) {
-            return;
-        }
-
-        $this->session->set_flashdata('error', 'This workflow no longer exists.');
-        redirect('admin/formviaform/gui/flow', 'refresh');
-    }
-
-    //@Nilesh@15102026## - Read the logged-in company id for the deleted workflow check
-    private function currentCompanyId()
-    {
         $companyData = $this->session->userdata('company_data');
-        if (is_array($companyData) && isset($companyData['company_id'])) {
-            return (int)$companyData['company_id'];
+        $companyId = is_array($companyData) ? ($companyData['company_id'] ?? 0) : 0;
+        if ((int)$form->company_id !== (int)$companyId) {
+            return;
         }
-        if (is_object($companyData) && isset($companyData->company_id)) {
-            return (int)$companyData->company_id;
-        }
-        return (int)$this->company_id;
+
+        $this->session->set_flashdata('error', 'This workflow is no longer accessible.');
+        redirect('admin/formviaform/gui/flow');
     }
 
     private function isSoftDeletedWorkflow($form)
