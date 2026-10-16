@@ -258,7 +258,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                             <?php $update_plant_id = isset($department_list_menu) ? "" : $value->plant_id; ?>
 
                             <a class="btn action_btn" href="<?=site_url();?>admin/department/list/<?=$update_plant_id;?>?department_id=<?=$value->department_id;?>"><i class="flaticon-edit-1 editIcon"></i></a>
-                            <a class="btn action_btn" href="<?=site_url();?>admin/department/delete/<?=$value->department_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                            <a class="btn action_btn" href="<?=site_url();?>admin/department/delete/<?=$value->department_id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><i class="fa fa-trash-o deleteIcon"></i></a>
                         </td>
 						<td><?=$value->department_name;?></td>
 						<?php if(isset($department_list_menu) && $department_list_menu !='')
@@ -394,3 +394,5 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 	getPlantList(site_id);
 </script>	
 <?php } ?>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

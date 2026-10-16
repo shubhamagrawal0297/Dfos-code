@@ -163,14 +163,13 @@ function ajaxTableLoad(is_filter=null){
                 data:'',
                 render: function (data, type, detail, meta) {
                     var html_action = '';
-                    var deletemsg = "'Are you sure want to delete?'";
 
                     // html_action +=  `<i rel="${detail.bot_id}" class="flaticon-edit-1 editBotBtn control_icons" title="Edit"></i>`;
                     // html_action +=  `<a href="${site_url}admin/digital-twin-new/bot-delete/${detail.bot_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
 
                     html_action += `<a class="dropdown-item editBotBtn" rel="${detail.bot_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>`;
 
-                    html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/bot-delete/${detail.bot_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
+                    html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/bot-delete/${detail.bot_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
 
                     return '\
 						<div class="dropdown">\
@@ -214,3 +213,5 @@ function addEditBot(bot_id=null){
 }
 
 </script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

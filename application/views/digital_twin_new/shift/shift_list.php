@@ -134,7 +134,7 @@ $this->load->view("layout/header");
 												</a>
 
 												<!-- Delete Shift -->
-												<a class="dropdown-item" href="<?= site_url(); ?>/admin/digital-twin-new/shift-delete/<?= $row->shift_id; ?>" onclick="return confirm('Are you sure want to delete?')">
+												<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="<?= site_url(); ?>/admin/digital-twin-new/shift-delete/<?= $row->shift_id; ?>">
 													<img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete" class="deleteIcon ml-0"> Delete
 												</a>
 
@@ -346,3 +346,5 @@ $this->load->view("layout/header");
 </script>
 
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

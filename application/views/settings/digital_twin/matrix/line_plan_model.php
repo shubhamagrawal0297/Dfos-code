@@ -309,13 +309,15 @@ $this->load->view("layout/header");
     $(document).on('click','.unitkpideleterow',function(){
         var id = $(this).attr("data-id");
         if(typeof id !='undefined' && id != ''){
-            var confirm_action = confirm("Are you sure to delete!");
-            if (confirm_action == true) {
-                $(this).parent().parent().remove();
+            var dtConfirmTarget = $(this);
+//@Nilesh@16102026##-Delete confirm uses the shared Digital Twin popup
+showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+    if (result.isConfirmed) {
+                dtConfirmTarget.parent().parent().remove();
                 // deletebooleanKPI(id);
-            }else{
-                return false;
-            }
+            
+    }
+});
         }else{
             $(this).parent().parent().remove();
         }
@@ -333,13 +335,13 @@ $this->load->view("layout/header");
     	var id = $(this).attr("data-id");
     	var divRow = "#rowId_"+deleteId;
         if(typeof id !='undefined' && id != ''){
-        	var confirm_action = confirm("Are you sure to delete!");
-	        if (confirm_action == true) {
+        	//@Nilesh@16102026##-Delete confirm uses the shared Digital Twin popup
+showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+    if (result.isConfirmed) {
 				$(divRow).remove();
-				return true;
-	        }else{
-	        	return false;
-	        }
+	        
+    }
+});
         }else{
         	$(divRow).remove();
         }
@@ -435,3 +437,5 @@ $this->load->view("layout/header");
 
 
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

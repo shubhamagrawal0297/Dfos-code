@@ -163,7 +163,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                             <?=(!empty($location->location_name) ? $location->location_name : '');?>
                         </td>
                         <td>
-                            <a href="<?=site_url();?>admin/dashboard/grid/resource/delete/<?=$g_row->grid_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                            <a href="<?=site_url();?>admin/dashboard/grid/resource/delete/<?=$g_row->grid_id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><i class="fa fa-trash-o deleteIcon"></i></a>
                             &nbsp;
                             <a href="<?=site_url();?>admin/dashboard/grid/resource?grid_id=<?=$g_row->grid_id;?>" id="editBtn"><i class="flaticon-edit-1 editIcon"></i></a>
                             &nbsp;
@@ -285,3 +285,5 @@ $dylabels = $this->Sitefunction->getDynamicLables();
     });
 });
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

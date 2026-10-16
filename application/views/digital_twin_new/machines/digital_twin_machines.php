@@ -530,9 +530,6 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         let isAssignSiteAvailable = `<?=$isAssignSiteAvailable ? true : false;?>`;
                         let isAssignPlantAvailable = `<?=$isAssignPlantAvailable ? true : false;?>`;
                         let showLogHistoryIcon = `<?=$showLogHistoryIcon ? true : false;?>`;
-                        var deletemsg = "'Are you sure want to delete?'";
-                        var prm_msg = "'Are you sure want to create parameter to resource ?'";
-                        
                         html_action += `<a class="dropdown-item editMachineBtn" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
                         html_action += `<a class="dropdown-item mapMachine" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Machine Map"> Machine Map </a>`;
                         html_action += `<a class="dropdown-item resourceOperatorBtn" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Operator"> Operator </a>`;
@@ -540,7 +537,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         html_action += `<a class="dropdown-item machineMetadata" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/3dcube.svg?>" alt="Meta Data"> Meta Data </a>`;
                         
                         if (detail.compatibility_status != 0 || detail.batch_compatible != 0) {
-                            html_action += `<a class="dropdown-item" href="${site_url}admin/resource_allocation/lists/${detail.machine_id}" onclick="return confirm(${prm_msg})" title="Parameter"><img src="<?= site_url(); ?>assets/image_used/arrow-square-up.svg?>">Parameter</a>`;
+                            html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Parameter" data-confirm-message="Are you sure want to create parameter to resource ?" data-confirm-button="Yes" href="${site_url}admin/resource_allocation/lists/${detail.machine_id}" title="Parameter"><img src="<?= site_url(); ?>assets/image_used/arrow-square-up.svg?>">Parameter</a>`;
                             html_action += `<a class="dropdown-item export_variable" rel="${detail.machine_id}" title="Export Variable" href="#"><img src="<?= site_url(); ?>assets/image_used/export.svg?>">Export Variable</a>`;
                         }
                         if (detail.compatibility_status == 1) {
@@ -553,7 +550,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                             html_action += `<a class="dropdown-item batch_setting" rel="${detail.machine_id}" title="Batch Compatible Machine Setting"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="QR">Batch Compatible</i>`;
                         }
                         if (user_role != 5) {
-                            html_action += `<a class="dropdown-item" href="${site_url}admin/location/delete/${detail.machine_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
+                            html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/location/delete/${detail.machine_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
                         }
 
                         return '\
@@ -811,11 +808,10 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             processData: false,
             success: function (response) {
                 var res = JSON.parse(response);
-                if(confirm(res.message)){
-					// location.reload();
-				}
-				location.reload();
-                // console.log(response);                      
+                var uploadMessage = (res && res.message) ? res.message : '';
+                showDtConfirmSwal('Upload', uploadMessage, 'Yes').then(function() {
+                    location.reload();
+                });
             }
         });
     });
@@ -946,19 +942,18 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             var onchange_statu = "0";
         }
         var ischecked = $(this).is(':checked');
-        if (ischecked) {
-            if (confirm("Are you sure you want to Enable On Change data?")) {
-                onChangeDataUpdate(location_id, "1");
-            } else {
-                return false;
+        var confirmMessage = ischecked
+            ? 'Are you sure you want to Enable On Change data?'
+            : 'Are you sure you want to delete On Change data?';
+        var confirmButton = ischecked ? 'Yes' : 'Yes, Delete';
+        var checkbox = this;
+        showDtConfirmSwal(ischecked ? 'Enable' : 'Delete', confirmMessage, confirmButton).then(function(result) {
+            if (result.isConfirmed) {
+                onChangeDataUpdate(location_id, ischecked ? '1' : '0');
+                return;
             }
-        } else {
-            if (confirm("Are you sure you want to delete On Change data?")) {
-                onChangeDataUpdate(location_id, "0");
-            } else {
-                return false;
-            }
-        }
+            checkbox.checked = !ischecked;
+        });
     });
 
     function onChangeDataUpdate(location_id, onchange_statu) {
@@ -1236,3 +1231,5 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         $(".select2-search__field").css("padding-left", 10 + "px");
     });
 </script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

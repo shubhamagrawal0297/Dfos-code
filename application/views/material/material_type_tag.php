@@ -97,7 +97,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
                                     <a title="Edit" class="dropdown-item" href="<?=site_url();?>admin/material/type/tag?materialtag_id=<?=$value->materialtag_id;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                    <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/material/type/tag/delete/<?=$value->materialtag_id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                    <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/material/type/tag/delete/<?=$value->materialtag_id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                 </div>
                             </div>
                         </td>
@@ -240,3 +240,5 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         });
     });
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

@@ -129,11 +129,11 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                         <td>
                             <?php $update_plant_id = isset($location_list_menu) ? "" : $value->plant_id; ?>
                             <a class="btn action_btn" href="<?=site_url();?>admin/location/list/<?=$update_plant_id;?>?location_id=<?=$value->location_id;?>"><i class="flaticon-edit-1 editIcon"></i></a>
-                            <a class="btn action_btn" href="<?=site_url();?>admin/location/delete/<?=$value->location_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                            <a class="btn action_btn" href="<?=site_url();?>admin/location/delete/<?=$value->location_id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><i class="fa fa-trash-o deleteIcon"></i></a>
 							
-							<a class="btn action_btn" href="<?=site_url();?>admin/resource_allocation/list_map/<?=$value->location_id;?>" onclick="return confirm('Are you sure want to Map Resource Allocation ?')"><i class="fa fa-tree" style="color: #000;"></i></a>
+							<a class="btn action_btn" href="<?=site_url();?>admin/resource_allocation/list_map/<?=$value->location_id;?>" data-confirm-badge="Map" data-confirm-message="Are you sure want to Map Resource Allocation ?" data-confirm-button="Yes"><i class="fa fa-tree" style="color: #000;"></i></a>
 							
-							<a class="btn action_btn" href="<?=site_url();?>admin/resource_allocation/lists/<?=$value->location_id;?>" onclick="return confirm('Are you sure want to create parameter to resource ?')"><i class="fa fa-tag" style="color: #000;"></i></a>
+							<a class="btn action_btn" href="<?=site_url();?>admin/resource_allocation/lists/<?=$value->location_id;?>" data-confirm-badge="Parameter" data-confirm-message="Are you sure want to create parameter to resource ?" data-confirm-button="Yes"><i class="fa fa-tag" style="color: #000;"></i></a>
 							
                         </td>
                         <td><?=$value->location_name;?></td>
@@ -229,3 +229,5 @@ $dylabels = $this->Sitefunction->getDynamicLables();
         $(this).parent().parent().remove();
     })
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

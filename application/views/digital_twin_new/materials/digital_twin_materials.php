@@ -230,10 +230,8 @@ $(document).ready(function(){
                 class:'text-center',
                 render: function(data, type, detail, meta) {
                     var html_action = '';
-                    var deletemsg = "'Are you sure want to delete?'";
-                    
                     html_action += `<a class="dropdown-item mapMaterial" rel="${detail.material_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/programming-arrow.svg?>" alt="Machine Map"> Machine Map </a>`;
-                    html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/materials-delete/${detail.material_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
+                    html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/materials-delete/${detail.material_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
                     html_action += `<a class="dropdown-item" href="${site_url}admin/material/edit?material_id=${detail.material_id}"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Edit"> Add/Edit info </a>`;
                     if(detail.material_qrcode_url && detail.material_qrcode_url){
                         html_action += `<a class="dropdown-item qrCode" rel="${detail.material_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
@@ -367,3 +365,5 @@ $(document).on("click", ".qrCode", function(){
 });
 
 </script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

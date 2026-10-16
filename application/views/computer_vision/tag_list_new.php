@@ -305,9 +305,9 @@ $this->load->view("layout/header");
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
 									<!-- <a href="<?=site_url();?>admin/tagsEdits/<?=$value->tag_id;?>?location=<?=$value->resource_id; ?>" onclick="return confirm('Data could be lost if you change data type, Are you sure?')"><i class="flaticon-edit-1 editIcon control_icons"></i></a> -->
-                                    <a title="Edit" class="dropdown-item" href="<?=site_url();?>admin/tagsEdits/<?=$value->tag_id;?>?location=<?=$value->resource_id; ?>" onclick="return confirm('Data could be lost if you change data type, Are you sure?')"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                    <a title="Edit" class="dropdown-item" href="<?=site_url();?>admin/tagsEdits/<?=$value->tag_id;?>?location=<?=$value->resource_id; ?>" data-confirm-badge="Edit" data-confirm-message="Data could be lost if you change data type, Are you sure?" data-confirm-button="Yes"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
 									<!-- <a href="<?=site_url();?>admin/tagsDelete/<?=$value->tag_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon control_icons"></i></a> -->
-                                    <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/tagsDelete/<?=$value->tag_id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                    <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/tagsDelete/<?=$value->tag_id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
 
 									<?php if($value->parameter_name == 'analog'):?>
 									<a title="Add Limit" class="dropdown-item addLimitNew" href="javascript:void(0)" rel-name="<?=$value->parameter_name; ?>" rel-resource="<?=$value->resource_id; ?>" rel-tag="<?=$value->tag_id?>"><img src="<?= site_url(); ?>assets/image_used/card-add.svg?>"> Add Limit </a>
@@ -1312,13 +1312,15 @@ $this->load->view("layout/header");
 	$(document).on('click', '.removeDropdown', function(){
 		var id = $(this).attr("data-tag");
         if(typeof id !='undefined'){
-        	var confirm_action = confirm("Are you sure to delete!");
-        	if (confirm_action == true) {
-        		$(this).parents('.additionalDrop').remove();
+        	var dtConfirmTarget = $(this);
+//@Nilesh@16102026##-Delete confirm uses the shared Digital Twin popup
+showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+    if (result.isConfirmed) {
+        		dtConfirmTarget.parents('.additionalDrop').remove();
         		deleteDropdownFromDatabase(id);
-        	} else {
-        		return false;
-        	}
+        	
+    }
+});
         } else {
         	$(this).parents('.additionalDrop').remove();	
         }
@@ -1462,13 +1464,14 @@ $this->load->view("layout/header");
     	// alert(data_id);
     	var table_id = "#table_"+data_id;
     	if(typeof id !='undefined' && id != ''){
-            var confirm_action = confirm("Are you sure to delete!");
-            if (confirm_action == true) {
+            //@Nilesh@16102026##-Delete confirm uses the shared Digital Twin popup
+showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+    if (result.isConfirmed) {
                 $(fields).parent().parent().remove();
                 delete_alias(id);
-            }else{
-                return false;
-            }
+            
+    }
+});
         }else{
             $(fields).parent().parent().remove();
         }
@@ -2054,3 +2057,5 @@ $this->load->view("layout/header");
 
 
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

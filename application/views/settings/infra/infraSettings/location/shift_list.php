@@ -153,7 +153,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                     <tr>
                         <td width="15%">
 							<a class="btn action_btn" title="Edit" href="<?=site_url();?>admin/shift/list/edit?id=<?=$value->shift_id;?>&lid=<?=$l_id;?>"><i class="flaticon-edit-1 editIcon"></i></a>
-							<a class="btn action_btn" href="<?=site_url();?>admin/shift/delete/<?=$value->shift_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+							<a class="btn action_btn" href="<?=site_url();?>admin/shift/delete/<?=$value->shift_id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><i class="fa fa-trash-o deleteIcon"></i></a>
 						</td>
                         <td><?=$value->shift_name;?></td>
                         <td><?=$value->start_time;?></td>
@@ -272,3 +272,5 @@ $dylabels = $this->Sitefunction->getDynamicLables();
        KTBootstrapTimepicker.init();
       });
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

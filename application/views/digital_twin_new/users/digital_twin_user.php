@@ -374,6 +374,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     }
 </style>
 <!-- #end -->
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 
 <script type="text/javascript">
     //@kiran@26082026#authFlagsEmail - MFA, reset password, and SSO apply to email-based login only
@@ -384,6 +385,11 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
 
     function showAuthFlagEnableError(title, message, $toggle, previousState) {
         $toggle.prop('checked', !previousState);
+        //@Nilesh@16102026##-MFA validation alert uses the same popup layout as the other switches
+        if (String(title || '').indexOf('MFA') !== -1) {
+            showDtNoticeSwal('MFA', title, message);
+            return;
+        }
         Swal.fire(title, message, 'error');
     }
 
@@ -517,7 +523,6 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         let isAssignSiteAvailable = `<?= $isAssignSiteAvailable ? true : false; ?>`;
                         let isAssignPlantAvailable = `<?= $isAssignPlantAvailable ? true : false; ?>`;
                         let showLogHistoryIcon = `<?= $showLogHistoryIcon ? true : false; ?>`;
-                        var deletemsg = "'Are you sure want to delete?'";
 
                         if (isEditIconAvailable) {
                             //html_action +=  `<i rel="${detail.user_id}" class="flaticon-edit-1 editUserBtn control_icons" title="Edit"></i>`;
@@ -546,7 +551,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         }
                         if (isDeleteAvailable) {
                             //html_action +=  `<a href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
-                            html_action += `<a class="dropdown-item" href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
+                            html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/user/delete/${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
                         }
 
                         return '\
@@ -774,16 +779,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         var type = "email";
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the email notification status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Email', 'Do you really want to change the email notification status?').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -830,16 +826,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         var status = status_state == true ? true : false;
         var type = "push";
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the push notification status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Push', 'Do you really want to change the push notification status?').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -886,16 +873,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
         // SweetAlert confirmation dialog
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the user status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Status', 'Do you really want to change the user status?').then((result) => {
             if (result.isConfirmed) {
                 // User confirmed the change, proceed with the status update
                 $.ajax({
@@ -1074,16 +1052,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             return;
         }
 
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change MFA status for all accounts with this email ID?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes'
-        }).then((result) => {
+        showDtConfirmSwal('MFA', 'Do you really want to change MFA status for all accounts with this email ID?').then((result) => {
             if (result.isConfirmed) {
                 // User confirmed the change, make the AJAX call
                 $.ajax({
@@ -1144,16 +1113,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             return;
         }
 
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change 90 days password status for all accounts with this email ID?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes'
-        }).then((result) => {
+        showDtConfirmSwal('Password', 'Do you really want to change 90 days password status for all accounts with this email ID?').then((result) => {
             if (result.isConfirmed) {
                 // User confirmed the change, make the AJAX call
                 $.ajax({
@@ -1215,16 +1175,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             return;
         }
 
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change reset password status for all accounts with this email ID?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes'
-        }).then((result) => {
+        showDtConfirmSwal('Reset', 'Do you really want to change reset password status for all accounts with this email ID?').then((result) => {
             if (result.isConfirmed) {
                 // User confirmed the change, make the AJAX call
                 $.ajax({
@@ -1285,16 +1236,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             return;
         }
 
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Are you sure you want to change SSO login status for all accounts with this email ID? If enabled, the user will not be able to log in using an ID and password.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes'
-        }).then((result) => {
+        showDtConfirmSwal('SSO', 'Are you sure you want to change SSO login status for all accounts with this email ID? If enabled, the user will not be able to log in using an ID and password.').then((result) => {
             if (result.isConfirmed) {
                 // User confirmed the change, make the AJAX call
                 $.ajax({
