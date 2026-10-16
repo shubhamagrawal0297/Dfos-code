@@ -16,7 +16,7 @@
                             <i class="la la-gear"></i>
                         </span>
                         <h3 class="m-portlet__head-text">
-                            <?=!empty($data_model) ? $data_model->data_model_name.' / ' : '';?>Change Preview
+                            <?=!empty($data_model) ? htmlspecialchars((string) $data_model->data_model_name, ENT_QUOTES, 'UTF-8').' / ' : '';?>Change Preview
                         </h3>
                     </div>
                     <div class="action-switch">

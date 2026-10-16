@@ -51,7 +51,7 @@ if ($columnJsonText === false) {
         <div class="m-portlet__head" >
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title float-left">
-                    <h3 class="m-portlet__head-text"><?=!empty($data_model) ? $data_model->data_model_name.' / ' : '';?>Data-Model Tags Add</h3>
+                    <h3 class="m-portlet__head-text"><?=!empty($data_model) ? htmlspecialchars((string) $data_model->data_model_name, ENT_QUOTES, 'UTF-8').' / ' : '';?>Data-Model Tags Add</h3>
                 </div>
 				<a href="<?=site_url('admin/data/model/add');?>" class="btn btn-white hidden float-right" style="background-color: #F8FAFC !important;margin-top: 14px; margin-left: 7px; width:75px;" >Back</a>
 
@@ -156,7 +156,7 @@ if ($columnJsonText === false) {
 							?>
                         <tr>
                             <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=($key + 1);?></td>
-                            <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=!empty($data_model) ? $data_model->data_model_name : '';?></td>
+                            <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=!empty($data_model) ? htmlspecialchars((string) $data_model->data_model_name, ENT_QUOTES, 'UTF-8') : '';?></td>
                             <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=$value->data_tag_name ?? '';?></td>
                             <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=$value->data_tag_column ?? '';?></td>
                             <td class="<?= $value->deleted_at != '0000-00-00 00:00:00' ? 'deletedColumn' : ''; ?>"><?=$value->data_tag_data_type ?? '';?></td>
@@ -488,6 +488,16 @@ if ($columnJsonText === false) {
 		return regex.test(name);
 	}
 
+	//@Nilesh@15102026## - System columns cannot be used as a parameter column
+	function reservedColumnMessage(name) {
+		var reserved = ["id", "created_at", "updated_at", "deleted_at", "reference_audit_id"];
+		var column = $.trim(name).toLowerCase();
+		if (reserved.indexOf(column) === -1) {
+			return "";
+		}
+		return "Column name " + column + " is a reserved column name.";
+	}
+
 
 	$(document).on("blur", "input[name='data_tag_column[]']", function () {
 		var input = $(this);
@@ -503,6 +513,14 @@ if ($columnJsonText === false) {
 			input.addClass("is-invalid");
             return false;
         }
+		//@Nilesh@15102026## - Show the reserved-column message before the name is saved
+		var reservedMessage = reservedColumnMessage(columnName);
+		if (reservedMessage !== "") {
+			input.closest("td").find(".error-msg").remove();
+			input.after('<span class="error-msg text-danger">' + reservedMessage + '</span>');
+			input.addClass("is-invalid");
+			return false;
+		}
 
 		$.ajax({
 			url: "<?= site_url('admin/data_model/DataModelController/check_column_exists'); ?>",
@@ -543,11 +561,23 @@ if ($columnJsonText === false) {
 			} else if (!regex.test(value)) {
 				isValid = false;
 				$(this).after('<span class="text-danger error-msg">Invalid column name</span>');
+			} else if (reservedColumnMessage(value) !== "") {
+				isValid = false;
+				$(this).after('<span class="text-danger error-msg">' + reservedColumnMessage(value) + '</span>');
 			} else if (seen.includes(value)) {
 				isValid = false;
 				$(this).after('<span class="text-danger error-msg">Duplicate column name not allowed</span>');
 			} else {
 				seen.push(value);
+			}
+		});
+
+		//@Nilesh@15102026## - Length must be a whole number greater than zero
+		$("input[name='data_tag_length[]']").each(function() {
+			var lengthValue = $.trim($(this).val());
+			if (!/^[1-9][0-9]*$/.test(lengthValue)) {
+				isValid = false;
+				$(this).after('<span class="text-danger error-msg">Length must be a positive number.</span>');
 			}
 		});
 
