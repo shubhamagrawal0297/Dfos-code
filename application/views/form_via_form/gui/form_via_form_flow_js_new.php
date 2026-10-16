@@ -550,6 +550,35 @@
             }, 150);
         }
 
+        function isSelectedDiceNode() {
+            var nodeId = getSelectedNodeId();
+            if (!nodeId) {
+                return false;
+            }
+            var nodeEl = document.getElementById('node-' + nodeId);
+            return !!(nodeEl && nodeEl.classList.contains('main_form'));
+        }
+
+        //@kiran@15102026 - block keyboard Delete on the DICE node so the connection popup does not open
+        function bindDiceNodeDeleteGuard() {
+            var drawflowEl = document.getElementById('drawflow');
+            if (!drawflowEl || drawflowEl.getAttribute('data-dice-delete-bound') === '1') {
+                return;
+            }
+            drawflowEl.setAttribute('data-dice-delete-bound', '1');
+
+            drawflowEl.addEventListener('keydown', function(event) {
+                var isDeleteKey = event.key === 'Delete' || (event.key === 'Backspace' && event.metaKey);
+                var target = event.target;
+                var isTyping = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable === true);
+                if (!isDeleteKey || isTyping || !isSelectedDiceNode()) {
+                    return;
+                }
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }, true);
+        }
+
         function bindSecondaryFormNodeDeleteHandler() {
             var drawflowEl = document.getElementById('drawflow');
             if (!drawflowEl || drawflowEl.getAttribute('data-sf-delete-bound') === '1') {
@@ -680,6 +709,7 @@
 
         sanitizeIfBlockNamesInDrawflow(editor.drawflow);
         editor.start();
+        bindDiceNodeDeleteGuard();
         bindSecondaryFormNodeDeleteHandler();
         //end@mitesh@25052026#FlowyChanges
 
