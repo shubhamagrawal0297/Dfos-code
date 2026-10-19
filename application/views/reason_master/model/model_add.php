@@ -35,14 +35,67 @@ $this->load->view("layout/header");
 		cursor: not-allowed;
 	}
 
-	/* Targeting the ID specifically */
-	#sample_2 #rchader {
-		width: 350px !important; /* Adjust as needed */
-		min-width: 350px !important;
+	/* Resource, Model and FG/SAP stay narrow so the form table scrolls less */
+	#sample_2 #rchader,
+	#sample_2 th:nth-child(1),
+	#sample_2 td:nth-child(1) {
+		width: 180px !important;
+		min-width: 170px !important;
+		max-width: 190px !important;
 	}
-	#sample_2 #mdskuth {
-		width: 350px !important; /* Adjust as needed */
-		min-width: 250px !important;
+	#sample_2 #mdskuth,
+	#sample_2 th:nth-child(2),
+	#sample_2 td:nth-child(2),
+	#sample_2 th:nth-child(3),
+	#sample_2 td:nth-child(3) {
+		width: 155px !important;
+		min-width: 145px !important;
+		max-width: 165px !important;
+	}
+	.model-plan-note {
+		margin: 0 0 12px;
+		font-size: 12px;
+		color: #7e8299;
+	}
+	.req-star {
+		color: #f4516c;
+		font-weight: 700;
+		margin-left: 2px;
+	}
+	#sample_2 > thead > tr > th {
+		background: #f8fafc;
+		vertical-align: middle;
+		line-height: 1.35;
+		white-space: normal;
+	}
+	#sample_2 tbody td {
+		vertical-align: top !important;
+		padding: 12px 8px !important;
+	}
+	#sample_2 .form-group {
+		margin-bottom: 0;
+	}
+	#sample_2 .select2-container {
+		width: 100% !important;
+	}
+	#sample_2 label.model-field-error,
+	#sample_2 label.error {
+		color: #f4516c !important;
+		font-size: 11px !important;
+		font-weight: 500;
+		display: block !important;
+		width: 100% !important;
+		max-width: 100%;
+		margin: 4px 0 0 !important;
+		line-height: 1.35;
+		text-align: left;
+		white-space: normal !important;
+		word-break: break-word;
+		position: static !important;
+	}
+	#sample_2 .form-control.error,
+	#sample_2 .select2-selection.model-field-invalid {
+		border-color: #f4516c !important;
 	}
 
 </style>
@@ -63,18 +116,19 @@ $this->load->view("layout/header");
 			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/model_store'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+				<p class="model-plan-note"><span class="req-star">*</span> Required fields</p>
 				<div class="m-portlet__body table-responsive">
 					<table id="sample_2" class="table table-bordered resourceTbl " style="width: 100%;">
 						<thead>
 							<tr>
-								<th id="rchader">Resource</th>
-								<th id="mdskuth">Model/Product/SKU</th>
-								<th id="mdskuth">FG/SAP Code</th>
-								<th id="minCol">Multiplier</th>
-								<th>Active Multiplier</th>
-								<th>Cavity Weight (In Gram)</th>
-								<th>Energy Multiplier</th>
-								<th id="minCol">Ideal Cycle Time(in ml Sec.)1Sec=1000mlSec</th>
+								<th id="rchader">Resource<span class="req-star">*</span></th>
+								<th id="mdskuth">Model/Product/SKU<span class="req-star">*</span></th>
+								<th id="mdskuth">FG/SAP Code<span class="req-star">*</span></th>
+								<th id="minCol">Multiplier<span class="req-star">*</span></th>
+								<th>Active Multiplier<span class="req-star">*</span></th>
+								<th>Cavity Weight (In Gram)<span class="req-star">*</span></th>
+								<th>Energy Multiplier<span class="req-star">*</span></th>
+								<th id="minCol">Ideal Cycle Time(in ml Sec.)1Sec=1000mlSec<span class="req-star">*</span></th>
 								<th id="minCol">UploadImage</th>
 								<th id="minCol" class="text-center">Action</th>
 							</tr>
@@ -82,7 +136,7 @@ $this->load->view("layout/header");
 						<tbody>
 							<tr>
 								<td id="rchader">
-									<select class="form-control m-input m-select2 resource_id" id="" name="resource_id[0][]" multiple required >
+									<select class="form-control m-input m-select2 resource_id" id="" name="resource_id[0][]" multiple required data-msg-required="Please select a resource.">
 										<option value="">Select Resource</option>
 										<?php if (!empty($resource_list)) :
 											$resourceids = !empty($edit_data) && !empty($edit_data->resource_ids) ? explode(",", $edit_data->resource_ids) : array();
@@ -102,26 +156,26 @@ $this->load->view("layout/header");
 								<td id="mdskuth">
 									<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->mould_id : ''); ?>" name="id[]">
 									<div class="form-group">
-										<input type='text' class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->mould_name : ''); ?>" name="mould_name[]" placeholder="Model Name" <?= !empty($edit_data) ? 'readonly' : 'required' ?>  />
+										<input type='text' class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->mould_name : ''); ?>" name="mould_name[]" placeholder="Model Name" <?= !empty($edit_data) ? 'readonly' : 'required' ?> data-msg-required="Please enter model name." />
 									</div>
 								</td>
 								<td id="mdskuth">
-									<input type='text' class="form-control m-input" name="sap_code[]" value="<?= (!empty($edit_data) ? $edit_data->sap_code : ''); ?>" placeholder="FG/SAP Code" <?= !empty($edit_data) ? 'readonly' : 'required' ?> />
+									<input type='text' class="form-control m-input" name="sap_code[]" value="<?= (!empty($edit_data) ? $edit_data->sap_code : ''); ?>" placeholder="FG/SAP Code" <?= !empty($edit_data) ? 'readonly' : 'required' ?> data-msg-required="Please enter FG/SAP code." />
 								</td>
 								<td id="minCol">
-									<input type='number' class="form-control m-input" name="no_of_cavities[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->no_of_cavities : 1); ?>"  placeholder="No. Of Cavities" required />
+									<input type='number' class="form-control m-input" name="no_of_cavities[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->no_of_cavities : 1); ?>"  placeholder="No. Of Cavities" required data-msg-required="Please enter multiplier." data-msg-min="Multiplier must be at least 1." />
 								</td>
 								<td>
-									<input type='number' class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value="<?= (!empty($edit_data) ? $edit_data->active_cavities : ""); ?>" placeholder="No. of Active Cavities" required />
+									<input type='number' class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value="<?= (!empty($edit_data) ? $edit_data->active_cavities : ""); ?>" placeholder="No. of Active Cavities" required data-msg-required="Please enter active multiplier." data-rule-activenotgreater="true" />
 								</td>
 								<td>
-									<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?= (!empty($edit_data) ? $edit_data->cavity_weight : ""); ?>" min="0" placeholder="Cavity Weight (In Gram)" required />
+									<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?= (!empty($edit_data) ? $edit_data->cavity_weight : ""); ?>" min="0" placeholder="Cavity Weight (In Gram)" required data-msg-required="Please enter cavity weight." data-msg-min="Cavity weight cannot be negative." />
 								</td>
 								<td>
-									<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?= (!empty($edit_data) ? $edit_data->energy_multipler : ""); ?>"  min="0"  placeholder="Energy Multiplier" required />
+									<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?= (!empty($edit_data) ? $edit_data->energy_multipler : ""); ?>"  min="0"  placeholder="Energy Multiplier" required data-msg-required="Please enter energy multiplier." data-msg-min="Energy multiplier cannot be negative." />
 								</td>
 								<td id="minCol">
-									<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->ideal_cycle_time : 1); ?>" placeholder="Ideal Cycle Time" required />
+									<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->ideal_cycle_time : 1); ?>" placeholder="Ideal Cycle Time" required data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." />
 								</td>
 								<!-- <td>
 									<input type='number' class="form-control m-input" name="ict_frequency[]" min="0" value="<?= (!empty($edit_data) ? $edit_data->ict_frequency : ""); ?>" placeholder="No. of Active Cavities" required />
@@ -577,8 +631,10 @@ $this->load->view("layout/header");
 	var j = 0;
 	$(".addNewRow").on("click", function() {
 		j++;
-		var rowHtml = '<tr><td style="width:20%;"><select class="form-control m-input m-select2 resource_id" id="" name="resource_id[' + j + '][]" multiple required ><option value="">Select Resource</option><?php if (!empty($resource_list)) : ?><?php foreach ($resource_list as $key => $rrow) : ?><option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option><?php endforeach; ?><?php endif; ?></select><div class="m-checkbox-inline mb-2"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" class="select-all-checkbox"> Select All<span></span></label></div></td><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required /></td><td id="minCol"><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value=""    placeholder="No. of Active Cavities" required /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" placeholder="Energy Multiplier" required /></td><td id="minCol"><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required /></td><td id="minCol"><label for="file-upload" class="file-upload-button" data-text="Choose File"><input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload"></label></td><td id="minCol" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
-		$("#sample_2").append(rowHtml);
+		var rowHtml = '<tr><td><select class="form-control m-input m-select2 resource_id" id="" name="resource_id[' + j + '][]" multiple required data-msg-required="Please select a resource."><option value="">Select Resource</option><?php if (!empty($resource_list)) : ?><?php foreach ($resource_list as $key => $rrow) : ?><option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option><?php endforeach; ?><?php endif; ?></select><div class="m-checkbox-inline mb-2"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" class="select-all-checkbox"> Select All<span></span></label></div></td><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required data-msg-required="Please enter model name." /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required data-msg-required="Please enter FG/SAP code." /></td><td id="minCol"><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required data-msg-required="Please enter multiplier." data-msg-min="Multiplier must be at least 1." /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value=""    placeholder="No. of Active Cavities" required data-msg-required="Please enter active multiplier." data-rule-activenotgreater="true" /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required data-msg-required="Please enter cavity weight." /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" placeholder="Energy Multiplier" required data-msg-required="Please enter energy multiplier." /></td><td id="minCol"><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." /></td><td id="minCol"><label for="file-upload" class="file-upload-button" data-text="Choose File"><input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload"></label></td><td id="minCol" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var $newRow = $(rowHtml);
+		assignModelPlanRowIds($newRow);
+		$("#sample_2").append($newRow);
 		$(".resource_id").select2({
 			placeholder: "Select Resource"
 		});
@@ -700,6 +756,152 @@ $this->load->view("layout/header");
 				$td.find('.select-all-checkbox').prop('checked', true);
 			}
 		});
+	});
+
+	function isActiveMultiplierAllowed(value, element) {
+		var activeValue = Number(value);
+		if (isNaN(activeValue) || activeValue <= 0) {
+			return false;
+		}
+		var multiplierValue = Number($(element).closest("tr").find('input[name="no_of_cavities[]"]').val());
+		if (!isNaN(multiplierValue) && multiplierValue > 0 && activeValue > multiplierValue) {
+			return false;
+		}
+		return true;
+	}
+
+	function activeMultiplierErrorMessage(element) {
+		var activeValue = Number($(element).val());
+		if (isNaN(activeValue) || activeValue <= 0) {
+			return "Active multiplier must be greater than 0.";
+		}
+		var multiplierValue = Number($(element).closest("tr").find('input[name="no_of_cavities[]"]').val());
+		return "Active multiplier cannot be greater than multiplier (" + multiplierValue + ").";
+	}
+
+	function placeModelPlanError(error, element) {
+		error.addClass("model-field-error");
+		if (element.hasClass("resource_id")) {
+			var $select2 = element.next(".select2");
+			if ($select2.length) {
+				error.insertAfter($select2);
+				return;
+			}
+		}
+		error.insertAfter(element);
+	}
+
+	function markModelPlanInvalid(element, errorClass, validClass) {
+		if (element.type === "radio") {
+			this.findByName(element.name).addClass(errorClass).removeClass(validClass);
+		} else {
+			$(element).addClass(errorClass).removeClass(validClass);
+		}
+		if ($(element).hasClass("resource_id")) {
+			$(element).next(".select2").find(".select2-selection").addClass("model-field-invalid");
+		}
+	}
+
+	function markModelPlanValid(element, errorClass, validClass) {
+		if (element.type === "radio") {
+			this.findByName(element.name).removeClass(errorClass).addClass(validClass);
+		} else {
+			$(element).removeClass(errorClass).addClass(validClass);
+		}
+		if ($(element).hasClass("resource_id")) {
+			$(element).next(".select2").find(".select2-selection").removeClass("model-field-invalid");
+		}
+	}
+
+	function shouldRecheckModelField($field) {
+		return $field.hasClass("error") || $.trim($field.val()) !== "";
+	}
+
+	var modelPlanFieldSeq = 0;
+
+	function ensureModelPlanFieldId(element) {
+		if (!element || element.id) {
+			return;
+		}
+		modelPlanFieldSeq += 1;
+		element.id = "model_plan_field_" + modelPlanFieldSeq;
+	}
+
+	function assignModelPlanRowIds($row) {
+		$row.find("input, select, textarea").each(function () {
+			if (this.type === "hidden" || this.type === "file" || this.type === "checkbox") {
+				return;
+			}
+			ensureModelPlanFieldId(this);
+		});
+	}
+
+	function collectModelPlanElements() {
+		var validator = this;
+		var seen = {};
+		return $(this.currentForm)
+			.find("input, select, textarea, [contenteditable]")
+			.not(":submit, :reset, :image, :disabled")
+			.not(this.settings.ignore)
+			.filter(function () {
+				if (!this.name) {
+					return false;
+				}
+				ensureModelPlanFieldId(this);
+				var key = validator.idOrName(this);
+				if (seen[key] || !validator.objectLength($(this).rules())) {
+					return false;
+				}
+				seen[key] = true;
+				return true;
+			});
+	}
+
+	$(document).ready(function () {
+		if (!$.fn.validate) {
+			return;
+		}
+		$.validator.addMethod("activenotgreater", function (value, element) {
+			if (this.optional(element)) {
+				return true;
+			}
+			return isActiveMultiplierAllowed(value, element);
+		}, function (params, element) {
+			return activeMultiplierErrorMessage(element);
+		});
+
+		$("#sample_2 tbody tr").each(function () {
+			assignModelPlanRowIds($(this));
+		});
+
+		var $form = $("#registerForm");
+		var validator = $form.data("validator") || $form.validate();
+		validator.settings.errorPlacement = placeModelPlanError;
+		validator.settings.highlight = markModelPlanInvalid;
+		validator.settings.unhighlight = markModelPlanValid;
+		validator.elements = collectModelPlanElements;
+	});
+
+	$(document).on("input change", 'input[name="active_cavities[]"]', function () {
+		ensureModelPlanFieldId(this);
+		if (shouldRecheckModelField($(this))) {
+			$(this).valid();
+		}
+	});
+
+	$(document).on("input change", 'input[name="no_of_cavities[]"]', function () {
+		var $active = $(this).closest("tr").find('input[name="active_cavities[]"]');
+		ensureModelPlanFieldId($active.get(0));
+		if ($.trim($active.val()) !== "") {
+			$active.valid();
+		}
+	});
+
+	$(document).on("change", ".resource_id", function () {
+		var selected = $(this).val();
+		if ($(this).hasClass("error") || (selected && selected.length)) {
+			$(this).valid();
+		}
 	});
 </script>
 
