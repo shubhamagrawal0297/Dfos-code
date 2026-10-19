@@ -422,15 +422,27 @@ body:has(.flowy-screen-new) .m-header {
 
 .flowy-screen-new .drawflow .drawflow-node .input,
 .flowy-screen-new .drawflow .drawflow-node .output {
-    width: 12px;
-    height: 12px;
-    border: 2px solid #c7d2fe;
-    background: #fff;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #fff;
+    background: var(--flowy-blue);
+    box-shadow: 0 0 0 2px var(--flowy-blue);
+    z-index: 4;
+}
+
+.flowy-screen-new .drawflow .drawflow-node .output {
+    right: 8px;
+}
+
+.flowy-screen-new .drawflow .drawflow-node .input {
+    left: -8px;
+    background: var(--flowy-blue);
 }
 
 .flowy-screen-new .drawflow .drawflow-node .input:hover,
 .flowy-screen-new .drawflow .drawflow-node .output:hover {
-    background: var(--flowy-blue);
+    background: var(--flowy-blue-hover);
+    box-shadow: 0 0 0 2px var(--flowy-blue-hover);
 }
 
 /* Zoom controls */

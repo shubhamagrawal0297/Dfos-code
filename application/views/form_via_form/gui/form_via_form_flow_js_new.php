@@ -1303,7 +1303,7 @@
                     $('form#createFlow').append('<input type="hidden" name="is_hira_checksheet" id="is_hira_checksheet1" value="">');
                     $('form#createFlow').append('<input type="hidden" name="is_schedule_audit_form" id="is_schedule_audit_form1" value="">');
                     $('form#createFlow').append('<input type="hidden" name="nc_types" id="nc_types" value="1">');
-                    editor.addNode('main_form', 0,  1, pos_x, pos_y, 'main_form', {'name':'Main Form'}, main_form );
+                    editor.addNode('main_form', 0,  0, pos_x, pos_y, 'main_form', {'name':'Main Form'}, main_form );
                     lockDicePalette();
             break;
             case 'users':
@@ -1347,7 +1347,7 @@
                         </div>
                     </div>
                 `;
-                editor.addNode('action', 1, 1, pos_x, pos_y, 'action', { "action": 'Action','name':'Action'}, action );
+                editor.addNode('action', 1, 0, pos_x, pos_y, 'action', { "action": 'Action','name':'Action'}, action );
             break;
             case 'approvers':
                 var approverFormMV = document.getElementById("approver_model").innerHTML;
@@ -1360,7 +1360,7 @@
                         ';
                 //$('form#createFlow').append('<input type="hidden" name="selected_approver_id['+n+']" id="selected_approver_id_'+n+'" value="">');
 
-                editor.addNode('approvers', 1, 1, pos_x, pos_y, 'approvers', {'name':'Approvers'}, approvers );
+                editor.addNode('approvers', 1, 0, pos_x, pos_y, 'approvers', {'name':'Approvers'}, approvers );
             break;
             case 'monitorUsers':
                 var alarmMV = document.getElementById("monitor_users_model").innerHTML;
@@ -1385,7 +1385,7 @@
                         </div>\
                     </div>\
                 ';
-                editor.addNode('bulk_uplod', 1, 1, pos_x, pos_y, 'bulk_uplod', { "channel": 'channel_3','name':'Bulk Upload'}, bulk_uplod );
+                editor.addNode('bulk_uplod', 1, 0, pos_x, pos_y, 'bulk_uplod', { "channel": 'channel_3','name':'Bulk Upload'}, bulk_uplod );
             break;
             case 'schedule':
                 var scheduleMV = document.getElementById("scheduleModel").innerHTML;
@@ -1397,7 +1397,7 @@
                         </div>\
                     </div>\
                 ';
-                editor.addNode('schedule', 1, 1, pos_x, pos_y, 'schedule', { "channel": 'channel_3','name':'Schedule'}, schedule );
+                editor.addNode('schedule', 1, 0, pos_x, pos_y, 'schedule', { "channel": 'channel_3','name':'Schedule'}, schedule );
             break;
             case 'sub_form':
                 if (typeof Swal !== 'undefined') {
@@ -1444,7 +1444,7 @@
                         </div>\
                     </div>\
                 ';
-                editor.addNode('sap', 1, 1, pos_x, pos_y, 'sap', { "channel": 'channel_3','name':'SAP'}, sap );
+                editor.addNode('sap', 1, 0, pos_x, pos_y, 'sap', { "channel": 'channel_3','name':'SAP'}, sap );
             break;
             case 'alarm':
                 var alarmMV = document.getElementById("alarmModel").innerHTML;
@@ -1468,7 +1468,7 @@
                         </div>\
                     </div>\
                 ';
-                editor.addNode('machine', 1, 1, pos_x, pos_y, 'machine', { "channel": 'channel_3','name':'Machine'}, machine );
+                editor.addNode('machine', 1, 0, pos_x, pos_y, 'machine', { "channel": 'channel_3','name':'Machine'}, machine );
             break;
             case 'withdraw'://Process-categorization
                 var withdrawMV = document.getElementById("procesCategorisationModel").innerHTML;
@@ -1525,7 +1525,7 @@
                         </div>\
                     </div>\
                 ';
-                editor.addNode('material', 1, 1, pos_x, pos_y, 'material', { "channel": 'channel_3','name':'Material'}, material );
+                editor.addNode('material', 1, 0, pos_x, pos_y, 'material', { "channel": 'channel_3','name':'Material'}, material );
             break;
             case 'method':
                 var methodMV = document.getElementById("methodModel").innerHTML;
@@ -1591,7 +1591,7 @@
                         </div>\
                     </div>\
                 ';
-                editor.addNode('notify', 1, 1, pos_x, pos_y, 'notify', { "channel": 'channel_3','name':'Notify'}, notify );
+                editor.addNode('notify', 1, 0, pos_x, pos_y, 'notify', { "channel": 'channel_3','name':'Notify'}, notify );
             break;
             case 'delayNotify':
                 var dnotifyMV = document.getElementById("dNotifyModel").innerHTML;
@@ -1603,7 +1603,7 @@
                         </div>\
                     </div>\
                 ';
-                editor.addNode('delayNotify', 1, 1, pos_x, pos_y, 'delayNotify', { "channel": 'channel_3','name':'Delay Notify'}, dnotify );
+                editor.addNode('delayNotify', 1, 0, pos_x, pos_y, 'delayNotify', { "channel": 'channel_3','name':'Delay Notify'}, dnotify );
             break;
             case 'escalation':
                 var escalation = `
