@@ -564,7 +564,7 @@ $this->load->view("layout/header");
         color: #ef4444 !important;
         font-size: 12px !important;
         margin-top: 6px !important;
-        display: block !important;
+        display: block;
         font-family: 'Outfit', sans-serif !important;
         font-weight: 500 !important;
     }
@@ -602,7 +602,7 @@ $this->load->view("layout/header");
 								<div class="col-md-12">
 									<div class="form-group">
 										<label>Industry Name</label>
-										<input class="form-control m-input" type="text" placeholder="Industry name" name="industry_name[]" data-current="<?=isset($industry_id) && !empty($edit_data) ? htmlspecialchars($edit_data->industry_name, ENT_QUOTES) : "";?>" value="<?=isset($industry_id) && !empty($edit_data) ? htmlspecialchars($edit_data->industry_name, ENT_QUOTES) : "";?>" required="">
+										<input class="form-control m-input" type="text" placeholder="Industry name" id="industry_name_1" name="industry_name[]" data-current="<?=isset($industry_id) && !empty($edit_data) ? htmlspecialchars($edit_data->industry_name, ENT_QUOTES) : "";?>" value="<?=isset($industry_id) && !empty($edit_data) ? htmlspecialchars($edit_data->industry_name, ENT_QUOTES) : "";?>">
 									</div>
 								</div>
 								
@@ -778,9 +778,13 @@ $this->load->view("layout/header");
             );
         }
     }
+    $existing_industries_json = json_encode($existing_industries, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+    if ($existing_industries_json === false) {
+        $existing_industries_json = '[]';
+    }
     ?>
-    var existingIndustries = <?= json_encode($existing_industries); ?>;
-    var currentIndustryId = '<?= isset($industry_id) ? (string)$industry_id : ""; ?>';
+    var existingIndustries = <?= $existing_industries_json; ?>;
+    var currentIndustryId = <?= json_encode(isset($industry_id) ? (string) $industry_id : ''); ?>;
 
     function isDuplicateIndustry(val, currentId) {
         var norm = $.trim(val).replace(/\s+/g, ' ').toLowerCase();
@@ -798,108 +802,115 @@ $this->load->view("layout/header");
         return false;
     }
 
-    var j = 1;
-    $(".addNewRow").on("click", function (){
-    	j++;
-    	var rowHtml = '<div class="col-md-12"><div class="form-group"><input class="form-control m-input" type="text" placeholder="Industry name" name="industry_name[]" required=""></div></div>';
-    	$(".industryAdd").append(rowHtml);
-    });
-
-    // Real-time clearance of validation error on typing
-    $(document).on("input", 'input[name="industry_name[]"]', function () {
-        var $input = $(this);
-        var val = $.trim($input.val());
-        var $formGroup = $input.closest(".form-group");
-        if (val.length > 0 && !isDuplicateIndustry(val, currentIndustryId)) {
-            $input.removeClass("is-invalid-custom");
-            $formGroup.find(".invalid-feedback-custom").remove();
+    function industryBlankMessage(value) {
+        var raw = value || '';
+        if (raw.length === 0) {
+            return 'Please enter industry name.';
         }
-    });
-
-    // On blur, immediately show error if whitespace only or already exists
-    $(document).on("blur", 'input[name="industry_name[]"]', function () {
-        var $input = $(this);
-        var rawVal = $input.val() || '';
-        var trimmed = $.trim(rawVal);
-        var $formGroup = $input.closest(".form-group");
-        if (rawVal.length > 0 && trimmed.length === 0) {
-            $input.addClass("is-invalid-custom");
-            $formGroup.find(".invalid-feedback-custom").remove();
-            $formGroup.append('<div class="invalid-feedback-custom">Industry name cannot be whitespace only.</div>');
-        } else if (trimmed.length > 0 && isDuplicateIndustry(trimmed, currentIndustryId)) {
-            $input.addClass("is-invalid-custom");
-            $formGroup.find(".invalid-feedback-custom").remove();
-            $formGroup.append('<div class="invalid-feedback-custom">This industry name already exists.</div>');
+        if ($.trim(raw).length === 0) {
+            return 'Industry name cannot be blank or whitespace only.';
         }
+        return '';
+    }
+
+    function earlierIndustryDuplicate(element, norm) {
+        var found = false;
+        $('#industryForm input[name="industry_name[]"]').each(function () {
+            if (this === element) {
+                return false;
+            }
+            var other = $.trim(this.value || '').replace(/\s+/g, ' ').toLowerCase();
+            if (other !== '' && other === norm) {
+                found = true;
+                return false;
+            }
+        });
+        return found;
+    }
+
+    function industryDuplicateMessage(value, element) {
+        var trimmed = $.trim(value || '').replace(/\s+/g, ' ');
+        if (trimmed === '') {
+            return '';
+        }
+        if (isDuplicateIndustry(trimmed, currentIndustryId)) {
+            return 'This industry name already exists.';
+        }
+        if (earlierIndustryDuplicate(element, trimmed.toLowerCase())) {
+            return 'Duplicate industry name entered.';
+        }
+        return '';
+    }
+
+    var industryRowIndex = 1;
+    $(".addNewRow").on("click", function () {
+        industryRowIndex++;
+        var rowHtml = '<div class="col-md-12"><div class="form-group"><input class="form-control m-input" type="text" placeholder="Industry name" id="industry_name_' + industryRowIndex + '" name="industry_name[]"></div></div>';
+        $(".industryAdd").append(rowHtml);
     });
 
-    // Form submit validation for Industry Name inputs
-    $("#industryForm").on("submit", function (e) {
-        var isValid = true;
-        var $firstInvalid = null;
-        var seenNames = {};
+    // @Nilesh@13102026 - jquery validation blocks duplicate and blank industry names before submit
+    $(function () {
+        var $form = $('#industryForm');
+        if (!$form.length || typeof $.fn.validate !== 'function') {
+            return;
+        }
 
-        $(this).find('input[name="industry_name[]"]').each(function () {
-            var $input = $(this);
-            var rawVal = $input.val() || '';
-            var trimmed = $.trim(rawVal);
-            var norm = trimmed.replace(/\s+/g, ' ').toLowerCase();
-            var $formGroup = $input.closest(".form-group");
+        $.validator.addMethod('industryNameRequired', function (value) {
+            return industryBlankMessage(value) === '';
+        }, function (params, element) {
+            return industryBlankMessage(element.value);
+        });
 
-            $formGroup.find(".invalid-feedback-custom").remove();
-            $input.removeClass("is-invalid-custom");
+        $.validator.addMethod('uniqueIndustryName', function (value, element) {
+            return industryDuplicateMessage(value, element) === '';
+        }, function (params, element) {
+            return industryDuplicateMessage(element.value, element) || 'This industry name already exists.';
+        });
 
-            if (rawVal.length === 0) {
-                isValid = false;
-                $input.addClass("is-invalid-custom");
-                $formGroup.append('<div class="invalid-feedback-custom">Please enter industry name.</div>');
-                if (!$firstInvalid) {
-                    $firstInvalid = $input;
+        var validator = $form.validate({
+            rules: {
+                'industry_name[]': {
+                    industryNameRequired: true,
+                    uniqueIndustryName: true
                 }
-            } else if (trimmed.length === 0) {
-                isValid = false;
-                $input.addClass("is-invalid-custom");
-                $formGroup.append('<div class="invalid-feedback-custom">Industry name cannot be whitespace only.</div>');
-                if (!$firstInvalid) {
-                    $firstInvalid = $input;
+            },
+            errorClass: 'invalid-feedback-custom',
+            errorElement: 'div',
+            highlight: function (element) {
+                $(element).addClass('is-invalid-custom');
+            },
+            unhighlight: function (element) {
+                $(element).removeClass('is-invalid-custom');
+            },
+            errorPlacement: function (error, element) {
+                error.insertAfter(element);
+            },
+            submitHandler: function (form) {
+                $(form).find('input[name="industry_name[]"]').each(function () {
+                    this.value = $.trim(this.value);
+                });
+                if (typeof window.getCsrfHash === 'function') {
+                    var hash = window.getCsrfHash();
+                    var csrfName = <?= json_encode($this->security->get_csrf_token_name()); ?>;
+                    var $csrf = $(form).find('input[name="' + csrfName + '"]');
+                    if ($csrf.length) {
+                        $csrf.val(hash);
+                    }
                 }
-            } else if (isDuplicateIndustry(trimmed, currentIndustryId)) {
-                isValid = false;
-                $input.addClass("is-invalid-custom");
-                $formGroup.append('<div class="invalid-feedback-custom">This industry name already exists.</div>');
-                if (!$firstInvalid) {
-                    $firstInvalid = $input;
-                }
-            } else if (seenNames[norm]) {
-                isValid = false;
-                $input.addClass("is-invalid-custom");
-                $formGroup.append('<div class="invalid-feedback-custom">Duplicate industry name entered.</div>');
-                if (!$firstInvalid) {
-                    $firstInvalid = $input;
-                }
-            } else {
-                seenNames[norm] = true;
-                // Trim value before submission
-                $input.val(trimmed);
+                form.submit();
             }
         });
 
-        if (!isValid) {
-            e.preventDefault();
-            e.stopPropagation();
-            if ($firstInvalid) {
-                $firstInvalid.focus();
+        validator.checkForm = function () {
+            this.prepareForm();
+            var elements = $(this.currentForm).find('input[name="industry_name[]"]:enabled');
+            this.currentElements = elements;
+            for (var i = 0; i < elements.length; i++) {
+                this.check(elements[i]);
             }
-            return false;
-        }
-
-        if (typeof window.getCsrfHash === 'function') {
-            var hash = window.getCsrfHash();
-            var $csrf = $(this).find('input[name="csrf_token"], input[name="<?= $this->security->get_csrf_token_name(); ?>"]');
-            if ($csrf.length) {
-                $csrf.val(hash);
-            }
-        }
+            return this.valid();
+        };
     });
 </script>
 

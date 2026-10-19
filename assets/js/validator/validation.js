@@ -632,14 +632,61 @@
 		        },
 			});
 
+			//@Nilesh@15102026## - Domain must include a dot and a real ending, so abc@xyz is rejected
+			$.validator.addMethod("completeEmail", function(value, element) {
+				if (this.optional(element)) {
+					return true;
+				}
+				return /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test($.trim(value));
+			}, "Enter a valid email.");
+
+			//@Nilesh@15102026## - Joining date must be a real DD/MM/YYYY that is not in the future
+			$.validator.addMethod("joiningDate", function(value, element) {
+				if (this.optional(element)) {
+					return true;
+				}
+				var match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec($.trim(value));
+				if (!match) {
+					return false;
+				}
+				var day = parseInt(match[1], 10);
+				var month = parseInt(match[2], 10);
+				var year = parseInt(match[3], 10);
+				var picked = new Date(year, month - 1, day);
+				if (picked.getFullYear() !== year || picked.getMonth() !== month - 1 || picked.getDate() !== day) {
+					return false;
+				}
+				var today = new Date();
+				today.setHours(0, 0, 0, 0);
+				picked.setHours(0, 0, 0, 0);
+				return picked.getTime() <= today.getTime();
+			}, "Enter a valid date of joining.");
+
+			//@Nilesh@15102026## - Landline is optional, but a value must be digits only
+			$.validator.addMethod("landlineDigits", function(value, element) {
+				if (this.optional(element)) {
+					return true;
+				}
+				return /^[0-9]+$/.test($.trim(value));
+			}, "Enter a valid landline number.");
+
 			$("#userInsertNew").validate({
 				rules:{
 					firstname: {
-						required: true
+						required: true,
+						//@Nilesh@15102026## - Spaces alone are not a first name
+						normalizer: function(value) {
+							return $.trim(value);
+						}
 					},
 	                email: {
 						required: true,
-						email:true
+						email: true,
+						//@Nilesh@15102026## - Reject incomplete addresses such as abc@xyz
+						completeEmail: true,
+						normalizer: function(value) {
+							return $.trim(value);
+						}
 					},
 					password: {
 						required: true
@@ -647,7 +694,22 @@
 					employee_id: {
 			            required: true,
 			            noSpecialChars: true
-			        }
+			        },
+					//@Nilesh@15102026## - Still checked when the input type is changed away from number
+					land_line_no1: {
+						landlineDigits: true,
+						maxlength: 12,
+						normalizer: function(value) {
+							return $.trim(value);
+						}
+					},
+					//@Nilesh@15102026## - Optional; a filled joining date must be today or earlier
+					date_of_joining: {
+						joiningDate: true,
+						normalizer: function(value) {
+							return $.trim(value);
+						}
+					}
 				},
 				messages: {
 					firstname: {
@@ -655,13 +717,21 @@
 					},
 					email: {
 						required: "Email is required.",
-						email: "Please enter a valid email."
+						email: "Enter a valid email.",
+						completeEmail: "Enter a valid email."
 					},
 					password: {
 						required: "Temporary password is required."
 					},
 					employee_id: {
 						required: "Employee ID is required."
+					},
+					land_line_no1: {
+						landlineDigits: "Enter a valid landline number.",
+						maxlength: "Land Line Number should not be greater than 12 digits."
+					},
+					date_of_joining: {
+						joiningDate: "Enter a valid date of joining."
 					}
 				},
 				errorPlacement: function (error, element) {

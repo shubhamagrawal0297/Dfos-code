@@ -860,6 +860,29 @@ class SiteFunction extends CI_Model
         }
     }
 
+    /**
+     * Keep open-url and social login as login method 1.
+     * A follow-up API call has no browser session, so reuse the login method already on this request.
+     */
+    private function resolveOutboundLoginMethod($url)
+    {
+        $isSocialLogin = $this->session->userdata('is_sociallogin');
+        //@kiran@03082026#is_open_url - Check if the URL contains is_open_url=1 and set the is_sociallogin to 1 to bypass is_new_password related checkw thewholetruth client
+        if (strpos((string) $url, 'is_open_url=1') !== false) {
+            $isSocialLogin = 1;
+        }
+        if ($isSocialLogin) {
+            return '1';
+        }
+
+        $incomingLoginMethod = getHeaderDataByName('login_method');
+        if ($incomingLoginMethod !== null && $incomingLoginMethod !== '') {
+            return (string) $incomingLoginMethod;
+        }
+
+        return '0';
+    }
+
     //added
     public function validateHeaderTokenGenerateForReact($token, $user_id)
     {
@@ -1217,12 +1240,7 @@ class SiteFunction extends CI_Model
     {
         $curl = curl_init();
 
-        $is_sociallogin = $this->session->userdata('is_sociallogin');//@kiran@08052025
-
-        //@kiran@03082026#is_open_url - Check if the URL contains is_open_url=1 and set the is_sociallogin to 1 to bypass is_new_password related checkw thewholetruth client
-        if (strpos($url, 'is_open_url=1') !== false) {
-            $is_sociallogin = 1;
-        }
+        $loginMethod = $this->resolveOutboundLoginMethod($url);
 
         //@kiran@29012026#headernamechangephpfpm
         $curlHeader = [
@@ -1230,7 +1248,7 @@ class SiteFunction extends CI_Model
             'Content-Type: multipart/form-data',
             'X-Platform-Type: 1',  // 1 indicates web platform
             'X-Api-Version: 7',    // Required for external API validation
-            'X-Login-Method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
+            'X-Login-Method: ' . $loginMethod  // 1 for social login, 0 for regular #socialloginenable
         ];
 
         if ($header && isset($header['filter_json'])) {

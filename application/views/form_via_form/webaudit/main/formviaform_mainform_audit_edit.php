@@ -930,6 +930,72 @@
 <?php
 //@mitesh@24022026#NotAuditedButton
 $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fields:false;
+
+if (!function_exists('editAuditMatchedOptionId')) {
+    function editAuditMatchedOptionId($fieldOptions, $savedOptionId)
+    {
+        $savedOptionId = trim((string) $savedOptionId);
+        if ($savedOptionId === '' || $savedOptionId === '0' || !is_array($fieldOptions)) {
+            return '';
+        }
+        $savedIds = array_map('trim', explode(',', $savedOptionId));
+        foreach ($fieldOptions as $option) {
+            if (!is_object($option)) {
+                continue;
+            }
+            $optionId = isset($option->fvf_main_field_option_id) ? (string) $option->fvf_main_field_option_id : '';
+            if ($optionId !== '' && in_array($optionId, $savedIds, true)) {
+                return $optionId;
+            }
+        }
+        return '';
+    }
+}
+
+if (!function_exists('editAuditOptionLabel')) {
+    function editAuditOptionLabel($optionMeta, $optionName, $index)
+    {
+        if (is_array($optionMeta) && isset($optionMeta['label']) && $optionMeta['label'] !== '') {
+            return $optionMeta['label'];
+        }
+        return (string) $optionName . str_repeat("\xE2\x80\x8B", (int) $index);
+    }
+}
+
+if (!function_exists('editAuditSelectOptionMeta')) {
+    function editAuditSelectOptionMeta($fieldOptions, $auditData)
+    {
+        if (is_object($fieldOptions)) {
+            $fieldOptions = (array) $fieldOptions;
+        }
+        if (!is_array($fieldOptions)) {
+            return array();
+        }
+        $savedOptionId = isset($auditData->fvf_main_field_option_id) ? $auditData->fvf_main_field_option_id : '';
+        $matchedId = editAuditMatchedOptionId($fieldOptions, $savedOptionId);
+        $savedAnswer = isset($auditData->answer) ? (string) $auditData->answer : '';
+        $nameMatched = false;
+        $meta = array();
+        foreach ($fieldOptions as $index => $option) {
+            $optionId = (is_object($option) && isset($option->fvf_main_field_option_id)) ? (string) $option->fvf_main_field_option_id : '';
+            $optionName = (is_object($option) && isset($option->fvf_main_field_option_name)) ? (string) $option->fvf_main_field_option_name : '';
+            $selected = '';
+            if ($matchedId !== '') {
+                $selected = ($optionId === $matchedId) ? 'selected' : '';
+            } elseif (!$nameMatched && $optionName === $savedAnswer) {
+                $selected = 'selected';
+                $nameMatched = true;
+            }
+            $meta[$index] = array(
+                'value' => $optionId !== '' ? $optionId : $optionName,
+                'answer_name' => $optionName,
+                'label' => $optionName . str_repeat("\xE2\x80\x8B", (int) $index),
+                'selected' => $selected,
+            );
+        }
+        return $meta;
+    }
+}
 ?>
 <div class="edit_view">
     <div class="detail_view">
@@ -1307,9 +1373,11 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         class="form-control m_datetimepicker_time" data-future-time-allowed="<?= $audit_data->is_future_time; ?>" required readonly>
                 <?php } ?>
 
-                <?php if ($audit_data->fvf_main_field_type == "Dropdown") { ?>
+                <?php if ($audit_data->fvf_main_field_type == "Dropdown") {
+                    $editOptionMeta = editAuditSelectOptionMeta($audit_data->field_options, $audit_data);
+                ?>
                     <select
-                        class="form-control DynamicSelect dropdownTypeAnswers"
+                        class="form-control DynamicSelect dropdownTypeAnswers edit-option-select"
                         data-section-id="<?= $fvf_section_id; ?>"
                         name="answer"
                         required
@@ -1320,12 +1388,13 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                         <option value="">--- Select Value ---</option>
                         <?php
                         foreach ($audit_data->field_options as $key_op => $value_op) {
-                            $selected = $value_op->fvf_main_field_option_name == $audit_data->answer ? 'selected' : '';
+                            $optionMeta = isset($editOptionMeta[$key_op]) ? $editOptionMeta[$key_op] : array('value' => $value_op->fvf_main_field_option_name, 'answer_name' => $value_op->fvf_main_field_option_name, 'selected' => '');
                         ?>
                             <option
                                 data-is-parent-question="<?= $value_op->is_parent_question ?>"
                                 data-optionid='<?= $value_op->fvf_main_field_option_id ?>'
-                                value="<?= $value_op->fvf_main_field_option_name; ?>"
+                                value="<?= htmlspecialchars($optionMeta['value'], ENT_QUOTES, 'UTF-8'); ?>"
+                                data-answer-name="<?= htmlspecialchars($optionMeta['answer_name'], ENT_QUOTES, 'UTF-8'); ?>"
                                 data-remark-required="<?= isset($value_op->is_option_remark_required) ? (int) $value_op->is_option_remark_required : 0; ?>"
                                 data-attachment-required="<?= isset($value_op->is_option_attachment_required) ? (int) $value_op->is_option_attachment_required : 0; //@mitesh@11082026#AttachmentAtOptionLevel ?>"
                                 jsonobject='<?= json_encode($value_op); ?>'
@@ -1333,8 +1402,8 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                                 data-color-flag="<?= $value_op->is_color_flag; ?>"
                                 data-enable-color="<?= $value_op->enable_color_code_flag; ?>"
                                 optionid="<?= $value_op->fvf_main_field_option_id; ?>"
-                                <?= $selected ?>>
-                                <?= $value_op->fvf_main_field_option_name; ?>
+                                <?= $optionMeta['selected'] ?>>
+                                <?= htmlspecialchars(editAuditOptionLabel($optionMeta, $value_op->fvf_main_field_option_name, $key_op), ENT_QUOTES, 'UTF-8'); ?>
                             </option>
                         <?php
                         }
@@ -1344,18 +1413,22 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                 }
                 ?>
 
-                <?php if ($audit_data->fvf_main_field_type == "Resource") { ?>
+                <?php if ($audit_data->fvf_main_field_type == "Resource") {
+                    $editOptionMeta = editAuditSelectOptionMeta($audit_data->field_options, $audit_data);
+                ?>
                     <div id="questiondiv_<?= $audit_data->fvf_main_ans_id ?>">
-                        <select class="form-control DynamicSelect" id="questiondivSelectResource" name="answer"
+                        <select class="form-control DynamicSelect edit-option-select" id="questiondivSelectResource" name="answer"
                             onchange="getOptionId(this,'selected','idname')" required>
                             <option value="">--- Select Resource ---</option>
                             <?php
                             foreach ($audit_data->field_options as $key_op => $value_op) {
+                                $optionMeta = isset($editOptionMeta[$key_op]) ? $editOptionMeta[$key_op] : array('value' => $value_op->fvf_main_field_option_name, 'answer_name' => $value_op->fvf_main_field_option_name, 'selected' => '');
                             ?>
-                                <option value="<?= $value_op->fvf_main_field_option_name; ?>"
-                                    <?php echo ($value_op->fvf_main_field_option_name == $audit_data->answer) ?  ' selected="selected"' : "";  ?>
+                                <option value="<?= htmlspecialchars($optionMeta['value'], ENT_QUOTES, 'UTF-8'); ?>"
+                                    data-answer-name="<?= htmlspecialchars($optionMeta['answer_name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                    <?= $optionMeta['selected'] ?>
                                     idname="<?= $value_op->fvf_main_field_option_id; ?>">
-                                    <?= $value_op->fvf_main_field_option_name; ?></option>
+                                    <?= htmlspecialchars(editAuditOptionLabel($optionMeta, $value_op->fvf_main_field_option_name, $key_op), ENT_QUOTES, 'UTF-8'); ?></option>
                             <?php
                             }
                             ?>
@@ -1363,51 +1436,63 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                     </div>
                 <?php } ?>
 
-                <?php if ($audit_data->fvf_main_field_type == "User") { ?>
-                    <select class="form-control DynamicSelect" name="answer"
+                <?php if ($audit_data->fvf_main_field_type == "User") {
+                    $editOptionMeta = editAuditSelectOptionMeta($audit_data->field_options, $audit_data);
+                ?>
+                    <select class="form-control DynamicSelect edit-option-select" name="answer"
                         onchange="getOptionId(this,'selected','idname')" required>
                         <option value="">--- Select Resource ---</option>
                         <?php
                         foreach ($audit_data->field_options as $key_op => $value_op) {
+                            $optionMeta = isset($editOptionMeta[$key_op]) ? $editOptionMeta[$key_op] : array('value' => $value_op->fvf_main_field_option_name, 'answer_name' => $value_op->fvf_main_field_option_name, 'selected' => '');
                         ?>
-                            <option value="<?= $value_op->fvf_main_field_option_name; ?>"
-                                <?php echo ($value_op->fvf_main_field_option_name == $audit_data->answer) ?  ' selected="selected"' : "";  ?>
+                            <option value="<?= htmlspecialchars($optionMeta['value'], ENT_QUOTES, 'UTF-8'); ?>"
+                                data-answer-name="<?= htmlspecialchars($optionMeta['answer_name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                <?= $optionMeta['selected'] ?>
                                 idname="<?= $value_op->fvf_main_field_option_id; ?>">
-                                <?= $value_op->fvf_main_field_option_name; ?></option>
+                                <?= htmlspecialchars(editAuditOptionLabel($optionMeta, $value_op->fvf_main_field_option_name, $key_op), ENT_QUOTES, 'UTF-8'); ?></option>
                         <?php
                         }
                         ?>
                     </select>
                 <?php } ?>
 
-                <?php if ($audit_data->fvf_main_field_type == "Linked") { ?>
-                    <select class="form-control DynamicSelect" name="answer"
+                <?php if ($audit_data->fvf_main_field_type == "Linked") {
+                    $editOptionMeta = editAuditSelectOptionMeta($audit_data->field_options, $audit_data);
+                ?>
+                    <select class="form-control DynamicSelect edit-option-select" name="answer"
                         onchange="getOptionId(this,'selected','idname')" required>
                         <option value="">--- Select Resource ---</option>
                         <?php
                         foreach ($audit_data->field_options as $key_op => $value_op) {
+                            $optionMeta = isset($editOptionMeta[$key_op]) ? $editOptionMeta[$key_op] : array('value' => $value_op->fvf_main_field_option_name, 'answer_name' => $value_op->fvf_main_field_option_name, 'selected' => '');
                         ?>
-                            <option value="<?= $value_op->fvf_main_field_option_name; ?>"
-                                <?php echo ($value_op->fvf_main_field_option_name == $audit_data->answer) ?  ' selected="selected"' : "";  ?>
+                            <option value="<?= htmlspecialchars($optionMeta['value'], ENT_QUOTES, 'UTF-8'); ?>"
+                                data-answer-name="<?= htmlspecialchars($optionMeta['answer_name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                <?= $optionMeta['selected'] ?>
                                 idname="<?= $value_op->fvf_main_field_option_id; ?>">
-                                <?= $value_op->fvf_main_field_option_name; ?></option>
+                                <?= htmlspecialchars(editAuditOptionLabel($optionMeta, $value_op->fvf_main_field_option_name, $key_op), ENT_QUOTES, 'UTF-8'); ?></option>
                         <?php
                         }
                         ?>
                     </select>
                 <?php } ?>
 
-                <?php if ($audit_data->fvf_main_field_type == "Material") { ?>
-                    <select class="form-control DynamicSelect" name="answer" id="materialDrpId"
+                <?php if ($audit_data->fvf_main_field_type == "Material") {
+                    $editOptionMeta = editAuditSelectOptionMeta($audit_data->field_options, $audit_data);
+                ?>
+                    <select class="form-control DynamicSelect edit-option-select" name="answer" id="materialDrpId"
                         onchange="materialSelected(this,'Main','<?= $audit_data->fvf_main_field_id; ?>')" required>
                         <option value="">--- Select Material ---</option>
                         <?php
                         foreach ($audit_data->field_options as $key_op => $value_op) {
+                            $optionMeta = isset($editOptionMeta[$key_op]) ? $editOptionMeta[$key_op] : array('value' => $value_op->fvf_main_field_option_name, 'answer_name' => $value_op->fvf_main_field_option_name, 'selected' => '');
                         ?>
-                            <option value="<?= $value_op->fvf_main_field_option_name; ?>"
-                                <?php echo ($value_op->fvf_main_field_option_name == $audit_data->answer) ?  ' selected="selected"' : "";  ?>
+                            <option value="<?= htmlspecialchars($optionMeta['value'], ENT_QUOTES, 'UTF-8'); ?>"
+                                data-answer-name="<?= htmlspecialchars($optionMeta['answer_name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                <?= $optionMeta['selected'] ?>
                                 data-id="<?= $value_op->fvf_main_field_option_id; ?>">
-                                <?= $value_op->fvf_main_field_option_name; ?></option>
+                                <?= htmlspecialchars(editAuditOptionLabel($optionMeta, $value_op->fvf_main_field_option_name, $key_op), ENT_QUOTES, 'UTF-8'); ?></option>
                         <?php
                         }
                         ?>
@@ -1583,17 +1668,21 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                     </div>
                 <?php } ?>
 
-                <?php if ($audit_data->fvf_main_field_type == "Shift") { ?>
-                    <select class="form-control DynamicSelect" name="answer"
+                <?php if ($audit_data->fvf_main_field_type == "Shift") {
+                    $editOptionMeta = editAuditSelectOptionMeta($audit_data->field_options, $audit_data);
+                ?>
+                    <select class="form-control DynamicSelect edit-option-select" name="answer"
                         onchange="getOptionId(this,'selected','idname')" required>
                         <option value="">--- Select Shift ---</option>
                         <?php
                         foreach ($audit_data->field_options as $key_op => $value_op) {
+                            $optionMeta = isset($editOptionMeta[$key_op]) ? $editOptionMeta[$key_op] : array('value' => $value_op->fvf_main_field_option_name, 'answer_name' => $value_op->fvf_main_field_option_name, 'selected' => '');
                         ?>
-                            <option value="<?= $value_op->fvf_main_field_option_name; ?>"
-                                <?php echo ($value_op->fvf_main_field_option_name == $audit_data->answer) ?  ' selected="selected"' : "";  ?>
+                            <option value="<?= htmlspecialchars($optionMeta['value'], ENT_QUOTES, 'UTF-8'); ?>"
+                                data-answer-name="<?= htmlspecialchars($optionMeta['answer_name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                <?= $optionMeta['selected'] ?>
                                 idname="<?= $value_op->fvf_main_field_option_id; ?>">
-                                <?= $value_op->fvf_main_field_option_name; ?></option>
+                                <?= htmlspecialchars(editAuditOptionLabel($optionMeta, $value_op->fvf_main_field_option_name, $key_op), ENT_QUOTES, 'UTF-8'); ?></option>
                         <?php
                         }
                         ?>
@@ -2034,6 +2123,113 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
         }, 0);
     });
 
+    var editSelectClickedOption = null;
+
+    function isPositiveEditOptionId(value) {
+        var idText = value == null ? '' : String(value);
+        return /^\d+$/.test(idText) && idText !== '0';
+    }
+
+    function editOptionValueUsesChosenId() {
+        return currentQnAnswerType === 'User' || currentQnAnswerType === 'Resource' || currentQnAnswerType === 'Linked' || currentQnAnswerType === 'Shift' || currentQnAnswerType === 'Material';
+    }
+
+    function readPositiveOptionId($option) {
+        if (!$option || !$option.length) {
+            return '';
+        }
+        var attrNames = ['idname', 'optionid', 'data-optionid', 'data-id'];
+        var index;
+        for (index = 0; index < attrNames.length; index++) {
+            var attrValue = $option.attr(attrNames[index]);
+            if (isPositiveEditOptionId(attrValue)) {
+                return String(attrValue);
+            }
+        }
+        if (isPositiveEditOptionId($option.val())) {
+            return String($option.val());
+        }
+        return '';
+    }
+
+    function writeEditOptionIdentity(optionId) {
+        if (!isPositiveEditOptionId(optionId)) {
+            return;
+        }
+        $('#submitQuestionForm #fvf_main_field_option_id').val(String(optionId));
+        if (editOptionValueUsesChosenId()) {
+            $('#submitQuestionForm #fvf_main_field_option_value').val(String(optionId));
+        }
+    }
+
+    function selectedEditOptionId($selected) {
+        var positiveId = readPositiveOptionId($selected);
+        if (positiveId !== '') {
+            return positiveId;
+        }
+        var attrNames = ['optionid', 'idname', 'data-optionid', 'data-id'];
+        var index;
+        for (index = 0; index < attrNames.length; index++) {
+            var attrValue = $selected.attr(attrNames[index]);
+            if (attrValue !== undefined && attrValue !== '') {
+                return attrValue;
+            }
+        }
+        return '';
+    }
+
+    $(document).off('select2:selecting.editOptionIdentity', '#submitQuestionForm select.edit-option-select')
+        .on('select2:selecting.editOptionIdentity', '#submitQuestionForm select.edit-option-select', function (e) {
+            var args = e.params && e.params.args;
+            var data = args && args.data;
+            editSelectClickedOption = data && data.element ? data.element : null;
+        });
+
+    $(document).off('select2:select.editOptionIdentity', '#submitQuestionForm select.edit-option-select')
+        .on('select2:select.editOptionIdentity', '#submitQuestionForm select.edit-option-select', function (e) {
+            var data = e.params && e.params.data;
+            var optionEl = data && data.element ? data.element : editSelectClickedOption;
+            if (optionEl) {
+                writeEditOptionIdentity(readPositiveOptionId($(optionEl)));
+            }
+        });
+
+    function readEditSelectAnswer($input) {
+        if ($input.is('select')) {
+            var answerName = $input.find('option:selected').attr('data-answer-name');
+            if (answerName !== undefined) {
+                return answerName;
+            }
+        }
+        return $input.val();
+    }
+
+    //@mitesh@16102026#DuplicateOptionEdit - post the option label, store the chosen option id
+    function applyEditOptionAnswerFields() {
+        $('#submitQuestionForm select.edit-option-select').each(function () {
+            var $select = $(this);
+            if (!$select.attr('name')) {
+                return;
+            }
+            var $selected = $select.find('option:selected');
+            var answerName = $selected.attr('data-answer-name');
+            if (answerName === undefined) {
+                return;
+            }
+            var optionId = selectedEditOptionId($selected);
+            if (isPositiveEditOptionId(optionId)) {
+                writeEditOptionIdentity(optionId);
+            }
+            $('<input>', {
+                type: 'hidden',
+                name: 'answer',
+                'class': 'edit-option-answer-name',
+                value: answerName
+            }).insertAfter($select);
+            $select.removeAttr('name');
+        });
+    }
+
     //@shraddha@24052024- custom form validation
     $("#submitQuestionForm").submit(function(event) {
         console.log("IN");
@@ -2120,6 +2316,7 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
                 return false;
             }
         }
+        applyEditOptionAnswerFields();
         // return false;
     }); //end
 
@@ -2333,6 +2530,9 @@ $mainFormFields = isset($audit_data->main_form_fields)?$audit_data->main_form_fi
 
     //@mitesh@23042025#DateAndSliderInAuditEdit
     function bindSliderJs() {
+        if (typeof $.fn.slider !== 'function') {
+            return;
+        }
         //Loop of each slider to get its min max and step value and bind individually
         $(".ex5").each(function() {
             var sliderInput = $(this);
@@ -3482,7 +3682,7 @@ if ($audit_data->is_nc_marked){
                 let checkedRadio = $('input[name="' + radioName + '"]:checked');
                 answerValue = checkedRadio.val();
             } else {
-                answerValue = firstInput.val();
+                answerValue = readEditSelectAnswer(firstInput);
             }
         }
         return answerValue;
@@ -4099,6 +4299,16 @@ if ($audit_data->is_nc_marked){
                 return $(this).attr('radiovalue');
             }).get().join(',');
 
+        }
+        if (type == 'selected' && editOptionValueUsesChosenId()) {
+            var $clickedOption = editSelectClickedOption ? $(editSelectClickedOption) : $();
+            editSelectClickedOption = null;
+            var chosenId = readPositiveOptionId($clickedOption);
+            if (!chosenId) {
+                chosenId = readPositiveOptionId($(thiselement).find('option:selected'));
+            }
+            writeEditOptionIdentity(chosenId);
+            return;
         }
         $('#fvf_main_field_option_id').val(selected_option_id);
         $('#fvf_main_field_option_value').val(selected_radiovalue);

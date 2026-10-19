@@ -14,10 +14,9 @@ require APPPATH . '/libraries/REST_Controller.php';
  */
 class FormRejectedCopyCloneController extends REST_Controller
 {
-    private const CLONE_TYPE = 'create_a_copy';
+    /** Same values posted by the workflow screen clone modal. */
+    private const CLONE_TYPE = 'create_new_type_version';
     private const SELECT_TYPE = 'without_question';
-    /** Draft, same code as the workflow list. */
-    private const DRAFT_WORKFLOW_STATUS = 3;
 
     public function __construct()
     {
@@ -63,12 +62,12 @@ class FormRejectedCopyCloneController extends REST_Controller
             return;
         }
 
-        $alreadyClonedId = $this->existingCloneId($form->clonned_from_rejected_form);
-        if ($alreadyClonedId > 0) {
+        $storedCloneId = $this->existingCloneId($form->clonned_from_rejected_form);
+        if ($storedCloneId > 0 && $this->rejectedCloneIsActive($storedCloneId)) {
             $this->response([
                 'status' => 'error',
                 'message' => 'This form has already been cloned and cannot be cloned again.',
-                'cloned_form_id' => $alreadyClonedId,
+                'cloned_form_id' => $storedCloneId,
             ], 409);
             return;
         }
@@ -94,11 +93,6 @@ class FormRejectedCopyCloneController extends REST_Controller
                 'company_id' => (int) $form->company_id,
                 'user_role' => (int) $user->user_role,
                 'session_module_id' => (int) $form->module_id,
-                'form_overrides' => [
-                    'workflow_approve_status' => self::DRAFT_WORKFLOW_STATUS,
-                    'assigned_users' => $form->assigned_users,
-                    'fvf_nc_users' => $form->fvf_nc_users,
-                ],
             ]);
 
             if ($this->db->trans_status() === false || empty($result['success'])) {
@@ -109,7 +103,7 @@ class FormRejectedCopyCloneController extends REST_Controller
             }
 
             $newFormId = (int) $result['new_form_id'];
-            if (!$this->markSourceCloned((int) $form->fvf_main_form_id, $newFormId)) {
+            if (!$this->markSourceCloned((int) $form->fvf_main_form_id, $newFormId, $storedCloneId)) {
                 $this->db->trans_rollback();
                 $this->respondError('This form has already been cloned and cannot be cloned again.', 409);
                 return;
@@ -212,15 +206,30 @@ class FormRejectedCopyCloneController extends REST_Controller
         return (int) $value;
     }
 
-    private function markSourceCloned($sourceFormId, $newFormId)
+    private function rejectedCloneIsActive($formId)
+    {
+        $row = $this->db->select('fvf_main_form_id')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', (int) $formId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+
+        return $row !== null;
+    }
+
+    private function markSourceCloned($sourceFormId, $newFormId, $replaceCloneId)
     {
         $sourceFormId = (int) $sourceFormId;
         $newFormId = (int) $newFormId;
+        $replaceCloneId = (int) $replaceCloneId;
+        $replaceClause = $replaceCloneId > 0 ? " OR clonned_from_rejected_form = {$replaceCloneId}" : '';
         $this->db->query(
             "UPDATE form_via_form_main_forms
              SET clonned_from_rejected_form = {$newFormId}
              WHERE fvf_main_form_id = {$sourceFormId}
-             AND (clonned_from_rejected_form IS NULL OR clonned_from_rejected_form = 0)"
+             AND (clonned_from_rejected_form IS NULL OR clonned_from_rejected_form = 0{$replaceClause})"
         );
 
         return $this->db->affected_rows() > 0;

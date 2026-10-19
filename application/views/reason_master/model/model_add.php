@@ -131,7 +131,7 @@ $this->load->view("layout/header");
 										<input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload">
 									</label>
 									<?php if (!empty($edit_data->model_image)) : ?>
-										<a href="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" target="_blank">
+										<a href="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" target="_blank" rel="noopener">
 											<img src="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" width="100px">
 										</a>
 									<?php endif; ?>
@@ -380,7 +380,7 @@ $this->load->view("layout/header");
 					render: function (data, type, detail, meta) {
 						var html_action = '';
 						if(detail.model_qrcode != ''){
-							html_action = `<a href="${detail.model_qrcode}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_qrcode}" width="30"></a>`;
+							html_action = `<a href="${detail.model_qrcode}" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_qrcode}" width="30"></a>`;
 						}
 						return html_action;
 					},
@@ -391,7 +391,7 @@ $this->load->view("layout/header");
 					render: function (data, type, detail, meta) {
 						var html_action = '';
 						if(detail.sap_code_qrcode != ''){
-							html_action = `<a href="${detail.sap_code_qrcode}" class="" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.sap_code_qrcode}" width="30"></a>`;
+							html_action = `<a href="${detail.sap_code_qrcode}" class="" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.sap_code_qrcode}" width="30"></a>`;
 						}else{
 							html_action = `<a class="" href="${site_url}admin/model/sap-qr-code/generate/${detail.mould_id}" title="Download SAP Qrcode"><img title="Download SAP Qrcode" src="${site_url}assets/image_used/importicon.svg?&gt;" class="importIcon"></a>`;
 						}
@@ -422,7 +422,7 @@ $this->load->view("layout/header");
 					render: function (data, type, detail, meta) {
 						var html_action = '';
 						if(detail.model_image != ''){
-							html_action = `<a href="${detail.model_image}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_image}" width="30"></a>`;
+							html_action = `<a href="${detail.model_image}" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_image}" width="30"></a>`;
 						}
 						return html_action;
 					},

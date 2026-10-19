@@ -52,29 +52,30 @@ class TicketController extends CI_Controller
         $onbehalf = $this->input->post('onbehalf');
         if(isset($onbehalf) && $onbehalf == 'other'){
             $insert_data['service_type'] = 'other';
-            $insert_data['user_id'] = $this->input->post('user_id') ? strip_tags($this->input->post('user_id')) : '';
-            $insert_data['user_name'] = $this->input->post('username') ? strip_tags($this->input->post('username')) : '';
+            $insert_data['user_id'] = $this->postedTicketValue('user_id');
+            $insert_data['user_name'] = $this->postedTicketValue('username');
             $insert_data['requester_id'] = $this->user_id;
         }else{
-            $insert_data['user_name'] = $this->input->post('name') ? strip_tags($this->input->post('name')) : '';
+            $insert_data['user_name'] = $this->postedTicketValue('name');
             $insert_data['user_id'] = $this->user_id;
             $insert_data['service_type'] = 'self';
         }
 
-        $insert_data['module_id'] = $this->input->post('module_id') ? strip_tags($this->input->post('module_id')) : '';
-        $insert_data['service_subject'] = $this->input->post('subject') ? strip_tags($this->input->post('subject')) : '';
-        $insert_data['service_remark'] = $this->input->post('description') ? strip_tags($this->input->post('description')) : '';
-        $insert_data['contact_number'] = $this->input->post('contact_number') ? strip_tags($this->input->post('contact_number')) : '';
+        $insert_data['module_id'] = $this->postedTicketValue('module_id');
+        $insert_data['service_subject'] = $this->postedTicketValue('subject');
+        $insert_data['service_remark'] = $this->postedTicketValue('description');
+        $insert_data['contact_number'] = $this->postedTicketValue('contact_number');
         // $insert_data['service_severity'] = $this->input->post('severity');
         // $insert_data['service_category'] = $this->input->post('category');
         $insert_data['insert_type'] = 'web';
         // $insert_data['severity_id'] = $this->input->post('severity_id');
-        $insert_data['category_id'] = $this->input->post('category_id');
+        $insert_data['category_id'] = $this->postedTicketValue('category_id');
 
-        if (empty($insert_data['user_id']) || empty($insert_data['user_name']) || empty($insert_data['service_remark'])) {
-            $this->session->set_flashdata('error', 'Please fill all required fields.');
+        $ticketError = $this->serviceTicketRequiredError($insert_data, $onbehalf);
+        if ($ticketError !== '') {
+            $this->session->set_flashdata('error', $ticketError);
             redirect('admin/raise/ticket');
-            die();
+            return;
         }
 
         //@kiran@25022026#newvapt2026 - Application is vulnerable to Stored XSS via SVG Upload ## added mime type check for security
@@ -114,6 +115,51 @@ class TicketController extends CI_Controller
         }
         
         redirect('admin/raise/ticket');
+    }
+
+    private function postedTicketValue($key)
+    {
+        $value = $this->input->post($key);
+        if ($value === null || is_array($value)) {
+            return '';
+        }
+        return trim(strip_tags((string) $value));
+    }
+
+    private function serviceTicketRequiredError($insertData, $onbehalf)
+    {
+        $userName = isset($insertData['user_name']) ? $insertData['user_name'] : '';
+        $userId = isset($insertData['user_id']) ? (string) $insertData['user_id'] : '';
+        if ($onbehalf === 'other') {
+            if ($userId === '' || !ctype_digit($userId) || $userName === '' || $userName === 'Select User') {
+                return 'Please select a user.';
+            }
+        } elseif ($userName === '') {
+            return 'Name is required.';
+        }
+
+        $moduleId = isset($insertData['module_id']) ? (string) $insertData['module_id'] : '';
+        if ($moduleId === '' || !ctype_digit($moduleId)) {
+            return 'Please select a module.';
+        }
+
+        $categoryId = isset($insertData['category_id']) ? (string) $insertData['category_id'] : '';
+        if ($categoryId === '' || !ctype_digit($categoryId)) {
+            return 'Please select a category.';
+        }
+
+        if (!isset($insertData['service_subject']) || $insertData['service_subject'] === '') {
+            return 'Subject is required.';
+        }
+        if (!isset($insertData['service_remark']) || $insertData['service_remark'] === '') {
+            return 'Description is required.';
+        }
+
+        $contactNumber = isset($insertData['contact_number']) ? $insertData['contact_number'] : '';
+        if ($contactNumber !== '' && !preg_match('/^\d{10}$/', $contactNumber)) {
+            return 'Please enter a valid 10-digit mobile number.';
+        }
+        return '';
     }
 
     public function addServiceTicket30102024()

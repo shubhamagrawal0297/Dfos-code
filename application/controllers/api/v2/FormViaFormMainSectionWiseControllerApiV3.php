@@ -829,7 +829,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         $external_api_url .= $separator . "user_id=$user_id&token=$token&url=$url";
                     }
                     // end
-                    $api_response = $this->Sitefunction->callAPI("POST", $external_api_url, $this->input->post(), '', "return_status");
+                    $api_response = $this->Sitefunction->callAPI("POST", $external_api_url, $this->input->post(), $token, "return_status");
     
                     if($api_response->status == 'error'){
                         $status = "error";
@@ -1362,6 +1362,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                                 $insert_ar['fvf_main_field_option_id'] = $userdata->user_id;
                             }
                         }
+                        $resolvedOptionId = isset($insert_ar['fvf_main_field_option_id']) ? $insert_ar['fvf_main_field_option_id'] : ($value->fvf_main_field_option_id ?? '');
+                        $this->applyIdBackedAnswerOptionValue($insert_ar, $value->fvf_main_field_type, $resolvedOptionId, $value->fvf_main_field_option_value ?? '');
 
                         //@kiran@12012024-option-id passed
                         if($value->fvf_main_field_option_id && $value->fvf_main_field_type == 'Resource'):
@@ -2319,6 +2321,23 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
         $message = "Record listed";
         $techfiles = $question_info_data;
         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+    }
+
+    private function applyIdBackedAnswerOptionValue(&$updateAns, $fieldType, $optionId, $optionValue)
+    {
+        $idBackedTypes = array('User', 'Resource', 'Linked', 'Shift', 'Material');
+        if (!in_array($fieldType, $idBackedTypes, true)) {
+            return;
+        }
+        $optionId = trim((string) $optionId);
+        if ($optionId === '' || $optionId === '0' || !ctype_digit($optionId)) {
+            return;
+        }
+        $optionValue = trim((string) $optionValue);
+        if ($optionValue !== '' && $optionValue !== '0' && ctype_digit($optionValue)) {
+            return;
+        }
+        $updateAns['answer_option_value'] = $optionId;
     }
 
     //@mitesh@27072026#OptionIdValidation - Permit: 1 / 1,2 / 1,2,3 / 0 / NULL

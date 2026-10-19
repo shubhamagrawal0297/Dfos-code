@@ -1877,6 +1877,17 @@ Class FormViaFormMainModel extends CI_Model
             //$api_url = $api_url.'?company_id='.$company_id;
         }
 
+        //@kiran@14102026#apiHeader - Add login method and platform type to api header (SJOT - 420466 - I have created APIs in the LIMS module for the Whole Truth company)
+        $loginMethod = getHeaderDataByName('login_method');
+        $platformType = getHeaderDataByName('platform_type');
+        if ($loginMethod === null || $loginMethod === '') {
+            $loginMethod = $this->session->userdata('is_sociallogin') ? 1 : 0;
+        }
+        if ($platformType === null || $platformType === '') {
+            $platformType = 1;
+        }
+        //End@kiran@14102026#apiHeader
+
         $curl = curl_init();
         curl_setopt_array($curl, array(
           CURLOPT_URL => $api_url,
@@ -1890,6 +1901,8 @@ Class FormViaFormMainModel extends CI_Model
           // CURLOPT_SSL_VERIFYPEER => "false", //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
           CURLOPT_HTTPHEADER => array(
             "Content-Type: application/json",
+            "X-Login-Method: " . $loginMethod,
+            "X-Platform-Type: " . $platformType,
           ),
         ));
         $response = curl_exec($curl);

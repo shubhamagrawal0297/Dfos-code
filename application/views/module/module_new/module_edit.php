@@ -214,7 +214,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                 </div>
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <div class="m-portlet__body">
-                    <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/module/new/update" enctype="multipart/form-data">
+                    <form id="module-edit-form" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/module/new/update" enctype="multipart/form-data">
 
                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
@@ -247,7 +247,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             <label for="example-email-input" class="form-label">
                                                 Module Name
                                             </label>
-                                            <input class="form-control m-input" type="text" value="<?= $edit_data ? $edit_data->module_name : ''; ?>" name="module_name" required="">
+                                            <input class="form-control m-input" type="text" value="<?= $edit_data ? $edit_data->module_name : ''; ?>" id="module_name" name="module_name" required="">
                                         </div>
                                     </div>
                                 <?php endif; ?>
@@ -499,7 +499,8 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 
                                 <div class="col-md-12">
                                     <div class="form-group">
-                                        <label class="form-label">Module Description</label>
+                                        <?php //@Nilesh@15102026## - File field stores module_document, so the label matches Module Document ?>
+                                        <label class="form-label" for="moduleDocument">Module Document</label>
                                         <input type="file" name="moduleDocument" accept="image/*, .pdf, .doc, .docx, .xls, .xlsx" class="form-control" id="moduleDocument">
                                     </div>
                                 </div>
@@ -507,7 +508,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 <?php if ($edit_data->module_document && file_exists(MAIN_UPLOAD_PATH . $edit_data->module_document)) : ?>
                                     <div class="col-md-12">
                                         <div class="form-group m-form__group row pt-0">
-                                            <a href="<?= site_url() . MAIN_UPLOAD_PATH . $edit_data->module_document ?>" target="_blank">View Document</a>
+                                            <a href="<?= site_url() . MAIN_UPLOAD_PATH . $edit_data->module_document ?>" target="_blank" rel="noopener">View Document</a>
                                         </div>
                                     </div>
                                 <?php endif; ?>
@@ -669,6 +670,59 @@ module-img-model-div
     document.getElementById('close-btn').addEventListener('click', function() {
         document.getElementById('image-gallery-modal').style.display = 'none';
         document.getElementById('overlay').style.display = 'none';
+    });
+</script>
+<style>
+    #module-edit-form .module-name-error {
+        display: block;
+        margin-top: 6px;
+        color: #EF4444;
+        font-size: 13px;
+        font-weight: 500;
+    }
+    #module-edit-form #module_name.is-invalid {
+        border-color: #EF4444 !important;
+    }
+</style>
+<script type="text/javascript">
+    // @Nilesh@13102026 - reject a module name that is empty or only spaces
+    $(function () {
+        var $form = $('#module-edit-form');
+        var $moduleName = $form.find('#module_name');
+        if (!$form.length || !$moduleName.length || typeof $.fn.validate !== 'function') {
+            return;
+        }
+
+        $form.validate({
+            rules: {
+                module_name: {
+                    required: true,
+                    normalizer: function (value) {
+                        return $.trim(value);
+                    }
+                }
+            },
+            messages: {
+                module_name: {
+                    required: 'Module Name is required.'
+                }
+            },
+            errorClass: 'module-name-error',
+            errorElement: 'p',
+            highlight: function (element) {
+                $(element).addClass('is-invalid');
+            },
+            unhighlight: function (element) {
+                $(element).removeClass('is-invalid');
+            },
+            errorPlacement: function (error, element) {
+                error.insertAfter(element);
+            },
+            submitHandler: function (form) {
+                $moduleName.val($.trim($moduleName.val()));
+                form.submit();
+            }
+        });
     });
 </script>
 <!-- end@maulik -->

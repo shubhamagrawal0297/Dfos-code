@@ -1931,7 +1931,7 @@ class ModuleController extends CI_Controller
     {
         // echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;
 
-        $module_name = $this->input->post("module_name");
+        $module_name = trim((string) $this->input->post("module_name"));
         $module_type = $this->input->post("module_type");
         $module_image = $this->input->post("oldmodule_image");
         $module_bgcolor = $this->input->post("module_bgcolor");

@@ -809,6 +809,17 @@ $this->load->view("layout/image_preview");
         return false;
     }
 
+    function editDynamicSelectLabel(data) {
+        if (!data || !data.element) {
+            return data && data.text ? data.text : '';
+        }
+        var answerName = data.element.getAttribute('data-answer-name');
+        if (answerName) {
+            return answerName;
+        }
+        return data.text || '';
+    }
+
     $(`.audit_edit_btn<?= $other_data->fvf_main_audit_id; ?>`).off('click').on('click', function(e) {
         //@kiran@02052024 - screen freeze on edit icon click issue resolved by adding fvf_main_audit_id in click and content model
         //$(document).on('click', `.audit_edit_btn<?= $other_data->fvf_main_audit_id; ?>`, function(e) { //@mitesh@27022224 - As its called twice so comment this and added .off and click event above
@@ -828,14 +839,21 @@ $this->load->view("layout/image_preview");
                 $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`).modal({
                     backdrop: 'static',
                     keyboard: false
-                }).modal('toggle').on('shown.bs.modal', function () {
-                    $(".ex5").slider('relayout'); // @mitesh@11082025
+                }).modal('toggle').off('shown.bs.modal.auditSlider').on('shown.bs.modal.auditSlider', function () {
+                    // @mitesh@11082025 - redraw a scoring slider after the modal is visible
+                    var $rangeSliders = $('.ex5');
+                    if (!$rangeSliders.length || typeof $.fn.slider !== 'function') {
+                        return;
+                    }
+                    $rangeSliders.slider('relayout');
                 });
 
                 //@shraddha@23052024- search functionality
                 $(".DynamicSelect").select2({
                     placeholder: "Select Here",
-                    dropdownParent: $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`)
+                    dropdownParent: $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`),
+                    templateResult: editDynamicSelectLabel,
+                    templateSelection: editDynamicSelectLabel
                 }); //end
                 if (typeof syncEditOptionAttachmentVisibility === 'function') {
                     syncEditOptionAttachmentVisibility();

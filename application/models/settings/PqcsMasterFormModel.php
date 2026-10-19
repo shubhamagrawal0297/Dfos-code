@@ -23,7 +23,7 @@ class PqcsMasterFormModel extends CI_Model {
 
     /**
      * Rows targeted by id, regardless of is_workflow_created. Re-running is safe because
-     * generateForRows() skips a row whose checksheet name already exists in the module.
+     * generateForRows() skips a row when a form whose name starts with P_{vendor}_{material} already exists in the module.
      *
      * @param array<int> $ids
      * @return array<int,object>
@@ -259,6 +259,14 @@ class PqcsMasterFormModel extends CI_Model {
     }
 
     /**
+     * Existence prefix: P_{vendor}_{material}. A form already exists when its name matches P_{vendor}_{material}%.
+     */
+    public function buildCheckSheetNamePrefix($row) {
+        $row = (object) $row;
+        return 'P_' . $row->scp_vendor . '_' . $row->material;
+    }
+
+    /**
      * A vendor code can match both a live and a soft deleted module, so deleted ones are excluded
      * to keep the generated forms and the module_id sent to the bot on the live module.
      * Match on vendor code prefix only (not "vendor - ") so NBSP/odd spacing in module_name still resolve.
@@ -344,15 +352,15 @@ class PqcsMasterFormModel extends CI_Model {
                 continue;
             }
             $moduleIds[$moduleId] = true;
-            $names[$this->buildCheckSheetName($row)] = true;
+            $names[$this->buildCheckSheetNamePrefix($row)] = true;
         }
 
-        $formIdByModuleAndName = $this->findFormsByNames(array_keys($moduleIds), array_keys($names));
+        $formIdByModuleAndName = $this->findFormsByNamePrefixes(array_keys($moduleIds), array_keys($names));
 
         $statusMap = array();
         foreach ($rows as $row) {
             $moduleId = $moduleIdByVendor[trim((string) $row->scp_vendor)] ?? 0;
-            $key = $moduleId . '|' . $this->buildCheckSheetName($row);
+            $key = $moduleId . '|' . $this->buildCheckSheetNamePrefix($row);
             $formId = $formIdByModuleAndName[$key] ?? 0;
 
             $statusMap[(int) $row->id] = array(
@@ -412,28 +420,89 @@ class PqcsMasterFormModel extends CI_Model {
 
     /**
      * @param array<int,int> $moduleIds
-     * @param array<int,string> $names
-     * @return array<string,int> "moduleId|name" => form id
+     * @param array<int,string> $prefixes
+     * @return array<string,int> "moduleId|prefix" => form id
      */
-    private function findFormsByNames($moduleIds, $names) {
-        if (!$moduleIds || !$names) {
+    private function findFormsByNamePrefixes($moduleIds, $prefixes) {
+        $prefixes = array_values(array_filter((array) $prefixes, function ($prefix) {
+            return $prefix !== '';
+        }));
+        if (!$moduleIds || !$prefixes) {
             return array();
         }
 
-        $forms = $this->db->select('fvf_main_form_id, module_id, fvf_main_form_name')
-            ->from('form_via_form_main_forms')
-            ->where_in('module_id', $moduleIds)
-            ->where_in('fvf_main_form_name', $names)
-            ->where('deleted_at', '0000-00-00 00:00:00')
-            ->get()
-            ->result();
+        $forms = $this->queryFormsByNamePrefixes($moduleIds, $prefixes);
 
         $map = array();
         foreach ($forms as $form) {
-            $map[(int) $form->module_id . '|' . $form->fvf_main_form_name] = (int) $form->fvf_main_form_id;
+            $this->assignFormToMatchingPrefixes($map, $form, $prefixes);
         }
 
         return $map;
+    }
+
+    /**
+     * @param array<int,int> $moduleIds
+     * @param array<int,string> $prefixes
+     * @return array<int,object>
+     */
+    private function queryFormsByNamePrefixes($moduleIds, $prefixes) {
+        $this->db->select('fvf_main_form_id, module_id, fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where_in('module_id', $moduleIds)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->group_start();
+
+        foreach ($prefixes as $index => $prefix) {
+            if ($index === 0) {
+                $this->db->like('fvf_main_form_name', $prefix, 'after');
+                continue;
+            }
+            $this->db->or_like('fvf_main_form_name', $prefix, 'after');
+        }
+
+        return $this->db->group_end()
+            ->order_by('fvf_main_form_id', 'ASC')
+            ->get()
+            ->result();
+    }
+
+    /**
+     * @param array<string,int> $map
+     * @param array<int,string> $prefixes
+     */
+    private function assignFormToMatchingPrefixes(&$map, $form, $prefixes) {
+        $moduleId = (int) $form->module_id;
+        $formName = (string) $form->fvf_main_form_name;
+
+        foreach ($prefixes as $prefix) {
+            $key = $moduleId . '|' . $prefix;
+            if (isset($map[$key]) || strpos($formName, $prefix) !== 0) {
+                continue;
+            }
+            $map[$key] = (int) $form->fvf_main_form_id;
+        }
+    }
+
+    /**
+     * First live form in the module whose name starts with P_{vendor}_{material}.
+     *
+     * @return object|null
+     */
+    private function findFormByNamePrefix($moduleId, $namePrefix) {
+        if (!$moduleId || $namePrefix === '') {
+            return null;
+        }
+
+        return $this->db->select('fvf_main_form_id')
+            ->from('form_via_form_main_forms')
+            ->where('module_id', (int) $moduleId)
+            ->like('fvf_main_form_name', $namePrefix, 'after')
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by('fvf_main_form_id', 'ASC')
+            ->limit(1)
+            ->get()
+            ->row();
     }
 
     /**
@@ -483,11 +552,8 @@ class PqcsMasterFormModel extends CI_Model {
 
         $checkSheetName = $this->buildCheckSheetName($row);
 
-        $isExist = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_forms', array(
-            'fvf_main_form_name' => $checkSheetName,
-            'module_id' => $moduleId,
-            'deleted_at' => '0000-00-00 00:00:00',
-        ));
+        //@mitesh@15102026#PqcsFormPrefixExists - skip when any form matches P_{vendor}_{material}%
+        $isExist = $this->findFormByNamePrefix($moduleId, $this->buildCheckSheetNamePrefix($row));
 
         if ($isExist) {
             return array(

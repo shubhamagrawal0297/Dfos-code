@@ -61,7 +61,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
 
         <?php $this->load->view("layout/flash_messages"); ?>
 
-        <form class="m-form" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id="ticketForm">
+        <form class="m-form" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id="ticketForm" novalidate>
             <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
             <div class="support-grid">
                 <!-- Left side: Form -->
@@ -1178,19 +1178,11 @@ function resetForm() {
 <script type="text/javascript">
     function validateContactNo() {
         var contactNoInput = document.getElementById('contact_number');
-        var contactNoError = document.getElementById('contactNoError');
-        var submitBtn = document.getElementById('btn-submit');
-
-        var contactNo = contactNoInput.value.trim(); // Remove leading/trailing spaces
-
-        // checking number length and also checking it should be numeric only
-        if ((contactNo.length === 10 && /^\d+$/.test(contactNo)) || (contactNo.length === 0)) {
-            contactNoError.textContent = '';
-            submitBtn.removeAttribute('disabled');
-            
-        } else {
-            contactNoError.textContent = 'Please enter a valid 10-digit mobile number';
-            submitBtn.setAttribute('disabled', 'true'); 
+        if (!contactNoInput) {
+            return;
+        }
+        if ($('#ticketForm').data('validator')) {
+            $('#contact_number').valid();
         }
     }
 </script>
@@ -1198,13 +1190,113 @@ function resetForm() {
 
 <!-- @Nilesh@20012026#-validation to multiple time submit button in form submit -->
     <script>
-        document.getElementById('ticketForm').onsubmit = function() {
-            // Disable the button to prevent multiple clicks
-            const btn = document.getElementById('submitBtn');
-            btn.disabled = true;
-            btn.innerHTML = 'Processing...'; // Optional: Change text to show progress
-            return true; // Allow the form to actually submit
-        };
+        $(function () {
+            var $ticketForm = $('#ticketForm');
+            if (!$ticketForm.length || typeof $.fn.validate !== 'function') {
+                return;
+            }
+
+            $.validator.addMethod('ticketContactNumber', function (value) {
+                var contactNo = $.trim(value || '');
+                if (contactNo === '') {
+                    return true;
+                }
+                return /^\d{10}$/.test(contactNo);
+            }, 'Please enter a valid 10-digit mobile number.');
+
+            $ticketForm.validate({
+                ignore: ':hidden:not(#sel1):not(#category_id):not(#user_id)',
+                rules: {
+                    name: {
+                        normalizer: function (value) {
+                            return $.trim(value);
+                        }
+                    },
+                    subject: {
+                        normalizer: function (value) {
+                            return $.trim(value);
+                        }
+                    },
+                    description: {
+                        normalizer: function (value) {
+                            return $.trim(value);
+                        }
+                    },
+                    user_id: {
+                        required: {
+                            depends: function () {
+                                return $('input[name="onbehalf"]:checked').val() === 'other';
+                            }
+                        }
+                    },
+                    contact_number: {
+                        ticketContactNumber: true
+                    }
+                },
+                messages: {
+                    name: {
+                        required: 'Name is required.'
+                    },
+                    user_id: {
+                        required: 'Please select a user.'
+                    },
+                    module_id: {
+                        required: 'Please select a module.'
+                    },
+                    category_id: {
+                        required: 'Please select a category.'
+                    },
+                    subject: {
+                        required: 'Subject is required.'
+                    },
+                    description: {
+                        required: 'Description is required.'
+                    }
+                },
+                errorClass: 'support-field-error',
+                errorElement: 'div',
+                highlight: function (element) {
+                    var $element = $(element);
+                    if ($element.is('select')) {
+                        $element.next('.select2-container').addClass('select2-is-invalid');
+                        return;
+                    }
+                    $element.addClass('support-field-invalid');
+                },
+                unhighlight: function (element) {
+                    var $element = $(element);
+                    if ($element.is('select')) {
+                        $element.next('.select2-container').removeClass('select2-is-invalid');
+                        return;
+                    }
+                    $element.removeClass('support-field-invalid');
+                },
+                errorPlacement: function (error, element) {
+                    if (element.attr('name') === 'contact_number') {
+                        $('#contactNoError').empty().append(error);
+                        return;
+                    }
+                    var $select2 = element.next('.select2-container');
+                    if ($select2.length) {
+                        error.insertAfter($select2);
+                        return;
+                    }
+                    error.insertAfter(element);
+                },
+                submitHandler: function (form) {
+                    var submitBtn = document.getElementById('submitBtn');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = 'Processing...';
+                    }
+                    form.submit();
+                }
+            });
+
+            $('#sel1, #category_id, #user_id').on('change.ticketValidate', function () {
+                $(this).valid();
+            });
+        });
 
         $(document).ready(function() {
             // Disable submit button on reopenForm submission to prevent double clicks

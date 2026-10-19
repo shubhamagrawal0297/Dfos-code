@@ -19,7 +19,8 @@
 			<div class="col-md-12">
 				<div class="form-group">
 					<label class="form-label">Data Model Name</label> 
-					<input class="form-control m-input" type="text" value="<?= $data_model_data->data_model_name ?? ''; ?>" placeholder="Data Model Name" disabled>
+					<?php //@Nilesh@15102026## - Encode the data model name inside the map field ?>
+					<input class="form-control m-input" type="text" value="<?= htmlspecialchars((string) ($data_model_data->data_model_name ?? ''), ENT_QUOTES, 'UTF-8'); ?>" placeholder="Data Model Name" disabled>
 				</div>
 			</div>
 		</div>

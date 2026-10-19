@@ -57,7 +57,7 @@ $this->load->view("layout/header");
                                     </div>
                                 </div>
                             </td>
-							<td><?=$value->data_model_name ?? '';?></td>
+							<td><?= htmlspecialchars((string) ($value->data_model_name ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                             <td><?=$value->data_model_table_name ?? '';?></td>
                             <td><?=$value->created_at ?? '';?></td>
                         </tr>

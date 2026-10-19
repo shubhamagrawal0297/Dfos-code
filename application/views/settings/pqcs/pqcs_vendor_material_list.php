@@ -333,7 +333,7 @@ $this->load->view('layout/header');
                     <p class="pqcs-import-note">
                         Use the official template with columns:
                         <strong>Vendor Code, Plant, Material Name, Part Name</strong>.
-                        Duplicate rows (same values in all four columns) will be skipped.
+                        Rows with the same Vendor Code and Material Name as an existing record will be skipped.
                     </p>
                     <div class="form-group">
                         <label>Excel File <span class="required-star">*</span></label>
