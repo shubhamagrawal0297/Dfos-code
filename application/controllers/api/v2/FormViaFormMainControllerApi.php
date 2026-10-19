@@ -1834,6 +1834,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 $update_ans['fvf_main_field_option_id'] = $userdata->user_id;
             }
         }
+        $resolvedOptionId = isset($update_ans['fvf_main_field_option_id']) ? $update_ans['fvf_main_field_option_id'] : $fvf_main_field_option_id;
+        $this->applyIdBackedAnswerOptionValue($update_ans, $answer_data->fvf_main_field_type, $resolvedOptionId, $fvf_main_field_option_value);
         //end
 
         //@kiran@03062025#EditAuditNcButton - Remove NC marking in NA and NC task responsibility
@@ -2016,6 +2018,23 @@ class FormViaFormMainControllerApi extends REST_Controller {
     }
 
     //@mitesh@02072025#HiddenQuestionDrillDown
+    private function applyIdBackedAnswerOptionValue(&$updateAns, $fieldType, $optionId, $optionValue)
+    {
+        $idBackedTypes = array('User', 'Resource', 'Linked', 'Shift', 'Material');
+        if (!in_array($fieldType, $idBackedTypes, true)) {
+            return;
+        }
+        $optionId = trim((string) $optionId);
+        if ($optionId === '' || $optionId === '0' || !ctype_digit($optionId)) {
+            return;
+        }
+        $optionValue = trim((string) $optionValue);
+        if ($optionValue !== '' && $optionValue !== '0' && ctype_digit($optionValue)) {
+            return;
+        }
+        $updateAns['answer_option_value'] = $optionId;
+    }
+
     public function getRefHiddenDrilldown($opt_question_id,$fvfMainAnsId)
     {
         $this->db->select('a.fvf_main_op_quest_audit_id');

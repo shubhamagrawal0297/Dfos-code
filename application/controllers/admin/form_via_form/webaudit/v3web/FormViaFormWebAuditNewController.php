@@ -3524,6 +3524,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $workflow_ncform_id = $this->input->post("workflow_ncform_id");
         //add fvf_main_field_option_id #vipin@16Jan2024
         $fvf_main_field_option_id = $this->input->post("fvf_main_field_option_id");
+        $fvf_main_field_option_value = $this->input->post("fvf_main_field_option_value");
 
         if (!$fvf_main_ans_id || (!$answer && $answer != 0)) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
@@ -3595,6 +3596,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             "workflow_userids" => $workflow_userids,
             "workflow_ncform_id" => $workflow_ncform_id,
             "fvf_main_field_option_id" => $fvf_main_field_option_id,
+            "fvf_main_field_option_value" => $fvf_main_field_option_value,
             "option_question_answer" => $hidden_ans_array ? json_encode($hidden_ans_array) : '', //@mitesh@04072024=Save hide question while edit audit
             "answer_number_value" => $answer_number_value_data //@mitesh@04072024=Save Answer Number Values
         );
