@@ -936,6 +936,15 @@ if($module_id){
                         </span>
                     </a>
                 </li>
+                <?php $isGrafanaClientMenu = strpos((string) uri_string(), 'admin/grafana/clients') !== false; ?>
+                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                    <a href="<?= site_url('admin/grafana/clients'); ?>" class="m-menu__link<?= $isGrafanaClientMenu ? ' m-menu__item--active' : ''; ?>">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_serverdomain.svg" alt="Grafana Clients" class="m-menu__link-icon m-menu__link-icon-img">
+                        <span class="m-menu__link-text">
+                            Grafana Clients
+                        </span>
+                    </a>
+                </li>
                 <!-- @maulik@02082024 - add option in sidebar to add domains -->
                 <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/server-domain/list" class="m-menu__link ">
