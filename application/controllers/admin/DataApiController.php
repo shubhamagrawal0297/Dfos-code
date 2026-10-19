@@ -1923,7 +1923,7 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            $burl = $this->externalBotAirflowBaseUrl();
+            $burl = $this->externalBotAirflowBaseUrl($bot_type);
             $url = $burl . $this->externalBotCreatorDagRunsPath($bot_type, $this->input->post("api_type_main"));
             
             $apiUser = 'bot_engine';
@@ -2147,7 +2147,7 @@ PHP;
             // Encode as JSON
             $jsonData = json_encode($payload);
             // API endpoint
-            $burl = $this->externalBotAirflowBaseUrl();
+            $burl = $this->externalBotAirflowBaseUrl($data->bot_type);
             $url = $burl . $this->externalBotCreatorDagRunsPath($data->bot_type);
             $apiUser = 'bot_engine';
             $apiPass = ')zY^D9z=5;j`vHyh';
@@ -2238,7 +2238,7 @@ PHP;
 
         // Validate DAG creation using curl (check if DAG exists)
         try {
-            $burl = $this->externalBotAirflowBaseUrl();
+            $burl = $this->externalBotAirflowBaseUrl($data->bot_type);
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
@@ -2738,7 +2738,7 @@ PHP;
         );
         $jsonData = json_encode($payload);
 
-        $burl = $this->externalBotAirflowBaseUrl();
+        $burl = $this->externalBotAirflowBaseUrl($bot->bot_type);
         $url = $burl . $this->externalBotCreatorDagRunsPath($bot->bot_type);
 
         $apiUser = 'bot_engine';
@@ -2862,9 +2862,9 @@ PHP;
             . "print(\"hello world\")\n";
     }
 
-    private function externalBotAirflowBaseUrl()
+    private function externalBotAirflowBaseUrl($botType = '')
     {
-        return external_bot_airflow_base_url();
+        return external_bot_airflow_base_url($botType);
     }
 
     private function firstExternalBotTypeValue($botType)
@@ -3019,7 +3019,7 @@ PHP;
             return $this->keepExternalBotDeploying('Waiting for the bot DAG id.');
         }
 
-        $check = $this->airflowGetJson('api/v1/dags/' . rawurlencode($phpDagId));
+        $check = $this->airflowGetJson('api/v1/dags/' . rawurlencode($phpDagId), 20, $bot->bot_type);
         if (empty($check['ok']) || empty($check['data']['dag_id'])) {
             return $this->keepExternalBotDeploying('Creator succeeded. Waiting for the new DAG to appear.');
         }
@@ -3055,7 +3055,9 @@ PHP;
         }
 
         $result = $this->airflowGetJson(
-            'api/v1/dags/' . rawurlencode($creatorDagId) . '/dagRuns/' . rawurlencode($creatorRunId)
+            'api/v1/dags/' . rawurlencode($creatorDagId) . '/dagRuns/' . rawurlencode($creatorRunId),
+            20,
+            $bot->bot_type
         );
         if (empty($result['ok'])) {
             return $this->keepExternalBotDeploying('Waiting for the creator run.');
@@ -3080,13 +3082,15 @@ PHP;
             if (!preg_match('/^[A-Za-z0-9_-]+$/', $dagId)) {
                 continue;
             }
-            $jobs[(int) $bot->id] = $dagId;
+            $jobs[(int) $bot->id] = array(
+                'dag_id' => $dagId,
+                'bot_type' => isset($bot->bot_type) ? (string) $bot->bot_type : '',
+            );
         }
         if (!$jobs) {
             return array();
         }
 
-        $base = $this->externalBotAirflowBaseUrl();
         $apiUser = 'bot_engine';
         $apiPass = ')zY^D9z=5;j`vHyh';
         $queries = array(
@@ -3097,9 +3101,10 @@ PHP;
         $multi = curl_multi_init();
         $handles = array();
 
-        foreach ($jobs as $botId => $dagId) {
+        foreach ($jobs as $botId => $job) {
+            $base = $this->externalBotAirflowBaseUrl($job['bot_type']);
             foreach ($queries as $key => $state) {
-                $url = $base . 'api/v1/dags/' . rawurlencode($dagId) . '/dagRuns?limit=1';
+                $url = $base . 'api/v1/dags/' . rawurlencode($job['dag_id']) . '/dagRuns?limit=1';
                 if ($state !== '') {
                     $url .= '&state=' . rawurlencode($state);
                 }
@@ -3146,7 +3151,7 @@ PHP;
         curl_multi_close($multi);
 
         $items = array();
-        foreach ($jobs as $botId => $dagId) {
+        foreach ($jobs as $botId => $job) {
             if (empty($counts[$botId]['ok']) || $counts[$botId]['total'] === null) {
                 $items[] = array('bot_id' => $botId, 'available' => false);
                 continue;
@@ -3191,10 +3196,10 @@ PHP;
         ));
     }
 
-    private function externalBotAirflowAuth()
+    private function externalBotAirflowAuth($botType = '')
     {
         return array(
-            'base' => $this->externalBotAirflowBaseUrl(),
+            'base' => $this->externalBotAirflowBaseUrl($botType),
             'user' => 'bot_engine',
             'pass' => ')zY^D9z=5;j`vHyh',
         );
@@ -3210,9 +3215,9 @@ PHP;
         return $dagId;
     }
 
-    private function airflowGetJson($path, $timeout = 20)
+    private function airflowGetJson($path, $timeout = 20, $botType = '')
     {
-        $auth = $this->externalBotAirflowAuth();
+        $auth = $this->externalBotAirflowAuth($botType);
         $url = rtrim($auth['base'], '/') . '/' . ltrim($path, '/');
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -3318,9 +3323,9 @@ PHP;
         return $dagRunId !== '' && strpos($dagRunId, '/') === false && strpos($dagRunId, '..') === false;
     }
 
-    private function airflowPostJson($path, $payload, $timeout = 20)
+    private function airflowPostJson($path, $payload, $timeout = 20, $botType = '')
     {
-        $auth = $this->externalBotAirflowAuth();
+        $auth = $this->externalBotAirflowAuth($botType);
         $url = rtrim($auth['base'], '/') . '/' . ltrim($path, '/');
         $bodyJson = json_encode($payload, JSON_UNESCAPED_SLASHES);
         if ($bodyJson === false) {
@@ -3363,7 +3368,7 @@ PHP;
         return array('ok' => true, 'status' => $httpCode, 'data' => is_array($decoded) ? $decoded : array(), 'message' => '');
     }
 
-    private function airflowTriggerDagRun($dagId)
+    private function airflowTriggerDagRun($dagId, $botType = '')
     {
         $path = 'api/v1/dags/' . rawurlencode($dagId) . '/dagRuns';
         $runId = 'manual__testrun__' . date('Ymd_His');
@@ -3375,7 +3380,7 @@ PHP;
         );
         $last = array('ok' => false, 'message' => 'Unable to trigger this bot.', 'data' => null);
         foreach ($payloads as $payload) {
-            $last = $this->airflowPostJson($path, $payload);
+            $last = $this->airflowPostJson($path, $payload, 20, $botType);
             if ($last['ok']) {
                 return $last;
             }
@@ -3411,12 +3416,12 @@ PHP;
         );
     }
 
-    private function airflowListTaskInstances($dagId, $dagRunId)
+    private function airflowListTaskInstances($dagId, $dagRunId, $botType = '')
     {
         $path = 'api/v1/dags/' . rawurlencode($dagId)
             . '/dagRuns/' . rawurlencode($dagRunId)
             . '/taskInstances';
-        $result = $this->airflowGetJson($path);
+        $result = $this->airflowGetJson($path, 20, $botType);
         if (!$result['ok']) {
             return $result;
         }
@@ -3437,7 +3442,7 @@ PHP;
         return $result;
     }
 
-    private function airflowClearTasks($dagId, $dagRunId, $taskIds, $executionDate)
+    private function airflowClearTasks($dagId, $dagRunId, $taskIds, $executionDate, $botType = '')
     {
         $path = 'api/v1/dags/' . rawurlencode($dagId) . '/clearTaskInstances';
         $attempts = array(
@@ -3471,7 +3476,7 @@ PHP;
             if (isset($body['start_date']) && $body['start_date'] === '') {
                 continue;
             }
-            $last = $this->airflowPostJson($path, $body);
+            $last = $this->airflowPostJson($path, $body, 20, $botType);
             if ($last['ok']) {
                 return $last;
             }
@@ -3497,13 +3502,17 @@ PHP;
             $this->jsonBotHistory(array('success' => false, 'message' => 'This bot run is not valid.'));
         }
 
-        return array('dag_id' => $dagId, 'dag_run_id' => $dagRunId);
+        return array(
+            'dag_id' => $dagId,
+            'dag_run_id' => $dagRunId,
+            'bot_type' => isset($bot->bot_type) ? (string) $bot->bot_type : '',
+        );
     }
 
-    private function latestAirflowDagRuns($dagId, $limit = 5)
+    private function latestAirflowDagRuns($dagId, $limit = 5, $botType = '')
     {
         $path = 'api/v1/dags/' . rawurlencode($dagId) . '/dagRuns?limit=50';
-        $result = $this->airflowGetJson($path);
+        $result = $this->airflowGetJson($path, 20, $botType);
         if (!$result['ok']) {
             return $result;
         }
@@ -3698,7 +3707,7 @@ PHP;
         return $body;
     }
 
-    private function airflowFetchTaskLog($dagId, $dagRunId, $taskId, $tryNumber)
+    private function airflowFetchTaskLog($dagId, $dagRunId, $taskId, $tryNumber, $botType = '')
     {
         $basePath = 'api/v1/dags/' . rawurlencode($dagId)
             . '/dagRuns/' . rawurlencode($dagRunId)
@@ -3712,7 +3721,7 @@ PHP;
             if ($token !== '') {
                 $path .= '&token=' . rawurlencode($token);
             }
-            $logResult = $this->airflowGetJson($path, 30);
+            $logResult = $this->airflowGetJson($path, 30, $botType);
             if (!$logResult['ok']) {
                 if ($chunks !== array()) {
                     break;
@@ -3733,12 +3742,12 @@ PHP;
         return array('ok' => true, 'log' => $this->extractAirflowTaskBodyLog(implode('', $chunks)), 'message' => '');
     }
 
-    private function airflowTaskLogsForRun($dagId, $dagRunId)
+    private function airflowTaskLogsForRun($dagId, $dagRunId, $botType = '')
     {
         $tasksPath = 'api/v1/dags/' . rawurlencode($dagId)
             . '/dagRuns/' . rawurlencode($dagRunId)
             . '/taskInstances';
-        $tasksResult = $this->airflowGetJson($tasksPath);
+        $tasksResult = $this->airflowGetJson($tasksPath, 20, $botType);
         if (!$tasksResult['ok']) {
             return $tasksResult;
         }
@@ -3760,7 +3769,7 @@ PHP;
             if ($tryNumber < 1) {
                 $tryNumber = 1;
             }
-            $logResult = $this->airflowFetchTaskLog($dagId, $dagRunId, $taskId, $tryNumber);
+            $logResult = $this->airflowFetchTaskLog($dagId, $dagRunId, $taskId, $tryNumber, $botType);
             $body = $logResult['ok'] ? $logResult['log'] : ('Unable to load this task log: ' . $logResult['message']);
             $state = (string) ($task['state'] ?? '');
             $parts[] = array(
@@ -3804,7 +3813,7 @@ PHP;
         }
 
         session_write_close();
-        $result = $this->latestAirflowDagRuns($dagId, 5);
+        $result = $this->latestAirflowDagRuns($dagId, 5, $bot->bot_type);
         if (!$result['ok']) {
             $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
         }
@@ -3834,7 +3843,7 @@ PHP;
         }
 
         session_write_close();
-        $result = $this->airflowTaskLogsForRun($dagId, $dagRunId);
+        $result = $this->airflowTaskLogsForRun($dagId, $dagRunId, $bot->bot_type);
         if (!$result['ok']) {
             $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
         }
@@ -3851,7 +3860,7 @@ PHP;
     {
         $ctx = $this->requireAccessibleBotDagRun();
         session_write_close();
-        $result = $this->airflowListTaskInstances($ctx['dag_id'], $ctx['dag_run_id']);
+        $result = $this->airflowListTaskInstances($ctx['dag_id'], $ctx['dag_run_id'], $ctx['bot_type']);
         if (!$result['ok']) {
             $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
         }
@@ -3874,7 +3883,7 @@ PHP;
         }
 
         session_write_close();
-        $result = $this->airflowFetchTaskLog($ctx['dag_id'], $ctx['dag_run_id'], $taskId, $tryNumber);
+        $result = $this->airflowFetchTaskLog($ctx['dag_id'], $ctx['dag_run_id'], $taskId, $tryNumber, $ctx['bot_type']);
         if (!$result['ok']) {
             $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
         }
@@ -3898,7 +3907,7 @@ PHP;
         }
 
         session_write_close();
-        $listed = $this->airflowListTaskInstances($ctx['dag_id'], $ctx['dag_run_id']);
+        $listed = $this->airflowListTaskInstances($ctx['dag_id'], $ctx['dag_run_id'], $ctx['bot_type']);
         if (!$listed['ok']) {
             $this->jsonBotHistory(array('success' => false, 'message' => $listed['message']));
         }
@@ -3921,12 +3930,12 @@ PHP;
             $this->jsonBotHistory(array('success' => false, 'message' => 'No task was found to rerun.'));
         }
 
-        $cleared = $this->airflowClearTasks($ctx['dag_id'], $ctx['dag_run_id'], $taskIds, $executionDate);
+        $cleared = $this->airflowClearTasks($ctx['dag_id'], $ctx['dag_run_id'], $taskIds, $executionDate, $ctx['bot_type']);
         if (!$cleared['ok']) {
             $this->jsonBotHistory(array('success' => false, 'message' => $cleared['message']));
         }
 
-        $refreshed = $this->airflowListTaskInstances($ctx['dag_id'], $ctx['dag_run_id']);
+        $refreshed = $this->airflowListTaskInstances($ctx['dag_id'], $ctx['dag_run_id'], $ctx['bot_type']);
         $this->jsonBotHistory(array(
             'success' => true,
             'dag_id' => $ctx['dag_id'],
@@ -3953,7 +3962,7 @@ PHP;
         }
 
         session_write_close();
-        $result = $this->airflowTriggerDagRun($dagId);
+        $result = $this->airflowTriggerDagRun($dagId, $bot->bot_type);
         if (!$result['ok']) {
             $this->jsonBotHistory(array('success' => false, 'message' => $result['message']));
         }
