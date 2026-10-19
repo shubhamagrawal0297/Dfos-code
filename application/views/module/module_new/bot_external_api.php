@@ -1,7 +1,6 @@
 <?php
 // @maulik@11092024##botapinewmenu
 $nameLabel = "BOT";
-$burl = external_bot_airflow_base_url();
 if (!function_exists('formatBotApiDateTime')) {
     function formatBotApiDateTime($datetime)
     {
@@ -780,6 +779,7 @@ if (!function_exists('botTypeBadge')) {
                             $fileParts = explode('.', $value->name);
                             $fileName = $fileParts[0];
                             $typeBadge = botTypeBadge($value->bot_type);
+                            $burl = external_bot_airflow_base_url(isset($value->bot_type) ? $value->bot_type : '');
                     ?>
                     <tr>
                         <td>
