@@ -365,7 +365,7 @@ class UserController extends CI_Controller
                 );
 
                 $this->session->set_flashdata('success', 'User Deleted Successfully.');
-                redirect($_SERVER['HTTP_REFERER']);
+                redirect_back('admin/digital-twin-new/users');
             }
         }
     }
@@ -1424,7 +1424,7 @@ class UserController extends CI_Controller
     
         if(!$area_ids){
             $this->Sitefunction->deleteData("user_areas","user_id",$user_id);
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/users');
         }
 
         $assigned_data = $this->User->userAssignedAreas($user_id);
@@ -1452,7 +1452,7 @@ class UserController extends CI_Controller
             }
         }*/
 
-        redirect($_SERVER['HTTP_REFERER']);
+        respond_ajax_or_redirect_back('admin/digital-twin-new/users');
     }
     public function mapPlantView()
     {
@@ -1595,7 +1595,7 @@ class UserController extends CI_Controller
             $this->Sitefunction->deleteData("user_lines", "user_id", $user_id);//@kiran@13052025 - Bug :- Area mapping to user getting disabled if we click on submit again or mapp other area to the user again.
         }
         if (!$plant_ids && !$area_ids && !$area_ids) {
-            redirect($_SERVER['HTTP_REFERER']);
+            respond_ajax_or_redirect_back('admin/digital-twin-new/users');
         }
         
         //$assigned_data = $this->User->userAssignedPlants($user_id);//@mitesh@02042025#UserLog - Code commented and moved same line above
@@ -1685,7 +1685,7 @@ class UserController extends CI_Controller
         $additionalData['lines'] = $assignedLine_data->line_assigned;
         $this->addUserLog('plant','update', $user_id,null,$additionalData);
 
-        redirect($_SERVER['HTTP_REFERER']);
+        respond_ajax_or_redirect_back('admin/digital-twin-new/users');
     }
 
     public function delete_user_plant()
@@ -3305,10 +3305,19 @@ class UserController extends CI_Controller
 
         $company_id = $this->session->userdata("company_data")['company_id'];
         $user_id = $this->input->post("user_id");
+        //@Nilesh@15102026## - Reject a first name that is only spaces
         $firstname = $this->input->post("firstname");
+        $firstname = is_string($firstname) ? trim($firstname) : $firstname;
+        if ($firstname === '' || $firstname === null) {
+            header('Content-Type: application/json');
+            echo json_encode(array('success' => false, 'error' => 'First name is required.'));
+            return false;
+        }
         $lastname = $this->input->post("lastname");
         $password = $this->input->post("password");
+        //@Nilesh@15102026## - Reject an incomplete email such as abc@xyz
         $email = $this->input->post("email");
+        $email = is_string($email) ? trim($email) : $email;
         $employee_id = $this->input->post("employee_id");
         $user_modules = $this->input->post("user_modules");
         $user_qrcode = $this->input->post("user_qrcode");
@@ -3342,20 +3351,29 @@ class UserController extends CI_Controller
         }
 
         // $mobile_number2 = $this->input->post("mobile_number2");
+        //@Nilesh@15102026## - Landline stays optional; a filled value must be digits
         $land_line_no1 = $this->input->post("land_line_no1");
+        $land_line_no1 = is_string($land_line_no1) ? trim($land_line_no1) : $land_line_no1;
         // $land_line_no2 = $this->input->post("land_line_no2");
         $department = $this->input->post("department"); //@pravesh-03062024-department name field to be added in main field
         $is_new_password = $this->input->post("is_new_password"); // for mandatory password change #vipin@24Apr2024
         // @maulik@13122024 - ## add user designation, role type and date of joining
         $user_designation = $this->input->post("user_designation");
         $role_type = $this->input->post("role_type");
+        //@Nilesh@15102026## - Reject a joining date that is not a real date on or before today
         $date_of_joining = $this->input->post("date_of_joining");
+        $date_of_joining = is_string($date_of_joining) ? trim($date_of_joining) : $date_of_joining;
         $specialAccess = $this->input->post("special_access");
         $employee_salary = $this->input->post("employee_salary");
 
         header('Content-Type: application/json');
         if (!$email || (!$password && !$user_id) || !$firstname || !$employee_id) {
             $response = array('success' => false, 'error' => 'Please complete all fields.');
+            echo json_encode($response);
+            return false;
+        }
+        if (!$this->isCompleteUserEmail($email)) {
+            $response = array('success' => false, 'error' => 'Enter a valid email.');
             echo json_encode($response);
             return false;
         }
@@ -3383,8 +3401,18 @@ class UserController extends CI_Controller
         }
         //@end
 
+        if (is_string($land_line_no1) && $land_line_no1 !== '' && !$this->isDigitsOnlyLandline($land_line_no1)) {
+            $response = array('success' => false, 'error' => 'Enter a valid landline number.');
+            echo json_encode($response);
+            return false;
+        }
         if ($land_line_no1 !== '' && strlen($land_line_no1) > 12 || $land_line_no2 !== '' && strlen($land_line_no2) > 12) {
             $response = array('success' => false, 'error' => 'Land Line Number should not be greater than 12 digits.');
+            echo json_encode($response);
+            return false;
+        }
+        if (is_string($date_of_joining) && $date_of_joining !== '' && !$this->isAllowedJoiningDate($date_of_joining)) {
+            $response = array('success' => false, 'error' => 'Enter a valid date of joining.');
             echo json_encode($response);
             return false;
         }
@@ -3511,7 +3539,8 @@ class UserController extends CI_Controller
             'user_designation' => $user_designation ?? null,
             // 'role_type' => strtolower($role_type) ?? null,
             'role_type' => isset($role_type) ? $role_type : null,
-            'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null,
+            //@Nilesh@15102026## - Store the DD/MM/YYYY joining date as Y-m-d
+            'date_of_joining' => $this->joiningDateForSave($date_of_joining),
             'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null,
             'employee_salary' => $employee_salary ?? null
         );
@@ -4213,6 +4242,8 @@ class UserController extends CI_Controller
 
                     $array_update['password'] = $this->Sitefunction->hashPassword($new_password);
                     $array_update['password_updated_at'] = CURRENT_DATETIME;
+                    $array_update['is_new_password'] = 0;
+                    $array_update['is_reset_password'] = 0;
                     $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
                     $this->session->set_flashdata('success', 'Password Changed Successfully.');
                     //@maulik@01102024 - ##ActivityLog-start
@@ -4349,13 +4380,13 @@ class UserController extends CI_Controller
 
         if (!$_FILES['user_csv']['size'] > 0) {
             $this->session->set_flashdata('error', 'Please upload file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $ext = pathinfo($_FILES['user_csv']['name'], PATHINFO_EXTENSION);
         if ($ext != 'csv') {
             $this->session->set_flashdata('error', 'Please upload csv file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $file = $_FILES['user_csv']['tmp_name'];
@@ -4367,7 +4398,7 @@ class UserController extends CI_Controller
         if (!$headerCheck['valid']) {
             fclose($handle);
             $this->session->set_flashdata('error', 'Invalid CSV format. Please download and use the sample file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $hasSalaryColumn = $headerCheck['has_salary'];
@@ -4652,7 +4683,7 @@ class UserController extends CI_Controller
             $this->session->set_flashdata('success', $message);
         }
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/user/csv_upload');
     }
 
     public function userMappingUpdateCSV()
@@ -4663,13 +4694,13 @@ class UserController extends CI_Controller
 
         if (empty($_FILES['user_mapping_csv']['size'])) {
             $this->session->set_flashdata('error', 'Please upload file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $ext = strtolower(pathinfo($_FILES['user_mapping_csv']['name'], PATHINFO_EXTENSION));
         if ($ext !== 'csv') {
             $this->session->set_flashdata('error', 'Please upload csv file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $expectedHeadersWithSalary = $this->getBulkMappingCsvHeaders(true);
@@ -4688,7 +4719,7 @@ class UserController extends CI_Controller
         } elseif ($headers !== $expectedHeadersWithoutSalary) {
             fclose($handle);
             $this->session->set_flashdata('error', 'Invalid CSV format. Please use the sample file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/user/csv_upload');
         }
 
         $canApplySalary = $this->canApplyEmployeeSalaryInBulk();
@@ -4858,7 +4889,7 @@ class UserController extends CI_Controller
             $this->session->set_flashdata('error', 'No records were updated.');
         }
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/user/csv_upload');
     }
 
     private function parseMappingCsvIdList($value)
@@ -5488,6 +5519,64 @@ class UserController extends CI_Controller
         }
 
         return array_values(array_unique($validResourceIds));
+    }
+
+    //@Nilesh@15102026## - A usable email needs a domain dot and a real ending
+    private function isCompleteUserEmail($email)
+    {
+        if (!is_string($email) || $email === '') {
+            return false;
+        }
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            return false;
+        }
+        return preg_match('/\.[A-Za-z]{2,}$/', $email) === 1;
+    }
+
+    //@Nilesh@15102026## - A landline value, when present, is digits only
+    private function isDigitsOnlyLandline($landline)
+    {
+        return is_string($landline) && preg_match('/^[0-9]+$/', $landline) === 1;
+    }
+
+    //@Nilesh@15102026## - Joining date is optional; a value must be DD/MM/YYYY on or before today
+    private function isAllowedJoiningDate($value)
+    {
+        $date = $this->parseJoiningDate($value);
+        if ($value === '' || $value === null) {
+            return true;
+        }
+        if (!$date) {
+            return false;
+        }
+        $today = new DateTime('today');
+        return $date <= $today;
+    }
+
+    //@Nilesh@15102026## - Convert a DD/MM/YYYY joining date to the stored Y-m-d value
+    private function joiningDateForSave($value)
+    {
+        $date = $this->parseJoiningDate($value);
+        if (!$date) {
+            return null;
+        }
+        return $date->format('Y-m-d');
+    }
+
+    //@Nilesh@15102026## - Read a joining date only when it is exactly DD/MM/YYYY
+    private function parseJoiningDate($value)
+    {
+        if (!is_string($value) || trim($value) === '') {
+            return null;
+        }
+        $value = trim($value);
+        $date = DateTime::createFromFormat('!d/m/Y', $value);
+        $errors = DateTime::getLastErrors();
+        $hasDateError = is_array($errors) && (!empty($errors['warning_count']) || !empty($errors['error_count']));
+        if (!$date || $hasDateError || $date->format('d/m/Y') !== $value) {
+            return null;
+        }
+        return $date;
     }
 
 }

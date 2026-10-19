@@ -335,6 +335,7 @@ $this->load->view("layout/header");
                                                                         Module Name <span class="required_field">*</span> <!-- @maulik@20092024 - add * to show required field -->
                                                                     </label>
                                                                     <input placeholder="Enter Module Name" class="form-control m-input" type="text" value="" name="module_name" required="" autocomplete="off">
+                                                                    <p class="module-add-error" role="alert" aria-live="polite"></p>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -610,6 +611,7 @@ $this->load->view("layout/header");
                                                                         Module Name <span class="required_field">*</span> <!-- @maulik@20092024 - add * to show required field -->
                                                                     </label>
                                                                     <input placeholder="Enter Module Name" class="form-control m-input" type="text" value="" name="module_name" required="" autocomplete="off">
+                                                                    <p class="module-add-error" role="alert" aria-live="polite"></p>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1038,22 +1040,55 @@ $this->load->view("layout/header");
 <!-- end@maulik -->
 
 
+<style>
+    .module-add-error {
+        display: none;
+        margin: 6px 0 0;
+        color: #EF4444;
+        font-size: 13px;
+        font-weight: 500;
+    }
+    .module-add-form .form-control.is-invalid {
+        border-color: #EF4444 !important;
+    }
+</style>
 <script type="text/javascript">
     // On form submit
+    function showModuleAddError(form, message) {
+        form.find('.module-add-error').text(message).show();
+        form.find('[name="module_name"]').addClass('is-invalid');
+    }
+
+    function clearModuleAddError(form) {
+        form.find('.module-add-error').hide().text('');
+        form.find('[name="module_name"]').removeClass('is-invalid');
+    }
+
+    $(document).on('input', '#datanew [name="module_name"]', function () {
+        clearModuleAddError($(this).closest('form'));
+    });
+
     $(document).on("submit", "#datanew", function (e) {
         e.preventDefault();
 
-        let form = $(this);
-        let formData = form.serialize();
+        var form = $(this);
+        var submitButton = form.find('button.btn-success').not('.select-image-btn');
+        var moduleName = $.trim(form.find('[name="module_name"]').val());
+
+        if (moduleName === '') {
+            showModuleAddError(form, 'Module Name is required.');
+            return;
+        }
+        clearModuleAddError(form);
 
         $.ajax({
             url: form.attr("action"),
             type: "POST",
-            data: formData,
+            data: form.serialize(),
             dataType: "json",
 
             beforeSend: function () {
-                $("#datanew .btn-success").prop("disabled", true).text("Processing...");
+                submitButton.prop("disabled", true).text("Processing...");
             },
 
             success: function (res) {
@@ -1063,25 +1098,20 @@ $this->load->view("layout/header");
                         title: "Success!",
                         text: res.message,
                         timer: 1800
-                    }).then(()=>{
-                        location.reload();  // reload page OR close modal
+                    }).then(function () {
+                        location.reload();
                     });
-                } else {
-                    Swal.fire({
-                        icon: "error",
-                        title: "Error",
-                        text: res.message,
-                        timer: 2500
-                    });
+                    return;
                 }
+                showModuleAddError(form, res.message || 'Unable to save module.');
             },
 
             error: function () {
-                Swal.fire("Error", "Unable to submit form", "error");
+                showModuleAddError(form, 'Unable to submit form.');
             },
 
             complete: function () {
-                $("#datanew .btn-success").prop("disabled", false).text("Submit");
+                submitButton.prop("disabled", false).text("Submit");
             }
         });
     });
@@ -1126,6 +1156,10 @@ $this->load->view("layout/header");
         const tabBar = document.querySelector('.tab-bar');
         const scrollLeftBtn = document.querySelector('.scroll-left');
         const scrollRightBtn = document.querySelector('.scroll-right');
+
+        if (!tabBarWrapper || !tabBar || !scrollLeftBtn || !scrollRightBtn) {
+            return;
+        }
 
         // Configuration
         const MIN_TAB_WIDTH = 120; // Minimum width for inactive tabs

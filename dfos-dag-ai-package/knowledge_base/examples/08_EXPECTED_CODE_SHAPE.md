@@ -15,9 +15,11 @@ Never include in `code`:
 - REPLACE_WITH_ runtime checks
 - raise ValueError or raise RuntimeError around mail/submit
 
-Keep sequential steps in order: query, then ManEx calls.
+Keep sequential steps in order: query using {audit_id}, execute with ManEx_query_executor.call_runitme_data, then ManEx calls.
+Do not read the bot user, set the linked audit, or validate the linked audit. Those are general validation.
 If the use case branches, emit if/else. Copy knowledge_base/examples/10_IF_ELSE_BRANCH.md.
 If more than one data source is needed, emit one query and one call_runitme_data per source. Copy knowledge_base/examples/11_MULTIPLE_QUERIES.md.
+Never emit for/while/comprehensions. If a loop is required and no ManEx function exists, copy knowledge_base/examples/12_NO_FOR_LOOP.md.
 
 Correct combined example, starting at column zero:
 
@@ -26,7 +28,10 @@ SELECT
     audit_id AS audit_id,
     main_form_name AS form_name_submitted,
     date_format(ANY_VALUE(created_at), '%Y-%b-%d') AS submission_date,
-    user_name AS submission_user_name
+    user_name AS submission_user_name,
+    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE,
+    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE,
+    MAX(CASE WHEN question_id = REPLACE_WITH_SOURCE_QUESTION_ID THEN answer END) AS REPLACE_WITH_YOUR_VARIABLE
 FROM `fvf_combined`
 WHERE audit_id = {audit_id} AND deleted_at = 0
 GROUP BY audit_id, main_form_name, user_name
@@ -45,6 +50,10 @@ ManEx.send_mail(
 
 question_mapping = {
     "audit_id_of_the_workflow": "{['audit_id']}",
+    "destination_question_id1" : "source_question_id1",
+    "destination_question_id2" : "source_question_id2",
+    "destination_question_id3" : "source_question_id3",
+    "destination_question_id4" : "source_question_id4"
 }
 
 question_json = ManEx.json_convert(

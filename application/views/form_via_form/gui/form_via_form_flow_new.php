@@ -471,7 +471,7 @@ $this->load->view("layout/header");
                             <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
                                 <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="sf-action-btn hidden btn-dynamic api-button"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
                             <?php else : ?>
-                                <a href='<?= $workflow_button->url ?>' class="sf-action-btn hidden" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
+                                <a href='<?= $workflow_button->url ?>' class="sf-action-btn hidden" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank" rel="noopener"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     </div>
@@ -1215,6 +1215,17 @@ $this->load->view("layout/header");
         });
     }
 
+    //@mitesh@05102026#CloneNameQuote - Keep apostrophes and quotes out of inline JavaScript
+    function escapeCloneAttr(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\r\n|\r|\n/g, '&#10;');
+    }
+
     let dataTable;
     let base_url = "<?= site_url(); ?>";
     $(document).ready(function() {
@@ -1473,6 +1484,9 @@ $this->load->view("layout/header");
                 'data': function(d) {
                     d.sort_order = $('#sort_order').val(); // Pass the selected sort order to the server
                     d.reference_form_id = '<?= $reference_form_id; ?>';
+                    if (typeof window.getCsrfHash === 'function') {
+                        d.csrf_token = window.getCsrfHash();
+                    }
                 }
             },
             columns: [
@@ -1556,7 +1570,7 @@ $this->load->view("layout/header");
                         // @maulik@17062024 - if schedule node i sconnected then show schedule icon and on click redirect
                         //@kiran@23062024 - Workflow should be approved
                         if (is_schedule_node_connected && [1, 25].includes(workApprovalStatus)) {
-                            html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" target="_blank" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" target="_blank" rel="noopener" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
                         }
                         html += '</div>';
 
@@ -1616,7 +1630,9 @@ $this->load->view("layout/header");
                             html += '<a class="ctrl-icon" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg" alt=""></a>';
                         }
                         if (isCloneAvailable && !ref_form_id) {
-                            html += `<a href="javascript:void(0)" class="ctrl-icon" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy-gray.svg" alt="">
+                            //@mitesh@05102026#CloneNameQuote - Form names with quotes broke the inline onclick, so the popup never opened
+                            var cloneFormName = escapeCloneAttr(row.fvf_main_form_name);
+                            html += `<a href="javascript:void(0)" class="ctrl-icon js-open-clone-checksheet" data-form-id="${fvf_main_form_id}" data-form-name="${cloneFormName}" data-approve-status="${workApprovalStatus}" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy-gray.svg" alt="">
                                 </a>`;
                         }
 
@@ -1713,7 +1729,7 @@ $this->load->view("layout/header");
                     render: function (data, type, detail, meta) {
                         var html_action = '';
                         if(detail.fvf_main_qrcode != ''){
-                            html_action = `<a href="${detail.fvf_main_qrcode}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.fvf_main_qrcode}" width="30"></a>`;
+                            html_action = `<a href="${detail.fvf_main_qrcode}" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.fvf_main_qrcode}" width="30"></a>`;
                         }
                         return html_action;
                     },
@@ -2704,7 +2720,7 @@ $(document).on("click", '.users_mainform_model', function(){
         // API endpoint and parameters
         var apiUrl = site_url + 'admin/form_via_form/FormViaFormGuiNewController/sendToMaster';
         var postData = {
-            form_id: formId,
+            form_id: formId
         };
 
         Swal.fire({
@@ -2865,6 +2881,16 @@ $(document).on("click", '.users_mainform_model', function(){
 
 <!-- @kiran@22042025 - Improvement: Information is not relevant for client want to hide the information, also preselected information be store in back end-->
 <script type="text/javascript">
+    $(document).on('click', '.js-open-clone-checksheet', function (event) {
+        event.preventDefault();
+        var $link = $(this);
+        openChecksheetModal(
+            $link.attr('data-form-id'),
+            $link.attr('data-form-name'),
+            $link.attr('data-approve-status')
+        );
+    });
+
     /**
      * Opens the checksheet cloning modal with appropriate options based on workflow approval status
      * @param {string} formId - The ID of the form to clone

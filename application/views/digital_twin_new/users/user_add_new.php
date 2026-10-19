@@ -68,6 +68,20 @@
         cursor: not-allowed;
         opacity: 1;
     }
+    .dt-employee-id-row {
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+    }
+    .dt-employee-id-field {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    #userInsertNew label.error {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+    }
 </style>
 
 <div id="validationMessageContainer" class="col-md-12 mt-1"></div>
@@ -88,13 +102,14 @@
                     </label>
                     <!-- add onkeypress #vipin@10Apr2023 -->
                     <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" name="firstname" required="" placeholder="First Name *" onkeypress="return (event.charCode > 64 && 
-        event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)" title="First Name">
+        event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)">
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Last Name</label>
-                    <input class="form-control m-input" type="text" id="lastName" value="<?= $user_data->lastname ?? ''; ?>" name="lastname" placeholder="Last  Name " onkeypress="return (event.charCode > 64 && 
+                    <?php //@Nilesh@15102026## - Last Name placeholder uses one space ?>
+                    <input class="form-control m-input" type="text" id="lastName" value="<?= $user_data->lastname ?? ''; ?>" name="lastname" placeholder="Last Name" onkeypress="return (event.charCode > 64 && 
         event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)" title="Last Name">
                 </div>
                 <!-- End add onkeypress #vipin@10Apr2023 -->
@@ -103,7 +118,7 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" title="Email"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
+                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
                 </div>
             </div>
 
@@ -115,7 +130,7 @@
                     <label class="form-label">Temporary Password<span id="alert">&nbsp;*</span></label>
                     <!-- @maulik@25102024 ## password masking -->
                     <div class="input-group toggle-password" id="show_hide_password">
-                        <input class="form-control m-input" type="password" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" title="Password">
+                        <input class="form-control m-input" type="password" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" required>
                         <div class="input-group-addon">
                             <a href=""><i class="fa fa-eye-slash" aria-hidden="true"></i></a>
                         </div>
@@ -229,7 +244,7 @@
             <div class="col-md-8 mt-1">
                 <div class="form-group">
                     <label class="form-label" style="width:100%;">Employee ID <span id="alert">*</span><small>(No prefix needed in employee ID field.)</small></label>
-                    <div style="display:flex;width: 100%;">
+                    <div class="dt-employee-id-row">
                         <!-- @maulik@23-07-2024 add condition of emp id prefix -->
                         <?php if ($emp_id_prefix) : ?> 
                             <input type="text" class="form-control col-3 mr-3" name="emp_id_prefix" id="emp_id_prefix" value="<?= $emp_id_prefix; ?>" placeholder="Employee Prefix" readonly>
@@ -241,7 +256,9 @@
                         }
                         ?>
                         <!-- end@maulik -->
-                        <input class="form-control m-input" type="text" value="<?= $employee_id_new ?? ''; ?>" name="employee_id" placeholder="Employee Id *" required title="Employee ID" >
+                        <div class="dt-employee-id-field">
+                            <input class="form-control m-input" type="text" value="<?= $employee_id_new ?? ''; ?>" name="employee_id" placeholder="Employee Id *" required>
+                        </div>
                     </div>
                     <!-- @kiran@21042025 -->
                     <?php if($user_data->employee_id):?>
@@ -254,9 +271,10 @@
             </div>
             <div class="col-md-4 mt-1">
                 <div class="form-group">
-                    <label class="form-label">Date Of Joining (MM/DD/YY)</label>
+                    <?php //@Nilesh@15102026## - Show the joining date as DD/MM/YYYY ?>
+                    <label class="form-label">Date Of Joining (DD/MM/YYYY)</label>
                     <!-- <input type="text" id="date_of_joining" name="date_of_joining" value="<?= isset($user_data->date_of_joining) ? date('m/d/Y', strtotime($user_data->date_of_joining)) : date('m/d/Y') ?>" class="date_of_joining form-control"> -->
-                    <input type="text" id="date_of_joining" name="date_of_joining" value="<?= isset($user_data) ? (!empty($user_data->date_of_joining) ? date('m/d/Y', strtotime($user_data->date_of_joining)) : '') : date('m/d/Y') ?>" class="date_of_joining form-control" autocomplete="off">
+                    <input type="text" id="date_of_joining" name="date_of_joining" value="<?= isset($user_data) ? (!empty($user_data->date_of_joining) ? date('d/m/Y', strtotime($user_data->date_of_joining)) : '') : date('d/m/Y') ?>" class="date_of_joining form-control" autocomplete="off">
                 </div>
             </div>
             <?php if($employee_salary_status == 1 && in_array($user_role, array(2,7))) : ?>
@@ -269,7 +287,7 @@
                 <div class="form-group">
                     <label>User modules</label>
                     <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" id="user_modules_create" multiple>
-                        <option value="">Select Module</option>
+                        <option value="" disabled>Select Module</option>
                         <?php $selected_modules = $user_data->user_modules ?? array(); ?>
                         <?php foreach ($module_list as $module) : ?>
                             <option value="<?= $module->module_id; ?>" <?=(is_array($selected_modules) && in_array($module->module_id, $selected_modules)) ? 'selected' : ''; ?>><?= $module->module_name; ?></option>
@@ -296,6 +314,7 @@
                     <input class="checkbox" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access BOT API Builder<br>
                     <input class="checkbox" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model<br>
                     <!-- <input class="checkbox" type="checkbox" name="special_access[can_access_dfos_chat_ai]" value="1" <?= (isset($special_access['can_access_dfos_chat_ai']) && $special_access['can_access_dfos_chat_ai'] == 1) ? 'checked' : '' ?>> Can Access Df-OS Chat AI<br> -->
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_manage_supervisor_jobs]" value="1" <?= (isset($special_access['can_access_manage_supervisor_jobs']) && $special_access['can_access_manage_supervisor_jobs'] == 1) ? 'checked' : '' ?>> Can Access Manage Supervisor Jobs<br>
                 </div> 
             </div>
             <?php
@@ -331,6 +350,18 @@
 <script type="text/javascript">
     $("#userInsertNew").submit(function(e) {
         e.preventDefault();
+        //@Nilesh@15102026## - Trim first name so spaces alone fail as required
+        var $firstName = $('#firstName');
+        $firstName.val($.trim($firstName.val()));
+        //@Nilesh@15102026## - Trim email before the format check
+        var $email = $('#Email');
+        $email.val($.trim($email.val()));
+        //@Nilesh@15102026## - Trim landline; a blank value stays optional
+        var $landline = $('#LandLineNo1');
+        $landline.val($.trim($landline.val()));
+        //@Nilesh@15102026## - Trim joining date; a blank value stays optional
+        var $joiningDate = $('#date_of_joining');
+        $joiningDate.val($.trim($joiningDate.val()));
         if (!$(this).valid()) {
             return;
         }
@@ -493,8 +524,19 @@
         placeholder: "Select Role",
         //dropdownParent: $('#userAddEditView'),
     });
+    //@Nilesh@15102026## - Picker uses DD/MM/YYYY and still blocks future dates
     $(".date_of_joining").datepicker({
-        dateFormat: "dd/mm/yy" // Sets the date format to day/month/year
+        format: "dd/mm/yyyy",
+        dateFormat: "dd/mm/yy",
+        endDate: "0d",
+        maxDate: 0
+    });
+    //@Nilesh@15102026## - Block letters and symbols; a date is chosen from the picker
+    $("#date_of_joining").on("input", function() {
+        var cleaned = this.value.replace(/[^0-9/]/g, "");
+        if (this.value !== cleaned) {
+            this.value = cleaned;
+        }
     });
 </script>
 <!-- end -->
@@ -504,8 +546,10 @@
     $("#checkAllModules_create").click(function() {
         var isChecked = $(this).prop('checked');
         if (isChecked) {
-            // Select all modules when "Select All" is checked
-            $("#user_modules_create > option").prop("selected", "selected");
+            // Select real modules only. Skip the empty placeholder option.
+            $("#user_modules_create > option").each(function() {
+                $(this).prop("selected", $(this).val() !== "");
+            });
         } else {
             if (initiallySelectedModules.length === 0) {
                 // If initiallySelectedModules is empty, unselect everything

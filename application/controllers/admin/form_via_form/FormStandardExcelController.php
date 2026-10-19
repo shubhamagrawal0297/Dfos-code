@@ -39,13 +39,15 @@ class FormStandardExcelController extends CI_Controller {
 
     public function standardExcelUpload()
     {
+        $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        $fallback = 'admin/formviaform/main/field/excel-upload/' . (int) $fvf_main_form_id;
+
         // Validate file upload
         if (!$this->validateFileUpload()) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back($fallback);
             return;
         }
 
-        $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $path = $_FILES["question_excel_file"]["tmp_name"];
 
         $success = true;
@@ -64,12 +66,17 @@ class FormStandardExcelController extends CI_Controller {
             // Validate columns
             if (empty($columns_array)) {
                 $this->session->set_flashdata('error', 'Invalid file. Please upload a valid file.');
-                redirect($_SERVER['HTTP_REFERER']);
+                redirect_back($fallback);
                 return;
             }
 
             // Process worksheet rows
-            $this->processWorksheetRows($worksheet, $columns_array, $fvf_main_form_id);
+            $foundSubSection = $this->processWorksheetRows($worksheet, $columns_array, $fvf_main_form_id);
+
+            //@mitesh@24072026#sub_sectionExcelUpload - If any nested sub-section row was applied, enable related checksheet-control flags
+            if ($foundSubSection) {
+                $this->enableFormFlagsForSubSectionUpload((int) $fvf_main_form_id);
+            }
 
             // Check if transaction should be committed or rolled back
             if ($this->db->trans_status() === FALSE) {
@@ -95,7 +102,7 @@ class FormStandardExcelController extends CI_Controller {
             $this->session->set_flashdata('error', $errorMessage);
         }
         
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back($fallback);
     }
 
     /**
@@ -152,6 +159,7 @@ class FormStandardExcelController extends CI_Controller {
 
     /**
      * Process worksheet rows
+     * @return bool True when at least one sub-section row was successfully applied
      */
     private function processWorksheetRows($worksheet, $columns_array, $fvf_main_form_id)
     {
@@ -159,6 +167,7 @@ class FormStandardExcelController extends CI_Controller {
         $valid_answer_types = array("Textbox", "Number", "no_answer_type", "DateTime", "Date", "Location", "QrBarCode", "Attachment", "ocr_scan", "rfid", "Dropdown", "Radio", "Checkbox", "Scoring", "Email", "Time", "Resource", "Material", "sku", "User", "QrCode", "Linked", "MultipleImage", "Shift", "Attachment", "Bluetooth", "SpecialBarcode", "DrillDown", "Api", "scan_to_api");
         
         $replace_answer_types = array("Resource", "Material", "sku", "QrBarCode", "Linked", "SpecialBarcode");
+        $foundSubSection = false;
         
         for ($row = 2; $row <= $highestRow; $row++) {
             try {
@@ -183,7 +192,26 @@ class FormStandardExcelController extends CI_Controller {
                 }
                 
                 // Process section
-                $sectionID = $this->processSection($rowData['section_name'], $rowData['section_universal_tag'], $fvf_main_form_id);
+                //@mitesh@24072026#sub_sectionExcelUpload - Pass hierarchy fields when present; older Excel without these columns stays unchanged
+                $sectionResult = $this->processSection(
+                    $rowData['section_name'],
+                    $rowData['section_universal_tag'],
+                    $fvf_main_form_id,
+                    array(
+                        'is_sub_section' => $rowData['is_sub_section'],
+                        'parent_section_id' => $rowData['parent_section_id'],
+                        'parent_section_name' => $rowData['parent_section_name'],
+                        'has_hierarchy_columns' => (
+                            in_array('is_sub_section', $columns_array, true)
+                            || in_array('parent_section_id', $columns_array, true)
+                            || in_array('parent_section_name', $columns_array, true)
+                        ),
+                    )
+                );
+                $sectionID = is_array($sectionResult) ? $sectionResult['section_id'] : $sectionResult;
+                if (is_array($sectionResult) && !empty($sectionResult['is_sub_section'])) {
+                    $foundSubSection = true;
+                }
                 
                 // Process question
                 $this->processQuestion($rowData, $sectionID, $fvf_main_form_id);
@@ -194,6 +222,8 @@ class FormStandardExcelController extends CI_Controller {
                 // You might want to collect these errors and show them at the end
             }
         }
+
+        return $foundSubSection;
     }
 
     /**
@@ -295,6 +325,10 @@ class FormStandardExcelController extends CI_Controller {
             'is_department_wise_nc' => ['default' => 0], //@bhavesh@17032026 - Department Wise NC
             'is_multi_nc_user_selection' => ['default' => 0], //@bhavesh@23032026 - End Department Wise N
             'question_level_edit' => ['default' => 0], //@mitesh@15042026#QuestionLevelEdit
+            //@mitesh@24072026#sub_sectionExcelUpload - Optional hierarchy columns from export (absent in older files → defaults keep prior behaviour)
+            'is_sub_section' => ['default' => 0],
+            'parent_section_id' => ['default' => ''],
+            'parent_section_name' => ['default' => ''],
         ];
         
         // Extract values for each column
@@ -314,25 +348,54 @@ class FormStandardExcelController extends CI_Controller {
 
     /**
      * Process section
+     * //@mitesh@24072026#sub_sectionExcelUpload - Optional $hierarchy supports main + nested sub-sections from export; omitted/empty keeps original behaviour
      */
-    private function processSection($section_name, $section_universal_tag, $fvf_main_form_id)
+    private function processSection($section_name, $section_universal_tag, $fvf_main_form_id, $hierarchy = array())
     {
         $section_name = trim($section_name);
         if (!$section_name) {
             throw new Exception('Section name is required');
         }
-        
-        $array_arg = array(
-            "fvf_main_form_id" => $fvf_main_form_id, 
-            "fvf_section_name" => $section_name, 
-            "deleted_at" => "0000-00-00 00:00:00"
-        );
-        
-        $existingSection = $this->Sitefunction->fetchData("form_via_form_main_sections", $array_arg)[0] ?? null;
-        
+
+        $hasHierarchyColumns = !empty($hierarchy['has_hierarchy_columns']);
+        $isSubSectionFlag = $this->normalizeExcelFlag($hierarchy['is_sub_section'] ?? 0);
+        $parentSectionIdExcel = isset($hierarchy['parent_section_id']) ? (int) $hierarchy['parent_section_id'] : 0;
+        $parentSectionName = isset($hierarchy['parent_section_name']) ? trim((string) $hierarchy['parent_section_name']) : '';
+
+        $is_sub_section = 0;
+        $parent_section_id = null;
+        if ($hasHierarchyColumns && $isSubSectionFlag) {
+            $parent_section_id = $this->resolveParentSectionIdForExcelUpload(
+                $fvf_main_form_id,
+                $parentSectionIdExcel,
+                $parentSectionName
+            );
+            if ($parent_section_id) {
+                $is_sub_section = 1;
+            }
+            //@mitesh@24072026#sub_sectionExcelUpload - If parent cannot be resolved, fall back to main-section create (do not fail whole upload)
+        }
+
+        //@mitesh@24072026#sub_sectionExcelUpload - Without hierarchy columns: exact prior lookup (name + form only)
+        if (!$hasHierarchyColumns) {
+            $array_arg = array(
+                "fvf_main_form_id" => $fvf_main_form_id,
+                "fvf_section_name" => $section_name,
+                "deleted_at" => "0000-00-00 00:00:00"
+            );
+            $existingSection = $this->Sitefunction->fetchData("form_via_form_main_sections", $array_arg)[0] ?? null;
+        } else {
+            $existingSection = $this->findExistingSectionForExcelUpload(
+                $fvf_main_form_id,
+                $section_name,
+                $is_sub_section,
+                $parent_section_id
+            );
+        }
+
         if ($existingSection) {
             $sectionID = $existingSection->fvf_section_id;
-            
+
             // Update section if universal tag is provided
             if ($section_universal_tag) {
                 $updateData = [
@@ -341,10 +404,13 @@ class FormStandardExcelController extends CI_Controller {
                 ];
                 $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $sectionID, $updateData);
             }
-            
-            return $sectionID;
+
+            return array(
+                'section_id' => $sectionID,
+                'is_sub_section' => $is_sub_section ? 1 : (!empty($existingSection->is_sub_section) ? 1 : 0),
+            );
         }
-        
+
         // Create new section
         $insert_section = array(
             "fvf_section_name" => $section_name,
@@ -352,18 +418,132 @@ class FormStandardExcelController extends CI_Controller {
             "universal_tag_id" => $section_universal_tag !== '' ? $section_universal_tag : null,
             "created_at" => CURRENT_DATETIME
         );
-        
+        if ($is_sub_section && $parent_section_id) {
+            $insert_section["parent_section_id"] = (int) $parent_section_id;
+            $insert_section["is_sub_section"] = 1;
+        }
+
         $sectionID = $this->Sitefunction->insertData("form_via_form_main_sections", $insert_section);
-        
+
         // Update order sequence
         $this->Sitefunction->updateData(
-            "form_via_form_main_sections", 
-            "fvf_section_id", 
-            $sectionID, 
+            "form_via_form_main_sections",
+            "fvf_section_id",
+            $sectionID,
             array('order_sequence' => $sectionID)
         );
-        
-        return $sectionID;
+
+        return array(
+            'section_id' => $sectionID,
+            'is_sub_section' => ($is_sub_section && $parent_section_id) ? 1 : 0,
+        );
+    }
+
+    //@mitesh@24072026#sub_sectionExcelUpload - When upload includes nested sub-sections, turn on related checksheet-control flags
+    private function enableFormFlagsForSubSectionUpload($fvf_main_form_id)
+    {
+        if ((int) $fvf_main_form_id <= 0) {
+            return;
+        }
+
+        $this->Sitefunction->updateData(
+            "form_via_form_main_forms",
+            "fvf_main_form_id",
+            (int) $fvf_main_form_id,
+            array(
+                "is_section_wise_audit" => 1,
+                "is_section_show" => 1,
+                "enable_sub_section" => 1,
+            )
+        );
+    }
+
+    //@mitesh@24072026#sub_sectionExcelUpload - Normalize Excel flag values (1 / "1")
+    private function normalizeExcelFlag($value)
+    {
+        if ($value === null || $value === '') {
+            return 0;
+        }
+        if (is_bool($value)) {
+            return $value ? 1 : 0;
+        }
+        $normalized = strtolower(trim((string) $value));
+        return in_array($normalized, array('1', 'true', 'yes', 'y'), true) ? 1 : 0;
+    }
+
+    //@mitesh@24072026#sub_sectionExcelUpload - Find existing main/sub section with hierarchy-aware scope
+    private function findExistingSectionForExcelUpload($fvf_main_form_id, $section_name, $is_sub_section, $parent_section_id)
+    {
+        $this->db->from('form_via_form_main_sections');
+        $this->db->where('fvf_main_form_id', (int) $fvf_main_form_id);
+        $this->db->where('fvf_section_name', $section_name);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        if ($is_sub_section && $parent_section_id) {
+            $this->db->where('parent_section_id', (int) $parent_section_id);
+        } else {
+            $this->db->group_start();
+            $this->db->where('parent_section_id IS NULL', null, false);
+            $this->db->or_where('parent_section_id', 0);
+            $this->db->group_end();
+            $this->db->group_start();
+            $this->db->where('is_sub_section IS NULL', null, false);
+            $this->db->or_where('is_sub_section', 0);
+            $this->db->group_end();
+        }
+        $this->db->limit(1);
+        return $this->db->get()->row();
+    }
+
+    //@mitesh@24072026#sub_sectionExcelUpload - Resolve/create parent main section for a sub-section row (id on same form, else name, else create by name)
+    private function resolveParentSectionIdForExcelUpload($fvf_main_form_id, $parent_section_id_excel, $parent_section_name)
+    {
+        if ($parent_section_id_excel > 0) {
+            $this->db->from('form_via_form_main_sections');
+            $this->db->where('fvf_main_form_id', (int) $fvf_main_form_id);
+            $this->db->where('fvf_section_id', (int) $parent_section_id_excel);
+            $this->db->where('deleted_at', '0000-00-00 00:00:00');
+            $this->db->group_start();
+            $this->db->where('parent_section_id IS NULL', null, false);
+            $this->db->or_where('parent_section_id', 0);
+            $this->db->group_end();
+            $this->db->group_start();
+            $this->db->where('is_sub_section IS NULL', null, false);
+            $this->db->or_where('is_sub_section', 0);
+            $this->db->group_end();
+            $this->db->limit(1);
+            $byId = $this->db->get()->row();
+            if ($byId) {
+                return (int) $byId->fvf_section_id;
+            }
+        }
+
+        if ($parent_section_name === '') {
+            return null;
+        }
+
+        $existingParent = $this->findExistingSectionForExcelUpload($fvf_main_form_id, $parent_section_name, 0, null);
+        if ($existingParent) {
+            return (int) $existingParent->fvf_section_id;
+        }
+
+        //@mitesh@24072026#sub_sectionExcelUpload - Parent main may have no questions (no export row); create shell so sub-section can nest
+        $insert_parent = array(
+            "fvf_section_name" => $parent_section_name,
+            "fvf_main_form_id" => (int) $fvf_main_form_id,
+            "created_at" => CURRENT_DATETIME
+        );
+        $newParentId = $this->Sitefunction->insertData("form_via_form_main_sections", $insert_parent);
+        if ($newParentId) {
+            $this->Sitefunction->updateData(
+                "form_via_form_main_sections",
+                "fvf_section_id",
+                $newParentId,
+                array('order_sequence' => $newParentId)
+            );
+            return (int) $newParentId;
+        }
+
+        return null;
     }
 
     /**

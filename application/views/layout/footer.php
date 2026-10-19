@@ -216,7 +216,14 @@
 		
 		function getCsrfHash() {
 			var match = document.cookie.match(new RegExp('(^|;\\s*)' + csrfCookieName + '=([^;]+)'));
-			return match ? decodeURIComponent(match[2]) : '<?= $this->security->get_csrf_hash(); ?>';
+			if (match) {
+				return decodeURIComponent(match[2]);
+			}
+			var meta = document.querySelector('meta[name="csrf-token"]');
+			if (meta && meta.getAttribute('content')) {
+				return meta.getAttribute('content');
+			}
+			return '<?= $this->security->get_csrf_hash(); ?>';
 		}
 
 		function applyCsrfToPostData(data, hash) {
@@ -300,7 +307,7 @@
 		var csrfName = '<?= $this->config->item("csrf_token_name"); ?>';
 		jQuery.ajaxPrefilter(function (options, originalOptions, jqXHR) {
 			var method = (options.type || options.method || '').toLowerCase();
-			if (method === 'post') {
+			if (method === 'post' && typeof options.data !== 'function') {
 				var hash = window.getCsrfHash();
 				if (options.data === undefined || options.data === null) {
 					options.data = encodeURIComponent(csrfName) + '=' + encodeURIComponent(hash);
@@ -309,7 +316,24 @@
 				}
 			}
 		});
-		console.log("[CSRF] jQuery Hooks Injected");
+		jQuery(document).on('submit', 'form', function () {
+			var $form = jQuery(this);
+			var method = ($form.attr('method') || 'get').toLowerCase();
+			if (method !== 'post' || typeof window.getCsrfHash !== 'function') {
+				return;
+			}
+			var hash = window.getCsrfHash();
+			var $existing = $form.find('input[name="' + csrfName + '"]');
+			if ($existing.length) {
+				$existing.val(hash);
+				return;
+			}
+			jQuery('<input>', {
+				type: 'hidden',
+				name: csrfName,
+				value: hash
+			}).appendTo($form);
+		});
 	}
 </script>
 <!--begin::Page Snippets -->
@@ -370,6 +394,46 @@
 	}
 </style>
 <script type="text/javascript">
+	function sidebarQueryHas(search, key) {
+		return new RegExp('(?:^|[?&])' + key + '=').test(search);
+	}
+
+	function markSidebarMenuActive(selector) {
+		var $link = $(selector).find('a.m-menu__link').first();
+		if (!$link.length || $link.hasClass('m-menu__item--active')) {
+			return;
+		}
+		$link.addClass('m-menu__item--active');
+		var img = $link.find('img');
+		var src = img.attr('src');
+		if (!src || src.indexOf('/new/') === -1) {
+			return;
+		}
+		img.attr('data-original-src', src);
+		img.attr('src', src.replace('/new/', '/new_white/'));
+	}
+
+	function highlightActivityDraftSidebar() {
+		var path = window.location.pathname;
+		var search = window.location.search || '';
+		var isDraftList = /(?:^|[?&])is_draft=1(?:&|$)/.test(search) && path.indexOf('/formviaform/main/auditedforms') !== -1;
+		var isDraftSection = path.indexOf('/formviaform/main/draft/section/list/') !== -1;
+		var isDraftForm = path.indexOf('/formviaform/main/formfields/') !== -1 && /(?:^|[?&])is_draft_audit=1(?:&|$)/.test(search);
+		if (isDraftList || isDraftSection || isDraftForm) {
+			markSidebarMenuActive('.fvfdraft-menu');
+			return;
+		}
+		if (sidebarQueryHas(search, 'is_screen') || sidebarQueryHas(search, 'redirect') || sidebarQueryHas(search, 'screentype')) {
+			return;
+		}
+		var isActivityList = path.indexOf('/formviaform/main/auditedforms') !== -1;
+		var isActivityDetail = path.indexOf('/formviaform/main/auditedform/list/detail/') !== -1
+			|| path.indexOf('/formviaform/main/auditedform/detail/new/') !== -1;
+		if (isActivityList || isActivityDetail) {
+			markSidebarMenuActive('.fvfactivity-menu');
+		}
+	}
+
 	$(function() {
 
 		//@kiran@18082025#sidebardesign - Change the image source on hover for sidebar menu items (excluding submenus)
@@ -424,6 +488,7 @@
 				$(this).closest("li").addClass("m-menu__item--active");
 			}
 		});
+		highlightActivityDraftSidebar();
 
 		// Start@mitesh@22042024#scoring_in_hidden_question
 		$(".number-input").keypress(function (e)
@@ -835,4 +900,47 @@ $isSuperAdmin = is_array($sessionUser) && (int) $sessionUser['USER_ROLE'] === 1;
 if ($isLoggedIn && !$isAckAdminPage && !$isSuperAdmin) {
     $this->load->view('layout/user_acknowledgement_popup');
 }
+// @Nilesh@13102026## - digital twin page select2 search fix end
+$digitalTwinUri = strtolower((string) uri_string());
+$isDigitalTwinPage = strpos($digitalTwinUri, 'digital-twin') !== false
+    || strpos($digitalTwinUri, 'digital_twin') !== false
+    || strpos($digitalTwinUri, 'digitaltwin') !== false
+    || strpos($digitalTwinUri, 'digital/twin') !== false;
 ?>
+<?php if ($isDigitalTwinPage) : ?>
+<style>
+	/* Keep Select2 dropdowns above an open modal so the search box can be used. */
+	body.modal-open > .select2-container--open {
+		z-index: 10060 !important;
+	}
+</style>
+<!-- @Nilesh@13102026## - digital twin page select2 search fix start -->
+<script>
+	// Modal focus trap sits outside Select2's dropdown, so search input never kept focus.
+	jQuery(document).on('focusin.dtSelect2', function (event) {
+		if (jQuery(event.target).closest('.select2-dropdown, .select2-container--open').length) {
+			event.stopImmediatePropagation();
+		}
+	});
+
+	jQuery(document).on('select2:open.dtSearch', function (e) {
+		window.setTimeout(function () {
+			var instance = jQuery(e.target).data('select2');
+			if (!instance || !instance.$dropdown) {
+				return;
+			}
+			var field = instance.$dropdown.find('.select2-search__field').get(0);
+			if (!field) {
+				return;
+			}
+			var searchWrap = field.closest('.select2-search');
+			if (searchWrap && searchWrap.classList.contains('select2-search--hide')) {
+				return;
+			}
+			field.focus();
+		}, 0);
+		});
+</script>
+<?php endif; ?>
+
+<!-- @Nilesh@13102026## - digital twin page select2 search fix end -->

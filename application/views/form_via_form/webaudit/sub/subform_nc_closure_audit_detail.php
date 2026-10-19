@@ -80,7 +80,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 								<p><strong>Question : </strong><?=$value->fvf_sub_field_name;?></p>
 								
 								<?php if($value->fvf_sub_field_type == "Attachment"):?>
-									<p><strong>Ans : </strong><a href="<?=$value->answer;?>" target="_blank"><?=$value->answer;?></a></p>
+									<p><strong>Ans : </strong><a href="<?=$value->answer;?>" target="_blank" rel="noopener"><?=$value->answer;?></a></p>
 								<?php else:?>
 									<p><strong>Ans : </strong><?=$value->answer;?></p>
 								<?php endif;?>

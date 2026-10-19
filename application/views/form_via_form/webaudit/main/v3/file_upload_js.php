@@ -563,7 +563,8 @@
                                 $("." + imgSelector).attr("data-img-url", data.audit_temp_image_url).attr("data-img-name", data.audit_temp_image);
                             }
                         } else {
-                            swal.fire('Something went wrong while uploading image! Please try again');
+                            var uploadMessage = (data && data.message) ? data.message : 'Something went wrong while uploading image! Please try again';
+                            swal.fire(uploadMessage);
 
                             $(auditTempImageIdSelector + questionSelector).val('');
                             image_file_name_div_array = image_file_name_div ? image_file_name_div.split(',') : '';
@@ -603,37 +604,40 @@
         });
     }
 
+    //@Nilesh@07102026#EnableAttachmentImageForNoAnswerType - Allow image upload when Enable Attachment flag is ON for no_answer_type
+    // Why: Enable Attachment was blocking png/jpeg/jpg/svg on all questions. For no_answer_type there is no answer field, so the same attachment control must accept image files as well. Other question types keep the existing image-block. Audit submit/save flow is unchanged.
     function readEnableAttachmentFileUploadQues(input, id, cloneId, questionCounter = '0') {
-        // File type restrictions (no image files allowed)
-        const disallowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
+        const maxSize = 10 * 1024 * 1024;
 
-        // Max file size in bytes (10 MB)
-        const maxSize = 10 * 1024 * 1024; // 10 MB in bytes
-
-        if (input.files && input.files[0]) {
-            const file = input.files[0];
-
-            // Check if file type is disallowed (image types)
-            if (disallowedTypes.includes(file.type)) {
-                let message = 'Image files are not allowed. Please upload a different type file.';
-                showSwalMessage('warning', message);
-                input.value = '';
-                return;
-            }
-
-            // Check file size
-            if (file.size > maxSize) {
-                // File size exceeds 10 MB, show popup
-                let message = 'Selected file size exceeds 10 MB. Please upload a smaller file.';
-                showSwalMessage('warning', message);
-                input.value = '';
-                return;
-            }
-
-            // If passes all checks, proceed with uploading or processing
-            uploadEnableAttachmentAnswer(input, file, id, cloneId, questionCounter);
+        if (!input.files || !input.files[0]) {
+            return;
         }
+
+        const file = input.files[0];
+        if (isEnableAttachmentImageBlocked(input, file)) {
+            showSwalMessage('warning', 'Image files are not allowed. Please upload a different type file.');
+            input.value = '';
+            return;
+        }
+
+        if (file.size > maxSize) {
+            showSwalMessage('warning', 'Selected file size exceeds 10 MB. Please upload a smaller file.');
+            input.value = '';
+            return;
+        }
+
+        uploadEnableAttachmentAnswer(input, file, id, cloneId, questionCounter);
     }
+
+    function isEnableAttachmentImageBlocked(input, file) {
+        const fieldType = (input.getAttribute('data-field-type') || '').toLowerCase();
+        if (fieldType === 'no_answer_type') {
+            return false;
+        }
+        const disallowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
+        return disallowedTypes.includes(file.type);
+    }
+    //end@Nilesh@07102026#EnableAttachmentImageForNoAnswerType
 
     function readFileUploadQues(input, id, cloneId = "0",questionCounter='0') {
         //@mitesh@25022024#MultipleAttachment
@@ -839,8 +843,10 @@
                         $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI
                     }
                 } else if (callFrom == "saved_ans_attachment") { //For Saved Attachment (In Case of Saved as Draft)
+                    $(auditTempImageSelector + questionSelector).val(""); //@mitesh@28092026#clearSavedAnsAttachment - Same as realtime_ans_attachment; hidden name must empty or draft save re-posts the file
                     $(".view_attachment_" + questionSelector).remove();
                     $(".delete_saved_attachment_" + questionSelector).remove();
+                    $(answerFileSelector + questionSelector).val("");
                     if ($(answerFileSelector + questionSelector).attr("data-is-attachment-required") == 1) {
                         $(answerFileSelector + questionSelector).attr("required", true); //If attachment is deleted then based on attachment flag for required --- make it required
                         $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI
@@ -961,8 +967,10 @@
                                 $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI
                             }
                         } else if (callFrom == "saved_ans_attachment") { //For Saved Attachment (In Case of Saved as Draft)
+                            $(auditTempImageSelector + questionSelector).val(""); //@mitesh@28092026#clearSavedAnsAttachment
                             $(".view_attachment_" + questionSelector).remove();
                             $(".delete_saved_attachment_" + questionSelector).remove();
+                            $(answerFileSelector + questionSelector).val("");
                             if ($(answerFileSelector + questionSelector).attr("data-is-attachment-required") == 1) {
                                 $(answerFileSelector + questionSelector).attr("required", true); //If attachment is deleted then based on attachment flag for required --- make it required
                                 $(".label_" + questionSelector).text("*"); //Make input field required by adding red star in UI

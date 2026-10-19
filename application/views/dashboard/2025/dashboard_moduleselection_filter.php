@@ -432,7 +432,9 @@
 
 <!-- @maulik@01012025 - ## select and upload images from image gallary -->
 <script type="text/javascript">
-    document.getElementById('select-image-btn').addEventListener('click', function() {
+    var selectImageBtn = document.getElementById('select-image-btn');
+    if (selectImageBtn) {
+    selectImageBtn.addEventListener('click', function() {
 
         // Open the modal
         document.getElementById('image-gallery-modal').style.display = 'block';
@@ -471,31 +473,42 @@
             });
         });
     });
+    }
 
-    document.getElementById('close-btn').addEventListener('click', function() {
-        document.getElementById('image-gallery-modal').style.display = 'none';
-        document.getElementById('overlay').style.display = 'none';
-    });
+    var galleryCloseBtn = document.getElementById('close-btn');
+    if (galleryCloseBtn) {
+        galleryCloseBtn.addEventListener('click', function() {
+            document.getElementById('image-gallery-modal').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        });
+    }
 </script>
 
 <script type="text/javascript">
-    // On form submit
-    $(document).ready(function() {
-        $('.module-add-form').on('submit', function(e) {
-            // Find the image with a non-empty src attribute
-            var imageSrc = $('#imgPreview').attr('src');
-            // Check if an image is selected
-            if (!imageSrc) {
-                // Prevent form submission
-                Swal.fire({
-                    title: 'Error!',
-                    text: 'Module image is required.',
-                    icon: 'error',
-                });
-                e.preventDefault(); // Stop the form from submitting
-            }
+    function bindModuleAddFormImageCheck() {
+        if (typeof jQuery === 'undefined') {
+            return;
+        }
+        jQuery(document).ready(function() {
+            jQuery('.module-add-form').on('submit', function(e) {
+                var imageSrc = jQuery('#imgPreview').attr('src');
+                if (!imageSrc) {
+                    Swal.fire({
+                        title: 'Error!',
+                        text: 'Module image is required.',
+                        icon: 'error',
+                    });
+                    e.preventDefault();
+                }
+            });
         });
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindModuleAddFormImageCheck);
+    } else {
+        bindModuleAddFormImageCheck();
+    }
 </script>
 <!-- @kiran@21112025 -->
 <script>

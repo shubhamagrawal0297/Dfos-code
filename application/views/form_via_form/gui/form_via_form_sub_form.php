@@ -87,6 +87,7 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
     }
 </style>
 <form action="<?= site_url('admin/form_via_form/FormViaFormGuiController/subformStatusAction'); ?>" method="post">
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <!-- SUB FORM POPUP -->
     <?php
     if ($flag == 'sub_form') {
@@ -224,14 +225,12 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
         var status = e.target.checked;
         var fvf_sub_form_id = $(this).attr("rel");
         status = status == true ? 'Enable' : 'Disable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/subformStatusAction',
             data: {
                 status: status,
-                id: fvf_sub_form_id,
-                'csrf_token': csrf_token
+                id: fvf_sub_form_id
             },
             success: function(data) {
                 // location.reload();
@@ -245,14 +244,12 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
         var fvf_main_form_id = $this.attr("rel");
         var status = e.target.checked;
         status = status == true ? 'Enable' : 'Disable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/secondaryformStatusAction',
             data: {
                 status: status,
-                id: fvf_main_form_id,
-                'csrf_token': csrf_token
+                id: fvf_main_form_id
             },
             success: function(data) {
                 // location.reload();
@@ -264,14 +261,12 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
         var status = e.target.checked;
         var fvf_main_form_id = $(this).attr("rel");
         status = status == true ? 'Enable' : 'Disable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/secondaryformStatusAction',
             data: {
                 status: status,
-                id: fvf_main_form_id,
-                'csrf_token': csrf_token
+                id: fvf_main_form_id
             },
             success: function(data) {
                 // location.reload();

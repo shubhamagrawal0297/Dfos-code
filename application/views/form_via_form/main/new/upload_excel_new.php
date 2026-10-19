@@ -43,6 +43,9 @@ if ($mainform_data->is_secondary == 1) {
         margin: 0 0 24px;
         box-sizing: border-box;
     }
+    .m-body .m-content.pqcs-wizard-page {
+        padding-top: 0;
+    }
     .pqcs-page-head {
         display: flex;
         flex-wrap: wrap;
@@ -52,14 +55,24 @@ if ($mainform_data->is_secondary == 1) {
         margin-bottom: 18px;
         width: 100%;
     }
+    .pqcs-page-head__title {
+        flex: 1 1 auto;
+        min-width: 0;
+        text-align: left;
+    }
     .pqcs-page-head h4 {
         margin: 0;
         color: #1e3a8a;
         font-weight: 700;
         font-size: 20px;
         text-align: left;
-        flex: 1 1 auto;
-        min-width: 0;
+    }
+    .pqcs-page-head__meta {
+        margin: 4px 0 0;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: #64748b;
     }
     .pqcs-page-head__actions {
         display: inline-flex;
@@ -410,6 +423,7 @@ if ($mainform_data->is_secondary == 1) {
         padding: 0 !important;
     }
     .pqcs-upload-zone {
+        position: relative;
         border: 2px dashed #d1d5db;
         border-radius: 8px;
         padding: 18px 12px;
@@ -463,15 +477,18 @@ if ($mainform_data->is_secondary == 1) {
         color: #1d4ed8;
         word-break: break-all;
     }
+    /* Cover the drop zone so the chosen file stays on the control and is included in the submit. */
     .pqcs-file-input-hidden {
         position: absolute !important;
-        width: 1px !important;
-        height: 1px !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
         padding: 0 !important;
-        margin: -1px !important;
-        overflow: hidden !important;
-        clip: rect(0, 0, 0, 0) !important;
+        opacity: 0 !important;
+        cursor: pointer !important;
         border: 0 !important;
+        z-index: 2;
     }
     .pqcs-upload-actions {
         display: flex;
@@ -1362,7 +1379,7 @@ if ($mainform_data->is_secondary == 1) {
 <?php
 //@mitesh@10082026#PqcsUploadWizardUi - Shared upload-zone markup helper (presentation only)
 if (!function_exists('pqcs_render_upload_zone')) {
-    function pqcs_render_upload_zone($inputId, $inputName, $acceptNote = 'Supports .xlsx Excel files', $accept = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    function pqcs_render_upload_zone($inputId, $inputName, $acceptNote = 'Supports .xlsx Excel files', $accept = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     {
         ?>
         <div class="pqcs-upload-wrap position-relative">
@@ -1375,15 +1392,14 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 <div class="pqcs-upload-text">Drag & drop or <span class="pqcs-upload-browse">browse</span></div>
                 <div class="pqcs-upload-note"><?= htmlspecialchars($acceptNote, ENT_QUOTES, 'UTF-8'); ?></div>
                 <div class="pqcs-upload-filename" data-file-label-for="<?= htmlspecialchars($inputId, ENT_QUOTES, 'UTF-8'); ?>" style="display:none;"></div>
+                <input
+                    class="form-control pqcs-file-input-hidden"
+                    type="file"
+                    id="<?= htmlspecialchars($inputId, ENT_QUOTES, 'UTF-8'); ?>"
+                    name="<?= htmlspecialchars($inputName, ENT_QUOTES, 'UTF-8'); ?>"
+                    required
+                    accept="<?= htmlspecialchars($accept, ENT_QUOTES, 'UTF-8'); ?>">
             </label>
-            <input
-                class="form-control pqcs-file-input-hidden"
-                type="file"
-                id="<?= htmlspecialchars($inputId, ENT_QUOTES, 'UTF-8'); ?>"
-                name="<?= htmlspecialchars($inputName, ENT_QUOTES, 'UTF-8'); ?>"
-                value=""
-                required
-                accept="<?= htmlspecialchars($accept, ENT_QUOTES, 'UTF-8'); ?>">
         </div>
         <?php
     }
@@ -1391,18 +1407,40 @@ if (!function_exists('pqcs_render_upload_zone')) {
 ?>
 <?php $this->load->view("layout/flash_messages"); ?>
 <div class="m-content pqcs-wizard-page">
+    <?php
+    //@mitesh@07102026#PqcsUploadPartMeta - Display only. Name format is P_{vendor}_{part number}_{part name}
+    //@mitesh@08102026#PqcsUploadPartMeta - Part name stops at the next underscore (suffix such as _0 is not shown)
+    //@mitesh@07102026#NpdPqcsUploadSteps - NPD (dept 13; QA 70/71) does not show part number or part name
+    $isNpdPqcsPage = (($_SERVER['HTTP_HOST'] == HERO_URL && in_array((int) $modDept, [13], true)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array((int) $modDept, [70, 71], true)));
+    $pqcsPartNumber = '';
+    $pqcsPartName = '';
+    if (!$isNpdPqcsPage) {
+        $pqcsNameParts = explode('_', (string) $form_data->fvf_main_form_name, 4);
+        if (count($pqcsNameParts) === 4 && $pqcsNameParts[0] === 'P' && $pqcsNameParts[2] !== '' && $pqcsNameParts[3] !== '') {
+            $pqcsPartNumber = $pqcsNameParts[2];
+            $partNameEnd = strpos($pqcsNameParts[3], '_');
+            $pqcsPartName = trim($partNameEnd === false ? $pqcsNameParts[3] : substr($pqcsNameParts[3], 0, $partNameEnd));
+        }
+    }
+    ?>
     <div class="pqcs-page-head">
-        <h4><?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?></h4>
+        <div class="pqcs-page-head__title">
+            <h4><?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?></h4>
+            <?php if ($pqcsPartNumber !== '' && $pqcsPartName !== '') { ?>
+                <div class="pqcs-page-head__meta">Part Number: <?= htmlspecialchars($pqcsPartNumber, ENT_QUOTES, 'UTF-8'); ?> &nbsp;|&nbsp; Part Name: <?= htmlspecialchars($pqcsPartName, ENT_QUOTES, 'UTF-8'); ?></div>
+            <?php } ?>
+        </div>
         <div class="pqcs-page-head__actions">
             <?php
             //@mitesh@10082026#PqcsUploadWizardUi - Placement/style only; show conditions unchanged from DeletePQCSWorkFlow
-            if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
+            if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ((int) $workflowApproveStatus === 10) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0))#10 = NPD Draft, 1 = Accepted, 2 = Rejected. Show only after NPD PQCS 1 is uploaded.
             {
             ?>
                 <!-- @mitesh@14042025#DeletePQCSWorkFlow //@mitesh@22092026#NpdDeletePqcsDraftStatus - NPD label -->
-                <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="pqcs-delete-btn delete-pqcs">
+                <!-- //@mitesh@07102026#NpdPqcsUploadSteps - label only; show conditions unchanged (hidden once Accepted or Rejected) -->
+                <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>', true)" href="javascript:void(0)" class="pqcs-delete-btn delete-pqcs">
                     <span class="pqcs-delete-btn__icon" aria-hidden="true">✕</span>
-                    Delete NPD PQCS
+                    Re-Upload NPD PQCS
                 </a>
             <?php
             }
@@ -1432,103 +1470,222 @@ if (!function_exists('pqcs_render_upload_zone')) {
     <!--  create section -->
     
     <?php
-    if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // 70 and 71 for QA and 13 for Hero url
+    if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71]))) && ((int) $workflowApproveStatus === 10)) // NPD Draft (10) and dept 13 (QA 70/71). Otherwise this department uses standard excel below.
     {
     ?>
-    <!-- ndp pqcs show-->
-       <div class="row " style="padding-top: 19px;display:block;">
-            <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab bg-white">
-                    <!--@gunjan@17102024-NDP PQCS excel file upload --> 
-                    <form id="ndpPqcs" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
-                    <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body" style="padding: 24px 18px;"> 
-                            <div class="form-group m-form__group mb-0">
-                                <label for="ndp_pqcs1_excel_input">NPD PQCS1</label>
-                                <?php pqcs_render_upload_zone('ndp_pqcs1_excel_input', 'ndp_excel_file'); ?>
-                            </div>
-                            <div class="pqcs-upload-actions">
-                                <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
-                                <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
-                            </div>
-                            <div class="pqcs-progress" data-progress-wrap="progressPqcsNdp">
-                                <div class="pqcs-progress__meta">
-                                    <span class="pqcs-progress__title">Uploading…</span>
-                                    <span class="pqcs-progress__pct" data-progress-label>0%</span>
-                                </div>
-                                <div class="pqcs-progress__track">
-                                    <div id="progressPqcsNdp" class="pqcs-progress__bar" style="width: 0%;"></div>
-                                </div>
-                            </div>
+    <?php
+    //@mitesh@07102026#NpdPqcsUploadSteps - UI gate only. Forms, field names, and upload endpoints are unchanged.
+    $npdPqcs1Done = ((int) $auditCount > 0);
+    $npdFlowDone = !empty($processFlowDiagramUploaded);
+    $npdPqcs2Done = ((int) $mainFormAuditCount > 0);
+    $npdStep1Complete = ($npdPqcs1Done && $npdFlowDone);
+    $npdStep1Current = !$npdStep1Complete;
+    $npdStep2Current = ($npdStep1Complete && !$npdPqcs2Done);
+    ?>
+    <div class="pqcs-stepper" aria-label="NPD PQCS upload steps">
+        <div class="pqcs-stepper__seg <?= $npdStep1Complete ? 'is-done-path' : ($npdStep1Current ? 'is-current-path' : ''); ?>">
+            <div class="pqcs-stepper__item <?= $npdStep1Current ? 'is-current' : ($npdStep1Complete ? 'is-done' : ''); ?>">
+                <span class="pqcs-stepper__icon" aria-hidden="true"><?= $npdStep1Complete ? '✓' : '1'; ?></span>
+                <div class="pqcs-stepper__head">
+                    <span class="pqcs-stepper__num">1</span>
+                    <span class="pqcs-stepper__title">Upload NPD PQCS 1</span>
+                </div>
+                <p class="pqcs-stepper__desc">Upload NPD PQCS 1 Excel, then the process flow diagram</p>
+                <span class="pqcs-stepper__badge"><?= $npdStep1Current ? 'In progress' : ($npdStep1Complete ? 'Completed' : 'Upcoming'); ?></span>
+            </div>
+            <span class="pqcs-stepper__connector" aria-hidden="true"></span>
+        </div>
+        <div class="pqcs-stepper__seg <?= $npdPqcs2Done ? 'is-done-path' : ($npdStep2Current ? 'is-current-path' : ''); ?>">
+            <div class="pqcs-stepper__item <?= $npdStep2Current ? 'is-current' : ($npdPqcs2Done ? 'is-done' : ''); ?>">
+                <span class="pqcs-stepper__icon" aria-hidden="true"><?= $npdPqcs2Done ? '✓' : '2'; ?></span>
+                <div class="pqcs-stepper__head">
+                    <span class="pqcs-stepper__num">2</span>
+                    <span class="pqcs-stepper__title">Upload NPD PQCS 2</span>
+                </div>
+                <p class="pqcs-stepper__desc">Upload the NPD PQCS 2 Excel file</p>
+                <span class="pqcs-stepper__badge"><?= $npdStep2Current ? 'In progress' : ($npdPqcs2Done ? 'Completed' : 'Upcoming'); ?></span>
+            </div>
+        </div>
+    </div>
+    <p class="pqcs-hint">
+        <span class="pqcs-hint__icon" aria-hidden="true">i</span>
+        <span><?= ($npdStep1Complete && $npdPqcs2Done) ? 'NPD PQCS upload is complete.' : 'Follow these steps in order. The highlighted step is what you need to do now.'; ?></span>
+    </p>
+
+    <div class="pqcs-step-card <?= $npdStep1Current ? 'is-current' : 'is-done'; ?>" style="display:block">
+        <div class="pqcs-step-card__head">
+            <div>
+                <h5 class="pqcs-step-card__title">Step 1 · NPD PQCS 1</h5>
+                <p class="pqcs-step-card__sub"><?php
+                    if ($npdStep1Complete) {
+                        echo 'NPD PQCS 1 Excel file is uploaded and the process flow diagram is complete.';
+                    } elseif ($npdPqcs1Done) {
+                        echo 'NPD PQCS 1 is uploaded. Complete the Process Flow Diagram below before NPD PQCS 2.';
+                    } else {
+                        echo 'Upload the NPD PQCS 1 Excel file to begin.';
+                    }
+                ?></p>
+            </div>
+            <span class="pqcs-step-card__status"><?= $npdStep1Complete ? 'Completed' : 'In progress'; ?></span>
+        </div>
+        <div class="pqcs-step-card__body">
+            <div class="m-portlet m-portlet--tab bg-white">
+                <!--@gunjan@17102024-NDP PQCS excel file upload -->
+                <form id="ndpPqcs" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <?php if (!empty($redirect_url)) : ?>
+                    <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php endif; ?>
+                    <div class="m-portlet__body" style="padding: 24px 18px;">
+                        <div class="form-group m-form__group mb-0">
+                            <label for="ndp_pqcs1_excel_input">NPD PQCS1</label>
+                            <?php pqcs_render_upload_zone('ndp_pqcs1_excel_input', 'ndp_excel_file'); ?>
                         </div>
-                    </form>
-                    
-                    <div class="m-portlet__body" style="padding: 24px 18px;display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>">
-                        <div class="pqcs-done-row">
-                            <p class="pqcs-done-row__label">NPD PQCS1</p>
-                            <div class="pqcs-done-row__actions">
-                                <a href="<?=$staticReports['npd_pqcs1'];?>" target="_blank" class="btn btn-success">
-                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                                    Report
-                                </a>
+                        <div class="pqcs-upload-actions">
+                            <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                            <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary pqcs-btn-sample" download="NPD_PQCS_Upload_Excel_Template.xlsx">Sample File</a>
+                        </div>
+                        <div class="pqcs-progress" data-progress-wrap="progressPqcsNdp">
+                            <div class="pqcs-progress__meta">
+                                <span class="pqcs-progress__title">Uploading…</span>
+                                <span class="pqcs-progress__pct" data-progress-label>0%</span>
+                            </div>
+                            <div class="pqcs-progress__track">
+                                <div id="progressPqcsNdp" class="pqcs-progress__bar" style="width: 0%;"></div>
                             </div>
                         </div>
                     </div>
-                
+                </form>
 
-                    <!--@end-->
+                <div class="m-portlet__body" style="padding: 24px 18px;display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>">
+                    <div class="pqcs-done-row">
+                        <p class="pqcs-done-row__label">NPD PQCS1</p>
+                        <div class="pqcs-done-row__actions">
+                            <a href="<?=$staticReports['npd_pqcs1'];?>" target="_blank" class="btn btn-success">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                                Report
+                            </a>
+                        </div>
+                    </div>
+                    <div class="pqcs-flow-in-step1" style="display:<?php if($auditCount>0 && !$processFlowDiagramUploaded){ echo "block";} else{ echo "none"; } ?>">
+                        <div class="pqcs-flow-callout">
+                            <div class="pqcs-flow-callout__note">
+                                <span class="pqcs-flow-callout__icon" aria-hidden="true">!</span>
+                                <p class="pqcs-flow-callout__text">
+                                    Process Flow Diagram is required
+                                    <span>Complete this before you can upload NPD PQCS 2.</span>
+                                </p>
+                            </div>
+                            <a href="<?= isset($pqcs1_url) ? $pqcs1_url : '#'; ?>" class="pqcs-flow-cta">
+                                Upload Process Flow Diagram
+                                <span class="pqcs-flow-cta__arrow" aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- NPD pqcs 2 show-->
-        <div class="row" style="padding-top: 19px;display:block">
-            <div class="col-md-12">
-                <div class="m-portlet m-portlet--tab bg-white">
+    <div class="pqcs-step-card <?= $npdStep2Current ? 'is-current' : ($npdPqcs2Done ? 'is-done' : ''); ?>" style="display:<?php if($npdStep1Complete){ echo "block";} else{ echo "none"; } ?>">
+        <div class="pqcs-step-card__head">
+            <div>
+                <h5 class="pqcs-step-card__title">Step 2 · NPD PQCS 2</h5>
+                <p class="pqcs-step-card__sub"><?= $npdPqcs2Done
+                    ? 'NPD PQCS 2 Excel file is uploaded and processed.'
+                    : 'Upload the NPD PQCS 2 Excel file after NPD PQCS 1 and the process flow diagram.'; ?></p>
+            </div>
+            <span class="pqcs-step-card__status"><?= $npdPqcs2Done ? 'Completed' : 'In progress'; ?></span>
+        </div>
+        <div class="pqcs-step-card__body">
+            <div class="m-portlet m-portlet--tab bg-white">
                 <form id="npdpqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
-                    <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body" style="padding: 24px 18px;"> 
-                            <div class="form-group m-form__group mb-0">
-                                <label for="ndp_pqcs2_excel_input">NPD PQCS2</label>
-                                <?php pqcs_render_upload_zone('ndp_pqcs2_excel_input', 'question_excel_file'); ?>
+                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <?php if (!empty($redirect_url)) : ?>
+                    <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php endif; ?>
+                    <div class="m-portlet__body" style="padding: 24px 18px;">
+                        <div class="form-group m-form__group mb-0">
+                            <label for="ndp_pqcs2_excel_input">NPD PQCS2</label>
+                            <?php pqcs_render_upload_zone('ndp_pqcs2_excel_input', 'question_excel_file'); ?>
+                        </div>
+                        <div class="pqcs-upload-actions">
+                            <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                            <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary pqcs-btn-sample" download="NPD_PQCS_Upload_Excel_Template.xlsx">Sample File</a>
+                        </div>
+                        <div class="pqcs-progress" data-progress-wrap="progressPqcs2npd">
+                            <div class="pqcs-progress__meta">
+                                <span class="pqcs-progress__title">Uploading…</span>
+                                <span class="pqcs-progress__pct" data-progress-label>0%</span>
                             </div>
-                            <div class="pqcs-upload-actions">
-                                <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
-                                <a href="<?= site_url(); ?>sample_csv/PQCS_Upload_Excel_Template.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
-                            </div>
-                            <div class="pqcs-progress" data-progress-wrap="progressPqcs2npd">
-                                <div class="pqcs-progress__meta">
-                                    <span class="pqcs-progress__title">Uploading…</span>
-                                    <span class="pqcs-progress__pct" data-progress-label>0%</span>
-                                </div>
-                                <div class="pqcs-progress__track">
-                                    <div id="progressPqcs2npd" class="pqcs-progress__bar" style="width: 0%;"></div>
-                                </div>
+                            <div class="pqcs-progress__track">
+                                <div id="progressPqcs2npd" class="pqcs-progress__bar" style="width: 0%;"></div>
                             </div>
                         </div>
-                    </form>
-                    
-                    <div class="m-portlet__body" style="padding: 24px 18px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
-                        <div class="pqcs-done-row">
-                            <p class="pqcs-done-row__label">NPD PQCS2</p>
-                            <div class="pqcs-done-row__actions">
-                                <a href="<?=$staticReports['npd_pqcs2'];?>" target="_blank" class="btn btn-success">
-                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                                    Report
-                                </a>
-                            </div>
+                    </div>
+                </form>
+
+                <div class="m-portlet__body" style="padding: 24px 18px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>">
+                    <div class="pqcs-done-row">
+                        <p class="pqcs-done-row__label">NPD PQCS2</p>
+                        <div class="pqcs-done-row__actions">
+                            <a href="<?=$staticReports['npd_pqcs2'];?>" target="_blank" class="btn btn-success">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                                Report
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+        <?php
+        //@mitesh@07102026#NpdHideStandardExcel - NPD PQCS does not show Standard Excel Upload
+        ?>
     <?php // } ?>
     <!-- @maulik@07102024 -- Add if else condition -->
     <!-- @maulik@22102024 -- ## add in_array -->
+    <?php
+    } else if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // Dept 13 (QA 70/71) when workflow is not NPD Draft: standard excel only
+    {
+    ?>
+        <div class="std-excel-card">
+            <div class="std-excel-card__head">
+                <span class="std-excel-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div>
+                    <h5 class="std-excel-card__title">Standard Excel Upload <span class="std-excel-required" aria-hidden="true">*</span></h5>
+                    <p class="std-excel-card__sub">Upload the question Excel file using the sample template. Drag and drop or browse to select an .xlsx file.</p>
+                </div>
+            </div>
+            <div class="std-excel-card__body">
+                <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <?php if (!empty($redirect_url)) : ?>
+                    <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php endif; ?>
+                    <div class="form-group m-form__group mb-0">
+                        <label class="std-excel-file-label" for="standard_excel_input_npd">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
+                        <?php pqcs_render_upload_zone('standard_excel_input_npd', 'question_excel_file'); ?>
+                        <div class="std-excel-file-error" role="alert">Please select an Excel file before uploading.</div>
+                    </div>
+                    <div class="std-excel-card__footer">
+                        <div class="std-excel-note">
+                            <span class="std-excel-note__icon" aria-hidden="true">!</span>
+                            <span><strong>Note:-</strong> Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</span>
+                        </div>
+                        <div class="pqcs-upload-actions">
+                            <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
+                            <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
     <?php
     } else if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || (($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && $module_id == 1540)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // 70 and 71 for QA and 2 for Hero url
     {
@@ -1650,6 +1807,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         <form id="upload_form" class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none";  } ?>" method="post" enctype="multipart/form-data">
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <?php if (!empty($redirect_url)) : ?>
+                            <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                            <?php endif; ?>
                             <input type="hidden" name="fvf_main_form_name" value="<?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?>">
                             <input type="hidden" name="file_type" value="PQCS1">
                             <div class="m-portlet__body">
@@ -1734,6 +1894,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                             <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                             <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <?php if (!empty($redirect_url)) : ?>
+                            <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                            <?php endif; ?>
                             <input type="hidden" name="fvf_main_form_name" value="<?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?>">
                             <input type="hidden" name="file_type" value="PQCS2">
                             <div class="m-portlet__body">
@@ -2130,6 +2293,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data">
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <?php if (!empty($redirect_url)) : ?>
+                    <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php endif; ?>
                     <div class="form-group m-form__group mb-0">
                         <label class="std-excel-file-label" for="standard_excel_input">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
                         <?php pqcs_render_upload_zone('standard_excel_input', 'question_excel_file'); ?>
@@ -2165,6 +2331,9 @@ if (!function_exists('pqcs_render_upload_zone')) {
                 <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data">
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <?php if (!empty($redirect_url)) : ?>
+                    <input type="hidden" name="redirect" value="<?= htmlspecialchars(urldecode($redirect_url), ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php endif; ?>
                     <div class="form-group mb-0">
                         <label class="std-excel-file-label" for="standard_excel_input_alt">Excel file <span class="std-excel-required" aria-hidden="true">*</span></label>
                         <?php pqcs_render_upload_zone('standard_excel_input_alt', 'question_excel_file'); ?>
@@ -2177,7 +2346,8 @@ if (!function_exists('pqcs_render_upload_zone')) {
                         </div>
                         <div class="pqcs-upload-actions">
                             <button type="Submit" class="btn btn-success pqcs-btn-upload">Upload</button>
-                            <a href="<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
+                            <?php //@mitesh@28092026#sub_sectionExcelSample - Always the sub-section sample (section flags included); upload save logic unchanged ?>
+                            <a href="<?= site_url(); ?>sample_csv/sample_main_and_sub_section_question.xlsx" class="btn btn-secondary pqcs-btn-sample" download>Sample File</a>
                         </div>
                     </div>
                 </form>
@@ -2223,6 +2393,27 @@ function pqcsBindAjaxUploadProgress(barId) {
     };
 }
 
+/* Keep the selected workbook on the request. An empty file input still posts a blank path. */
+function pqcsBuildExcelFormData(form) {
+    var input = form.querySelector('input[type="file"]');
+    var file = input && input.files && input.files.length ? input.files[0] : null;
+    if (!file) {
+        pqcsFireStatusSwal({
+            type: 'error',
+            badge: 'Error',
+            title: 'Error',
+            text: 'Please select excel file.',
+            confirmButtonText: 'OK'
+        });
+        return null;
+    }
+    var formData = new FormData(form);
+    if (input.name) {
+        formData.set(input.name, file, file.name);
+    }
+    return formData;
+}
+
 /* //@mitesh@10082026#PqcsUploadWizardUi - Same Swal shell as Manage Control / view-controls (presentation only) */
 function pqcsBuildStatusPopupHtml(options) {
     var type = options.type || 'warning';
@@ -2257,7 +2448,7 @@ function pqcsFireStatusSwal(options) {
     });
 }
 
-function showSweetAlert(url) {
+function showSweetAlert(url, showLoader) {
     pqcsFireStatusSwal({
         type: 'warning',
         badge: 'Delete',
@@ -2269,6 +2460,9 @@ function showSweetAlert(url) {
         danger: true
     }).then(function (result) {
         if (result.isConfirmed) {
+            if (showLoader && $('#loading_ajax').length) {
+                $('#loading_ajax').show();
+            }
             window.location.href = url;
         }
     });
@@ -2293,7 +2487,10 @@ function showSweetAlert(url) {
 
             $('#upload_form').on('submit', function(e) {
             e.preventDefault();
-            var formData = new FormData(this);
+            var formData = pqcsBuildExcelFormData(this);
+            if (!formData) {
+                return;
+            }
             pqcsShowUploadProgress('progressPqcs1', 0);
             $.ajax({
                 beforeSend: function() {
@@ -2479,7 +2676,10 @@ function showSweetAlert(url) {
         $(document).ready(function() {
             $('#pqcs2').on('submit', function(e) {
                 e.preventDefault();
-                var formData = new FormData(this);
+                var formData = pqcsBuildExcelFormData(this);
+                if (!formData) {
+                    return;
+                }
                 pqcsShowUploadProgress('progressPqcs2', 0);
                 $.ajax({
                     xhr: pqcsBindAjaxUploadProgress('progressPqcs2'),
@@ -2523,10 +2723,51 @@ function showSweetAlert(url) {
     </script>
 
 <script>
+    function pqcsShowNpdUploadResult(data, barId) {
+        var parsed = null;
+        if (data) {
+            try {
+                parsed = (typeof data === 'string') ? JSON.parse(data) : data;
+            } catch (err) {
+                parsed = null;
+            }
+        }
+        pqcsShowUploadProgress(barId, 100, { complete: true });
+        if (!parsed || typeof parsed.status === 'undefined') {
+            pqcsFireStatusSwal({
+                type: 'error',
+                badge: 'Error',
+                title: 'Error',
+                text: 'Something went wrong! Please try again',
+                confirmButtonText: 'OK'
+            }).then(function () {
+                window.location.reload();
+            });
+            return;
+        }
+        pqcsFireStatusSwal({
+            type: parsed.status ? 'success' : 'error',
+            badge: parsed.status ? 'Success' : 'Error',
+            title: parsed.status ? 'Success' : 'Error',
+            text: parsed.message || '',
+            confirmButtonText: 'OK'
+        }).then(function () {
+            if (parsed.status && parsed.url) {
+                window.location.href = parsed.url;
+            } else {
+                window.location.reload();
+            }
+        });
+    }
+</script>
+<script>
         $(document).ready(function() {
             $('#ndpPqcs').on('submit', function(e) {
                 e.preventDefault();
-                var formData = new FormData(this);
+                var formData = pqcsBuildExcelFormData(this);
+                if (!formData) {
+                    return;
+                }
                 pqcsShowUploadProgress('progressPqcsNdp', 0);
                 $.ajax({
                     xhr: function() {
@@ -2545,8 +2786,10 @@ function showSweetAlert(url) {
                     processData: false,
                     contentType: false,
                     success:function(data) {
-                       window.location.href = data;
-                        //alert(data); // Show any response from the server
+                        pqcsShowNpdUploadResult(data, 'progressPqcsNdp');
+                    },
+                    error: function() {
+                        pqcsShowNpdUploadResult(null, 'progressPqcsNdp');
                     }
                 });
             });
@@ -2557,7 +2800,10 @@ function showSweetAlert(url) {
         $(document).ready(function() {
             $('#npdpqcs2').on('submit', function(e) {
                 e.preventDefault();
-                var formData = new FormData(this);
+                var formData = pqcsBuildExcelFormData(this);
+                if (!formData) {
+                    return;
+                }
                 pqcsShowUploadProgress('progressPqcs2npd', 0);
                 $.ajax({
                     xhr: function() {
@@ -2576,8 +2822,10 @@ function showSweetAlert(url) {
                     processData: false,
                     contentType: false,
                     success:function(data) {
-                       window.location.href = data;
-                        //alert(data); // Show any response from the server
+                        pqcsShowNpdUploadResult(data, 'progressPqcs2npd');
+                    },
+                    error: function() {
+                        pqcsShowNpdUploadResult(null, 'progressPqcs2npd');
                     }
                 });
             });

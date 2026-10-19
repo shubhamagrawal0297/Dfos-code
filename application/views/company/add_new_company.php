@@ -498,7 +498,7 @@ $this->load->view("layout/header");
                     <div class="row">
                         <div class="col-md-6 form-group">
                             <label>Company Name <span class="required-star">*</span></label>
-                            <input class="form-control" type="text" placeholder="e.g. Acme Corp" name="company_name" data-current="<?=isset($company_id) ? $edit_data->company_name : "";?>" value="<?=isset($company_id) ? $edit_data->company_name : "";?>" required>
+                            <input class="form-control" type="text" placeholder="e.g. Acme Corp" name="company_name" data-current="<?=isset($company_id) && !empty($edit_data) ? htmlspecialchars($edit_data->company_name, ENT_QUOTES) : "";?>" value="<?=isset($company_id) && !empty($edit_data) ? htmlspecialchars($edit_data->company_name, ENT_QUOTES) : "";?>" maxlength="100" required>
                         </div>
                         <div class="col-md-6 form-group">
                             <label>Industry <span class="required-star">*</span></label>
@@ -538,7 +538,7 @@ $this->load->view("layout/header");
                         </div>
                         <div class="col-md-12 form-group" style="margin-top: 15px;">
                             <label>Email <span class="required-star">*</span></label>
-                            <input class="form-control" type="email" placeholder="john.doe@company.com" name="email" value="<?=isset($company_id) ? $company_admindata->email : "";?>" autocomplete="nope" required>
+                            <input class="form-control" type="email" placeholder="john.doe@company.com" name="email" data-current="<?=isset($company_id) && !empty($company_admindata) ? htmlspecialchars($company_admindata->email, ENT_QUOTES) : "";?>" value="<?=isset($company_id) && !empty($company_admindata) ? htmlspecialchars($company_admindata->email, ENT_QUOTES) : "";?>" autocomplete="nope" required>
                         </div>
                     </div>
  
@@ -634,7 +634,7 @@ $this->load->view("layout/header");
                             <div class="form-group" style="margin-top: 15px;">
                                 <label>Valid Till</label>
                                 <div class="datepicker-wrapper">
-                                    <input class="form-control" size="16" type="text" id="datepicker_todate" name="valid_till" value="<?=(!empty($edit_data) && $edit_data->valid_till != '0000-00-00' ? date('m/d/Y',strtotime($edit_data->valid_till)) : '');?>" placeholder="dd-mm-yyyy" readonly style="cursor: pointer; background-color: #FFFFFF !important;">
+                                    <input class="form-control" size="16" type="text" id="datepicker_todate" name="valid_till" value="<?=(!empty($edit_data) && $edit_data->valid_till != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->valid_till)) : '');?>" placeholder="dd-mm-yyyy" readonly style="cursor: pointer; background-color: #FFFFFF !important;">
                                     <svg class="calendar-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                                 </div>
                             </div>
@@ -706,7 +706,16 @@ $this->load->view("layout/header");
 
         // Initialize Datepicker
         $("#datepicker_todate").datepicker({
-            dateFormat: 'mm/dd/yyyy'
+            format: 'dd-mm-yyyy',
+            dateFormat: 'dd-mm-yy',
+            startDate: new Date(),
+            minDate: 0,
+            autoclose: true,
+            todayHighlight: true
+        });
+
+        $('.datepicker-wrapper').on('click', function() {
+            $('#datepicker_todate').focus();
         });
 
         // Toggle Active-Card classes on planning radio selection
@@ -742,46 +751,127 @@ $this->load->view("layout/header");
             }
         });
 
+        // Custom validator method to disallow past dates
+        $.validator.addMethod("notPastDate", function(value, element) {
+            if (this.optional(element) || !value) {
+                return true;
+            }
+            var parts = value.split('-');
+            if (parts.length !== 3) {
+                parts = value.split('/');
+            }
+            if (parts.length === 3) {
+                var day = parseInt(parts[0], 10);
+                var month = parseInt(parts[1], 10) - 1;
+                var year = parseInt(parts[2], 10);
+                var selectedDate = new Date(year, month, day);
+                var today = new Date();
+                today.setHours(0, 0, 0, 0);
+                return selectedDate >= today;
+            }
+            return true;
+        }, "Valid Till date cannot be a past date.");
+
+        // Synchronous duplicate company name check
+        $.validator.addMethod("checkCompanyAlready", function(value, element) {
+            var current = ($(element).attr('data-current') || '').trim();
+            var val = (value || '').trim();
+            var normCurrent = current.replace(/\s+/g, ' ').toLowerCase();
+            var normVal = val.replace(/\s+/g, ' ').toLowerCase();
+            if (normCurrent !== '' && normCurrent === normVal) {
+                return true;
+            }
+            if (!val) {
+                return true;
+            }
+            var isValid = true;
+            $.ajax({
+                url: site_url + "admin/login/UserLoginController/checkCompanyAlready",
+                type: "get",
+                async: false,
+                cache: false,
+                dataType: "text",
+                data: {
+                    company_id: $('[name="company_id"]').val() || 0,
+                    user_id: $('[name="company_id"]').val() || 0,
+                    current_company_name: current,
+                    company_name: val
+                },
+                success: function(response) {
+                    var clean = (response ? String(response).trim().toLowerCase() : '');
+                    isValid = (clean === "true" || clean === "1");
+                },
+                error: function() {
+                    isValid = true;
+                }
+            });
+            return isValid;
+        }, "This company name is already registered with us.");
+
+        // Synchronous duplicate email check
+        $.validator.addMethod("checkEmailAlready", function(value, element) {
+            var current = ($(element).attr('data-current') || '').trim();
+            var val = (value || '').trim();
+            var normCurrent = current.replace(/\s+/g, ' ').toLowerCase();
+            var normVal = val.replace(/\s+/g, ' ').toLowerCase();
+            if (normCurrent !== '' && normCurrent === normVal) {
+                return true;
+            }
+            if (!val) {
+                return true;
+            }
+            var isValid = true;
+            $.ajax({
+                url: site_url + "admin/login/UserLoginController/checkEmailAlready",
+                type: "get",
+                async: false,
+                cache: false,
+                dataType: "text",
+                data: {
+                    user_id: $('#user_id_id').val() || 0,
+                    company_id: typeof $('[name="company_id"]').val() != 'undefined' ? $('[name="company_id"]').val() : 0,
+                    register_admin: typeof $('[name="register_admin"]').val() != 'undefined' ? $('[name="register_admin"]').val() : 0,
+                    email: val
+                },
+                success: function(response) {
+                    var clean = (response ? String(response).trim().toLowerCase() : '');
+                    isValid = (clean === "true" || clean === "1");
+                },
+                error: function() {
+                    isValid = true;
+                }
+            });
+            return isValid;
+        }, "This email is already registered with us.");
+
         // Form Validation Rules using jQuery validation plugin
         $("#addCompanyForm").validate({
             ignore: [],
+            onfocusout: function(element) {
+                // Do not trigger duplicate ajax checks on blur/outside click to prevent browser reload icon
+                if ($(element).attr("name") === "company_name" || $(element).attr("name") === "email") {
+                    return;
+                }
+                if (!this.checkable(element) && (element.name in this.submitted || !this.optional(element))) {
+                    this.element(element);
+                }
+            },
             rules: {
+                valid_till: {
+                    notPastDate: true
+                },
                 industry_id: "required",
                 company_name: {
                     required: true,
-                    remote: {
-                        url: site_url + "admin/login/UserLoginController/checkCompanyAlready",
-                        data: {
-                            user_id: function () {
-                                return $('[name="company_id"]').val();
-                            },
-                            current_company_name: function () {
-                                return $('[name="company_name"]').attr('data-current');
-                            }
-                        },
-                        type: "get"
-                    }
+                    maxlength: 100,
+                    checkCompanyAlready: true
                 },
                 firstname: "required",
                 lastname: "required",
                 email: {
                     required: true,
                     email: true,
-                    remote: {
-                        url: site_url + "admin/login/UserLoginController/checkEmailAlready",
-                        data: {
-                            user_id: function() {
-                                return $('#user_id_id').val();
-                            },
-                            company_id: function() {
-                                return typeof $('[name="company_id"]').val() != 'undefined' ? $('[name="company_id"]').val() : 0;
-                            },
-                            register_admin: function() {
-                                return typeof $('[name="register_admin"]').val() != 'undefined' ? $('[name="register_admin"]').val() : 0;
-                            }
-                        },
-                        type: "get"
-                    }
+                    checkEmailAlready: true
                 },
                 password: {
                     required: <?= empty($company_id) ? 'true' : 'false'; ?>,
@@ -789,22 +879,36 @@ $this->load->view("layout/header");
                 }
             },
             messages: {
+                valid_till: {
+                    notPastDate: "Valid Till date cannot be a past date."
+                },
                 industry_id: "Please fill out this field.",
                 company_name: {
                     required: "Please enter company name",
-                    remote: "This company name is already registered with us."
+                    maxlength: "Company name cannot exceed 100 characters.",
+                    checkCompanyAlready: "This company name is already registered with us."
                 },
                 firstname: "Please enter first name",
                 lastname: "Please enter last name",
                 email: {
                     required: "Please enter your email",
                     email: "Please enter a valid email address",
-                    remote: "This email is already registered with us."
+                    checkEmailAlready: "This email is already registered with us."
                 },
                 password: {
                     required: "Please enter your password",
                     minlength: "Password must be at least 6 characters long"
                 }
+            },
+            submitHandler: function(form) {
+                if (typeof window.getCsrfHash === 'function') {
+                    var hash = window.getCsrfHash();
+                    var $csrf = $(form).find('input[name="csrf_token"], input[name="<?= $this->security->get_csrf_token_name(); ?>"]');
+                    if ($csrf.length) {
+                        $csrf.val(hash);
+                    }
+                }
+                HTMLFormElement.prototype.submit.call(form);
             },
             errorElement: 'div',
             errorPlacement: function(error, element) {
@@ -815,6 +919,8 @@ $this->load->view("layout/header");
                     error.insertAfter(element.closest('.input-group-custom'));
                 } else if (element.attr("name") == "company_logo") {
                     error.insertAfter(element.closest('.logo-upload-container'));
+                } else if (element.attr("name") == "valid_till") {
+                    error.insertAfter(element.closest('.datepicker-wrapper'));
                 } else {
                     error.insertAfter(element);
                 }
@@ -841,6 +947,11 @@ $this->load->view("layout/header");
 
         // Trigger validation on Select2 value change
         $("#industry_id").on("change", function() {
+            $(this).valid();
+        });
+
+        // Trigger validation on datepicker change
+        $("#datepicker_todate").on("change changeDate", function() {
             $(this).valid();
         });
     });

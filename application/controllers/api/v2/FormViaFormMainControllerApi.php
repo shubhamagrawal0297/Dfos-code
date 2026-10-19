@@ -28,6 +28,10 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         //vipin@26Mar2024
         $filter_search = $this->input->get("filter_search");
+
+        //@mitesh@31072026#MyFormsNewUI - web sends include_uat=1; mobile omits it and stays Live only
+        $include_uat = $this->input->get("include_uat");
+        $sort = $this->input->get("sort");
                 
         if(!$user_id || !$module_id) {
             $status = 'incomplete';
@@ -67,14 +71,36 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //#vipin@23Mar2024
         $pagelimit = 20;
         
-        $array_arg = array("company_id"=>$decodedToken->company_id,"module_id"=>$module_id,"user_id"=>$user_id,"location_qrcode_id"=>$location_qrcode_id,"form_unique_number"=>$form_unique_number,"offset"=>$offset,"pagelimit"=>$pagelimit,"filter_search"=>$filter_search);
+        $array_arg = array(
+            "company_id"=>$decodedToken->company_id,
+            "module_id"=>$module_id,
+            "user_id"=>$user_id,
+            "location_qrcode_id"=>$location_qrcode_id,
+            "form_unique_number"=>$form_unique_number,
+            "offset"=>$offset,
+            "pagelimit"=>$pagelimit,
+            "filter_search"=>$filter_search,
+            "include_uat"=>$include_uat,
+            "sort"=>$sort,
+        );
         $data = $this->FormViaFormMainModel->getMainFormListApi($array_arg);
+        //@mitesh@01102026#MyFormsCountsAlways - counts are returned for every caller; include_uat still controls the list
+        $formCounts = $this->FormViaFormMainModel->getMainFormListCountsApi($array_arg);
+        //@mitesh@01102026#MyFormsUatLabel - label copy only; status 15 still means Under UAT
+        $uatStatusText = 'Awaiting UAT';
 
         if(count($data) == 0){
             $status = "error";
             $message = "No record found";
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $returnData = array(
+                'status'=>$status,
+                'message'=>$message,
+                'Root'=>$techfiles,
+                'form_counts'=>$formCounts,
+                'uat_status_text'=>$uatStatusText
+            );
+            $this->response($returnData, 200);
         }
 
         $status = "success";
@@ -84,7 +110,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $returnData = array(
             'status'=>$status,
             'message'=>$message,
-            'Root'=>$techfiles
+            'Root'=>$techfiles,
+            'form_counts'=>$formCounts,
+            'uat_status_text'=>$uatStatusText
         );
 
         //vipin@23Mar2024
@@ -1125,7 +1153,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //$formdata = $this->FormViaFormMainModel->getMainFormDetailApi($fvf_main_form_id);//@kiran@27052025 - line commented
         //@kiran@27052025 - new code added with deleted_at check and status check //@kiran@14102025#checksheetofflineapi
         //@mitesh@09062026#RepeatSectionIssue - Added fv.enable_edit_auditing in select to allow repeat section when edit auditing is enabled
-        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users,fvf_main_form_status,is_checksheet_offline,linked_main_form,fv.is_allow_multiple_audit,fv.enable_edit_auditing')
+        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users,fvf_main_form_status,is_checksheet_offline,linked_main_form,fv.is_allow_multiple_audit,fv.enable_edit_auditing,fv.workflow_approve_status')
             ->from('form_via_form_main_forms fv')
             ->where('fvf_main_form_id', $fvf_main_form_id)
             ->where('deleted_at','0000-00-00 00:00:00')
@@ -1140,6 +1168,16 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+ 
+        //@kiran@30092026 - Bug [Internal] Scanning a Pending status form redirects to No Record Found page on mobile
+        $workflowStatus = (int) $formdata->workflow_approve_status;
+        if (!in_array($workflowStatus, array(1, 15), true)) { //Accepted , UAT
+            $status = "error";
+            $message = "This checksheet is not approved for audit. Please contact your administrator.";
+            $techfiles = (object) array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        //end@kiran@30092026
 
         //@kiran@27062025 - 389265 - Improvement - Form QR Scanning Message Change (On scanning the the checksheet QR if its status is disabled)
         if($formdata->fvf_main_form_status == 1){
@@ -1796,6 +1834,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 $update_ans['fvf_main_field_option_id'] = $userdata->user_id;
             }
         }
+        $resolvedOptionId = isset($update_ans['fvf_main_field_option_id']) ? $update_ans['fvf_main_field_option_id'] : $fvf_main_field_option_id;
+        $this->applyIdBackedAnswerOptionValue($update_ans, $answer_data->fvf_main_field_type, $resolvedOptionId, $fvf_main_field_option_value);
         //end
 
         //@kiran@03062025#EditAuditNcButton - Remove NC marking in NA and NC task responsibility
@@ -1978,6 +2018,23 @@ class FormViaFormMainControllerApi extends REST_Controller {
     }
 
     //@mitesh@02072025#HiddenQuestionDrillDown
+    private function applyIdBackedAnswerOptionValue(&$updateAns, $fieldType, $optionId, $optionValue)
+    {
+        $idBackedTypes = array('User', 'Resource', 'Linked', 'Shift', 'Material');
+        if (!in_array($fieldType, $idBackedTypes, true)) {
+            return;
+        }
+        $optionId = trim((string) $optionId);
+        if ($optionId === '' || $optionId === '0' || !ctype_digit($optionId)) {
+            return;
+        }
+        $optionValue = trim((string) $optionValue);
+        if ($optionValue !== '' && $optionValue !== '0' && ctype_digit($optionValue)) {
+            return;
+        }
+        $updateAns['answer_option_value'] = $optionId;
+    }
+
     public function getRefHiddenDrilldown($opt_question_id,$fvfMainAnsId)
     {
         $this->db->select('a.fvf_main_op_quest_audit_id');

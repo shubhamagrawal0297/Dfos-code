@@ -43,7 +43,7 @@ class IOTDataUploadController extends CI_Controller {
         }
 
         if(!$this->db->table_exists('plc_floattable_1')) {
-            $this->session->set_flashdata('error_csv', 'plc_floattable_1 datatable does not exsts.');
+            $this->session->set_flashdata('error_csv', 'Upload failed because the required system configuration is unavailable. Please contact your administrator.');
             redirect($_SERVER['HTTP_REFERER']);die();
         }
 

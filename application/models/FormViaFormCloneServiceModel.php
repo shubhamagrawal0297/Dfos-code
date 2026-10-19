@@ -779,18 +779,33 @@ class FormViaFormCloneServiceModel extends CI_Model
             return true;
         }
 
+        //@mitesh@24072026#sub_sectionWorkflowClone - Map old→new section ids so nested parent_section_id can be remapped after insert
+        $sectionIdMap = [];
+        $parentRemap = [];
+
         foreach ($sections as $section) {
+            $oldParentSectionId = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+            $isSubSection = !empty($section->is_sub_section) ? 1 : 0;
+
+            //@mitesh@24072026#sub_sectionWorkflowClone - Do not copy source parent ids (belong to old form); keep is_sub_section and remap parent after all sections exist
             $dataSection = $this->prepareInsertData((array) $section, [
                 'fvf_section_id' => null,
                 'fvf_main_form_id' => $new_form_id,
                 'order_sequence' => 0,
                 'created_at' => CURRENT_DATETIME,
                 'updated_at' => CURRENT_DATETIME,
+                'parent_section_id' => null,
+                'is_sub_section' => $isSubSection,
             ]);
             $this->db->insert('form_via_form_main_sections', $dataSection);
             $new_section_id = (int) $this->db->insert_id();
 
             if ($new_section_id) {
+                $sectionIdMap[(int) $section->fvf_section_id] = $new_section_id;
+                if ($isSubSection && $oldParentSectionId > 0) {
+                    $parentRemap[$new_section_id] = $oldParentSectionId;
+                }
+
                 $questions = $this->db->from('form_via_form_main_fields')
                     ->where('fvf_main_form_id', $formData->fvf_main_form_id)
                     ->where('fvf_section_id', $section->fvf_section_id)
@@ -802,6 +817,18 @@ class FormViaFormCloneServiceModel extends CI_Model
                 $this->cloneQuestions($questions, $new_form_id, $new_section_id, $isCrossModule);
                 $this->updateNextSectionIdOptions($formData, $new_form_id, $section->fvf_section_id, $new_section_id);
             }
+        }
+
+        //@mitesh@24072026#sub_sectionWorkflowClone - Link each cloned sub-section to its cloned main parent (no-op when form has no sub-sections)
+        foreach ($parentRemap as $newSectionId => $oldParentId) {
+            if (empty($sectionIdMap[$oldParentId])) {
+                continue;
+            }
+            $this->db->where('fvf_section_id', (int) $newSectionId)
+                ->update('form_via_form_main_sections', [
+                    'parent_section_id' => (int) $sectionIdMap[$oldParentId],
+                    'is_sub_section' => 1,
+                ]);
         }
 
         return true;

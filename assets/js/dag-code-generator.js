@@ -5,7 +5,7 @@
   const DAG_EDITOR_SETTER = (code) => {
     if (window.dagAceEditor && typeof window.dagAceEditor.setValue === 'function') {
       window.dagAceEditor.setValue(code, -1);
-      const hidden = document.getElementById('code');
+      const hidden = document.getElementById('code') || document.getElementById('botRunsEditCode');
       if (hidden) {
         hidden.value = code;
       }
@@ -179,7 +179,8 @@
     if (!description) {
       return;
     }
-    description.value = String(prompt.value || '').trim();
+    description.value = String(prompt.value || '').trim().slice(0, 1000);
+    description.dispatchEvent(new Event('input'));
   };
 
   const addNoteList = (title, values) => {

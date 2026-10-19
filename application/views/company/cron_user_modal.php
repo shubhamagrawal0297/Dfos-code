@@ -41,6 +41,8 @@
 </form>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script type="text/javascript">
-    $('#cron_user').select2({placeholder:"Select Users",});
-    // $("#cron_user").select2({placeholder:'Select Users'});
+    $('#cron_user').select2({
+        placeholder: "Select Users",
+        allowClear: true
+    });
 </script>

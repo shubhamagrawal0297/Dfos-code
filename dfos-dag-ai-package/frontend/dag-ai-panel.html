@@ -5,7 +5,8 @@
       <img src="/assets/image_used/menu/new/ai-technology.svg" alt="" class="dag-ai-prompt-icon" width="50" height="50">
       Describe the business use case
     </label>
-    <textarea id="dag-ai-prompt" class="form-control m-input" rows="7" maxlength="12000" placeholder="Example: Send an email to me whenever this DAG is triggered."></textarea>
+    <textarea id="dag-ai-prompt" class="form-control m-input" rows="7" maxlength="1000" placeholder="Example: Send an email to me whenever this DAG is triggered."></textarea>
+    <p class="dag-char-count" id="dag-ai-prompt-count" aria-live="polite">0 / 1000</p>
   </div>
   <div class="dag-ai-actions">
     <button id="dag-ai-generate" type="button">Generate draft</button>

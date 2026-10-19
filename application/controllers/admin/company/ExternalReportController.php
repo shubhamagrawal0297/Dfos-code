@@ -63,18 +63,17 @@ class ExternalReportController extends CI_Controller
         $this->UrlAccessModel->canAcessSettings([2, 7]);
         
         $report_id = $this->input->get("report_id");
-        $module_id = $this->input->get("module_id") ?? 0;
-        
+        $module_id = $this->externalReportFilterModuleId($this->input->get("module_id"));
+        $filterToModule = $this->isSpecificExternalReportModule($module_id);
+
         if ($report_id) {
             $edit_data = $this->Sitefunction->fetchData("tbl_external_reports", ["report_id" => $report_id]);
             $data['edit_data'] = $edit_data[0];
             $module_id = $edit_data[0]->module_id;
+            $filterToModule = true;
         }
 
-        $data['report_data'] = $this->Sitefunction->fetchData("tbl_external_reports", [
-            "company_id" => $this->company_id,
-            "module_id" => $module_id
-        ]);
+        $data['report_data'] = $this->externalReportRows($module_id, $filterToModule);
         // echo '<pre>';print_r($this->input->is_ajax_request());exit;
         if ($this->input->is_ajax_request()) {
             // If it's an AJAX request, load only the table part
@@ -104,6 +103,30 @@ class ExternalReportController extends CI_Controller
             $this->load->view("company/externla_reports/report_list", $data);
         }
     }
+
+    private function externalReportFilterModuleId($moduleId)
+    {
+        if ($moduleId === null || $moduleId === false || $moduleId === '' || $moduleId === '0' || $moduleId === 0) {
+            return '';
+        }
+        return $moduleId;
+    }
+
+    private function isSpecificExternalReportModule($moduleId)
+    {
+        $moduleId = (string) $moduleId;
+        return $moduleId !== '' && ctype_digit($moduleId);
+    }
+
+    private function externalReportRows($moduleId, $filterToModule)
+    {
+        $where = array("company_id" => $this->company_id);
+        if ($filterToModule) {
+            $where["module_id"] = $moduleId;
+        }
+        return $this->Sitefunction->fetchData("tbl_external_reports", $where);
+    }
+
     public function externalReportStore()
     {
         $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
@@ -116,6 +139,15 @@ class ExternalReportController extends CI_Controller
         // #Maulik#26-March-2024 display linked external report in new tab
         //$is_display_in_new_tab = isset($_POST['is_display_in_new_tab']) ? 1 : 0;
         $is_display_in_new_tab = $this->input->post("is_display_in_new_tab");//@kiran@24092024#boldreportindfos
+
+        if (trim((string) $report_title) === '' || trim((string) $report_url) === '') {
+            $this->session->set_flashdata('error', 'please complete all fields.');
+            $redirectUrl = 'admin/external/report/add?module_id=' . $module_id;
+            if ($report_id) {
+                $redirectUrl .= '&report_id=' . $report_id;
+            }
+            redirect($redirectUrl);
+        }
 
         $existing_report = $this->db->get_where('tbl_external_reports', array('report_title' => $report_title, 'module_id' => $module_id))->row();
 

@@ -2065,6 +2065,7 @@ $route['admin/formviaform/form/clone/(:num)'] = 'admin/form_via_form/FormViaForm
 $route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormWorkflowCloneController/cloneChecksheet'; //@kiran@20072026 - Line added to use new workflow clone controller
 $route['admin/formviaform/form/clone-users'] = 'admin/form_via_form/FormWorkflowCloneController/getUsersList'; //@kiran@20072026 - Line added to use new workflow clone controller
 $route['admin/formviaform/form/bulk-convert-workflow-versions'] = 'admin/form_via_form/FormWorkflowCloneController/bulkConvertWorkflowVersions'; //@mitesh@21082026#WorkflowIntegerVersionBulk
+$route['admin/formviaform/form/bulk-clone-npd'] = 'admin/form_via_form/FormWorkflowBulkNpdCloneController/run'; //@mitesh@05102026#NpdBulkClone
 //end
 
 /* Form via form Advanced MTBF report */
@@ -2504,6 +2505,8 @@ $route['admin/dashboard/parameter-chart-filter-new'] = 'admin/form_via_form/Aggr
 /* End of Shraddha code */
 
 /* Question section screen new */
+//@mitesh@06072026#sub_section - Optional parent_section_id route for sub-section listing/create under a main section
+$route['admin/formviaform/main/field/sections/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSections/$1/$2';
 $route['admin/formviaform/main/field/sections/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSections/$1';
 $route['admin/formviaform/main/field/sections-questions/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestionsNew/$1/$2';
 /*Vipin #31Oct2023*/
@@ -3908,6 +3911,18 @@ $route['admin/data_api/test_fields'] = "admin/DataApiController/getApiTestFields
 
 $route['admin/bot_api_builder'] = "admin/DataApiController/botExternalAPI";
 $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+$route['admin/bot_external_api/update_details'] = "admin/DataApiController/botExternalAPIUpdateDetails";
+$route['admin/bot_external_api/history'] = "admin/DataApiController/botExternalAPIHistory";
+$route['admin/bot_external_api/history_code'] = "admin/DataApiController/botExternalAPIHistoryCode";
+$route['admin/bot_external_api/history_deploy'] = "admin/DataApiController/deployBotHistoryAsNew";
+$route['admin/bot_external_api/dag_performance'] = "admin/DataApiController/botDagPerformance";
+$route['admin/bot_external_api/bot_runs'] = "admin/DataApiController/botRunsPage";
+$route['admin/bot_external_api/dag_runs'] = "admin/DataApiController/botDagRuns";
+$route['admin/bot_external_api/dag_run_log'] = "admin/DataApiController/botDagRunLog";
+$route['admin/bot_external_api/dag_run_tasks'] = "admin/DataApiController/botDagRunTasks";
+$route['admin/bot_external_api/dag_run_task_log'] = "admin/DataApiController/botDagRunTaskLog";
+$route['admin/bot_external_api/dag_run_rerun'] = "admin/DataApiController/botDagRunRerun";
+$route['admin/bot_external_api/dag_run_test'] = "admin/DataApiController/botDagRunTest";
 $route['api/dag-ai/generate']['post'] = 'dag_ai/generate';
 
 // Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/
@@ -3982,6 +3997,7 @@ $route['admin/department/save-sorting'] = 'admin/reason_master/ReasonMasterContr
 
 //@kiran@01102024
 $route['api/v4/module-list'] = 'api/v4/formviaform/ModuleControllerNewApi/moduleList';
+$route['api/v4/formviaform/clone-rejected-form'] = 'api/v4/formviaform/FormRejectedCopyCloneController/cloneRejectedForm'; //@mitesh@07102026#RejectedFormCopyApi
 //end
 
 #@mitesh@11122025#DashboardHighlights
@@ -4146,6 +4162,15 @@ $route['api/v2/formviaform/voice-recording/file/upload'] = "api/v2/FormViaFormMa
 $route['admin/web/formviaform/voice-recording/file/upload'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/tempVoiceUpload'; //@Nilesh@06072026@##fileUpload
 // end
 
+//@mitesh@22092026#ManageFvfCombinedJobs
+$route['admin/settings/manage-fvf-combined'] = 'admin/settings/ManageFvfCombinedJobsController/index';
+$route['admin/settings/manage-fvf-combined/list-filter'] = 'admin/settings/ManageFvfCombinedJobsController/listFilter';
+$route['admin/settings/manage-fvf-combined/rerun'] = 'admin/settings/ManageFvfCombinedJobsController/rerun';
+$route['admin/settings/manage-fvf-combined/run-utility'] = 'admin/settings/ManageFvfCombinedJobsController/runUtility';
+$route['admin/settings/manage-fvf-combined/missed-audits-status'] = 'admin/settings/ManageFvfCombinedJobsController/missedAuditsStatus';
+$route['admin/settings/manage-fvf-combined/view-details/(:num)'] = 'admin/settings/ManageFvfCombinedJobsController/viewDetails/$1';
+//end@mitesh@22092026#ManageFvfCombinedJobs
+
 //@mitesh@11072026#PQCS_Vendor_Material_Management
 $route['admin/pqcs/vendor-material/list'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/index';
 $route['admin/pqcs/vendor-material/list-filter'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/listFilter';
@@ -4186,6 +4211,13 @@ $route['admin/winding/line/tracebility/report/filter'] = 'admin/things_connect/T
 $route['api/v4/module/submission/data/get'] = 'api/v4/OpenApiController/moduleSubmissionData';
 $route['api/v4/module/user/submission/data/get'] = 'api/v4/OpenApiController/moduleUserSubmissionData';
 // end
+//@mitesh@02092026#UserTaskActivityTransfer
+$route['admin/formviaform/task-transfer'] = 'admin/form_via_form/UserTaskTransferController/index';
+$route['admin/formviaform/task-transfer/preview'] = 'admin/form_via_form/UserTaskTransferController/preview';
+$route['admin/formviaform/task-transfer/users'] = 'admin/form_via_form/UserTaskTransferController/users';
+$route['admin/formviaform/task-transfer/details'] = 'admin/form_via_form/UserTaskTransferController/details';
+$route['admin/formviaform/task-transfer/store'] = 'admin/form_via_form/UserTaskTransferController/store';
+//end
 // @Nilesh@08092026## - api for amber production runs
 $route['api/v4/amber/production/runs/new'] = 'api/v4/AmberProductionApiController/productionRunsNew';
 // @Nilesh@10092026## - user acknowledgement add 

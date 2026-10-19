@@ -10,6 +10,14 @@ $company_id = $this->session->userdata('company_data')['company_id'];
     button.dt-button { margin-right: 0 !important;}
     table.dataTable.no-footer { border-bottom: none !important;}
     .select2-container--default .select2-selection--single .select2-selection__rendered{ padding: 10px 9px;}
+    .external-report-field-error {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        color: #E74C68;
+        font-size: 12px;
+        font-weight: 600;
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('company/externla_reports/report_header'); ?>
@@ -293,6 +301,45 @@ $company_id = $this->session->userdata('company_data')['company_id'];
     //         }
     //     });
     // });
+    function externalReportValueIsBlank($field) {
+        return $.trim($field.val() || '') === '';
+    }
+
+    function clearExternalReportError($field) {
+        $field.next('.external-report-field-error').remove();
+    }
+
+    function showExternalReportError($field, message) {
+        clearExternalReportError($field);
+        $field.after('<div class="external-report-field-error"></div>');
+        $field.next('.external-report-field-error').text(message);
+    }
+
+    $('#module_url_forms').on('submit', function (e) {
+        var checks = [
+            { field: $('#module_url_forms input[name="report_title"]'), message: 'Please enter Report Title.' },
+            { field: $('#module_url_forms input[name="report_url"]'), message: 'Please enter Report URL.' }
+        ];
+        var missing = false;
+        checks.forEach(function (item) {
+            if (externalReportValueIsBlank(item.field)) {
+                showExternalReportError(item.field, item.message);
+                missing = true;
+                return;
+            }
+            clearExternalReportError(item.field);
+        });
+        if (missing) {
+            e.preventDefault();
+        }
+    });
+
+    $('#module_url_forms').on('input', 'input[name="report_title"], input[name="report_url"]', function () {
+        if (!externalReportValueIsBlank($(this))) {
+            clearExternalReportError($(this));
+        }
+    });
+
     $(".module_list").on("change",function(e){
         let module_id = $(this).find(":selected").val();
         let id = $('.report_data').attr('id');
