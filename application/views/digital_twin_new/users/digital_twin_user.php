@@ -393,12 +393,31 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         Swal.fire(title, message, 'error');
     }
 
+    //@Nilesh@19102026##-Badge label for the auth-flag success popup
+    function dtAuthResultBadge(errorTitle) {
+        var title = String(errorTitle || '');
+        if (title.indexOf('MFA') !== -1) {
+            return 'MFA';
+        }
+        if (title.indexOf('90 days') !== -1) {
+            return 'Password';
+        }
+        if (title.indexOf('reset password') !== -1) {
+            return 'Reset';
+        }
+        if (title.indexOf('SSO') !== -1) {
+            return 'SSO';
+        }
+        return 'Updated';
+    }
+
     function handleAuthFlagAjaxResponse(data, $toggle, previousState, successMessage, errorTitle, refreshTable) {
         if (data && data.status === 'success') {
             if (refreshTable && $.fn.DataTable.isDataTable('#sample_1')) {
                 $('#sample_1').DataTable().draw(false);
             }
-            Swal.fire('Updated!', data.message || successMessage, 'success');
+            //@Nilesh@19102026##-Auth flag success uses the shared Digital Twin popup
+            showDtResultSwal(dtAuthResultBadge(errorTitle), 'Updated!', data.message || successMessage);
             return;
         }
 
@@ -791,11 +810,8 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Email notification status has been updated.',
-                            'success'
-                        );
+                        //@Nilesh@19102026##-Email success uses the shared Digital Twin popup
+                        showDtResultSwal('Email', 'Success!', 'Email notification status has been updated.');
                     },
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
@@ -838,11 +854,8 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Push notification status has been updated.',
-                            'success'
-                        );
+                        //@Nilesh@19102026##-Push success uses the shared Digital Twin popup
+                        showDtResultSwal('Push', 'Success!', 'Push notification status has been updated.');
                     },
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
@@ -887,11 +900,8 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                     success: function(data) {
                         // Update status label
                         //$("#statusLabel_" + user_id).text(newStatusLabel);
-                        Swal.fire(
-                            'Updated!',
-                            'User status has been updated.',
-                            'success'
-                        );
+                        //@Nilesh@19102026##-User status success uses the shared Digital Twin popup
+                        showDtResultSwal('Status', 'Updated!', 'User status has been updated.');
                     },
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails

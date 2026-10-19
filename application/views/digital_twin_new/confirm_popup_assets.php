@@ -52,6 +52,10 @@
         font-size: 28px;
         font-weight: 700;
     }
+    .sf-status-popup__icon.is-enable {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #047857;
+    }
     .sf-status-popup__icon.is-disable {
         background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
         color: #b45309;
@@ -66,9 +70,16 @@
         text-transform: uppercase;
         margin-bottom: 12px;
     }
+    .sf-status-popup__badge.is-enable {
+        background: #ecfdf5;
+        color: #047857;
+    }
     .sf-status-popup__badge.is-disable {
         background: #fffbeb;
         color: #b45309;
+    }
+    .sf-status-swal-result .swal2-confirm {
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28) !important;
     }
     .sf-status-popup__title {
         margin: 0 0 8px;
@@ -86,6 +97,10 @@
     /* @Nilesh@16102026##-Keep the fixed header in place when the popup hides the page scrollbar */
     body.swal2-shown .m-header {
         padding-right: var(--dt-scrollbar-gap, 0px);
+    }
+    /* @Nilesh@19102026##-Keep the action menu hidden while a confirm popup is open */
+    body.swal2-shown .dropdown-menu {
+        display: none !important;
     }
     .dataTables_scrollBody {
         overflow-anchor: none;
@@ -221,8 +236,17 @@
         });
     }
 
+    //@Nilesh@19102026##-Close the open action menu before a confirm popup is shown
+    function dtCloseActionMenus() {
+        $('.dropdown-menu.show').removeClass('show');
+        $('.dropdown.show, .btn-group.show').removeClass('show');
+        $('.dropdown.open, .btn-group.open').removeClass('open');
+        $('[data-toggle="dropdown"][aria-expanded="true"]').attr('aria-expanded', 'false');
+    }
+
     //@Nilesh@16102026## - Confirm alerts use the workflow delete popup layout
     function showDtConfirmSwal(badge, message, confirmText) {
+        dtCloseActionMenus();
         var safeBadge = $('<div>').text(badge).html();
         var safeMessage = $('<div>').text(message).html();
         var popupHtml = ''
@@ -284,6 +308,33 @@
         });
     }
 
+    //@Nilesh@19102026##-Success alerts use the same popup shell with a green check
+    function showDtResultSwal(badge, title, message) {
+        var safeBadge = $('<div>').text(badge).html();
+        var safeTitle = $('<div>').text(title).html();
+        var safeMessage = $('<div>').text(message).html();
+        var popupHtml = ''
+            + '<div class="sf-status-popup">'
+            + '  <div class="sf-status-popup__icon is-enable">&#10003;</div>'
+            + '  <span class="sf-status-popup__badge is-enable">' + safeBadge + '</span>'
+            + '  <h3 class="sf-status-popup__title">' + safeTitle + '</h3>'
+            + '  <p class="sf-status-popup__text">' + safeMessage + '</p>'
+            + '</div>';
+
+        return Swal.fire({
+            html: popupHtml,
+            showCancelButton: false,
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#10b981',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            heightAuto: false,
+            customClass: {
+                popup: 'sf-status-swal sf-status-swal-confirm sf-status-swal-result'
+            }
+        });
+    }
+
     //@Nilesh@16102026##-Success and error alerts keep the same table scroll position
     if (window.Swal && window.dtSwalScrollPatch !== true) {
         window.dtSwalScrollPatch = true;
@@ -313,6 +364,7 @@
             dtArmTableFocusLock();
             previousOnOpen = params.onOpen;
             params.onOpen = function(popup) {
+                dtCloseActionMenus();
                 dtHoldTableScroll(savedScroll);
                 if (typeof previousOnOpen === 'function') {
                     previousOnOpen(popup);
@@ -344,6 +396,7 @@
         //@Nilesh@16102026##-Links with a confirm message use the shared Digital Twin popup
         $(document).on('click', 'a.dt-confirm-nav, a[data-confirm-message]', function(e) {
             e.preventDefault();
+            dtCloseActionMenus();
             var link = this;
             showDtConfirmSwal(
                 link.getAttribute('data-confirm-badge') || 'Delete',
