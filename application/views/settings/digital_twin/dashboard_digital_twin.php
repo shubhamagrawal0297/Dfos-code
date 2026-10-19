@@ -470,7 +470,7 @@ $this->load->view("layout/header");
                                 <i class="fa fa-sitemap mapUser control_icons ml-2" rel="<?=$value->user_id;?>" style="font-size: 20px;cursor: pointer;color: black;"></i>
                                 
                                 <?php if($value->user_qrcode !='') { ?>
-                                              &nbsp;&nbsp;<a href="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" class="control_icons" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" width="30"></a>
+                                              &nbsp;&nbsp;<a href="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" class="control_icons" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" width="30"></a>
                                               <?php } ?>
 
                                 <button class="btn btn-secondary ml-2 mapAreabtn" rel="<?=$value->user_id;?>">Assign Site</button>
@@ -943,7 +943,7 @@ $this->load->view("layout/header");
                                         <td><?=$value->location_name;?></td>
                                         <td>
                                             <?php if($value->resource_qrcode) { ?>
-                                            <a href="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" target="_blank"><img src="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" width="30"></a>
+                                            <a href="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" target="_blank" rel="noopener"><img src="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" width="30"></a>
                                             <?php } ?>
                                         </td>
                                         <td>
@@ -960,8 +960,8 @@ $this->load->view("layout/header");
                                                 // echo $table_name = $value->plc_table_name; 
                                             ?>
                                             &nbsp;&nbsp;&nbsp;&nbsp;
-                                            <a href="<?=site_url('admin/mould/add');?>/<?=$value->location_id;?>" class="btn btn-blueButton" target="_blank" style="margin-bottom: 4px;" >Add Matrix</a>
-                                            <!-- <a href="<?=site_url('admin/resource/iot/matrix/setting');?>/<?=$value->location_id;?>" class="btn btn-blueButton" target="_blank" style="margin-bottom: 4px;" >Add Matrix</a> -->
+                                            <a href="<?=site_url('admin/mould/add');?>/<?=$value->location_id;?>" class="btn btn-blueButton" target="_blank" rel="noopener" style="margin-bottom: 4px;" >Add Matrix</a>
+                                            <!-- <a href="<?=site_url('admin/resource/iot/matrix/setting');?>/<?=$value->location_id;?>" class="btn btn-blueButton" target="_blank" rel="noopener" style="margin-bottom: 4px;" >Add Matrix</a> -->
                                            <?php  } ?> 
                                            </div>
                                         </td>
@@ -1149,7 +1149,7 @@ $this->load->view("layout/header");
                 
                 <td>
                   <?php if($value->material_qrcode) { ?>
-                  <a href="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" target="_blank"><img src="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" width="30"></a>
+                  <a href="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" target="_blank" rel="noopener"><img src="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" width="30"></a>
                   <?php } ?>
                 </td>
                 

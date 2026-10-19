@@ -471,7 +471,7 @@ $this->load->view("layout/header");
                             <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
                                 <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="sf-action-btn hidden btn-dynamic api-button"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
                             <?php else : ?>
-                                <a href='<?= $workflow_button->url ?>' class="sf-action-btn hidden" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
+                                <a href='<?= $workflow_button->url ?>' class="sf-action-btn hidden" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank" rel="noopener"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     </div>
@@ -1570,7 +1570,7 @@ $this->load->view("layout/header");
                         // @maulik@17062024 - if schedule node i sconnected then show schedule icon and on click redirect
                         //@kiran@23062024 - Workflow should be approved
                         if (is_schedule_node_connected && [1, 25].includes(workApprovalStatus)) {
-                            html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" target="_blank" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" target="_blank" rel="noopener" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
                         }
                         html += '</div>';
 
@@ -1729,7 +1729,7 @@ $this->load->view("layout/header");
                     render: function (data, type, detail, meta) {
                         var html_action = '';
                         if(detail.fvf_main_qrcode != ''){
-                            html_action = `<a href="${detail.fvf_main_qrcode}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.fvf_main_qrcode}" width="30"></a>`;
+                            html_action = `<a href="${detail.fvf_main_qrcode}" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.fvf_main_qrcode}" width="30"></a>`;
                         }
                         return html_action;
                     },

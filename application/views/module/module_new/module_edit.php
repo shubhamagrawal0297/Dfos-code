@@ -508,7 +508,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 <?php if ($edit_data->module_document && file_exists(MAIN_UPLOAD_PATH . $edit_data->module_document)) : ?>
                                     <div class="col-md-12">
                                         <div class="form-group m-form__group row pt-0">
-                                            <a href="<?= site_url() . MAIN_UPLOAD_PATH . $edit_data->module_document ?>" target="_blank">View Document</a>
+                                            <a href="<?= site_url() . MAIN_UPLOAD_PATH . $edit_data->module_document ?>" target="_blank" rel="noopener">View Document</a>
                                         </div>
                                     </div>
                                 <?php endif; ?>

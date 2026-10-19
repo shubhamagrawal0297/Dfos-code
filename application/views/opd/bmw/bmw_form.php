@@ -49,7 +49,7 @@ p {
 								<?php if(isset($bmw_list[0]->challan_no) && isset($checksheet_year) && isset($checksheet_date))
 								{  $challan_no = $bmw_list[0]->challan_no; ?>
 								<!-- <a href="<?=site_url('admin/opd/bmw/form/print')?>" class="btn btn-primary" >Print Form</a> -->
-								<a target="_blank" href="<?=site_url();?>admin/opd/bmw/form/print?challan_no=<?=$challan_no;?>&year=<?=$checksheet_year;?>&month=<?=$checksheet_date;?>&date=<?=$checksheet_date;?>">
+								<a target="_blank" rel="noopener" href="<?=site_url();?>admin/opd/bmw/form/print?challan_no=<?=$challan_no;?>&year=<?=$checksheet_year;?>&month=<?=$checksheet_date;?>&date=<?=$checksheet_date;?>">
 									<button class="btn btn-primary pull-right">Print Form</button>
 								</a>
 								<?php } ?>

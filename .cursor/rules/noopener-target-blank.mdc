@@ -1,0 +1,27 @@
+---
+description: Add rel="noopener" on every target="_blank" link (SonarQube Web:S5148)
+alwaysApply: true
+---
+
+# New-tab links must include rel="noopener"
+
+Apply this on every edit, in every file. Do not wait for the user to repeat it.
+
+When you add or change a link that opens a new tab (`target="_blank"`), put `rel="noopener"` on that same tag. This covers PHP views, HTML, JavaScript HTML strings, and template literals.
+
+- Keep the same href, target, classes, ids, and click behavior. `rel="noopener"` only blocks `window.opener`.
+- If the tag already has `rel`, append `noopener` to that value. Do not add a second `rel` attribute.
+- If `rel` already contains `noopener` or `noreferrer`, leave it.
+- When `target="_blank"` is conditional, include `rel="noopener"` in that same attribute string.
+
+```php
+<a href="<?= site_url('admin/sap/list'); ?>" target="_blank" rel="noopener" class="btn btn-primary">SAP List</a>
+```
+
+```php
+<?= $open_new_tab == 1 ? 'target="_blank" rel="noopener"' : '' ?>
+```
+
+```javascript
+html += '<a href="' + url + '" target="_blank" rel="noopener">Open</a>';
+```
