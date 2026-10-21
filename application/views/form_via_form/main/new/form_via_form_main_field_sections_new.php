@@ -724,7 +724,7 @@ $enable_sub_section = !empty($enable_sub_section);
                                                     <div class="form-group m-form__group ">
                                                         <div class="custom-control custom-checkbox pl-0">
 
-                                                            <a id="hrefdata_<?= $section->fvf_section_id; ?>" target="_blank" <?php
+                                                            <a id="hrefdata_<?= $section->fvf_section_id; ?>" target="_blank" rel="noopener noreferrer" <?php
                                                                                                                                 if ($section->open_url_status == '1') { ?> style="display: block;" <?php } else { ?> style="display: none;" <?php } ?>>
                                                                 <span style="margin-left: 67px;"><img style="height: 68px;width: 68px;" <?php
                                                                                                                                         if ($section->open_url_status == '1') { ?> src="<?php echo $src; ?>" onclick="window.open(this.src, '_blank');" style="cursor: pointer !important;" <?php } else { ?> <?php } ?> id="datasrc_<?= $section->fvf_section_id; ?>"></span>
@@ -742,7 +742,7 @@ $enable_sub_section = !empty($enable_sub_section);
                                                             Click here to copy open url
                                                         <?php } ?>
                                                     </p>
-                                                    <!-- <a target="_blank" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
+                                                    <!-- <a target="_blank" rel="noopener noreferrer" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
                                                     Click to render open url
                                                     </a> -->
                                                 </div>
@@ -833,9 +833,7 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
 ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<?php $this->load->view('layout/cdn/toastr'); ?>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <style>
     @media screen and (min-width: 320px) and (max-width: 750px) {

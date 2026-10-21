@@ -2523,7 +2523,7 @@ class SiteFunction extends CI_Model
     public function getLabelCacheKey($module_id, $company_id)
     {
         $module_id = $module_id ? $module_id : "0";
-        return 'labels_' . md5($module_id . "_" . $company_id);
+        return 'labels_' . hash('sha256', $module_id . '_' . $company_id);
     }
 
     //@mitesh@18112024#QueryCaching - Delete the cache on Update of labels

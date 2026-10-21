@@ -629,7 +629,7 @@ Class AlarmModel extends CI_Model
                         $url  = site_url().IMAGES_UPLOAD_DISPLAY_PATH.'form_via_form/answer_images/'.$answer['answer'];
                         $fanswer = '<img src="'.$url.'" width="100" class="mb-3">
                             <strong style="word-break: break-word;">
-                                <a href="'.$url.'" target="_blank">'.$url.'</a>
+                                <a href="'.$url.'" target="_blank" rel="noopener noreferrer">'.$url.'</a>
                             </strong>
                         ';
                     }

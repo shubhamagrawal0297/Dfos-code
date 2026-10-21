@@ -1136,7 +1136,7 @@ class FacilityModel extends CI_Model
             $message .= "<p style='margin-bottom:2px; margin-top:2px;'> Click here to approve</p>";
 
             $url = site_url() . '/admin/facilities/web/reservations/approvals/detail/' . $reservation_data->id;
-            $message .= "<p style='margin-bottom:2px; margin-top:2px;'><a href='" . $url . "' target='_blank' >" . $url . "</a></p>";
+            $message .= "<p style='margin-bottom:2px; margin-top:2px;'><a href='" . $url . "' target='_blank' rel='noopener noreferrer' >" . $url . "</a></p>";
 
             $ids = implode(",", $emails_ids);
             $arg_array = (object) array("email" => $ids, "subject" => $subject, "message" => $message, "cc" => $cc_email);

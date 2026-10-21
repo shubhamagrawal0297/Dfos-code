@@ -100,8 +100,8 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
-<script src="<?= site_url(); ?>assets/externaljscss/moment/moment.min.js"></script>
-<script src="<?= site_url(); ?>assets/externaljscss/moment/moment-with-locales.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/moment/moment.min.js" integrity="sha384-VCGDSwGwLWkVOK5vAWSaY38KZ4oKJ0whHjpJQhjqrMlWadpf2dUVKLgOLBdEaLvZ" crossorigin="anonymous"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/moment/moment-with-locales.min.js" integrity="sha384-IFyOtsSJQkqd1kMlhelCNzXIOub/YQewnLE43aaVvkbMDQMBbg7WApLMjn9yuW9M" crossorigin="anonymous"></script>
 <!-- @Nilesh@22012026# mobile responsive css  -->
 <style>
     div.dt-buttons{

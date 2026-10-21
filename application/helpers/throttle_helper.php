@@ -117,7 +117,7 @@ function strict_ratelimit($key, $limit, $time_window) {
     $CI =& get_instance();
     $CI->load->driver('cache', ['adapter' => 'file', 'backup' => 'dummy']);
 
-    $cache_key = 'strict_rl_' . md5($key);
+    $cache_key = 'strict_rl_' . hash('sha256', $key);
     $now = time();
 
     // Addressed through ->file-> explicitly: the generic $CI->cache->get()

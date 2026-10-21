@@ -177,7 +177,7 @@ $this->load->view("layout/header");
                                     <div class="form-group m-form__group ">
                                         <div class="custom-control custom-checkbox pl-0">
 
-                                            <a id="hrefdata_<?= $fvf_main_form_id; ?>" target="_blank" <?php
+                                            <a id="hrefdata_<?= $fvf_main_form_id; ?>" target="_blank" rel="noopener noreferrer" <?php
                                               if ($open_url_status == '1') { ?> style="display: block;" <?php } else { ?>
                                                     style="display: none;" <?php } ?>>
                                                 <span style="margin-left: 67px;"><img style="height: 68px;width: 68px;" <?php
@@ -664,7 +664,7 @@ $this->load->view("layout/header");
                         <?php if (file_exists('uploads/form_via_form/qrcodes/' . $fvf_main_qrcode)): ?>
                             <div class="sf-vc-control-tile controls_btn">
                                 <a href="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $fvf_main_qrcode; ?>" class="btn"
-                                    target="_blank" title="QR code">
+                                    target="_blank" rel="noopener noreferrer" title="QR code">
                                     <img src="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $fvf_main_qrcode; ?>"
                                         width="20" />
                                     <h5>QR</h5>
@@ -941,13 +941,7 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css"
-    integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g=="
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"
-    integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw=="
-    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<?php $this->load->view('layout/cdn/toastr'); ?>
 <script type="text/javascript">
     $(document).ready(function () {
         //    $(".form_only_access_qrcode").bootstrapSwitch();

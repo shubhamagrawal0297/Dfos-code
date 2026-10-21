@@ -124,7 +124,7 @@
 						foreach($dynamicButtonData as $dynamic_button_data)
 						{
 						?>
-						<a type="button" target="<?=$dynamic_button_data->disp_new_tab==0?'_self':'_blank'?>" class="btn btn-primary text-white" href="<?=$dynamic_button_data->button_url ?>"><?=$dynamic_button_data->button_name?></a>
+						<a type="button" target="<?=$dynamic_button_data->disp_new_tab==0?'_self':'_blank'?>" rel="noopener noreferrer" class="btn btn-primary text-white" href="<?=$dynamic_button_data->button_url ?>"><?=$dynamic_button_data->button_name?></a>
 						<?php
 						}
 					}
@@ -161,7 +161,7 @@
 						if(in_array($modDept, [2]))
 						{
 							?>
-							<a style="float: right;margin-bottom: 25px;" target="_blank" type="button" class="btn btn-primary text-white" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
+							<a style="float: right;margin-bottom: 25px;" target="_blank" rel="noopener noreferrer" type="button" class="btn btn-primary text-white" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
 							<?php
 						}
 					}
@@ -377,7 +377,7 @@
 											$ans = $details->answer;
 											if($details->fvf_main_field_type == 'Attachment')
 											{
-												$ans = '<a href="'.base_url().'uploads/form_via_form/answertype_attachment/'.$ans.'" target="_blank">View '.$details->fvf_main_field_name.'</a>';
+												$ans = '<a href="'.base_url().'uploads/form_via_form/answertype_attachment/'.$ans.'" target="_blank" rel="noopener noreferrer">View '.$details->fvf_main_field_name.'</a>';
 											}
 										} 
 										else 
@@ -429,13 +429,7 @@
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
-<!-- DataTables -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-
-<!-- FixedColumns -->
-<link rel="stylesheet" href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.dataTables.min.css">
-<script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+<?php $this->load->view('layout/cdn/datatable_fixedcolumns'); ?>
 
 <script>
 	//$('#approveAudit').on('click', function(e) {

@@ -202,7 +202,7 @@ function exportProcessor($stream, $meta, $exportParams, $imageData=null) {
     }
 
     // create a new export data
-    $tempFileName = md5(rand());
+    $tempFileName = bin2hex(random_bytes(16));
     if ('jpeg' == $ext || 'jpg' == $ext) {
         $ext = 'png';
         $ext2 = 'jpg';

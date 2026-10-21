@@ -2714,7 +2714,7 @@ PHP;
 
     private function makeDagRunId()
     {
-        return 'bot_' . date('YmdHis') . '_' . substr(str_replace('.', '', uniqid('', true)), -8);
+        return 'bot_' . date('YmdHis') . '_' . bin2hex(random_bytes(4));
     }
 
     private function triggerExternalBotDag($bot, $dagRunId)
