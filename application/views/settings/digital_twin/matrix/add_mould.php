@@ -355,19 +355,13 @@ showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(funct
 						'csrf_token': csrf_token
 					},
 					success: function(data) {
-						Swal.fire(
-							'Updated!',
-							'Model status has been updated successfully.',
-							'success'
-						);
+						//@Nilesh@21102026##-Model status success uses the shared Digital Twin popup
+						showDtResultSwal('Status', 'Updated!', 'Model status has been updated successfully.');
 					},
 					error: function(xhr, status, error) {
 						$this.prop('checked', !status_state);
-						Swal.fire(
-							'Error!',
-							'An error occurred while updating model statuts.',
-							'error'
-						);
+						//@Nilesh@21102026##-Model status error uses the shared Digital Twin popup
+						showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating model statuts.');
 					}
 				});
 			} else {
