@@ -327,6 +327,13 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                     //end
                 }else{
                     $insert_data['id'] = $alreadyData->id;
+                    //@kiran@21102026 - #findnextformidbot - Pass next form id when the deviation status row already exists
+                    if($insert_data['is_auditable'] === 1):
+                        $next_form_json[] = (object)array(
+                            "next_form_id"=>$insert_data['form_id'],
+                            "form_users" =>$insert_data['ifblock_users']
+                        );
+                    endif;
                     $update_bulkar[] = $insert_data;
                 }
                 //@kiran@30072024#ncsecondaryclosure

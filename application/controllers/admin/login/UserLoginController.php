@@ -63,6 +63,11 @@ class UserLoginController extends CI_Controller
         }
 
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+            $grafanaReturn = $this->User->takeGrafanaAuthReturn();
+            if ($grafanaReturn !== '') {
+                redirect($grafanaReturn, 'refresh');
+                return;
+            }
             redirect("admin/dashboard", 'refresh');
             die();
         } else {

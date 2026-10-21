@@ -2908,7 +2908,7 @@ PHP;
             return 'api/v1/dags/universal_standard_automatic_dag_creator_iot_schedule_no_data_alert_v5_1/dagRuns';
         }
         if ($botType === 'Auto Run') {
-            return 'api/v1/dags/dag_creator_trial_v4_2_process_schedule/dagRuns';
+            return 'api/v1/dags/universal_standard_automatic_dag_creator_manex_process_schedule_v5_1/dagRuns';
         }
         if ($botType === 'On Submission') {
             return 'api/v1/dags/dag_creator_process_on_submission_v1/dagRuns';

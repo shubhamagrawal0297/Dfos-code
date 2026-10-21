@@ -208,40 +208,213 @@ if (!$comingSoon) {
     <script type="text/javascript">
         //@gunjan@08082024 -function for change url on basis of select dropdown
         //@maulik@27082024 -pass value parameter for open report url in new tab based on disp_new_tab value
+        function selectedDashboardUrl(selectElement) {
+            if (!selectElement || selectElement.selectedIndex < 0) {
+                return '';
+            }
+            return selectElement.options[selectElement.selectedIndex].value;
+        }
+
         function changeURLSelect(elm, hasRun, value) {
-            var selectedOption = value.options[value.selectedIndex];
-            var url = selectedOption.value;
-            var newTab = selectedOption.getAttribute('data-new-tab');
+            var url = selectedDashboardUrl(value);
+            var newTab = value.options[value.selectedIndex].getAttribute('data-new-tab');
 
             if (newTab === "1") {
                 // Open in a new tab
                 window.open(url, '_blank', 'noopener,noreferrer');
-            } // end@maulik@27082024 
-            dashboardUrl(elm, hasRun);
+            } // end@maulik@27082024
+            dashboardUrl(url, hasRun);
         }
         //end
 
-        //@gunjan@08082024 - call a function on load with first select dropdown value for iframe
-        var iframeURL = $('#iframeURL').val(); // get first url value in hidden textfeild
-        window.onload = function() {
-            if (!localStorage.getItem('firstLoadDone')) { //first value of select dropdown will be call only of first time page load
-                localStorage.removeItem('currentUrl');
-                // Function runs only on the first page load
-                dashboardUrl(iframeURL, false);
-                // Set the flag in localStorage to indicate the function has run
-                localStorage.setItem('firstLoadDone', 'true');
-            } else { // after first load session currentUrl value will be load while refreshing the page.
-                var currentUrl = localStorage.getItem('currentUrl');
+        var grafanaOpenStep = 0;
+        var grafanaManualUserId = <?= json_encode((string) $login_id); ?>;
 
-                /*if (currentUrl) {
-                    var iframeURL1 = currentUrl;
-                } else {
-                    iframeURL1 = $('#iframeURL').val();
-                }*///@kiran@20052025 - line commented
-                iframeURL1 = $('#iframeURL').val(); //@kiran@20052025 - Dashboard loading previos selected company-module URL
-                dashboardUrl(iframeURL1, false);
+        function grafanaBasePath(url) {
+            try {
+                var target = new URL(url, window.location.href);
+                var host = target.hostname.toLowerCase();
+                var path = target.pathname;
+                if (path.indexOf('/grafana/') === 0) {
+                    return '/grafana';
+                }
+                if (path.indexOf('/xplot/') === 0) {
+                    return '/xplot';
+                }
+                if (host.indexOf('xplot') === 0) {
+                    return '';
+                }
+                return null;
+            } catch (e) {
+                return null;
             }
-        };
+        }
+
+        //@bhavesh@21102026 - manual XLOT login survives refresh and Df-OS logout
+        function grafanaManualLoginKey(origin) {
+            return 'xplotManualLogin:' + grafanaManualUserId + ':' + origin;
+        }
+
+        function grafanaManualLoginSaved(origin) {
+            try {
+                return localStorage.getItem(grafanaManualLoginKey(origin)) === '1';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function rememberGrafanaManualLogin(origin) {
+            try {
+                localStorage.setItem(grafanaManualLoginKey(origin), '1');
+            } catch (e) {
+                return;
+            }
+        }
+
+        //@bhavesh@21102026 - after an iframe logout, return to the module dashboard instead of Grafana home
+        function grafanaFramePath(frame) {
+            try {
+                var location = frame.contentWindow.location;
+                return location.pathname + location.search;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function grafanaPathOnly(path) {
+            var pathOnly = path.split('?')[0];
+            if (pathOnly.length > 1 && pathOnly.charAt(pathOnly.length - 1) === '/') {
+                return pathOnly.slice(0, -1);
+            }
+            return pathOnly;
+        }
+
+        function grafanaFrameIsManualLogin(path) {
+            return grafanaPathOnly(path).slice(-6) === '/login';
+        }
+
+        function grafanaFrameIsHome(path, prefix) {
+            var pathOnly = grafanaPathOnly(path);
+            var root = prefix || '';
+            return pathOnly === '/' || pathOnly === root;
+        }
+
+        function grafanaFramePointsAtDashboard(path, dashboardUrl) {
+            var dashboardPath = grafanaPathOnly(new URL(dashboardUrl, window.location.href).pathname);
+            return grafanaPathOnly(path) === dashboardPath;
+        }
+
+        function followGrafanaReturnPath(frame, prefix, dashboardUrl, step, state) {
+            if (step !== grafanaOpenStep) {
+                return;
+            }
+            var path = grafanaFramePath(frame);
+            if (path === '') {
+                return;
+            }
+            if (grafanaFramePointsAtDashboard(path, dashboardUrl)) {
+                state.loginPushed = false;
+                state.homePushed = false;
+                return;
+            }
+            if (grafanaFrameIsHome(path, prefix)) {
+                if (state.homePushed) {
+                    return;
+                }
+                state.homePushed = true;
+                frame.src = dashboardUrl;
+                return;
+            }
+            if (!grafanaFrameIsManualLogin(path) || state.loginPushed) {
+                return;
+            }
+            state.loginPushed = true;
+            frame.src = dashboardUrl;
+        }
+
+        function onGrafanaManualFrameLoad(state, frame, step) {
+            if (step !== grafanaOpenStep) {
+                return;
+            }
+            if (grafanaFramePath(frame) !== '') {
+                followGrafanaReturnPath(frame, state.prefix, state.dashboardUrl, step, state);
+                return;
+            }
+            if (state.phase === 'boot') {
+                state.phase = 'ready';
+                return;
+            }
+            state.phase = 'boot';
+            frame.src = state.dashboardUrl;
+        }
+
+        function watchGrafanaManualSession(frame, prefix, dashboardUrl, step) {
+            var state = {
+                phase: 'boot',
+                prefix: prefix,
+                dashboardUrl: dashboardUrl,
+                loginPushed: false,
+                homePushed: false
+            };
+            frame.onload = function () {
+                onGrafanaManualFrameLoad(state, frame, step);
+            };
+            frame.src = dashboardUrl;
+        }
+
+        function openGrafanaLoginPage(frame, target, prefix, dashboardUrl) {
+            var step = ++grafanaOpenStep;
+            if (grafanaManualLoginSaved(target.origin)) {
+                watchGrafanaManualSession(frame, prefix, dashboardUrl, step);
+                return;
+            }
+            var phase = 'start';
+            frame.onload = function () {
+                if (step !== grafanaOpenStep || phase !== 'logout') {
+                    return;
+                }
+                phase = 'login';
+                rememberGrafanaManualLogin(target.origin);
+                watchGrafanaManualSession(frame, prefix, dashboardUrl, step);
+            };
+            phase = 'logout';
+            frame.src = target.origin + (prefix || '') + '/logout';
+        }
+
+        function openGrafanaAsCurrentUser(frame, dashboardUrl) {
+            var target = new URL(dashboardUrl, window.location.href);
+            var prefix = grafanaBasePath(dashboardUrl);
+            if (target.hostname.toLowerCase() !== window.location.hostname.toLowerCase()) {
+                openGrafanaLoginPage(frame, target, prefix, dashboardUrl);
+                return;
+            }
+            var step = ++grafanaOpenStep;
+            var phase = 'start';
+            frame.onload = function () {
+                if (step !== grafanaOpenStep) {
+                    return;
+                }
+                if (phase === 'logout') {
+                    phase = 'dashboard';
+                    frame.src = dashboardUrl;
+                    return;
+                }
+                if (phase !== 'dashboard') {
+                    return;
+                }
+                phase = 'oauth';
+                var returnState = { loginPushed: false, homePushed: false };
+                frame.onload = function () {
+                    followGrafanaReturnPath(frame, prefix, dashboardUrl, step, returnState);
+                };
+                frame.src = target.origin + prefix + '/login/generic_oauth';
+            };
+            phase = 'logout';
+            frame.src = target.origin + prefix + '/logout';
+        }
+
+        //@gunjan@08082024 - load the dashboard selected in the dropdown
+        dashboardUrl(selectedDashboardUrl(document.getElementById('selecDropdown')), false);
 
         // delete currentUrl which store in localStorage on click of anchor tag
         document.querySelectorAll('a').forEach(function(link) {
@@ -252,11 +425,20 @@ if (!$comingSoon) {
 
         function dashboardUrl(iframeURL, hasRun) // function to call dashboard url as per first load and as per select dropdown
         {
-            if (!hasRun) {
-                hasRun = true;
-                $('#myIframe').attr('src', iframeURL);
-                localStorage.currentUrl = iframeURL;
+            if (hasRun || !iframeURL) {
+                return;
             }
+            var frame = document.getElementById('myIframe');
+            if (!frame) {
+                return;
+            }
+            localStorage.currentUrl = iframeURL;
+            if (grafanaBasePath(iframeURL) === null) {
+                frame.onload = null;
+                frame.src = iframeURL;
+                return;
+            }
+            openGrafanaAsCurrentUser(frame, iframeURL);
         }
     </script>
     <!-- @maulik@05112024 - ## enable fullscreen mode -->
