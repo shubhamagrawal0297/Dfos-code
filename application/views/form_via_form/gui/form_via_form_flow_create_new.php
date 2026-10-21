@@ -421,7 +421,6 @@
             </div>
             <div class="flowy-toolbar__right"></div>
         </div>
-        <?php $this->load->view("layout/flash_messages"); ?>
         <div class="flowy-workspace">
         <div class="col" style="padding: 0;">
           <div class="TabDiv">
@@ -683,6 +682,9 @@
         </div>
         
         <div class="col-right">
+            <div class="flow-canvas-flash">
+                <?php $this->load->view("layout/flash_messages"); ?>
+            </div>
             <div class="flowy-zoom-bar">
                 <button type="button" title="Zoom out" onclick="editor.zoom_out(); if(window.flowyUpdateZoomLabel){flowyUpdateZoomLabel();}">−</button>
                 <span class="flowy-zoom-value" id="flowy-zoom-value">100%</span>
