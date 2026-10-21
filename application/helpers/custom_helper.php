@@ -620,7 +620,7 @@ if (!function_exists('canShowWorkspaceReassignUsersAction')) { //@mitesh@2606202
 }
 
 if (!function_exists('external_bot_airflow_base_url')) {
-    function external_bot_airflow_base_url()
+    function external_bot_airflow_base_url($botType = '')
     {
         $host = '';
         $hostPath = '';
@@ -641,6 +641,10 @@ if (!function_exists('external_bot_airflow_base_url')) {
             if ($hostPath === $base || strpos($hostPath, $base . '/') === 0) {
                 return 'https://qabot.dfos.co:8080/';
             }
+        }
+
+        if (strcasecmp(trim((string) $botType), 'Machine Offline Alert') === 0) {
+            return 'https://airflow-iot.dfos.co:8080/';
         }
 
         return 'https://bot.dfos.co:8080/';

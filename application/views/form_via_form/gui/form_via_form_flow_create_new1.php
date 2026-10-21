@@ -820,7 +820,7 @@
                       <input type="text" name="sap[]" id="sap" value="" class="form-control" />
                     </div>
                     <input type="button" name="btn" value="Add SAP" class="btn btn-primary addSap" style="margin-top: 15px;" />
-                    <a href="<?=site_url('admin/sap/list')?>" target="_blank" class="btn btn-primary" style="margin-top: 15px;">SAP List</a>
+                    <a href="<?=site_url('admin/sap/list')?>" target="_blank" rel="noopener" class="btn btn-primary" style="margin-top: 15px;">SAP List</a>
                 </div>
             </div>
         </div>
@@ -834,7 +834,7 @@
                       <input type="text" name="bot[]" id="bot" value="" class="form-control" />
                     </div>
                     <input type="button" name="btn" value="Add Bot" class="btn btn-primary addBot" style="margin-top: 15px;" />
-                    <a href="<?=site_url('admin/bot/list')?>" target="_blank" class="btn btn-primary" style="margin-top: 15px;">BOT List</a>
+                    <a href="<?=site_url('admin/bot/list')?>" target="_blank" rel="noopener" class="btn btn-primary" style="margin-top: 15px;">BOT List</a>
                 </div>
             </div>
         </div>

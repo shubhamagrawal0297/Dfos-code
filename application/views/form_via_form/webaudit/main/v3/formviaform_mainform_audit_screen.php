@@ -729,7 +729,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     ?>
         $('.DynamicSelect_' + <?= $sCount ?>).select2({
             placeholder: "Select Value",
-            width:'style'
+            width:'style',
+            templateResult: auditDynamicSelectLabel,
+            templateSelection: auditDynamicSelectLabel
         });
     <?php
     }
@@ -832,7 +834,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     $('#cloneAppendDiv' + section_id + '_' + section_repeat_no).append(res.view);
                     $('.DynamicSelect_' + nextRepeatSectionNumber).select2({
                         placeholder: "--- Select Value ---",
-                        width:'style'
+                        width:'style',
+                        templateResult: auditDynamicSelectLabel,
+                        templateSelection: auditDynamicSelectLabel
                     });
                     repeatSectionCount[section_id] = repeatSectionCount[section_id] + 1; //increase repeat section count for related section id
                     repeatSectionNumberBinding(section_id);
@@ -2371,6 +2375,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     url: $(this).data("drilldown_api"),
                     type: "POST",
                     dataType: "json",
+                    //@kiran@19102026#SocialLogin - Add headers for social login drilldown api call
+                    headers: {
+                        "X-Login-Method": "<?= $this->session->userdata('is_sociallogin') ? 1 : 0 ?>",
+                        "X-Platform-Type": "1"
+                    },
+                    //End@kiran@19102026#SocialLogin - Add headers for social login drilldown api call
                     data: {
                         selected_values: Object.keys(uniqueValues).length ? JSON.stringify(uniqueValues) : "", // Ensuring it's always a string
                         current_section_key: cloneId,
@@ -2763,15 +2773,57 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 
+    var auditSelectClickedOption = null;
+
+    function auditDynamicSelectLabel(data) {
+        if (!data || !data.element) {
+            return data && data.text ? data.text : '';
+        }
+        var answerName = data.element.getAttribute('data-answer-name');
+        return answerName || data.text || '';
+    }
+
+    function takeAuditClickedOption(selectEl) {
+        if (!auditSelectClickedOption || !selectEl || auditSelectClickedOption.parentNode !== selectEl) {
+            return $();
+        }
+        var $option = $(auditSelectClickedOption);
+        auditSelectClickedOption = null;
+        return $option;
+    }
+
+    $(document).on('select2:selecting.auditOptionIdentity', 'select.audit-id-option-select', function (e) {
+        var args = e.params && e.params.args;
+        var data = args && args.data;
+        auditSelectClickedOption = data && data.element ? data.element : null;
+    });
+
+    $(document).on('select2:select.auditOptionIdentity', 'select.audit-id-option-select', function (e) {
+        var data = e.params && e.params.data;
+        if (!data || !data.element || !this.id || this.id.indexOf('dropdownAnswerType_') !== 0) {
+            return;
+        }
+        auditSelectClickedOption = data.element;
+        var suffix = this.id.substring('dropdownAnswerType_'.length);
+        var parts = suffix.split('_');
+        if (parts.length < 3) {
+            return;
+        }
+        var questionCounter = parts.pop();
+        var cloneId = parts.pop();
+        getOptionId(this, parts.join('_'), 'selected', 'idname', cloneId, questionCounter);
+    });
+
     function getOptionId(thiselement, question_id, type, attrName = 'idname', cloneId, questionCounter = '0') {
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         var selected_option_id = '';
         var selected_option_jsonobject = ''; // Initialize selected_option_jsonobject
         if (type == 'selected') {
             var selectedDropdown = $("#dropdownAnswerType_" + questionSelector);
-            var selectedOption = selectedDropdown.find("option:selected");
+            var $clickedOption = takeAuditClickedOption(selectedDropdown[0]);
+            var selectedOption = $clickedOption.length ? $clickedOption : selectedDropdown.find("option:selected");
             selected_option_id = selectedOption.attr(attrName);
-            selected_option_jsonobject = selectedDropdown.find('option:selected').attr('jsonobject');
+            selected_option_jsonobject = selectedOption.attr('jsonobject');
 
             $('#fvf_main_field_option_jsonobject_' + questionSelector).val(selected_option_jsonobject);
 
@@ -4114,7 +4166,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         if (!$(this).hasClass('select2-hidden-accessible')) {
                             $(this).select2({
                                 placeholder: "--- Select Value ---",
-                                width: 'style'
+                                width: 'style',
+                                templateResult: auditDynamicSelectLabel,
+                                templateSelection: auditDynamicSelectLabel
                             });
                         }
                     });
