@@ -301,8 +301,20 @@ class FormViaFormGuiController extends CI_Controller
                 ],
                 'maxNoOfConnections' => 1, # one bot node can take input from only one parent form
                 'maxNoOfParentConnections' => 1, # one form can connect with only one bot node
-            ]
+            ],
             //End
+
+            // Users can attach only to DICE (main form) and Secondary Form
+            'users' => [
+                'inputFrom' => [
+                    'main_form',
+                    'secondary_form',
+                ],
+                'outputTo' => [
+                    'main_form',
+                    'secondary_form',
+                ],
+            ],
         ];
 
         //Generate Custom Csrf Token //@mitesh@25102024
