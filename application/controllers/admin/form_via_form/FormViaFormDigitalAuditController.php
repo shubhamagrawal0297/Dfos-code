@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class FormViaFormDigitalAuditController extends CI_Controller {
 
@@ -56,7 +59,7 @@ class FormViaFormDigitalAuditController extends CI_Controller {
         $curl = curl_init();
 
         curl_setopt_array($curl, array(
-          CURLOPT_URL => "http://izdox.bizamica.com:5000/uploader",
+          CURLOPT_URL => "https://izdox.bizamica.com:5000/uploader",
           CURLOPT_RETURNTRANSFER => true,
           CURLOPT_ENCODING => "",
           CURLOPT_MAXREDIRS => 10,

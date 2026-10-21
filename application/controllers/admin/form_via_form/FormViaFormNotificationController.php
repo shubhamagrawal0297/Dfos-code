@@ -2,7 +2,10 @@
 
 use Mpdf\Mpdf;
 
- if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+ 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class FormViaFormNotificationController extends CI_Controller {
 
@@ -10,8 +13,6 @@ class FormViaFormNotificationController extends CI_Controller {
         parent::__construct();
         $this->load->model('FormViaFormReportModel');
         $this->load->model('FormViaFormMainModel');
-        // ini_set('display_errors', '1');
-        // error_reporting(E_ALL);
         require 'vendor/autoload.php';
     }
 

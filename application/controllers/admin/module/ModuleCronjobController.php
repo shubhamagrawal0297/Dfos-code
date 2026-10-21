@@ -8,8 +8,6 @@ class ModuleCronjobController extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         $this->load->model('Sitefunction');
         $this->load->model("EmailModel");
         $this->load->model("ModuleModel");
@@ -25,8 +23,6 @@ class ModuleCronjobController extends CI_Controller
 
     public function sendModuleExpirationMail()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         // $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $this->user_id);
         // $user_data = $this->Sitefunction->fetchData("users", array("user_id" => $this->user_id));
         $array_arg = array("company_id" => $this->company_id);

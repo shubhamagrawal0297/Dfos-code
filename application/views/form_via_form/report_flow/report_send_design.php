@@ -97,7 +97,7 @@
                             <td><?=$value->answer;?></td>
                             <td>
                                 <?php if($value->answer_image){ ?>
-                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value->answer_image;?>" target="_blank">
+                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value->answer_image;?>" target="_blank" rel="noopener noreferrer">
                                         <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value->answer_image;?>" width="100" height="100" >
                                     </a>
                                     <!-- View Image -->

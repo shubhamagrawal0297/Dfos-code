@@ -54,7 +54,7 @@ $is_screen = $this->input->get("is_screen");
                             </h3>
                             <!-- onclick='printDiv();' -->
                             <!-- <a href="#" onclick='printDiv();'  class="btn btn-secondary" style="margin-top: -10px;float: right;" ><i class="fa fa-print" aria-hidden="true"></i> pdf</a> -->
-                            <a href="<?=site_url('admin/hero/supplier/audit/pdf/')?><?=$fvf_main_audit_id;?>"  class="btn btn-secondary" target="_blank" style="margin-top: -10px;float: right;" ><i class="fa fa-print" aria-hidden="true"></i> pdf</a>
+                            <a href="<?=site_url('admin/hero/supplier/audit/pdf/')?><?=$fvf_main_audit_id;?>"  class="btn btn-secondary" target="_blank" rel="noopener noreferrer" style="margin-top: -10px;float: right;" ><i class="fa fa-print" aria-hidden="true"></i> pdf</a>
                         </div>
                     </div>
                 </div>
@@ -853,7 +853,7 @@ $is_screen = $this->input->get("is_screen");
                                                 <?php if($value_q->answer_image){ ?>
                                                     <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                     <!-- &nbsp;&nbsp;<strong style="word-break: break-word;">
-                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank"><?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?></a> -->
+                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer"><?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?></a> -->
                                                     </strong>
                                                 <?php } ?>
                                             </td>
@@ -1170,7 +1170,7 @@ $is_screen = $this->input->get("is_screen");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script src="<?=site_url();?>assets/externaljscss/chart/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/puppeteer-jquery@0.3.4/lib/index.min.js"></script>
+<?php $this->load->view('layout/cdn/puppeteer_jquery'); ?>
 <script type="text/javascript">
     $('#general_table').dataTable({
         order: [],

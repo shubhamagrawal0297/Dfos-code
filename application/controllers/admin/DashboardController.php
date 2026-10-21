@@ -5,8 +5,6 @@ class DashboardController extends CI_Controller
 {
     public function __construct()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('Sitefunction');
         $this->load->model('User');
@@ -605,8 +603,6 @@ class DashboardController extends CI_Controller
 
     public function dashboardModuleAdd_old()
     {
-        // error_reporting(-1);
-        // ini_set('display_errors', 1);
         $this->UrlAccessModel->canAcessDashboard([2,5,7]);////@mitesh@26112024#brokenaccesscontrol
         //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Module Creation
         //$this->load->helper('ratelimit_helper');
@@ -673,7 +669,7 @@ class DashboardController extends CI_Controller
                 {
                     // Ensure the destination directory exists, or create it
                     if (!is_dir($newImageDir)) {
-                        if (!mkdir($newImageDir, 0777, true)) {
+                        if (!mkdir($newImageDir, DIR_WRITE_MODE, true)) {
                             error_log("Failed to create directory: $newImageDir");
                             die("Error: Unable to create destination directory.");
                         }
@@ -911,7 +907,7 @@ class DashboardController extends CI_Controller
                 {
                     // Ensure the destination directory exists, or create it
                     if (!is_dir($newImageDir)) {
-                        if (!mkdir($newImageDir, 0777, true)) {
+                        if (!mkdir($newImageDir, DIR_WRITE_MODE, true)) {
                             error_log("Failed to create directory: $newImageDir");
                             die("Error: Unable to create destination directory.");
                         }

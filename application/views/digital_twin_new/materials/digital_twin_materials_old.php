@@ -124,7 +124,7 @@ function ajaxTableLoad(is_filter=null){
                     html_action += `<a href="${site_url}admin/material/edit?material_id=${detail.material_id}" class="btn btn-secondary">Add/Edit Info</a>`;
 
                     if(detail.material_qrcode_url && detail.material_qrcode_url){
-                        html_action += `<a href="${detail.material_qrcode_url}" class="ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.material_qrcode_url}" width="30"></a>`;
+                        html_action += `<a href="${detail.material_qrcode_url}" class="ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="${detail.material_qrcode_url}" width="30"></a>`;
                     }
 
                     html_action += `</div>`;

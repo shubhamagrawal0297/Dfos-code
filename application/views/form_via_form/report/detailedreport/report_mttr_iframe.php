@@ -4,18 +4,16 @@
     <title>MTTR DASHBOARD</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
-    <link href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css" rel="stylesheet"/>
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css"/>
-    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/1.7.0/css/buttons.dataTables.min.css"/>
+    <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/bootstrap/bootstrap-4.5.2.min.css">
+    <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.css"/>
+    <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/datatable/buttons.dataTables.min.css"/>
    
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+    <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.5.1.min.js"></script>
+    <script src="<?= site_url(); ?>assets/externaljscss/bootstrap/bootstrap-4.5.2.min.js"></script>
+    <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
    
  
- <script src="http://code.jquery.com/jquery-latest.js"></script>
-
     <style type="text/css">
 
       body {
@@ -202,14 +200,14 @@
 	</div>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.5.1.js"></script>
-<script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/1.7.0/js/dataTables.buttons.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
-<script src="https://cdn.datatables.net/buttons/1.7.0/js/buttons.html5.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/1.7.0/js/buttons.print.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.5.1.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/datatable/dataTables.buttons.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/datatable/jszip.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/datatable/pdfmake.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/datatable/vfs_fonts.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/datatable/buttons.html5.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/datatable/buttons.print.min.js"></script>
 <script type="text/javascript">
  $(document).ready(function() {
     $('#sample_2').DataTable( {

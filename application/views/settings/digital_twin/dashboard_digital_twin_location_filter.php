@@ -262,7 +262,7 @@ $dylabels = $this->Sitefunction->getDynamicLables(); ?>
             <td><?=$value->location_name;?></td>
             <td>
                 <?php if($value->resource_qrcode) { ?>
-                <a href="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" target="_blank"><img src="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" width="30"></a>
+                <a href="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" width="30"></a>
                 <?php } ?>
             </td>
             <td>
@@ -280,7 +280,7 @@ $dylabels = $this->Sitefunction->getDynamicLables(); ?>
                     } 
                 ?> 
                 &nbsp;&nbsp;&nbsp;&nbsp;
-                <a href="<?=site_url('admin/mould/add');?>/<?=$value->location_id;?>" class="btn btn-blueButton" target="_blank" style="margin-bottom: 4px;" >Add Matrix</a>
+                <a href="<?=site_url('admin/mould/add');?>/<?=$value->location_id;?>" class="btn btn-blueButton" target="_blank" rel="noopener noreferrer" style="margin-bottom: 4px;" >Add Matrix</a>
               </div>
             </td>
             <td>

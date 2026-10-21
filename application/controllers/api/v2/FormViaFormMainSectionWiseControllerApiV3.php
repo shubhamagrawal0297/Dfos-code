@@ -1,6 +1,9 @@
 <?php 
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 
@@ -14,8 +17,6 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
         $this->load->model('FormViaFormWorkFlowModel');
         $this->load->model('MaterialModel');
         $techfiles = array(); 
-        /*error_reporting(E_ALL);
-        ini_set('display_errors', '1');*/
     }
 
     function is_json($string,$return_data = false) {
@@ -2132,12 +2133,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $upload_path = ANSWER_IMAGE_PATH . $year . '/' . $month . '/';
                     
                     if (!is_dir($upload_path)) :
-                        mkdir($upload_path, 0777, true);
+                        mkdir($upload_path, DIR_WRITE_MODE, true);
                         $this->ImageUpload->createIndexHtml($upload_path);
                     endif;
     
                     // Generate new file name
-                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $imgcmEx[1];
+                    $newFileName = strtotime(CURRENT_DATETIME) . random_int(10, 50) . '.' . $imgcmEx[1];
                     $newImagePath = $upload_path . $newFileName;
     
                     // Attempt to copy the file
@@ -2170,12 +2171,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $upload_path = ANSWER_IMAGE_PATH . $year . '/' . $month . '/';
                     
                     if (!is_dir($upload_path)) :
-                        mkdir($upload_path, 0777, true);
+                        mkdir($upload_path, DIR_WRITE_MODE, true);
                         $this->ImageUpload->createIndexHtml($upload_path);
                     endif;
     
                     // Generate new file name
-                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $imgcmEx[1];
+                    $newFileName = strtotime(CURRENT_DATETIME) . random_int(10, 50) . '.' . $imgcmEx[1];
                     $newImagePath = $upload_path . $newFileName;
     
                     // Attempt to copy the file
@@ -2196,7 +2197,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $answerExattach = explode('.', $value->answer);
                 if (count($answerExattach) >= 2) {
                     // Generate new file name
-                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $answerExattach[1];
+                    $newFileName = strtotime(CURRENT_DATETIME) . random_int(10, 50) . '.' . $answerExattach[1];
                     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answertype_attachment/";
                     $newImagePath = $upload_path . $newFileName;
                     // Attempt to copy the file

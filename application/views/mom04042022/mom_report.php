@@ -147,7 +147,7 @@ $this->load->view("layout/vendor_header");
                                 <td><?=$value->mom_task_status == 1 ? "Completed" : "Pending";?></td>
                                 <td><?=$value->mom_task_remark;?></td>
                                 <td><?php if($value->mom_task_image){  ?>
-                                    <a href="<?=site_url();?>uploads/mom_task_attach/<?=$value->mom_task_image;?>" target="_blank"><i class="fa fa-download" aria-hidden="true"></i></a>
+                                    <a href="<?=site_url();?>uploads/mom_task_attach/<?=$value->mom_task_image;?>" target="_blank" rel="noopener noreferrer"><i class="fa fa-download" aria-hidden="true"></i></a>
                                     <?php } ?></td>
                                 <td><?=$value->mom_task_completeddate !='0000-00-00' ? $value->mom_task_completeddate : "";?></td>
                             </tr>

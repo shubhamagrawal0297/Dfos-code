@@ -1,14 +1,15 @@
 <?php 
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require APPPATH . '/libraries/REST_Controller.php';
 
 class AuthApiController extends REST_Controller {
         
     public function __construct(){
         parent::__construct();
-        #error_reporting(E_ALL);#remove
-        #ini_set('display_errors', '1');#remove
     }
 
     #DB connection API

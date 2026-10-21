@@ -314,7 +314,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                                             $tagLink = 'javascript:void(0)';
                                                             if(!empty($row['tag_link']) && $row['tag_link'] != ''){
                                                                 $tagLink = $row['tag_link'];
-                                                                $tagTrgat = 'target="_blank"';
+                                                                $tagTrgat = 'target="_blank" rel="noopener noreferrer"';
                                                             }
                                                             if(!empty($row['kpi_resize']) && $row['kpi_resize'] == 'small'){
                                                                 $col_resize = "col-xl-2";
@@ -467,7 +467,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                                             $tagLink = 'javascript:void(0)';
                                                             if(!empty($row['tag_link']) && $row['tag_link'] != ''){
                                                                 $tagLink = $row['tag_link'];
-                                                                $tagTrgat = 'target="_blank"';
+                                                                $tagTrgat = 'target="_blank" rel="noopener noreferrer"';
                                                             }
                                                             if(!empty($row['kpi_resize']) && $row['kpi_resize'] == 'small'){
                                                                 $col_resize = "col-xl-2";
@@ -601,7 +601,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                                             $glinkUrl = 'javascript:void(0)';
                                                             if(!empty($g_val['tag_link']) && $g_val['tag_link'] != ''){
                                                                 $glinkUrl = $g_val['tag_link'];
-                                                                $gtrgatLink = 'target="_blank"';
+                                                                $gtrgatLink = 'target="_blank" rel="noopener noreferrer"';
                                                             }
                                                         ?>
                                                             <div class="col-md-12 col-lg-6 col-xl-3 box_element_gauge">
@@ -652,7 +652,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                                         $linkUrl = 'javascript:void(0)';
                                                         if(!empty($g_row['tag_link']) && $g_row['tag_link'] != ''){
                                                             $linkUrl = $g_row['tag_link'];
-                                                            $trgatLink = 'target="_blank"';
+                                                            $trgatLink = 'target="_blank" rel="noopener noreferrer"';
                                                         }
                                                         ?>
                                                         <?php if($g_row['graph_type'] == 'graph2') {
@@ -775,7 +775,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                                                         <div class="m-portlet__head-title" style="margin-top:10px;">
                                                                             <h3 class="m-portlet__head-text">
                                                                                 <?=$ug_row['graph_title'];?>
-                                                                                <a href="<?=site_url('admin/dashboard/iot/graph/view');?>?id=<?=$ug_row['id'];?>&resource_id=<?=$resource_id?>" class="btn" style="padding:0px;" target="_blank" >
+                                                                                <a href="<?=site_url('admin/dashboard/iot/graph/view');?>?id=<?=$ug_row['id'];?>&resource_id=<?=$resource_id?>" class="btn" style="padding:0px;" target="_blank" rel="noopener noreferrer" >
                                                                                <i class="fa fa-arrows-alt" aria-hidden="true"></i>
                                                                                 </a>
                                                                             </h3>
@@ -870,7 +870,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                                                     $tagLink = 'javascript:void(0)';
                                                                     if(!empty($row['tag_link']) && $row['tag_link'] != ''){
                                                                         $tagLink = $row['tag_link'];
-                                                                        $tagTrgat = 'target="_blank"';
+                                                                        $tagTrgat = 'target="_blank" rel="noopener noreferrer"';
                                                                     }
                                                                     if(!empty($row['kpi_resize']) && $row['kpi_resize'] == 'small'){
                                                                         $col_resize = "col-xl-2";
@@ -1033,7 +1033,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                                             $glinkUrl = 'javascript:void(0)';
                                                             if(!empty($g_val['tag_link']) && $g_val['tag_link'] != ''){
                                                                 $glinkUrl = $g_val['tag_link'];
-                                                                $gtrgatLink = 'target="_blank"';
+                                                                $gtrgatLink = 'target="_blank" rel="noopener noreferrer"';
                                                             }
                                                         ?>
                                                         <div class="col-md-3">
@@ -1080,7 +1080,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                                 $linkUrl = 'javascript:void(0)';
                                                 if(!empty($g_row['tag_link']) && $g_row['tag_link'] != ''){
                                                     $linkUrl = $g_row['tag_link'];
-                                                    $trgatLink = 'target="_blank"';
+                                                    $trgatLink = 'target="_blank" rel="noopener noreferrer"';
                                                 }
                                                 ?>
                                                 <?php if($g_row['graph_type'] == 'graph2') {
@@ -2670,7 +2670,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         });
     }
 </script>
-<script type="text/javascript" src="https://bernii.github.io/gauge.js/dist/gauge.min.js" ></script>
+<?php $this->load->view('layout/cdn/gauge'); ?>
 <script type="text/javascript">
     function getRandomColorGauge() {
         const colorsArray = ["#30B32D","#FFDD00","#F03E3E","#0074CC","#eb09d1","#09cdeb"];

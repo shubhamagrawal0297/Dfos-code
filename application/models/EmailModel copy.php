@@ -769,8 +769,6 @@ Class EmailModel extends CI_Model
 
 	public function sendEmailV($email, $email_subject, $data, $cc_users = null, $attach = null)
 	{
-		// error_reporting(E_ALL);
-		// ini_set('display_errors', 1);
 		$domain_name = parse_url(base_url(), PHP_URL_HOST);
 		// if($domain_name == 'dev.dfos.co'){
 		// 	return true;

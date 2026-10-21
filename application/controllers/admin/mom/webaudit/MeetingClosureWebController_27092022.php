@@ -1,6 +1,8 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
-// ini_set("display_errors",1);
 
 class MeetingClosureWebController extends CI_Controller {
 

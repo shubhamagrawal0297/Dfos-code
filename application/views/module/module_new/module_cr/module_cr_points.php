@@ -84,7 +84,7 @@ $this->load->view("layout/header");
                             <?php
                             if($edit_data && $edit_data->point_attachment):
                                 $filePath = site_url().IMAGES_UPLOAD_DISPLAY_PATH.$edit_data->point_attachment_file_path;
-                                echo "<a href='{$filePath}' target='_blank'>View file</a>";
+                                echo "<a href='{$filePath}' target='_blank' rel='noopener noreferrer'>View file</a>";
                             endif;
                             ?>
                         </div>
@@ -127,7 +127,7 @@ $this->load->view("layout/header");
                             <td><?= $cr_data->cr_title ?? '' ?></td>
                             <td><?=$row->point_title;?></td>
                             <td><?=$row->point_description;?></td>
-                            <td><?=$row->point_attachment ? '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$row->point_attachment_file_path.'" target="_blank">View File</a>' : ''?></td>
+                            <td><?=$row->point_attachment ? '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$row->point_attachment_file_path.'" target="_blank" rel="noopener noreferrer">View File</a>' : ''?></td>
                             <td>
                                 <!-- <a class="btn action_btn" href="<?=site_url();?>admin/module/cr/points/add/<?= $module_id ?>/<?= $cr_id ?>?id=<?=$row->id;?>"><i class="flaticon-edit-1 editIcon"></i></a> -->
                                  <!-- &nbsp;&nbsp; -->

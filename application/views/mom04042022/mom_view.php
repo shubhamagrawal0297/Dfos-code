@@ -7,11 +7,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 $dylabels = $this->Sitefunction->getDynamicLables();
 $this->load->view("layout/header");
 ?>
-<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
-
+<?php $this->load->view('layout/cdn/bootstrap4_pdf'); ?>
 <style type="text/css">
 
     .add_plus_div{
@@ -261,7 +257,7 @@ $this->load->view("layout/header");
                                 <td><?=$value->mom_task_remark;?></td>
                                 <td><?php if($value->mom_task_image)
                                 {  ?>
-                                    <a href="<?=site_url();?>uploads/task_image/<?=$value->mom_task_image;?>" target="_blank"><i class="fa fa-download" aria-hidden="true"></i></a>
+                                    <a href="<?=site_url();?>uploads/task_image/<?=$value->mom_task_image;?>" target="_blank" rel="noopener noreferrer"><i class="fa fa-download" aria-hidden="true"></i></a>
                                     <?php } ?></td>
                                 <td><?=$value->mom_task_completeddate !='0000-00-00' ? $value->mom_task_completeddate : "";?></td>
                             </tr>
@@ -279,7 +275,7 @@ $this->load->view("layout/header");
                                 <td><?=$value_v->mom_task_remark;?></td>
                                 <td><?php if($value_v->mom_task_image)
                                 {  ?>
-                                    <a href="<?=site_url();?>uploads/task_image/<?=$value_v->mom_task_image;?>" target="_blank"><i class="fa fa-download" aria-hidden="true"></i></a>
+                                    <a href="<?=site_url();?>uploads/task_image/<?=$value_v->mom_task_image;?>" target="_blank" rel="noopener noreferrer"><i class="fa fa-download" aria-hidden="true"></i></a>
                                     <?php } ?></td>
                                 <td><?=$value_v->mom_task_completeddate !='0000-00-00' ? $value_v->mom_task_completeddate : "";?></td>
                             </tr>

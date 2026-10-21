@@ -169,7 +169,7 @@
                                                 $moduleDocPath = MAIN_UPLOAD_PATH . $module_document;
                                             ?>
                                                 <a <?php if ($target == 1)
-                                                        echo 'target="_blank"'; ?>
+                                                        echo 'target="_blank" rel="noopener noreferrer"'; ?>
                                                     class="shadow rounded-shadow flex text-decoration-none animate appIcon flat-shadow text-white pointer 
                                                         <?= $value->show_expiry_alert_on_click != 1 ? 'show-loader' : '' ?>"
                                                     module-name-attr="<?= htmlspecialchars($value->module_name, ENT_QUOTES, 'UTF-8'); ?>"

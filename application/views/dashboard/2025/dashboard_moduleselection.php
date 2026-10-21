@@ -271,7 +271,7 @@ $this->load->view("layout/header");
                                 if($buttonEnabled)
                                 {
                                     ?>
-                                    <a target="_blank" class="btn btn-primary mt-3" style="width: fit-content;border-radius:17px" href="<?= $buttonUrl ?>"><?=$buttonText?></a>
+                                    <a target="_blank" rel="noopener noreferrer" class="btn btn-primary mt-3" style="width: fit-content;border-radius:17px" href="<?= $buttonUrl ?>"><?=$buttonText?></a>
                                     <?php
                                 }
                                 ?>

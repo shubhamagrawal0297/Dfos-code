@@ -15,8 +15,6 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 if (file_exists(FCPATH . 'vendor/autoload.php')) {
     require FCPATH . 'vendor/autoload.php';
 }
-//error_reporting(E_ALL);
-//ini_set("display_errors",1);
 
 class FormStandardExcelController extends CI_Controller {
     
@@ -625,7 +623,7 @@ class FormStandardExcelController extends CI_Controller {
             return null;
         }
         
-        $newImageName = time() . rand(10, 50) . "." . end($question_image_ex);
+        $newImageName = time() . random_int(10, 50) . "." . end($question_image_ex);
         $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $newImageName;
         
         if (copy($imagePath, $newPath)) {
@@ -842,7 +840,7 @@ class FormStandardExcelController extends CI_Controller {
             return null;
         }
         
-        $newImageName = time() . rand(10, 50) . "." . end($option_image_ex);
+        $newImageName = time() . random_int(10, 50) . "." . end($option_image_ex);
         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $newImageName;
         
         if (copy($imagePath, $newPath)) {

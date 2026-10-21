@@ -45,7 +45,7 @@
                     <td><?=$value->plan_production ?? 0;?></td>
                     <td>
                         <?php if($form_open_url != "") : ?>
-                            <a class="btn action_btn editModal" href="<?=$form_open_url;?>" target="_blank" title="Edit" >
+                            <a class="btn action_btn editModal" href="<?=$form_open_url;?>" target="_blank" rel="noopener noreferrer" title="Edit" >
                                 <i class="flaticon-edit-1"></i>
                             </a>
                         <?php endif; ?>

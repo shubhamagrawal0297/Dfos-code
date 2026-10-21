@@ -774,7 +774,7 @@ if($module_id){
                         <span class="m-menu__link-text">Chat Bot</span>
                     </a>
                 </li>
-                <form id="clientRedirectPredcoForm" method="POST" target="_blank" action="https://app.predco.ai/reasoning/context-ai" style="display: none;">
+                <form id="clientRedirectPredcoForm" method="POST" target="_blank" rel="noopener noreferrer" action="https://app.predco.ai/reasoning/context-ai" style="display: none;">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
@@ -796,7 +796,7 @@ if($module_id){
                         <span class="m-menu__link-text" style="margin-top: 6px">Df-OS Chat AI</span>
                     </a>
                 </li>-->
-                <form id="clientRedirectDfosChat" method="get" target="_blank" action="<?=$chatUrl;?>" style="display: none;">
+                <form id="clientRedirectDfosChat" method="get" target="_blank" rel="noopener noreferrer" action="<?=$chatUrl;?>" style="display: none;">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
@@ -1039,12 +1039,12 @@ if($module_id){
                             <?php foreach ($external_report as $ekey => $e_row) : ?>
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                 <?php
-                                    $target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+                                    $target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
                                     //@kiran@24032025#boldreportindfos
                                     $boldReportViewURL = $e_row->report_url;
                                     if ($e_row->is_display_in_new_tab == 2):
                                         $boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url);
-                                        $target = "target='_blank'";
+                                        $target = "target='_blank' rel='noopener noreferrer'";
                                     endif;
                                     //end
                                 ?>
@@ -1391,7 +1391,7 @@ if($module_id){
                                                     }
                                                 ?>
                                                     <li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
-                                                        <a href="<?= site_url(); ?><?= $rv->report_url; ?><?= $parameters_url; ?>" class="m-menu__link " target="_blank">
+                                                        <a href="<?= site_url(); ?><?= $rv->report_url; ?><?= $parameters_url; ?>" class="m-menu__link " target="_blank" rel="noopener noreferrer">
                                                             <i class="m-menu__link-bullet">
                                                                 <img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
                                                                 <span></span>
@@ -1875,13 +1875,13 @@ if($module_id){
                                     <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                         <!-- #Maulik#26-March-2024 display linked external report in new tab -->
                                         <?php
-                                        $target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+                                        $target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 
                                         //@kiran@24092024#boldreportindfos
                                         $boldReportViewURL = $e_row->report_url;
                                         if ($e_row->is_display_in_new_tab == 2):
                                             $boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
-                                            $target = "target='_blank'";
+                                            $target = "target='_blank' rel='noopener noreferrer'";
                                         endif;
                                         //end
 

@@ -3,7 +3,10 @@
 -->
 
 
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class EmailDomainController extends CI_Controller {
     public function __construct()
@@ -241,8 +244,6 @@ class EmailDomainController extends CI_Controller {
     public function getMappingData()
     {
         // echo '<pre>';print_r($_REQUEST);exit;
-        // error_reporting(-1);
-		// ini_set('display_errors', 1);
         $server_id = $this->input->post('server_id');
         $arg = array(
             "db_host" => DFOS_DB_HOST,

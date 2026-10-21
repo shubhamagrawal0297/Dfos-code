@@ -11,9 +11,7 @@ class UserController extends REST_Controller
 
     public function __construct()
     {
-        // ini_set('display_errors', '1');
         // ini_set('display_startup_errors', '1');
-        // error_reporting(E_ALL);
         parent::__construct();
         $this->load->model('User');
         $this->load->model('Sitefunction');
@@ -346,13 +344,13 @@ class UserController extends REST_Controller
         $this->Sitefunction->updateData("users", "user_id", $user_id, $update_token);
     }
 
-    // public function sampleApi_post()
-    // {
-    //     // Database connection
-    //     $host = '34.93.224.200'; // Your database host
-    //     $dbname = 'techfile_ifactory_tf'; // Your database name
-    //     $username = 'root'; // Your database username
-    //     $password = 'Dfos@123'; // Your database password
+    public function sampleApi_post()
+    {
+        $this->config->load('integrations', true);
+        $host = $this->config->item('sample_api_db_host', 'integrations');
+        $dbname = $this->config->item('sample_api_db_name', 'integrations');
+        $username = $this->config->item('sample_api_db_user', 'integrations');
+        $password = $this->config->item('sample_api_db_password', 'integrations');
 
     //     try {
     //         $conn = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);

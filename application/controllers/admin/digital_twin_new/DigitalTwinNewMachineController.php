@@ -30,8 +30,6 @@ class DigitalTwinNewMachineController extends CI_Controller
         $this->load->model('DigitalTwinModel');
         $this->load->model('ImageUpload');
         $this->load->model('DepartmentModel');
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1'); 
     }
 
     public function digitalTwinMachines()
@@ -338,7 +336,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         /* QR Code*/
         $imagedir = QR_CODE_PATH . "resources/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
         $image_name = "resource_qr_" . $location_id . ".png";
         $codeContents = "";
@@ -714,9 +712,6 @@ class DigitalTwinNewMachineController extends CI_Controller
     public function exportRowTable()
     {
 
-        error_reporting(E_ALL);
-        ini_set('display_errors', 1);
-
         $location_id = $this->input->get("location_id");
         if (!$location_id) {
             return "";
@@ -811,8 +806,6 @@ class DigitalTwinNewMachineController extends CI_Controller
     }
     public function uploadMachineData()
     {
-       // error_reporting(E_ALL);
-       // ini_set('display_errors', 1);
         $data = json_decode($this->input->post("data"));
         $resource_id = $data->resource_id ?? 0;
         if (!$resource_id) {
@@ -961,10 +954,6 @@ class DigitalTwinNewMachineController extends CI_Controller
 
     public function exportVariable()
     {
-        // Enable error reporting for debugging
-        error_reporting(E_ALL);
-        ini_set('display_errors', 1);
-
         // Get location_id from input
         $location_id = $this->input->get("location_id");
         if (!$location_id) {

@@ -1051,11 +1051,11 @@ class SiteFunction extends CI_Model
             $initialPath = $initialPath . $paths . '/';
             $fullPath = FCPATH . $initialPath;
             if (!file_exists($fullPath)) {
-                if (!@mkdir($fullPath, 0777, true) && !is_dir($fullPath)) {
+                if (!@mkdir($fullPath, DIR_WRITE_MODE, true) && !is_dir($fullPath)) {
                     log_message('error', 'createDirectoryMultiple failed to create directory: ' . $fullPath);
                     return false;
                 }
-                @chmod($fullPath, 0777); //Set Permission
+                @chmod($fullPath, DIR_WRITE_MODE); //Set Permission
 
                 $content = "<!DOCTYPE html><html><head>
                     <title>403 Forbidden</title></head>

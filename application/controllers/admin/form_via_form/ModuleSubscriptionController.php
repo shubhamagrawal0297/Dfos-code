@@ -228,8 +228,6 @@ class ModuleSubscriptionController extends CI_Controller
     {
 
         /*
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', 1);
         $domain_name = parse_url(base_url(), PHP_URL_HOST);
         // if($domain_name == 'dev.dfos.co'){
         // 	return true;

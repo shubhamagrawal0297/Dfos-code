@@ -1,6 +1,9 @@
 <?php 
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 
@@ -298,7 +301,7 @@ class ChecksheetAuditDraftController extends REST_Controller {
                             $audit_unique_id = $audit_unique_id;
 
                         }else{
-                            $rand_number = rand(10,100);
+                            $rand_number = random_int(10,100);
                             $audit_unique_id = strtotime(CURRENT_DATETIME).$rand_number;
                         }
                         

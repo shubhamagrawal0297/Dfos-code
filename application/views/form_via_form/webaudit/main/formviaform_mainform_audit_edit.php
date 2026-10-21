@@ -1272,7 +1272,7 @@ if (!function_exists('editAuditSelectOptionMeta')) {
                                     <?php
                                     if ($image) {
                                     ?>
-                                        <a href="<?= $image ?>" target="_blank" id="attachment_preview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>">View Attachment</a>
+                                        <a href="<?= $image ?>" target="_blank" rel="noopener noreferrer" id="attachment_preview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>">View Attachment</a>
                                     <?php
                                     } else {
                                     ?>
@@ -3031,7 +3031,7 @@ if (!function_exists('editAuditSelectOptionMeta')) {
 
                             $(thisa).closest('.col-md-8').find('.cancel-image').click();
                             $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
-                            $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" id="attachment_preview${id}">View Attachment</a>`);
+                            $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" rel="noopener noreferrer" id="attachment_preview${id}">View Attachment</a>`);
                         } else {
                             if (!currentImage) {
                                 newAnswer = currentAnswer + "," + data.audit_temp_image;

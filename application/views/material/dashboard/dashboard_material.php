@@ -29,7 +29,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/js/TabStylesInspiration/css/demo.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/js/TabStylesInspiration/css/tabs.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/js/TabStylesInspiration/css/tabstyles.css" />
-<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/morris.js/0.5.1/morris.css">
+<?php $this->load->view('layout/cdn/morris_charts'); ?>
 
 <style type="text/css">
   .tabs-style-bar nav{
@@ -122,7 +122,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                      <div class="bg-icon float-left"> <i class="flaticon-folder-2" style="color:#fff; font-size:2rem;"></i> 
                      </div>
                      <div class="text-right">
-                        <a target="_blank" href="<?= site_url();?>admin/dashboard/material/report" style="text-decoration:none; font-size:16px; color:#fff;"> <span>Total Material</span>
+                        <a target="_blank" rel="noopener noreferrer" href="<?= site_url();?>admin/dashboard/material/report" style="text-decoration:none; font-size:16px; color:#fff;"> <span>Total Material</span>
                         </a>
                         <br>
                         <span style="color:#FFF; font-size:24px;"><?php echo count($material_list); ?></span> 
@@ -138,7 +138,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                          <div class="bg-icon float-left"> <i class="flaticon-folder-2" style="color:#fff; font-size:2rem;"></i> 
                          </div>
                          <div class="text-right">
-                            <a href="<?= site_url();?>admin/dashboard/material/report?material_type=<?= $mvalue->materialtype_id?>" target="_blank" style="text-decoration:none; font-size:16px; color:#fff;"> <span><?= $mvalue->material_type?></span>
+                            <a href="<?= site_url();?>admin/dashboard/material/report?material_type=<?= $mvalue->materialtype_id?>" target="_blank" rel="noopener noreferrer" style="text-decoration:none; font-size:16px; color:#fff;"> <span><?= $mvalue->material_type?></span>
                             </a>
                             <br>
                             <span style="color:#FFF; font-size:24px;"><?= $mvalue->count; ?></span> 
@@ -257,8 +257,6 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/modernizr.custom.js"></script>
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/cbpFWTabs.js"></script>
 
-<script src="//cdnjs.cloudflare.com/ajax/libs/raphael/2.1.0/raphael-min.js"></script>
-<script src="//cdnjs.cloudflare.com/ajax/libs/morris.js/0.5.1/morris.min.js"></script>
 <script>
 (function() {
 

@@ -24,8 +24,6 @@ class Welcome extends CI_Controller {
 	 public function __construct()
     {
         parent::__construct();
-        // ini_set('display_errors', '1');
-        // error_reporting(E_ALL);
         //Testing by Kiran-designx
         
         $this->load->model('EmailModel');

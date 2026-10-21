@@ -1,6 +1,9 @@
 <?php 
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 require "phpMQTT.php";
@@ -14,8 +17,6 @@ class FormViaFormMainSectionWiseControllerApi extends REST_Controller {
         $this->load->model('FormViaFormWorkFlowModel');
         $this->load->model('MaterialModel');
         $techfiles = array(); 
-        /*error_reporting(E_ALL);
-        ini_set('display_errors', '1');*/
     }
 
     function is_json($string,$return_data = false) {
@@ -1023,7 +1024,7 @@ class FormViaFormMainSectionWiseControllerApi extends REST_Controller {
                     $topicName = $mqtt_topic; 
                     
 
-                    $mqtt = new bluerhinos\phpMQTT($host, $port, "ClientID".rand());
+                    $mqtt = new bluerhinos\phpMQTT($host, $port, "ClientID" . random_int(1000, 9999999));
                     if ($mqtt->connect(true,NULL,$username,$password)) {
                            $mqtt->publish($topicName,$message, 0);
                            $mqtt->close();
@@ -1051,7 +1052,7 @@ class FormViaFormMainSectionWiseControllerApi extends REST_Controller {
                   if($is_mqtt_enable === 1){
                 
                        $message = $fvf_main_audit_id
-                       $mqtt = new bluerhinos\phpMQTT($host, $port, "ClientID".rand());
+                       $mqtt = new bluerhinos\phpMQTT($host, $port, "ClientID" . random_int(1000, 9999999));
                        $topicName = $mqtt_topic;
                        if ($mqtt->connect(true,NULL,$username,$password)) {
                            $mqtt->publish($topicName,$message, 0);

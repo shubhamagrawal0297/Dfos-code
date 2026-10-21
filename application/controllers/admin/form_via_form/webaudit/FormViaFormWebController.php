@@ -1105,7 +1105,7 @@ class FormViaFormWebController extends CI_Controller
                             $img_ex = explode('.',$img);
                             $newPath = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/";
                             $curr_time = strtotime(CURRENT_DATETIME);
-                            $imagename = $curr_time.rand(10,50).".".$img_ex[1];
+                            $imagename = $curr_time.random_int(10,50).".".$img_ex[1];
                             $newName  = $newPath.$imagename;
                             $copied = copy($img , $newName);
                             if (($copied)) {

@@ -836,9 +836,10 @@ class DataApiController extends CI_Controller
 
             // Trigger bot if bot URL is provided
             if(!empty($botUrl)) {
+                $botEngineCreds = $this->getBotEngineCredentials();
                 $botTrigger = "
-                    \$apiUser = 'bot_engine';
-                    \$apiPass = ')zY^D9z=5;j`vHyh';
+                    \$apiUser = " . var_export($botEngineCreds['username'], true) . ";
+                    \$apiPass = " . var_export($botEngineCreds['password'], true) . ";
 
                     \$ch = curl_init('{$botUrl}');
                     curl_setopt(\$ch, CURLOPT_RETURNTRANSFER, true);
@@ -1600,7 +1601,7 @@ PHP;
 
         $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
         if (!is_dir($save_path)) {
-            if (!mkdir($save_path, 0777, true)) {
+            if (!mkdir($save_path, DIR_WRITE_MODE, true)) {
                 die("Failed to create folder: " . $save_path . " Error: " . print_r(error_get_last(), true));
             }
         }
@@ -1860,8 +1861,8 @@ PHP;
         $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
 
         if (!is_dir($save_path)) {
-            //mkdir($save_path, 0777, true);
-            if (!mkdir($save_path, 0777, true)) {
+            //mkdir($save_path, DIR_WRITE_MODE, true);
+            if (!mkdir($save_path, DIR_WRITE_MODE, true)) {
                 die("Failed to create folder: " . $save_path . " Error: " . print_r(error_get_last(), true));
             }
         }
@@ -1926,8 +1927,9 @@ PHP;
             $burl = $this->externalBotAirflowBaseUrl($bot_type);
             $url = $burl . $this->externalBotCreatorDagRunsPath($bot_type, $this->input->post("api_type_main"));
             
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             // cURL init
             $ch = curl_init($url);
 
@@ -2149,19 +2151,11 @@ PHP;
             // API endpoint
             $burl = $this->externalBotAirflowBaseUrl($data->bot_type);
             $url = $burl . $this->externalBotCreatorDagRunsPath($data->bot_type);
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             // cURL init
             $ch = curl_init($url);
-
-            /*curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_POST, true);
-            //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                "Content-Type: application/json",
-                "Authorization: Basic " . base64_encode("bot_engine:)zY^D9z=5;j`vHyh")
-            ]);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);*/
 
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');
@@ -2242,8 +2236,9 @@ PHP;
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             
             $ch = curl_init($checkUrl);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -2539,7 +2534,7 @@ PHP;
         }
 
         $historyRoot = $this->botApiHistoryDir();
-        if (!is_dir($historyRoot) && !mkdir($historyRoot, 0777, true) && !is_dir($historyRoot)) {
+        if (!is_dir($historyRoot) && !mkdir($historyRoot, DIR_WRITE_MODE, true) && !is_dir($historyRoot)) {
             log_message('error', 'BOT history folder could not be created: ' . $historyRoot);
             return false;
         }
@@ -2549,7 +2544,7 @@ PHP;
         }
 
         $dir = $historyRoot . (int) $bot->id . '/';
-        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !mkdir($dir, DIR_WRITE_MODE, true) && !is_dir($dir)) {
             log_message('error', 'BOT history folder could not be created: ' . $dir);
             return false;
         }
@@ -2714,7 +2709,7 @@ PHP;
             }
         }
 
-        return $base . date('Ymd_His') . '_' . rand(1000, 9999) . '.txt';
+        return $base . date('Ymd_His') . '_' . random_int(1000, 9999) . '.txt';
     }
 
     private function makeDagRunId()
@@ -2741,8 +2736,9 @@ PHP;
         $burl = $this->externalBotAirflowBaseUrl($bot->bot_type);
         $url = $burl . $this->externalBotCreatorDagRunsPath($bot->bot_type);
 
-        $apiUser = 'bot_engine';
-        $apiPass = ')zY^D9z=5;j`vHyh';
+        $botEngineCreds = $this->getBotEngineCredentials();
+        $apiUser = $botEngineCreds['username'];
+        $apiPass = $botEngineCreds['password'];
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_ENCODING, '');
@@ -3091,8 +3087,9 @@ PHP;
             return array();
         }
 
-        $apiUser = 'bot_engine';
-        $apiPass = ')zY^D9z=5;j`vHyh';
+        $botEngineCreds = $this->getBotEngineCredentials();
+        $apiUser = $botEngineCreds['username'];
+        $apiPass = $botEngineCreds['password'];
         $queries = array(
             'total' => '',
             'success' => 'success',
@@ -3198,10 +3195,12 @@ PHP;
 
     private function externalBotAirflowAuth($botType = '')
     {
+        $botEngineCreds = $this->getBotEngineCredentials();
+
         return array(
             'base' => $this->externalBotAirflowBaseUrl($botType),
-            'user' => 'bot_engine',
-            'pass' => ')zY^D9z=5;j`vHyh',
+            'user' => $botEngineCreds['username'],
+            'pass' => $botEngineCreds['password'],
         );
     }
 
@@ -4068,7 +4067,7 @@ PHP;
         $newName = $this->nextBotFileName($source->name);
         $dagRunId = $this->makeDagRunId();
         $savePath = rtrim(FCPATH, '/\\') . '/uploads/botApis/';
-        if (!is_dir($savePath) && !mkdir($savePath, 0777, true) && !is_dir($savePath)) {
+        if (!is_dir($savePath) && !mkdir($savePath, DIR_WRITE_MODE, true) && !is_dir($savePath)) {
             $this->jsonBotHistory(array('success' => false, 'message' => 'The bot folder could not be created.'));
         }
         if (file_put_contents($savePath . $newName, $code) === false) {
@@ -5560,6 +5559,16 @@ PHP;
         http_response_code($httpCode);
         header('Content-Type: application/json');
         echo json_encode($payload);
+    }
+
+    private function getBotEngineCredentials()
+    {
+        $this->config->load('integrations', true);
+
+        return [
+            'username' => $this->config->item('bot_engine_username', 'integrations'),
+            'password' => $this->config->item('bot_engine_password', 'integrations'),
+        ];
     }
 
 }

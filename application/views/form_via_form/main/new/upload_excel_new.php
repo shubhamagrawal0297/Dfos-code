@@ -1932,7 +1932,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                                         $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
                                         if (file_exists($file2_path)) {
                                             $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
-                                            echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Download PQCS</a>';
+                                            echo '<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="' . $file2_url . '"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Download PQCS</a>';
                                         }
                                     ?>
                                 </div>
@@ -2214,7 +2214,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                                 if (file_exists($file_path)) {
                                     $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
                                     ?>
-                                    <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">
+                                    <a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="<?= $file_url ?>">
                                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                                         Download
                                     </a>
@@ -2359,7 +2359,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/j9query.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.5.1.min.js"></script>
 <script>
 /* //@mitesh@11082026#PqcsUploadProgressFix - Upload bytes map to 0–90%; 100% only when AJAX finishes (server processing) */
 function pqcsShowUploadProgress(barId, percentComplete, options) {

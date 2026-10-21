@@ -72,7 +72,7 @@ function ajaxTableLoad(is_filter=null){
             {
                 data:"",
                 render: function (data, type, full, meta) {
-                    return `<a href="${site_url}admin/facilities/reports/detail/${full.id}" target="_blank">${full.id}</a>`;
+                    return `<a href="${site_url}admin/facilities/reports/detail/${full.id}" target="_blank" rel="noopener noreferrer">${full.id}</a>`;
                 },
             },
             { data: 'created_at' },

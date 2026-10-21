@@ -161,8 +161,8 @@ if ($mainform_data->is_secondary == 1) {
                                         <label for="NDP PQCS Excel Upload">NPD PQCS1</label><br>
 
                                         <!-- <a href="https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?showmyreports=1&audit_id_pcqs_1=<?=$auditId;  ?>" class="btn btn-success" download> -->
-                                        <!-- <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" > -->
-                                        <a href="<?=$staticReports['npd_pqcs1'];?>" target="_blank" class="btn btn-success" >
+                                        <!-- <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success" > -->
+                                        <a href="<?=$staticReports['npd_pqcs1'];?>" target="_blank" rel="noopener noreferrer" class="btn btn-success" >
                                             Report
                                         </a>
                                     </div>
@@ -206,8 +206,8 @@ if ($mainform_data->is_secondary == 1) {
                                     <div class="form-group m-form__group col-md-7">
                                         <label for="PQCS2 Excel Upload">NPD PQCS2</label><br>
                                         <!-- <a href="https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?showmyreports=1&detail=<?=$fvf_main_form_id;  ?>" class="btn btn-success" download> -->
-                                        <!-- <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail=<?=$fvf_main_form_id;  ?>" target="_blank" class="btn btn-success" > -->
-                                        <a href="<?=$staticReports['npd_pqcs2'];?>" target="_blank" class="btn btn-success" >
+                                        <!-- <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail=<?=$fvf_main_form_id;  ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success" > -->
+                                        <a href="<?=$staticReports['npd_pqcs2'];?>" target="_blank" rel="noopener noreferrer" class="btn btn-success" >
                                             Report
                                         </a>
                                     </div>
@@ -367,7 +367,7 @@ if ($mainform_data->is_secondary == 1) {
                                     if (file_exists($file_path)) {
                                         $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
                                         ?>
-                                        <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">Download</a>
+                                        <a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="<?= $file_url ?>">Download</a>
                                         <?php
                                     }
                                 ?>
@@ -493,7 +493,7 @@ if ($mainform_data->is_secondary == 1) {
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/j9query.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.5.1.min.js"></script>
     <script>
         $(document).ready(function() {
             $('#upload_form').on('submit', function(e) {
@@ -630,6 +630,4 @@ if ($mainform_data->is_secondary == 1) {
         });
     </script>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
+<?php $this->load->view('layout/cdn/toastr'); ?>

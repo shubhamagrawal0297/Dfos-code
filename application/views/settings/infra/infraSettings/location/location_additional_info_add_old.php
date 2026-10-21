@@ -91,7 +91,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                     <input type="file" name="resource_photo" class="form-control" value="">
 
                                     <?php if($location_data->resource_photo) { ?>
-                                        <a href="<?=site_url();?>uploads/resource/resource_photo/<?=$location_data->resource_photo;?>" target="_blank"><?=$location_data->resource_photo;?></a>
+                                        <a href="<?=site_url();?>uploads/resource/resource_photo/<?=$location_data->resource_photo;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->resource_photo;?></a>
                                     <?php } ?>
                                 </div>
                                 <div class="form-group m-form__group row" style="padding-top:0px;">
@@ -303,7 +303,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                     </label>
                                     <input type="file" name="attached_invoice" class="form-control" value="">
                                     <?php if($location_data->attached_invoice) { ?>
-                                        <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_invoice;?>" target="_blank"><?=$location_data->attached_invoice;?></a>
+                                        <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_invoice;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->attached_invoice;?></a>
                                     <?php } ?>
                                 </div>
                             </div>

@@ -237,7 +237,7 @@
      });
    });
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.1.4/Chart.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/chart/Chart.min.js"></script>
 <script src="<?=site_url();?>assets/js/multiselect.js" type="text/javascript"></script>
 <script type="text/javascript">
    var ctx = document.getElementById("myChart");

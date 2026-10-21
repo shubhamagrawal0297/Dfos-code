@@ -6,8 +6,6 @@ class UserController extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         $this->load->model('ModuleModel');
         $this->load->model('CommonConnectionModel');
         $this->load->model('User');
@@ -268,7 +266,7 @@ class UserController extends CI_Controller
         /* QR Code*/
         $imagedir = QR_CODE_PATH . "users/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
         $site_name = "";
         if ($userData['site_id']) {

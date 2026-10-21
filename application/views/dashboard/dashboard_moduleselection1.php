@@ -267,7 +267,7 @@ $this->load->view("dashboard/dashboardmodule.css");
                   <div class="col-md-2 col-sm-12" style="margin-bottom: 10px;">
                     <div class="relative mb1 mx-auto" style="width: 82px; height: 82px;">
                       <?php  if($value->module_type == 'link') { ?>
-                      <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer" href="<?=$value->url;?>" target="_blank" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: <?=$color_array[$key];?>">
+                      <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer" href="<?=$value->url;?>" target="_blank" rel="noopener noreferrer" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: <?=$color_array[$key];?>">
                         <!-- RIBBON -->
                         <?php if($value->module_tagline):?>
                         <div class="ribbon ribbon-top-right"><span><?=$value->module_tagline;?></span></div>

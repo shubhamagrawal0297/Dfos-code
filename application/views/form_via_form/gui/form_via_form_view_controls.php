@@ -229,7 +229,7 @@ $this->load->view("layout/header");
                                         <?= ($open_url_status == '1' ? '' : 'style="display:none;"'); ?>>
                                         Click here to copy open url
                                     </button>
-                                    <!-- <a target="_blank" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
+                                    <!-- <a target="_blank" rel="noopener noreferrer" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
                                                            Click to render open url
                                                          </a> -->
                                 </div>

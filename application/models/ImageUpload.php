@@ -43,7 +43,7 @@ class ImageUpload extends CI_Model
         // Generate a unique image name if not provided
         if ($imagename === null) {
             $curr_time = time(); // Use `time()` instead of `strtotime(CURRENT_DATETIME)` for simplicity
-            $imagename = $curr_time . rand(10, 50) . '.' . $fileType;
+            $imagename = $curr_time . random_int(10, 50) . '.' . $fileType;
         }
 
         // Ensure the target directory exists
@@ -90,7 +90,7 @@ class ImageUpload extends CI_Model
         } else {
             $ext = explode(".", $file);
             $curr_time = strtotime(CURRENT_DATETIME);
-            $imagename = $curr_time . rand(10, 50) . "." . end($ext);
+            $imagename = $curr_time . random_int(10, 50) . "." . end($ext);
         }
 
         $movefilename = $path . $imagename;
@@ -133,7 +133,7 @@ class ImageUpload extends CI_Model
         } else {
             $ext = explode(".", $file);
             $curr_time = strtotime(CURRENT_DATETIME);
-            $imagename = $curr_time . rand(10, 50) . "." . end($ext);
+            $imagename = $curr_time . random_int(10, 50) . "." . end($ext);
         }
 
         $movefilename = $path . $imagename;
@@ -252,7 +252,7 @@ class ImageUpload extends CI_Model
         else :
             $timestamp = time();
             $extension = pathinfo($original_name, PATHINFO_EXTENSION);
-            $random_string = rand(10, 50);
+            $random_string = random_int(10, 50);
             $new_filename = $timestamp . $random_string . '.' . $extension;
         endif;
         if ($is_date === 1) :
@@ -260,7 +260,7 @@ class ImageUpload extends CI_Model
             $month = date('m', strtotime($date));
             $upload_path = $upload_path . $year . '/' . $month . '/';
             // if (!is_dir($upload_path)) {
-            //     if (mkdir($upload_path, 0777, true)) {
+            //     if (mkdir($upload_path, DIR_WRITE_MODE, true)) {
             //         echo "Directory created successfully";
             //     } else {
             //         echo "Failed to create directory";
@@ -269,12 +269,12 @@ class ImageUpload extends CI_Model
             //     echo "Directory already exists";
             // }
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         else :
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         endif;
@@ -333,7 +333,7 @@ class ImageUpload extends CI_Model
         else :
             $timestamp = time();
             $extension = pathinfo($original_name, PATHINFO_EXTENSION);
-            $random_string = rand(10, 50);
+            $random_string = random_int(10, 50);
             $new_filename = $timestamp . $random_string . '.' . $extension;
         endif;
 
@@ -342,12 +342,12 @@ class ImageUpload extends CI_Model
             $month = date('m', strtotime($date));
             $upload_path = $upload_path . $year . '/' . $month . '/';
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         else :
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         endif;
@@ -420,7 +420,7 @@ class ImageUpload extends CI_Model
             else :
                 $timestamp = time();
                 $extension = pathinfo($original_name, PATHINFO_EXTENSION);
-                $random_string = rand(10, 50);
+                $random_string = random_int(10, 50);
                 $new_filename = $timestamp . $random_string . '.' . $extension;
             endif;
            
@@ -429,12 +429,12 @@ class ImageUpload extends CI_Model
             $month = date('m', strtotime($date));
             $upload_path = $upload_path . $year . '/' . $month . '/';
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         else :
             if (!is_dir($upload_path)) :
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             endif;
         endif;
@@ -687,7 +687,7 @@ class ImageUpload extends CI_Model
         $oldImagePath = ANSWER_IMAGE_PATH . $img_name;
         if (file_exists($oldImagePath)) :
             if (!is_dir($actual_path)) {
-                mkdir($actual_path, 0777, true);
+                mkdir($actual_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($actual_path);
             }
             $newImagePath = $actual_path . $img;

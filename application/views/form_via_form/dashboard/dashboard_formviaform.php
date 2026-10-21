@@ -276,7 +276,7 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
 
                                             <?php foreach ($module_data as $tkey => $tvalue) { ?>
                                                 <option value="<?= $tvalue->url; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>">
-                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $tvalue->url; ?>')" target="_blank" class="icon icon-box">
+                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $tvalue->url; ?>')" target="_blank" rel="noopener noreferrer" class="icon icon-box">
                                                         <span><?= $tvalue->title; ?></span>
                                                     </a>
                                                 </option>
@@ -472,7 +472,7 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                                                                 $tot_count = 0;
                                                                             }
                                                                             $link_report = !empty($row->link_report) ? $row->link_report : 'javascript:void(0)';
-                                                                            $url_target = !empty($row->link_report) ? 'target="_blank"' : '';
+                                                                            $url_target = !empty($row->link_report) ? 'target="_blank" rel="noopener noreferrer"' : '';
                                                                             ?>
 
                                                                             <?php if ($row->div_id == 29 && !empty($data_list) && !empty($data_list->openSubFormList)) : ?>
@@ -658,7 +658,7 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                                                             <?php if ($row->div_id == 1 && !empty($data_list->subAuditList)) {
                                                                                 foreach ($data_list->subAuditList as $key => $s_row) {
                                                                                     $sub_link_report = !empty($s_row->link_report) ? $s_row->link_report : 'javascript:void(0)';
-                                                                                    $sub_url_target = !empty($s_row->link_report) ? 'target="_blank"' : '';
+                                                                                    $sub_url_target = !empty($s_row->link_report) ? 'target="_blank" rel="noopener noreferrer"' : '';
                                                                             ?>
 
                                                                                     <div class="col-md-12 col-lg-6 col-xl-4 kpi_box" style="border-bottom: 2px solid #e7ecea;background-color: <?= $background_code; ?> !important;">

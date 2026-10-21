@@ -765,7 +765,7 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 										<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 										<?php
-											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 										?>
 											<a href="<?= $e_row->report_url; ?>" <?= $target ?> class="m-menu__link ">
 												<i class="m-menu__link-bullet fa fa-folder-open-o">
@@ -1301,7 +1301,7 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 									<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 									<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 									<?php
-										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 									?>
 										<a href="<?= $e_row->report_url; ?>" <?= $target ?> class="m-menu__link ">
 											<i class="m-menu__link-bullet fa fa-folder-open-o">
@@ -1639,7 +1639,7 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 												}
 											?>
 												<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
-													<a href="<?= site_url(); ?><?= $rv->report_url; ?><?= $parameters_url; ?>" class="m-menu__link " target="_blank">
+													<a href="<?= site_url(); ?><?= $rv->report_url; ?><?= $parameters_url; ?>" class="m-menu__link " target="_blank" rel="noopener noreferrer">
 														<i class="m-menu__link-icon fa fa-file-text-o"></i>
 														<span class="m-menu__link-text">
 															<?= $rv->report_name; ?>
@@ -1701,7 +1701,7 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 								</style>
 
 								<!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true"  data-redirect="true">
-										<a  href="https://dev.dfos.co/bi-assets/global-reports/form-report?module_id=214&authorization=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiNzMxMyIsImVtYWlsIjoiYW1yaXRhQGRhYnVyLmNvbSIsInRpbWVzdGFtcCI6MTY4MTQ1NzM2MywiY29tcGFueV9pZCI6IjEwNiJ9.GIG5nK5-fc-0tl5k4KTdVV8vVe4Fbkap0i9Hv-j2CZ8" class="m-menu__link " target="_blank">
+										<a  href="https://dev.dfos.co/bi-assets/global-reports/form-report?module_id=214&authorization=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiNzMxMyIsImVtYWlsIjoiYW1yaXRhQGRhYnVyLmNvbSIsInRpbWVzdGFtcCI6MTY4MTQ1NzM2MywiY29tcGFueV9pZCI6IjEwNiJ9.GIG5nK5-fc-0tl5k4KTdVV8vVe4Fbkap0i9Hv-j2CZ8" class="m-menu__link " target="_blank" rel="noopener noreferrer">
 											<i class="m-menu__link-icon fa fa-file-text-o"></i>
 											<span class="m-menu__link-text">
 												Test Index 
@@ -2170,7 +2170,7 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 									<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 									<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 									<?php
-										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 									?>
 										<a href="<?= $e_row->report_url; ?>" <?= $target ?> class="m-menu__link ">
 											<i class="m-menu__link-bullet fa fa-folder-open-o">
@@ -2242,7 +2242,7 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 									<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 									<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 									<?php
-										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 									?>
 										<a href="<?= $e_row->report_url; ?>" <?= $target ?> class="m-menu__link ">
 											<i class="m-menu__link-bullet fa fa-folder-open-o">
@@ -2442,7 +2442,7 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 									<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 									<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 									<?php
-										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 									?>
 										<a href="<?= $e_row->report_url; ?>" <?= $target ?> class="m-menu__link ">
 											<i class="m-menu__link-bullet fa fa-folder-open-o">
@@ -2627,7 +2627,7 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 								<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 								<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 								<?php
-									$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+									$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 								?>
 									<a href="<?= $e_row->report_url; ?>" <?= $target ?> class="m-menu__link ">
 										<i class="m-menu__link-bullet fa fa-folder-open-o">
@@ -2908,7 +2908,7 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 										<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 										<?php
-											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 										?>
 											<a href="<?= $e_row->report_url; ?>" <?= $target ?> class="m-menu__link ">
 												<i class="m-menu__link-bullet fa fa-folder-open-o">
@@ -3039,7 +3039,7 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 			$dash_url = $dashurl_data->url ?? site_url() . "admin/dashboard/facilities";
 			?>
 			<li class="m-menu__item dashboardMenu" aria-haspopup="true">
-				<a href="<?= $dash_url; ?>" class="m-menu__link" <?= $dashurl_data ? 'target="_blank"' : ''; ?>>
+				<a href="<?= $dash_url; ?>" class="m-menu__link" <?= $dashurl_data ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>>
 					<i class="m-menu__link-icon flaticon-line-graph"></i>
 					<span class="m-menu__link-text">
 						Dashboard
@@ -3162,7 +3162,7 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 								<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 								<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 								<?php
-									$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+									$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 								?>
 									<a href="<?= $e_row->report_url; ?>" <?= $target ?> class="m-menu__link ">
 										<i class="m-menu__link-bullet fa fa-folder-open-o">

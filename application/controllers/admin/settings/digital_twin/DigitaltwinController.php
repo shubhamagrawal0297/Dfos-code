@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 //session_start();
 
@@ -6,8 +9,6 @@ class DigitaltwinController extends CI_Controller {
 
     public function __construct()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('Sitefunction');
         $this->load->model('User');
@@ -561,8 +562,6 @@ class DigitaltwinController extends CI_Controller {
         $this->load->view("settings/digital_twin/dashboard_digital_twin_location_filter", $data);
     }
     public function updateLocationOnChangeStatus(){
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
         $location_id = $this->input->get('location_id');
         $onchange_statu = $this->input->get('onchange_statu');
@@ -780,7 +779,7 @@ class DigitaltwinController extends CI_Controller {
                         $file = $_FILES['model_image']['name'][$key];
                         $ext = explode(".",$file);
                         $curr_time = strtotime(CURRENT_DATETIME);
-                        $imagename = $curr_time.rand(10,50).".".$ext[1];
+                        $imagename = $curr_time.random_int(10,50).".".$ext[1];
                         $movefilename = $upload_path.$imagename;
                         $array_cmd = array("pathInfo"=>$upload_path);
                         $this->Sitefunction->createDirectoryMultiple($array_cmd);
@@ -1173,7 +1172,7 @@ class DigitaltwinController extends CI_Controller {
                         $file = $_FILES['model_image']['name'][$key];
                         $ext = explode(".",$file);
                         $curr_time = strtotime(CURRENT_DATETIME);
-                        $imagename = $curr_time.rand(10,50).".".$ext[1];
+                        $imagename = $curr_time.random_int(10,50).".".$ext[1];
                         $movefilename = $upload_path.$imagename;
                         $array_cmd = array("pathInfo"=>$upload_path);
                         $this->Sitefunction->createDirectoryMultiple($array_cmd);
@@ -1223,7 +1222,7 @@ class DigitaltwinController extends CI_Controller {
         /* QR Code*/
         $imagedir = QR_CODE_PATH."models/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
         $image_name = "model_qr_".$model_id .".png";
         $codeContents = "";
