@@ -122,7 +122,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <div class="col-md-3 pl-0 hidden md-filter mb-2" style="display: flex; position: absolute; margin-left: calc(15.5vw); maragin-top: -22px; z-index: 1;">
+            <div class="col-md-3 pl-0 hidden md-filter mb-2" style="display: flex; position: absolute; margin-left: calc(15.5vw); margin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <!-- <label>Module</label> -->
                     <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">

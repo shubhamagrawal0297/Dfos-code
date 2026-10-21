@@ -688,7 +688,6 @@ $this->load->view("layout/image_preview");
     .dataTables_wrapper .dataTables_paginate .page-item.active .page-link,
     .dataTables_wrapper .dataTables_paginate .active > .page-link,
     .dataTables_wrapper .dataTables_paginate .active {
-        background-color: #1e60eb !important;
         background: #1e60eb !important;
         border-color: #1e60eb !important;
         color: #ffffff !important;

@@ -120,7 +120,7 @@ $this->load->view("layout/header");
         </div>
         <div class="m-portlet__body ">
              <!-- @Nilesh@30042026 - planning status filter design updated..  -->
-            <div class="col-md-3 pl-0 hidden md-filter pt-2" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+            <div class="col-md-3 pl-0 hidden md-filter pt-2" style="display: flex; position: absolute; margin-left: calc(16vw); margin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <select class="form-control m-input" id="status" name="status" >
                         <option value="" selected >All</option>

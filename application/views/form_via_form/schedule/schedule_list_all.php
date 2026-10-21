@@ -65,7 +65,7 @@ $this->load->view("layout/header");
 		</div> -->
 		<div class="m-portlet__body">
 			<?php $this->load->view("layout/flash_messages"); ?>
-            <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+            <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); margin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <!-- <label style="position: relative;top:70px !important; left:4rem;">Schedule Frequency : &nbsp;&nbsp;</label> -->
                     <select class="form-control frequency" id="frequency" name="frequency" style="width: 100%;">

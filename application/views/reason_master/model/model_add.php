@@ -162,7 +162,7 @@ $this->load->view("layout/header");
 	</div>
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
-			<!-- <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+			<!-- <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); margin-top: -22px; z-index: 1;">
 				<div>
                     <button type="button" class="btn btn-white btn-custom" id="btnDelete" style="padding: 9px 30px;">
 						<img src="<?=site_url();?>assets/image_used/Delete.svg" width="16px" style="margin-right: 8px;"> Delete

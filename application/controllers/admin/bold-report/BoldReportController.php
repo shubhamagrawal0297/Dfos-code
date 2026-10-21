@@ -1,5 +1,8 @@
 <?php 
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 class BoldReportController extends CI_Controller{
 
     //@kiran@10072024#boldreportdfos

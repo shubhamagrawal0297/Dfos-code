@@ -1,5 +1,8 @@
 <?php 
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 class FormWebApprovalController extends CI_Controller{
     
     // @kiran@06032024#sequenceapproval - Created for audit approval process in web v3
