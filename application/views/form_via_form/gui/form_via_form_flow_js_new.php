@@ -401,6 +401,92 @@
             return outbound;
         }
 
+        function getInboundConnections(nodeId) {
+            var inbound = [];
+            var moduleData = editor.drawflow.drawflow[editor.module].data;
+            Object.keys(moduleData).forEach(function(sourceNodeId) {
+                var node = moduleData[sourceNodeId];
+                if (!node.outputs) {
+                    return;
+                }
+                Object.keys(node.outputs).forEach(function(outputClass) {
+                    var connections = node.outputs[outputClass].connections || [];
+                    connections.forEach(function(conn) {
+                        if (String(conn.node) !== String(nodeId)) {
+                            return;
+                        }
+                        inbound.push({
+                            output_id: sourceNodeId,
+                            input_id: nodeId,
+                            output_class: outputClass,
+                            input_class: conn.output || 'input_1'
+                        });
+                    });
+                });
+            });
+            return inbound;
+        }
+
+        function canvasNodeLabel(nodeId) {
+            var text = $.trim($('#node-' + nodeId).find('.title-box > span').first().text() || '');
+            return text || 'this node';
+        }
+
+        var canvasNodeDeleteConfirmOpen = false;
+
+        function confirmRemoveCanvasNode(nodeId) {
+            if (canvasNodeDeleteConfirmOpen || !nodeId || !$('#node-' + nodeId).length) {
+                return;
+            }
+            canvasNodeDeleteConfirmOpen = true;
+            var safeLabel = $('<div>').text(canvasNodeLabel(nodeId)).html();
+            Swal.fire(Object.assign({
+                title: 'Delete node?',
+                html: 'This will remove <b>' + safeLabel + '</b> from the workflow.',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'No, cancel',
+                confirmButtonColor: '#d33'
+            }, getSwalDialogDefaults())).then(function(result) {
+                canvasNodeDeleteConfirmOpen = false;
+                if (result.value) {
+                    removeCanvasNodeCompletely(nodeId);
+                }
+            });
+        }
+
+        function removeCanvasNodeCompletely(nodeId) {
+            if (!$('#node-' + nodeId).length) {
+                return;
+            }
+            getInboundConnections(nodeId).concat(getOutboundConnections(nodeId)).forEach(function(conn) {
+                removeNode(conn.output_id, conn.input_id);
+            });
+            removeConnectorHiddenInputsForNode(nodeId);
+            suppressConnectionRemovedDialog = true;
+            editor.removeNodeId('node-' + nodeId);
+            suppressConnectionRemovedDialog = false;
+        }
+
+        function requestCanvasNodeDelete(nodeId) {
+            if (!nodeId) {
+                return;
+            }
+            var selectedNodeClass = getNodeClassName(nodeId);
+            if (selectedNodeClass === 'bot') {
+                confirmRemoveBotNode(nodeId);
+                return;
+            }
+            if (selectedNodeClass === 'secondary_form') {
+                var inboundConn = findInboundConnection(nodeId);
+                if (inboundConn) {
+                    confirmRemoveSecondaryForm(inboundConn, false);
+                    return;
+                }
+            }
+            confirmRemoveCanvasNode(nodeId);
+        }
+
         function confirmRemoveSecondaryForm(connection, connectionAlreadyRemoved) {
             isSecondaryFormConnectionDialogOpen = true;
             Swal.fire(Object.assign({
@@ -610,42 +696,41 @@
                     return;
                 }
 
-                // Node delete (cross on a node)
-                var selectedNodeId = getSelectedNodeId();
+                // Node delete (cross on a node). Confirm first so Cancel leaves it on the canvas.
+                var nodeEl = deleteEl.closest('.drawflow-node');
+                var selectedNodeId = nodeEl && nodeEl.id ? nodeEl.id.replace('node-', '') : getSelectedNodeId();
                 if (!selectedNodeId) {
                     return;
                 }
 
-                var selectedNodeClass = getNodeClassName(selectedNodeId);
-
-                //@kiran@07082026 - Confirm before deleting bot node so Cancel keeps it on canvas
-                if (selectedNodeClass === 'bot') {
-                    e.stopImmediatePropagation();
-                    e.preventDefault();
-                    confirmRemoveBotNode(selectedNodeId);
-                    return;
-                }
-
-                // Only intercept delete for secondary_form nodes themselves.
-                // For all other node types (if_block, etc.) let Drawflow handle deletion normally.
-                if (selectedNodeClass !== 'secondary_form') {
-                    return; // Let default Drawflow delete proceed — no dialog needed
-                }
-
-                var inboundConn = findInboundConnection(selectedNodeId);
-                if (!inboundConn) {
-                    return; // No inbound connection, let default proceed
-                }
-
                 e.stopImmediatePropagation();
                 e.preventDefault();
-                // For secondary_form node deletion: ask to confirm deleting the form and all its data
-                confirmRemoveSecondaryForm(inboundConn, false);
+                requestCanvasNodeDelete(selectedNodeId);
+            }
+
+            function handleCanvasNodeDeleteKey(event) {
+                var isDeleteKey = event.key === 'Delete' || (event.key === 'Backspace' && event.metaKey);
+                var target = event.target;
+                var isTyping = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable === true);
+                if (!isDeleteKey || isTyping) {
+                    return;
+                }
+                var selectedNodeId = getSelectedNodeId();
+                if (!selectedNodeId) {
+                    return;
+                }
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                if (isSelectedDiceNode()) {
+                    return;
+                }
+                requestCanvasNodeDelete(selectedNodeId);
             }
 
             // Drawflow deletes on mousedown/touchstart, not click — must intercept before that handler runs.
             drawflowEl.addEventListener('mousedown', handleSecondaryFormDelete, true);
             drawflowEl.addEventListener('touchstart', handleSecondaryFormDelete, { capture: true, passive: false });
+            document.addEventListener('keydown', handleCanvasNodeDeleteKey, true);
         }
 
         //@kiran@07082026 - Bot node delete: confirm first; Cancel = keep on canvas + no API
