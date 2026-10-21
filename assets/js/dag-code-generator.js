@@ -169,7 +169,7 @@
   const collectCode = () => {
     const areas = blocksEl.querySelectorAll('textarea.dag-ai-block-code');
     return Array.from(areas)
-      .map((area) => area.value.replace(/\s+$/, ''))
+      .map((area) => area.value.trimEnd())
       .filter((code) => code !== '')
       .join('\n\n');
   };
