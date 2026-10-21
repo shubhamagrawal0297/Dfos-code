@@ -197,26 +197,3 @@ $login_logo = $logo_data['login_logo'];
 	$('.alert-danger').delay(5000).fadeOut(700);
 </script>
 <!-- end -->
-<?php if (isset($_GET['clear']) && (string) $_GET['clear'] === '1') : ?>
-<script type="text/javascript">
-	//@bhavesh@21102026 - drop the manual XLOT login flag when Df-OS logs out
-	(function () {
-		var prefix = 'xplotManualLogin:';
-		var keys = [];
-		var index;
-		try {
-			for (index = 0; index < localStorage.length; index++) {
-				var key = localStorage.key(index);
-				if (key && key.indexOf(prefix) === 0) {
-					keys.push(key);
-				}
-			}
-			keys.forEach(function (key) {
-				localStorage.removeItem(key);
-			});
-		} catch (e) {
-			return;
-		}
-	}());
-</script>
-<?php endif; ?>

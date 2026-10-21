@@ -250,7 +250,7 @@ if (!$comingSoon) {
             }
         }
 
-        //@bhavesh@21102026 - manual XLOT login should survive a dashboard refresh
+        //@bhavesh@21102026 - manual XLOT login survives refresh and Df-OS logout
         function grafanaManualLoginKey(origin) {
             return 'xplotManualLogin:' + grafanaManualUserId + ':' + origin;
         }
