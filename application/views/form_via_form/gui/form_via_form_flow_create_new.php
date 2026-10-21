@@ -2949,10 +2949,77 @@
 </script>
 
 <script type="text/javascript">
+    function diceNodeName(node) {
+        var nodeId = (node.id || '').replace('node-', '');
+        var $savedName = $('#createFlow').find('[name="main_form_name[' + nodeId + ']"]');
+        var savedName = $.trim($savedName.val() || '');
+        var typedName = $.trim($(node).find('[name="main_form_name[]"]').val() || '');
+        if (savedName === '' && typedName !== '') {
+            $savedName.val(typedName);
+            savedName = typedName;
+        }
+        return savedName;
+    }
+
+    function everyDiceHasName() {
+        var nodes = document.querySelectorAll('#drawflow .drawflow-node.main_form');
+        for (var i = 0; i < nodes.length; i++) {
+            if (diceNodeName(nodes[i]) === '') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function secondaryFormNodeName(node) {
+        var nodeId = (node.id || '').replace('node-', '');
+        var $savedName = $('#secondary_form_name_' + nodeId);
+        var savedName = $.trim($savedName.val() || '');
+        var typedName = $.trim($(node).find('[name="secondary_form_name[]"]').val() || '');
+        if (savedName === '' && typedName !== '') {
+            $savedName.val(typedName);
+            savedName = typedName;
+        }
+        return savedName;
+    }
+
+    function isExistingSecondaryForm(node) {
+        var nodeId = (node.id || '').replace('node-', '');
+        var savedFormId = $.trim($(node).attr('data-secondary-form-id') || '');
+        if (savedFormId !== '' && savedFormId !== '0') {
+            return true;
+        }
+        var postedFormId = $.trim($('#createFlow').find('[name="secondary_form_typeid[' + nodeId + ']"]').val() || '');
+        return postedFormId !== '' && postedFormId !== '0';
+    }
+
+    function everySecondaryFormHasName() {
+        var nodes = document.querySelectorAll('#drawflow .drawflow-node.secondary_form');
+        for (var i = 0; i < nodes.length; i++) {
+            if (isExistingSecondaryForm(nodes[i])) {
+                continue;
+            }
+            if (secondaryFormNodeName(nodes[i]) === '') {
+                return false;
+            }
+        }
+        return true;
+    }
+
     $("#createFlow").on('submit', function(e) {
         e.preventDefault(); // prevent form submission
         if (typeof flowyRestoreDockedModals === 'function') {
             flowyRestoreDockedModals();
+        }
+
+        if (!everyDiceHasName()) {
+            Swal.fire({ title: 'Please enter a name for the DICE form before committing.' });
+            return;
+        }
+
+        if (!everySecondaryFormHasName()) {
+            Swal.fire({ title: 'Please enter a name for every Secondary Form before committing.' });
+            return;
         }
         
         $("#error_messages").text("");
