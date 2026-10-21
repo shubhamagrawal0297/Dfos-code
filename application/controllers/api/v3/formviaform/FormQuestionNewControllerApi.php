@@ -307,14 +307,17 @@ class FormQuestionNewControllerApi extends REST_Controller
             //end@mitesh@07072026#sub_sectionClosureForm
 
             //@mitesh@16092026#subSectionUsersAccess - Apply same fvf_section_users gate used by getSectionAuditStatus when flat-loading sub-sections (previously only leaf mains were filtered)
-            $sections = $this->filterSectionsByUserAssignment($sections, $user_id, $fvf_main_audit_id, $enableSubSection);
-            if (empty($sections)):
-                $response = [
-                    'status' => 'error',
-                    'message' => 'Sections not found'
-                ];
-                $this->response($response, 404);
-            endif;
+            //@mitesh@21102026#SecondaryFormOpenSectionUsers - Keep this gate on sub-section flat load only. A normal form (Enable Sub Section off) still opens for its assigned users; section users stay a section-list status, not a reason to hide the whole form.
+            if ($enableSubSection) {
+                $sections = $this->filterSectionsByUserAssignment($sections, $user_id, $fvf_main_audit_id, true);
+                if (empty($sections)):
+                    $response = [
+                        'status' => 'error',
+                        'message' => 'Sections not found'
+                    ];
+                    $this->response($response, 404);
+                endif;
+            }
 
             //@mitesh@07072026#sub_sectionCloneStrip - Load parent main-section names whenever response includes sub-sections
             //@mitesh@08072026#sub_sectionTitleParent - Always map parent names for subsection pages (top title + strip); not limited to clone/closure
