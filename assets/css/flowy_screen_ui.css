@@ -952,6 +952,15 @@ body.flowy-panel-open .flowy-workspace {
     border-radius: 8px !important;
 }
 
+#flowy-right-panel .select2-selection--multiple .select2-selection__rendered,
+#flowy-right-panel .select2-selection--multiple .select2-search--inline {
+    width: 100%;
+}
+
+#flowy-right-panel .select2-selection--multiple .select2-search__field {
+    width: 100% !important;
+}
+
 #flowy-right-panel .row {
     margin-left: 0;
     margin-right: 0;

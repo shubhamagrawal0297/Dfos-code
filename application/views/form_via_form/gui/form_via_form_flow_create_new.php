@@ -10,7 +10,7 @@
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/all.min.js"></script>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/drawflow.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/beautiful.css" />
-<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20261019b" />
+<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20261021a" />
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/micromodal.min.js"></script>
 
@@ -1376,7 +1376,6 @@
                     <div class="form-group m-form__group">
                         <label class="form-label">Assigned Users</label>
                         <select class="form-control m-select2" id="notify_user_list" name="notify_user_list[]" multiple style="width: 100%;" >
-                            <option value="">---Select User---</option>
                         <?php
                         foreach ($user_list as $key => $value) {
                         if($edit_sub_form && $edit_sub_form->assigned_users && in_array($value->user_id, explode(',', $edit_sub_form->assigned_users))) {
@@ -1414,7 +1413,6 @@
                     <div class="form-group m-form__group">
                         <label class="form-label">Delay Notify Users</label>
                         <select class="form-control m-select2" id="dnotify_user_list" name="dnotify_user_list[]" multiple style="width: 100%;" >
-                            <option value="">---Select User---</option>
                         <?php
                         foreach ($user_list as $key => $value) {
                         if($edit_sub_form && $edit_sub_form->assigned_users && in_array($value->user_id, explode(',', $edit_sub_form->assigned_users))) {
@@ -1959,13 +1957,17 @@
         var modelNode = $(this).parents('.drawflow-node').attr('id');
         var modelCnt = modelNode.split('-');
         $('#node-'+modelCnt[1]).find(".modal").show();
-        $("#model_notify_"+modelCnt[1]).find('#notify_user_list').select2();
+        var $notifyUsers = $("#model_notify_"+modelCnt[1]).find('#notify_user_list');
+        $notifyUsers.find('option[value=""]').remove();
+        $notifyUsers.select2({ placeholder: "Select User" });
     });
     $(document).on('click','.dnotifyShow',function(){
         var modelNode = $(this).parents('.drawflow-node').attr('id');
         var modelCnt = modelNode.split('-');
         $('#node-'+modelCnt[1]).find(".modal").show();
-        $("#model_dnotify_"+modelCnt[1]).find('#dnotify_user_list').select2();
+        var $delayNotifyUsers = $("#model_dnotify_"+modelCnt[1]).find('#dnotify_user_list');
+        $delayNotifyUsers.find('option[value=""]').remove();
+        $delayNotifyUsers.select2({ placeholder: "Select User" });
     });
 
     $(document).on('click', '.close', function(){
@@ -4161,12 +4163,14 @@
   $('#fvf_main_type').select2({
       placeholder:"Form Type"
   });
+  $('#notify_user_list').find('option[value=""]').remove();
   $('#notify_user_list').select2({
       placeholder:"Select User"
   });
   $('.notify_question_list').select2({
       placeholder:"Select Question"
   });
+  $('#dnotify_user_list').find('option[value=""]').remove();
   $('#dnotify_user_list').select2({
       placeholder:"Select User"
   });
