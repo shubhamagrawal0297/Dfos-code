@@ -219,6 +219,12 @@
         left: 185px;
         top: 4px;
     }
+    color.grayColor,
+    color.greenColor,
+    color.redColor {
+        z-index: 2;
+        cursor: help;
+    }
     /* @kiran@06082026 - Reddish shadow only for invalid bot (red dot) */
     .drawflow-node.bot.bot-url-invalid {
         border: none !important;
@@ -1608,7 +1614,73 @@
             $dot.removeClass('grayColor greenColor').addClass('redColor');
             $node.removeClass('bot-url-valid').addClass('bot-url-invalid');
         }
+        applyStatusDotTitle($dot);
     }
+
+    function statusDotTitle($dot) {
+        if ($dot.hasClass('redColor')) {
+            return 'Bot is not ready: name or URL is missing or not whitelisted';
+        }
+        if ($dot.hasClass('greenColor') && $dot.closest('.drawflow-node').hasClass('bot')) {
+            return 'Bot is ready: name and URL are valid';
+        }
+        if ($dot.hasClass('greenColor')) {
+            return 'Required details are filled';
+        }
+        if ($dot.hasClass('grayColor')) {
+            return 'Required details are missing';
+        }
+        return '';
+    }
+
+    function applyStatusDotTitle($dots) {
+        $dots.each(function() {
+            var title = statusDotTitle($(this));
+            if (title !== '') {
+                $(this).attr('title', title);
+            }
+        });
+    }
+
+    function applyStatusDotMutation(mutation) {
+        if (mutation.type === 'attributes' && mutation.target.tagName === 'COLOR') {
+            applyStatusDotTitle($(mutation.target));
+            return;
+        }
+        if (mutation.type !== 'childList') {
+            return;
+        }
+        $(mutation.addedNodes).each(function() {
+            if (this.nodeType !== 1) {
+                return;
+            }
+            var $el = $(this);
+            if ($el.is('color')) {
+                applyStatusDotTitle($el);
+            }
+            applyStatusDotTitle($el.find('color'));
+        });
+    }
+
+    function watchStatusDots() {
+        var canvas = document.getElementById('drawflow');
+        if (!canvas || canvas.getAttribute('data-status-dot-watch') === '1') {
+            return;
+        }
+        canvas.setAttribute('data-status-dot-watch', '1');
+        applyStatusDotTitle($(canvas).find('color'));
+        var observer = new MutationObserver(function(mutations) {
+            mutations.forEach(applyStatusDotMutation);
+        });
+        observer.observe(canvas, {
+            subtree: true,
+            childList: true,
+            attributes: true,
+            attributeFilter: ['class']
+        });
+    }
+
+    watchStatusDots();
 
     function showBotUrlStoredInfo($botModal, message, storedUrl) {
         var $info = $botModal.find('.bot-url-stored-info');
