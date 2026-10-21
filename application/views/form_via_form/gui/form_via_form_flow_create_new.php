@@ -909,6 +909,9 @@
                             
                             <?php
                                 foreach ($user_list as $key => $value) {
+                                    if (trim((string) $value->name) === '' || trim((string) $value->user_id) === '') {
+                                        continue;
+                                    }
                                     if(!empty($edit_data) && $edit_data->selected_user_id && in_array($value->user_id, explode(',', $edit_data->selected_user_id))) {
                                         $selected = "selected";
                                     }else{
@@ -4174,12 +4177,17 @@
 // @pravesh@13062024 - Select all functionality  
 $(document).on('click','.checked_user', function(){ 
     var nodeId = $(this).data('id');
-    if($(this).prop('checked') == true){ 
-        $('.checked_specific_user'+nodeId+' option').not(':disabled').prop("selected","selected");
-        $('.checked_specific_user'+nodeId+' option').trigger("change"); 
+    var $options = $('.checked_specific_user'+nodeId+' option');
+    if($(this).prop('checked') === true){ 
+        $options.each(function() {
+            var $option = $(this);
+            var hasUser = $.trim($option.val()) !== '' && $.trim($option.text()) !== '' && !$option.is(':disabled');
+            $option.prop('selected', hasUser);
+        });
+        $options.trigger('change');
     }else{
-        $('.checked_specific_user'+nodeId+' option').prop("selected","");
-        $('.checked_specific_user'+nodeId+' option').trigger("change"); 
+        $options.prop('selected', false);
+        $options.trigger('change');
     } 
 });
 $(document).on('click','.select2-selection__choice__remove', function(){ 
