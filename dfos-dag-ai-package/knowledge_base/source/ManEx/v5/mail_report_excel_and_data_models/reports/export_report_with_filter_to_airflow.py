@@ -51,7 +51,7 @@ class ExportReportWithFilterToAirflowMixin:
                 'Authorization': f'Bearer {auth}'
             }
 
-            response = requests.post(url, headers=headers, data=payload, verify=False)
+            response = requests.post(url, headers=headers, data=payload)
             if response.status_code == 200:
                 return response.json().get("FileContent", "NONE")
             else:
