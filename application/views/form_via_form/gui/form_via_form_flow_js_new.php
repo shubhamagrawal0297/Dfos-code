@@ -1303,7 +1303,7 @@
                     $('form#createFlow').append('<input type="hidden" name="is_hira_checksheet" id="is_hira_checksheet1" value="">');
                     $('form#createFlow').append('<input type="hidden" name="is_schedule_audit_form" id="is_schedule_audit_form1" value="">');
                     $('form#createFlow').append('<input type="hidden" name="nc_types" id="nc_types" value="1">');
-                    editor.addNode('main_form', 0,  0, pos_x, pos_y, 'main_form', {'name':'Main Form'}, main_form );
+                    editor.addNode('main_form', 0,  1, pos_x, pos_y, 'main_form', {'name':'Main Form'}, main_form );
                     lockDicePalette();
             break;
             case 'users':
