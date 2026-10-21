@@ -117,6 +117,7 @@ $this->load->view("layout/header");
                                 <option <?= ($module_data->link_availability == 'Not Ok') ? 'selected' : '' ?>>Not Ok</option>
                             </select>
                         </div>
+                        
                         <div class="col-md-3 mt-3 form-group">
                             <label for="design_document_status">Design Document Status</label>
                             <select id="design_document_status" name="design_document_status" class="form-control form-control-inline">

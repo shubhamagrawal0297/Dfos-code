@@ -2375,6 +2375,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     url: $(this).data("drilldown_api"),
                     type: "POST",
                     dataType: "json",
+                    //@kiran@19102026#SocialLogin - Add headers for social login drilldown api call
+                    headers: {
+                        "X-Login-Method": "<?= $this->session->userdata('is_sociallogin') ? 1 : 0 ?>",
+                        "X-Platform-Type": "1"
+                    },
+                    //End@kiran@19102026#SocialLogin - Add headers for social login drilldown api call
                     data: {
                         selected_values: Object.keys(uniqueValues).length ? JSON.stringify(uniqueValues) : "", // Ensuring it's always a string
                         current_section_key: cloneId,

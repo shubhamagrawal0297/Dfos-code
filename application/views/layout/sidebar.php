@@ -679,6 +679,14 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							</span>
 						</a>
 					</li>
+					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
+						<a href="<?= site_url('admin/grafana/clients'); ?>" class="m-menu__link ">
+							<i class="m-menu__link-icon flaticon-user-settings"></i>
+							<span class="m-menu__link-text">
+								Grafana Clients
+							</span>
+						</a>
+					</li>
 					<!-- @maulik@02082024 - add option in sidebar to add domains -->
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 						<a href="<?= site_url(); ?>admin/server-domain/list" class="m-menu__link ">

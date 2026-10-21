@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ManEx Documentation</title>
   <meta name="description" content="ManEx — the low-code automation layer for DF-OS.">
+  <!-- __MANEX_DOCS_GIT_SYNC__ commit=822d6928b615b5e28e8aa04de40c7b303c9d9cef synced_at=2026-10-19 -->
   <style>
 /* ==========================================================================
    ManEx Documentation — styles
@@ -839,6 +840,12 @@ a.card:hover { text-decoration: none; transform: translateY(-2px); border-color:
 .mail-table th, .mail-table td { padding: 7px 8px; border-bottom: 1px solid #ddd; text-align: left; vertical-align: top; }
 .mail-table th { background: #f0f0f0; font-weight: 700; width: 42%; }
 .mail-table.wide th { width: auto; }
+.mail-table.summary-tabular th {
+  background: #f1f8ff;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.mail-table.summary-tabular td { font-size: 11.5px; }
 .mail-btn {
   display: inline-block;
   padding: 6px 10px;
@@ -1237,7 +1244,7 @@ const DOCS = {
             { icon: '📅', title: 'Schedule forms', text: 'Create daily, weekly or monthly schedules in one go.', href: '#create_schedule' },
             { icon: '✏️', title: 'Update answers', text: 'Change an answer in a form that was already submitted.', href: '#answer_update_in_an_audit' },
             { icon: '📊', title: 'Excel to tables', text: 'Push an uploaded Excel straight into a data table.', href: '#upload_excel_to_table' },
-            { icon: '⚙️', title: 'Domain transforms', text: 'OEE, EMS or your own data transforms.', href: '#iot', pill: 'Soon' },
+            { icon: '⚙️', title: 'Domain transforms', text: 'OEE, EMS or your own data transforms.', href: '#process_tool_die_preventive_maintenaince' },
           ],
         },
 
@@ -1281,7 +1288,7 @@ const DOCS = {
           type: 'cards',
           items: [
             { icon: '🔁', title: 'Process', text: 'For forms and workflows. Runs when a form is submitted or edited, or automatically at a frequency you choose.', href: '#on_submission' },
-            { icon: '📡', title: 'IOT', text: 'For machine and sensor data.', href: '#iot', pill: 'Soon' },
+            { icon: '📡', title: 'IOT', text: 'For machine and sensor data.', href: '#iot' },
           ],
         },
       ],
@@ -1330,30 +1337,53 @@ audit_data = ManEx_query_executor.call_runitme_data(query, rows=1)`,
             ['form_id', 'The id of the form that was submitted.'],
             ['nc_id', 'The id of the non-conformance (NC), if the code was started from one. Otherwise `0`.'],
             ['url', 'The web address of your DF-OS site.'],
+            ['dag_id', 'Airflow DAG id of this run. Passed into ManEx (v5) and stored as `ManEx.dag_id`.'],
+            ['dag_run_id', 'Airflow DAG run id of this run. Passed into ManEx (v5) and stored as `ManEx.dag_run_id`.'],
             ['ManEx_query_executor', 'Fetch data. Example: `ManEx_query_executor.call_runitme_data(...)`'],
-            ['ManEx', 'Helpers, notifications and actions. Example: `ManEx.send_mail(...)`'],
+            ['ManEx', 'Helpers, notifications and actions. Example: `ManEx.send_mail(...)`. Built as `functions_for_manex(connection, url, next_forms_dict, dag_id, dag_run_id)`.'],
           ],
           notes: [
             { type: 'tip', text: 'Editing a submission runs the code again for that same submission. Make sure that running twice is not a problem — for example, that the same mail is not a surprise when it arrives twice.' },
+            { type: 'note', text: 'On v5, the compiler passes `dag_id` and `dag_run_id` into ManEx so outbound mail can stamp `X-DFOS-Dag-Id` and `X-DFOS-Dag-Run-Id` (see [Send Raw HTML Mail](#dfos_mail_send_functions)).' },
           ],
         },
         {
           id: 'auto_run',
           group: 'Process',
-          title: 'Auto-Run',
-          status: 'soon',
-          summary: 'Runs on its own at a frequency you choose — every hour, every morning, every Monday…',
+          title: 'Process Schedule',
+          status: 'new',
+          summary: 'Runs on its own at a frequency you choose — every minute, every hour, every morning…',
           overview: [
-            'Auto-Run code is not linked to a form submission. It runs on a timer that you set, for example every hour or every day at 6 AM.',
-            'Use it for regular jobs: daily summary mails, reminders for upcoming schedules, closing overdue tasks, or bringing in data from another system.',
+            'Process Schedule code is not linked to a form submission. It runs on a timer that you set (Airflow cron), for example every minute or every day at 6 AM.',
+            'The v5 compiler (`basic_compiler_process_schedule_v5_1`) builds ManEx with `connection`, `url`, `dag_id` and `dag_run_id` — the same pattern as On-Submission and IOT.',
+            'Use it for regular jobs: module submission summary mails ([Send Schedule Summary Mail](#send_mail_for_schedule)), reminders, closing overdue tasks, or bringing in data from another system.',
+          ],
+          working: [
+            'Write queries and helpers as usual (`ManEx_query_executor`, `ManEx.merge_json`, …).',
+            'Send tabular summaries with [Send Schedule Summary Mail](#send_mail_for_schedule) (message type `"8"`), which goes out through [Send Raw HTML Mail](#dfos_mail_send_functions).',
+          ],
+          notes: [
+            { type: 'tip', text: 'A common pattern: query 7-day and 30-day counts → [Combine Data](#merge_json) with `sort` → [Send Schedule Summary Mail](#send_mail_for_schedule).' },
           ],
         },
         {
           id: 'iot',
           group: 'IOT',
           title: 'IOT',
-          status: 'soon',
-          summary: 'Code for machine and sensor data.',
+          status: 'new',
+          summary: 'Scheduled jobs for machine and sensor data — not tied to a form submission.',
+          overview: [
+            'IOT ManEx code runs on a schedule against machine / PLC data (through the IoT database connection), not against a form submission.',
+            'Use it for jobs such as rolling OEE production into a preventive tool-die table, or alerting when a machine stops sending data.',
+          ],
+          working: [
+            'The compiler still builds a ManEx object with `connection`, `url`, `next_forms_dict`, plus `dag_id` and `dag_run_id` on v5.',
+            'Your code calls an IoT method on ManEx — for example [Machine Offline Alert](#no_data_alert) or [Tool-Die Preventive Maintenance](#process_tool_die_preventive_maintenaince).',
+            'Reads and writes for machine data go through the IoT connection for your tenant URL.',
+          ],
+          notes: [
+            { type: 'tip', text: 'Offline alerts: [Machine Offline Alert](#no_data_alert). Shot counts: [Tool-Die Preventive Maintenance](#process_tool_die_preventive_maintenaince).' },
+          ],
         },
       ],
     },
@@ -1646,14 +1676,28 @@ ManEx_query_executor.call_runitme_data(query, rows="all")`,
             'Tell ManEx which column links them in each list, e.g. `["Form ID", "form_id"]`.',
             'Rows with the same value are joined. `101`, `101.0` and `"101"` count as the same value.',
             'If a column exists in several lists, the first non-empty value is kept.',
+            'Optionally sort the merged rows with `sort` — a column name (ascending) or a list of `[column, "asc"|"desc"]` pairs.',
           ],
-          signature: `ManEx.merge_json(jsons, keys, how="left")`,
+          signature: `ManEx.merge_json(jsons, keys, how="left", sort=None)`,
           params: [
             ['jsons', 'Yes', 'A list of row lists, e.g. `[excel_rows, forms]`.'],
             ['keys', 'Yes', 'One linking column per list, e.g. `["Form ID", "form_id"]`. Or one name if all lists use the same.'],
             ['how', 'No', '`"left"` (default) keeps every base row. `"inner"` keeps only rows found in all lists.'],
+            ['sort', 'No', '`None` (default) keeps merge order. A string sorts that column ascending. Or e.g. `[["total_cnt", "asc"], ["module_name", "desc"]]` for multi-column sort. Directions: `"asc"` / `"inc"`, `"desc"` / `"dec"`.'],
           ],
-          returns: 'The combined rows. You can pick a whole column too: `merged["assigned_user"]`.',
+          returns: 'The combined (and optionally sorted) rows. You can pick a whole column too: `merged["assigned_user"]`.',
+          notes: [
+            { type: 'tip', text: 'Example after combining period summaries: `ManEx.merge_json([rows_30d, rows_7d], keys="merge_key", how="left", sort="total_cnt")`.' },
+          ],
+          example: {
+            problem: 'Join 30-day and 7-day module counts, then sort by total submissions.',
+            solution: `final_summary = ManEx.merge_json(
+    jsons=[summary_for_30_days, summary_for_7_days],
+    keys="merge_key",
+    how="left",
+    sort="total_cnt",
+)`,
+          },
         },
         {
           id: 'json_convert',
@@ -1785,6 +1829,52 @@ ManEx_query_executor.call_runitme_data(query, rows="all")`,
           preview: { kind: 'email', types: ['1', '2', '3', '4', '5'], default: '1' },
         },
         {
+          id: 'dfos_mail_send_functions',
+          title: 'Send Raw HTML Mail',
+          fn: 'send_mail',
+          on: 'dfos_mail_send_functions',
+          status: 'new',
+          summary: 'Sends HTML you already built over Office 365 SMTP — separate from ManEx.send_mail templates.',
+          overview: [
+            'This is a **standalone** Airflow mail helper. It does **not** replace [Send Mail](#send_mail). Use ManEx.send_mail when you want the ready-made DF-OS designs (types 1–6). Types 7–8 are built as HTML then sent through this helper ([Machine Offline Alert](#no_data_alert), [Send Schedule Summary Mail](#send_mail_for_schedule)).',
+            'Use `dfos_mail_send_functions` when your DAG already has the HTML body and only needs to send it, stamping the Airflow DAG id and run id on the message.',
+          ],
+          working: [
+            'Build ManEx as usual so you have `connection`, `url`, `dag_id` and `dag_run_id` from the compiler.',
+            'Create the mailer: `dfos_mail_send_functions(connection, url, dag_run_id, dag_id)`.',
+            'Call `send_mail` with your HTML `message`, `subject`, To (`re_email`), and optional CC / BCC.',
+            'Pick the sender with `sender_key` and `tag_number` — these map to keys in `/var/ManEx/email_credentials.env` (for example `dnr` + `0` → `dnr_tag_0` / `dnr_psswd_0`).',
+            'The mail is sent via `smtp.office365.com` and includes headers `X-DFOS-Dag-Id` and `X-DFOS-Dag-Run-Id`.',
+          ],
+          signature: `from ManEx.v5.mail_report_excel_and_data_models.send_mail import dfos_mail_send_functions
+
+mailer = dfos_mail_send_functions(connection, url, dag_run_id, dag_id)
+result = mailer.send_mail(
+    message, subject, re_email,
+    cc_email=None, bcc_email=None,
+    sender_key="dnr", tag_number=0,
+)`,
+          params: [
+            ['connection', 'Yes', 'Tenant DB connection (same one ManEx uses; logged, not queried for sending).'],
+            ['url', 'Yes', 'Tenant base URL, same value as on ManEx.'],
+            ['dag_run_id', 'Yes', 'Airflow DAG run id — stamped as `X-DFOS-Dag-Run-Id`.'],
+            ['dag_id', 'Yes', 'Airflow DAG id — stamped as `X-DFOS-Dag-Id`.'],
+            ['message', 'Yes', 'Full HTML body of the mail.'],
+            ['subject', 'Yes', 'Subject line.'],
+            ['re_email', 'Yes', 'To addresses, comma-separated.'],
+            ['cc_email', 'No', 'CC addresses, comma-separated.'],
+            ['bcc_email', 'No', 'BCC addresses, comma-separated.'],
+            ['sender_key', 'No', 'Sender map key. Default `"dnr"`. Also includes `"dfos_int"`, `"dfos_cr"`, `"dfos_support"`, `"dnr_amber"`, `"dnr_itc"`, `"dnr_dabur"`, `"ceat"`.'],
+            ['tag_number', 'No', 'Credential tag index. Default `0`.'],
+          ],
+          returns: 'On success: `{"success": True, "recipients": [...], "error": None}`. On failure: `{"success": False, "recipients": [...], "error_code": "NETWORK_ERROR", "error_msg": "..."}`.',
+          notes: [
+            { type: 'note', text: 'Credentials are read from `/var/ManEx/email_credentials.env`. Missing keys raise an error before sending.' },
+            { type: 'warning', text: 'This class is not mixed into ManEx. Import it from `ManEx.v5.mail_report_excel_and_data_models.send_mail`.' },
+            { type: 'note', text: 'For `"dnr_itc"` / `"dnr_amber"`, a warning is printed if `url` is not the expected tenant (`https://web.dfos.co/itc/` or `https://amber.dfos.co/app/`). Sending still proceeds.' },
+          ],
+        },
+        {
           id: 'app_notification',
           title: 'App Notification',
           fn: 'app_notification',
@@ -1858,18 +1948,80 @@ ManEx_query_executor.call_runitme_data(query, rows="all")`,
         },
         {
           id: 'send_mail_for_schedule',
-          title: 'Schedule Reminder Mail',
+          title: 'Send Schedule Summary Mail',
           fn: 'send_mail_for_schedule',
           on: 'ManEx',
-          summary: 'Reminds people that a scheduled form starts in a few days.',
-          overview: ['Ideal for an [Auto-Run](#auto_run) code that runs every morning and reminds people of upcoming schedules: “Form X is scheduled to start in 3 days”.'],
+          status: 'new',
+          summary: 'Sends one HTML summary mail with a table whose columns you choose — built for Process Schedule jobs.',
+          overview: [
+            'Ideal for a [Process Schedule](#auto_run) DAG that mails a module submission summary (or any tabular report).',
+            'You pass the rows (`source`) and a `column_mapping` of header label → field name. ManEx builds message type **`"8"`** (summary table) and sends it through [Send Raw HTML Mail](#dfos_mail_send_functions).',
+          ],
+          working: [
+            'Prepare rows — often from queries plus [Combine Data](#merge_json) (with optional `sort`).',
+            'Define `column_mapping`: keys are table headers (in order), values are field names on each row.',
+            'Pick `send_from` (mailbox alias or sender key), recipients, and `message_type="8"`.',
+            'ManEx sanitises the subject (newlines/tabs → spaces), builds the HTML, and sends via `dfos_mail_send_functions` using `ManEx.dag_id` / `ManEx.dag_run_id`.',
+          ],
+          signature: `ManEx.send_mail_for_schedule(
+    source, subject, send_from, re_email,
+    cc_email=None, bcc_email=None,
+    message_type="8", column_mapping=None,
+)`,
+          params: [
+            ['source', 'Yes', 'Rows for the table: list of dicts, one dict, JSON string, DataFrame, or the result of [Combine Data](#merge_json). `None` is rejected.'],
+            ['subject', 'Yes', 'Subject line (newlines / tabs are replaced with spaces).'],
+            ['send_from', 'Yes', 'Mailbox alias: `"donotreply"`, `"donotreply1"`, `"donotreply2"`, `"donotreply3"`, `"donotreply.itc"` → `dnr_itc`. Or a known sender key such as `"dnr_itc"`, `"dnr_amber"`.'],
+            ['re_email', 'Yes', 'To addresses, comma-separated.'],
+            ['cc_email', 'No', 'CC addresses, comma-separated.'],
+            ['bcc_email', 'No', 'BCC addresses, comma-separated.'],
+            ['message_type', 'No', 'Must be `"8"` (default) — the summary tabular design.'],
+            ['column_mapping', 'Yes', 'Dict `{header_label: field_name}`. Dict order is the column order.'],
+          ],
+          returns: 'The result dict from [Send Raw HTML Mail](#dfos_mail_send_functions) (`success`, `recipients`, …).',
+          notes: [
+            { type: 'note', text: 'Only `message_type="8"` is supported here. Empty `source` or missing `column_mapping` / `re_email` / `send_from` stops with an error.' },
+            { type: 'tip', text: 'The older schedule-reminder mail is now `ManEx.send_mail_for_schedule_redundant(...)` — see [Schedule Reminder Mail (legacy)](#send_mail_for_schedule_redundant).' },
+          ],
+          example: {
+            problem: 'Mail an ITC module submission summary sorted by total count.',
+            solution: `column_mapping = {
+    "Module Name": "module_name",
+    "Latest Submission User": "last_submission_user",
+    "Latest Submission Date": "last_submission_date",
+    "Submissions (Last 7 Days)": "total_submission_7days",
+    "Submissions (Last 30 Days)": "total_submission_30day",
+    "Total Submissions Till Date": "total_cnt",
+}
+
+ManEx.send_mail_for_schedule(
+    source=final_summary,
+    subject="ITC Module Submission Report – Latest Updates",
+    send_from="donotreply.itc",
+    re_email="ops@company.com",
+    message_type="8",
+    column_mapping=column_mapping,
+)`,
+          },
+          preview: { kind: 'email', types: ['8'], default: '8' },
+        },
+        {
+          id: 'send_mail_for_schedule_redundant',
+          title: 'Schedule Reminder Mail (legacy)',
+          fn: 'send_mail_for_schedule_redundant',
+          on: 'ManEx',
+          summary: 'Reminds people that a scheduled form starts in a few days. Kept for older DAGs.',
+          overview: [
+            'Previously named `send_mail_for_schedule`. The active `send_mail_for_schedule` is now the [summary table mail](#send_mail_for_schedule) (type 8).',
+            'Use this legacy helper only if an existing Auto-Run still sends “Form X starts in N days” reminders.',
+          ],
           working: [
             'Fetch the upcoming schedules with a query, using the column names below.',
             'Rows with the same schedule id are combined into one mail.',
             'Extra columns named `question_<label>` become extra lines in the mail.',
             'ManEx works out how many days are left and sends one mail per schedule.',
           ],
-          signature: `ManEx.send_mail_for_schedule(query_result, subject, send_from, message_type, today_date,
+          signature: `ManEx.send_mail_for_schedule_redundant(query_result, subject, send_from, message_type, today_date,
                              attachment="no", re_email=None, cc_email=None, bcc_email=None)`,
           params: [
             ['query_result', 'Yes', 'The rows of the upcoming schedules.'],
@@ -2430,6 +2582,89 @@ ManEx_query_executor.call_runitme_data(query, rows="all")`,
             { type: 'warning', text: 'If the other system doesn’t answer within 10 seconds or returns an error, the code stops.' },
           ],
         },
+
+        /* ---- IoT */
+        {
+          id: 'no_data_alert',
+          group: 'IoT',
+          title: 'Machine Offline Alert',
+          fn: 'no_data_alert',
+          on: 'ManEx',
+          status: 'new',
+          summary: 'Mails configured users when a machine has sent no IoT data for exactly N minutes.',
+          overview: [
+            'An [IOT](#iot) job: for a module, it checks active machines and mails when silence has lasted **exactly** `time_interval` minutes (so a one-minute schedule sends the alert once).',
+            'Builds the type **`"7"`** machine-offline HTML, then sends it through [Send Raw HTML Mail](#dfos_mail_send_functions) using `ManEx.dag_id` / `ManEx.dag_run_id`.',
+          ],
+          working: [
+            'Pass the module id. Optionally exclude machines with `machine`, set `time_interval`, and choose `send_from`.',
+            'ManEx reads the IoT DB for the tenant URL and finds machines that match the silence window.',
+            'Recipient emails come from the tenant users configured for that module.',
+            'HTML is built for `message_type="7"` only, then sent via `dfos_mail_send_functions`.',
+          ],
+          signature: `ManEx.no_data_alert(
+    module_id, machine=None, time_interval=10,
+    send_from="donotreply", bcc_email=None, message_type=7,
+)`,
+          params: [
+            ['module_id', 'Yes', 'One module id — int or numeric string, e.g. `12221` or `"12221"`.'],
+            ['machine', 'No', 'Location ids to skip. `None` checks every active machine on the module.'],
+            ['time_interval', 'No', 'Silence length in minutes. Default `10`. Mail is sent only when the gap is exactly this many minutes.'],
+            ['send_from', 'No', 'Mailbox alias. Default `"donotreply"` → sender key `dnr` tag 0. Also `"donotreply1"` / `"2"` / `"3"`, or a company key such as `"dnr_itc"` / `"dnr_amber"`.'],
+            ['bcc_email', 'No', 'Optional BCC address or comma-separated addresses.'],
+            ['message_type', 'No', 'HTML template number. Default `7` (`machine_offline_alert`). Only type 7 is supported here.'],
+          ],
+          returns: '`{"module_id", "module_name", "message_type", "machine_ids", "machine_name", "mail_to", "mail_cc", "mail_bcc", "alerts_sent", "issue"}`. `issue` is `null` when every checked machine that needed mail was sent; otherwise a list of reasons.',
+          notes: [
+            { type: 'warning', text: 'Needs a working IoT DB connection and valid `/var/ManEx/email_credentials.env` keys for the chosen sender.' },
+            { type: 'note', text: 'Alias map: `donotreply`→`(dnr,0)`, `donotreply1`→`(dnr,1)`, `donotreply2`→`(dnr,4)`, `donotreply3`→`(dnr,5)`. Any other string is used as `sender_key` with tag `0`.' },
+          ],
+        },
+        {
+          id: 'process_tool_die_preventive_maintenaince',
+          group: 'IoT',
+          title: 'Tool-Die Preventive Maintenance',
+          fn: 'process_tool_die_preventive_maintenaince',
+          on: 'ManEx',
+          status: 'new',
+          summary: 'Adds OEE machine production onto each mould’s shot count in a preventive tool-die table.',
+          overview: [
+            'An [IOT](#iot) job: for every mould in a master data model, it finds matching OEE production since the last run and adds those shots to the preventive tool-die table.',
+            'The tool-die table is created automatically if it does not exist. New moulds are inserted; existing moulds have their shot counts updated.',
+          ],
+          working: [
+            'Pass the OEE module id, the preventive-maintenance module id (for logging), the master mould table name, and the tool-die table name.',
+            'ManEx opens the IoT database connection for your tenant URL.',
+            'It ensures the tool-die table exists, reads the latest transformed id already stored, then loads new OEE rows from `tbl_oee_partitioned_<module_id_oee>`.',
+            'Matching moulds in the data model get their shot counts increased; results are written back to the tool-die table.',
+          ],
+          signature: `ManEx.process_tool_die_preventive_maintenaince(
+    module_id_oee,
+    module_id_preventive_maintainenece,
+    data_model,
+    preventive_transformed_table,
+)`,
+          params: [
+            ['module_id_oee', 'Yes', 'OEE module id. Reads from `tbl_oee_partitioned_<module_id_oee>`.'],
+            ['module_id_preventive_maintainenece', 'Yes', 'Preventive-maintenance module id (printed in the run log).'],
+            ['data_model', 'Yes', 'Master mould table name, e.g. `"data_model_37"`.'],
+            ['preventive_transformed_table', 'Yes', 'Tool-die table to create, insert into, and update. (Parameter was renamed from `prevetive_transformed_table`.)'],
+          ],
+          returns: 'Nothing you need to use. Progress and totals are written to the run log.',
+          notes: [
+            { type: 'note', text: 'The method name is spelled `process_tool_die_preventive_maintenaince` (with “maintenaince”). Type it exactly like that.' },
+            { type: 'warning', text: 'Needs a working IoT DB connection via `connection_for_iot_data_transformation` and `/var/ManEx/db_credentials.env`.' },
+          ],
+          example: {
+            problem: 'Roll today’s OEE shots into the Amber tool-die preventive table.',
+            solution: `ManEx.process_tool_die_preventive_maintenaince(
+    module_id_oee=12221,
+    module_id_preventive_maintainenece=13001,
+    data_model="data_model_37",
+    preventive_transformed_table="preventive_transformed_table",
+)`,
+          },
+        },
       ],
     },
   ],
@@ -2457,6 +2692,12 @@ ManEx_query_executor.call_runitme_data(query, rows="all")`,
           ['Monthly 5S Audit', 'Monthly', '01-11-2026', '30-10-2027'],
         ],
         reminder: { form: 'Weekly Safety Audit', days: 3, extra: [['Machine', 'CNC-04'], ['Area', 'Assembly']] },
+        summaryRows: [
+          ['Safety Walk', 'Ravi Kumar', '18-10-2026 09:12', '4', '12', '186'],
+          ['Line Checklist', 'Neha Singh', '17-10-2026 16:40', '1', '8', '94'],
+          ['5S Audit', 'Amit Shah', '15-10-2026 11:05', '0', '3', '41'],
+        ],
+        summaryHead: ['Module Name', 'Latest Submission User', 'Latest Submission Date', 'Last 7 Days', 'Last 30 Days', 'Total Till Date'],
       },
       types: {
         '1': { label: 'Type 1', caption: 'Submission details + a “Take Action” button that opens the next form.', subject: 'Machine Breakdown Report submitted' },
@@ -2465,7 +2706,9 @@ ManEx_query_executor.call_runitme_data(query, rows="all")`,
         '4': { label: 'Type 4', caption: 'Welcome mail for a new user, with the welcome video attached.', subject: 'Welcome to DF-OS' },
         '5': { label: 'Type 5', caption: 'Submission details only.', subject: 'Machine Breakdown Report submitted' },
         '6': { label: 'Type 6', caption: 'One mail per person, listing all the schedules assigned to them.', subject: 'Schedules Assigned to You' },
-        reminder: { label: 'Reminder', caption: 'One mail per upcoming schedule.', subject: 'Upcoming: Weekly Safety Audit' },
+        '7': { label: 'Type 7', caption: 'Machine offline alert table for IoT no-data jobs.', subject: 'Machine Offline Alert' },
+        '8': { label: 'Type 8', caption: 'Static summary mail with a table built from column_mapping.', subject: 'Module Submission Report – Latest Updates' },
+        reminder: { label: 'Reminder', caption: 'One mail per upcoming schedule (legacy).', subject: 'Upcoming: Weekly Safety Audit' },
       },
     },
     app: {
@@ -2706,6 +2949,22 @@ ManEx_query_executor.call_runitme_data(query, rows="all")`,
         <p class="mail-hi">Dear Sir/Ma'am,</p>
         <p><strong class="blue">${esc(s.reminder.form)}</strong> form is scheduled to start in <strong>${s.reminder.days}</strong> days.</p>
         <table class="mail-table">${s.reminder.extra.map(([q, a]) => `<tr><th>${esc(q)}</th><td>${esc(a)}</td></tr>`).join('')}</table>`),
+    '7': (s) => mailShell(`
+        <p class="mail-hi">Dear Sir/Ma'am,</p>
+        <p>The following machine(s) have sent <strong class="blue">no data</strong> for the configured interval. Please check:</p>
+        <table class="mail-table wide">
+          <tr><th>Machine</th><th>Location</th><th>Last data (IST)</th></tr>
+          <tr><td>CNC-04</td><td>Line 3</td><td>${esc(s.date)}</td></tr>
+          <tr><td>Press-02</td><td>Line 1</td><td>06-10-2026 14:05</td></tr>
+        </table>`),
+    '8': (s) => mailShell(`
+        <p class="mail-hi">Hello Team,</p>
+        <p>Please find below the module submission summary:</p>
+        <table class="mail-table wide summary-tabular">
+          <tr>${s.summaryHead.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>
+          ${s.summaryRows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}
+        </table>
+        <p>Regards,<br>DfOS Team</p>`),
   };
 
   function renderMail(type) {
