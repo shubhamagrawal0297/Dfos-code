@@ -202,11 +202,19 @@ class DataModelController extends CI_Controller
         $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
         // end
         $id = $this->input->post('id');
-        $data_model_name = $this->input->post('data_model_name');
+        //@Nilesh@19102026## - Trim each name before it is checked or saved
+        $data_model_name = $this->trimDataModelNames($this->input->post('data_model_name'));
         //@Nilesh@15102026## - Reject a data model name that contains characters outside the allowed set
         $nameMessage = $this->invalidDataModelNameMessage($data_model_name);
         if ($nameMessage !== '') {
             $this->session->set_flashdata('error', $nameMessage);
+            redirect('admin/data/model/add', 'refresh');
+            return;
+        }
+        //@Nilesh@19102026## - Two rows in one submit cannot share a name. Stop before any record is saved.
+        $duplicateMessage = $this->duplicateDataModelNameMessage($data_model_name);
+        if ($duplicateMessage !== '') {
+            $this->session->set_flashdata('error', $duplicateMessage);
             redirect('admin/data/model/add', 'refresh');
             return;
         }
@@ -238,7 +246,9 @@ class DataModelController extends CI_Controller
             }
             redirect('admin/data/model/add','refresh');
         }else{
-            redirect('/', 'refresh');
+            //@Nilesh@19102026## - No rows were posted. Stay on the data model page instead of the home screen.
+            $this->session->set_flashdata('error', 'Add at least one data model.');
+            redirect('admin/data/model/add', 'refresh');
         }
     }
 
@@ -528,6 +538,69 @@ class DataModelController extends CI_Controller
         return preg_match('/^[A-Za-z0-9][A-Za-z0-9 _-]*$/', trim($name)) === 1;
     }
 
+    //@Nilesh@19102026## - Message when one submit repeats a data model name
+    private function duplicateDataModelNameMessage($names)
+    {
+        if (!is_array($names)) {
+            return '';
+        }
+        $rowsByName = array();
+        foreach ($names as $index => $name) {
+            $key = $this->duplicateDataModelNameKey($name);
+            if ($key === '') {
+                continue;
+            }
+            if (!isset($rowsByName[$key])) {
+                $rowsByName[$key] = array();
+            }
+            $rowsByName[$key][] = $index + 1;
+        }
+        foreach ($rowsByName as $rows) {
+            $message = $this->formatDuplicateDataModelRows($rows);
+            if ($message !== '') {
+                return $message;
+            }
+        }
+        return '';
+    }
+
+    //@Nilesh@19102026## - Blank names are handled separately. Compare the rest without case differences.
+    private function duplicateDataModelNameKey($name)
+    {
+        if (!is_string($name)) {
+            return '';
+        }
+        return strtolower(trim($name));
+    }
+
+    //@Nilesh@19102026## - Rows are numbered from the top of the add form
+    private function formatDuplicateDataModelRows($rows)
+    {
+        $count = count($rows);
+        if ($count < 2) {
+            return '';
+        }
+        if ($count === 2) {
+            return 'Duplicate name in rows ' . $rows[0] . ' and ' . $rows[1] . '.';
+        }
+        $last = array_pop($rows);
+        return 'Duplicate name in rows ' . implode(', ', $rows) . ' and ' . $last . '.';
+    }
+
+    //@Nilesh@19102026## - Trim posted data model names without changing a non-list value
+    private function trimDataModelNames($names)
+    {
+        if (!is_array($names)) {
+            return $names;
+        }
+        foreach ($names as $key => $name) {
+            if (is_string($name)) {
+                $names[$key] = trim($name);
+            }
+        }
+        return $names;
+    }
+
     //@Nilesh@15102026## - Message when a data model name contains a character that is not allowed
     private function invalidDataModelNameMessage($names)
     {
@@ -538,6 +611,10 @@ class DataModelController extends CI_Controller
             $names = array($names);
         }
         foreach ($names as $name) {
+            //@Nilesh@19102026## - A name that is only spaces is blank and must not be saved
+            if (is_string($name) && trim($name) === '') {
+                return 'Data Model Name is required.';
+            }
             if (!$this->isAllowedDataModelName($name)) {
                 return 'Data model name can contain only letters, numbers, spaces, hyphens, and underscores.';
             }
@@ -663,27 +740,24 @@ class DataModelController extends CI_Controller
     // @Nilesh@03102025#- check data model already exists 
     public function check_model_exists()
     {
-        $data_model_id   = $this->input->post('data_model_id');
+        $data_model_id   = (int) $this->input->post('data_model_id');
         $column_name   = $this->input->post('column_name');
+        if (is_string($column_name)) {
+            $column_name = trim($column_name);
+        }
         //@Nilesh@15102026## - Reject a data model name that contains characters outside the allowed set
         $nameMessage = $this->invalidDataModelNameMessage($column_name);
         if ($nameMessage !== '') {
             echo json_encode(['status' => 'error', 'message' => $nameMessage]);
             return;
         }
-        if($data_model_id){
-            $exists = $this->db->where('data_model_name', $column_name)
-                        ->where('data_model_id != ',$data_model_id)
-                        ->where('deleted_at','0000-00-00 00:00:00')
-                        ->get('data_model')
-                        ->row();
-
-        }else{
-            $exists = $this->db->where('data_model_name', $column_name)
-                        ->where('deleted_at','0000-00-00 00:00:00')
-                        ->get('data_model')
-                        ->row();
+        //@Nilesh@19102026## - A blank stored name is not this name. Exclude the row being edited so it can be renamed.
+        $this->db->where('data_model_name', $column_name)
+            ->where('deleted_at', '0000-00-00 00:00:00');
+        if ($data_model_id > 0) {
+            $this->db->where('data_model_id !=', $data_model_id);
         }
+        $exists = $this->db->get('data_model')->row();
 
         
 
