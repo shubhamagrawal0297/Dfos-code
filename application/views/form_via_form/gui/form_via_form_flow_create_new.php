@@ -2560,7 +2560,7 @@
         $botModal.find('.botvalidate').text("");
         clearBotUrlStoredInfo($botModal);
         $('#createFlow').find('#bot_'+modelCnt[1]).attr('value',bot);
-        $('#createFlow').find('#botconf_'+modelCnt[1]).attr('value',botConf);
+        $('#createFlow').find('#botconf_'+modelCnt[1]).val(botConf);
         $('#createFlow').find('#botnote_'+modelCnt[1]).attr('value',botNote);
         $('#createFlow').find('#botuser_'+modelCnt[1]).attr('value',botUser);
         $('#createFlow').find('#botpass_'+modelCnt[1]).attr('value',botPass);
@@ -3008,6 +3008,39 @@
         return true;
     }
 
+    function botModalForNode(nodeId) {
+        var $modal = $('#node-' + nodeId).find('.bot_model').first();
+        if ($modal.length > 0) {
+            return $modal;
+        }
+        $modal = $('#model_bot_' + nodeId);
+        if ($modal.length > 0) {
+            return $modal;
+        }
+        return $('.bot_model').filter(function() {
+            return String($(this).attr('data-rel') || '') === String(nodeId);
+        }).first();
+    }
+
+    function syncBotConfFields() {
+        $('#createFlow').find('input[name^="bot_conf["]').each(function() {
+            var $hidden = $(this);
+            var match = ($hidden.attr('name') || '').match(/^bot_conf\[(\d+)\]$/);
+            if (!match) {
+                return;
+            }
+            var $modal = botModalForNode(match[1]);
+            if ($modal.length === 0) {
+                return;
+            }
+            var $conf = $modal.find('[name="bot_conf[]"]').first();
+            if ($conf.length === 0) {
+                return;
+            }
+            $hidden.val($conf.val());
+        });
+    }
+
     $("#createFlow").on('submit', function(e) {
         e.preventDefault(); // prevent form submission
         if (typeof flowyRestoreDockedModals === 'function') {
@@ -3030,6 +3063,7 @@
          if (typeof window.getCsrfHash === 'function') {
             $(this).find('input[name="csrf_token"]').val(window.getCsrfHash());
          }
+         syncBotConfFields();
          var formdata = $('#createFlow').serialize();
          var url = $("#createFlow").attr("action");
 
@@ -3840,13 +3874,14 @@
                         $('form#createFlow').find('#bot_'+botNodeId+', #boturl_'+botNodeId+', #botconf_'+botNodeId+', #botnote_'+botNodeId+', #botuser_'+botNodeId+', #botpass_'+botNodeId).remove();
                         $('<input>').attr({type:'hidden', name:'bot['+botNodeId+']', id:'bot_'+botNodeId, value: botNameVal}).appendTo('form#createFlow');
                         $('<input>').attr({type:'hidden', name:'bot_url['+botNodeId+']', id:'boturl_'+botNodeId, value: botUrlVal}).appendTo('form#createFlow');
-                        $('<input>').attr({type:'hidden', name:'bot_conf['+botNodeId+']', id:'botconf_'+botNodeId, value: botConfVal}).appendTo('form#createFlow');
+                        $('<input>', {type:'hidden', name:'bot_conf['+botNodeId+']', id:'botconf_'+botNodeId}).val(botConfVal).appendTo('form#createFlow');
                         $('<input>').attr({type:'hidden', name:'bot_note['+botNodeId+']', id:'botnote_'+botNodeId, value: botNoteVal}).appendTo('form#createFlow');
                         $('<input>').attr({type:'hidden', name:'bot_user['+botNodeId+']', id:'botuser_'+botNodeId, value: botUserVal}).appendTo('form#createFlow');
                         $('<input>').attr({type:'hidden', name:'bot_pass['+botNodeId+']', id:'botpass_'+botNodeId, value: botPassVal}).appendTo('form#createFlow');
 
                         var $botNode = $('#node-'+botNodeId);
-                        var $botModal = $botNode.find('.bot_model');
+                        var $botModal = $botNode.find('.bot_model').first();
+                        $botModal.attr('id', 'model_bot_' + botNodeId).attr('data-rel', botNodeId);
                         $botNode.find('[name="bot[]"]').val(botNameVal);
                         $botNode.find('[name="bot_url[]"]').val(botUrlVal);
                         $botNode.find('[name="bot_conf[]"]').val(botConfVal);

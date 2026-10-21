@@ -3180,7 +3180,11 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->where("flowdata !=", "");
         $this->db->where("fvf_main_form_name !=", "");
         $this->db->where("is_secondary", 0);
-        $this->db->where("clone_reference_id", $reference_form_id);
+        //@kiran@21102026 - SJOT - 421147 - In HRI while editing workflows in versions. Add questions to a Secondary Form shows a 404
+        if($reference_form_id != 0){
+            $this->db->where("clone_reference_id", $reference_form_id);
+        }
+        //end@kiran
         if ($array_arg['user_role'] != 2 && $array_arg['user_role'] != 7) {
             $this->db->where("workflow_approve_status !=", 8);
         }

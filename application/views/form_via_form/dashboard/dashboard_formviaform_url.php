@@ -228,6 +228,7 @@ if (!$comingSoon) {
         //end
 
         var grafanaOpenStep = 0;
+        var grafanaManualUserId = <?= json_encode((string) $login_id); ?>;
 
         function grafanaBasePath(url) {
             try {
@@ -249,7 +250,33 @@ if (!$comingSoon) {
             }
         }
 
-        function openGrafanaLoginPage(frame, target, prefix) {
+        //@bhavesh@21102026 - manual XLOT login survives refresh and Df-OS logout
+        function grafanaManualLoginKey(origin) {
+            return 'xplotManualLogin:' + grafanaManualUserId + ':' + origin;
+        }
+
+        function grafanaManualLoginSaved(origin) {
+            try {
+                return localStorage.getItem(grafanaManualLoginKey(origin)) === '1';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function rememberGrafanaManualLogin(origin) {
+            try {
+                localStorage.setItem(grafanaManualLoginKey(origin), '1');
+            } catch (e) {
+                return;
+            }
+        }
+
+        function openGrafanaLoginPage(frame, target, prefix, dashboardUrl) {
+            if (grafanaManualLoginSaved(target.origin)) {
+                frame.onload = null;
+                frame.src = dashboardUrl;
+                return;
+            }
             var step = ++grafanaOpenStep;
             var phase = 'start';
             frame.onload = function () {
@@ -258,6 +285,7 @@ if (!$comingSoon) {
                 }
                 phase = 'login';
                 frame.onload = null;
+                rememberGrafanaManualLogin(target.origin);
                 frame.src = target.origin + prefix + '/login?disableAutoLogin=true';
             };
             phase = 'logout';
@@ -268,7 +296,7 @@ if (!$comingSoon) {
             var target = new URL(dashboardUrl, window.location.href);
             var prefix = grafanaBasePath(dashboardUrl);
             if (target.hostname.toLowerCase() !== window.location.hostname.toLowerCase()) {
-                openGrafanaLoginPage(frame, target, prefix);
+                openGrafanaLoginPage(frame, target, prefix, dashboardUrl);
                 return;
             }
             var step = ++grafanaOpenStep;
