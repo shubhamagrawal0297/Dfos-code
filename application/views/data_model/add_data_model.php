@@ -48,7 +48,7 @@ $this->load->view("layout/header");
 										<!-- href="<?=site_url('admin/data/model/add');?>?id=<?=$value->data_model_id; ?>" -->
                                         <a title="Edit" class="dropdown-item editDataModelBtn" rel="<?=$value->data_model_id; ?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
                                         
-                                        <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/data/model/delete/<?=$value->data_model_id; ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                        <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/data/model/delete/<?=$value->data_model_id; ?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
 
 										<a title="Edit" class="dropdown-item" href="<?=site_url('admin/data/model/tags/add/');?><?=$value->data_model_id; ?>" ><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg?>" alt="Edit">Add Parameter</a>
 
@@ -308,5 +308,5 @@ $this->load->view("layout/header");
 	//@bhavesh-22062026 assign user for deleting data end
 	
 </script>
-
-
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

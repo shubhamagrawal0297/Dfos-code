@@ -206,10 +206,9 @@ function ajaxTableLoad(is_filter=null){
                 // class:'text-center',
                 render: function (data, type, detail, meta) {
                     var html_action = '';
-                    var deletemsg = "'Are you sure want to delete?'";
                     html_action +=  `<a class="dropdown-item editShiftBtn" rel="${detail.shift_id}" href="#" title="Edit"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
                     html_action +=  `<a class="dropdown-item editShiftHour" rel="${detail.shift_id}" href="#" title="Shift Setting"><img src="<?= site_url(); ?>assets/image_used/three-o-clock-clock.png?>" alt=""> Shift Setting </a>`;
-                    html_action +=  `<a class="dropdown-item" rel="${detail.shift_id}" href="${site_url}admin/digital-twin-new/shift-delete/${detail.shift_id}" onclick="return confirm(${deletemsg})" title="Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete"> Delete </a>`;
+                    html_action +=  `<a class="dropdown-item dt-confirm-nav" rel="${detail.shift_id}" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/shift-delete/${detail.shift_id}" title="Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete"> Delete </a>`;
 
                     return '\
 						<div class="dropdown">\
@@ -323,3 +322,5 @@ function calculatehour() {
 }
 
 </script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

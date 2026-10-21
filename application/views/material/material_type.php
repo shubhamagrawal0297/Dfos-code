@@ -256,7 +256,8 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                         </a>
                                         <div class="dropdown-menu dropdown-menu-right">
                                             <a class="dropdown-item" href="<?= site_url(); ?>admin/material/type?materialtype_id=<?= $value->materialtype_id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                            <a class="dropdown-item" href="<?= site_url(); ?>admin/material/type/delete/<?= $value->materialtype_id; ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                            <?php //@Nilesh@16102026##-Material type delete uses the same confirm popup as workflow delete ?>
+                                            <a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="<?= site_url(); ?>admin/material/type/delete/<?= $value->materialtype_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                             <a class="dropdown-item mapMaterial" rel="<?= $value->materialtype_id; ?>" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit"> Module Map </a>
                                         </div>
                                     </div>
@@ -492,3 +493,5 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
     });
 </script>
 <!-- end -->
+<?php //@Nilesh@16102026##-Load the shared confirm popup for material type delete ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

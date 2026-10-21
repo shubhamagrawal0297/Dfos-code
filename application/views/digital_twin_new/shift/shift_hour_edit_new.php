@@ -372,13 +372,14 @@
     $("#sample_21").on('click','.remove_kpi',function(){
         var id = $(this).attr("data-id");
         if(typeof id !='undefined' && id != ''){
-            var confirm_action = confirm("Are you sure to delete!");
-            if (confirm_action == true) {
-                $(this).parent().parent().remove();
+            var $row = $(this);
+            showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+                if (!result.isConfirmed) {
+                    return;
+                }
+                $row.parent().parent().remove();
                 delete_hour(id);
-            }else{
-                return false;
-            }
+            });
         }else{
             $(this).parent().parent().remove();
         }
@@ -636,3 +637,5 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
     });
 </script>
  <!-- end -->
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

@@ -428,23 +428,12 @@ if ($columnJsonText === false) {
 	$("#sample_2").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
 		if (typeof id != 'undefined' && id != '') {
-			//Sweet alert dialog
-			Swal.fire({
-				title: "Are you sure to delete?",
-				text: "You won't be able to revert this!",
-				type: "warning",
-				showCancelButton: true,
-				confirmButtonColor: "#DD6B55",
-				confirmButtonText: "Yes, delete it!",
-				cancelButtonText: "No, cancel!",
-				closeOnConfirm: false,
-				closeOnCancel: false
-			}).then((result) => {
+			var dtConfirmTarget = $(this);
+			//@Nilesh@16102026##-Data model tag delete uses the shared Digital Twin confirm popup
+			showDtConfirmSwal('Delete', "Are you sure to delete? You won't be able to revert this!", 'Yes, delete it!').then(function(result) {
 				if (result.isConfirmed) {
-					$(this).parent().parent().remove();
+					dtConfirmTarget.parent().parent().remove();
 					delete_mould(id);
-				} else {
-					return false;
 				}
 			});
 
@@ -736,19 +725,14 @@ if ($columnJsonText === false) {
 	//@bhavesh-02032026 assign user for editing data end
 
 	function showSweetAlertForEdit(url) {
-		Swal.fire({
-			title: 'Are you sure?',
-			text: "Data could be lost if you change data type",
-			//icon: 'warning',
-			showCancelButton: true,
-			confirmButtonText: 'Yes, edit it!',
-			cancelButtonText: 'No, cancel!',
-			allowOutsideClick: false, // This prevents closing the modal on outside click
-		}).then((result) => {
+		//@Nilesh@16102026##-Data model tag edit uses the shared Digital Twin confirm popup
+		showDtConfirmSwal('Edit', 'Data could be lost if you change data type', 'Yes, edit it!').then(function(result) {
 			if (result.isConfirmed) {
 				window.location.href = url;
 			}
 		});
 	}
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 

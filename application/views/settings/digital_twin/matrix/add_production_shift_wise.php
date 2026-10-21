@@ -300,7 +300,7 @@ $this->load->view("layout/header");
 											<?php endif; ?>
 											<?php if($user_role == 2 || $user_role == 8 || $user_role == 5 || $user_role == 7) : ?>
 												<?php if($row->extend_status == 0 && count($plan_status) > 0 && $row->planned_status == 'Planned') : ?>
-													<a class="dropdown-item" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+													<a class="dropdown-item" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
 													<!-- <a class="btn action_btn" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteIcon" title="Delete"></a> -->
 												<?php endif; ?>
 											<?php endif; ?>
@@ -308,7 +308,7 @@ $this->load->view("layout/header");
 											<?php if($row->planned_status == 'Stopped' && $row->production_status != 1) : ?>
 												<a class="dropdown-item plan_stopped" title="<?=$row->remark ?? '';?>" id="show-remark" rel_time="<?=date('d-m-Y H:i:s',strtotime($row->updated_at));?>" rel="<?=$row->remark ?? '';?>" ><img src="<?= site_url(); ?>assets/image_used/view.svg?>"> View Remark </a>
 
-												<a class="dropdown-item" href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$location_id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+												<a class="dropdown-item" href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$location_id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
 												<!-- <a href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$location_id;?>" title="Delete Plan" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteIcon control_icons" /></a> -->
 											<?php endif; ?>
 											<!-- end -->
@@ -786,13 +786,13 @@ $this->load->view("layout/header");
     	var id = $(this).attr("data-id");
     	var divRow = "#rowId_"+deleteId;
         if(typeof id !='undefined' && id != ''){
-        	var confirm_action = confirm("Are you sure to delete!");
-	        if (confirm_action == true) {
+        	//@Nilesh@16102026##-Delete confirm uses the shared Digital Twin popup
+showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+    if (result.isConfirmed) {
 				$(divRow).remove();
-				return true;
-	        }else{
-	        	return false;
-	        }
+	        
+    }
+});
         }else{
         	$(divRow).remove();
         }
@@ -1155,3 +1155,5 @@ $this->load->view("layout/header");
 
 
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

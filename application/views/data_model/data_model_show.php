@@ -651,13 +651,14 @@ if ($columnRulesJson === false) {
         var $row = $(this).closest('tr');
         
         if(typeof id !='undefined' && id != '' && id != '0'){
-            var confirm_action = confirm("Are you sure to delete!");
-            if (confirm_action == true) {
+            //@Nilesh@16102026##-Delete confirm uses the shared Digital Twin popup
+showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+    if (result.isConfirmed) {
                 $row.remove();
                 DataDelete(id); // Call AJAX delete
-            } else {
-                return false;
-            }
+            
+    }
+});
         } else {
             // If ID is 0 or undefined, it's a new row that hasn't been saved. Just remove it.
             $row.remove();
@@ -715,5 +716,5 @@ if ($columnRulesJson === false) {
         });
     });
 </script>
-
-
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

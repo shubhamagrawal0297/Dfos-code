@@ -771,9 +771,7 @@ function ajaxTableLoad(is_filter=null){
                 class: 'text-center',
                 render: function (data, type, detail, meta) {
                     var html_action = '';
-                    var deletemsg = "'Are you sure want to delete?'";
-                    
-                    html_action += `<a class="dropdown-item" href="${site_url}admin/subuser/delete/${detail.id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete" style="width: 17px; height: 17px; margin-right: 8px;">Delete</a>`;
+                    html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/subuser/delete/${detail.id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete" style="width: 17px; height: 17px; margin-right: 8px;">Delete</a>`;
                     
                     return `
                         <div class="dropdown">
@@ -877,3 +875,5 @@ function addEditSubUser(user_id=null){
 }
 
 </script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
