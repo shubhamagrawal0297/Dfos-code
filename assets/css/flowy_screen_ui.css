@@ -997,6 +997,48 @@ body.flowy-panel-open .flowy-workspace {
     float: none !important;
 }
 
+#flowy-right-panel .sa_model .modal-header {
+    display: none;
+}
+
+#flowy-right-panel .sa_model .seq_approver_modal_body > .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    column-gap: 8px;
+    align-items: start;
+    margin-bottom: 14px;
+}
+
+#flowy-right-panel .sa_model .seq_approver_modal_body > .row > .col-md-11 {
+    flex: none !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+#flowy-right-panel .sa_model .seq_approver_modal_body .form-group {
+    margin-bottom: 0;
+}
+
+#flowy-right-panel .sa_model .select_seq_approver:empty {
+    display: none;
+    margin: 0;
+    padding: 0;
+}
+
+#flowy-right-panel .sa_model .seq_approval_btn {
+    display: block;
+    width: 36px;
+    height: 36px;
+    margin: 21px 0 0;
+    padding: 0;
+    background-position: center;
+    background-size: 32px 32px;
+    cursor: pointer;
+}
+
 #flowy-right-panel .row:has(.filter_user) {
     flex-wrap: wrap;
     align-items: flex-end;
