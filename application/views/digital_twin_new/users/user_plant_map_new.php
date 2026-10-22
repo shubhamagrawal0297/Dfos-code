@@ -223,13 +223,14 @@
             return false;
         }
         if (typeof id != 'undefined' && id != '' && typeof plant_id != 'undefined' && plant_id != '') {
-            var confirm_action = confirm("Are you sure to delete!");
-            if (confirm_action == true) {
-                $(this).parent().parent().remove();
+            var $row = $(this);
+            showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+                if (!result.isConfirmed) {
+                    return;
+                }
+                $row.parent().parent().remove();
                 delete_kpi(id, plant_id);
-            } else {
-                return false;
-            }
+            });
         } else {
             $(this).parent().parent().remove();
         }
@@ -443,3 +444,5 @@
         $select.trigger('change');
     });
 </script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

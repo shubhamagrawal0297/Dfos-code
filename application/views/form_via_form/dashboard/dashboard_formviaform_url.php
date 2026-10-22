@@ -271,25 +271,114 @@ if (!$comingSoon) {
             }
         }
 
-        function openGrafanaLoginPage(frame, target, prefix, dashboardUrl) {
-            if (grafanaManualLoginSaved(target.origin)) {
-                frame.onload = null;
+        //@bhavesh@21102026 - after an iframe logout, return to the module dashboard instead of Grafana home
+        function grafanaFramePath(frame) {
+            try {
+                var location = frame.contentWindow.location;
+                return location.pathname + location.search;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function grafanaPathOnly(path) {
+            var pathOnly = path.split('?')[0];
+            if (pathOnly.length > 1 && pathOnly.charAt(pathOnly.length - 1) === '/') {
+                return pathOnly.slice(0, -1);
+            }
+            return pathOnly;
+        }
+
+        function grafanaFrameIsManualLogin(path) {
+            return grafanaPathOnly(path).slice(-6) === '/login';
+        }
+
+        function grafanaFrameIsHome(path, prefix) {
+            var pathOnly = grafanaPathOnly(path);
+            var root = prefix || '';
+            return pathOnly === '/' || pathOnly === root;
+        }
+
+        function grafanaFramePointsAtDashboard(path, dashboardUrl) {
+            var dashboardPath = grafanaPathOnly(new URL(dashboardUrl, window.location.href).pathname);
+            return grafanaPathOnly(path) === dashboardPath;
+        }
+
+        function followGrafanaReturnPath(frame, prefix, dashboardUrl, step, state) {
+            if (step !== grafanaOpenStep) {
+                return;
+            }
+            var path = grafanaFramePath(frame);
+            if (path === '') {
+                return;
+            }
+            if (grafanaFramePointsAtDashboard(path, dashboardUrl)) {
+                state.loginPushed = false;
+                state.homePushed = false;
+                return;
+            }
+            if (grafanaFrameIsHome(path, prefix)) {
+                if (state.homePushed) {
+                    return;
+                }
+                state.homePushed = true;
                 frame.src = dashboardUrl;
                 return;
             }
+            if (!grafanaFrameIsManualLogin(path) || state.loginPushed) {
+                return;
+            }
+            state.loginPushed = true;
+            frame.src = dashboardUrl;
+        }
+
+        function onGrafanaManualFrameLoad(state, frame, step) {
+            if (step !== grafanaOpenStep) {
+                return;
+            }
+            if (grafanaFramePath(frame) !== '') {
+                followGrafanaReturnPath(frame, state.prefix, state.dashboardUrl, step, state);
+                return;
+            }
+            if (state.phase === 'boot') {
+                state.phase = 'ready';
+                return;
+            }
+            state.phase = 'boot';
+            frame.src = state.dashboardUrl;
+        }
+
+        function watchGrafanaManualSession(frame, prefix, dashboardUrl, step) {
+            var state = {
+                phase: 'boot',
+                prefix: prefix,
+                dashboardUrl: dashboardUrl,
+                loginPushed: false,
+                homePushed: false
+            };
+            frame.onload = function () {
+                onGrafanaManualFrameLoad(state, frame, step);
+            };
+            frame.src = dashboardUrl;
+        }
+
+        function openGrafanaLoginPage(frame, target, prefix, dashboardUrl) {
             var step = ++grafanaOpenStep;
+            if (grafanaManualLoginSaved(target.origin)) {
+                watchGrafanaManualSession(frame, prefix, dashboardUrl, step);
+                return;
+            }
             var phase = 'start';
             frame.onload = function () {
                 if (step !== grafanaOpenStep || phase !== 'logout') {
                     return;
                 }
                 phase = 'login';
-                frame.onload = null;
                 rememberGrafanaManualLogin(target.origin);
-                frame.src = target.origin + prefix + '/login?disableAutoLogin=true';
+                watchGrafanaManualSession(frame, prefix, dashboardUrl, step);
             };
             phase = 'logout';
-            frame.src = target.origin + prefix + '/logout';
+            frame.src = target.origin + (prefix || '') + '/logout';
         }
 
         function openGrafanaAsCurrentUser(frame, dashboardUrl) {
@@ -314,7 +403,10 @@ if (!$comingSoon) {
                     return;
                 }
                 phase = 'oauth';
-                frame.onload = null;
+                var returnState = { loginPushed: false, homePushed: false };
+                frame.onload = function () {
+                    followGrafanaReturnPath(frame, prefix, dashboardUrl, step, returnState);
+                };
                 frame.src = target.origin + prefix + '/login/generic_oauth';
             };
             phase = 'logout';

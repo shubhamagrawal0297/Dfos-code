@@ -139,40 +139,44 @@
         var location_id = $(this).attr("rel");
         var table_type = $(this).attr("data-rel");
         status = status == true ? 'Active' : 'InActive';
-        if(confirm("Are you sure want to "+status+"?")){
-            $.ajax({
-                type: 'get',
-                url: site_url+'admin/digital_twin_new/DigitalTwinNewMachineController/tableActivationConfig',
-                data:{status:status,machine_id:location_id,table_type:table_type},   
-                success:function(data){
-                }
-            });
-        }else{
-            if(status == true){
-                $(this).bootstrapToggle('on')
-                // $(this).prop( "checked", false ).change();
-            }else{
-                $(this).bootstrapToggle('off')
-                // $(this).prop( "checked", true ).change();
+        var $toggle = $(this);
+        showDtConfirmSwal('Status', 'Are you sure want to ' + status + '?').then(function(result) {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: 'get',
+                    url: site_url+'admin/digital_twin_new/DigitalTwinNewMachineController/tableActivationConfig',
+                    data:{status:status,machine_id:location_id,table_type:table_type},
+                    success:function(data){
+                    }
+                });
+                return;
             }
-        }
+            if(status == true){
+                $toggle.bootstrapToggle('on')
+            }else{
+                $toggle.bootstrapToggle('off')
+            }
+        });
         
     });
     $('#sample_2').on('click', '.drop_btn', function() {
         var location_id = $(this).attr("rel");
         var table_type = $(this).attr("data-rel");
         var status =  'InActive';
-        if(confirm("Are you sure want to "+status+"?")){
+        showDtConfirmSwal('Status', 'Are you sure want to ' + status + '?').then(function(result) {
+            if (!result.isConfirmed) {
+                return;
+            }
             $.ajax({
                 type: 'get',
                 url: site_url+'admin/digital_twin_new/DigitalTwinNewMachineController/tableActivationConfig',
-                data:{status:status,machine_id:location_id,table_type:table_type},   
+                data:{status:status,machine_id:location_id,table_type:table_type},
                 success:function(data){
                     // $(this).remove();
                     $("#tdid_"+table_type).html('<span>Deleted</span>');
                 }
             });
-        }
+        });
     });
     $("#sample_2").on("click", ".btn-export", function(){
         var location_id = $(this).attr("rel");
@@ -251,3 +255,5 @@
         newfile.value = newfile.defaultValue;
     });
 </script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

@@ -219,9 +219,7 @@ function ajaxTableLoad(is_filter=null){
                     }
 
                     if(user_role != 5){
-                        var deletemsg = "'Are you sure want to delete?'";
-
-                        html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/line-delete/${detail.line_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
+                        html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/line-delete/${detail.line_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
                     }
                     return '\
 						<div class="dropdown">\
@@ -286,3 +284,5 @@ $(document).on("click", ".resourceOperatorBtn", function() {
     });
 
 </script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

@@ -55,14 +55,15 @@
 	$("#sample_2").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(this).parent().parent().remove();
-				syncDataModelEmptyRows();
-				delete_mould(id);
-			} else {
-				return false;
-			}
+			var dtConfirmTarget = $(this);
+			//@Nilesh@16102026##-Delete confirm uses the shared Digital Twin popup
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (result.isConfirmed) {
+					dtConfirmTarget.parent().parent().remove();
+					syncDataModelEmptyRows();
+					delete_mould(id);
+				}
+			});
 		} else {
 			$(this).parent().parent().remove();
 			syncDataModelEmptyRows();
@@ -341,3 +342,5 @@
 		});
 	});
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

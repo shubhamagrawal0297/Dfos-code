@@ -290,13 +290,15 @@ $this->load->view("layout/header");
     $(document).on('click','.unitkpideleterow',function(){
         var id = $(this).attr("data-id");
         if(typeof id !='undefined' && id != ''){
-            var confirm_action = confirm("Are you sure to delete!");
-            if (confirm_action == true) {
-                $(this).parent().parent().remove();
+            var dtConfirmTarget = $(this);
+//@Nilesh@16102026##-Delete confirm uses the shared Digital Twin popup
+showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+    if (result.isConfirmed) {
+                dtConfirmTarget.parent().parent().remove();
                 // deletebooleanKPI(id);
-            }else{
-                return false;
-            }
+            
+    }
+});
         }else{
             $(this).parent().parent().remove();
         }
@@ -314,13 +316,13 @@ $this->load->view("layout/header");
     	var id = $(this).attr("data-id");
     	var divRow = "#rowId_"+deleteId;
         if(typeof id !='undefined' && id != ''){
-        	var confirm_action = confirm("Are you sure to delete!");
-	        if (confirm_action == true) {
+        	//@Nilesh@16102026##-Delete confirm uses the shared Digital Twin popup
+showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+    if (result.isConfirmed) {
 				$(divRow).remove();
-				return true;
-	        }else{
-	        	return false;
-	        }
+	        
+    }
+});
         }else{
         	$(divRow).remove();
         }
@@ -340,17 +342,8 @@ $this->load->view("layout/header");
 		//status = thisStatus.checked == true ? 'Enable' : 'Disable';
 		var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
-		// SweetAlert confirmation dialog
-		Swal.fire({
-			title: 'Are you sure?',
-			text: "Do you really want to change the model status?",
-			icon: 'warning',
-			showCancelButton: true,
-			confirmButtonColor: '#3085d6',
-			cancelButtonColor: '#d33',
-			cancelButtonText: 'Cancel',
-			confirmButtonText: 'Yes',
-		}).then((result) => {
+		//@Nilesh@16102026##-Model status confirm uses the shared Digital Twin popup
+		showDtConfirmSwal('Status', 'Do you really want to change the model status?', 'Yes').then(function(result) {
 			if (result.isConfirmed) {
 				// User confirmed the change, proceed with the status update
 				$.ajax({
@@ -362,19 +355,13 @@ $this->load->view("layout/header");
 						'csrf_token': csrf_token
 					},
 					success: function(data) {
-						Swal.fire(
-							'Updated!',
-							'Model status has been updated successfully.',
-							'success'
-						);
+						//@Nilesh@21102026##-Model status success uses the shared Digital Twin popup
+						showDtResultSwal('Status', 'Updated!', 'Model status has been updated successfully.');
 					},
 					error: function(xhr, status, error) {
 						$this.prop('checked', !status_state);
-						Swal.fire(
-							'Error!',
-							'An error occurred while updating model statuts.',
-							'error'
-						);
+						//@Nilesh@21102026##-Model status error uses the shared Digital Twin popup
+						showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating model statuts.');
 					}
 				});
 			} else {
@@ -388,3 +375,5 @@ $this->load->view("layout/header");
 
 
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

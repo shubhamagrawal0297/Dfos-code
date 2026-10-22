@@ -311,13 +311,14 @@
     $(document).on('click','.removeCloneRow',function(){
         var id = $(this).attr("data-id");
         if(typeof id !='undefined'){
-            var confirm_action = confirm("Are you sure to delete!");
-            if (confirm_action == true) {
-                $(this).parent().parent().remove();
+            var $row = $(this);
+            showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+                if (!result.isConfirmed) {
+                    return;
+                }
+                $row.parent().parent().remove();
                 removeCloneRowFromDatabase(id);
-            }else{
-                return false;
-            }
+            });
         }else{
             $(this).parent().parent().remove();
         }
@@ -334,3 +335,5 @@
         });
     }
 </script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

@@ -116,7 +116,7 @@
 						</td>
 						<td>
 							<a href="<?=site_url();?>admin/sublocation/list/<?=$location_id;?>?sublocation_id=<?=$value->sublocation_id;?>"><i class="flaticon-edit-1 editIcon"></i></a>
-							<a href="<?=site_url();?>admin/sublocation/delete/<?=$value->sublocation_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+							<a href="<?=site_url();?>admin/sublocation/delete/<?=$value->sublocation_id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><i class="fa fa-trash-o deleteIcon"></i></a>
 						</td>
 					</tr>
 					<?php
@@ -133,3 +133,5 @@
 <?php $this->load->view("layout/footer");?>
 
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/datatables/base/html-table.js" type="text/javascript"></script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

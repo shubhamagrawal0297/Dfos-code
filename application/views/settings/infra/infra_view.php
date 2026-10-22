@@ -641,8 +641,11 @@
         }
     });
     function functionDelete(type = "",id = ""){
-
-        if(confirm("Are you sure want to delete?")){
+        //@Nilesh@16102026##-Setup Infra delete uses the shared Digital Twin confirm popup
+        showDtConfirmSwal('Delete', 'Are you sure want to delete?', 'Yes, Delete').then(function(result) {
+            if (!result.isConfirmed) {
+                return;
+            }
             if(type=="department"){
                 window.location.href = site_url+"admin/department/delete/"+id;
             }else if(type == "site"){
@@ -651,10 +654,9 @@
                 window.location.href = site_url+"admin/plant/delete/"+id;
             }else if(type == "line"){
                 window.location.href = site_url+"admin/line/delete/"+id;
-            }else{
-
             }
-        }
-
+        });
     }
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

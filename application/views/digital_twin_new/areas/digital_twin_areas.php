@@ -198,8 +198,7 @@ function ajaxTableLoad(is_filter=null){
                     html_action += `<a class="dropdown-item mapArea" rel="${detail.area_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Machine Map" style="width: 17px; height: 17px;"> Map </a>`;
                     
                     if(user_role != 5){
-                        var deletemsg = "'Are you sure want to delete?'";
-                        html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/area-delete/${detail.area_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
+                        html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/area-delete/${detail.area_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
                     }
 
 
@@ -251,3 +250,5 @@ $(document).on("click", ".mapApprover", function(){
 });
 
 </script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

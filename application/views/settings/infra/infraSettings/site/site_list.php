@@ -88,7 +88,7 @@
                     <tr>
                         <td>
                             <a class="btn action_btn" href="<?=site_url();?>admin/site/list?site_id=<?=$value->site_id;?>"><i class="flaticon-edit-1 editIcon"></i></a>
-                            <a class="btn action_btn" href="<?=site_url();?>admin/site/delete/<?=$value->site_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                            <a class="btn action_btn" href="<?=site_url();?>admin/site/delete/<?=$value->site_id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><i class="fa fa-trash-o deleteIcon"></i></a>
                         </td>
                         <td><?=$value->site_name;?></td>
                     </tr>
@@ -137,3 +137,5 @@
         });
     });
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

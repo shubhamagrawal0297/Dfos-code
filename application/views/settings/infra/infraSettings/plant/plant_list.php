@@ -132,7 +132,7 @@ $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
                         <td>
                             <?php $update_site_id = isset($plant_list_menu) ? "" : $value->site_id; ?>
                             <a class="btn action_btn" href="<?=site_url();?>admin/plant/list/<?=$update_site_id;?>?plant_id=<?=$value->plant_id;?>"><i class="flaticon-edit-1 editIcon"></i></a>
-                            <a class="btn action_btn" href="<?=site_url();?>admin/plant/delete/<?=$value->plant_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                            <a class="btn action_btn" href="<?=site_url();?>admin/plant/delete/<?=$value->plant_id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><i class="fa fa-trash-o deleteIcon"></i></a>
                         </td>
                         <td><?=$value->plant_name;?></td>
                         <?php if(isset($plant_list_menu) && $plant_list_menu !='')
@@ -205,3 +205,5 @@ $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
         placeholder:"Select Site"
     }); 
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

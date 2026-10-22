@@ -175,7 +175,7 @@
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
                                     <a class="dropdown-item" href="<?=site_url();?>admin/subresource/list/<?=$value->resource_id;?>?id=<?=$value->subresource_id;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                    <a class="dropdown-item" href="<?=site_url();?>admin/subresource/delete/<?=$value->subresource_id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                    <a class="dropdown-item" href="<?=site_url();?>admin/subresource/delete/<?=$value->subresource_id;?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                 </div>
                             </div>
                         </td>
@@ -216,3 +216,5 @@
         });
     });
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
