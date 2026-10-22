@@ -728,6 +728,7 @@ class ManageFvfCombined extends REST_Controller {
         sec.assigned_tag_id as section_tag_id,
         sec.universal_tag_id as universal_tag_section,
         opt.fvf_main_op_quest_answer,
+        opt.fvf_main_op_quest_answer_remark,
         opt.ans_opt_question_id,
         opt.opt_question_id,
         opt.opt_question_name,
