@@ -10,7 +10,7 @@
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/all.min.js"></script>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/drawflow.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/beautiful.css" />
-<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20261021d" />
+<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20261022b" />
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/micromodal.min.js"></script>
 
@@ -4408,12 +4408,12 @@ $(document).on('keypress', '[name="user_group[]"], [name="main_form_name[]"], [n
         });
 
         //@mitesh@26082025#FlowyUserNodeFilter
-        $(".filter_user").click(function() {
+        $(document).on('click', '.filter_user', function() {
             var dataId = $(this).attr("data-id");
             var $userModel = $("#model_user_" + dataId);
             var $selectedUserId = $userModel.find('#selected_user_id');
-            var selectedDepartments = $userModel.find('#user_department').val();
-            var selectedDesignations = $userModel.find('#user_designation').val();
+            var selectedDepartments = $userModel.find('#user_department').val() || [];
+            var selectedDesignations = $userModel.find('#user_designation').val() || [];
 
             var validSelected = [];
 
@@ -4441,6 +4441,21 @@ $(document).on('keypress', '[name="user_group[]"], [name="main_form_name[]"], [n
             $selectedUserId.select2('destroy').select2({
                 placeholder: "Select User"
             });
+
+            var $popup = $userModel.find('.modal-content');
+            var $loading = $popup.children('.flowy-user-filter-loading');
+            if ($loading.length === 0) {
+                $loading = $('<div class="flowy-user-filter-loading" role="status" aria-label="Loading"><span></span></div>');
+                $popup.append($loading);
+            }
+            var hideTimer = $loading.data('hideTimer');
+            if (hideTimer) {
+                window.clearTimeout(hideTimer);
+            }
+            $loading.addClass('is-visible');
+            $loading.data('hideTimer', window.setTimeout(function() {
+                $loading.removeClass('is-visible');
+            }, 200));
         });
 
         captureFlowBuilderSnapshot();
