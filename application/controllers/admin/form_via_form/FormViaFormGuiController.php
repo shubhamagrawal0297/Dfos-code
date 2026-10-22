@@ -590,20 +590,10 @@ class FormViaFormGuiController extends CI_Controller
             // }
 
             //@kiran@19022025 - BUG - On editing and removing users for existing forms in user node, after committing the form it does not updates the users in user node.
-            $this->db->select('fvf_main_form_id');
-            $this->db->from('form_via_form_main_forms');
-            $this->db->where('fvf_main_form_name', $fvf_main_form_name);
-            $this->db->where('company_id', $this->company_id);
-            $this->db->where('module_id', $module_id_new);
-            $this->db->where('deleted_at', '0000-00-00 00:00:00');
-            $this->db->where('(linked_main_form IS NULL or linked_main_form = 0)');
-            if($_REQUEST['fvf_main_form_id']){
-                $this->db->where("fvf_main_form_id !=",$_REQUEST['fvf_main_form_id']);
-            }
-            $this->db->limit(1);
-            $alreadyNameExists = $this->db->get();
-            if($alreadyNameExists->num_rows() > 0){
-                echo "save_error_alreadyname";exit;
+            $excludeFormId = isset($_REQUEST['fvf_main_form_id']) ? $_REQUEST['fvf_main_form_id'] : '';
+            if ($this->mainFormNameExistsInModule($fvf_main_form_name, $excludeFormId)) {
+                echo "save_error_alreadyname";
+                exit;
             }
             //end@kiran
 
@@ -2801,6 +2791,35 @@ class FormViaFormGuiController extends CI_Controller
             WHERE fvf_main_form_id =" . $secFormId);
     }
     //end@mitesh@25052026#FlowyChanges
+
+    public function checkDiceMainFormName()
+    {
+        $this->UrlAccessModel->validateModuleAccess();
+        $formName = trim(str_replace(array("'", '"'), ' ', (string) $this->input->post('form_name')));
+        $excludeFormId = $this->input->post('fvf_main_form_id');
+        if ($formName !== '' && $this->mainFormNameExistsInModule($formName, $excludeFormId)) {
+            echo 'save_error_alreadyname';
+            exit;
+        }
+        echo 'ok';
+        exit;
+    }
+
+    private function mainFormNameExistsInModule($formName, $excludeFormId)
+    {
+        $this->db->select('fvf_main_form_id');
+        $this->db->from('form_via_form_main_forms');
+        $this->db->where('fvf_main_form_name', $formName);
+        $this->db->where('company_id', $this->company_id);
+        $this->db->where('module_id', $this->module_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('(linked_main_form IS NULL or linked_main_form = 0)');
+        if ($excludeFormId) {
+            $this->db->where('fvf_main_form_id !=', $excludeFormId);
+        }
+        $this->db->limit(1);
+        return $this->db->get()->num_rows() > 0;
+    }
 
     private function echoFlowyCommitError($message)
     {

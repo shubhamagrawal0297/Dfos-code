@@ -361,8 +361,27 @@
         });
     }
 
+    function restoreUnsavedDiceName($modal) {
+        if (!$modal.hasClass('checksheet_model')) {
+            return;
+        }
+        var nodeId = $modal.attr('data-rel') || '';
+        if (nodeId === '') {
+            return;
+        }
+        var hidden = document.getElementById('main_form_name_' + nodeId);
+        var saved = hidden ? String(hidden.value || '').replace(/^\s+|\s+$/g, '') : '';
+        var $input = $modal.find('[name="main_form_name[]"]');
+        if (!$input.length) {
+            return;
+        }
+        $input.val(saved).attr('value', saved);
+        $modal.find('[id="codenwdatanw"]').css('display', 'none').text('Please enter form name');
+    }
+
     function restoreModal($modal) {
         if (!$modal || !$modal.length) return;
+        restoreUnsavedDiceName($modal);
         fitModalContent($modal, true);
         var $home = $modal.data('flowy-home');
         if ($home && $home.length) {

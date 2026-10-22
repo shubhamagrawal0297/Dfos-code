@@ -1711,7 +1711,7 @@
 
 <!-- <script src="<?=site_url();?>assets/flowy-master/demo/flowy.min.js"></script> -->
 <?php $this->load->view("form_via_form/gui/form_via_form_flow_js_new",array("module_flow"=>$module_flow,'user_list'=>$user_list,'edit_sub_form'=>$edit_sub_form,'edit_data'=>$edit_data,'fvf_main_form_id'=>$fvf_main_form_id ? $fvf_main_form_id: '')); ?>
-<script src="<?=site_url();?>assets/js/flowy_screen_ui.js?v=20260819e"></script>
+<script src="<?=site_url();?>assets/js/flowy_screen_ui.js?v=20261022f"></script>
 
 
 <script type="text/javascript">
@@ -2077,64 +2077,63 @@
         }
     });
 
-    $(document).on('click', '.addChecksheet', function(){
-
-        var modelCnt = $(this).parents('.checksheet_model').attr('data-rel');
-        // alert(modelCnt);
-        var $formName = $(this).parents('.checksheet_model').find('[name="main_form_name[]"]');
-        var checksheet_name = $.trim($formName.val());
-        $formName.val(checksheet_name);
-        
-        var x = document.getElementById("codenwdatanw");
-        //var reg = /^[0-9a-zA-Z]+$/;
-        if (checksheet_name === '') {
-           x.style.display = "block";
-           return false;
+    function diceNameError($modal) {
+        var $error = $modal.find('[id="codenwdatanw"]');
+        if ($error.length === 0) {
+            $error = $('<p id="codenwdatanw" style="color:red;display:none;">Please enter form name</p>');
+            $modal.find('[name="main_form_name[]"]').first().after($error);
         }
-        x.style.display = "none"; 
-        $('#createFlow').find('#main_form_name_'+modelCnt).attr('value',checksheet_name);
-        $(this).parents('.checksheet_model').find('[name="main_form_name[]"]').attr('data-value',checksheet_name);
+        return $error;
+    }
 
-        var is_sequence_wise_audit = $(this).parents('.checksheet_model').find('[name="is_sequence_wise_audit[]"]').val();
-        if ($(this).parents('.checksheet_model').find('[name="is_sequence_wise_audit[]"]').is(":checked")){
+    function applyDiceChecksheetSave($button) {
+        var $modal = $button.parents('.checksheet_model');
+        var modelCnt = $modal.attr('data-rel');
+        var $formName = $modal.find('[name="main_form_name[]"]');
+        var checksheet_name = $.trim($formName.val());
+        $('#createFlow').find('#main_form_name_'+modelCnt).attr('value',checksheet_name).val(checksheet_name);
+        $formName.attr('data-value',checksheet_name);
+
+        var is_sequence_wise_audit = $modal.find('[name="is_sequence_wise_audit[]"]').val();
+        if ($modal.find('[name="is_sequence_wise_audit[]"]').is(":checked")){
             $('#createFlow').find('#is_sequence_wise_audit_'+modelCnt).attr('value','1');
-            $(this).parents('.checksheet_model').find('[name="is_sequence_wise_audit[]"]').attr('data-value',1);
+            $modal.find('[name="is_sequence_wise_audit[]"]').attr('data-value',1);
         }else{
             $('#createFlow').find('#is_sequence_wise_audit_'+modelCnt).attr('value','0');
-            $(this).parents('.checksheet_model').find('[name="is_sequence_wise_audit[]"]').attr('data-value',0);
+            $modal.find('[name="is_sequence_wise_audit[]"]').attr('data-value',0);
         }
 
-        var control_number = $(this).parents('.checksheet_model').find('[name="control_number"]').val();
+        var control_number = $modal.find('[name="control_number"]').val();
         $('#createFlow').find('#control_number1').attr('value',control_number);
-        var is_signature = $(this).parents('.checksheet_model').find('[name="is_signature"]').val();
-        if ($(this).parents('.checksheet_model').find('[name="is_signature"]').is(":checked")){
+        var is_signature = $modal.find('[name="is_signature"]').val();
+        if ($modal.find('[name="is_signature"]').is(":checked")){
             $('#createFlow').find('#is_signature1').attr('value','1');
         }else{
             $('#createFlow').find('#is_signature1').attr('value','0');
         }
 
-        var is_section_wise_audit = $(this).parents('.checksheet_model').find('[name="is_section_wise_audit"]').val();
-        if ($(this).parents('.checksheet_model').find('[name="is_section_wise_audit"]').is(":checked")){
+        var is_section_wise_audit = $modal.find('[name="is_section_wise_audit"]').val();
+        if ($modal.find('[name="is_section_wise_audit"]').is(":checked")){
           $('#createFlow').find('#is_section_wise_audit1').attr('value','1');
         }else{
           $('#createFlow').find('#is_section_wise_audit1').attr('value','0');
         }
 
-        var is_ncclose_mandatory = $(this).parents('.checksheet_model').find('[name="is_ncclose_mandatory"]').val();
-        if ($(this).parents('.checksheet_model').find('[name="is_ncclose_mandatory"]').is(":checked")){
+        var is_ncclose_mandatory = $modal.find('[name="is_ncclose_mandatory"]').val();
+        if ($modal.find('[name="is_ncclose_mandatory"]').is(":checked")){
           $('#createFlow').find('#is_ncclose_mandatory1').attr('value','1');
         }else{
           $('#createFlow').find('#is_ncclose_mandatory1').attr('value','0');
         }
 
-        var is_hira_checksheet = $(this).parents('.checksheet_model').find('[name="is_hira_checksheet"]').val();
-        if ($(this).parents('.checksheet_model').find('[name="is_hira_checksheet"]').is(":checked")){
+        var is_hira_checksheet = $modal.find('[name="is_hira_checksheet"]').val();
+        if ($modal.find('[name="is_hira_checksheet"]').is(":checked")){
           $('#createFlow').find('#is_hira_checksheet1').attr('value','1');
         }else{
           $('#createFlow').find('#is_hira_checksheet1').attr('value','0');
         }
 
-        var fvf_main_type = $(this).parents('.checksheet_model').find('[name="fvf_main_type"]').val();
+        var fvf_main_type = $modal.find('[name="fvf_main_type"]').val();
         $('#createFlow').find('#fvf_main_type1').attr('value',fvf_main_type);
 
         if(checksheet_name != '' && fvf_main_type != ''){
@@ -2146,11 +2145,60 @@
         }
         //alert(modelCnt);
 
-        var ncTypeValue = $(this).parents('.checksheet_model').find("input[name='nc_types']:checked").val();
+        var ncTypeValue = $modal.find("input[name='nc_types']:checked").val();
         $('#createFlow').find('#nc_types').attr('value',ncTypeValue);
 
         $(".checksheet_model").hide();
+    }
 
+    $(document).on('click', '.addChecksheet', function(){
+        var $button = $(this);
+        var $modal = $button.parents('.checksheet_model');
+        var $formName = $modal.find('[name="main_form_name[]"]');
+        var checksheet_name = $.trim($formName.val());
+        var $nameError = diceNameError($modal);
+        $formName.val(checksheet_name);
+
+        if (checksheet_name === '') {
+            $nameError.text('Please enter form name').css('display', 'block');
+            return false;
+        }
+        $nameError.css('display', 'none');
+        $button.prop('disabled', true);
+
+        $.ajax({
+            type: 'post',
+            url: site_url + 'admin/form_via_form/FormViaFormGuiController/checkDiceMainFormName',
+            data: {
+                form_name: checksheet_name,
+                fvf_main_form_id: $('#createFlow').find('input[name="fvf_main_form_id"]').val() || '',
+                csrf_token: (typeof window.getCsrfHash === 'function') ? window.getCsrfHash() : $('#createFlow').find('input[name="csrf_token"]').val()
+            },
+            success: function(data) {
+                $button.prop('disabled', false);
+                if ($.trim($formName.val()) !== checksheet_name) {
+                    return;
+                }
+                var response = $.trim(data);
+                if (response === 'save_error_alreadyname' || response.slice(-22) === 'save_error_alreadyname') {
+                    $nameError.text('The workflow name already exists in the current module.').css('display', 'block');
+                    return;
+                }
+                if (response !== 'ok') {
+                    $nameError.text('Unable to check the form name. Please try again.').css('display', 'block');
+                    return;
+                }
+                applyDiceChecksheetSave($button);
+            },
+            error: function() {
+                $button.prop('disabled', false);
+                if ($.trim($formName.val()) !== checksheet_name) {
+                    return;
+                }
+                $nameError.text('Unable to check the form name. Please try again.').css('display', 'block');
+            }
+        });
+        return false;
     });
 
     $(document).on('click','.addUsers',function(){
@@ -3026,13 +3074,7 @@
     function diceNodeName(node) {
         var nodeId = (node.id || '').replace('node-', '');
         var $savedName = $('#createFlow').find('[name="main_form_name[' + nodeId + ']"]');
-        var savedName = $.trim($savedName.val() || '');
-        var typedName = $.trim($(node).find('[name="main_form_name[]"]').val() || '');
-        if (savedName === '' && typedName !== '') {
-            $savedName.val(typedName);
-            savedName = typedName;
-        }
-        return savedName;
+        return $.trim($savedName.val() || '');
     }
 
     function everyDiceHasName() {
