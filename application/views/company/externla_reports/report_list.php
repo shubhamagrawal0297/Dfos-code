@@ -18,6 +18,28 @@ $company_id = $this->session->userdata('company_data')['company_id'];
         font-size: 12px;
         font-weight: 600;
     }
+    #assignXreportUsersModal .sf-user-note {
+        margin-bottom: 16px;
+    }
+    #assignXreportUsersModal .assign-xreport-status {
+        display: none;
+        margin-top: 12px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    #assignXreportUsersModal .assign-xreport-status.is-error {
+        display: block;
+        color: #b91c1c;
+    }
+    #assignXreportUsersModal .assign-xreport-status.is-ok {
+        display: block;
+        color: #047857;
+    }
+    #assignXreportUsersModal .assign-xreport-status.is-info {
+        display: block;
+        color: #64748b;
+        font-weight: 500;
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('company/externla_reports/report_header'); ?>
@@ -146,11 +168,14 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                     <td><?= $i++; ?></td>
                                     <td><?= $row->report_title ?? ''; ?></td>
                                     <td style="word-wrap: break-word;"><?= $row->report_url; ?></td>
-                                    <td><?php if ($row->module_id != 0) {
+                                    <td><?php
+                                        $linkedModuleName = '';
+                                        if ($row->module_id != 0) {
                                             $this->db->where("module_id", $row->module_id);
                                             $res = $this->db->get('modules');
                                             $result = $res->result();
-                                            echo $result[0]->module_name;
+                                            $linkedModuleName = $result[0]->module_name;
+                                            echo $linkedModuleName;
                                         }else{
                                             echo "NA";
                                         }?></td>
@@ -167,6 +192,9 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             </a>
                                             <div class="dropdown-menu dropdown-menu-right">
                                                 <a href="<?=site_url();?>admin/external/report/add?report_id=<?=$row->report_id;?>" title="Edit" class="dropdown-item"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                                <?php if ((int) $row->module_id !== 0) : ?>
+                                                    <a href="#" title="Assign Users" class="dropdown-item assign-xreport-users" data-report-id="<?= (int) $row->report_id; ?>" data-report-title="<?= htmlspecialchars((string) $row->report_title, ENT_QUOTES, 'UTF-8'); ?>" data-module-name="<?= htmlspecialchars((string) $linkedModuleName, ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-user" aria-hidden="true"></i> Assign Users </a>
+                                                <?php endif; ?>
                                                 <a href="<?=site_url('admin/company/ExternalReportController/externalReportDelete');?>?id=<?=$row->report_id;?>&type=delete" title="Delete" class="dropdown-item delete-group" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                             </div>
                                         </div>
@@ -181,6 +209,58 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                     </tbody>
                 </table>
                 <!--end: Datatable -->
+            </div>
+        </div>
+    </div>
+</div>
+<link rel="stylesheet" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
+<div class="modal fade sf-user-modal" id="assignXreportUsersModal" role="dialog" aria-labelledby="assignXreportUsersTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content sf-user-modal__content">
+            <div class="modal-header sf-user-modal__header">
+                <div class="sf-user-modal__header-inner">
+                    <div class="sf-user-modal__icon">
+                        <img src="<?= site_url(); ?>assets/image_used/Manage.svg" width="22" alt="">
+                    </div>
+                    <div>
+                        <h3 class="modal-title sf-user-modal__title" id="assignXreportUsersTitle">Assign Users</h3>
+                        <p class="sf-user-modal__subtitle" id="assignXreportUsersReport"></p>
+                    </div>
+                </div>
+                <button type="button" class="close sf-user-modal__close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body sf-user-modal__body">
+                <form class="sf-user-assign-form" id="assignXreportUsersForm" onsubmit="return false;">
+                    <div class="m-portlet__body">
+                        <div class="sf-user-note" id="assignXreportUsersModule"></div>
+                        <div class="sf-user-select-card">
+                            <div class="sf-user-select-card__head">
+                                <label class="clone-text mb-0" for="assignXreportUsersSelect">Select User</label>
+                                <div class="fm_select_all_user">
+                                    <div class="m-checkbox-list">
+                                        <label class="m-checkbox m-checkbox--brand">
+                                            <input type="checkbox" id="assignXreportUsersAll">
+                                            <span></span>
+                                            Select All
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <select class="form-control m-select2" id="assignXreportUsersSelect" multiple style="width: 100%;"></select>
+                            <div class="assign-xreport-status" id="assignXreportUsersMessage" role="alert"></div>
+                        </div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="sf-user-modal__footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                <button type="button" class="btn btn-success sf-user-submit-btn" id="assignXreportUsersSave">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -360,6 +440,159 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 
 <script>
 $(document).ready(function () {
+    var assignReportId = 0;
+    var assignCsrfName = <?= json_encode($this->security->get_csrf_token_name()); ?>;
+    var assignCsrfHash = <?= json_encode($this->security->get_csrf_hash()); ?>;
+
+    function assignMessage(text, state) {
+        var $box = $('#assignXreportUsersMessage');
+        $box.removeClass('is-error is-ok is-info');
+        if (!text) {
+            $box.hide().text('');
+            return;
+        }
+        $box.addClass(state === 'error' ? 'is-error' : (state === 'ok' ? 'is-ok' : 'is-info')).text(text).show();
+    }
+
+    function assignUserSelect() {
+        return $('#assignXreportUsersSelect');
+    }
+
+    function resetAssignSelect() {
+        var $select = assignUserSelect();
+        if ($select.hasClass('select2-hidden-accessible')) {
+            $select.select2('destroy');
+        }
+        $select.empty();
+    }
+
+    function initAssignSelect() {
+        assignUserSelect().select2({
+            width: '100%',
+            placeholder: 'Search and select users',
+            closeOnSelect: false,
+            dropdownParent: $('#assignXreportUsersModal .sf-user-select-card')
+        });
+    }
+
+    function renderAssignUsers(users) {
+        var $select = assignUserSelect();
+        var selected = [];
+        resetAssignSelect();
+        users.forEach(function (user) {
+            var $option = $('<option></option>').val(user.user_id).text(user.name);
+            if (user.checked) {
+                $option.prop('selected', true);
+                selected.push(String(user.user_id));
+            }
+            $select.append($option);
+        });
+        initAssignSelect();
+        $select.val(selected).trigger('change');
+        $('#assignXreportUsersAll').prop('checked', users.length > 0 && selected.length === users.length);
+    }
+
+    function selectedAssignUserIds() {
+        return (assignUserSelect().val() || []).join(',');
+    }
+
+    function showAssignReport(reportTitle, moduleName) {
+        $('#assignXreportUsersReport').text(reportTitle ? 'Select users for ' + reportTitle : 'Select users to assign to this report');
+        $('#assignXreportUsersModule').text(moduleName ? 'Users shown here belong to the linked module ' + moduleName + '.' : '');
+    }
+
+    function loadAssignUsers(reportId, reportTitle, moduleName) {
+        assignReportId = reportId;
+        showAssignReport(reportTitle, moduleName);
+        resetAssignSelect();
+        initAssignSelect();
+        $('#assignXreportUsersAll').prop('checked', false);
+        $('#assignXreportUsersSave').prop('disabled', true);
+        assignMessage('Loading users from xreport...', 'info');
+        $('#assignXreportUsersModal').modal('show');
+        $.ajax({
+            type: 'GET',
+            url: site_url + 'admin/company/ExternalReportController/externalReportAssignData',
+            dataType: 'json',
+            data: { report_id: reportId },
+            success: function (data) {
+                if (!data || data.status !== 'success') {
+                    resetAssignSelect();
+                    assignMessage((data && data.message) ? data.message : 'Users could not be loaded from xreport.', 'error');
+                    return;
+                }
+                showAssignReport(data.report_title || reportTitle, data.module_name || moduleName);
+                renderAssignUsers(data.users || []);
+                if (!data.users || !data.users.length) {
+                    assignMessage('No active users are assigned to this module.', 'info');
+                    return;
+                }
+                if (data.message) {
+                    assignMessage(data.message, 'info');
+                    $('#assignXreportUsersSave').prop('disabled', true);
+                    return;
+                }
+                assignMessage('', 'info');
+                $('#assignXreportUsersSave').prop('disabled', false);
+            },
+            error: function (xhr) {
+                resetAssignSelect();
+                var message = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Users could not be loaded from xreport.';
+                assignMessage(message, 'error');
+            }
+        });
+    }
+
+    $(document).on('click', '.assign-xreport-users', function (e) {
+        e.preventDefault();
+        loadAssignUsers($(this).data('report-id'), $(this).data('report-title'), $(this).data('module-name'));
+    });
+
+    $('#assignXreportUsersAll').on('change', function () {
+        var $select = assignUserSelect();
+        if ($(this).prop('checked')) {
+            var all = [];
+            $select.find('option').each(function () {
+                all.push($(this).val());
+            });
+            $select.val(all).trigger('change');
+            return;
+        }
+        $select.val(null).trigger('change');
+    });
+
+    assignUserSelect().on('change', function () {
+        var total = $(this).find('option').length;
+        var chosen = ($(this).val() || []).length;
+        $('#assignXreportUsersAll').prop('checked', total > 0 && chosen === total);
+    });
+
+    $('#assignXreportUsersSave').on('click', function () {
+        var $button = $(this);
+        var payload = { report_id: assignReportId, user_ids: selectedAssignUserIds() };
+        payload[assignCsrfName] = assignCsrfHash;
+        $button.prop('disabled', true);
+        assignMessage('', false);
+        $.ajax({
+            type: 'POST',
+            url: site_url + 'admin/company/ExternalReportController/externalReportAssignSave',
+            dataType: 'json',
+            data: payload,
+            success: function (data) {
+                var warnings = data && data.warnings && data.warnings.length ? ' ' + data.warnings.join(' ') : '';
+                var ok = data && data.status === 'success';
+                assignMessage(((data && data.message) ? data.message : 'Users could not be updated.') + warnings, ok ? 'ok' : 'error');
+                $button.prop('disabled', false);
+            },
+            error: function (xhr) {
+                var data = xhr.responseJSON || {};
+                var warnings = data.warnings && data.warnings.length ? ' ' + data.warnings.join(' ') : '';
+                assignMessage((data.message ? data.message : 'Users could not be updated.') + warnings, 'error');
+                $button.prop('disabled', false);
+            }
+        });
+    });
+
     // Check if the URL contains the #table_data hash
     if (window.location.hash === "#table_data") {
         // Smooth scroll to the #table_data div
