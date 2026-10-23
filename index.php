@@ -48,7 +48,11 @@ if (!function_exists('env')) {
 if (!function_exists('dfos_curl_ssl_verify_peer')) {
     function dfos_curl_ssl_verify_peer()
     {
-        $value = strtolower(trim((string) env('CURL_SSL_VERIFYPEER', 'true')));
+        $value = env('CURL_SSL_VERIFYPEER', '');
+        if ($value === '') {
+            return true;
+        }
+        $value = strtolower(trim((string) $value));
         return !in_array($value, ['0', 'false', 'off', 'no'], true);
     }
 }
