@@ -4168,6 +4168,7 @@ $route['admin/settings/manage-fvf-combined/list-filter'] = 'admin/settings/Manag
 $route['admin/settings/manage-fvf-combined/rerun'] = 'admin/settings/ManageFvfCombinedJobsController/rerun';
 $route['admin/settings/manage-fvf-combined/run-utility'] = 'admin/settings/ManageFvfCombinedJobsController/runUtility';
 $route['admin/settings/manage-fvf-combined/missed-audits-status'] = 'admin/settings/ManageFvfCombinedJobsController/missedAuditsStatus';
+$route['admin/settings/manage-fvf-combined/view-by-audit'] = 'admin/settings/ManageFvfCombinedJobsController/viewByAuditIds';
 $route['admin/settings/manage-fvf-combined/view-details/(:num)'] = 'admin/settings/ManageFvfCombinedJobsController/viewDetails/$1';
 //end@mitesh@22092026#ManageFvfCombinedJobs
 
