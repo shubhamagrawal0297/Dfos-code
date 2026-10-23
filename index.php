@@ -44,6 +44,16 @@ if (!function_exists('env')) {
     }
 }
 //end@kiran@14082026#env_variable_credentials
+//@bhavesh@23102026#curl_ssl_verify_peer
+if (!function_exists('dfos_curl_ssl_verify_peer')) {
+    function dfos_curl_ssl_verify_peer()
+    {
+        $value = strtolower(trim((string) env('CURL_SSL_VERIFYPEER', 'true')));
+        return !in_array($value, ['0', 'false', 'off', 'no'], true);
+    }
+}
+//end@bhavesh@23102026#curl_ssl_verify_peer
+
 
 /**
  * CodeIgniter

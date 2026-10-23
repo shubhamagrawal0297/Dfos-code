@@ -970,7 +970,7 @@ class Helpers
                                 break;
                             case "curl:curl_verify_ssl_peer":
                             case "ssl:verify_peer":
-                                curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, $value);
+                                curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, $value && dfos_curl_ssl_verify_peer());
                                 break;
                         }
                     }
