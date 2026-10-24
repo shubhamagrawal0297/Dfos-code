@@ -125,7 +125,7 @@ class Worker extends CI_Controller
             CURLOPT_URL            => $payload['api_url'],
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HTTPAUTH       => CURLAUTH_BASIC,
-            // CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_SSL_VERIFYPEER => dfos_curl_ssl_verify_peer(),
             CURLOPT_TIMEOUT        => 60,
         ]);
 
@@ -239,7 +239,7 @@ class Worker extends CI_Controller
                         curl_setopt($curl, CURLOPT_URL, $apiUrl);
                         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
                         curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-                        // curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+                        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
                         // EXECUTE:
                         $result = curl_exec($curl);
                         $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
@@ -277,7 +277,7 @@ class Worker extends CI_Controller
                         curl_setopt($curl, CURLOPT_URL, $apiUrl);
                         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
                         curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-                        // curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+                        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
                         // EXECUTE:
                         $result   = curl_exec($curl);
                         $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);

@@ -894,7 +894,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => "GET",
                 CURLOPT_POSTFIELDS => "",
-                // CURLOPT_SSL_VERIFYPEER => "false", //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+                CURLOPT_SSL_VERIFYPEER => dfos_curl_ssl_verify_peer(),
                 CURLOPT_HTTPHEADER => array(
                     "Content-Type: application/json",
                     "Authorization:" . $token,
