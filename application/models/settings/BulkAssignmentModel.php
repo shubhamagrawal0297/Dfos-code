@@ -1,0 +1,721 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+//@mitesh@26102026#BulkAssignment
+class BulkAssignmentModel extends CI_Model
+{
+    const MAX_USERS = 500;
+    const MAX_SQL_LENGTH = 10000;
+    const MAX_CSV_LENGTH = 60000;
+    const MAX_MODULE_CSV_LENGTH = 4000000;
+
+    public function companyUsers($companyId)
+    {
+        $companyId = (int) $companyId;
+        if ($companyId < 1) {
+            return array();
+        }
+
+        $rows = $this->db
+            ->select('user_id, firstname, lastname, user_role')
+            ->from('users')
+            ->where('company_id', $companyId)
+            ->where('user_status', 0)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->order_by('firstname', 'ASC')
+            ->order_by('lastname', 'ASC')
+            ->order_by('user_id', 'ASC')
+            ->get()
+            ->result();
+
+        $users = array();
+        foreach ($rows as $row) {
+            $users[] = array(
+                'id' => (int) $row->user_id,
+                'label' => $this->userLabel($row),
+            );
+        }
+        return $users;
+    }
+
+    public function normalizeIds($value)
+    {
+        $parts = is_array($value) ? $value : explode(',', (string) $value);
+        $ids = array();
+        $seen = array();
+        foreach ($parts as $part) {
+            $part = trim((string) $part);
+            if (!preg_match('/^[0-9]+$/', $part)) {
+                continue;
+            }
+            $id = (int) $part;
+            if ($id < 1 || isset($seen[$id])) {
+                continue;
+            }
+            $seen[$id] = true;
+            $ids[] = $id;
+        }
+        return $ids;
+    }
+
+    public function validateSelectSql($sql)
+    {
+        $normalized = $this->normalizeSelectSql($sql);
+        if (!$normalized['ok']) {
+            return $normalized;
+        }
+        $blocked = $this->blockedSqlWord($normalized['sql']);
+        if ($blocked === '') {
+            return $normalized;
+        }
+        $error = 'Only a SELECT query is allowed. ' . $blocked . ' cannot be used here.';
+        if ($blocked === 'SCHEMA') {
+            $error = 'Only a SELECT against application tables is allowed.';
+        }
+        return array('ok' => false, 'sql' => '', 'error' => $error);
+    }
+
+    public function fetchNumericIds($sql)
+    {
+        $empty = array('ok' => false, 'error' => 'The query could not be run.', 'ids' => array(), 'non_numeric' => 0);
+        $this->allowLongRun();
+        $this->runQuery('SET SESSION MAX_EXECUTION_TIME = 120000');
+        $result = $this->runQuery($sql);
+        $error = $this->databaseError();
+        $this->runQuery('SET SESSION MAX_EXECUTION_TIME = 0');
+        if (!$result) {
+            $empty['error'] = $error;
+            return $empty;
+        }
+        return $this->idsFromResult($result);
+    }
+
+    public function ownedIds($target, $companyId, array $ids)
+    {
+        $ids = $this->normalizeIds($ids);
+        $companyId = (int) $companyId;
+        if ($companyId < 1 || count($ids) === 0) {
+            return array();
+        }
+        if ($target === 'modules') {
+            return $this->ownedModuleIds($companyId, $ids);
+        }
+        if ($target === 'forms') {
+            return $this->ownedFormIds($companyId, $ids);
+        }
+        if ($target === 'sections') {
+            return $this->ownedSectionIds($companyId, $ids);
+        }
+        return array();
+    }
+
+    public function activeUserIds($companyId, array $userIds)
+    {
+        $companyId = (int) $companyId;
+        $userIds = $this->normalizeIds($userIds);
+        if ($companyId < 1 || count($userIds) === 0) {
+            return array();
+        }
+        return $this->idsInChunks($userIds, function ($chunk) use ($companyId) {
+            $result = $this->db
+                ->select('user_id')
+                ->from('users')
+                ->where('company_id', $companyId)
+                ->where('user_status', 0)
+                ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                ->where_in('user_id', $chunk)
+                ->get();
+            return $this->columnValues($result, 'user_id');
+        });
+    }
+
+    public function assign($target, $companyId, array $userIds, array $recordIds)
+    {
+        $companyId = (int) $companyId;
+        $userIds = $this->normalizeIds($userIds);
+        $recordIds = $this->normalizeIds($recordIds);
+        if ($target === 'modules') {
+            return $this->assignModules($companyId, $userIds, $recordIds);
+        }
+        if ($target === 'forms') {
+            return $this->assignForms($companyId, $userIds, $recordIds);
+        }
+        if ($target === 'sections') {
+            return $this->assignSections($companyId, $userIds, $recordIds);
+        }
+        $stats = $this->emptyStats();
+        $stats['ok'] = false;
+        return $stats;
+    }
+
+    public function mergeCsvIds($existing, array $newIds)
+    {
+        $original = $this->csvTokens($existing);
+        $wasEmpty = count($original) === 0;
+        $tokens = array();
+        $known = array();
+        foreach ($original as $token) {
+            if (!preg_match('/^[0-9]+$/', $token)) {
+                $tokens[] = $token;
+                continue;
+            }
+            $existingId = (int) $token;
+            if (isset($known[$existingId])) {
+                continue;
+            }
+            $known[$existingId] = true;
+            $tokens[] = (string) $existingId;
+        }
+        $added = 0;
+        $skipped = 0;
+        foreach ($newIds as $id) {
+            $id = (int) $id;
+            if ($id < 1) {
+                continue;
+            }
+            if (isset($known[$id])) {
+                $skipped++;
+                continue;
+            }
+            $tokens[] = (string) $id;
+            $known[$id] = true;
+            $added++;
+        }
+        return array(
+            'csv' => implode(',', $tokens),
+            'added' => $added,
+            'skipped' => $skipped,
+            'was_empty' => $wasEmpty,
+        );
+    }
+
+    private function assignModules($companyId, array $userIds, array $moduleIds)
+    {
+        return $this->inTransaction(function () use ($companyId, $userIds, $moduleIds) {
+            $rows = $this->lockUsers($companyId, $userIds);
+            return $this->applyLockedRows('modules', $rows, $moduleIds, 'user_modules', function ($row, $csv) use ($companyId) {
+                return $this->updateBy('users', array(
+                    'user_id' => (int) $row->user_id,
+                    'company_id' => (int) $companyId,
+                ), array('user_modules' => $csv));
+            });
+        });
+    }
+
+    private function assignForms($companyId, array $userIds, array $formIds)
+    {
+        return $this->inTransaction(function () use ($companyId, $userIds, $formIds) {
+            $rows = $this->lockForms($companyId, $formIds);
+            return $this->applyLockedRows('forms', $rows, $userIds, 'assigned_users', function ($row, $csv) use ($companyId) {
+                return $this->updateBy('form_via_form_main_forms', array(
+                    'fvf_main_form_id' => (int) $row->fvf_main_form_id,
+                    'company_id' => (int) $companyId,
+                ), array('assigned_users' => $csv));
+            });
+        });
+    }
+
+    private function assignSections($companyId, array $userIds, array $sectionIds)
+    {
+        return $this->inTransaction(function () use ($companyId, $userIds, $sectionIds) {
+            $rows = $this->lockSections($companyId, $sectionIds);
+            return $this->applyLockedRows('sections', $rows, $userIds, 'fvf_section_users', function ($row, $csv) {
+                return $this->updateBy('form_via_form_main_sections', array(
+                    'fvf_section_id' => (int) $row->fvf_section_id,
+                    'fvf_main_form_id' => (int) $row->fvf_main_form_id,
+                ), array('fvf_section_users' => $csv));
+            });
+        });
+    }
+
+    private function inTransaction($callback)
+    {
+        $this->allowLongRun();
+        $this->db->trans_start();
+        $stats = $callback();
+        $this->db->trans_complete();
+        if (!is_array($stats)) {
+            $stats = $this->emptyStats();
+            $stats['ok'] = false;
+        }
+        if ($this->db->trans_status() === false) {
+            $stats['ok'] = false;
+        }
+        return $stats;
+    }
+
+    private function applyLockedRows($target, $rows, array $newIds, $column, $updateRow)
+    {
+        $stats = $this->emptyStats();
+        if (!is_array($rows)) {
+            $stats['ok'] = false;
+            return $stats;
+        }
+        if (count($rows) === 0) {
+            $stats['ok'] = false;
+            return $stats;
+        }
+        foreach ($rows as $row) {
+            $saved = $this->saveMergedRow($target, $row, $newIds, $column, $updateRow, $stats);
+            if (!$saved) {
+                $stats['ok'] = false;
+                break;
+            }
+        }
+        return $stats;
+    }
+
+    private function saveMergedRow($target, $row, array $newIds, $column, $updateRow, array &$stats)
+    {
+        $current = isset($row->{$column}) ? $row->{$column} : null;
+        $merged = $this->mergeCsvIds($current, $newIds);
+        $stats['already_assigned'] += $merged['skipped'];
+        if ($merged['added'] === 0) {
+            return true;
+        }
+        if (strlen($merged['csv']) > $this->csvLimit($target)) {
+            $stats['too_long']++;
+            return true;
+        }
+        if ($this->limitsOpenAccess($target, $current, $merged)) {
+            $stats['open_access_limited']++;
+        }
+        if (!$updateRow($row, $merged['csv'])) {
+            return false;
+        }
+        $stats['records_updated']++;
+        $stats['links_added'] += $merged['added'];
+        return true;
+    }
+
+    private function limitsOpenAccess($target, $current, array $merged)
+    {
+        if ($merged['added'] < 1 || empty($merged['was_empty'])) {
+            return false;
+        }
+        if ($target === 'modules') {
+            return $current === '';
+        }
+        return true;
+    }
+
+    private function lockUsers($companyId, array $userIds)
+    {
+        return $this->lockChunks($userIds, function ($list) use ($companyId) {
+            return 'SELECT user_id, user_modules FROM users WHERE company_id = ' . (int) $companyId
+                . ' AND user_status = 0 AND deleted_at = ' . $this->db->escape(DELETED_AT_DEFAULT_VAL)
+                . ' AND user_id IN (' . $list . ') FOR UPDATE';
+        });
+    }
+
+    private function lockForms($companyId, array $formIds)
+    {
+        return $this->lockChunks($formIds, function ($list) use ($companyId) {
+            return 'SELECT fvf_main_form_id, assigned_users FROM form_via_form_main_forms WHERE company_id = ' . (int) $companyId
+                . ' AND deleted_at = ' . $this->db->escape(DELETED_AT_DEFAULT_VAL)
+                . ' AND fvf_main_form_id IN (' . $list . ') FOR UPDATE';
+        });
+    }
+
+    private function lockSections($companyId, array $sectionIds)
+    {
+        return $this->lockChunks($sectionIds, function ($list) use ($companyId) {
+            return 'SELECT s.fvf_section_id, s.fvf_main_form_id, s.fvf_section_users'
+                . ' FROM form_via_form_main_sections s'
+                . ' INNER JOIN form_via_form_main_forms f ON f.fvf_main_form_id = s.fvf_main_form_id'
+                . ' WHERE f.company_id = ' . (int) $companyId
+                . ' AND s.deleted_at = ' . $this->db->escape(DELETED_AT_DEFAULT_VAL)
+                . ' AND f.deleted_at = ' . $this->db->escape(DELETED_AT_DEFAULT_VAL)
+                . ' AND s.fvf_section_id IN (' . $list . ') FOR UPDATE';
+        });
+    }
+
+    private function lockChunks(array $ids, $sqlForList)
+    {
+        $rows = array();
+        $ids = $this->sortedIds($ids);
+        foreach (array_chunk($ids, 400) as $chunk) {
+            $result = $this->runQuery($sqlForList(implode(',', $chunk)));
+            if (!$result) {
+                return false;
+            }
+            foreach ($result->result() as $row) {
+                $rows[] = $row;
+            }
+        }
+        return $rows;
+    }
+
+    private function ownedModuleIds($companyId, array $ids)
+    {
+        return $this->idsInChunks($ids, function ($chunk) use ($companyId) {
+            $result = $this->db
+                ->select('module_id')
+                ->from('modules')
+                ->where('company_id', $companyId)
+                ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                ->where_in('module_id', $chunk)
+                ->get();
+            return $this->columnValues($result, 'module_id');
+        });
+    }
+
+    private function ownedFormIds($companyId, array $ids)
+    {
+        return $this->idsInChunks($ids, function ($chunk) use ($companyId) {
+            $result = $this->db
+                ->select('fvf_main_form_id')
+                ->from('form_via_form_main_forms')
+                ->where('company_id', $companyId)
+                ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                ->where_in('fvf_main_form_id', $chunk)
+                ->get();
+            return $this->columnValues($result, 'fvf_main_form_id');
+        });
+    }
+
+    private function ownedSectionIds($companyId, array $ids)
+    {
+        return $this->idsInChunks($ids, function ($chunk) use ($companyId) {
+            $result = $this->db
+                ->select('s.fvf_section_id')
+                ->from('form_via_form_main_sections s')
+                ->join('form_via_form_main_forms f', 'f.fvf_main_form_id = s.fvf_main_form_id', 'inner')
+                ->where('f.company_id', $companyId)
+                ->where('s.deleted_at', DELETED_AT_DEFAULT_VAL)
+                ->where('f.deleted_at', DELETED_AT_DEFAULT_VAL)
+                ->where_in('s.fvf_section_id', $chunk)
+                ->get();
+            return $this->columnValues($result, 'fvf_section_id');
+        });
+    }
+
+    private function idsInChunks(array $ids, $finder)
+    {
+        $found = array();
+        foreach (array_chunk($ids, 400) as $chunk) {
+            foreach ($finder($chunk) as $id) {
+                $found[(int) $id] = true;
+            }
+        }
+        $ordered = array();
+        foreach ($ids as $id) {
+            if (isset($found[$id])) {
+                $ordered[] = $id;
+            }
+        }
+        return $ordered;
+    }
+
+    private function columnValues($result, $column)
+    {
+        $values = array();
+        if (!$result) {
+            return $values;
+        }
+        foreach ($result->result() as $row) {
+            $values[] = (int) $row->{$column};
+        }
+        return $values;
+    }
+
+    private function normalizeSelectSql($sql)
+    {
+        $failed = array('ok' => false, 'sql' => '', 'error' => '');
+        if (!is_string($sql) || strpos($sql, "\0") !== false) {
+            $failed['error'] = 'Enter one SELECT query.';
+            return $failed;
+        }
+        $sql = trim($sql);
+        if ($sql === '') {
+            $failed['error'] = 'Enter one SELECT query.';
+            return $failed;
+        }
+        if (strlen($sql) > self::MAX_SQL_LENGTH) {
+            $failed['error'] = 'The query is too long. Shorten it and try again.';
+            return $failed;
+        }
+        $sql = trim($this->stripSqlComments($sql));
+        $sql = rtrim($sql, " \t\n\r;");
+        if ($sql === '' || !preg_match('/^select\b/i', $sql)) {
+            $failed['error'] = 'Only a SELECT query is allowed. UPDATE, DELETE, INSERT, and other statements cannot be run here.';
+            return $failed;
+        }
+        $masked = $this->maskSqlStrings($sql);
+        if (strpos($masked, ';') !== false) {
+            $failed['error'] = 'Only one SELECT query is allowed. Remove any extra statements.';
+            return $failed;
+        }
+        return array('ok' => true, 'sql' => $sql, 'error' => '');
+    }
+
+    private function blockedSqlWord($sql)
+    {
+        $masked = $this->maskSqlStrings($sql);
+        $words = 'insert|update|delete|drop|alter|truncate|create|replace|grant|revoke|rename|call|execute|exec|into|outfile|dumpfile|load_file|load|lock|unlock|handler|prepare|deallocate|shutdown|kill|sleep|benchmark|set|analyze|analyse|optimize|repair|flush|reset|commit|rollback|savepoint|purge|change|install|uninstall|do';
+        if (preg_match('/\b(' . $words . ')\b/i', $masked, $match)) {
+            return strtoupper($match[1]);
+        }
+        if (preg_match('/\binformation_schema\b|\bperformance_schema\b|\bmysql\s*\./i', $masked)) {
+            return 'SCHEMA';
+        }
+        return '';
+    }
+
+    private function idsFromResult($result)
+    {
+        $ids = array();
+        $seen = array();
+        $nonNumeric = 0;
+        foreach ($result->result_array() as $row) {
+            $parsed = $this->idsFromCell(reset($row));
+            if (!$parsed['valid']) {
+                $nonNumeric++;
+                continue;
+            }
+            foreach ($parsed['ids'] as $id) {
+                if (isset($seen[$id])) {
+                    continue;
+                }
+                $seen[$id] = true;
+                $ids[] = $id;
+            }
+        }
+        if (count($ids) === 0) {
+            $error = 'The query returned no rows.';
+            if ($nonNumeric > 0) {
+                $error = 'The query did not return numeric IDs. Put the ID in the first column, one ID per row.';
+            }
+            return array('ok' => false, 'error' => $error, 'ids' => array(), 'non_numeric' => $nonNumeric);
+        }
+        return array('ok' => true, 'error' => '', 'ids' => $ids, 'non_numeric' => $nonNumeric);
+    }
+
+    private function idsFromCell($value)
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return array('valid' => false, 'ids' => array());
+        }
+        $ids = array();
+        foreach (explode(',', $value) as $part) {
+            $part = trim($part);
+            if (!preg_match('/^[0-9]+$/', $part)) {
+                return array('valid' => false, 'ids' => array());
+            }
+            $id = (int) $part;
+            if ($id < 1) {
+                return array('valid' => false, 'ids' => array());
+            }
+            $ids[] = $id;
+        }
+        return array('valid' => true, 'ids' => $ids);
+    }
+
+    private function stripSqlComments($sql)
+    {
+        $length = strlen($sql);
+        $out = '';
+        $i = 0;
+        while ($i < $length) {
+            $chunk = $this->readSqlChunk($sql, $i);
+            $out .= $chunk['text'];
+            $i = $chunk['next'];
+        }
+        return $out;
+    }
+
+    private function readSqlChunk($sql, $i)
+    {
+        $ch = $sql[$i];
+        $next = isset($sql[$i + 1]) ? $sql[$i + 1] : '';
+        if ($ch === "'" || $ch === '"') {
+            return $this->readQuoted($sql, $i, $ch);
+        }
+        if ($ch === '/' && $next === '*') {
+            return $this->readBlockComment($sql, $i);
+        }
+        if ($this->isLineComment($sql, $i)) {
+            return $this->readLineComment($sql, $i);
+        }
+        return array('text' => $ch, 'next' => $i + 1);
+    }
+
+    private function isLineComment($sql, $i)
+    {
+        if ($sql[$i] === '#') {
+            return true;
+        }
+        if (substr($sql, $i, 2) !== '--') {
+            return false;
+        }
+        $third = isset($sql[$i + 2]) ? $sql[$i + 2] : '';
+        return $third === '' || ctype_space($third);
+    }
+
+    private function readQuoted($sql, $i, $quote)
+    {
+        $length = strlen($sql);
+        $j = $i + 1;
+        while ($j < $length) {
+            if ($sql[$j] === $quote && isset($sql[$j + 1]) && $sql[$j + 1] === $quote) {
+                $j += 2;
+                continue;
+            }
+            if ($sql[$j] === '\\') {
+                $j += 2;
+                continue;
+            }
+            if ($sql[$j] === $quote) {
+                $j++;
+                break;
+            }
+            $j++;
+        }
+        return array('text' => substr($sql, $i, $j - $i), 'next' => $j);
+    }
+
+    private function readBlockComment($sql, $i)
+    {
+        $end = strpos($sql, '*/', $i + 2);
+        $next = $end === false ? strlen($sql) : $end + 2;
+        return array('text' => ' ', 'next' => $next);
+    }
+
+    private function readLineComment($sql, $i)
+    {
+        $rest = substr($sql, $i);
+        $span = strcspn($rest, "\r\n");
+        return array('text' => ' ', 'next' => $i + $span);
+    }
+
+    private function maskSqlStrings($sql)
+    {
+        $length = strlen($sql);
+        $out = '';
+        $i = 0;
+        while ($i < $length) {
+            $ch = $sql[$i];
+            if ($ch !== "'" && $ch !== '"') {
+                $out .= $ch;
+                $i++;
+                continue;
+            }
+            $chunk = $this->readQuoted($sql, $i, $ch);
+            $out .= "''";
+            $i = $chunk['next'];
+        }
+        return $out;
+    }
+
+    private function csvLimit($target)
+    {
+        if ($target === 'modules') {
+            return self::MAX_MODULE_CSV_LENGTH;
+        }
+        return self::MAX_CSV_LENGTH;
+    }
+
+    private function allowLongRun()
+    {
+        if (function_exists('set_time_limit')) {
+            set_time_limit(300);
+        }
+    }
+
+    private function runQuery($sql)
+    {
+        $debug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        $result = $this->db->query($sql);
+        $this->db->db_debug = $debug;
+        return $result;
+    }
+
+    private function updateBy($table, array $where, array $data)
+    {
+        $debug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        $this->db->where($where);
+        $updated = $this->db->update($table, $data);
+        $this->db->db_debug = $debug;
+        return $updated !== false;
+    }
+
+    private function databaseError()
+    {
+        $error = $this->db->error();
+        $message = is_array($error) && isset($error['message']) ? trim((string) $error['message']) : '';
+        $message = trim(preg_replace('/\s+/', ' ', $message));
+        if ($message === '') {
+            return 'The query could not be run. Check the SELECT syntax and try again.';
+        }
+        if (strlen($message) > 300) {
+            $message = substr($message, 0, 300);
+        }
+        return 'The query could not be run. ' . $message;
+    }
+
+    private function sortedIds(array $ids)
+    {
+        $ids = array_map('intval', $ids);
+        sort($ids, SORT_NUMERIC);
+        return $ids;
+    }
+
+    private function csvTokens($value)
+    {
+        if ($value === null) {
+            return array();
+        }
+        $value = trim((string) $value);
+        if ($value === '') {
+            return array();
+        }
+        $tokens = array();
+        foreach (explode(',', $value) as $part) {
+            $part = trim($part);
+            if ($part !== '') {
+                $tokens[] = $part;
+            }
+        }
+        return $tokens;
+    }
+
+    private function emptyStats()
+    {
+        return array(
+            'ok' => true,
+            'records_updated' => 0,
+            'links_added' => 0,
+            'already_assigned' => 0,
+            'open_access_limited' => 0,
+            'too_long' => 0,
+        );
+    }
+
+    private function userLabel($user)
+    {
+        $name = trim($user->firstname . ' ' . $user->lastname);
+        if ($name === '') {
+            $name = 'User ' . (int) $user->user_id;
+        }
+        $name .= ' (' . (int) $user->user_id . ')';
+        return $name . ' - ' . $this->roleLabel((int) $user->user_role);
+    }
+
+    private function roleLabel($role)
+    {
+        $labels = array(
+            2 => 'Company Admin',
+            3 => 'User',
+            5 => 'Normal Admin',
+            7 => 'IT Admin',
+            8 => 'Machine Manager',
+        );
+        if (isset($labels[$role])) {
+            return $labels[$role];
+        }
+        return 'Role ' . $role;
+    }
+}

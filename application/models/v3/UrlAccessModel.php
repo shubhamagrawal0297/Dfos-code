@@ -280,6 +280,18 @@ class UrlAccessModel extends CI_Model
             && (int) $specialAccess->can_access_manage_supervisor_jobs === 1;
     }
 
+    //@mitesh@26102026#BulkAssignment
+    public function hasBulkAssignmentAccess()
+    {
+        if ((int) $this->user_role !== self::ROLE_IT_ADMIN) {
+            return false;
+        }
+        $specialAccess = $this->canAccessDataAPI($this->user_id);
+        return $specialAccess
+            && isset($specialAccess->can_access_bulk_assignment)
+            && (int) $specialAccess->can_access_bulk_assignment === 1;
+    }
+
     //@kiran@24022026#newvapt2026 - Check workflow access
     public function validateFormAccess($form_id,$screen=null)
     {
