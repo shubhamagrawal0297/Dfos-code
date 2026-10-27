@@ -93,6 +93,7 @@ class Google_CurlIO implements Google_IO {
 
     $ch = curl_init();
     curl_setopt_array($ch, $this->curlParams);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
     curl_setopt($ch, CURLOPT_URL, $request->getUrl());
     if ($request->getPostBody()) {
       curl_setopt($ch, CURLOPT_POSTFIELDS, $request->getPostBody());

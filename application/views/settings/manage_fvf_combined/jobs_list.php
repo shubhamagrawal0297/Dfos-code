@@ -171,7 +171,8 @@ $this->load->view('layout/header');
         color: #475569;
         word-break: break-word;
     }
-    #fvf_audit_id_input {
+    #fvf_audit_id_input,
+    #fvf_view_audit_ids_input {
         margin-top: 12px;
         height: 38px;
         border-radius: 8px;
@@ -439,6 +440,9 @@ $this->load->view('layout/header');
                     </button>
                     <button type="button" class="sf-action-btn" id="fvf_missed_audits_btn">
                         <span>Process Missed Audits</span>
+                    </button>
+                    <button type="button" class="sf-action-btn" id="fvf_view_combined_btn">
+                        <span>View FVF Combined Records by Audit ID</span>
                     </button>
                     <div id="fvf_missed_progress" class="fvf-missed-progress is-collapsed" hidden>
                         <button type="button" class="fvf-missed-progress__toggle" id="fvf_missed_progress_toggle" aria-expanded="false">
@@ -838,18 +842,52 @@ $this->load->view('layout/header');
         });
     }
 
-    function runUtility(action, auditId) {
+    function showUtilityResult(success, message, reloadTable) {
+        if (success) {
+            Swal.fire({
+                html: '<div class="sf-status-popup">'
+                    + '<h3 class="sf-status-popup__title">Success</h3>'
+                    + '<p class="sf-status-popup__text">' + escapeHtml(message) + '</p>'
+                    + '</div>',
+                confirmButtonText: 'Close',
+                confirmButtonColor: '#1E6BAD',
+                customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal' }
+            }).then(function() {
+                if (reloadTable) {
+                    table.ajax.reload(null, false);
+                }
+            });
+            return;
+        }
         Swal.fire({
-            html: '<div class="sf-status-popup">'
-                + '<div class="fvf-run-loader" aria-hidden="true"></div>'
-                + '<h3 class="sf-status-popup__title">Running...</h3>'
-                + '<p class="sf-status-popup__text">Please wait. This can take some time.</p>'
-                + '</div>',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            showConfirmButton: false,
-            customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal fvf-running-swal' }
+            title: 'Error',
+            html: '<p class="sf-status-popup__text">' + escapeHtml(message) + '</p>',
+            confirmButtonText: 'Close',
+            customClass: { popup: 'sf-status-swal sf-status-swal-result fvf-rerun-swal' }
+        }).then(function() {
+            if (reloadTable) {
+                table.ajax.reload(null, false);
+            }
         });
+    }
+
+    function runUtility(action, auditId, options) {
+        options = options || {};
+        if (!options.silent) {
+            Swal.fire({
+                html: '<div class="sf-status-popup">'
+                    + '<div class="fvf-run-loader" aria-hidden="true"></div>'
+                    + '<h3 class="sf-status-popup__title">Running...</h3>'
+                    + '<p class="sf-status-popup__text">Please wait. This can take some time.</p>'
+                    + '</div>',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal fvf-running-swal' }
+            });
+        } else if (options.progressText) {
+            $('.fvf-running-swal .sf-status-popup__text').text(options.progressText);
+        }
 
         var postData = { action: action };
         if (auditId) {
@@ -864,53 +902,119 @@ $this->load->view('layout/header');
             dataType: 'json',
             timeout: 90000,
             success: function(response) {
+                var message = (response && response.message) || utilitySuccessMessage(action, auditId);
+                if (options.silent) {
+                    options.onDone(!!(response && response.success), response && response.success ? message : ((response && response.message) || 'Unable to run this URL.'));
+                    return;
+                }
                 if (response.success) {
-                    Swal.fire({
-                        html: '<div class="sf-status-popup">'
-                            + '<h3 class="sf-status-popup__title">Success</h3>'
-                            + '<p class="sf-status-popup__text">' + escapeHtml(response.message || utilitySuccessMessage(action, auditId)) + '</p>'
-                            + '</div>',
-                        confirmButtonText: 'Close',
-                        confirmButtonColor: '#1E6BAD',
-                        customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal' }
-                    }).then(function() {
-                        if (action !== 'missed_audits') {
-                            table.ajax.reload(null, false);
-                        }
-                    });
+                    showUtilityResult(true, message, action !== 'missed_audits');
                     if (action === 'missed_audits') {
                         refreshMissedAuditsProgress(true);
                     }
                     return;
                 }
-                Swal.fire({
-                    title: 'Error',
-                    html: '<p class="sf-status-popup__text">' + escapeHtml(response.message || 'Unable to run this URL.') + '</p>',
-                    confirmButtonText: 'Close',
-                    customClass: { popup: 'sf-status-swal sf-status-swal-result fvf-rerun-swal' }
-                });
+                showUtilityResult(false, (response && response.message) || 'Unable to run this URL.', false);
             },
             error: function(xhr, status) {
                 var errorText = status === 'timeout'
                     ? 'The request timed out. Please try again.'
                     : 'Unable to run this URL.';
-                Swal.fire({
-                    title: 'Error',
-                    html: '<p class="sf-status-popup__text">' + errorText + '</p>',
-                    confirmButtonText: 'Close',
-                    customClass: { popup: 'sf-status-swal sf-status-swal-result fvf-rerun-swal' }
-                });
+                if (options.silent) {
+                    options.onDone(false, errorText);
+                    return;
+                }
+                showUtilityResult(false, errorText, false);
             }
         });
+    }
+
+    function parseAuditIdList(raw) {
+        var parts = String(raw || '').split(',');
+        var ids = [];
+        var seen = {};
+        var index;
+        if (!$.trim(raw)) {
+            return { error: 'Please enter at least one audit ID.' };
+        }
+        for (index = 0; index < parts.length; index++) {
+            var token = $.trim(parts[index]);
+            if (token === '') {
+                continue;
+            }
+            if (!/^[1-9]\d*$/.test(token)) {
+                return { error: 'Enter audit IDs as numbers separated by commas. Example: 88311, 88312.' };
+            }
+            if (!seen[token]) {
+                seen[token] = true;
+                ids.push(token);
+            }
+        }
+        if (!ids.length) {
+            return { error: 'Please enter at least one audit ID.' };
+        }
+        return { ids: ids };
+    }
+
+    function runProcessAuditList(auditIds) {
+        var index = 0;
+        var lines = [];
+        var anySuccess = false;
+        var anyFailed = false;
+
+        Swal.fire({
+            html: '<div class="sf-status-popup">'
+                + '<div class="fvf-run-loader" aria-hidden="true"></div>'
+                + '<h3 class="sf-status-popup__title">Running...</h3>'
+                + '<p class="sf-status-popup__text">Please wait. This can take some time.</p>'
+                + '</div>',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal fvf-running-swal' }
+        });
+
+        function finishList() {
+            var message = lines.join(' ');
+            if (!anyFailed) {
+                message = 'Audit IDs ' + auditIds.join(', ') + ' processed successfully.';
+            }
+            showUtilityResult(!anyFailed, message, anySuccess);
+        }
+
+        function runNext() {
+            var auditId;
+            if (index >= auditIds.length) {
+                finishList();
+                return;
+            }
+            auditId = auditIds[index];
+            index += 1;
+            runUtility('process_audit', auditId, {
+                silent: true,
+                progressText: 'Processing audit ID ' + auditId + ' (' + index + ' of ' + auditIds.length + ').',
+                onDone: function(success, message) {
+                    if (success) {
+                        anySuccess = true;
+                    } else {
+                        anyFailed = true;
+                    }
+                    lines.push('Audit ID ' + auditId + ': ' + message);
+                    runNext();
+                }
+            });
+        }
+
+        runNext();
     }
 
     $('#fvf_process_audit_btn').on('click', function() {
         Swal.fire({
             html: '<div class="sf-status-popup">'
                 + '<h3 class="sf-status-popup__title">Process audit?</h3>'
-                + utilityNoteHtml('Fetches the latest details for the audit ID you enter and updates that record in the FVF Combined table.')
-                + '<label class="fvf-utility-field-label" for="fvf_audit_id_input">Audit ID</label>'
-                + '<input type="number" id="fvf_audit_id_input" class="form-control" min="1" placeholder="Enter Audit ID">'
+                + utilityNoteHtml('Fetches the latest details for each audit ID and updates that record in the FVF Combined table. Enter one audit ID, or several IDs separated by commas. Example: 88311, 88312. Each audit is processed one after another, in the same way as a single audit. A repeated ID is processed only once.')
+                + '<label class="fvf-utility-field-label" for="fvf_audit_id_input">Audit IDs</label>'
+                + '<input type="text" id="fvf_audit_id_input" class="form-control" placeholder="88311, 88312" autocomplete="off">'
                 + '</div>',
             showCancelButton: true,
             confirmButtonText: 'Yes, run',
@@ -921,18 +1025,58 @@ $this->load->view('layout/header');
             focusConfirm: false,
             customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal fvf-utility-swal' },
             preConfirm: function() {
-                var auditId = parseInt($.trim($('#fvf_audit_id_input').val()), 10);
-                if (!auditId || auditId < 1) {
-                    Swal.showValidationMessage('Please enter a valid audit ID.');
+                var parsed = parseAuditIdList($('#fvf_audit_id_input').val());
+                if (parsed.error) {
+                    Swal.showValidationMessage(parsed.error);
                     return false;
                 }
-                return auditId;
+                return parsed.ids;
             }
         }).then(function(result) {
-            if (!result.value) {
+            if (!result.value || !result.value.length) {
                 return;
             }
-            runUtility('process_audit', result.value);
+            if (result.value.length === 1) {
+                runUtility('process_audit', result.value[0]);
+                return;
+            }
+            runProcessAuditList(result.value);
+        });
+    });
+
+    $('#fvf_view_combined_btn').on('click', function() {
+        Swal.fire({
+            html: '<div class="sf-status-popup">'
+                + '<h3 class="sf-status-popup__title">View FVF Combined records?</h3>'
+                + utilityNoteHtml('Opens the FVF Combined rows for the audit IDs you enter, in the same table as View details. Enter one audit ID, or several IDs separated by commas. Example: 252940, 253350. Up to 500 IDs can be opened at once.')
+                + '<label class="fvf-utility-field-label" for="fvf_view_audit_ids_input">Audit IDs</label>'
+                + '<input type="text" id="fvf_view_audit_ids_input" class="form-control" placeholder="252940, 253350" autocomplete="off">'
+                + '</div>',
+            showCancelButton: true,
+            confirmButtonText: 'View records',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#1E6BAD',
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: { popup: 'sf-status-swal sf-status-swal-confirm fvf-rerun-swal fvf-utility-swal' },
+            preConfirm: function() {
+                var parsed = parseAuditIdList($('#fvf_view_audit_ids_input').val());
+                if (parsed.error) {
+                    Swal.showValidationMessage(parsed.error);
+                    return false;
+                }
+                if (parsed.ids.length > 500) {
+                    Swal.showValidationMessage('Enter up to 500 audit IDs at a time.');
+                    return false;
+                }
+                return parsed.ids;
+            }
+        }).then(function(result) {
+            if (!result.value || !result.value.length) {
+                return;
+            }
+            window.location = site_url + 'admin/settings/manage-fvf-combined/view-by-audit?audit_ids=' + encodeURIComponent(result.value.join(','));
         });
     });
 

@@ -676,7 +676,7 @@ class IOTDataTransferController extends CI_Controller {
                 'Authorization: Basic YWRtaW46YWRtaW5AMTIz',
                 'Content-Type: application/json',
             ));
-            // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
 
             // Execute the cURL session
             $response = curl_exec($ch);

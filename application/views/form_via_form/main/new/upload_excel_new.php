@@ -2574,11 +2574,14 @@ function showSweetAlert(url, showLoader) {
                 closeOnSelect: false
             });
 
-            //@mitesh@10082026#PqcsLinkageSaveVisibility - show Save only when selection exists (UI only)
+            //@mitesh@10082026#PqcsLinkageSaveVisibility - show Save when a selection exists (UI only)
+            //@mitesh@24102026#PqcsLinkageClearAll - keep Save visible after every linked option is cleared so unlink can be saved
+            var pqcsInitialLinkCount = ($("#link_pqcs").val() || []).length;
             function pqcsToggleLinkageSaveBtn() {
                 var selected = $("#link_pqcs").val();
                 var hasSelection = selected && selected.length > 0;
-                if (hasSelection) {
+                var clearedLinkedPqcs = pqcsInitialLinkCount > 0 && !hasSelection;
+                if (hasSelection || clearedLinkedPqcs) {
                     $(".pqcs-linkage-save-wrap").show();
                 } else {
                     $(".pqcs-linkage-save-wrap").hide();

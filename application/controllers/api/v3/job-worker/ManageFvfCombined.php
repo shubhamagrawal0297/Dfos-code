@@ -728,6 +728,7 @@ class ManageFvfCombined extends REST_Controller {
         sec.assigned_tag_id as section_tag_id,
         sec.universal_tag_id as universal_tag_section,
         opt.fvf_main_op_quest_answer,
+        opt.fvf_main_op_quest_answer_remark,
         opt.ans_opt_question_id,
         opt.opt_question_id,
         opt.opt_question_name,
@@ -905,7 +906,7 @@ class ManageFvfCombined extends REST_Controller {
             curl_setopt($curl, CURLOPT_URL, $url);
             curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
             curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-            // curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
             // EXECUTE:
             $result = curl_exec($curl);
 

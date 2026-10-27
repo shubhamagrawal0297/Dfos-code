@@ -20,6 +20,16 @@ $this->load->view("layout/header");
     .cell-edit {
         display: none; /* Hide by default */
     }
+    #sample_2 td .error-msg {
+        display: block;
+        font-size: 12px;
+        margin-top: 4px;
+        white-space: normal;
+        line-height: 1.3;
+    }
+    #sample_2 .cell-edit.is-invalid {
+        border-color: #f4516c;
+    }
     .action-icon {
         cursor: pointer;
         margin: 0 5px;
@@ -162,6 +172,29 @@ $this->load->view("layout/header");
         white-space: nowrap;
     }
 </style>
+<?php
+//@Nilesh@21102026## - Column type and length for the add/edit row checks. Save payload stays the same.
+$dataModelColumnRules = array(
+    'reference_audit_id' => array('type' => 'varchar', 'length' => 255),
+);
+$ruleColumns = is_array($columns_list) ? $columns_list : array();
+if (!empty($tags_list)) {
+    foreach ($tags_list as $tagRule) {
+        $ruleColumn = (string) ($tagRule->data_tag_column ?? '');
+        if ($ruleColumn === '' || !in_array($ruleColumn, $ruleColumns, true)) {
+            continue;
+        }
+        $dataModelColumnRules[$ruleColumn] = array(
+            'type' => strtolower((string) ($tagRule->data_tag_data_type ?? 'varchar')),
+            'length' => (int) ($tagRule->data_tag_length ?? 0),
+        );
+    }
+}
+$columnRulesJson = json_encode($dataModelColumnRules, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+if ($columnRulesJson === false) {
+    $columnRulesJson = '{}';
+}
+?>
 <script type="text/javascript">
     $(document).ready(function () {
         $('.hidden').css('visibility', 'visible');
@@ -281,6 +314,176 @@ $this->load->view("layout/header");
 
     var total_count = "<?=count($row_list) ?? 0;?>";
     total_count--;
+    var dataModelColumnRules = <?= $columnRulesJson ?>;
+
+    //@Nilesh@21102026## - Client-side only. An empty value stays allowed and the save request is unchanged.
+    function dataModelLengthMessage(maxLength, unit) {
+        return 'Value cannot be longer than ' + maxLength + ' ' + unit + '.';
+    }
+
+    function dataModelDigitLimitMessage(maxLength) {
+        var label = maxLength === 1 ? 'digit' : 'digits';
+        return 'You cannot add more than ' + maxLength + ' ' + label + '.';
+    }
+
+    function dataModelPositiveLength(length) {
+        var maxLength = parseInt(length, 10);
+        if (isNaN(maxLength) || maxLength < 1) {
+            return 0;
+        }
+        return maxLength;
+    }
+
+    function dataModelDigitCount(value) {
+        return value.replace(/[^0-9]/g, '').length;
+    }
+
+    function dataModelIsDate(value) {
+        var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+        if (!match) {
+            return false;
+        }
+        var year = parseInt(match[1], 10);
+        var month = parseInt(match[2], 10);
+        var day = parseInt(match[3], 10);
+        var date = new Date(year, month - 1, day);
+        return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+    }
+
+    function dataModelTextMessage(value, length) {
+        var maxLength = dataModelPositiveLength(length);
+        if (maxLength > 0 && value.length > maxLength) {
+            return dataModelLengthMessage(maxLength, 'characters');
+        }
+        return '';
+    }
+
+    //@Nilesh@21102026## - Integer max is the length set on the column. The message uses that digit count.
+    function dataModelIntMessage(value, length) {
+        if (!/^-?\d+$/.test(value)) {
+            return 'Enter a whole number.';
+        }
+        var maxLength = dataModelPositiveLength(length);
+        if (maxLength > 0 && dataModelDigitCount(value) > maxLength) {
+            return dataModelDigitLimitMessage(maxLength);
+        }
+        return '';
+    }
+
+    function dataModelFloatMessage(value, length) {
+        if (!/^-?(?:\d+\.\d+|\d+)$/.test(value)) {
+            return 'Enter a valid number.';
+        }
+        var dotAt = value.indexOf('.');
+        var decimals = dotAt === -1 ? 0 : value.length - dotAt - 1;
+        if (decimals > 10) {
+            return 'Enter a number with up to 10 decimal places.';
+        }
+        var maxLength = dataModelPositiveLength(length);
+        if (maxLength > 0 && dataModelDigitCount(value) > maxLength) {
+            return dataModelLengthMessage(maxLength, 'digits');
+        }
+        return '';
+    }
+
+    function dataModelDateMessage(value, length) {
+        if (!dataModelIsDate(value)) {
+            return 'Enter a valid date (YYYY-MM-DD).';
+        }
+        return dataModelTextMessage(value, length);
+    }
+
+    function dataModelDateTimeMessage(value, length) {
+        var match = /^(\d{4}-\d{2}-\d{2}) ([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.exec(value);
+        if (!match || !dataModelIsDate(match[1])) {
+            return 'Enter a valid date and time (YYYY-MM-DD HH:MM:SS).';
+        }
+        return dataModelTextMessage(value, length);
+    }
+
+    function dataModelTimeMessage(value, length) {
+        if (!/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(value)) {
+            return 'Enter a valid time (HH:MM:SS).';
+        }
+        return dataModelTextMessage(value, length);
+    }
+
+    function dataModelColumnError(column, value) {
+        if (value === '') {
+            return '';
+        }
+        var rule = dataModelColumnRules[column];
+        if (!rule) {
+            return '';
+        }
+        var type = rule.type || 'varchar';
+        if (type === 'int' || type === 'tinyint') {
+            return dataModelIntMessage(value, rule.length);
+        }
+        if (type === 'float') {
+            return dataModelFloatMessage(value, rule.length);
+        }
+        if (type === 'date') {
+            return dataModelDateMessage(value, rule.length);
+        }
+        if (type === 'date_time') {
+            return dataModelDateTimeMessage(value, rule.length);
+        }
+        if (type === 'time') {
+            return dataModelTimeMessage(value, rule.length);
+        }
+        return dataModelTextMessage(value, rule.length);
+    }
+
+    function clearDataModelCellError($input) {
+        $input.removeClass('is-invalid');
+        $input.siblings('.error-msg').remove();
+    }
+
+    function showDataModelCellError($input, message) {
+        clearDataModelCellError($input);
+        $input.addClass('is-invalid');
+        $('<span class="error-msg text-danger"></span>').text(message).insertAfter($input);
+    }
+
+    function validateDataModelCell($input) {
+        var message = dataModelColumnError($input.attr('data-column'), $.trim($input.val()));
+        if (message !== '') {
+            showDataModelCellError($input, message);
+            return false;
+        }
+        clearDataModelCellError($input);
+        return true;
+    }
+
+    function validateDataModelRow($row) {
+        var valid = true;
+        var $firstInvalid = null;
+        $row.find('.cell-edit').each(function () {
+            var $input = $(this);
+            if (!validateDataModelCell($input)) {
+                valid = false;
+                if ($firstInvalid === null) {
+                    $firstInvalid = $input;
+                }
+            }
+        });
+        if ($firstInvalid !== null) {
+            $firstInvalid.trigger('focus');
+        }
+        return valid;
+    }
+
+    $("#sample_2").on('focusout', '.cell-edit', function () {
+        validateDataModelCell($(this));
+    });
+
+    $("#sample_2").on('input', '.cell-edit', function () {
+        var $input = $(this);
+        if ($input.hasClass('is-invalid')) {
+            validateDataModelCell($input);
+        }
+    });
 
     // 1. CLICK: ADD NEW ROW
     $(".addValueNew").click(function(){
@@ -345,6 +548,9 @@ $this->load->view("layout/header");
             return;
         }
         // @bhavesh-02032026 if no option then return ebd
+        if (!validateDataModelRow($row)) {
+            return;
+        }
         // Collect data from all inputs in this row
         $row.find('.cell-edit').each(function() {
             var $input = $(this);
@@ -389,6 +595,10 @@ $this->load->view("layout/header");
             data_model_id: data_model_id,
             columns: {}
         };
+
+        if (!validateDataModelRow($row)) {
+            return;
+        }
 
         // Collect data
         $row.find('.cell-edit').each(function() {

@@ -1746,7 +1746,7 @@ class DataModelController extends CI_Controller
         $unique_column = $data_model_tag->data_tag_column ?? 'reference_audit_id';
         $columns_list = $this->SitefunctionIot->tableFieldList("data_model_" . $data_model_id);
 
-        $tags_list = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,order_sequence,editable,assign_users')
+        $tags_list = $this->db->select('data_tag_id,data_model_id,data_tag_name,data_tag_column,data_tag_data_type,data_tag_length,order_sequence,editable,assign_users')
             ->from('data_model_tags')
             ->where('data_model_id', $data_model_id)
             ->where('disp_status', 1)

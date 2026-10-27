@@ -56,6 +56,50 @@ class ManageFvfCombinedJobsModel extends CI_Model
         );
     }
 
+    public function getCombinedRowsByAuditIds(array $auditIds)
+    {
+        $table = 'fvf_combined';
+        $columns = array();
+        if ($this->db->table_exists($table)) {
+            $columns = $this->db->list_fields($table);
+        }
+
+        $rows = array();
+        if (!empty($auditIds) && !empty($columns)) {
+            $rows = $this->db
+                ->where_in('audit_id', $auditIds)
+                ->order_by('audit_id', 'ASC')
+                ->order_by('id', 'ASC')
+                ->get($table)
+                ->result_array();
+        }
+
+        $found = array();
+        foreach ($rows as $row) {
+            if (isset($row['audit_id'])) {
+                $found[(int) $row['audit_id']] = true;
+            }
+        }
+
+        $missing = array();
+        foreach ($auditIds as $auditId) {
+            if (empty($found[(int) $auditId])) {
+                $missing[] = (int) $auditId;
+            }
+        }
+
+        return array(
+            'table' => $table,
+            'column' => 'audit_id',
+            'id' => count($auditIds) === 1 ? (int) $auditIds[0] : 0,
+            'label' => 'Audit',
+            'columns' => $columns,
+            'rows' => $rows,
+            'audit_ids' => $auditIds,
+            'missing_audit_ids' => $missing,
+        );
+    }
+
     private function combinedSource($job)
     {
         $payload = json_decode($job->payload, true);
