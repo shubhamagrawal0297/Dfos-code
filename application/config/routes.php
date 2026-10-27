@@ -4175,6 +4175,7 @@ $route['admin/settings/manage-fvf-combined/view-details/(:num)'] = 'admin/settin
 //@mitesh@26102026#BulkAssignment
 $route['admin/settings/bulk-assignment'] = 'admin/settings/BulkAssignmentController/index';
 $route['admin/settings/bulk-assignment/modules'] = 'admin/settings/BulkAssignmentController/modules';
+$route['admin/settings/bulk-assignment/main-forms'] = 'admin/settings/BulkAssignmentController/mainForms';
 $route['admin/settings/bulk-assignment/fetch'] = 'admin/settings/BulkAssignmentController/fetchIds';
 $route['admin/settings/bulk-assignment/assign'] = 'admin/settings/BulkAssignmentController/assign';
 //end@mitesh@26102026#BulkAssignment

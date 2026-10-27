@@ -36,6 +36,15 @@ class BulkAssignmentController extends CI_Controller
         ));
     }
 
+    public function mainForms()
+    {
+        $this->ensureAccess();
+        $moduleIds = $this->bulk->normalizeIds($this->input->post('module_ids'));
+        $this->jsonResponse(true, '', array(
+            'forms' => $this->bulk->companyMainForms($this->company_id, $moduleIds),
+        ));
+    }
+
     public function fetchIds()
     {
         $this->ensureAccess();
@@ -75,7 +84,7 @@ class BulkAssignmentController extends CI_Controller
         }
         $requestedUsers = $this->bulk->normalizeIds($this->input->post('user_ids'));
         $requestedIds = $this->bulk->normalizeIds($this->input->post('ids'));
-        $sizeError = $this->requestSizeError($requestedUsers, $requestedIds);
+        $sizeError = $this->requestSizeError($target, $requestedUsers, $requestedIds);
         if ($sizeError !== '') {
             $this->jsonResponse(false, $sizeError);
             return;
@@ -114,7 +123,7 @@ class BulkAssignmentController extends CI_Controller
         return '';
     }
 
-    private function requestSizeError(array $users, array $ids)
+    private function requestSizeError($target, array $users, array $ids)
     {
         if (count($users) === 0) {
             return 'Select at least one user.';
@@ -123,7 +132,7 @@ class BulkAssignmentController extends CI_Controller
             return 'Select ' . BulkAssignmentModel::MAX_USERS . ' users or fewer at a time.';
         }
         if (count($ids) === 0) {
-            return 'Select at least one module.';
+            return 'Select at least one ' . $this->targetNoun($target) . '.';
         }
         return '';
     }

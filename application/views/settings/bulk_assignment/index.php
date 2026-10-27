@@ -114,6 +114,17 @@ $this->load->view('layout/header');
         height: 40px;
         object-fit: contain;
     }
+    .bulk-field-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+    }
+    .bulk-full-modal .bulk-field-head label {
+        width: auto;
+        margin: 0;
+    }
     .bulk-select-all {
         display: inline-flex;
         align-items: center;
@@ -233,6 +244,48 @@ $this->load->view('layout/header');
         padding: 6px 10px !important;
         outline: none;
     }
+    .bulk-form-search {
+        width: 100%;
+        height: 42px;
+        border: 1px solid #dbe3ee;
+        border-radius: 10px;
+        padding: 8px 12px;
+        outline: none;
+    }
+    .bulk-form-search:focus {
+        border-color: #93c5fd;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+    .bulk-module-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        max-width: 100%;
+    }
+    .bulk-module-cell img {
+        flex: 0 0 40px;
+    }
+    .bulk-module-cell span {
+        min-width: 0;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+    .bulk-form-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+    .bulk-form-table .bulk-form-col-check { width: 14%; }
+    .bulk-form-table .bulk-form-col-id { width: 12%; }
+    .bulk-form-table .bulk-form-col-name { width: 37%; }
+    .bulk-form-table .bulk-form-col-module { width: 37%; }
+    .bulk-form-table th,
+    .bulk-form-table td {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
     .bulk-status.is-ok { color: #166534; }
     .bulk-status.is-error { color: #991b1b; }
     @media (max-width: 900px) {
@@ -327,6 +380,86 @@ $this->load->view('layout/header');
     </div>
 </div>
 
+<div class="modal fade bulk-full-modal" id="bulkMainFormModal" tabindex="-1" role="dialog" aria-labelledby="bulkMainFormTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="bulkMainFormTitle">Assign Main Form</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p class="bulk-help">Select the users and the modules. Main forms for those modules are listed below. A user already on a form is not added again. A form with no assigned users can currently be used by anyone who can open it. Assigning users limits that form to the users on the list. You can select up to 500 users at a time.</p>
+                <div class="form-group">
+                    <label for="bulk_form_users">Users</label>
+                    <select id="bulk_form_users" multiple="multiple">
+                        <?php foreach ($users as $user) : ?>
+                            <option value="<?= (int) $user['id']; ?>"><?= htmlspecialchars($user['label'], ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="bulk_form_department">Module department</label>
+                    <select id="bulk_form_department" multiple="multiple">
+                        <?php foreach ($departments as $department) : ?>
+                            <option value="<?= (int) $department['id']; ?>"><?= htmlspecialchars($department['name'], ENT_QUOTES, 'UTF-8'); ?> (Dept-ID:<?= (int) $department['id']; ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <div class="bulk-field-head">
+                        <label for="bulk_form_modules">Modules</label>
+                        <label class="bulk-select-all" for="bulk_form_module_all">
+                            <input type="checkbox" class="bulk-check" id="bulk_form_module_all">
+                            <span>Select all</span>
+                        </label>
+                    </div>
+                    <select id="bulk_form_modules" multiple="multiple"></select>
+                </div>
+                <div class="form-group">
+                    <label for="bulk_form_search">Search main forms</label>
+                    <input type="search" class="bulk-form-search" id="bulk_form_search" placeholder="Search by form id, form name, or module name" autocomplete="off">
+                </div>
+                <p class="bulk-help" id="bulk_form_count" style="margin-top:0;">Select one or more modules to list their main forms.</p>
+                <table class="table table-bordered bulk-module-table bulk-form-table">
+                    <colgroup>
+                        <col class="bulk-form-col-check">
+                        <col class="bulk-form-col-id">
+                        <col class="bulk-form-col-name">
+                        <col class="bulk-form-col-module">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="bulk-select-head">
+                                <label class="bulk-select-all" for="bulk_form_select_all">
+                                    <input type="checkbox" class="bulk-check" id="bulk_form_select_all">
+                                    <span>Select all</span>
+                                </label>
+                            </th>
+                            <th>Form ID</th>
+                            <th>Form name</th>
+                            <th>Module</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bulk_form_list">
+                        <tr><td colspan="4">Select one or more modules to list their main forms.</td></tr>
+                    </tbody>
+                </table>
+                <p class="bulk-status" id="bulk_form_status"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button type="button" class="sf-action-btn" id="bulk_form_assign">Assign Main Form</button>
+            </div>
+            <div id="bulk_form_loader" class="bulk-loader" aria-live="polite">
+                <div class="bulk-loader__card">
+                    <span class="bulk-loader__spin"></span>
+                    Assigning main forms...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php $this->load->view('layout/footer'); ?>
 <script>
 (function() {
@@ -337,29 +470,47 @@ $this->load->view('layout/header');
         document.head.appendChild(swalZ);
     }
     var modulesUrl = '<?= site_url('admin/settings/bulk-assignment/modules'); ?>';
+    var formsUrl = '<?= site_url('admin/settings/bulk-assignment/main-forms'); ?>';
     var assignUrl = '<?= site_url('admin/settings/bulk-assignment/assign'); ?>';
     var confirmText = 'Are you sure you want to assign the selected modules to the selected users?';
     var allModules = [];
     var selected = {};
     var loaded = false;
+    var allForms = [];
+    var selectedForms = {};
+    var formQuery = '';
+    var formRequest = 0;
+    var formsLoading = false;
+    var formConfirmText = 'Are you sure you want to assign the selected main forms to the selected users?';
 
     $('#bulk_module_users').select2(checkPicker('Search and select users'));
     $('#bulk_department').select2(checkPicker('All departments'));
-    $('#bulk_module_users, #bulk_department').on('select2:open select2:select select2:unselect', function() {
+    $('#bulk_form_users').select2(checkPicker('Search and select users', $('#bulkMainFormModal')));
+    $('#bulk_form_department').select2(checkPicker('All departments', $('#bulkMainFormModal')));
+    $('#bulk_form_modules').select2(checkPicker('Search and select modules', $('#bulkMainFormModal')));
+    $('#bulk_module_users, #bulk_department, #bulk_form_users, #bulk_form_department, #bulk_form_modules').on('select2:open select2:select select2:unselect', function() {
         var select = this;
         setTimeout(function() {
             syncChecks(select);
         }, 0);
     });
 
-    $('#bulkModuleModal').on('show.bs.modal shown.bs.modal', function() {
+    $('#bulkModuleModal, #bulkMainFormModal').on('show.bs.modal shown.bs.modal', function() {
         placeFullScreen(this);
     });
     $('#open_modules').on('click', openModules);
+    $('#open_main_forms').on('click', openMainForms);
     $('#bulk_department').on('change', renderModules);
     $('#bulk_select_all').on('change', toggleVisible);
     $('#bulk_module_list').on('change', '.bulk-module-check', toggleOne);
     $('#bulk_module_assign').on('click', confirmAssign);
+    $('#bulk_form_department').on('change', syncFormModuleOptions);
+    $('#bulk_form_modules').on('change', onFormModulesChange);
+    $('#bulk_form_module_all').on('change', toggleAllModules);
+    $('#bulk_form_search').on('input', searchMainForms);
+    $('#bulk_form_select_all').on('change', toggleVisibleForms);
+    $('#bulk_form_list').on('change', '.bulk-form-check', toggleOneForm);
+    $('#bulk_form_assign').on('click', confirmFormAssign);
 
     function openModules() {
         var modal = document.getElementById('bulkModuleModal');
@@ -422,7 +573,7 @@ $this->load->view('layout/header');
         });
     }
 
-    function loadModules() {
+    function loadModules(done) {
         $('#bulk_module_count').text('Loading modules...');
         $.ajax({
             type: 'POST',
@@ -433,17 +584,23 @@ $this->load->view('layout/header');
             loaded = !!(response && response.success);
             allModules = loaded && response.modules ? response.modules : [];
             renderModules();
+            if (typeof done === 'function') {
+                done();
+            }
         }).fail(function() {
             $('#bulk_module_count').text('The module list could not be loaded.');
+            if (typeof done === 'function') {
+                done();
+            }
         });
     }
 
-    function checkPicker(placeholder) {
+    function checkPicker(placeholder, parent) {
         return {
             placeholder: placeholder,
             width: '100%',
             closeOnSelect: false,
-            dropdownParent: $('#bulkModuleModal'),
+            dropdownParent: parent || $('#bulkModuleModal'),
             templateResult: checkOption
         };
     }
@@ -650,6 +807,337 @@ $this->load->view('layout/header');
 
     function swalConfirmed(result) {
         return !!(result && (result.isConfirmed || result.value));
+    }
+
+    function openMainForms() {
+        var modal = document.getElementById('bulkMainFormModal');
+        document.body.appendChild(modal);
+        placeFullScreen(modal);
+        $(modal).modal('show');
+        placeFullScreen(modal);
+        if (loaded) {
+            showMainFormPicker();
+            return;
+        }
+        loadModules(function() {
+            if (!loaded) {
+                $('#bulk_form_count').text('The module list could not be loaded.');
+                return;
+            }
+            showMainFormPicker();
+        });
+    }
+
+    function showMainFormPicker() {
+        syncFormModuleOptions();
+        if (($('#bulk_form_modules').val() || []).length === 0) {
+            allForms = [];
+            renderForms();
+        }
+    }
+
+    function syncFormModuleOptions() {
+        var mods = formModulesForDepartments();
+        var allow = {};
+        var html = '';
+        var i;
+        for (i = 0; i < mods.length; i++) {
+            allow[String(mods[i].id)] = true;
+            html += '<option value="' + mods[i].id + '">' + esc(mods[i].name) + ' (Module-ID:#' + mods[i].id + ')</option>';
+        }
+        var current = $('#bulk_form_modules').val() || [];
+        var kept = [];
+        for (i = 0; i < current.length; i++) {
+            if (allow[String(current[i])]) {
+                kept.push(String(current[i]));
+            }
+        }
+        var changed = kept.join(',') !== current.map(String).join(',');
+        $('#bulk_form_modules').html(html).val(kept).trigger('change.select2');
+        syncModuleSelectAll();
+        if (changed) {
+            loadMainForms();
+        }
+    }
+
+    function onFormModulesChange() {
+        syncModuleSelectAll();
+        loadMainForms();
+    }
+
+    function toggleAllModules() {
+        var ids = $('#bulk_form_module_all').prop('checked') ? listedModuleIds() : [];
+        $('#bulk_form_modules').val(ids).trigger('change');
+        setTimeout(function() {
+            syncChecks(document.getElementById('bulk_form_modules'));
+        }, 0);
+    }
+
+    function listedModuleIds() {
+        var mods = formModulesForDepartments();
+        var ids = [];
+        var i;
+        for (i = 0; i < mods.length; i++) {
+            ids.push(String(mods[i].id));
+        }
+        return ids;
+    }
+
+    function syncModuleSelectAll() {
+        var ids = listedModuleIds();
+        var chosen = $('#bulk_form_modules').val() || [];
+        var allow = {};
+        var count = 0;
+        var i;
+        for (i = 0; i < ids.length; i++) {
+            allow[ids[i]] = true;
+        }
+        for (i = 0; i < chosen.length; i++) {
+            if (allow[String(chosen[i])] === true) {
+                count++;
+            }
+        }
+        var box = document.getElementById('bulk_form_module_all');
+        box.checked = ids.length > 0 && count === ids.length;
+        box.indeterminate = count > 0 && count < ids.length;
+    }
+
+    function formModulesForDepartments() {
+        var chosen = $('#bulk_form_department').val() || [];
+        if (chosen.length === 0) {
+            return allModules;
+        }
+        var allow = {};
+        var i;
+        for (i = 0; i < chosen.length; i++) {
+            allow[String(chosen[i])] = true;
+        }
+        return allModules.filter(function(mod) {
+            return allow[String(mod.department_id)] === true;
+        });
+    }
+
+    function loadMainForms() {
+        var moduleIds = $('#bulk_form_modules').val() || [];
+        formRequest += 1;
+        var ticket = formRequest;
+        formQuery = '';
+        $('#bulk_form_search').val('');
+        if (moduleIds.length === 0) {
+            formsLoading = false;
+            allForms = [];
+            selectedForms = {};
+            renderForms();
+            return;
+        }
+        formsLoading = true;
+        $('#bulk_form_count').text('Loading forms...');
+        $('#bulk_form_list').html('<tr><td colspan="4">Loading forms...</td></tr>');
+        syncFormSelectAll([]);
+        $.ajax({
+            type: 'POST',
+            url: formsUrl,
+            dataType: 'json',
+            data: { module_ids: moduleIds }
+        }).done(function(response) {
+            if (ticket !== formRequest) {
+                return;
+            }
+            formsLoading = false;
+            allForms = response && response.forms ? response.forms : [];
+            keepListedForms();
+            renderForms();
+        }).fail(function() {
+            if (ticket !== formRequest) {
+                return;
+            }
+            formsLoading = false;
+            allForms = [];
+            selectedForms = {};
+            $('#bulk_form_list').html('<tr><td colspan="4">The form list could not be loaded.</td></tr>');
+            $('#bulk_form_count').text('The form list could not be loaded.');
+            syncFormSelectAll([]);
+        });
+    }
+
+    function keepListedForms() {
+        var allow = {};
+        var i;
+        for (i = 0; i < allForms.length; i++) {
+            allow[String(allForms[i].id)] = true;
+        }
+        Object.keys(selectedForms).forEach(function(id) {
+            if (allow[id] !== true) {
+                delete selectedForms[id];
+            }
+        });
+    }
+
+    function searchMainForms() {
+        formQuery = $.trim($('#bulk_form_search').val()).toLowerCase();
+        renderForms();
+    }
+
+    function visibleForms() {
+        if (formQuery === '') {
+            return allForms;
+        }
+        return allForms.filter(function(form) {
+            var hay = (form.name + ' ' + form.id + ' ' + form.module_name).toLowerCase();
+            return hay.indexOf(formQuery) !== -1;
+        });
+    }
+
+    function renderForms() {
+        var modulesChosen = ($('#bulk_form_modules').val() || []).length;
+        var visible = visibleForms();
+        var html = '';
+        var i;
+        for (i = 0; i < visible.length; i++) {
+            html += formRow(visible[i]);
+        }
+        if (visible.length === 0) {
+            html = '<tr><td colspan="4">' + esc(emptyFormMessage(modulesChosen)) + '</td></tr>';
+        }
+        $('#bulk_form_list').html(html);
+        syncFormSelectAll(visible);
+        var shown = modulesChosen === 0 ? 0 : visible.length;
+        $('#bulk_form_count').text(formChosenCount() + ' selected. ' + shown + ' forms shown.');
+    }
+
+    function emptyFormMessage(modulesChosen) {
+        if (modulesChosen === 0) {
+            return 'Select one or more modules to list their main forms.';
+        }
+        if (formQuery !== '') {
+            return 'No main forms match this search.';
+        }
+        return 'No main forms found for the selected modules.';
+    }
+
+    function formRow(form) {
+        var checked = selectedForms[form.id] ? ' checked' : '';
+        return '<tr>'
+            + '<td><input type="checkbox" class="bulk-check bulk-form-check" value="' + form.id + '"' + checked + '></td>'
+            + '<td>' + form.id + '</td>'
+            + '<td>' + esc(form.name) + '</td>'
+            + '<td>' + moduleCell(form) + '</td>'
+            + '</tr>';
+    }
+
+    function moduleCell(form) {
+        var image = '';
+        if (form.module_image) {
+            image = '<img src="' + esc(form.module_image) + '" alt="" onerror="this.style.display=\'none\'">';
+        }
+        return '<span class="bulk-module-cell">' + image + '<span>' + esc(form.module_name) + '</span></span>';
+    }
+
+    function toggleVisibleForms() {
+        var on = $('#bulk_form_select_all').prop('checked');
+        var visible = visibleForms();
+        var i;
+        for (i = 0; i < visible.length; i++) {
+            if (on) {
+                selectedForms[visible[i].id] = true;
+            } else {
+                delete selectedForms[visible[i].id];
+            }
+        }
+        renderForms();
+    }
+
+    function toggleOneForm() {
+        var id = String($(this).val());
+        if ($(this).prop('checked')) {
+            selectedForms[id] = true;
+        } else {
+            delete selectedForms[id];
+        }
+        syncFormSelectAll(visibleForms());
+        var shown = ($('#bulk_form_modules').val() || []).length === 0 ? 0 : visibleForms().length;
+        $('#bulk_form_count').text(formChosenCount() + ' selected. ' + shown + ' forms shown.');
+    }
+
+    function syncFormSelectAll(visible) {
+        var checked = 0;
+        var i;
+        for (i = 0; i < visible.length; i++) {
+            if (selectedForms[visible[i].id]) {
+                checked++;
+            }
+        }
+        var box = document.getElementById('bulk_form_select_all');
+        box.checked = visible.length > 0 && checked === visible.length;
+        box.indeterminate = checked > 0 && checked < visible.length;
+    }
+
+    function formChosenCount() {
+        return Object.keys(selectedForms).length;
+    }
+
+    function confirmFormAssign() {
+        var userIds = $('#bulk_form_users').val() || [];
+        var ids = Object.keys(selectedForms);
+        if (formsLoading) {
+            notifyForm(false, 'Wait for the form list to finish loading.', 'Forms are loading');
+            return;
+        }
+        if (!userIds.length) {
+            notifyForm(false, 'Select at least one user.', 'Select users');
+            return;
+        }
+        if (!ids.length) {
+            notifyForm(false, 'Select at least one main form.', 'Select forms');
+            return;
+        }
+        openStatusSwal({
+            kind: 'ask',
+            badge: 'Assign Main Form',
+            title: 'Are you sure?',
+            message: formConfirmText,
+            showCancel: true,
+            confirmText: 'Yes, assign'
+        }).then(function(result) {
+            if (!swalConfirmed(result)) {
+                return;
+            }
+            postFormAssign(userIds, ids);
+        });
+    }
+
+    function postFormAssign(userIds, ids) {
+        showFormLoader(true);
+        $.ajax({
+            type: 'POST',
+            url: assignUrl,
+            dataType: 'json',
+            data: { target: 'forms', user_ids: userIds, ids: ids.join(',') }
+        }).done(function(response) {
+            var ok = !!(response && response.success);
+            notifyForm(ok, response && response.message ? response.message : 'The assignment could not be saved.', ok ? 'Assignment complete' : 'Assignment not saved');
+        }).fail(function() {
+            notifyForm(false, 'The assignment could not be saved.', 'Assignment not saved');
+        }).always(function() {
+            showFormLoader(false);
+        });
+    }
+
+    function showFormLoader(on) {
+        $('#bulk_form_loader').toggleClass('is-on', on);
+        $('#bulk_form_assign, #bulkMainFormModal .close, #bulkMainFormModal [data-dismiss="modal"]').prop('disabled', on);
+    }
+
+    function notifyForm(ok, message, title) {
+        $('#bulk_form_status').text(message).toggleClass('is-ok', ok).toggleClass('is-error', !ok);
+        openStatusSwal({
+            kind: ok ? 'ok' : 'ask',
+            badge: ok ? 'Completed' : 'Please review',
+            title: title,
+            message: message,
+            confirmText: 'OK',
+            confirmColor: ok ? '#10b981' : '#1E6BAD'
+        });
     }
 
     function esc(value) {
