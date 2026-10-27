@@ -139,6 +139,52 @@
             };
         }
 
+        function flowyAlertMarkup(badge, title, message, messageIsHtml) {
+            var safeBadge = $('<div>').text(badge).html();
+            var safeTitle = $('<div>').text(title).html();
+            var messageHtml = '';
+            if (message) {
+                var safeMessage = messageIsHtml ? message : $('<div>').text(message).html();
+                messageHtml = '<p class="flowy-alert__text">' + safeMessage + '</p>';
+            }
+            return '<div class="flowy-alert">'
+                + '<div class="flowy-alert__icon" aria-hidden="true">&#9888;</div>'
+                + '<span class="flowy-alert__badge">' + safeBadge + '</span>'
+                + '<h3 class="flowy-alert__title">' + safeTitle + '</h3>'
+                + messageHtml
+                + '</div>';
+        }
+
+        function showFlowyAlert(message, detail) {
+            var title = detail ? message : 'Alert';
+            var body = detail || message;
+            return Swal.fire(Object.assign({
+                html: flowyAlertMarkup('Alert', title, body, false),
+                confirmButtonText: 'OK',
+                buttonsStyling: false,
+                customClass: {
+                    popup: 'flowy-alert-popup',
+                    confirmButton: 'flowy-alert-btn flowy-alert-btn--ok'
+                }
+            }, getSwalDialogDefaults()));
+        }
+
+        function showFlowyConfirm(options) {
+            return Swal.fire(Object.assign({
+                html: flowyAlertMarkup(options.badge || 'Delete', 'Are you sure?', options.html || '', true),
+                showCancelButton: true,
+                confirmButtonText: options.confirmButtonText,
+                cancelButtonText: options.cancelButtonText,
+                buttonsStyling: false,
+                customClass: {
+                    popup: 'flowy-alert-popup',
+                    confirmButton: 'flowy-alert-btn flowy-alert-btn--danger',
+                    cancelButton: 'flowy-alert-btn flowy-alert-btn--cancel'
+                },
+                onClose: options.onClose
+            }, getSwalDialogDefaults()));
+        }
+
         function getSelectedNodeId() {
             if (editor.node_selected && editor.node_selected.id) {
                 return editor.node_selected.id.replace('node-', '');
@@ -440,14 +486,12 @@
             }
             canvasNodeDeleteConfirmOpen = true;
             var safeLabel = $('<div>').text(canvasNodeLabel(nodeId)).html();
-            Swal.fire(Object.assign({
-                title: 'Delete node?',
+            showFlowyConfirm({
+                badge: 'Delete',
                 html: 'This will remove <b>' + safeLabel + '</b> from the workflow.',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'No, cancel',
-                confirmButtonColor: '#d33'
-            }, getSwalDialogDefaults())).then(function(result) {
+                confirmButtonText: 'Yes, Delete',
+                cancelButtonText: 'Cancel'
+            }).then(function(result) {
                 canvasNodeDeleteConfirmOpen = false;
                 if (result.value) {
                     removeCanvasNodeCompletely(nodeId);
@@ -489,17 +533,15 @@
 
         function confirmRemoveSecondaryForm(connection, connectionAlreadyRemoved) {
             isSecondaryFormConnectionDialogOpen = true;
-            Swal.fire(Object.assign({
-                title: 'Remove Secondary Form?',
+            showFlowyConfirm({
+                badge: 'Delete',
                 html: 'This will delete the Secondary Form, all its questions, and remove it from the workflow.<br><br>You can reconnect the remaining nodes afterward.',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, remove it',
+                confirmButtonText: 'Yes, Delete',
                 cancelButtonText: 'Cancel',
-                confirmButtonColor: '#d33',
                 onClose: function() {
                     isSecondaryFormConnectionDialogOpen = false;
                 }
-            }, getSwalDialogDefaults())).then(function(result) {
+            }).then(function(result) {
                 isSecondaryFormConnectionDialogOpen = false;
                 if (result.value) {
                     if (!connectionAlreadyRemoved) {
@@ -527,17 +569,15 @@
          */
         function confirmRemoveConnectionOnly(connection, connectionAlreadyRemoved) {
             isSecondaryFormConnectionDialogOpen = true;
-            Swal.fire(Object.assign({
-                title: 'Remove Connection?',
+            showFlowyConfirm({
+                badge: 'Delete',
                 html: 'This will disconnect the two nodes. Both nodes will remain on the canvas and can be reconnected.',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, remove it',
+                confirmButtonText: 'Yes, Delete',
                 cancelButtonText: 'Cancel',
-                confirmButtonColor: '#d33',
                 onClose: function() {
                     isSecondaryFormConnectionDialogOpen = false;
                 }
-            }, getSwalDialogDefaults())).then(function(result) {
+            }).then(function(result) {
                 isSecondaryFormConnectionDialogOpen = false;
                 if (result.value) {
                     if (!connectionAlreadyRemoved) {
@@ -735,14 +775,12 @@
 
         //@kiran@07082026 - Bot node delete: confirm first; Cancel = keep on canvas + no API
         function confirmRemoveBotNode(botNodeId) {
-            Swal.fire(Object.assign({
-                title: 'Delete Bot?',
+            showFlowyConfirm({
+                badge: 'Delete',
                 html: 'This will remove the Bot node from the workflow and delete its configuration.',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'No, cancel',
-                confirmButtonColor: '#d33'
-            }, getSwalDialogDefaults())).then(function(result) {
+                confirmButtonText: 'Yes, Delete',
+                cancelButtonText: 'Cancel'
+            }).then(function(result) {
                 if (result.value) {
                     removeBotNodeCompletely(botNodeId);
                 }
@@ -833,7 +871,7 @@
                 //@kiran@27052024 - Allow only single information node
                 let infoNodeCount = $('.title-box').has('img.informationForm').length;
                 if (infoNodeCount > 1) {
-                    Swal.fire({ title: "You can add only one information node in workflow." });
+                    showFlowyAlert("You can add only one information node in workflow.");
                     let NodeID = 'node-'+id;
                     editor.removeNodeId(NodeID);
                     return false;
@@ -1051,7 +1089,7 @@
                 */
                 if(editorRules[inputNodeDetails.name].inputFrom && !editorRules[inputNodeDetails.name].inputFrom.includes(outputNodeDetails.name))
                 {
-                    Swal.fire({ title: outputNodeName+" cannot connect with "+inputNodeName});
+                    showFlowyAlert(outputNodeName+" cannot connect with "+inputNodeName);
                     connectionRejected = true;
                 }
 
@@ -1061,7 +1099,7 @@
                 let maxNoOfConnections = editorRules[inputNodeDetails.name].maxNoOfConnections;
                 if(!connectionRejected && maxNoOfConnections && maxNoOfConnections> 0 && (editor.getNodeFromId(connection.input_id).inputs[connection.input_class].connections.length > maxNoOfConnections))
                 {
-                    Swal.fire({ title: inputNodeName+" can connect with only "+maxNoOfConnections+" node"});
+                    showFlowyAlert(inputNodeName+" can connect with only "+maxNoOfConnections+" node");
                     connectionRejected = true;
                 }
 
@@ -1080,7 +1118,7 @@
                     });
                     if(countParentNodeConnection>maxNoOfParentConnections)
                     {
-                        Swal.fire({ title: outputNodeName+" can connect with only "+maxNoOfParentConnections+" "+inputNodeName});
+                        showFlowyAlert(outputNodeName+" can connect with only "+maxNoOfParentConnections+" "+inputNodeName);
                         connectionRejected = true;
                         //@kiran@07082026 - second bot on same form: remove the rejected bot from canvas
                         if(inputNodeDetails.name === 'bot'){
@@ -1097,7 +1135,7 @@
                 */
                 if(editorRules[outputNodeDetails.name].outputTo && !editorRules[outputNodeDetails.name].outputTo.includes(inputNodeDetails.name))
                 {
-                    Swal.fire({ title: outputNodeName+" cannot connect with "+inputNodeName});
+                    showFlowyAlert(outputNodeName+" cannot connect with "+inputNodeName);
                     connectionRejected = true;
                 }
             }
@@ -1218,12 +1256,12 @@
                 }
                 //removeNode(connection.output_id, connection.input_id);//@kiran@12062025 - line commented to avoid removing node from flowy
                 //@kiran@12062025 - Added confirmation before removing connection
-                Swal.fire(Object.assign({
-                    title: 'Are you sure you want to delete this connection?',
-                    showCancelButton: true,
-                    confirmButtonText: 'Yes, delete it!',
-                    cancelButtonText: 'No, cancel'
-                }, getSwalDialogDefaults())).then((result) => {
+                showFlowyConfirm({
+                    badge: 'Delete',
+                    html: 'Are you sure want to delete?',
+                    confirmButtonText: 'Yes, Delete',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
                     if (result.value) {
                         removeNode(connection.output_id, connection.input_id);
                     }
@@ -1302,7 +1340,7 @@
                 items[i].addEventListener('click', function (event) {
                     event.preventDefault();
                     if (typeof Swal !== 'undefined') {
-                        Swal.fire({ title: 'You cannot add a new Sub Form.' });
+                        showFlowyAlert('You cannot add a new Sub Form.');
                     }
                 });
             }
@@ -1366,7 +1404,7 @@
             case 'main_form':
                 if (workflowHasDiceNode()) {
                     if (typeof Swal !== 'undefined') {
-                        Swal.fire({ title: 'You can add only one DICE in a workflow.' });
+                        showFlowyAlert('You can add only one DICE in a workflow.');
                     }
                     return false;
                 }
@@ -1486,7 +1524,7 @@
             break;
             case 'sub_form':
                 if (typeof Swal !== 'undefined') {
-                    Swal.fire({ title: 'You cannot add a new Sub Form.' });
+                    showFlowyAlert('You cannot add a new Sub Form.');
                 }
             break;
             case 'secondary_form':
@@ -1799,11 +1837,7 @@
                 var rect = drawflowEl.getBoundingClientRect();
                 addNodeToDrawFlow('main_form', rect.left + (rect.width / 2), rect.top + 120);
                 if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        icon: 'info',
-                        title: 'Workflow restored',
-                        text: 'Saved workflow data was invalid. A main form node was recreated — please review your workflow and click Commit to save.'
-                    });
+                    showFlowyAlert('Workflow restored', 'Saved workflow data was invalid. A main form node was recreated — please review your workflow and click Commit to save.');
                 }
             }
         }

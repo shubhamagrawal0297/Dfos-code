@@ -71,6 +71,93 @@
     .swal-connection-options .sf-opt-btn-cancel:hover {
         background-color: #5a6268;
     }
+    .flowy-alert-popup.swal2-popup {
+        width: 420px;
+        max-width: 92%;
+        padding: 28px 28px 22px;
+        border-radius: 16px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+    }
+    .flowy-alert-popup .swal2-header {
+        display: none;
+    }
+    .flowy-alert-popup .swal2-content {
+        margin: 0;
+        padding: 0;
+    }
+    .flowy-alert-popup .swal2-actions {
+        margin: 22px 0 0;
+        gap: 12px;
+    }
+    .flowy-alert {
+        text-align: center;
+    }
+    .flowy-alert__icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff4d6;
+        color: #d89b12;
+        font-size: 30px;
+        line-height: 1;
+    }
+    .flowy-alert__badge {
+        display: inline-block;
+        margin-bottom: 12px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: #fff6dd;
+        color: #c48a12;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+    .flowy-alert__title {
+        margin: 0 0 8px;
+        color: #1f2937;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+    .flowy-alert__text {
+        margin: 0;
+        color: #8b95a7;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    .flowy-alert-btn {
+        min-width: 120px;
+        margin: 0;
+        padding: 10px 22px;
+        border: none;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .flowy-alert-btn--ok {
+        background: #3b82f6 !important;
+        color: #fff !important;
+        border-radius: 999px !important;
+        box-shadow: 0 8px 16px rgba(59, 130, 246, 0.28) !important;
+    }
+    .flowy-alert-btn--danger {
+        background: #f35b5b !important;
+        color: #fff !important;
+        border-radius: 999px !important;
+        box-shadow: 0 8px 16px rgba(243, 91, 91, 0.28) !important;
+    }
+    .flowy-alert-btn--cancel {
+        background: #f3f4f6 !important;
+        color: #6b7280 !important;
+        border-radius: 999px !important;
+        box-shadow: none !important;
+    }
     /* end@mitesh@25052026#FlowyChanges */
     .modal {
        display: none; 
@@ -3162,12 +3249,12 @@
         }
 
         if (!everyDiceHasName()) {
-            Swal.fire({ title: 'Please enter a name for the DICE form before committing.' });
+            showFlowyAlert('Please enter a name for the DICE form before committing.');
             return;
         }
 
         if (!everySecondaryFormHasName()) {
-            Swal.fire({ title: 'Please enter a name for every Secondary Form before committing.' });
+            showFlowyAlert('Please enter a name for every Secondary Form before committing.');
             return;
         }
         
@@ -3192,38 +3279,38 @@
                 var response = $.trim(data);
 
                 if (response === 'users' || response.slice(-5) === 'users') {
-                  alert('Please assign users to sub form!');
+                  showFlowyAlert('Please assign users to sub form!');
                 } else if (response === 'conflicts' || response.slice(-9) === 'conflicts') {
-                    alert('You cannot use sub form and secondary form together, either remove anyone!');
+                    showFlowyAlert('You cannot use sub form and secondary form together, either remove anyone!');
                 }
                 
                 //@kiran@03072024 - Bug :- Checksheet data is getting transferred to the different module or server if multiple tabs are open. 
                 else if (response === 'save_error' || (response.indexOf('save_error') !== -1 && response.indexOf('save_error_alreadyname') === -1 && response.indexOf('flowy_error::') !== 0)) {
-                    Swal.fire({ title: 'Something went wrong. Please select a valid workflow to update for the current module.'});
+                    showFlowyAlert('Something went wrong. Please select a valid workflow to update for the current module.');
                 } 
                 //End@kiran
 
                 //@kiran@19022025 - BUG - On editing and removing users for existing forms in user node, after committing the form it does not updates the users in user node
                 else if (response === 'save_error_alreadyname' || response.slice(-22) === 'save_error_alreadyname') {
-                    Swal.fire({ title: 'The workflow name already exists in the current module.'});
+                    showFlowyAlert('The workflow name already exists in the current module.');
                 }
                 //End@kiran
 
                 else if (response.indexOf('flowy_error::') === 0) {
-                    Swal.fire({ title: response.substring(13) });
+                    showFlowyAlert(response.substring(13));
                 }
                 else if (/^https?:\/\/[^\s<>"']+$/i.test(response)) {
                     window.location.href = response;
                 }
                 else {
-                    Swal.fire({ title: 'Unable to save the workflow. Please fill the required fields and try again.' });
+                    showFlowyAlert('Unable to save the workflow. Please fill the required fields and try again.');
                 }
              },
              error: function(xhr, status, error) { //@mitesh@25102024
                 if (xhr.status === 403) {
-                    Swal.fire({ title: 'Access forbidden: You do not have permission to perform this action. Please reload the page and try again'});
+                    showFlowyAlert('Access forbidden: You do not have permission to perform this action. Please reload the page and try again');
                 } else {
-                    Swal.fire({ title: 'An unexpected error occurred: ' + error});
+                    showFlowyAlert('An unexpected error occurred: ' + error);
                 }
             }
          });
@@ -3271,14 +3358,11 @@
   }
 
   function confirmLeaveFlowBuilder(leaveUrl) {
-    Swal.fire({
-      title: 'Unsaved changes',
-      text: 'Leave without saving? Your current changes will be lost.',
-      icon: 'warning',
-      showCancelButton: true,
+    showFlowyConfirm({
+      badge: 'Leave',
+      html: 'Leave without saving? Your current changes will be lost.',
       confirmButtonText: 'Leave',
-      cancelButtonText: 'Stay',
-      allowOutsideClick: false
+      cancelButtonText: 'Stay'
     }).then(function(result) {
       if (result.value) {
         window.location.href = leaveUrl;
