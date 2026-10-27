@@ -3209,6 +3209,39 @@
         return true;
     }
 
+    function portListHasConnection(ports) {
+        if (!ports) {
+            return false;
+        }
+        var portNames = Object.keys(ports);
+        for (var i = 0; i < portNames.length; i++) {
+            var connections = ports[portNames[i]].connections || [];
+            if (connections.length > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function everyNodeIsConnected() {
+        if (typeof editor === 'undefined' || !editor.drawflow || !editor.drawflow.drawflow) {
+            return true;
+        }
+        var moduleData = editor.drawflow.drawflow[editor.module];
+        var nodes = moduleData && moduleData.data ? moduleData.data : {};
+        var nodeIds = Object.keys(nodes);
+        if (nodeIds.length < 2) {
+            return true;
+        }
+        for (var i = 0; i < nodeIds.length; i++) {
+            var node = nodes[nodeIds[i]];
+            if (!portListHasConnection(node.inputs) && !portListHasConnection(node.outputs)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     function botModalForNode(nodeId) {
         var $modal = $('#node-' + nodeId).find('.bot_model').first();
         if ($modal.length > 0) {
@@ -3255,6 +3288,11 @@
 
         if (!everySecondaryFormHasName()) {
             showFlowyAlert('Please enter a name for every Secondary Form before committing.');
+            return;
+        }
+
+        if (!everyNodeIsConnected()) {
+            showFlowyAlert('Connect every node before committing.');
             return;
         }
         
