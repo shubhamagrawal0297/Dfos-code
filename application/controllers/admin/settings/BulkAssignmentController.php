@@ -23,8 +23,17 @@ class BulkAssignmentController extends CI_Controller
     {
         $this->ensureAccess();
         $data['users'] = $this->bulk->companyUsers($this->company_id);
+        $data['departments'] = $this->bulk->moduleDepartments($this->company_id);
         $data['company_id'] = $this->company_id;
         $this->load->view('settings/bulk_assignment/index', $data);
+    }
+
+    public function modules()
+    {
+        $this->ensureAccess();
+        $this->jsonResponse(true, '', array(
+            'modules' => $this->bulk->companyModules($this->company_id),
+        ));
     }
 
     public function fetchIds()
@@ -114,7 +123,7 @@ class BulkAssignmentController extends CI_Controller
             return 'Select ' . BulkAssignmentModel::MAX_USERS . ' users or fewer at a time.';
         }
         if (count($ids) === 0) {
-            return 'Fetch IDs before assigning.';
+            return 'Select at least one module.';
         }
         return '';
     }

@@ -1,0 +1,45 @@
+---
+description: Use the Manage Control SweetAlert design when redesigning old pages
+alwaysApply: true
+---
+
+# Status SweetAlert on redesigned pages
+
+When redesigning an old page, replace default SweetAlert (`icon`, `title`, `text`) with the Manage Control popup from the workflow list. Do not change the confirm, cancel, or save behavior. Only the alert chrome changes.
+
+Reuse the classes in `assets/css/fvf_gui_modern_ui.css`. Do not copy that CSS into the page. If the page does not already load it, add:
+
+```php
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
+```
+
+The footer loads SweetAlert2 v9. Treat a confirm as accepted when `result.isConfirmed` or `result.value` is true.
+
+- Confirm and warning: class `is-disable`, icon `&#9888;`, title `Are you sure?`.
+- Success: class `is-enable`, icon `&#10003;`.
+- Confirm colors: success `#10b981`, warning `#f59e0b`, delete `#ef4444`, other actions `#1E6BAD`. Cancel stays `#94a3b8`.
+- Escape any user or server text before putting it in the HTML.
+- If a modal uses a high z-index, set `.swal2-container` above that modal so the alert stays visible.
+
+```javascript
+Swal.fire({
+    html: '<div class="sf-status-popup">'
+        + '<div class="sf-status-popup__icon is-disable">&#9888;</div>'
+        + '<span class="sf-status-popup__badge is-disable">Assign Modules</span>'
+        + '<h3 class="sf-status-popup__title">Are you sure?</h3>'
+        + '<p class="sf-status-popup__text">' + message + '</p>'
+        + '</div>',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, assign',
+    cancelButtonText: 'Cancel',
+    confirmButtonColor: '#1E6BAD',
+    cancelButtonColor: '#94a3b8',
+    allowOutsideClick: false,
+    focusConfirm: false,
+    customClass: { popup: 'sf-status-swal sf-status-swal-confirm' }
+}).then(function (result) {
+    if (result.isConfirmed || result.value) {
+        // keep the existing action
+    }
+});
+```

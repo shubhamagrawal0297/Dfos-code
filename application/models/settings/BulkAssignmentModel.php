@@ -38,6 +38,58 @@ class BulkAssignmentModel extends CI_Model
         return $users;
     }
 
+    public function moduleDepartments($companyId)
+    {
+        $companyId = (int) $companyId;
+        if ($companyId < 1) {
+            return array();
+        }
+        $rows = $this->db
+            ->select('id, master_name')
+            ->from('tbl_department_master')
+            ->where('company_id', $companyId)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->order_by('master_name', 'ASC')
+            ->order_by('id', 'ASC')
+            ->get()
+            ->result();
+        $departments = array();
+        foreach ($rows as $row) {
+            $departments[] = array(
+                'id' => (int) $row->id,
+                'name' => (string) $row->master_name,
+            );
+        }
+        return $departments;
+    }
+
+    public function companyModules($companyId)
+    {
+        $companyId = (int) $companyId;
+        if ($companyId < 1) {
+            return array();
+        }
+        $rows = $this->db
+            ->select('module_id, module_name, module_image, module_department')
+            ->from('modules')
+            ->where('company_id', $companyId)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->order_by('module_name', 'ASC')
+            ->order_by('module_id', 'ASC')
+            ->get()
+            ->result();
+        $modules = array();
+        foreach ($rows as $row) {
+            $modules[] = array(
+                'id' => (int) $row->module_id,
+                'name' => (string) $row->module_name,
+                'image' => $this->moduleImageUrl($companyId, $row->module_image),
+                'department_id' => (int) $row->module_department,
+            );
+        }
+        return $modules;
+    }
+
     public function normalizeIds($value)
     {
         $parts = is_array($value) ? $value : explode(',', (string) $value);
@@ -606,6 +658,38 @@ class BulkAssignmentModel extends CI_Model
             $i = $chunk['next'];
         }
         return $out;
+    }
+
+    private function moduleImageUrl($companyId, $image)
+    {
+        $file = $this->moduleImageFile($image);
+        if ($file === '') {
+            return '';
+        }
+        $candidates = array(
+            IMAGES_UPLOAD_DISPLAY_PATH . (int) $companyId . '/module-images/' . $file,
+            'uploads/module_image/' . $file,
+            'assets/image_used/module_icons/' . $file,
+        );
+        foreach ($candidates as $relative) {
+            if (is_file(FCPATH . $relative)) {
+                return site_url($relative);
+            }
+        }
+        return '';
+    }
+
+    private function moduleImageFile($image)
+    {
+        $image = trim((string) $image);
+        if ($image === '') {
+            return '';
+        }
+        $file = basename(str_replace('\\', '/', $image));
+        if ($file === '' || $file === '.' || $file === '..') {
+            return '';
+        }
+        return $file;
     }
 
     private function csvLimit($target)
