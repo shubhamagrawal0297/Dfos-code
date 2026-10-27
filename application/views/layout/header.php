@@ -57,11 +57,6 @@ if(isset($user_role) && $user_role == 1){
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:image" content="<?=getFavIcon()?>" />
 
-	<script type="text/javascript">
-		window.onbeforeunload = function() {
-			var data = window.confirm("Did you save your stuff?");
-		}
-	</script>
 	<meta name="description" content="<?=getWebDescription();?>">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta http-equiv="Cache-Control" content="no-cache" />
