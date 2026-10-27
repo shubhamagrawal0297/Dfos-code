@@ -217,10 +217,6 @@
             return null;
         }
 
-        function isOutboundFromSecondaryForm(connection) {
-            return getNodeClassName(connection.output_id) === 'secondary_form';
-        }
-
         function isSecondaryFormConnectionTarget(connection) {
             var inputNodeDetails = editor.getNodeFromId(connection.input_id);
             if (!inputNodeDetails) {
@@ -1214,10 +1210,6 @@
             }
 
             $('form#createFlow').find('[value="'+connection.output_id+'_'+connection.input_id+'"]').remove();
-
-            if (isOutboundFromSecondaryForm(connection) && !isSecondaryFormConnectionTarget(connection)) {
-                return;
-            }
 
             if (isSecondaryFormConnectionDialogOpen || pendingSecondaryFormConnection) {
                 return;
