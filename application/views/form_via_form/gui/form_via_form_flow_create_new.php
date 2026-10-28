@@ -3209,7 +3209,15 @@
         return true;
     }
 
-    function portListHasConnection(ports) {
+    function workflowNodes() {
+        if (typeof editor === 'undefined' || !editor.drawflow || !editor.drawflow.drawflow) {
+            return null;
+        }
+        var moduleData = editor.drawflow.drawflow[editor.module];
+        return moduleData && moduleData.data ? moduleData.data : {};
+    }
+
+    function sideHasConnection(ports) {
         if (!ports) {
             return false;
         }
@@ -3223,19 +3231,39 @@
         return false;
     }
 
+    function nodeSideSetup(node) {
+        var nodeClass = node.class || node.name || '';
+        if (nodeClass === 'main_form') {
+            return { left: false, right: true };
+        }
+        if (nodeClass === 'secondary_form' || nodeClass === 'alarm' || nodeClass === 'deviation') {
+            return { left: true, right: true };
+        }
+        return { left: true, right: false };
+    }
+
+    function nodeSidesAreConnected(node) {
+        var setup = nodeSideSetup(node);
+        if (setup.left && !sideHasConnection(node.inputs)) {
+            return false;
+        }
+        if (setup.right && !sideHasConnection(node.outputs)) {
+            return false;
+        }
+        return true;
+    }
+
     function everyNodeIsConnected() {
-        if (typeof editor === 'undefined' || !editor.drawflow || !editor.drawflow.drawflow) {
+        var nodes = workflowNodes();
+        if (!nodes) {
             return true;
         }
-        var moduleData = editor.drawflow.drawflow[editor.module];
-        var nodes = moduleData && moduleData.data ? moduleData.data : {};
         var nodeIds = Object.keys(nodes);
         if (nodeIds.length < 2) {
             return true;
         }
         for (var i = 0; i < nodeIds.length; i++) {
-            var node = nodes[nodeIds[i]];
-            if (!portListHasConnection(node.inputs) && !portListHasConnection(node.outputs)) {
+            if (!nodeSidesAreConnected(nodes[nodeIds[i]])) {
                 return false;
             }
         }
@@ -3292,7 +3320,7 @@
         }
 
         if (!everyNodeIsConnected()) {
-            showFlowyAlert('Connect every node before committing.');
+            showFlowyAlert('Connect every open side before committing.');
             return;
         }
         
