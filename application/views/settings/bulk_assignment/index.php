@@ -218,6 +218,22 @@ $this->load->view('layout/header');
         color: #94a3b8;
         line-height: 28px;
     }
+    #bulk_module_users + .select2-container .select2-search--inline,
+    #bulk_form_users + .select2-container .select2-search--inline,
+    #bulk_sec_users + .select2-container .select2-search--inline {
+        float: none;
+        display: inline-block;
+        width: auto !important;
+        min-width: 190px;
+        vertical-align: middle;
+    }
+    #bulk_module_users + .select2-container .select2-search__field,
+    #bulk_form_users + .select2-container .select2-search__field,
+    #bulk_sec_users + .select2-container .select2-search__field {
+        width: 190px !important;
+        min-width: 190px !important;
+        margin: 0;
+    }
     .bulk-full-modal .select2-dropdown {
         border: 1px solid #dbe3ee !important;
         border-radius: 10px !important;
@@ -285,6 +301,52 @@ $this->load->view('layout/header');
         white-space: normal;
         overflow-wrap: anywhere;
         word-break: break-word;
+    }
+    .bulk-filter-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 0 16px;
+    }
+    .bulk-filter-split .form-group {
+        min-width: 0;
+    }
+    .bulk-sec-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+    .bulk-sec-table .bulk-sec-col-check { width: 14%; }
+    .bulk-sec-table .bulk-sec-col-main { width: 30%; }
+    .bulk-sec-table .bulk-sec-col-secondary { width: 30%; }
+    .bulk-sec-table .bulk-sec-col-module { width: 26%; }
+    .bulk-sec-table th,
+    .bulk-sec-table td {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        vertical-align: middle;
+    }
+    .bulk-sec-row td {
+        vertical-align: top;
+    }
+    .bulk-sec-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .bulk-sec-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .bulk-sec-item .bulk-check {
+        margin-top: 3px;
+    }
+    .bulk-cell-id {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.3;
+        margin-bottom: 2px;
     }
     .bulk-status.is-ok { color: #166534; }
     .bulk-status.is-error { color: #991b1b; }
@@ -460,6 +522,94 @@ $this->load->view('layout/header');
     </div>
 </div>
 
+<div class="modal fade bulk-full-modal" id="bulkSecondaryModal" tabindex="-1" role="dialog" aria-labelledby="bulkSecondaryTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="bulkSecondaryTitle">Assign Secondary Forms</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p class="bulk-help">Select the users and the modules. Each secondary form is listed beside its main form. A user already on a form is not added again. A form with no assigned users can currently be used by anyone who can open it. Assigning users limits that form to the users on the list. You can select up to 500 users at a time.</p>
+                <div class="form-group">
+                    <label for="bulk_sec_users">Users</label>
+                    <select id="bulk_sec_users" multiple="multiple">
+                        <?php foreach ($users as $user) : ?>
+                            <option value="<?= (int) $user['id']; ?>"><?= htmlspecialchars($user['label'], ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="bulk-filter-split">
+                    <div class="form-group">
+                        <label for="bulk_sec_department">Module department</label>
+                        <select id="bulk_sec_department" multiple="multiple">
+                            <?php foreach ($departments as $department) : ?>
+                                <option value="<?= (int) $department['id']; ?>"><?= htmlspecialchars($department['name'], ENT_QUOTES, 'UTF-8'); ?> (Dept-ID:<?= (int) $department['id']; ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <div class="bulk-field-head">
+                            <label for="bulk_sec_modules">Module name</label>
+                            <label class="bulk-select-all" for="bulk_sec_module_all">
+                                <input type="checkbox" class="bulk-check" id="bulk_sec_module_all">
+                                <span>Select all</span>
+                            </label>
+                        </div>
+                        <select id="bulk_sec_modules" multiple="multiple"></select>
+                    </div>
+                </div>
+                <div class="bulk-filter-split">
+                    <div class="form-group">
+                        <label for="bulk_sec_main_search">Main form</label>
+                        <input type="search" class="bulk-form-search" id="bulk_sec_main_search" placeholder="Search by form id or name" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="bulk_sec_search">Secondary form</label>
+                        <input type="search" class="bulk-form-search" id="bulk_sec_search" placeholder="Search by secondary form id or name" autocomplete="off">
+                    </div>
+                </div>
+                <p class="bulk-help" id="bulk_sec_count" style="margin-top:0;">Select one or more modules to list their secondary forms.</p>
+                <table class="table table-bordered bulk-module-table bulk-sec-table">
+                    <colgroup>
+                        <col class="bulk-sec-col-check">
+                        <col class="bulk-sec-col-main">
+                        <col class="bulk-sec-col-secondary">
+                        <col class="bulk-sec-col-module">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="bulk-select-head">
+                                <label class="bulk-select-all" for="bulk_sec_select_all">
+                                    <input type="checkbox" class="bulk-check" id="bulk_sec_select_all">
+                                    <span>Select all</span>
+                                </label>
+                            </th>
+                            <th>Main form</th>
+                            <th>Secondary form</th>
+                            <th>Module</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bulk_sec_list">
+                        <tr><td colspan="4">Select one or more modules to list their secondary forms.</td></tr>
+                    </tbody>
+                </table>
+                <p class="bulk-status" id="bulk_sec_status"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button type="button" class="sf-action-btn" id="bulk_sec_assign">Assign Secondary Forms</button>
+            </div>
+            <div id="bulk_sec_loader" class="bulk-loader" aria-live="polite">
+                <div class="bulk-loader__card">
+                    <span class="bulk-loader__spin"></span>
+                    Assigning secondary forms...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php $this->load->view('layout/footer'); ?>
 <script>
 (function() {
@@ -471,6 +621,7 @@ $this->load->view('layout/header');
     }
     var modulesUrl = '<?= site_url('admin/settings/bulk-assignment/modules'); ?>';
     var formsUrl = '<?= site_url('admin/settings/bulk-assignment/main-forms'); ?>';
+    var secondaryUrl = '<?= site_url('admin/settings/bulk-assignment/secondary-forms'); ?>';
     var assignUrl = '<?= site_url('admin/settings/bulk-assignment/assign'); ?>';
     var confirmText = 'Are you sure you want to assign the selected modules to the selected users?';
     var allModules = [];
@@ -482,24 +633,35 @@ $this->load->view('layout/header');
     var formRequest = 0;
     var formsLoading = false;
     var formConfirmText = 'Are you sure you want to assign the selected main forms to the selected users?';
+    var secGroups = [];
+    var selectedSecondary = {};
+    var secMainQuery = '';
+    var secFormQuery = '';
+    var secRequest = 0;
+    var secLoading = false;
+    var secConfirmText = 'Are you sure you want to assign the selected secondary forms to the selected users?';
 
-    $('#bulk_module_users').select2(checkPicker('Search and select users'));
+    $('#bulk_module_users').select2(checkPicker('Search and select'));
     $('#bulk_department').select2(checkPicker('All departments'));
-    $('#bulk_form_users').select2(checkPicker('Search and select users', $('#bulkMainFormModal')));
+    $('#bulk_form_users').select2(checkPicker('Search and select', $('#bulkMainFormModal')));
     $('#bulk_form_department').select2(checkPicker('All departments', $('#bulkMainFormModal')));
     $('#bulk_form_modules').select2(checkPicker('Search and select modules', $('#bulkMainFormModal')));
-    $('#bulk_module_users, #bulk_department, #bulk_form_users, #bulk_form_department, #bulk_form_modules').on('select2:open select2:select select2:unselect', function() {
+    $('#bulk_sec_users').select2(checkPicker('Search and select', $('#bulkSecondaryModal')));
+    $('#bulk_sec_department').select2(checkPicker('All departments', $('#bulkSecondaryModal')));
+    $('#bulk_sec_modules').select2(checkPicker('Search and select modules', $('#bulkSecondaryModal')));
+    $('#bulk_module_users, #bulk_department, #bulk_form_users, #bulk_form_department, #bulk_form_modules, #bulk_sec_users, #bulk_sec_department, #bulk_sec_modules').on('select2:open select2:select select2:unselect', function() {
         var select = this;
         setTimeout(function() {
             syncChecks(select);
         }, 0);
     });
 
-    $('#bulkModuleModal, #bulkMainFormModal').on('show.bs.modal shown.bs.modal', function() {
+    $('#bulkModuleModal, #bulkMainFormModal, #bulkSecondaryModal').on('show.bs.modal shown.bs.modal', function() {
         placeFullScreen(this);
     });
     $('#open_modules').on('click', openModules);
     $('#open_main_forms').on('click', openMainForms);
+    $('#open_secondary_forms').on('click', openSecondary);
     $('#bulk_department').on('change', renderModules);
     $('#bulk_select_all').on('change', toggleVisible);
     $('#bulk_module_list').on('change', '.bulk-module-check', toggleOne);
@@ -511,6 +673,14 @@ $this->load->view('layout/header');
     $('#bulk_form_select_all').on('change', toggleVisibleForms);
     $('#bulk_form_list').on('change', '.bulk-form-check', toggleOneForm);
     $('#bulk_form_assign').on('click', confirmFormAssign);
+    $('#bulk_sec_department').on('change', syncSecModuleOptions);
+    $('#bulk_sec_modules').on('change', onSecModulesChange);
+    $('#bulk_sec_module_all').on('change', toggleAllSecModules);
+    $('#bulk_sec_main_search').on('input', searchSecMain);
+    $('#bulk_sec_search').on('input', searchSecForms);
+    $('#bulk_sec_select_all').on('change', toggleVisibleSecondary);
+    $('#bulk_sec_list').on('change', '.bulk-sec-check', toggleOneSecondary);
+    $('#bulk_sec_assign').on('click', confirmSecondaryAssign);
 
     function openModules() {
         var modal = document.getElementById('bulkModuleModal');
@@ -1130,6 +1300,440 @@ $this->load->view('layout/header');
 
     function notifyForm(ok, message, title) {
         $('#bulk_form_status').text(message).toggleClass('is-ok', ok).toggleClass('is-error', !ok);
+        openStatusSwal({
+            kind: ok ? 'ok' : 'ask',
+            badge: ok ? 'Completed' : 'Please review',
+            title: title,
+            message: message,
+            confirmText: 'OK',
+            confirmColor: ok ? '#10b981' : '#1E6BAD'
+        });
+    }
+
+    function openSecondary() {
+        var modal = document.getElementById('bulkSecondaryModal');
+        document.body.appendChild(modal);
+        placeFullScreen(modal);
+        $(modal).modal('show');
+        placeFullScreen(modal);
+        if (loaded) {
+            showSecondaryPicker();
+            return;
+        }
+        loadModules(function() {
+            if (!loaded) {
+                $('#bulk_sec_count').text('The module list could not be loaded.');
+                return;
+            }
+            showSecondaryPicker();
+        });
+    }
+
+    function showSecondaryPicker() {
+        syncSecModuleOptions();
+        if (($('#bulk_sec_modules').val() || []).length === 0) {
+            secGroups = [];
+            renderSecondary();
+        }
+    }
+
+    function syncSecModuleOptions() {
+        var mods = secModulesForDepartments();
+        var allow = {};
+        var html = '';
+        var kept = [];
+        var current = $('#bulk_sec_modules').val() || [];
+        var i;
+        for (i = 0; i < mods.length; i++) {
+            allow[String(mods[i].id)] = true;
+            html += '<option value="' + mods[i].id + '">' + esc(mods[i].name) + ' (Module-ID:#' + mods[i].id + ')</option>';
+        }
+        for (i = 0; i < current.length; i++) {
+            if (allow[String(current[i])]) {
+                kept.push(String(current[i]));
+            }
+        }
+        var changed = kept.join(',') !== current.map(String).join(',');
+        $('#bulk_sec_modules').html(html).val(kept).trigger('change.select2');
+        syncSecModuleSelectAll();
+        if (changed) {
+            loadSecondary();
+        }
+    }
+
+    function secModulesForDepartments() {
+        var chosen = $('#bulk_sec_department').val() || [];
+        if (chosen.length === 0) {
+            return allModules;
+        }
+        var allow = {};
+        var i;
+        for (i = 0; i < chosen.length; i++) {
+            allow[String(chosen[i])] = true;
+        }
+        return allModules.filter(function(mod) {
+            return allow[String(mod.department_id)] === true;
+        });
+    }
+
+    function onSecModulesChange() {
+        syncSecModuleSelectAll();
+        loadSecondary();
+    }
+
+    function toggleAllSecModules() {
+        var ids = $('#bulk_sec_module_all').prop('checked') ? listedSecModuleIds() : [];
+        $('#bulk_sec_modules').val(ids).trigger('change');
+        setTimeout(function() {
+            syncChecks(document.getElementById('bulk_sec_modules'));
+        }, 0);
+    }
+
+    function listedSecModuleIds() {
+        var mods = secModulesForDepartments();
+        var ids = [];
+        var i;
+        for (i = 0; i < mods.length; i++) {
+            ids.push(String(mods[i].id));
+        }
+        return ids;
+    }
+
+    function syncSecModuleSelectAll() {
+        var ids = listedSecModuleIds();
+        var chosen = $('#bulk_sec_modules').val() || [];
+        var allow = {};
+        var count = 0;
+        var i;
+        for (i = 0; i < ids.length; i++) {
+            allow[ids[i]] = true;
+        }
+        for (i = 0; i < chosen.length; i++) {
+            if (allow[String(chosen[i])] === true) {
+                count++;
+            }
+        }
+        var box = document.getElementById('bulk_sec_module_all');
+        box.checked = ids.length > 0 && count === ids.length;
+        box.indeterminate = count > 0 && count < ids.length;
+    }
+
+    function loadSecondary() {
+        var moduleIds = $('#bulk_sec_modules').val() || [];
+        secRequest += 1;
+        var ticket = secRequest;
+        secMainQuery = '';
+        secFormQuery = '';
+        $('#bulk_sec_main_search, #bulk_sec_search').val('');
+        if (moduleIds.length === 0) {
+            secLoading = false;
+            secGroups = [];
+            selectedSecondary = {};
+            renderSecondary();
+            return;
+        }
+        secLoading = true;
+        $('#bulk_sec_count').text('Loading secondary forms...');
+        $('#bulk_sec_list').html('<tr><td colspan="4">Loading secondary forms...</td></tr>');
+        syncSecondaryBoxes([]);
+        $.ajax({
+            type: 'POST',
+            url: secondaryUrl,
+            dataType: 'json',
+            data: { module_ids: moduleIds }
+        }).done(function(response) {
+            if (ticket !== secRequest) {
+                return;
+            }
+            secLoading = false;
+            secGroups = response && response.groups ? response.groups : [];
+            keepListedSecondary();
+            renderSecondary();
+        }).fail(function() {
+            if (ticket !== secRequest) {
+                return;
+            }
+            secLoading = false;
+            secGroups = [];
+            selectedSecondary = {};
+            $('#bulk_sec_list').html('<tr><td colspan="4">The secondary form list could not be loaded.</td></tr>');
+            $('#bulk_sec_count').text('The secondary form list could not be loaded.');
+            syncSecondaryBoxes([]);
+        });
+    }
+
+    function keepListedSecondary() {
+        var allow = {};
+        var i;
+        var j;
+        var forms;
+        for (i = 0; i < secGroups.length; i++) {
+            forms = secGroups[i].secondary || [];
+            for (j = 0; j < forms.length; j++) {
+                allow[String(forms[j].id)] = true;
+            }
+        }
+        Object.keys(selectedSecondary).forEach(function(id) {
+            if (allow[id] !== true) {
+                delete selectedSecondary[id];
+            }
+        });
+    }
+
+    function searchSecMain() {
+        secMainQuery = $.trim($('#bulk_sec_main_search').val()).toLowerCase();
+        renderSecondary();
+    }
+
+    function searchSecForms() {
+        secFormQuery = $.trim($('#bulk_sec_search').val()).toLowerCase();
+        renderSecondary();
+    }
+
+    function visibleSecondaryGroups() {
+        var visible = [];
+        var i;
+        for (i = 0; i < secGroups.length; i++) {
+            var item = visibleSecondaryGroup(secGroups[i]);
+            if (item) {
+                visible.push(item);
+            }
+        }
+        return visible;
+    }
+
+    function visibleSecondaryGroup(group) {
+        if (!secondaryMainMatches(group)) {
+            return null;
+        }
+        var forms = [];
+        var source = group.secondary || [];
+        var i;
+        for (i = 0; i < source.length; i++) {
+            if (secondaryFormMatches(source[i])) {
+                forms.push(source[i]);
+            }
+        }
+        if (forms.length === 0) {
+            return null;
+        }
+        return { group: group, forms: forms };
+    }
+
+    function secondaryMainMatches(group) {
+        if (secMainQuery === '') {
+            return true;
+        }
+        var hay = (group.name + ' ' + group.id + ' ' + group.module_name).toLowerCase();
+        return hay.indexOf(secMainQuery) !== -1;
+    }
+
+    function secondaryFormMatches(form) {
+        if (secFormQuery === '') {
+            return true;
+        }
+        var hay = (form.name + ' ' + form.id).toLowerCase();
+        return hay.indexOf(secFormQuery) !== -1;
+    }
+
+    function renderSecondary() {
+        var modulesChosen = ($('#bulk_sec_modules').val() || []).length;
+        var visible = visibleSecondaryGroups();
+        var html = '';
+        var shown = 0;
+        var i;
+        for (i = 0; i < visible.length; i++) {
+            html += secondaryGroupCells(visible[i].group, visible[i].forms);
+            shown += visible[i].forms.length;
+        }
+        if (visible.length === 0) {
+            html = '<tr><td colspan="4">' + esc(emptySecondaryMessage(modulesChosen)) + '</td></tr>';
+        }
+        $('#bulk_sec_list').html(html);
+        syncSecondaryBoxes(visible);
+        writeSecondaryCount(modulesChosen === 0 ? 0 : shown);
+    }
+
+    function emptySecondaryMessage(modulesChosen) {
+        if (modulesChosen === 0) {
+            return 'Select one or more modules to list their secondary forms.';
+        }
+        if (secMainQuery !== '' || secFormQuery !== '') {
+            return 'No secondary forms match this search.';
+        }
+        return 'No secondary forms found for the selected modules.';
+    }
+
+    function secondaryGroupCells(group, forms) {
+        var secondary = '';
+        var i;
+        for (i = 0; i < forms.length; i++) {
+            secondary += secondaryItem(forms[i]);
+        }
+        return '<tr class="bulk-sec-row">'
+            + '<td></td>'
+            + '<td><div class="bulk-cell-id">' + group.id + '</div><div>' + esc(group.name) + '</div></td>'
+            + '<td><div class="bulk-sec-stack">' + secondary + '</div></td>'
+            + '<td>' + moduleCell(group) + '</td>'
+            + '</tr>';
+    }
+
+    function secondaryItem(form) {
+        var checked = selectedSecondary[form.id] ? ' checked' : '';
+        return '<div class="bulk-sec-item">'
+            + '<input type="checkbox" class="bulk-check bulk-sec-check" value="' + form.id + '"' + checked + '>'
+            + '<div><div class="bulk-cell-id">' + form.id + '</div><div>' + esc(form.name) + '</div></div>'
+            + '</div>';
+    }
+
+    function toggleVisibleSecondary() {
+        setSecondarySelected(allVisibleSecondary(), $('#bulk_sec_select_all').prop('checked'));
+        paintSecondaryChecks();
+    }
+
+    function toggleOneSecondary() {
+        var id = String($(this).val());
+        if ($(this).prop('checked')) {
+            selectedSecondary[id] = true;
+        } else {
+            delete selectedSecondary[id];
+        }
+        syncSecondaryBoxes(visibleSecondaryGroups());
+        writeSecondaryCount(countVisibleSecondary());
+    }
+
+    function allVisibleSecondary() {
+        var visible = visibleSecondaryGroups();
+        var forms = [];
+        var i;
+        var j;
+        for (i = 0; i < visible.length; i++) {
+            for (j = 0; j < visible[i].forms.length; j++) {
+                forms.push(visible[i].forms[j]);
+            }
+        }
+        return forms;
+    }
+
+    function setSecondarySelected(forms, on) {
+        var i;
+        for (i = 0; i < forms.length; i++) {
+            if (on) {
+                selectedSecondary[forms[i].id] = true;
+            } else {
+                delete selectedSecondary[forms[i].id];
+            }
+        }
+    }
+
+    function paintSecondaryChecks() {
+        $('#bulk_sec_list .bulk-sec-check').each(function() {
+            $(this).prop('checked', selectedSecondary[$(this).val()] === true);
+        });
+        var visible = visibleSecondaryGroups();
+        syncSecondaryBoxes(visible);
+        writeSecondaryCount(countVisibleSecondary(visible));
+    }
+
+    function syncSecondaryBoxes(visible) {
+        var totalChecked = 0;
+        var total = 0;
+        var i;
+        for (i = 0; i < visible.length; i++) {
+            var state = secondaryCheckState(visible[i].forms);
+            totalChecked += state.checked;
+            total += state.total;
+        }
+        setCheckState(document.getElementById('bulk_sec_select_all'), { checked: totalChecked, total: total });
+    }
+
+    function secondaryCheckState(forms) {
+        var checked = 0;
+        var i;
+        for (i = 0; i < forms.length; i++) {
+            if (selectedSecondary[forms[i].id]) {
+                checked++;
+            }
+        }
+        return { checked: checked, total: forms.length };
+    }
+
+    function setCheckState(box, state) {
+        if (!box) {
+            return;
+        }
+        box.checked = state.total > 0 && state.checked === state.total;
+        box.indeterminate = state.checked > 0 && state.checked < state.total;
+    }
+
+    function countVisibleSecondary(visible) {
+        var groups = visible || visibleSecondaryGroups();
+        var count = 0;
+        var i;
+        for (i = 0; i < groups.length; i++) {
+            count += groups[i].forms.length;
+        }
+        return count;
+    }
+
+    function writeSecondaryCount(shown) {
+        $('#bulk_sec_count').text(Object.keys(selectedSecondary).length + ' selected. ' + shown + ' secondary forms shown.');
+    }
+
+    function confirmSecondaryAssign() {
+        var userIds = $('#bulk_sec_users').val() || [];
+        var ids = Object.keys(selectedSecondary);
+        if (secLoading) {
+            notifySecondary(false, 'Wait for the form list to finish loading.', 'Forms are loading');
+            return;
+        }
+        if (!userIds.length) {
+            notifySecondary(false, 'Select at least one user.', 'Select users');
+            return;
+        }
+        if (!ids.length) {
+            notifySecondary(false, 'Select at least one secondary form.', 'Select forms');
+            return;
+        }
+        openStatusSwal({
+            kind: 'ask',
+            badge: 'Assign Secondary Forms',
+            title: 'Are you sure?',
+            message: secConfirmText,
+            showCancel: true,
+            confirmText: 'Yes, assign'
+        }).then(function(result) {
+            if (!swalConfirmed(result)) {
+                return;
+            }
+            postSecondaryAssign(userIds, ids);
+        });
+    }
+
+    function postSecondaryAssign(userIds, ids) {
+        showSecondaryLoader(true);
+        $.ajax({
+            type: 'POST',
+            url: assignUrl,
+            dataType: 'json',
+            data: { target: 'forms', user_ids: userIds, ids: ids.join(',') }
+        }).done(function(response) {
+            var ok = !!(response && response.success);
+            notifySecondary(ok, response && response.message ? response.message : 'The assignment could not be saved.', ok ? 'Assignment complete' : 'Assignment not saved');
+        }).fail(function() {
+            notifySecondary(false, 'The assignment could not be saved.', 'Assignment not saved');
+        }).always(function() {
+            showSecondaryLoader(false);
+        });
+    }
+
+    function showSecondaryLoader(on) {
+        $('#bulk_sec_loader').toggleClass('is-on', on);
+        $('#bulk_sec_assign, #bulkSecondaryModal .close, #bulkSecondaryModal [data-dismiss="modal"]').prop('disabled', on);
+    }
+
+    function notifySecondary(ok, message, title) {
+        $('#bulk_sec_status').text(message).toggleClass('is-ok', ok).toggleClass('is-error', !ok);
         openStatusSwal({
             kind: ok ? 'ok' : 'ask',
             badge: ok ? 'Completed' : 'Please review',

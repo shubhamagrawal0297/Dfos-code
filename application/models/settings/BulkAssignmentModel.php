@@ -106,6 +106,20 @@ class BulkAssignmentModel extends CI_Model
         return $forms;
     }
 
+    public function companySecondaryForms($companyId, array $moduleIds)
+    {
+        $companyId = (int) $companyId;
+        $moduleIds = $this->normalizeIds($moduleIds);
+        if ($companyId < 1 || count($moduleIds) === 0) {
+            return array();
+        }
+        $groups = array();
+        foreach (array_chunk($moduleIds, 400) as $chunk) {
+            $this->collectSecondaryForms($groups, $companyId, $chunk);
+        }
+        return array_values($groups);
+    }
+
     public function normalizeIds($value)
     {
         $parts = is_array($value) ? $value : explode(',', (string) $value);
@@ -696,6 +710,66 @@ class BulkAssignmentModel extends CI_Model
             ->order_by('f.fvf_main_form_id', 'ASC')
             ->get()
             ->result();
+    }
+
+    private function collectSecondaryForms(array &$groups, $companyId, array $moduleIds)
+    {
+        foreach ($this->secondaryFormRows($companyId, $moduleIds) as $row) {
+            $this->addSecondaryRow($groups, $companyId, $row);
+        }
+    }
+
+    private function secondaryFormRows($companyId, array $moduleIds)
+    {
+        return $this->db
+            ->select('s.fvf_main_form_id AS secondary_id, s.fvf_main_form_name AS secondary_name, f.fvf_main_form_id AS main_form_id, f.fvf_main_form_name AS main_form_name, f.module_id, m.module_name, m.module_image', false)
+            ->from('form_via_form_main_forms s')
+            ->join('form_via_form_main_forms f', 'f.fvf_main_form_id = s.linked_main_form', 'inner')
+            ->join('modules m', 'm.module_id = f.module_id', 'inner')
+            ->where('s.company_id', $companyId)
+            ->where('f.company_id', $companyId)
+            ->where('m.company_id', $companyId)
+            ->where('s.deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->where('f.deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->where('m.deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->where('s.is_secondary', 1)
+            ->where('s.fvf_main_form_name !=', '')
+            ->where('f.is_secondary', 0)
+            ->where('f.fvf_main_form_name !=', '')
+            ->where('(f.linked_main_form IS NULL OR f.linked_main_form = 0)', null, false)
+            ->where('(f.clone_reference_id IS NULL OR f.clone_reference_id = 0)', null, false)
+            ->where_in('f.module_id', $moduleIds)
+            ->order_by('m.module_name', 'ASC')
+            ->order_by('f.fvf_main_form_name', 'ASC')
+            ->order_by('f.fvf_main_form_id', 'ASC')
+            ->order_by('s.form_sequence', 'ASC')
+            ->order_by('s.fvf_main_form_id', 'ASC')
+            ->get()
+            ->result();
+    }
+
+    private function addSecondaryRow(array &$groups, $companyId, $row)
+    {
+        $mainId = (int) $row->main_form_id;
+        if (!isset($groups[$mainId])) {
+            $groups[$mainId] = $this->secondaryGroup($companyId, $row);
+        }
+        $groups[$mainId]['secondary'][] = array(
+            'id' => (int) $row->secondary_id,
+            'name' => (string) $row->secondary_name,
+        );
+    }
+
+    private function secondaryGroup($companyId, $row)
+    {
+        return array(
+            'id' => (int) $row->main_form_id,
+            'name' => (string) $row->main_form_name,
+            'module_id' => (int) $row->module_id,
+            'module_name' => (string) $row->module_name,
+            'module_image' => $this->moduleImageUrl($companyId, $row->module_image),
+            'secondary' => array(),
+        );
     }
 
     private function mainFormItem($companyId, $row)
