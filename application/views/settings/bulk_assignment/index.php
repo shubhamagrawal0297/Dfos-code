@@ -400,7 +400,7 @@ $this->load->view('layout/header');
             </div>
             <div class="modal-body">
                 <p class="bulk-help">Select the users, then choose the modules. A module already on a user is not added again. A user with a blank module list can currently open every module. Assigning modules limits that user to the modules on the list. You can select up to 500 users at a time.</p>
-                <div class="bulk-filter-split">
+                <div class="bulk-filter-split bulk-filter-split--3">
                     <div class="form-group">
                         <label for="bulk_module_users">Users</label>
                         <select id="bulk_module_users" multiple="multiple">
@@ -416,6 +416,10 @@ $this->load->view('layout/header');
                                 <option value="<?= (int) $department['id']; ?>"><?= htmlspecialchars($department['name'], ENT_QUOTES, 'UTF-8'); ?> (Dept-ID:<?= (int) $department['id']; ?>)</option>
                             <?php endforeach; ?>
                         </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bulk_module_search">Search modules</label>
+                        <input type="search" class="bulk-form-search" id="bulk_module_search" placeholder="Search by module id or module name" autocomplete="off">
                     </div>
                 </div>
                 <p class="bulk-help" id="bulk_module_count" style="margin-top:0;">Select a department to filter the module list.</p>
@@ -726,6 +730,7 @@ $this->load->view('layout/header');
     var confirmText = 'Are you sure you want to assign the selected modules to the selected users?';
     var allModules = [];
     var selected = {};
+    var moduleQuery = '';
     var loaded = false;
     var allForms = [];
     var selectedForms = {};
@@ -774,6 +779,7 @@ $this->load->view('layout/header');
     $('#open_secondary_forms').on('click', openSecondary);
     $('#open_sections').on('click', openSections);
     $('#bulk_department').on('change', renderModules);
+    $('#bulk_module_search').on('input', searchModules);
     $('#bulk_select_all').on('change', toggleVisible);
     $('#bulk_module_list').on('change', '.bulk-module-check', toggleOne);
     $('#bulk_module_assign').on('click', confirmAssign);
@@ -917,7 +923,20 @@ $this->load->view('layout/header');
         });
     }
 
+    function searchModules() {
+        moduleQuery = $.trim($('#bulk_module_search').val()).toLowerCase();
+        renderModules();
+    }
+
     function visibleModules() {
+        var list = modulesInDepartments();
+        if (moduleQuery === '') {
+            return list;
+        }
+        return list.filter(moduleMatchesSearch);
+    }
+
+    function modulesInDepartments() {
         var chosen = $('#bulk_department').val() || [];
         if (chosen.length === 0) {
             return allModules;
@@ -932,6 +951,11 @@ $this->load->view('layout/header');
         });
     }
 
+    function moduleMatchesSearch(mod) {
+        var hay = (String(mod.name) + ' ' + String(mod.id)).toLowerCase();
+        return hay.indexOf(moduleQuery) !== -1;
+    }
+
     function renderModules() {
         var visible = visibleModules();
         var html = '';
@@ -940,11 +964,18 @@ $this->load->view('layout/header');
             html += moduleRow(visible[i]);
         }
         if (visible.length === 0) {
-            html = '<tr><td colspan="4">No modules match the selected departments.</td></tr>';
+            html = '<tr><td colspan="4">' + esc(emptyModuleMessage()) + '</td></tr>';
         }
         $('#bulk_module_list').html(html);
         syncSelectAll(visible);
         $('#bulk_module_count').text(chosenCount() + ' selected. ' + visible.length + ' modules shown.');
+    }
+
+    function emptyModuleMessage() {
+        if (moduleQuery !== '') {
+            return 'No modules match this search.';
+        }
+        return 'No modules match the selected departments.';
     }
 
     function moduleRow(mod) {
