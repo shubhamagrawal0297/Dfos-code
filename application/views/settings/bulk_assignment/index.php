@@ -220,7 +220,9 @@ $this->load->view('layout/header');
     }
     #bulk_module_users + .select2-container .select2-search--inline,
     #bulk_form_users + .select2-container .select2-search--inline,
-    #bulk_sec_users + .select2-container .select2-search--inline {
+    #bulk_form_modules + .select2-container .select2-search--inline,
+    #bulk_sec_users + .select2-container .select2-search--inline,
+    #bulk_secn_users + .select2-container .select2-search--inline {
         float: none;
         display: inline-block;
         width: auto !important;
@@ -229,7 +231,9 @@ $this->load->view('layout/header');
     }
     #bulk_module_users + .select2-container .select2-search__field,
     #bulk_form_users + .select2-container .select2-search__field,
-    #bulk_sec_users + .select2-container .select2-search__field {
+    #bulk_form_modules + .select2-container .select2-search__field,
+    #bulk_sec_users + .select2-container .select2-search__field,
+    #bulk_secn_users + .select2-container .select2-search__field {
         width: 190px !important;
         min-width: 190px !important;
         margin: 0;
@@ -306,6 +310,9 @@ $this->load->view('layout/header');
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 0 16px;
+    }
+    .bulk-filter-split--3 {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
     }
     .bulk-filter-split .form-group {
         min-width: 0;
@@ -393,21 +400,23 @@ $this->load->view('layout/header');
             </div>
             <div class="modal-body">
                 <p class="bulk-help">Select the users, then choose the modules. A module already on a user is not added again. A user with a blank module list can currently open every module. Assigning modules limits that user to the modules on the list. You can select up to 500 users at a time.</p>
-                <div class="form-group">
-                    <label for="bulk_module_users">Users</label>
-                    <select id="bulk_module_users" multiple="multiple">
-                        <?php foreach ($users as $user) : ?>
-                            <option value="<?= (int) $user['id']; ?>"><?= htmlspecialchars($user['label'], ENT_QUOTES, 'UTF-8'); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="bulk_department">Module department</label>
-                    <select id="bulk_department" multiple="multiple">
-                        <?php foreach ($departments as $department) : ?>
-                            <option value="<?= (int) $department['id']; ?>"><?= htmlspecialchars($department['name'], ENT_QUOTES, 'UTF-8'); ?> (Dept-ID:<?= (int) $department['id']; ?>)</option>
-                        <?php endforeach; ?>
-                    </select>
+                <div class="bulk-filter-split">
+                    <div class="form-group">
+                        <label for="bulk_module_users">Users</label>
+                        <select id="bulk_module_users" multiple="multiple">
+                            <?php foreach ($users as $user) : ?>
+                                <option value="<?= (int) $user['id']; ?>"><?= htmlspecialchars($user['label'], ENT_QUOTES, 'UTF-8'); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bulk_department">Module department</label>
+                        <select id="bulk_department" multiple="multiple">
+                            <?php foreach ($departments as $department) : ?>
+                                <option value="<?= (int) $department['id']; ?>"><?= htmlspecialchars($department['name'], ENT_QUOTES, 'UTF-8'); ?> (Dept-ID:<?= (int) $department['id']; ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                 </div>
                 <p class="bulk-help" id="bulk_module_count" style="margin-top:0;">Select a department to filter the module list.</p>
                 <table class="table table-bordered bulk-module-table">
@@ -459,27 +468,29 @@ $this->load->view('layout/header');
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label for="bulk_form_department">Module department</label>
-                    <select id="bulk_form_department" multiple="multiple">
-                        <?php foreach ($departments as $department) : ?>
-                            <option value="<?= (int) $department['id']; ?>"><?= htmlspecialchars($department['name'], ENT_QUOTES, 'UTF-8'); ?> (Dept-ID:<?= (int) $department['id']; ?>)</option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <div class="bulk-field-head">
-                        <label for="bulk_form_modules">Modules</label>
-                        <label class="bulk-select-all" for="bulk_form_module_all">
-                            <input type="checkbox" class="bulk-check" id="bulk_form_module_all">
-                            <span>Select all</span>
-                        </label>
+                <div class="bulk-filter-split bulk-filter-split--3">
+                    <div class="form-group">
+                        <label for="bulk_form_department">Module department</label>
+                        <select id="bulk_form_department" multiple="multiple">
+                            <?php foreach ($departments as $department) : ?>
+                                <option value="<?= (int) $department['id']; ?>"><?= htmlspecialchars($department['name'], ENT_QUOTES, 'UTF-8'); ?> (Dept-ID:<?= (int) $department['id']; ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
-                    <select id="bulk_form_modules" multiple="multiple"></select>
-                </div>
-                <div class="form-group">
-                    <label for="bulk_form_search">Search main forms</label>
-                    <input type="search" class="bulk-form-search" id="bulk_form_search" placeholder="Search by form id, form name, or module name" autocomplete="off">
+                    <div class="form-group">
+                        <div class="bulk-field-head">
+                            <label for="bulk_form_modules">Modules</label>
+                            <label class="bulk-select-all" for="bulk_form_module_all">
+                                <input type="checkbox" class="bulk-check" id="bulk_form_module_all">
+                                <span>Select all</span>
+                            </label>
+                        </div>
+                        <select id="bulk_form_modules" multiple="multiple"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bulk_form_search">Search main forms</label>
+                        <input type="search" class="bulk-form-search" id="bulk_form_search" placeholder="Search by form id, form name, or module name" autocomplete="off">
+                    </div>
                 </div>
                 <p class="bulk-help" id="bulk_form_count" style="margin-top:0;">Select one or more modules to list their main forms.</p>
                 <table class="table table-bordered bulk-module-table bulk-form-table">
@@ -610,6 +621,94 @@ $this->load->view('layout/header');
     </div>
 </div>
 
+<div class="modal fade bulk-full-modal" id="bulkSectionModal" tabindex="-1" role="dialog" aria-labelledby="bulkSectionTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="bulkSectionTitle">Assign Form Sections</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p class="bulk-help">Select the users and the modules. Each section is listed beside its main form. A user already on a section is not added again. A section with no assigned users can currently be used by anyone who can open it. Assigning users limits that section to the users on the list. You can select up to 500 users at a time.</p>
+                <div class="form-group">
+                    <label for="bulk_secn_users">Users</label>
+                    <select id="bulk_secn_users" multiple="multiple">
+                        <?php foreach ($users as $user) : ?>
+                            <option value="<?= (int) $user['id']; ?>"><?= htmlspecialchars($user['label'], ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="bulk-filter-split">
+                    <div class="form-group">
+                        <label for="bulk_secn_department">Module department</label>
+                        <select id="bulk_secn_department" multiple="multiple">
+                            <?php foreach ($departments as $department) : ?>
+                                <option value="<?= (int) $department['id']; ?>"><?= htmlspecialchars($department['name'], ENT_QUOTES, 'UTF-8'); ?> (Dept-ID:<?= (int) $department['id']; ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <div class="bulk-field-head">
+                            <label for="bulk_secn_modules">Module name</label>
+                            <label class="bulk-select-all" for="bulk_secn_module_all">
+                                <input type="checkbox" class="bulk-check" id="bulk_secn_module_all">
+                                <span>Select all</span>
+                            </label>
+                        </div>
+                        <select id="bulk_secn_modules" multiple="multiple"></select>
+                    </div>
+                </div>
+                <div class="bulk-filter-split">
+                    <div class="form-group">
+                        <label for="bulk_secn_main_search">Main form</label>
+                        <input type="search" class="bulk-form-search" id="bulk_secn_main_search" placeholder="Search by form id or name" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="bulk_secn_search">Section</label>
+                        <input type="search" class="bulk-form-search" id="bulk_secn_search" placeholder="Search by section id or name" autocomplete="off">
+                    </div>
+                </div>
+                <p class="bulk-help" id="bulk_secn_count" style="margin-top:0;">Select one or more modules to list their sections.</p>
+                <table class="table table-bordered bulk-module-table bulk-sec-table">
+                    <colgroup>
+                        <col class="bulk-sec-col-check">
+                        <col class="bulk-sec-col-main">
+                        <col class="bulk-sec-col-secondary">
+                        <col class="bulk-sec-col-module">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="bulk-select-head">
+                                <label class="bulk-select-all" for="bulk_secn_select_all">
+                                    <input type="checkbox" class="bulk-check" id="bulk_secn_select_all">
+                                    <span>Select all</span>
+                                </label>
+                            </th>
+                            <th>Main form</th>
+                            <th>Section</th>
+                            <th>Module</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bulk_secn_list">
+                        <tr><td colspan="4">Select one or more modules to list their sections.</td></tr>
+                    </tbody>
+                </table>
+                <p class="bulk-status" id="bulk_secn_status"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button type="button" class="sf-action-btn" id="bulk_secn_assign">Assign Form Sections</button>
+            </div>
+            <div id="bulk_secn_loader" class="bulk-loader" aria-live="polite">
+                <div class="bulk-loader__card">
+                    <span class="bulk-loader__spin"></span>
+                    Assigning sections...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php $this->load->view('layout/footer'); ?>
 <script>
 (function() {
@@ -622,6 +721,7 @@ $this->load->view('layout/header');
     var modulesUrl = '<?= site_url('admin/settings/bulk-assignment/modules'); ?>';
     var formsUrl = '<?= site_url('admin/settings/bulk-assignment/main-forms'); ?>';
     var secondaryUrl = '<?= site_url('admin/settings/bulk-assignment/secondary-forms'); ?>';
+    var sectionsUrl = '<?= site_url('admin/settings/bulk-assignment/form-sections'); ?>';
     var assignUrl = '<?= site_url('admin/settings/bulk-assignment/assign'); ?>';
     var confirmText = 'Are you sure you want to assign the selected modules to the selected users?';
     var allModules = [];
@@ -640,28 +740,39 @@ $this->load->view('layout/header');
     var secRequest = 0;
     var secLoading = false;
     var secConfirmText = 'Are you sure you want to assign the selected secondary forms to the selected users?';
+    var secnGroups = [];
+    var selectedSections = {};
+    var secnMainQuery = '';
+    var secnQuery = '';
+    var secnRequest = 0;
+    var secnLoading = false;
+    var secnConfirmText = 'Are you sure you want to assign the selected sections to the selected users?';
 
     $('#bulk_module_users').select2(checkPicker('Search and select'));
     $('#bulk_department').select2(checkPicker('All departments'));
     $('#bulk_form_users').select2(checkPicker('Search and select', $('#bulkMainFormModal')));
     $('#bulk_form_department').select2(checkPicker('All departments', $('#bulkMainFormModal')));
-    $('#bulk_form_modules').select2(checkPicker('Search and select modules', $('#bulkMainFormModal')));
+    $('#bulk_form_modules').select2(checkPicker('Search and select', $('#bulkMainFormModal')));
     $('#bulk_sec_users').select2(checkPicker('Search and select', $('#bulkSecondaryModal')));
     $('#bulk_sec_department').select2(checkPicker('All departments', $('#bulkSecondaryModal')));
     $('#bulk_sec_modules').select2(checkPicker('Search and select modules', $('#bulkSecondaryModal')));
-    $('#bulk_module_users, #bulk_department, #bulk_form_users, #bulk_form_department, #bulk_form_modules, #bulk_sec_users, #bulk_sec_department, #bulk_sec_modules').on('select2:open select2:select select2:unselect', function() {
+    $('#bulk_secn_users').select2(checkPicker('Search and select', $('#bulkSectionModal')));
+    $('#bulk_secn_department').select2(checkPicker('All departments', $('#bulkSectionModal')));
+    $('#bulk_secn_modules').select2(checkPicker('Search and select', $('#bulkSectionModal')));
+    $('#bulk_module_users, #bulk_department, #bulk_form_users, #bulk_form_department, #bulk_form_modules, #bulk_sec_users, #bulk_sec_department, #bulk_sec_modules, #bulk_secn_users, #bulk_secn_department, #bulk_secn_modules').on('select2:open select2:select select2:unselect', function() {
         var select = this;
         setTimeout(function() {
             syncChecks(select);
         }, 0);
     });
 
-    $('#bulkModuleModal, #bulkMainFormModal, #bulkSecondaryModal').on('show.bs.modal shown.bs.modal', function() {
+    $('#bulkModuleModal, #bulkMainFormModal, #bulkSecondaryModal, #bulkSectionModal').on('show.bs.modal shown.bs.modal', function() {
         placeFullScreen(this);
     });
     $('#open_modules').on('click', openModules);
     $('#open_main_forms').on('click', openMainForms);
     $('#open_secondary_forms').on('click', openSecondary);
+    $('#open_sections').on('click', openSections);
     $('#bulk_department').on('change', renderModules);
     $('#bulk_select_all').on('change', toggleVisible);
     $('#bulk_module_list').on('change', '.bulk-module-check', toggleOne);
@@ -681,6 +792,14 @@ $this->load->view('layout/header');
     $('#bulk_sec_select_all').on('change', toggleVisibleSecondary);
     $('#bulk_sec_list').on('change', '.bulk-sec-check', toggleOneSecondary);
     $('#bulk_sec_assign').on('click', confirmSecondaryAssign);
+    $('#bulk_secn_department').on('change', syncSecnModuleOptions);
+    $('#bulk_secn_modules').on('change', onSecnModulesChange);
+    $('#bulk_secn_module_all').on('change', toggleAllSecnModules);
+    $('#bulk_secn_main_search').on('input', searchSecnMain);
+    $('#bulk_secn_search').on('input', searchSecnSections);
+    $('#bulk_secn_select_all').on('change', toggleVisibleSections);
+    $('#bulk_secn_list').on('change', '.bulk-secn-check', toggleOneSection);
+    $('#bulk_secn_assign').on('click', confirmSectionAssign);
 
     function openModules() {
         var modal = document.getElementById('bulkModuleModal');
@@ -1734,6 +1853,432 @@ $this->load->view('layout/header');
 
     function notifySecondary(ok, message, title) {
         $('#bulk_sec_status').text(message).toggleClass('is-ok', ok).toggleClass('is-error', !ok);
+        openStatusSwal({
+            kind: ok ? 'ok' : 'ask',
+            badge: ok ? 'Completed' : 'Please review',
+            title: title,
+            message: message,
+            confirmText: 'OK',
+            confirmColor: ok ? '#10b981' : '#1E6BAD'
+        });
+    }
+
+    function openSections() {
+        var modal = document.getElementById('bulkSectionModal');
+        document.body.appendChild(modal);
+        placeFullScreen(modal);
+        $(modal).modal('show');
+        placeFullScreen(modal);
+        if (loaded) {
+            showSectionPicker();
+            return;
+        }
+        loadModules(function() {
+            if (!loaded) {
+                $('#bulk_secn_count').text('The module list could not be loaded.');
+                return;
+            }
+            showSectionPicker();
+        });
+    }
+
+    function showSectionPicker() {
+        syncSecnModuleOptions();
+        if (($('#bulk_secn_modules').val() || []).length === 0) {
+            secnGroups = [];
+            renderSections();
+        }
+    }
+
+    function syncSecnModuleOptions() {
+        var mods = secnModulesForDepartments();
+        var allow = {};
+        var html = '';
+        var kept = [];
+        var current = $('#bulk_secn_modules').val() || [];
+        var i;
+        for (i = 0; i < mods.length; i++) {
+            allow[String(mods[i].id)] = true;
+            html += '<option value="' + mods[i].id + '">' + esc(mods[i].name) + ' (Module-ID:#' + mods[i].id + ')</option>';
+        }
+        for (i = 0; i < current.length; i++) {
+            if (allow[String(current[i])]) {
+                kept.push(String(current[i]));
+            }
+        }
+        var changed = kept.join(',') !== current.map(String).join(',');
+        $('#bulk_secn_modules').html(html).val(kept).trigger('change.select2');
+        syncSecnModuleSelectAll();
+        if (changed) {
+            loadSections();
+        }
+    }
+
+    function secnModulesForDepartments() {
+        var chosen = $('#bulk_secn_department').val() || [];
+        if (chosen.length === 0) {
+            return allModules;
+        }
+        var allow = {};
+        var i;
+        for (i = 0; i < chosen.length; i++) {
+            allow[String(chosen[i])] = true;
+        }
+        return allModules.filter(function(mod) {
+            return allow[String(mod.department_id)] === true;
+        });
+    }
+
+    function onSecnModulesChange() {
+        syncSecnModuleSelectAll();
+        loadSections();
+    }
+
+    function toggleAllSecnModules() {
+        var ids = $('#bulk_secn_module_all').prop('checked') ? listedSecnModuleIds() : [];
+        $('#bulk_secn_modules').val(ids).trigger('change');
+        setTimeout(function() {
+            syncChecks(document.getElementById('bulk_secn_modules'));
+        }, 0);
+    }
+
+    function listedSecnModuleIds() {
+        var mods = secnModulesForDepartments();
+        var ids = [];
+        var i;
+        for (i = 0; i < mods.length; i++) {
+            ids.push(String(mods[i].id));
+        }
+        return ids;
+    }
+
+    function syncSecnModuleSelectAll() {
+        var ids = listedSecnModuleIds();
+        var chosen = $('#bulk_secn_modules').val() || [];
+        var allow = {};
+        var count = 0;
+        var i;
+        for (i = 0; i < ids.length; i++) {
+            allow[ids[i]] = true;
+        }
+        for (i = 0; i < chosen.length; i++) {
+            if (allow[String(chosen[i])] === true) {
+                count++;
+            }
+        }
+        var box = document.getElementById('bulk_secn_module_all');
+        box.checked = ids.length > 0 && count === ids.length;
+        box.indeterminate = count > 0 && count < ids.length;
+    }
+
+    function loadSections() {
+        var moduleIds = $('#bulk_secn_modules').val() || [];
+        secnRequest += 1;
+        var ticket = secnRequest;
+        secnMainQuery = '';
+        secnQuery = '';
+        $('#bulk_secn_main_search, #bulk_secn_search').val('');
+        if (moduleIds.length === 0) {
+            secnLoading = false;
+            secnGroups = [];
+            selectedSections = {};
+            renderSections();
+            return;
+        }
+        secnLoading = true;
+        $('#bulk_secn_count').text('Loading sections...');
+        $('#bulk_secn_list').html('<tr><td colspan="4">Loading sections...</td></tr>');
+        syncSectionBoxes([]);
+        $.ajax({
+            type: 'POST',
+            url: sectionsUrl,
+            dataType: 'json',
+            data: { module_ids: moduleIds }
+        }).done(function(response) {
+            if (ticket !== secnRequest) {
+                return;
+            }
+            secnLoading = false;
+            secnGroups = response && response.groups ? response.groups : [];
+            keepListedSections();
+            renderSections();
+        }).fail(function() {
+            if (ticket !== secnRequest) {
+                return;
+            }
+            secnLoading = false;
+            secnGroups = [];
+            selectedSections = {};
+            $('#bulk_secn_list').html('<tr><td colspan="4">The section list could not be loaded.</td></tr>');
+            $('#bulk_secn_count').text('The section list could not be loaded.');
+            syncSectionBoxes([]);
+        });
+    }
+
+    function keepListedSections() {
+        var allow = {};
+        var i;
+        var j;
+        var sections;
+        for (i = 0; i < secnGroups.length; i++) {
+            sections = secnGroups[i].sections || [];
+            for (j = 0; j < sections.length; j++) {
+                allow[String(sections[j].id)] = true;
+            }
+        }
+        Object.keys(selectedSections).forEach(function(id) {
+            if (allow[id] !== true) {
+                delete selectedSections[id];
+            }
+        });
+    }
+
+    function searchSecnMain() {
+        secnMainQuery = $.trim($('#bulk_secn_main_search').val()).toLowerCase();
+        renderSections();
+    }
+
+    function searchSecnSections() {
+        secnQuery = $.trim($('#bulk_secn_search').val()).toLowerCase();
+        renderSections();
+    }
+
+    function visibleSectionGroups() {
+        var visible = [];
+        var i;
+        for (i = 0; i < secnGroups.length; i++) {
+            var item = visibleSectionGroup(secnGroups[i]);
+            if (item) {
+                visible.push(item);
+            }
+        }
+        return visible;
+    }
+
+    function visibleSectionGroup(group) {
+        if (!sectionMainMatches(group)) {
+            return null;
+        }
+        var sections = [];
+        var source = group.sections || [];
+        var i;
+        for (i = 0; i < source.length; i++) {
+            if (sectionMatches(source[i])) {
+                sections.push(source[i]);
+            }
+        }
+        if (sections.length === 0) {
+            return null;
+        }
+        return { group: group, sections: sections };
+    }
+
+    function sectionMainMatches(group) {
+        if (secnMainQuery === '') {
+            return true;
+        }
+        var hay = (group.name + ' ' + group.id + ' ' + group.module_name).toLowerCase();
+        return hay.indexOf(secnMainQuery) !== -1;
+    }
+
+    function sectionMatches(section) {
+        if (secnQuery === '') {
+            return true;
+        }
+        var hay = (section.name + ' ' + section.id).toLowerCase();
+        return hay.indexOf(secnQuery) !== -1;
+    }
+
+    function renderSections() {
+        var modulesChosen = ($('#bulk_secn_modules').val() || []).length;
+        var visible = visibleSectionGroups();
+        var html = '';
+        var shown = 0;
+        var i;
+        for (i = 0; i < visible.length; i++) {
+            html += sectionGroupCells(visible[i].group, visible[i].sections);
+            shown += visible[i].sections.length;
+        }
+        if (visible.length === 0) {
+            html = '<tr><td colspan="4">' + esc(emptySectionMessage(modulesChosen)) + '</td></tr>';
+        }
+        $('#bulk_secn_list').html(html);
+        syncSectionBoxes(visible);
+        writeSectionCount(modulesChosen === 0 ? 0 : shown);
+    }
+
+    function emptySectionMessage(modulesChosen) {
+        if (modulesChosen === 0) {
+            return 'Select one or more modules to list their sections.';
+        }
+        if (secnMainQuery !== '' || secnQuery !== '') {
+            return 'No sections match this search.';
+        }
+        return 'No sections found for the selected modules.';
+    }
+
+    function sectionGroupCells(group, sections) {
+        var stack = '';
+        var i;
+        for (i = 0; i < sections.length; i++) {
+            stack += sectionItem(sections[i]);
+        }
+        return '<tr class="bulk-sec-row">'
+            + '<td></td>'
+            + '<td><div class="bulk-cell-id">' + group.id + '</div><div>' + esc(group.name) + '</div></td>'
+            + '<td><div class="bulk-sec-stack">' + stack + '</div></td>'
+            + '<td>' + moduleCell(group) + '</td>'
+            + '</tr>';
+    }
+
+    function sectionItem(section) {
+        var checked = selectedSections[section.id] ? ' checked' : '';
+        return '<div class="bulk-sec-item">'
+            + '<input type="checkbox" class="bulk-check bulk-secn-check" value="' + section.id + '"' + checked + '>'
+            + '<div><div class="bulk-cell-id">' + section.id + '</div><div>' + esc(section.name) + '</div></div>'
+            + '</div>';
+    }
+
+    function toggleVisibleSections() {
+        setSectionsSelected(allVisibleSections(), $('#bulk_secn_select_all').prop('checked'));
+        paintSectionChecks();
+    }
+
+    function toggleOneSection() {
+        var id = String($(this).val());
+        if ($(this).prop('checked')) {
+            selectedSections[id] = true;
+        } else {
+            delete selectedSections[id];
+        }
+        syncSectionBoxes(visibleSectionGroups());
+        writeSectionCount(countVisibleSections());
+    }
+
+    function allVisibleSections() {
+        var visible = visibleSectionGroups();
+        var sections = [];
+        var i;
+        var j;
+        for (i = 0; i < visible.length; i++) {
+            for (j = 0; j < visible[i].sections.length; j++) {
+                sections.push(visible[i].sections[j]);
+            }
+        }
+        return sections;
+    }
+
+    function setSectionsSelected(sections, on) {
+        var i;
+        for (i = 0; i < sections.length; i++) {
+            if (on) {
+                selectedSections[sections[i].id] = true;
+            } else {
+                delete selectedSections[sections[i].id];
+            }
+        }
+    }
+
+    function paintSectionChecks() {
+        $('#bulk_secn_list .bulk-secn-check').each(function() {
+            $(this).prop('checked', selectedSections[$(this).val()] === true);
+        });
+        var visible = visibleSectionGroups();
+        syncSectionBoxes(visible);
+        writeSectionCount(countVisibleSections(visible));
+    }
+
+    function syncSectionBoxes(visible) {
+        var totalChecked = 0;
+        var total = 0;
+        var i;
+        for (i = 0; i < visible.length; i++) {
+            var state = sectionCheckState(visible[i].sections);
+            totalChecked += state.checked;
+            total += state.total;
+        }
+        setCheckState(document.getElementById('bulk_secn_select_all'), { checked: totalChecked, total: total });
+    }
+
+    function sectionCheckState(sections) {
+        var checked = 0;
+        var i;
+        for (i = 0; i < sections.length; i++) {
+            if (selectedSections[sections[i].id]) {
+                checked++;
+            }
+        }
+        return { checked: checked, total: sections.length };
+    }
+
+    function countVisibleSections(visible) {
+        var groups = visible || visibleSectionGroups();
+        var count = 0;
+        var i;
+        for (i = 0; i < groups.length; i++) {
+            count += groups[i].sections.length;
+        }
+        return count;
+    }
+
+    function writeSectionCount(shown) {
+        $('#bulk_secn_count').text(Object.keys(selectedSections).length + ' selected. ' + shown + ' sections shown.');
+    }
+
+    function confirmSectionAssign() {
+        var userIds = $('#bulk_secn_users').val() || [];
+        var ids = Object.keys(selectedSections);
+        if (secnLoading) {
+            notifySection(false, 'Wait for the section list to finish loading.', 'Sections are loading');
+            return;
+        }
+        if (!userIds.length) {
+            notifySection(false, 'Select at least one user.', 'Select users');
+            return;
+        }
+        if (!ids.length) {
+            notifySection(false, 'Select at least one section.', 'Select sections');
+            return;
+        }
+        openStatusSwal({
+            kind: 'ask',
+            badge: 'Assign Form Sections',
+            title: 'Are you sure?',
+            message: secnConfirmText,
+            showCancel: true,
+            confirmText: 'Yes, assign'
+        }).then(function(result) {
+            if (!swalConfirmed(result)) {
+                return;
+            }
+            postSectionAssign(userIds, ids);
+        });
+    }
+
+    function postSectionAssign(userIds, ids) {
+        showSectionLoader(true);
+        $.ajax({
+            type: 'POST',
+            url: assignUrl,
+            dataType: 'json',
+            data: { target: 'sections', user_ids: userIds, ids: ids.join(',') }
+        }).done(function(response) {
+            var ok = !!(response && response.success);
+            notifySection(ok, response && response.message ? response.message : 'The assignment could not be saved.', ok ? 'Assignment complete' : 'Assignment not saved');
+        }).fail(function() {
+            notifySection(false, 'The assignment could not be saved.', 'Assignment not saved');
+        }).always(function() {
+            showSectionLoader(false);
+        });
+    }
+
+    function showSectionLoader(on) {
+        $('#bulk_secn_loader').toggleClass('is-on', on);
+        $('#bulk_secn_assign, #bulkSectionModal .close, #bulkSectionModal [data-dismiss="modal"]').prop('disabled', on);
+    }
+
+    function notifySection(ok, message, title) {
+        $('#bulk_secn_status').text(message).toggleClass('is-ok', ok).toggleClass('is-error', !ok);
         openStatusSwal({
             kind: ok ? 'ok' : 'ask',
             badge: ok ? 'Completed' : 'Please review',

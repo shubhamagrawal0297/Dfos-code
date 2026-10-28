@@ -54,6 +54,15 @@ class BulkAssignmentController extends CI_Controller
         ));
     }
 
+    public function formSections()
+    {
+        $this->ensureAccess();
+        $moduleIds = $this->bulk->normalizeIds($this->input->post('module_ids'));
+        $this->jsonResponse(true, '', array(
+            'groups' => $this->bulk->companyMainFormSections($this->company_id, $moduleIds),
+        ));
+    }
+
     public function fetchIds()
     {
         $this->ensureAccess();
