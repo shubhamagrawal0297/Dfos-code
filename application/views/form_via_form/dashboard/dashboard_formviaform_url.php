@@ -332,25 +332,16 @@ if (!$comingSoon) {
             frame.src = dashboardUrl;
         }
 
+        //@bhavesh@30102026 - xplot is another host, so a panel click must stay on the dashboard it opened
         function onGrafanaManualFrameLoad(state, frame, step) {
-            if (step !== grafanaOpenStep) {
+            if (step !== grafanaOpenStep || grafanaFramePath(frame) === '') {
                 return;
             }
-            if (grafanaFramePath(frame) !== '') {
-                followGrafanaReturnPath(frame, state.prefix, state.dashboardUrl, step, state);
-                return;
-            }
-            if (state.phase === 'boot') {
-                state.phase = 'ready';
-                return;
-            }
-            state.phase = 'boot';
-            frame.src = state.dashboardUrl;
+            followGrafanaReturnPath(frame, state.prefix, state.dashboardUrl, step, state);
         }
 
         function watchGrafanaManualSession(frame, prefix, dashboardUrl, step) {
             var state = {
-                phase: 'boot',
                 prefix: prefix,
                 dashboardUrl: dashboardUrl,
                 loginPushed: false,
