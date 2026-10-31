@@ -756,6 +756,21 @@ if ($mainform_data->is_secondary == '1') {
                         </button>
                     </div>
                     <!-- @end -->
+                    <?php if (isset($mainform_data->is_secondary) && (int) $mainform_data->is_secondary === 1) : ?>
+                    <!-- //@kiran@28102026#auditQnHide - Secondary form switch for dynamic question hide by main form audit id -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" name="enable_dynamic_question_hide" <?= isset($mainform_data->enable_dynamic_question_hide) && (int) $mainform_data->enable_dynamic_question_hide === 1 ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Enable Dynamic Question Hide <small>(Secondary Form Only)</small></span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="Turn this on to hide selected questions while this secondary form is audited. The hide applies only for a specific main form audit. The bot team sets which questions are hidden for that audit. Contact the bot team before turning this on, so the correct questions are hidden.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <?php endif; ?>
                 </div>
 
                 <div class="row ml-2 mr-2 mt-5 pt-3">
