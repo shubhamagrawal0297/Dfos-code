@@ -1191,14 +1191,14 @@ class CronJobController extends CI_Controller {
 
                     $tagSelected = $this->Sitefunction->getIdWiseData("ank_tags","tag_id",$value->tag_id);
 
-                    $table_message .= '<table class="table table-striped table-bordered" border="1" style="font-family: arial, sans-serif;border-collapse: collapse;width: 100%;"><thead style="color:#FFF;background:rgb(17,28,49) !important;"  ><tr><th style="background:rgb(17,28,49) !important;text-align: right;"><strong>Created At</strong></th><th style="background:rgb(17,28,49) !important;text-align: right;"><strong>'.$tagSelected->tag_type.'</strong></th>';
+                    $table_message .= '<table class="table table-striped table-bordered" border="1" style="font-family: arial, sans-serif;border-collapse: collapse;width: 100%;"><thead style="color:#FFF;background:rgb(30,62,158) !important;"  ><tr><th style="background:rgb(30,62,158) !important;text-align: right;"><strong>Created At</strong></th><th style="background:rgb(30,62,158) !important;text-align: right;"><strong>'.$tagSelected->tag_type.'</strong></th>';
                     // add external selected tag wise data 
                     $tag_list = $value->tag_ids ? explode(",",$value->tag_ids) : array();
                     if(!empty($tag_list)){
                         foreach ($tag_list as $tey => $tagId) {
                             // $tag_data = $this->Sitefunction->getIdWiseData("ank_tags","tag_id",$tagId);
                             $tag_data = $this->SitefunctionIot->get_data_by_id("ank_tags","tag_id",$tagId,"tag_id,tag_type",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
-                            $table_message .= '<th style="background:rgb(17,28,49) !important;text-align: right;"><strong>'.$tag_data->tag_type.'</strong></th>';
+                            $table_message .= '<th style="background:rgb(30,62,158) !important;text-align: right;"><strong>'.$tag_data->tag_type.'</strong></th>';
                         }
                     }
                     $subject = $value->alarm_name.' On '.$value->location_name;
@@ -2080,13 +2080,10 @@ class CronJobController extends CI_Controller {
                                     }*/
 
                                     // 07/06/2022
-                                    if(!empty($productionTag)){
-                                        $rCheck = $this->db->query("SHOW COLUMNS FROM $raw_countbool_dashboard_table LIKE '".$productionTag."' ");
-                                        if($rCheck->num_rows() > 0) {
-                                            $sumofProductionTag = $this->db->query("SELECT SUM(".$productionTag.") as total_sum FROM $raw_countbool_dashboard_table where created_at >= '".$bvalue->start_at."' and created_at <= '".$bvalue->end_at."'");
-                                                $sumofResult = $sumofProductionTag->row()->total_sum;
-                                                $bvalue->actual_production = $sumofResult; 
-                                        }
+                                    if(!empty($productionTag) && $this->plcTableColumnExists($raw_countbool_dashboard_table, $productionTag)){
+                                        $sumofProductionTag = $this->db->query("SELECT SUM(".$productionTag.") as total_sum FROM $raw_countbool_dashboard_table where created_at >= '".$bvalue->start_at."' and created_at <= '".$bvalue->end_at."'");
+                                        $sumofResult = $sumofProductionTag->row()->total_sum;
+                                        $bvalue->actual_production = $sumofResult;
                                     }
                                     $bdata[] = $bvalue;
                                 }
@@ -4364,7 +4361,7 @@ class CronJobController extends CI_Controller {
         /*$message = '';
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Kindly Find Device Offline Below</p>";
 
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr>";
 
         $message .= "<th>Company Name</th>";
         $message .= "<th>Machine Name</th>";
@@ -5074,11 +5071,11 @@ class CronJobController extends CI_Controller {
 
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Kindly Find Truck Monitoring Report</p>";
 
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr><th style='min-width: 101px;' >Date of range</th>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr><th style='min-width: 101px;' >Date of range</th>";
         for($i=1;$i<=count($trucks);$i++){
             $message .= "<th>Truck - No of trips</th><th>Average Trip time</th>";
         }
-        $message .= "</tr><tr style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><td>Dated / Truck</td>";
+        $message .= "</tr><tr style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><td>Dated / Truck</td>";
         foreach($trucks as $truck){
             $message .= "<td>".$truck->name."</td><td>Hrs</td>";
         }
@@ -5170,7 +5167,7 @@ class CronJobController extends CI_Controller {
         $subject = "Truck Trips Report";
         $message = '';
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Kindly Find Truck Trips Report</p>";
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr>";
         $message .= "<th>SR.NO</th>";
         $message .= "<th>TRUCK</th>";
         $message .= "<th>DATE</th>";
@@ -5864,7 +5861,7 @@ class CronJobController extends CI_Controller {
             return false;
         }
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $working_days = !empty($shiftStart->working_days) ? explode(",", $shiftStart->working_days) : array();
         $start_Time = !empty($shiftStart->start_time) ? $shiftStart->start_time : '00:00:00';
@@ -5905,11 +5902,8 @@ class CronJobController extends CI_Controller {
 
             $productionTagList = $this->Sitefunction->fetchDataSingleRow('ank_tags', array('deleted_at'=>'0000-00-00 00:00:00', 'resource_id'=>$resource_id, 'parameter_datatype'=>1,'parameter_name'=>'counter'));
             $production_tag = "";
-            if(!empty($productionTagList)){
-                $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE 'tag".$productionTagList->tag_id."' ");
-                if($rCheck->num_rows() > 0) {
-                    $production_tag = "tag".$productionTagList->tag_id;
-                }
+            if(!empty($productionTagList) && $this->plcTableColumnExists($tablename, 'tag'.$productionTagList->tag_id)){
+                $production_tag = "tag".$productionTagList->tag_id;
             }
             $start_date = $shift_date.' '.$start_Time;
             $end_date = date("Y-m-d H:i:s", strtotime('+'.$shift_hours.' hours', strtotime($start_date)));
@@ -6319,7 +6313,7 @@ class CronJobController extends CI_Controller {
         $notification_alert = "Planned Expiry Alert for ";
        /* $message = '';
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Pls find the Planned Expiry Details Below,</p>";
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr>";
         $message .= "<th>SR.NO</th>";
         $message .= "<th>Machine Name</th>";
         $message .= "<th>Planned Date</th>";
@@ -6483,7 +6477,7 @@ class CronJobController extends CI_Controller {
         $notification_alert = "Planned Downtime Alert for ";
         $message = '';
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Pls find the Planned Downtime Details Below,</p>";
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr>";
         $message .= "<th>SR.NO</th>";
         $message .= "<th>Machine Name</th>";
         $message .= "<th>Downtime</th>";
@@ -6580,7 +6574,7 @@ class CronJobController extends CI_Controller {
         $fromdate = date('Y-m-d',strtotime('-1 days'));
         $message = '';
         $message .= "<html><head><style>table {font-family: arial, sans-serif;border-collapse: collapse;width: 100%;}td, th {border: 1px solid #dddddd;text-align: left;padding: 10px;}tr:nth-child(even) {background-color: #dddddd;}</style></head><body><div><p>Dear Sir/Ma'am,</p><p>Pls find the Hourly Production MIS Report Below,</p>";
-        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'><tr>";
+        $message .= "<div style='overflow-x:auto;'><table><thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'><tr>";
         $message .= "<th>SR.NO</th>";
         $message .= "<th>Date</th>";
         $message .= "<th>Shift</th>";
@@ -6778,8 +6772,7 @@ class CronJobController extends CI_Controller {
                 continue;
             }
             $production_tag = "";
-            $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE 'tag".$prodTagData->tag_id."' ");
-            if($rCheck->num_rows() > 0) {
+            if($this->plcTableColumnExists($tablename, 'tag'.$prodTagData->tag_id)) {
                 $production_tag = "tag".$prodTagData->tag_id;
             }
             if($production_tag == ""){
@@ -6866,8 +6859,7 @@ class CronJobController extends CI_Controller {
                 continue;
             }
             $production_tag = "";
-            $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE 'tag".$prodTagData->tag_id."' ");
-            if($rCheck->num_rows() > 0) {
+            if($this->plcTableColumnExists($tablename, 'tag'.$prodTagData->tag_id)) {
                 $production_tag = "tag".$prodTagData->tag_id;
             }
             if($production_tag == ""){
@@ -6969,8 +6961,7 @@ class CronJobController extends CI_Controller {
             return false;
         }
         $production_tag = "";
-        $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE 'tag".$prodTagData->tag_id."' ");
-        if($rCheck->num_rows() > 0) {
+        if($this->plcTableColumnExists($tablename, 'tag'.$prodTagData->tag_id)) {
             $production_tag = "tag".$prodTagData->tag_id;
         }
         if($production_tag == ""){
@@ -7090,8 +7081,7 @@ class CronJobController extends CI_Controller {
             return false;
         }
         $production_tag = "";
-        $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE 'tag".$prodTagData->tag_id."' ");
-        if($rCheck->num_rows() > 0) {
+        if($this->plcTableColumnExists($tablename, 'tag'.$prodTagData->tag_id)) {
             $production_tag = "tag".$prodTagData->tag_id;
         }
         if($production_tag == ""){
@@ -7828,12 +7818,10 @@ class CronJobController extends CI_Controller {
                     // echo "Virtual tag not found!<br>";
                     continue;
                 }
-                $rcCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE 'tag".$virtule_tag_data->tag_id."' ");
-                if($rcCheck->num_rows() > 0) {
-                    $vartual_tag = 'tag'.$virtule_tag_data->tag_id;
-                }else{
+                if(!$this->plcTableColumnExists($tablename, 'tag'.$virtule_tag_data->tag_id)) {
                     continue;
                 }
+                $vartual_tag = 'tag'.$virtule_tag_data->tag_id;
                 $current_time = CURRENT_DATETIME;
                 $convertedTime = date('Y-m-d H:i:s', strtotime('-15 minutes', strtotime(CURRENT_DATETIME)));
                 $sql = $this->db->query("SELECT * FROM ".$tablename." WHERE timestamp(created_at)  BETWEEN '".$convertedTime."' AND '".$current_time."' AND ".$vartual_tag." = '1' ORDER BY id DESC");
@@ -7883,12 +7871,38 @@ class CronJobController extends CI_Controller {
     /*@Nilesh 18/01/2024*/
     /*performance oee data transfer cron for amber only*/
     public function oeeDataTransfer(){
-        /*procedure 1 execute*/
-        $res1 = $this->db->query("CALL kasna_cell_1");
-        $result1 = $res1->num_rows() > 0 ? $res1->result() : array();
+        $this->transferOeeFromKasnaProcedure('kasna_cell_1');
+        $this->transferOeeFromKasnaProcedure('kasna_cell_2');
+        $this->transferOeeFromKasnaProcedure('kasna_cell_3');
+        echo "success";
+        return true;
+    }
+
+    private function kasnaCellProcedureExists($procedureName)
+    {
+        $sql = "SELECT ROUTINE_NAME FROM INFORMATION_SCHEMA.ROUTINES
+                WHERE ROUTINE_SCHEMA = DATABASE()
+                AND ROUTINE_TYPE = 'PROCEDURE'
+                AND ROUTINE_NAME = ".$this->db->escape($procedureName)."
+                LIMIT 1";
+        $query = $this->db->query($sql);
+        return (!empty($query) && $query->num_rows() > 0);
+    }
+
+    private function transferOeeFromKasnaProcedure($procedureName)
+    {
+        $allowed = array('kasna_cell_1', 'kasna_cell_2', 'kasna_cell_3');
+        if (!in_array($procedureName, $allowed, true)) {
+            return;
+        }
+        if (!$this->kasnaCellProcedureExists($procedureName)) {
+            return;
+        }
+        $res = $this->db->query("CALL ".$procedureName);
+        $result = $res->num_rows() > 0 ? $res->result() : array();
         mysqli_next_result($this->db->conn_id);
-        $res1->free_result();
-        foreach ($result1 as $key => $value) {
+        $res->free_result();
+        foreach ($result as $value) {
             $location_id = $value->resource_id ?? 0;
             $dataInsert = array(
                 "resource_id" => $location_id,
@@ -7905,7 +7919,7 @@ class CronJobController extends CI_Controller {
                 "updated_at" => CURRENT_DATETIME
             );
             $last_data = $this->SitefunctionIot->get_data_by_id("tbl_oee_performance_data","resource_id",$location_id,"id",array(),"","","","row");
-            $last_id = $last_data->id ?? 0; 
+            $last_id = $last_data->id ?? 0;
             if(!empty($last_id) && $last_id > 0){
                 $this->SitefunctionIot->updateData("tbl_oee_performance_data","id",$last_id,$dataInsert);
             }else{
@@ -7913,71 +7927,15 @@ class CronJobController extends CI_Controller {
                 $this->SitefunctionIot->insertData("tbl_oee_performance_data",$dataInsert);
             }
         }
-        /*end*/
-        /*procedure 2 execute*/
-        $res2 = $this->db->query("CALL kasna_cell_2");
-        $result2 = $res2->num_rows() > 0 ? $res2->result() : array();
-        mysqli_next_result($this->db->conn_id);
-        $res2->free_result();
-        foreach ($result2 as $key => $value2) {
-            $location_id2 = $value2->resource_id ?? 0;
-            $dataInsert2 = array(
-                "resource_id" => $location_id2,
-                "cell" => $value2->Cell ?? '',
-                "resource_name" => $value2->resource_name ?? '',
-                "oee" => $value2->OEE ?? 0,
-                "actual_production" => $value2->actual_production ?? 0,
-                "availability" => $value2->availability ?? 0,
-                "performance" => $value2->Performance ?? 0,
-                "quality" => $value2->quality ?? 0,
-                "rejection" => $value2->rejection ?? 0,
-                "shift" => $value2->shift ?? "",
-                "report_date" => $value2->report_date ?? '0000-00-00',
-                "updated_at" => CURRENT_DATETIME
-            );
-            $last_data2 = $this->SitefunctionIot->get_data_by_id("tbl_oee_performance_data","resource_id",$location_id2,"id",array(),"","","","row");
-            $last_id2 = $last_data2->id ?? 0; 
-            if(!empty($last_id2) && $last_id2 > 0){
-                $this->SitefunctionIot->updateData("tbl_oee_performance_data","id",$last_id2,$dataInsert2);
-            }else{
-                $dataInsert2["created_at"] = CURRENT_DATETIME;
-                $this->SitefunctionIot->insertData("tbl_oee_performance_data",$dataInsert2);
-            }
+    }
+
+    private function plcTableColumnExists($tableName, $columnName)
+    {
+        if ($tableName === '' || $columnName === '' || !$this->db->table_exists($tableName)) {
+            return false;
         }
-        /*end*/
-        /*procedure 3 execute*/
-        $res3 = $this->db->query("CALL kasna_cell_3");
-        $result3 = $res3->num_rows() > 0 ? $res3->result() : array();
-        mysqli_next_result($this->db->conn_id);
-        $res3->free_result();
-        foreach ($result3 as $key => $value3) {
-            $location_id3 = $value3->resource_id ?? 0;
-            $dataInsert3 = array(
-                "resource_id" => $location_id3,
-                "cell" => $value3->Cell ?? '',
-                "resource_name" => $value3->resource_name ?? '',
-                "oee" => $value3->OEE ?? 0,
-                "actual_production" => $value3->actual_production ?? 0,
-                "availability" => $value3->availability ?? 0,
-                "performance" => $value3->Performance ?? 0,
-                "quality" => $value3->quality ?? 0,
-                "rejection" => $value3->rejection ?? 0,
-                "shift" => $value3->shift ?? "",
-                "report_date" => $value3->report_date ?? '0000-00-00',
-                "updated_at" => CURRENT_DATETIME
-            );
-            $last_data3 = $this->SitefunctionIot->get_data_by_id("tbl_oee_performance_data","resource_id",$location_id3,"id",array(),"","","","row");
-            $last_id3 = $last_data3->id ?? 0; 
-            if(!empty($last_id3) && $last_id3 > 0){
-                $this->SitefunctionIot->updateData("tbl_oee_performance_data","id",$last_id3,$dataInsert3);
-            }else{
-                $dataInsert3["created_at"] = CURRENT_DATETIME;
-                $this->SitefunctionIot->insertData("tbl_oee_performance_data",$dataInsert3);
-            }
-        }
-        /*end*/
-        echo "success";
-        return true;
+        $query = $this->db->query("SHOW COLUMNS FROM ".$tableName." LIKE ".$this->db->escape($columnName));
+        return (!empty($query) && $query->num_rows() > 0);
     }
     /*end*/
     /*@Nilesh @01/02/2023 multiple database update*/

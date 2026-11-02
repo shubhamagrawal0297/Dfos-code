@@ -1474,6 +1474,10 @@ class FormViaFormReportController extends CI_Controller {
             $this->ActivityLogModel->log_activity($logData);
             #ActivityLog-end
 
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/admin/FormViaFormReportController.php > deleteFormAudit');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+
             if ($this->db->trans_status() === FALSE) {
                 $this->db->trans_rollback(); #Rollback
                 $this->session->set_flashdata('error', 'Something went wrong! Please try again');
@@ -1859,6 +1863,10 @@ class FormViaFormReportController extends CI_Controller {
         if($audit_data->fvf_main_audit_id){
             $update_adt = array("is_hide_inserted"=>0);
             $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$audit_data->fvf_main_audit_id,$update_adt);
+
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($audit_data->fvf_main_audit_id, 'application/controllers/admin/FormViaFormReportController.php > auditMainEditAction');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
         }
         
         $this->session->set_flashdata('success', 'Answer updated.');
@@ -2096,6 +2104,10 @@ class FormViaFormReportController extends CI_Controller {
         $this->db->query("UPDATE form_via_form_main_audits SET created_at = CONCAT('".$audit_date." ', TIME(created_at)) , updated_at = CONCAT('".$audit_date." ', TIME(updated_at)) WHERE fvf_main_audit_id = ".$fvf_main_audit_id."");
         
         $this->db->query("UPDATE form_via_form_main_audit_answers SET created_at = CONCAT('".$audit_date." ', TIME(created_at)) , updated_at = CONCAT('".$audit_date." ', TIME(updated_at)) WHERE fvf_main_audit_id = ".$fvf_main_audit_id."");
+
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/admin/FormViaFormReportController.php > auditDateChangeStore');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
 
         $this->session->set_flashdata('success', 'Audit date changed for audit_id.'.$fvf_main_audit_id);
         redirect($_SERVER['HTTP_REFERER']);

@@ -35,8 +35,15 @@ class Authorizationcheck {
             return false;
         endif;
 
+        $api_version = getHeaderDataByName("api_version"); //@kiran@29012026#headernamechangephpfpm
+        $platform_type = getHeaderDataByName("platform_type");
+        //@mitesh@28092026#webDraftListApiVersion - Web always sends X-Api-Version 7; if only platform header is present, keep current draft-list behaviour
+        if (($api_version === null || $api_version === '') && (int) $platform_type === 1) {
+            $api_version = 7;
+        }
         $tokenData->api_version = $api_version;//@kiran@090124-api-version-4
-        
+        $tokenData->platform_type = $platform_type;
+                
         return $tokenData;
     }
 

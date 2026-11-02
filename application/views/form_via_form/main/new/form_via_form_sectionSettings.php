@@ -7,112 +7,208 @@ Task : Popup view for section setting
 		z-index: 1050 !important;
 	}
 </style>
+<?php $is_main_section_with_sub_sections = !empty($has_sub_sections); ?>
 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="sectionSettingForm" action="<?= site_url(); ?>admin/formviaform/main/field/store/section-setting" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="section_id" value="<?= $section->fvf_section_id; ?>">
     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-    <div class="row modalBodyContent">
-        <div class="col-md-12 mb-3">
-            <span>Section Name</span>&nbsp;
-            <input class="form-control m-input sectionName" type="text" value="<?= $section->fvf_section_name ?>" id="example-email-input" name="section_name" required="" placeholder="Section Name">
+    <div class="m-portlet__body">
+        <div class="row">
+            <div class="col-md-6">
+				<div class="form-group">
+					<label for="example-email-input" class="form-label">
+						Section Name <span class="required-star">*</span>
+					</label>
+					<input class="form-control m-input sectionName" type="text" value="<?= $section->fvf_section_name ?>" name="section_name" required="" placeholder="Section Name*">
+				</div>
+			</div>
+            <?php if (!$is_main_section_with_sub_sections) { ?>
+            <div class="col-md-6">
+				<div class="form-group">
+					<label class="form-label">Section Tags</label>
+					<select class="form-control section_tags" name="section_tags" id="section_tags" data-placeholder="Select Tags" style="width: 100%">
+                        <option value="">---Select Tags---</option>
+                        <option value="0">No Tag</option> <!-- @maulik@18102024 ## Add option to deselect assigned tag -->
+                        <?php foreach ($section_tags as $key => $value) {
+                            if ($value->global_tag_id == $section->assigned_tag_id) {
+                                $selected = "selected";
+                            } else {
+                                $selected = "";
+                            }
+                            
+                        ?>
+                            <option value="<?= $value->global_tag_id; ?>" <?= $selected; ?>><?= $value->global_tag_name; ?></option>
+                        <?php } ?>
+					</select>
+				</div>
+			</div>
+            <?php } else { ?>
+            <!-- //@kiran@15042025#universal_tag_id  -->
+            <div class="col-md-6">
+				<div class="form-group">
+					<label class="form-label"> Universal Tag Id  </label>
+					<input class="form-control m-input" type="number" value="<?=$section->universal_tag_id;?>" name="universal_tag_id" placeholder="Enter Universal Tag Id">
+				</div>
+			</div>
+            <!-- end -->
+            <?php } ?>
         </div>
-        <div class="col-md-4 mb-3" style="display: inline-flex;">
-            <input type="checkbox" name="is_hide_section" class="form-control IsHideClass" <?= ($section->is_hide_section) ? "checked" : ''; ?> value="1" style="width: 20px;height: 20px;">&nbsp;&nbsp; <span>Is Hide</span>
+        <?php if (!$is_main_section_with_sub_sections) { ?>
+        <!-- @maulik@25092024 - ##sectionTags -->
+        <div class="row">
+            <div class="col-md-6">
+				<div class="form-group">
+					<label class="form-label">Section Users</label>
+					<select class="form-control section_users" name="section_users[]" id="section_users" data-placeholder="Select User" multiple style="width: 100%">
+                        <option value="">---Select User---</option>
+                        <?php foreach ($assigned_user as $key => $resvalue) {
+                            if (in_array($resvalue->user_id, explode(',', $section->fvf_section_users))) {
+                                $selected = "selected";
+                            } else {
+                                $selected = "";
+                            }
+                            
+                        ?>
+                            <option value="<?= $resvalue->user_id; ?>" <?= $selected; ?>><?= $resvalue->name; ?></option>
+                        <?php } ?>
+					</select>
+                    <!-- //@kiran@19012026#sectionwiseusersecondaryform -->
+                    <span class="hint">
+                        <strong>Note:</strong>
+                        <small class="text-muted">(Please enable the section-wise audit flag for this form to activate section-wise user functionality.)</small>
+                    </span>
+                    <!-- end -->
+				</div>
+			</div>
+            <!-- @kiran@10042025#sectionAnswerReferenceRequired -->
+            <div class="col-md-6">
+				<div class="form-group">
+					<label class="form-label">Select Required Section</label>
+					<select class="form-control m-select2 sectionlist_required" name="required_section_id" id="sectionlist_required" data-placeholder="Select option" style="width: 100%">
+                        <?php if($section->required_section_id):?>
+                            <option value="0">No section</option>
+                        <?php else:?>
+                            <option value="0">Select Section</option>
+                        <?php endif; ?>
+                        <?php foreach ($section_list as $key => $value) { ?>
+                            <option value="<?= $value->fvf_section_id; ?>" <?=$section && $section->required_section_id == $value->fvf_section_id ? 'selected' : '';?>><?= $value->fvf_section_name; ?></option>
+                        <?php } ?>
+					</select>
+                    <span class="hint">
+                        <strong>Note:</strong>
+                        <small class="text-muted">(Alert will show if the selected section is not submitted before submitting this section)</small>
+                    </span>
+				</div>
+			</div>
         </div>
-        <div class="col-md-4" style="display: inline-flex;">
-            <input type="checkbox" name="is_repeat_section" class="form-control IsRepeatClass" <?= ($section->is_repeat_section) ? "checked" : ''; ?> value="1" style="width: 20px;height: 20px;">&nbsp;&nbsp;<span>Is Repeat</span>
+        <div class="row">
+            <!-- //@kiran@15042025#universal_tag_id  -->
+            <div class="col-md-6">
+				<div class="form-group">
+					<label class="form-label"> Universal Tag Id  </label>
+					<input class="form-control m-input" type="number" value="<?=$section->universal_tag_id;?>" name="universal_tag_id" required="" placeholder="Enter Universal Tag Id">
+				</div>
+			</div>
+            <!-- end -->
+            <div class="col-md-6 answer_referenceaudit_check mt-4" style="display: none;">
+				<div class="form-group mb-0">
+                    <div class="m-checkbox-inline mt-2">
+                        <label class="m-checkbox m-checkbox--brand">
+                            <input type="checkbox" value="1" class="checkbox" name="is_referenceaudit_filled" <?= ($section->is_referenceaudit_filled) ? "checked" : ''; ?>>
+                            Verify Answer Reference Audit Submission for Required Section
+                            <span></span>
+                        </label>
+                    </div>
+                </div>  
+            </div>
+            <!-- End@kiran -->
         </div>
+        <div class="row">
+            <div class="col-md-3">
+				<div class="form-group">
+                    <div class="m-checkbox-inline mt-2">
+                        <label class="m-checkbox m-checkbox--brand">
+                            <input type="checkbox" value="1" class="IsHideClass" name="is_hide_section" <?= ($section->is_hide_section) ? "checked" : ''; ?>>
+                            Is Hide
+                            <span></span>
+                        </label>
+                    </div>
+                </div>  
+            </div>
+            <div class="col-md-3">
+				<div class="form-group">
+                    <div class="m-checkbox-inline mt-2">
+                        <label class="m-checkbox m-checkbox--brand">
+                            <input type="checkbox" value="1" class="IsRepeatClass" name="is_repeat_section" <?= ($section->is_repeat_section) ? "checked" : ''; ?>>
+                            Is Repeat
+                            <span></span>
+                        </label>
+                    </div>
+                </div>  
+            </div>
+            <!-- @kiran@02032026#sectionwiseNA -->
+            <div class="col-md-3">
+				<div class="form-group">
+                    <div class="m-checkbox-inline mt-2">
+                        <label class="m-checkbox m-checkbox--brand">
+                            <input type="checkbox" value="1" class="IsNaSectionClass" name="is_section_na" <?= ($section->is_section_na) ? "checked" : ''; ?>>
+                            Is NA (section)
+                            <span></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <!-- end@kiran@02032026#sectionwiseNA -->
 
-        <!-- <div class="col-md-12 mb-3 repeat_label_div" style="<?= ($section->is_repeat_section) ? "display:block" : ''; ?>">
-            <span>Repeat Label</span>&nbsp;
-            <input class="form-control m-input is_repeat_label" style="width:100%" type="text" value="<?= $section->is_repeat_label ?>" name="is_repeat_label" placeholder="Repeat Question Label">
-            <span class="repeat_label_error" style="color: red;"></span>
-        </div> -->
-        <div class="col-md-12 mb-3 repeat_label_div" style="<?= ($section->is_repeat_section) ? "display:block;" : 'display:none;'; ?>">
-            <span>Repeat Label</span>&nbsp;
-            <input class="form-control m-input is_repeat_label" style="width:100%" type="text" value="<?= $section->is_repeat_label ?>" name="is_repeat_label" placeholder="Repeat Question Label">
-            <span class="repeat_label_error" style="color: red;"></span>
+            <div class="col-md-6 repeat_label_div"  style="<?= ($section->is_repeat_section) ? "display:block;" : 'display:none;'; ?>">
+				<div class="form-group">
+					<label for="example-email-input" class="form-label">
+						Repeat Label 
+					</label>
+					<input class="form-control m-input is_repeat_label" type="text" value="<?= $section->is_repeat_label ?>" name="is_repeat_label" placeholder="Repeat Question Label">
+                    <span class="repeat_label_error" style="color: red;"></span>
+				</div>
+			</div>
+            
+            <!-- @kiran@02032026#sectionwiseNA -->
+            <div class="col-md-6 na_label_div"  style="<?= ($section->is_section_na) ? "display:block;" : 'display:none;'; ?>">
+				<div class="form-group">
+					<label for="example-email-input" class="form-label">
+						NA Label (Section)
+					</label>
+					<input class="form-control m-input section_na_label" type="text" value="<?= $section->section_na_label ?>" name="section_na_label" placeholder="NA Label">
+                    <span class="section_na_label_error" style="color: red;"></span>
+				</div>
+			</div>
+            <!-- end@kiran@02032026#sectionwiseNA -->
         </div>
-
-
-    </div>
-    <!-- @maulik@25092024 - ##sectionTags -->
-    <div class="row" style="padding-top: 10px">
-        <div class="col-md-12">
-            <span>Section Tags</span>&nbsp;
-            <select class="form-control m-select2 section_tags" id="section_tags" name="section_tags" style="width:100%;">
-                <option value="">---Select Tags---</option>
-                <option value="0">No Tag</option> <!-- @maulik@18102024 ## Add option to deselect assigned tag -->
-                <?php foreach ($section_tags as $key => $value) {
-                    if ($value->global_tag_id == $section->assigned_tag_id) {
-                        $selected = "selected";
-                    } else {
-                        $selected = "";
-                    }
-                    
-                ?>
-                    <option value="<?= $value->global_tag_id; ?>" <?= $selected; ?>><?= $value->global_tag_name; ?></option>
-                <?php } ?>
-            </select>
+        <div class="row">
+            <div class="col-md-6">
+				<div class="form-group">
+					<label for="example-email-input" class="form-label">
+						Section Value <span class="required-star">*</span>
+					</label>
+					<input class="form-control m-input sectionValue" type="text" value="<?= $section->fvf_section_value ?>" name="fvf_section_value" required="" placeholder="Section Value*" step="1" oninput="this.value = this.value.replace(/[^0-9]/g, '');" >
+				</div>
+            </div>
         </div>
-    </div>
-    <!-- end -->
-
-    <div class="row" style="padding-top: 10px">
-        <div class="col-md-12">
-            <span>Section Users</span>&nbsp;
-            <select class="form-control m-select2 section_users" id="section_users" name="section_users[]" style="width:100%;" multiple>
-                <option value="">---Select User---</option>
-                <?php foreach ($assigned_user as $key => $resvalue) {
-                    if (in_array($resvalue->user_id, explode(',', $section->fvf_section_users))) {
-                        $selected = "selected";
-                    } else {
-                        $selected = "";
-                    }
-                    
-                ?>
-                    <option value="<?= $resvalue->user_id; ?>" <?= $selected; ?>><?= $resvalue->name; ?></option>
-                <?php } ?>
-            </select>
-        </div>
-
-        <!-- @kiran@10042025#sectionAnswerReferenceRequired -->
-        <div class="col-md-12 mt-3">
-            <span>Select Required Section <small class="text-muted">(Alert will show if the selected section is not submitted before submitting this section)</small></span>&nbsp;
-            <select class="form-control m-select2 sectionlist_required" id="sectionlist_required" name="required_section_id" style="width:100%;">
-                <?php if($section->required_section_id):?>
-                    <option value="0">No section</option>
-                <?php else:?>
-                    <option value="">Select Section</option>
-                <?php endif; ?>
-                <?php foreach ($section_list as $key => $value) { ?>
-                    <option value="<?= $value->fvf_section_id; ?>" <?=$section && $section->required_section_id == $value->fvf_section_id ? 'selected' : '';?>><?= $value->fvf_section_name; ?></option>
-                <?php } ?>
-            </select>
-        </div>
-        <div class="col-md-12 mt-3 answer_referenceaudit_check" style="display: none;">
-            <input type="checkbox" name="is_referenceaudit_filled" value="1" <?= ($section->is_referenceaudit_filled) ? "checked" : ''; ?> class="checkbox">
-            <span>Verify Answer Reference Audit Submission for Required Section</span>&nbsp;
-        </div>
-        <!-- End@kiran -->
-
-        <!-- //@kiran@15042025#universal_tag_id  -->
-        <div class="col-md-12 mt-3">
-            <label>Universal Tag Id </label>
-            <input type="number" name="universal_tag_id" value="<?=$section->universal_tag_id;?>" class="form-control"/>
-        </div>
+        <?php } ?>
         <!-- end -->
     </div>
-
-    </div>
-
-    <div class="row mt-3">
-        <div class="col-10">
-            <button type="Submit" class="btn btn-success" fdprocessedid="0b6ty">
-                Submit
-            </button>
-        </div>
-    </div>
-
+    <?php if($allowQuestionCreation) { ?>
+    <div class="m-portlet__foot m-portlet__foot--fit">
+		<div class="m-form__actions text-left">
+			<div class="row">
+				<div class="col-12">
+					<button type="Submit" class="btn btn-success">
+						Submit
+					</button>
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+				</div>
+			</div>
+		</div>
+	</div>
+    <?php } ?>
 </form>
 <script type="text/javascript">
     $(document).ready(function() {
@@ -124,6 +220,16 @@ Task : Popup view for section setting
             }
         });
 
+        //@kiran@02032026#sectionwiseNA
+        $(".IsNaSectionClass").change(function(){
+            if($(this).is(":checked")){
+                $('.na_label_div').show();
+            } else {
+                $('.na_label_div').hide();                
+            }
+        });
+        //end@kiran@02032026#sectionwiseNA
+
         $('#sectionSettingForm').on('submit', function(event) {
             if ($(".IsRepeatClass").is(":checked") && !$("input[name='is_repeat_label']").val()) {
                 event.preventDefault();
@@ -134,31 +240,41 @@ Task : Popup view for section setting
             }
         });
 
-        $('.section_users').select2({
-            placeholder: "Select Users",
-            dropdownParent: $('#sectionSettingsModal'),
-        }).next().show();
+        <?php if (!$is_main_section_with_sub_sections) { ?>
+        if ($('.section_users').length) {
+            $('.section_users').select2({
+                placeholder: "Select Users",
+                //dropdownParent: $('#sectionSettingsModal'),
+            }).next().show();
+        }
 
         // @maulik@25092024 - ##sectionTags
-        $('.section_tags').select2({
-            placeholder: "Select Tags",
-            dropdownParent: $('#sectionSettingsModal'),
-        }).next().show();
+        if ($('.section_tags').length) {
+            $('.section_tags').select2({
+                placeholder: "Select Tags",
+                //dropdownParent: $('#sectionSettingsModal'),
+            }).next().show();
+        }
+        <?php } ?>
     });
 
+    <?php if (!$is_main_section_with_sub_sections) { ?>
     //@kiran@10042025#sectionAnswerReferenceRequired
-    $('#sectionlist_required').select2({
-        placeholder:"Select Section"
-    }).next().show();
-    $("#sectionlist_required").on('change',function(e){
-        $(".answer_referenceaudit_check").hide();
-        if($(this).val()){
-            $(".answer_referenceaudit_check").show();
-        }
-        if ($(this).val() == '0') {
-            $(".answer_referenceaudit_check input[type='checkbox']").prop('checked', false);
-        }
-    }).trigger('change');
+    if ($('#sectionlist_required').length) {
+        $('#sectionlist_required').select2({
+            placeholder:"Select Section"
+        }).next().show();
+        $("#sectionlist_required").on('change',function(e){
+            $(".answer_referenceaudit_check").hide();
+            if($(this).val() && $(this).val() != '0'){
+                $(".answer_referenceaudit_check").show();
+            }
+            if ($(this).val() == '0') {
+                $(".answer_referenceaudit_check input[type='checkbox']").prop('checked', false);
+            }
+        }).trigger('change');
+    }
+    <?php } ?>
     //end@kiran
 
 </script>

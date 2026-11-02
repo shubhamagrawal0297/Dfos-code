@@ -26,11 +26,13 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
 
         $arg->offset = $arg->offset !== '' ? $arg->offset : 0;
 
+        //@mitesh@11022026#AnswerRemarkColumn - Added section join to get section name to get process name infront of section name. ex. 10.1 - Incoming Material
         $sql = "(SELECT
                 ans.user_id,
                 ans.fvf_main_audit_id AS audit_id,
                 ans.is_remark_checked,
                 ans.fvf_main_ans_id AS answer_id,
+                ans.fvf_section_id,
                 ans.fvf_main_field_name AS question_name,
                 ans.is_secondary_audit,
                 COALESCE(app.nc_approve_status, 0) AS nc_approve_status,
@@ -55,11 +57,16 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
                 f.is_self_nc_approve,
                 a.user_id as auditor_id,
                 ans.workflow_ncform_id,
-                ans.answer
+                ans.answer,
+                ans.answer_remark,
+                s.fvf_section_name,
+                ans.option_nc_form_id
             FROM
                 form_via_form_main_audit_answers ans
             JOIN
                 form_via_form_main_audits a ON a.fvf_main_audit_id = ans.fvf_main_audit_id
+            JOIN
+                form_via_form_main_sections s ON s.fvf_section_id = ans.fvf_section_id
             JOIN
                 form_via_form_main_forms f ON f.fvf_main_form_id = ans.fvf_main_form_id
             LEFT JOIN
@@ -113,7 +120,7 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
         //$sql .= " AND (a.approve_status = 1 OR approval_type = 0)"; // approval_type 0 means no approval flow
         //End
         
-        $sql .=") ORDER BY audit_date DESC
+        $sql .=" GROUP BY ans.fvf_main_ans_id ) ORDER BY audit_date DESC
         LIMIT {$arg->offset}, {$arg->pagelimit}";
 
         $res = $this->db->query($sql);
@@ -156,6 +163,12 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
             endif;
             $this->db->group_end();
         endif;
+
+        if (!isset($this->Form_task_model)) {
+            $this->load->model('v3/Form_task_model');
+        }
+        //@mitesh@20072026#TTM_Search - NC audit approval CI lists: apply general_search AND with existing filters
+        $this->Form_task_model->applyTtmGeneralSearchCI($arg, 'main');
     }
 
     public function mainFormQuery($arg)
@@ -227,6 +240,12 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
 
             $filter_json_ex->filter_status = $filterStatus;
         }
+
+        if (!isset($this->Form_task_model)) {
+            $this->load->model('v3/Form_task_model');
+        }
+        //@mitesh@20072026#TTM_Search - Append general_search to NC audit approval raw SQL filters
+        $sql .= $this->Form_task_model->buildTtmGeneralSearchSql($arg);
 
         return $sql;
     }
@@ -430,6 +449,7 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
             f.linked_main_form,
             f.is_display_resource,
             a.resource_id,
+            a.area_id,
             a.sku_id,
             f.fvf_form_main_question,
             a.sku_question,
@@ -438,13 +458,14 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
             f.checksheet_masking_name,
             f.is_checksheet_display_type,
             f.is_checksheet_question,
-            CONCAT(u.firstname, ' ', u.lastname) AS audited_by,
+            CONCAT(ur.firstname, ' ', ur.lastname) AS audited_by,
             '1' AS type_flag ");
             
         $this->db->from('form_via_form_main_audits AS a');
         
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
-        $this->db->join('users u','u.user_id = a.user_id','LEFT');
+        //@mitesh@20072026#TTM_Search - Alias users as `ur` so shared applyTtmGeneralSearchCI auditor-name match works
+        $this->db->join('users ur','ur.user_id = a.user_id','LEFT'); //@mitesh@20072026#TTM_Search - ur alias for TTM quick search
         $this->db->join('form_via_form_main_audit_answers ans', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
 
         //@gunjan@29082024 - Conditional logic based on f.is_self_nc_approve
@@ -511,6 +532,12 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
         //@mitesh@02052024#filter
        // $this->mainFormCIQuery($arg);#newapichanges@mitesh
         //End@mitesh@02052024#filter
+
+        //@mitesh@20072026#TTM_Search - Wire general_search into NC Approval Audits list (allNcListApi); modal filter CI stays commented to preserve existing filter behavior
+        if (!isset($this->Form_task_model)) {
+            $this->load->model('v3/Form_task_model');
+        }
+        $this->Form_task_model->applyTtmGeneralSearchCI($arg, 'main');
         
         
         $this->db->order_by("a.fvf_main_audit_id", "desc");

@@ -329,6 +329,14 @@ Class Form_esg_model extends CI_Model {
                         "answer"=>$answer_calculated
                     );
                     $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$check_already->fvf_main_ans_id,$update_ar);
+
+                    $auditIdQueue = $this->Sitefunction->getAuditId($check_already->fvf_main_ans_id);
+                    if($auditIdQueue)
+                    {
+                        //@mitesh@16122025#ProcessQueueForFvfCombined
+                        $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/models/v3/Form_esg_model.php > syncEsgAudits1');
+                        //end@mitesh@16122025#ProcessQueueForFvfCombined
+                    }
                 else:
                     $insert_ar = array(
                         "user_id"=>$auditData->user_id,
@@ -355,6 +363,10 @@ Class Form_esg_model extends CI_Model {
                     $this->db->insert('form_via_form_main_audit_answers', $insert_ar);
                 endif;
             endforeach;
+
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditData->fvf_main_audit_id,'application/models/v3/Form_esg_model.php > syncEsgAudits1');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
 
             $audit_up = array("is_hide_inserted"=>1);
             $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$audit_id,$audit_up);
@@ -507,6 +519,14 @@ Class Form_esg_model extends CI_Model {
         if ($checkAlready) :
             $updateAr = array( "answer" => $answerCalculated );
             $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $checkAlready->fvf_main_ans_id, $updateAr);
+
+            $auditIdQueue = $this->Sitefunction->getAuditId($checkAlready->fvf_main_ans_id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/models/v3/Form_esg_model.php > updateOrInsertEsgAnswer > Update entry');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
         else :
             $insertAr = array(
                 "user_id" => $auditData->user_id,
@@ -532,6 +552,10 @@ Class Form_esg_model extends CI_Model {
             );
             $this->db->insert('form_via_form_main_audit_answers', $insertAr);
         endif;
+
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForFvfCombined($auditData->fvf_main_form_id,  'application/models/v3/Form_esg_model.php > updateOrInsertEsgAnswer > New entry');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
     }
     private function updateEsgAuditStatus($auditId) {
         $auditUp = array("is_hide_inserted" => 1);

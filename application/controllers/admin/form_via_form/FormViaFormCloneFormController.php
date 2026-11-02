@@ -164,7 +164,7 @@ class FormViaFormCloneFormController extends CI_Controller {
                 // @maulik@22012025 ## clone from NPD Master workflow status will changed to NPD Draft
                 $currentForm = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id" => $formId),"workflow_approve_status")[0] ?? [];
                 $currentModule = $this->Sitefunction->fetchData("modules",array('module_id'=>$this->module_id),'module_department')[0]??[];
-                if($_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && $currentModule->module_department == 13 && $currentForm->workflow_approve_status == 9) // make module_department 25 for test in digitalfactory@designx.in
+                if($_SERVER['HTTP_HOST'] == HERO_URL && $currentModule->module_department == 13 && $currentForm->workflow_approve_status == 9) // make module_department 25 for test in digitalfactory@designx.in
                 {
                     $this->db->where('fvf_main_form_id', $new_fvf_main_form_id);
                     $this->db->update('form_via_form_main_forms', ['workflow_approve_status' => 10]);
@@ -445,7 +445,8 @@ class FormViaFormCloneFormController extends CI_Controller {
                             $botInsertData = array(
                                 "bot_name"=>$botExitsData->bot_name,
                                 "bot_url"=>$botExitsData->bot_url,
-                                "bot_conf"=>$botExitsData->bot_conf,"bot_note"=>$botExitsData->bot_note,"bot_user"=>$botExitsData->bot_user,"bot_pass"=>$botExitsData->bot_pass,
+                                "bot_conf"=>$botExitsData->bot_conf,
+                                "bot_note"=>$botExitsData->bot_note,
                                 "form_id"=>$NewbotFormid,
                                 "created_at"=>CURRENT_DATETIME,
                                 "updated_at"=>CURRENT_DATETIME

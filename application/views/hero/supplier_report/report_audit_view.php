@@ -63,7 +63,7 @@ $is_screen = $this->input->get("is_screen");
                         <div class="col-md-12 table-responsive">
                             <table class="table table-bordered table-hover" id="general_table" style="width:100%" >
                                 <thead>
-                                    <tr style="background-color:rgb(17,28,49) !important;color:#FFFFFF;">
+                                    <tr style="background-color:rgb(30,62,158) !important;color:#FFFFFF;">
                                         <th style="text-align:right;">Supplier : <?=$area_name;?>, Audited By : <?=$main_audit->audited_by;?></th>
                                         <th>Date : <?=date("d/m/Y h:i A",strtotime($main_audit->created_at));?></th>
                                     </tr>

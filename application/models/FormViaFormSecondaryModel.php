@@ -7,7 +7,8 @@ class FormViaFormSecondaryModel extends CI_Model
 
 	public function getSecondaryFormListApi($arg)
 	{
-		$this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_secondary, fv.is_section_wise_audit, fv.is_section_show, fv.is_section_shift_audit, fv.is_allow_multiple_audit, fv.is_lastsubmitdate_show,fv.is_hide_disabled_subform,fv.assigned_users');
+		//@mitesh@25052026#FlowyChanges
+		$this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_secondary, fv.is_section_wise_audit, fv.is_section_show, fv.is_section_shift_audit, fv.is_allow_multiple_audit, fv.is_lastsubmitdate_show,fv.is_hide_disabled_subform,fv.assigned_users,fv.form_sequence');
 		$this->db->from($this->table_form_via_form_main_forms.' fv');
 		$this->db->where('fv.deleted_at', '0000-00-00 00:00:00');
 		$this->db->where('fv.linked_main_form', $arg->fvf_main_form_id);
@@ -18,7 +19,9 @@ class FormViaFormSecondaryModel extends CI_Model
 		$this->db->or_where('fv.assigned_users', '');
 		$this->db->or_where('FIND_IN_SET('.$arg->user_id.', fv.assigned_users)', null, false);
 		$this->db->group_end();*/
-		$this->db->order_by("created_at","asc");
+		$this->db->order_by('fv.form_sequence', 'ASC');
+		$this->db->order_by('fv.created_at', 'ASC');
+		//end@mitesh@25052026#FlowyChanges
 
 		$query = $this->db->get();
 
@@ -174,6 +177,7 @@ class FormViaFormSecondaryModel extends CI_Model
         $this->db->select("left_form_id,left_form_type,question_id,answer_value,operator,unique_id,if_block_users");
         $this->db->where("right_form_id",$form_id);
         $this->db->where("right_form_type",3);
+		$this->db->where("deleted_at",null); //@kiran@12112025#ifblocksoftdelete
         $res = $this->db->get("form_via_form_if_blocks");
         if (!$res->num_rows() > 0){
             return false;
@@ -225,7 +229,10 @@ class FormViaFormSecondaryModel extends CI_Model
 		$this->db->where('fv.linked_main_form', $arg->fvf_main_form_id);
 		$this->db->where('fv.is_secondary', 1);
 		//$this->db->where('FIND_IN_SET('.$arg->user_id.', fv.assigned_users)', null, false);
-		$this->db->order_by("created_at","asc");
+		//@mitesh@25052026#FlowyChanges
+		$this->db->order_by('fv.form_sequence', 'ASC');
+		$this->db->order_by('fv.created_at', 'ASC');
+		//end@mitesh@25052026#FlowyChanges
 
 		$query = $this->db->get();
 
@@ -391,14 +398,14 @@ class FormViaFormSecondaryModel extends CI_Model
 	    $form_id = $arg->form_id;
 
 	    // Check if there is an if-block
-	    $ifblockData = $this->Sitefunction->fetchData("form_via_form_if_blocks", array("form_id" => $form_id, "right_form_type" => 3), "id")[0] ?? false;
+	    $ifblockData = $this->Sitefunction->fetchData("form_via_form_if_blocks", array("form_id" => $form_id, "right_form_type" => 3,"deleted_at"=>null), "id")[0] ?? false;
 	    if (!$ifblockData) return 0;
 
 	    // Get last-audited form
 	    $lastAuditData = $this->db->query("SELECT fvf_main_audit_id, fvf_main_form_id as form_id, is_secondary_audit, created_at FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00' AND (linked_mainaudit_id = ? OR fvf_main_audit_id = ?) ORDER BY updated_at DESC LIMIT 0,1", array($audit_id, $audit_id))->row();
 
 	    if ($lastAuditData->is_secondary_audit == 1) {
-	        $ifblockData = $this->Sitefunction->fetchData("form_via_form_if_blocks", array("left_form_id" => $lastAuditData->form_id, "right_form_type" => 3), "id, right_form_id")[0] ?? false;
+	        $ifblockData = $this->Sitefunction->fetchData("form_via_form_if_blocks", array("left_form_id" => $lastAuditData->form_id, "right_form_type" => 3,"deleted_at"=>null), "id, right_form_id")[0] ?? false;
 	        if (!$ifblockData) return 0;
 
 	        $right_form_id = $ifblockData->right_form_id;
@@ -443,7 +450,9 @@ class FormViaFormSecondaryModel extends CI_Model
 
 	/*@kiran@04092023 - New secondary-form list api*/
 	public function getSecondaryFormListNewApi($arg){
-		$sql = "SELECT fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_secondary, fv.is_section_wise_audit, fv.is_section_show, fv.is_section_shift_audit, fv.is_allow_multiple_audit, fv.is_lastsubmitdate_show , fv.is_approval_required, fv.is_hide_disabled_subform, fv.assigned_users, a.fvf_main_audit_id, a.user_id as auditor_id, a.created_at as audit_date,a.updated_at as audit_update_date FROM {$this->table_form_via_form_main_forms} fv LEFT JOIN form_via_form_main_audits a ON (fv.fvf_main_form_id = a.fvf_main_form_id AND a.deleted_at = '0000-00-00 00:00:00' AND a.linked_mainaudit_id = ?) WHERE fv.deleted_at = '0000-00-00 00:00:00' AND fv.linked_main_form = ? AND fv.is_secondary = 1 AND fv.fvf_main_form_status = 0 GROUP BY fv.fvf_main_form_id ORDER BY CASE WHEN a.fvf_main_audit_id IS NOT NULL THEN 0 ELSE 1 END,fv.created_at ASC";
+		//@mitesh@25052026#FlowyChanges
+		$sql = "SELECT fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_secondary, fv.is_section_wise_audit, fv.is_section_show, fv.is_section_shift_audit, fv.is_allow_multiple_audit, fv.is_lastsubmitdate_show , fv.is_approval_required, fv.is_hide_disabled_subform, fv.assigned_users, fv.form_sequence, a.fvf_main_audit_id, a.user_id as auditor_id, a.created_at as audit_date,a.updated_at as audit_update_date FROM {$this->table_form_via_form_main_forms} fv LEFT JOIN form_via_form_main_audits a ON (fv.fvf_main_form_id = a.fvf_main_form_id AND a.deleted_at = '0000-00-00 00:00:00' AND a.linked_mainaudit_id = ?) WHERE fv.deleted_at = '0000-00-00 00:00:00' AND fv.linked_main_form = ? AND fv.is_secondary = 1 AND fv.fvf_main_form_status = 0 GROUP BY fv.fvf_main_form_id ORDER BY CASE WHEN a.fvf_main_audit_id IS NOT NULL THEN 0 ELSE 1 END, fv.form_sequence ASC, fv.created_at ASC";
+		//end@mitesh@25052026#FlowyChanges
 		$query = $this->db->query($sql, array($arg->fvf_main_audit_id, $arg->fvf_main_form_id));
 		if(!$query->num_rows() > 0)return array();
 
@@ -567,7 +576,7 @@ class FormViaFormSecondaryModel extends CI_Model
 			if(!in_array($arg->user_id,$assigned_users))continue;
 
 			//If-status api not called then return no-data
-			$check_ifblock_cnd = $this->Sitefunction->fetchData("form_via_form_if_blocks",array("right_form_id"=>$form->fvf_main_form_id,"right_form_type"=>3),"id")[0] ?? "";
+			$check_ifblock_cnd = $this->Sitefunction->fetchData("form_via_form_if_blocks",array("right_form_id"=>$form->fvf_main_form_id,"right_form_type"=>3,"deleted_at"=>null),"id")[0] ?? "";
 			if(!$is_statusapi && $check_ifblock_cnd){
             	//continue;
             	//@kiran@22092023 - Ifblock multiple form open not auditable issue resolved

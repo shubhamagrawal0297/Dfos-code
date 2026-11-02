@@ -158,97 +158,77 @@ $this->load->view("layout/header");
 </style>
 
 <div class="m-content">
+    <?php $this->load->view('module/module_new/module_header'); ?>
+    <?php $this->load->view('module/module_new/module_sub_header'); ?>
+    <br>
+    <a href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>" class="btn btn-white mb-2 ml-0">Back</a>
 
-    <h4 style="text-align: center;color: darkblue;"><?= (!empty($moduleData) ? $moduleData->module_name : ''); ?><div>
-    </h4>
+
     <!-- Mainform infra start -->
-    <div class="row">
-        <div class="col-md-12">
-            <a href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>" class="btn btn-secondary mb-2 ml-0">Back</a>
-            <div class="m-portlet m-portlet--tab">
-                <div class="m-portlet__head">
-                    <div class="m-portlet__head-caption">
-                        <div class="m-portlet__head-title">
-                            <span class="m-portlet__head-icon m--hide">
-                                <i class="la la-gear"></i>
-                            </span>
-                            <h3 class="m-portlet__head-text">
-                                Add Group Label
-                            </h3>
-                        </div>
+    <div class="m-portlet__body pt-0 bg-white mt-20 rounded-12">
+        <div class="m-portlet m-portlet--tab">
+
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption">
+                    <div class="m-portlet__head-title">
+                        <span class="m-portlet__head-icon m--hide">
+                            <i class="la la-gear"></i>
+                        </span>
+
+                        <h4 class="m-portlet__head-text" style="text-align: center;color: darkblue;"><?= (!empty($moduleData) ? $moduleData->module_name : ''); ?><div>
+                        </h4>
+
                     </div>
                 </div>
-                <?php $this->load->view("layout/flash_messages"); ?>
-                <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url('admin/module/ModuleController/groupSettingAdd'); ?>">
-                    <input type="hidden" name="module_id" value="<?= $module_id; ?>">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                    <div class="m-portlet__body">
-                        <div class="col-md-12 row">
-                            <div id="CheckboxDiv" class="col-md-12 ml-2">
-                                <table class="table table-bordered" id="sample_1">
-                                    <thead>
-                                        <tr>
-                                            <th>Group Label</th>
-                                            <th>Resource</th>
-                                            <th>Group Order</th>
-                                            <th>Background color</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php if (!empty($group_data)) {
-                                            $j_count = 0; ?>
-                                            <?php foreach ($group_data as $key => $row) {
-                                                $j_count++; ?>
-                                                <tr>
-                                                    <td>
-                                                        <input type="hidden" name="group_id[<?= $key; ?>]" value="<?= $row->group_id; ?>">
-                                                        <input type="text" name="group_label[<?= $key; ?>]" value="<?= $row->group_name; ?>" class="form-control" style="width: 96%;float: left;">
-
-                                                    </td>
-                                                    <?php if (!empty($moduleData) && $moduleData->module_type == 'audit') : ?>
-                                                        <td>
-                                                            <div class="form-group">
-                                                                <select class="form-control m-input" name="resource_id[<?= $key; ?>]">
-                                                                    <option value="">Select Resource</option>
-                                                                    <?php if (!empty($resource_list)) : ?>
-                                                                        <?php foreach ($resource_list as $rkey => $rrow) : ?>
-                                                                            <option value="<?= $rrow->location_id; ?>" <?= (!empty($row->resource_id) && $row->resource_id == $rrow->location_id ? 'selected' : ''); ?>><?= $rrow->location_name; ?></option>
-                                                                        <?php endforeach; ?>
-                                                                    <?php endif; ?>
-                                                                </select>
-                                                            </div>
-                                                        </td>
-                                                    <?php endif; ?>
-                                                    <td>
-                                                        <div class="form-group">
-                                                            <input type="number" class="form-control m-input" name="group_order[<?= $key; ?>]" value="<?= (!empty($row->group_order) ? $row->group_order : $j_count); ?>">
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <div class="form-group">
-                                                            <input type="color" class="m-input" name="background_color[<?= $key; ?>]" value="<?= (!empty($row->background_color) ? $row->background_color : '#ffffff'); ?>">
-                                                        </div>
-                                                    </td>
-                                                    <td>
-                                                        <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removeCloneRow" data-rel="checkboxOptionTable" data-id="<?= $row->group_id; ?>"></i>
-                                                    </td>
-                                                </tr>
-                                            <?php } ?>
-                                        <?php } else { ?>
+            </div>
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption">
+                    <div class="m-portlet__head-title">
+                        <span class="m-portlet__head-icon m--hide">
+                            <i class="la la-gear"></i>
+                        </span>
+                        <h3 class="m-portlet__head-text">
+                            Add Group Label
+                        </h3>
+                    </div>
+                </div>
+            </div>
+            <?php $this->load->view("layout/flash_messages"); ?>
+            <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url('admin/module/ModuleController/groupSettingAdd'); ?>">
+                <input type="hidden" name="module_id" value="<?= $module_id; ?>">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                <div class="m-portlet__body">
+                    <div class="col-md-12 row">
+                        <div id="CheckboxDiv" class="col-md-12 ml-2">
+                            <table class="table table-bordered" id="sample_1">
+                                <thead>
+                                    <tr>
+                                        <th>Group Label</th>
+                                        <th>Resource</th>
+                                        <th>Group Order</th>
+                                        <th>Background color</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php if (!empty($group_data)) {
+                                        $j_count = 0; ?>
+                                        <?php foreach ($group_data as $key => $row) {
+                                            $j_count++; ?>
                                             <tr>
                                                 <td>
-                                                    <input type="text" name="group_label[]" value="" class="form-control" style="width: 96%;float: left;">
+                                                    <input type="hidden" name="group_id[<?= $key; ?>]" value="<?= $row->group_id; ?>">
+                                                    <input type="text" name="group_label[<?= $key; ?>]" value="<?= $row->group_name; ?>" class="form-control" style="width: 96%;float: left;">
 
                                                 </td>
                                                 <?php if (!empty($moduleData) && $moduleData->module_type == 'audit') : ?>
                                                     <td>
                                                         <div class="form-group">
-                                                            <select class="form-control m-input" name="resource_id[]">
+                                                            <select class="form-control m-input" name="resource_id[<?= $key; ?>]">
                                                                 <option value="">Select Resource</option>
                                                                 <?php if (!empty($resource_list)) : ?>
                                                                     <?php foreach ($resource_list as $rkey => $rrow) : ?>
-                                                                        <option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option>
+                                                                        <option value="<?= $rrow->location_id; ?>" <?= (!empty($row->resource_id) && $row->resource_id == $rrow->location_id ? 'selected' : ''); ?>><?= $rrow->location_name; ?></option>
                                                                     <?php endforeach; ?>
                                                                 <?php endif; ?>
                                                             </select>
@@ -257,35 +237,75 @@ $this->load->view("layout/header");
                                                 <?php endif; ?>
                                                 <td>
                                                     <div class="form-group">
-                                                        <input type="number" class="form-control m-input" name="group_order[]" value="0">
+                                                        <input type="number" class="form-control m-input" name="group_order[<?= $key; ?>]" value="<?= (!empty($row->group_order) ? $row->group_order : $j_count); ?>">
                                                     </div>
                                                 </td>
                                                 <td>
                                                     <div class="form-group">
-                                                        <input type="color" class="m-input" name="background_color[]" value="#ffffff">
+                                                        <input type="color" class="m-input" name="background_color[<?= $key; ?>]" value="<?= (!empty($row->background_color) ? $row->background_color : '#ffffff'); ?>">
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <!--  <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removeCloneRow" data-rel="checkboxOptionTable"></i> -->
+                                                    <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removeCloneRow" data-rel="checkboxOptionTable" data-id="<?= $row->group_id; ?>"></i>
                                                 </td>
                                             </tr>
                                         <?php } ?>
-                                    </tbody>
-                                </table>
-                                <div class="col-md-12 ml-3 mt-3">
-                                    <strong style="text-decoration: underline;cursor: pointer;" class="cloneTableRow" data-rel="checkboxOptionTable">Add New Value</strong>
-                                </div>
+                                    <?php } else { ?>
+                                        <tr>
+                                            <td>
+                                                <input type="text" name="group_label[]" value="" class="form-control" style="width: 96%;float: left;">
+
+                                            </td>
+                                            <?php if (!empty($moduleData) && $moduleData->module_type == 'audit') : ?>
+                                                <td>
+                                                    <div class="form-group">
+                                                        <select class="form-control m-input" name="resource_id[]">
+                                                            <option value="">Select Resource</option>
+                                                            <?php if (!empty($resource_list)) : ?>
+                                                                <?php foreach ($resource_list as $rkey => $rrow) : ?>
+                                                                    <option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option>
+                                                                <?php endforeach; ?>
+                                                            <?php endif; ?>
+                                                        </select>
+                                                    </div>
+                                                </td>
+                                            <?php endif; ?>
+                                            <td>
+                                                <div class="form-group">
+                                                    <input type="number" class="form-control m-input" name="group_order[]" value="0">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="form-group">
+                                                    <input type="color" class="m-input" name="background_color[]" value="#ffffff">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <!--  <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removeCloneRow" data-rel="checkboxOptionTable"></i> -->
+                                            </td>
+                                        </tr>
+                                    <?php } ?>
+                                </tbody>
+                            </table>
+                            <div class="col-md-12 ml-3 mt-3">
+                                <strong style="text-decoration: underline;cursor: pointer;" class="cloneTableRow" data-rel="checkboxOptionTable">Add New Value</strong>
                             </div>
                         </div>
-                        <div class="col-12 row">
-                            <div class="col-2 mt-3">
+                    </div>
+                </div>
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-md-12 mt-3">
                                 <button type="Submit" class="btn btn-success mt-4">Submit</button>
                             </div>
                         </div>
                     </div>
-                </form>
-            </div>
+                </div>
+
+            </form>
         </div>
+
     </div>
     <!-- infat end -->
 
@@ -294,6 +314,7 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<?php $this->load->view("layout/newDesignJsCss"); ?>
 <script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/jquery.serializejson.min.js"> </script>
 
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>

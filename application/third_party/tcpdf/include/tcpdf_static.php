@@ -1853,8 +1853,8 @@ class TCPDF_STATIC {
 		}
 		curl_setopt($crs, CURLOPT_CONNECTTIMEOUT, 5);
 		curl_setopt($crs, CURLOPT_TIMEOUT, 30);
-		curl_setopt($crs, CURLOPT_SSL_VERIFYPEER, false);#This is required to match some conditions
-		curl_setopt($crs, CURLOPT_SSL_VERIFYHOST, false);
+		curl_setopt($crs, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
+		// curl_setopt($crs, CURLOPT_SSL_VERIFYHOST, false);
 		curl_setopt($crs, CURLOPT_USERAGENT, 'tc-lib-file');
 		curl_setopt($crs, CURLOPT_MAXREDIRS, 5);
 		if (defined('CURLOPT_PROTOCOLS')) {
@@ -1988,8 +1988,8 @@ class TCPDF_STATIC {
 				}
 				curl_setopt($crs, CURLOPT_CONNECTTIMEOUT, 5);
 				curl_setopt($crs, CURLOPT_TIMEOUT, 30);
-				curl_setopt($crs, CURLOPT_SSL_VERIFYPEER, false);#This is required to match some conditions	
-				curl_setopt($crs, CURLOPT_SSL_VERIFYHOST, false);
+				curl_setopt($crs, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
+				// curl_setopt($crs, CURLOPT_SSL_VERIFYHOST, false);
 				curl_setopt($crs, CURLOPT_USERAGENT, 'tc-lib-file');
 				curl_setopt($crs, CURLOPT_MAXREDIRS, 5);
 				if (defined('CURLOPT_PROTOCOLS')) {

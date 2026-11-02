@@ -46,7 +46,8 @@ class MaterialTagController extends CI_Controller {
         if($this->user_role == 2){
             $data['plant_list'] = $this->MaterialModel->getPlantListCompanywise($this->company_id);
         }
-       
+        $data['active_twin'] = 'material';
+        $data['active_material'] = 'material tag';
         $this->load->view('material/material_type_tag',$data);
     }
 

@@ -13,6 +13,8 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+
+        $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
     }
 
     /* add and edit view of external api configuration
@@ -46,7 +48,13 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
         $data['section_id'] = $section_id;
         $data['btype'] = $btype;
 
-        $this->load->view('form_via_form/question/externalApi/external_api',$data);
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){ 
+            $this->load->view('form_via_form/question/externalApi/external_api_new',$data);
+        } else {
+            $this->load->view('form_via_form/question/externalApi/external_api',$data);
+        }
+
     }
 
 
@@ -130,7 +138,7 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
         //api_parameters
         $data['configuration_type'] = 'api_parameters'; 
         $data['parameter_key'] = '';
-        $data['parameter_value'] = implode(',', $api_parameters);
+        $data['parameter_value'] = ($api_parameters && is_array($api_parameters)) ?implode(',', $api_parameters) : ''; #php8error - External api resolved
         $insertData[] = $data;
 
         //body data
@@ -315,7 +323,7 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
                 curl_setopt($ch, CURLOPT_HTTPHEADER, array_merge(array($rawType), $headers));
         }
 
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
 
         // Add headers to the request
         if (!empty($headers)) {
@@ -368,6 +376,5 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
 
         return false;
     }
-
 
 }

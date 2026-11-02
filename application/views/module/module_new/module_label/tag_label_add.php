@@ -96,13 +96,13 @@ $selected_val = '';
         opacity: 1;
     }
     #sample_new_1 > thead{
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
         border: 0;
     }
     #sample_11 > thead{
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
         border: 0;
@@ -116,7 +116,7 @@ $selected_val = '';
     /*new style*/
     #samplenew_1 > thead {
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }
@@ -154,7 +154,7 @@ $selected_val = '';
     /*sampleone_2*/
     #sampleone_2 > thead, #sampleone_3 > thead, #sampleone_4 > thead, #sampleone_5 > thead{
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }
@@ -212,7 +212,7 @@ $selected_val = '';
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addBooleanTag');?>" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">

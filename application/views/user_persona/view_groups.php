@@ -10,13 +10,25 @@ $this->load->view("layout/header");
     #userGroupAddEditView .modal-lg {
         max-width: 550px !important;
     }
+    table.dataTable.no-footer { border-bottom: none !important;}
 </style>
 <div class="m-content">
     <?php $this->load->view("layout/flash_messages"); ?>
-    <div class="row">
-        <div class="col-md-12">
-            <div class="m-portlet m-portlet--tab">
-                <div class="m-portlet__head">
+    <!-- <div class="row">
+        <div class="col-md-12"> -->
+            <div class="m-portlet m-portlet--mobile">
+                <div class="m-portlet__head rounded-5 bg-white">
+                    <div class="m-portlet__head-caption">
+                        <div class="m-portlet__head-title">
+                            <h3 class="m-portlet__head-text">Manage Groups</h3>
+                        </div>
+                        <!-- <a href="<?= site_url()?>admin/user-persona/manage-controls" class="float-right btn btn-primary m-3">Back</a> -->
+                    </div>
+                    <div style="float:right;margin-top: 13px;">
+                        <a href="<?= site_url()?>admin/user-persona/manage-controls" class="btn btn-secondary mb-2 ml-0">BACK</a>
+                    </div>
+                </div>
+                <!-- <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
                             <span class="m-portlet__head-icon m--hide">
@@ -31,9 +43,9 @@ $this->load->view("layout/header");
                     <div style="float:right;margin-top: 13px;">
                         <a href="<?= site_url()?>admin/user-persona/manage-controls" class="btn btn-secondary mb-2 ml-0">BACK</a>
                     </div>
-                </div>
+                </div> -->
                 <div class="m-portlet__body">
-                    <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+                    <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                         <thead>
                             <tr>
                                 <th>Id</th>
@@ -51,11 +63,15 @@ $this->load->view("layout/header");
                                     <td><?= $group->name ?></td>
                                     
                                     <td>
-                                        <i rel="<?= $group->id ?>" class="flaticon-edit-1 editUserGroupBtn" title="Edit"></i>
-                                        <!-- <a href="<?= site_url() ?>admin/user/group/delete/<?= $group->id ?>" onclick="return confirm('Are you sure you want to delete this group??..!!')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a> -->
-                                        <a href="<?= site_url()?>admin/user-persona/group/delete/<?= $group->id ?>" class="delete-group" data-id="<?= $group->id ?>" onclick="return confirm('Are you sure want to delete?')" title="Delete">
-                                            <i class="fa fa-trash-o deleteIcon"></i>
-                                        </a>
+                                        <div class="dropdown">
+                                            <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-right">
+                                                <a title="Edit" class="dropdown-item editUserGroupBtn" rel="<?= $group->id ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                                <a title="Delete" class="dropdown-item delete-group" data-id="<?= $group->id ?>" href="<?= site_url()?>admin/user-persona/group/delete/<?= $group->id ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -63,8 +79,8 @@ $this->load->view("layout/header");
                     </table>
                 </div>
             </div>
-        </div>
-    </div>
+        <!-- </div>
+    </div> -->
 </div>
 
 <div class="modal fade" id="userGroupAddEditView" tabindex="-1" role="dialog" aria-hidden="true">
@@ -87,6 +103,7 @@ $this->load->view("layout/header");
   </div>
 </div>
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <script type="text/javascript">
@@ -95,11 +112,36 @@ $this->load->view("layout/header");
             placeholder: "Select Screen", // Placeholder text
         });
 
-        $('#sample_1').DataTable();
+        //$('#sample_1').DataTable();
+        $('#sample_1').dataTable({
+            "bSort":false,
+            "ordering": false,
+            dom: 'fBrtlip',
+            order: [],
+            buttons: [
+                //'excel'
+                
+            ],
+            "language": {
+                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "searchPlaceholder": "Search",
+                "lengthMenu": '_MENU_ items per page',
+                "info": '_START_ - _END_ of _TOTAL_ items',
+            },
+            "drawCallback": function( settings ) {
+            },
+            aoColumnDefs: [
+                {
+                    bSortable: false,
+                    aTargets: [ 0 ]
+                }
+            ]
+        });
     });
+    
 </script>
 <script>
-    $("#sample_1").on("click", ".editUserGroupBtn", function(e){
+    $(document).on("click", ".editUserGroupBtn", function(e){
         e.preventDefault();
         var user_group_id = $(this).attr("rel");
         addEditUserGroup(user_group_id);

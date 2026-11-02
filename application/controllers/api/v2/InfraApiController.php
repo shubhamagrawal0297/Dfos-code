@@ -45,20 +45,30 @@ class InfraApiController extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
             //@28022025 uditprajapati dont show disable skus
-        $query = "SELECT 
-            material_types.materialtype_id AS sku_id, 
-            material_types.material_type AS sku_name, 
-            COALESCE(NULLIF(material_types.min_weight, ''), 0) AS min, 
-            COALESCE(NULLIF(material_types.max_weight, ''), 0) AS max 
-                FROM material_types 
-                INNER JOIN materials_description 
-            ON material_types.materialtype_id = materials_description.materialtype_id 
-        WHERE material_types.deleted_at = '0000-00-00 00:00:00' 
-            AND materials_description.material_status = 0
-            AND material_types.company_id = '".$decodedToken->company_id."' 
-            AND FIND_IN_SET(material_types.materialtype_id, 
-                (SELECT fvf_main_skus FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$id."'))";
-        $query1 = $this->db->query($query);
+        // $query = "SELECT 
+        //     material_types.materialtype_id AS sku_id, 
+        //     material_types.material_type AS sku_name, 
+        //     COALESCE(NULLIF(material_types.min_weight, ''), 0) AS min, 
+        //     COALESCE(NULLIF(material_types.max_weight, ''), 0) AS max 
+        //         FROM material_types 
+        //         INNER JOIN materials_description 
+        //     ON material_types.materialtype_id = materials_description.materialtype_id 
+        // WHERE material_types.deleted_at = '0000-00-00 00:00:00' 
+        //     AND materials_description.material_status = 0
+        //     AND material_types.company_id = '".$decodedToken->company_id."' 
+        //     AND FIND_IN_SET(material_types.materialtype_id, 
+        //         (SELECT fvf_main_skus FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$id."'))";
+        // $query1 = $this->db->query($query);
+
+        //@kiran@14052024 - SKU selection issue in audit submission infra
+        $this->db->select('*, materialtype_id AS sku_id, material_type AS sku_name, COALESCE(NULLIF(material_types.min_weight, ""), 0) AS min, COALESCE(NULLIF(material_types.max_weight, ""), 0) AS max');
+        $this->db->from('material_types');
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('company_id', $decodedToken->company_id);
+        $this->db->where("FIND_IN_SET(materialtype_id, (SELECT fvf_main_skus FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$id."')) >", 0, false);
+        $query1 = $this->db->get();
+        //end@kiran
+        
         $sku_list = $query1->result();
 
         if(count($sku_list) == 0){
@@ -410,18 +420,37 @@ class InfraApiController extends REST_Controller {
 
         $query  = "SELECT location_id as resource_id,location_name as resource_name FROM locations WHERE deleted_at = '0000-00-00 00:00:00' AND location_status = 1";
 
-        if($area_id){
-            $resource_id = "";
-            if($schedule_id){
-                $schedule_data = $this->Sitefunction->fetchData("form_via_form_schedules",array("fvf_schedule_id"=>$schedule_id),"resource_id");
-                $resource_id = $schedule_data ? $schedule_data[0]->resource_id : "";
-            }
-            if($resource_id){
-                $query .=" AND (location_id = '".$resource_id."')";
-            }else{
-                $query .=" AND (department_id = '".$area_id."' OR department_id = 0)";
-            }
+        // if($area_id){
+        //     $resource_id = "";
+        //     if($schedule_id){
+        //         $schedule_data = $this->Sitefunction->fetchData("form_via_form_schedules",array("fvf_schedule_id"=>$schedule_id),"resource_id");
+        //         $resource_id = $schedule_data ? $schedule_data[0]->resource_id : "";
+        //     }
+        //     if($resource_id){
+        //         $query .=" AND (location_id = '".$resource_id."')";
+        //     }else{
+        //         $query .=" AND (department_id = '".$area_id."' OR department_id = 0)";
+        //     }
+        // }
+
+        //@kiran@22082025 - Bug : QA Server : Resource selected in Schedule is not coming auto selected while auditing.
+        $resource_id = "";
+        if($schedule_id){
+            $schedule_data = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_schedules",
+                array("fvf_schedule_id"=>$schedule_id),
+                "resource_id"
+            );
+            $resource_id = $schedule_data ? $schedule_data->resource_id : "";
         }
+        if($resource_id){
+            // If resource is set → filter by location_id
+            $query .=" AND (location_id = '".$resource_id."')";
+        } elseif($area_id){
+            // Else if no resource, but area is set → filter by department_id
+            $query .=" AND (department_id = '".$area_id."' OR department_id = 0)";
+        }
+        //end@kiran
 
         if($type == "form_via_form_mainform"){
             $query .= " AND FIND_IN_SET(location_id,(SELECT fvf_main_resources FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$id."'))";

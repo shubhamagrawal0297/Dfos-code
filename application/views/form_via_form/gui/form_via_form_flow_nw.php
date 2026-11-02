@@ -119,7 +119,7 @@ $this->load->view("layout/header");
                             <a href="<?=site_url();?>admin/formviaform/qrcode/list/<?=$value->fvf_main_form_id;?>?form_type=main" class="btn action_btn" title="Resource Material Mapping" ><i class="fa fa-sitemap"></i></a>
 
                             <?php if($value->fvf_main_qrcode):?>
-                                <a href="<?=site_url();?>uploads/form_via_form/qrcodes/<?=$value->fvf_main_qrcode;?>" class="btn action_btn" target="_blank" title="QR code" ><img src="<?=site_url();?>uploads/form_via_form/qrcodes/<?=$value->fvf_main_qrcode;?>" width="20"></a>
+                                <a href="<?=site_url();?>uploads/form_via_form/qrcodes/<?=$value->fvf_main_qrcode;?>" class="btn action_btn" target="_blank" rel="noopener" title="QR code" ><img src="<?=site_url();?>uploads/form_via_form/qrcodes/<?=$value->fvf_main_qrcode;?>" width="20"></a>
                             <?php endif;?>
 
                             <?php if($user_role == 2):?>
@@ -144,7 +144,7 @@ $this->load->view("layout/header");
                                         </div>
                                         <div class="modal-body">
                                             <form method="post" action="<?=site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle');?>">
-                                                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                 <input type="hidden" name="fvf_main_form_id" value="<?=$value->fvf_main_form_id;?>" >
                                                 <div class="row">
                                                     <div class="col-md-12">
@@ -208,7 +208,7 @@ $this->load->view("layout/header");
                                         </div>
                                         <div class="modal-body pb-0">
                                             <form method="post" action="<?=site_url('admin/form_via_form/FormViaFormGuiController/addUniqueNumber');?>">
-                                                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                 <input type="hidden" name="fvf_main_form_id" value="<?=$value->fvf_main_form_id;?>" >
                                                 <div class="row">
                                                     <div class="col-md-12">
@@ -249,7 +249,7 @@ $this->load->view("layout/header");
                         <td><?=$value->fvf_main_type == 1 ? "Store" : "Regular";?></td>
                         <!-- <td>
                           <?php if($value->workflow_thumb):?>
-                            <a href="<?=site_url();?>uploads/checksheet/<?=$value->workflow_thumb;?>" target="_blank"><img src="<?=site_url();?>uploads/checksheet/<?=$value->workflow_thumb;?>" style="width: 80px;height: 80px;border: 1px solid black;"></a>
+                            <a href="<?=site_url();?>uploads/checksheet/<?=$value->workflow_thumb;?>" target="_blank" rel="noopener"><img src="<?=site_url();?>uploads/checksheet/<?=$value->workflow_thumb;?>" style="width: 80px;height: 80px;border: 1px solid black;"></a>
                             <?php endif;?>
                         </td> -->
                         <td><?=$assigned_users;?></td>
@@ -293,7 +293,7 @@ $this->load->view("layout/header");
                                         <div class="modal-body">
                                             <form action="<?=site_url();?>admin/formviaform/cronsetting/store" method="post">
 
-                                                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                                                 <input type="hidden" name="fvf_main_form_id" value="<?=$value->fvf_main_form_id;?>">
                                                 <div class="row">

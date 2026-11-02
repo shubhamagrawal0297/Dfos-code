@@ -83,9 +83,9 @@
     }
 </style>
 <form action="<?= site_url('admin/formviaform/assigned-users/store'); ?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-   
+        
 
         <div class="form-group m-form__group">
             <label class="form-label">Users</label>
@@ -109,7 +109,7 @@
 
 <script type="text/javascript">
     $('#assigned_users_list').select2({
-        dropdownParent: $('#users_mainform_model'),
+        //dropdownParent: $('#users_mainform_model'),
         width: 'resolve'
     });
 

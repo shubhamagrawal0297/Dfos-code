@@ -6,7 +6,7 @@ $this->load->view("layout/header_dfd");
 <?php $this->load->view("layout/flash_messages"); ?>  
 <div id="sample">
     <form id="dfdForm" method="post" action="<?= site_url('admin/formviaform/sub/form/save-dfd'); ?>">
-      <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+      <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
       <input type="hidden" name="form_id" value="<?= $form_id; ?>">
       <div style="width:100%;padding-bottom:4%" class="mb-2">
         <h3 class="float-left mt-3">PFD Diagram</h3>

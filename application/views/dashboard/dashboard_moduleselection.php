@@ -73,9 +73,20 @@ $this->load->view("dashboard/dashboardmodule.css");
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    <div class="modal-body" id="modal-body" style="height: 450px; overflow-y:auto;width: 650px;">
+    <div class="modal-body module-temp-img-model" id="modal-body" style="height: 450px; overflow-y:auto;width: 650px;">
         <div style="display: flex; flex-wrap: wrap; gap: 10px;" id="image-gallery">
             <?php
+
+            //@kiran@15072025 - 391176 - Improvement - Default module image to be shown in select image while module creation // Always show default images first
+            $default_images = array(
+                "assets/image_used/module_icons/static_icon_checklist.png",
+                "assets/image_used/module_icons/static_icon_file.png"
+            );
+            foreach ($default_images as $default_image) {
+                echo '<img src="' . site_url() . $default_image . '" alt="' . basename($default_image) . '" class="gallery-image" />';
+            }
+            //end@kiran@15072025
+            
             $current_company_id = $company_id;
             // echo '<pre>';print_r($current_company_id);
             // $directory = './uploads/module_logos/';
@@ -135,6 +146,81 @@ $this->load->view("dashboard/dashboardmodule.css");
     </div>
 </div>
 <?php $this->load->view("layout/footer"); ?>
+<style>
+    @media (max-width: 767px) {
+        .module-temp-img-model{
+            width: 350px !important;
+        }
+    }
+</style>
+<script type="text/javascript">
+    // On form submit
+    $(document).ready(function(){
+        $('.module-add-form').on('submit', function(e) {
+            // Find the image with a non-empty src attribute
+            var imageSrc = $('#imgPreview').attr('src');
+            // Check if an image is selected
+            if (!imageSrc) {
+                // Prevent form submission
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'Module image is required.',
+                    icon: 'error',
+                });
+                e.preventDefault(); // Stop the form from submitting
+            }
+        });
+    });
+</script>
+
+<script type="text/javascript">
+    // On form submit
+    $(document).on("submit", "#datanew", function (e) {
+        e.preventDefault();
+
+        let form = $(this);
+        let formData = form.serialize();
+
+        $.ajax({
+            url: form.attr("action"),
+            type: "POST",
+            data: formData,
+            dataType: "json",
+
+            beforeSend: function () {
+                $("#datanew .btn-success").prop("disabled", true).text("Processing...");
+            },
+
+            success: function (res) {
+                if (res.status === true) {
+                    Swal.fire({
+                        icon: "success",
+                        title: "Success!",
+                        text: res.message,
+                        timer: 1800
+                    }).then(()=>{
+                        location.reload();  // reload page OR close modal
+                    });
+                } else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: res.message,
+                        timer: 2500
+                    });
+                }
+            },
+
+            error: function () {
+                Swal.fire("Error", "Unable to submit form", "error");
+            },
+
+            complete: function () {
+                $("#datanew .btn-success").prop("disabled", false).text("Submit");
+            }
+        });
+    });
+</script>
 
 <script type="text/javascript">
     $(document).on("keyup", ".search_txt", function() {

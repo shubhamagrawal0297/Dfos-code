@@ -1,5 +1,5 @@
 <form method="post" action="<?=site_url();?>admin/digitaltwin/areamapping/store" enctype="multipart/form-data">
-  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
   <input type="hidden" name="area_id" value="<?=$area_id;?>">
   <div class="modal-body">
       <div class="row col-md-12">

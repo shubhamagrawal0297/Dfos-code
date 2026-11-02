@@ -11,7 +11,7 @@
     }
     #sample_22 > thead {
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }
@@ -27,7 +27,7 @@
     }
 </style>
 <form action="<?=site_url('admin/module/ModuleController/addConsumptionSetting');?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="module_id" value="<?=$module_id;?>">
     <label>
         <strong>Module :</strong> <?=$module_data->module_name;?>

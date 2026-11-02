@@ -5,22 +5,20 @@
         font-weight: normal;
         color: red;
     }
+    div.dt-buttons{ right: 0 !important;}
+    button.dt-button { margin-right: 0 !important;}
+    table.dataTable.no-footer { border-bottom: none !important;}
 </style>
 
 <div class="m-content">
-    <div class="row">
-        <div class="col-md-12">
+    <!-- <div class="row">
+        <div class="col-md-12"> -->
             <?php $this->load->view("layout/flash_messages"); ?>
-            <div class="m-portlet m-portlet--tab">
+            <div class="m-portlet m-portlet--mobile bg-white rounded-12">
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
-                            <span class="m-portlet__head-icon m--hide">
-                                <i class="la la-gear"></i>
-                            </span>
-                            <h3 class="m-portlet__head-text">
-                                Data Bulk Upload
-                            </h3>
+                            <h3 class="m-portlet__head-text"> Data Bulk Upload </h3>
                         </div>
                     </div>
                 </div>
@@ -46,41 +44,48 @@
                 <?php 
                     } 
                 ?>
-                <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/iot_data_upload/insert/csv" enctype="multipart/form-data">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-                    <div class="m-portlet__body">
-                        <div class="col-12 row">
-                            <div class="col-md-3"> 
-                               <div class="form-group m-form__group row">
-                                  <input class="form-control" type="text" name="file_name" placeholder="Enter File Name" required="">
+                <div class="m-portlet__body">
+                    <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/iot_data_upload/insert/csv" enctype="multipart/form-data">
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                        <div class="m-portlet__body">
+                            <div class="row">
+                                <div class="col-md-6"> 
+                                    <div class="form-group">
+                                        <input class="form-control" type="text" name="file_name" placeholder="Enter File Name" required="">
+                                    </div>
+                                </div>
+                                <div class="col-md-6"> 
+                                    <div class="form-group">
+                                        <input class="form-control m-input" type="file" accept=".csv" name="iot_data" required="">
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-md-5"> 
-                            <div class="form-group m-form__group row">
-                                <input class="form-control m-input" type="file" accept=".csv" name="iot_data" required="">
-                            </div>
-                            </div>
-                            <div class="col-3">
-                                <!-- <button type="Submit" class="btn btn-success">
-                                    Upload
-                                </button> -->
-                                <!-- download -->
-                                <a href="<?=site_url();?>admin/data_upload/sample_csv" class="btn btn-secondary" >
-                                    Sample CSV
-                                </a>
-                                <button type="submit" class="btn btn-primary">Upload</button>&nbsp; 
+                            <div class="row">
+                                <div class="ml-3 mb-3">
+                                    <button type="button" onclick="window.location.href='<?=site_url();?>admin/data_upload/sample_csv'" download="" class="btn btn-secondary downloadBtn"><img src="<?=site_url();?>assets/image_used/import.svg">Download sample file</button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </form>
+                        <div class="m-portlet__foot m-portlet__foot--fit">
+                            <div class="m-form__actions">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <button type="Submit" class="btn btn-success"> Submit </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
             </div>
-        </div>
-    </div>
+        <!-- </div>
+    </div> -->
+
     <div class="m-portlet m-portlet--mobile">
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
             <!--begin: Search Form -->
-            <div class="m-form m-form--label-align-right m--margin-top-20 m--margin-bottom-30">
+            <!-- <div class="m-form m-form--label-align-right m--margin-top-20 m--margin-bottom-30">
                 <div class="row align-items-center">
                     <div class="col-xl-8 order-2 order-xl-1">
                         <div class="form-group m-form__group row align-items-center">
@@ -97,10 +102,10 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
             <!--end: Search Form -->
             <!--begin: Datatable -->
-            <table class="table table-striped table-bordered table-hover" id="html_table" width="100%">
+            <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                 <thead>
                     <tr>
                         <th title="Field #2">
@@ -140,7 +145,13 @@
                         <td><?=date("d M, Y",strtotime($value->created_at));?> | <?=date("h:i A",strtotime($value->created_at));?></td>
                         <td><?=$user_data->firstname." ".$user_data->lastname;?></td>
                         <td>
-                           <input data-switch="true" class="moduleassign_status_change make-switch" rel="<?=$value->Id;?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if(isset($value->excel_status) && $value->excel_status == 0){ ?> checked="checked"  <?php } ?>  data-on-color="brand" >
+                            <span class="m-switch m-switch--outline m-switch--warning">
+                                <label>
+                                    <input type="checkbox" class="moduleassign_status_change" name="material_compatibility" rel="<?=$value->Id;?>" <?php if(isset($value->excel_status) && $value->excel_status == 0){ ?> checked="checked"  <?php } ?>>
+                                    <span></span>
+                                </label>
+                            </span>
+                            <!-- <input data-switch="true" class="moduleassign_status_change make-switch" rel="<?=$value->Id;?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if(isset($value->excel_status) && $value->excel_status == 0){ ?> checked="checked"  <?php } ?>  data-on-color="brand" > -->
                         </td>
                        <!--  <td><a href="<?=site_url();?>"><i class="flaticon-edit-1 editIcon"></i></a>
                             <a href="<?=site_url();?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a></td> -->
@@ -154,27 +165,92 @@
 </div>
             
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<!-- @Nilesh@28012026#responsive ui design for mobile screen -->
+<style>
+    @media (max-width: 767px) {
+    /* 1. Force the container to stack items vertically */
+    .dataTables_wrapper {
+        display: flex;
+        flex-direction: column;
+    }
 
+    /* 2. Position Buttons on the first row */
+    .dt-buttons {
+        width: 100% !important;
+        float: none !important;
+        display: flex !important;
+        justify-content: flex-start; /* Aligns buttons to the left */
+        margin-bottom: 10px !important;
+    }
+
+    /* 3. Position Search bar on the second row */
+    .dataTables_filter {
+        width: 100% !important;
+        text-align: left !important;
+        float: none !important;
+        margin-left: 0 !important;
+    }
+
+    .dataTables_filter label {
+        width: 100%;
+        display: flex !important;
+        align-items: center;
+    }
+
+    .dataTables_filter input {
+        width: 100% !important;
+        margin-left: 10px !important;
+    }
+    #sample_1_filter img{
+        margin-top:0;
+    }
+    
+    /* Ensure table scrolls horizontally if too wide */
+    .dataTables_wrapper {
+        overflow-x: auto;
+    }
+	button.dt-button.buttons-excel{
+		margin-left:0 !important;
+	}
+}
+</style>
+<!-- @end -->
 <script type="text/javascript">
-    var oTable = $('#html_table').dataTable({
+    var oTable = $('#sample_1').dataTable({
         stateSave: true,
         order: [],
-        dom: 'lBfrtip',
+        "bSort":false,
+        "ordering": false,
+        dom: 'fBrtlip',
         buttons: [
-            'excel'
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel',
+                // exportOptions: {
+                //     columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                // }
+            },
         ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
     });
 </script>
 
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
-<script src="<?=site_url();?>assets/demo/demo3/custom/components/datatables/base/html-table.js" type="text/javascript"></script>
-
+<!-- <script src="<?=site_url();?>assets/demo/demo3/custom/components/datatables/base/html-table.js" type="text/javascript"></script> -->
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
 
 <script type="text/javascript">
     
-    $('#html_table').on('switchChange.bootstrapSwitch', '.moduleassign_status_change', function(e, state) {
+    $('#sample_1').on('switchChange.bootstrapSwitch', '.moduleassign_status_change', function(e, state) {
         
         var status = e.target.checked;
         var file_id = $(this).attr("rel");

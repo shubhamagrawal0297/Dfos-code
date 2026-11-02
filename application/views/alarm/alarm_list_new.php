@@ -173,8 +173,11 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 																		<label for="control-limit-3" class="form-label">
 																			Upload Image
 																		</label>
-																		<a href="<?= site_url(); ?>uploads/alarmClosure/<?= $chkClosure->image ?>" target="_blank">
-																		<img src="<?= site_url(); ?>uploads/alarmClosure/<?= $chkClosure->image ?>" alt="" style="object-fit: contain; width: 150px; margin-top: 10px;" />
+																		<?php
+																			$img_url = site_url() . 'uploads/alarmClosure/' . $chkClosure->image;
+																		?>
+																		<a href="javascript:void(0)">
+																		<img src="<?= $img_url; ?>" onclick="showDetails('<?= $img_url ?>')" alt="" style="object-fit: contain; width: 150px; margin-top: 10px;" />
 																		</a>
 																	</div>
 																</div>
@@ -217,10 +220,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 												<button type="button" name="alarmClosure" class="btn btn-blueButton" data-toggle="modal" data-target="#alarmClosureModal<?= $value->id ?>">Alarm Closure</button>
 											<?php endif; ?>
 
-											<!-- end Alarm -->
-
-											<!-- <button type="button" name="alarmClosure" class="btn btn-blueButton" data-toggle="modal" data-target="#alarmClosureModal<?= $value->id ?>">Alarm Closure</button> -->
-
+										
 											<div class="modal fade" id="alarmClosureModal<?= $value->id ?>" tabindex="-1" role="dialog" aria-hidden="true" data-rel="<?= $value->id ?>">
 												<div class="modal-dialog">
 													<div class="modal-content">
@@ -234,10 +234,9 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 																</span>
 															</button>
 														</div>
-														<!-- <?= site_url(); ?>admin/computervision/ComputerVisionController/tagControlLimitStore -->
 														<form name="closureForm" method="post" action="<?= site_url(); ?>admin/alarms/alarm/AlarmController/alarmClosure" enctype="multipart/form-data">
 
-															<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+															<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 															<input type="hidden" name="id" value="<?= $value->id; ?>">
 															<div class="modal-body">
@@ -253,7 +252,6 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 																			<label for="max" class="form-label">
 																				Date
 																			</label>
-																			<!-- <input type="date" name="date" class="form-control" placeholder="Enter Date" value="<?=date('d-m-Y');?>" required="" /> -->
 																			<div class='input-group date' id='datefilternew1'>
 																				<input type='text' class="form-control m-input" name="date" id="formdate" value="<?=(date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
 																				<span class="input-group-addon">
@@ -292,7 +290,6 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 			</div>
 			<div class="form-group text-left">
 				<span class="btn btn-blueButton resetFilter">Reset</span>&nbsp;
-				<!-- <a href="javascript:void(0)" class="btn btn-success btn_filter">Load More</a> -->
 			</div>
 		</div>
 
@@ -302,6 +299,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/image_preview"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <script type="text/javascript">

@@ -9,7 +9,7 @@
 		<meta name="description" content="Latest updates and statistic charts">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-		<meta name="description" content="Fully Featured Audit based Web Application.">
+		<meta name="description" content="<?=getWebDescription();?>">
 		<!--begin::Web font -->
 		<script src="<?=site_url();?>assets/externaljscss/jquery/webfont.js"></script>
 		<script>
@@ -68,7 +68,7 @@
 									<?php $this->load->view("layout/flash_messages"); ?>
 									<form onsubmit="passwordValidate()" class="m-login__form m-form" onsub action="<?=site_url();?>user/reset/mandatorypassword_store" method="post" id="resetPassform">
 
-										<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 										
 										<input type="hidden" name="user_id" value="<?=$user_id;?>">
 										<div class="form-group">

@@ -308,7 +308,7 @@ $this->load->view("layout/header");
                   <?php $this->load->view("layout/flash_messages"); ?>
                   <!--begin::Form-->
                   <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/user/insert" id="userInsert" novalidate>
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <?php if(isset($user_id)) { ?>
                       <input type="hidden" name="user_id" id="user_id_id" value="<?=$user_id;?>">
                     <?php } ?>
@@ -487,7 +487,7 @@ $this->load->view("layout/header");
                                 <i class="fa fa-sitemap mapUser control_icons ml-2" rel="<?=$value->user_id;?>" style="font-size: 20px;cursor: pointer;color: black;"></i>
                                 
                                 <?php if($value->user_qrcode !='') { ?>
-                                              &nbsp;&nbsp;<a href="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" class="control_icons" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" width="30"></a>
+                                              &nbsp;&nbsp;<a href="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" class="control_icons" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" width="30"></a>
                                               <?php } ?>
 
                               </td>
@@ -644,7 +644,7 @@ $this->load->view("layout/header");
                             </div>
                             <?php $this->load->view("layout/flash_messages"); ?>
                             <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url();?>admin/location/insert">
-                              <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                              <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <?php if(isset($location_id)) { ?>
                                     <input type="hidden" name="location_id" value="<?=$location_id;?>">
                                 <?php } ?>                      
@@ -733,7 +733,7 @@ $this->load->view("layout/header");
                                         <td><?=$value->location_name;?></td>
                                         <td>
                                             <?php if($value->resource_qrcode) { ?>
-                                            <a href="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" target="_blank"><img src="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" width="30"></a>
+                                            <a href="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" target="_blank" rel="noopener"><img src="<?=site_url().QR_CODE_PATH."resources/".$value->resource_qrcode;?>" width="30"></a>
                                             <?php } ?>
                                         </td>
                                         <td>
@@ -811,7 +811,7 @@ $this->load->view("layout/header");
                             </div>
                             <?php $this->load->view("layout/flash_messages"); ?>
                             <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url('admin/material/insert');?>">
-                              <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                              <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <div class="m-portlet__body">
                                     <div class="row col-md-12 ml-3">
                                         <div class="form-group m-form__group row col-md-4 matCreate" >
@@ -921,7 +921,7 @@ $this->load->view("layout/header");
 								
 								<td>
 									<?php if($value->material_qrcode) { ?>
-									<a href="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" target="_blank"><img src="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" width="30"></a>
+									<a href="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" target="_blank" rel="noopener"><img src="<?=site_url().QR_CODE_PATH."material/".$value->material_qrcode;?>" width="30"></a>
 									<?php } ?>
 								</td>
 								
@@ -1027,7 +1027,7 @@ $this->load->view("layout/header");
                             </div>
                             <?php $this->load->view("layout/flash_messages"); ?>
                             <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url('admin/alarms/sap/SAPController/addSAP');?>">
-                              <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                              <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <?php if(isset($sap_id)) { ?>
                                     <input type="hidden" name="sap_id" value="<?=$sap_id;?>">
                                 <?php } ?>                      
@@ -1120,7 +1120,7 @@ $this->load->view("layout/header");
                             </div>
                             <?php $this->load->view("layout/flash_messages"); ?>
                              <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url('admin/alarms/bot/BOTController/addBOT');?>">
-                              <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                              <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <?php if(isset($bot_id)) { ?>
                                     <input type="hidden" name="bot_id" value="<?=$bot_id;?>">
                                 <?php } ?>                      

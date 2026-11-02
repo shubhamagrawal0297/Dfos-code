@@ -37,7 +37,8 @@ class DrilldownApiController extends REST_Controller {
             // endif;
 
             // $headers = $this->input->request_headers();
-            // $filter_json = json_decode($headers['filter_json']);
+            // // $filter_json = json_decode($headers['filter_json']);
+            //$filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
 
             if (!is_numeric($plusDays) || $plusDays < 0) {
                 $this->response(['status' => 'error', 'message' => 'Invalid "days" parameter. It must be a positive integer.'], 400);
@@ -112,6 +113,7 @@ class DrilldownApiController extends REST_Controller {
 
             // $headers = $this->input->request_headers();
             // $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
 
             // Convert startDate to Y-m-d format if it’s in 'd M Y' format (e.g., 17 Nov 2024)
             $formattedStartDate = date('Y-m-d', strtotime($startDate));

@@ -42,7 +42,9 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
 
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             // $pagelimit = 10;
             $pagelimit = $pagelimit  ? $pagelimit  : 10; //Maulik@13062024 changing pagelimit parameter in case of table view
@@ -53,7 +55,8 @@ class FormTaskControllerApi extends REST_Controller {
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
                 "filter_status"=>$filter_status,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
 
             if($audit_id)
@@ -132,6 +135,17 @@ class FormTaskControllerApi extends REST_Controller {
                 }
                 //@end
 
+                //@kiran@03072025#feature_answer_remark_label
+                $questionData = $this->db->select('answer_remark_label')
+                    ->where('fvf_main_field_id', $audit->question_id)
+                    ->get('form_via_form_main_fields')->row();
+                if($questionData && $questionData->answer_remark_label){
+                    $audit->answer_remark_label = $questionData->answer_remark_label;
+                } else {
+                    $audit->answer_remark_label = '';
+                }
+                //end@kiran
+
                 //@gunjan@30102024 - Checksheet Masking
                 //Get questions Answers 
                 $question_ids = [];
@@ -162,7 +176,10 @@ class FormTaskControllerApi extends REST_Controller {
 
                 if($audit->is_secondary_audit)://Secondary-form
                     $linkForm = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$audit->linked_main_form),"fvf_main_form_name,fvf_form_main_question")[0] ?? "";
-                    $audit->form_name = $audit->form_name." (".$linkForm->fvf_main_form_name.")";
+                    if($linkForm) //@mitesh@18052026#ShowSecondaryformNameInQuestionCard
+                    {
+                        $audit->form_name = $audit->form_name." (".$linkForm->fvf_main_form_name.")";
+                    }
                     //@kiran@27032025 - Feature - Display Serial no. in NC Card
                     $audit->fvf_form_main_question = $linkForm ? $linkForm->fvf_form_main_question : $audit->fvf_form_main_question;
                     //end
@@ -174,15 +191,16 @@ class FormTaskControllerApi extends REST_Controller {
                 endif;
 
                 //@kiran@26122023-Process-categorization
-                $audit->process_cate_auditcolor = "";
+                //$audit->process_cate_auditcolor = ""; //@kiran@27112025 - audit color based on audits table field
                 if($audit->type_flag == 1):
-                    $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->audit_id);
-                    $audit->process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
+                    $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->audit_id,"process_cate_auditcolor"=>$audit->process_cate_auditcolor);
+                    $process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
                 endif;
                 if($audit->type_flag == 2):
-                    $argpr = array("fvf_main_form_id"=>$audit->linked_main_form,"fvf_main_audit_id"=>$audit->linked_mainaudit_id);
-                    $audit->process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
+                    $argpr = array("fvf_main_form_id"=>$audit->linked_main_form,"fvf_main_audit_id"=>$audit->linked_mainaudit_id,"process_cate_auditcolor"=>$audit->process_cate_auditcolor);
+                    $process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
                 endif;
+                $audit->process_cate_auditcolor = isset($process_cate_auditcolor) && $process_cate_auditcolor ? $process_cate_auditcolor : ""; //@kiran@27112025 - audit color based on audits table field
                 //End-process-categorization
 
                 //@kiran@03012024-Activity main-answer
@@ -192,7 +210,14 @@ class FormTaskControllerApi extends REST_Controller {
                 $audit->resource_label = "";
                 $audit->sku_label = "";
                 if($audit->type_flag == 1):
-                    $argans = (object)array("fvf_main_audit_id"=>$audit->audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,"resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question);
+                    $argans = (object)array(
+                        "fvf_main_audit_id"=>$audit->audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,
+                        "resource_id"=>$audit->resource_id,
+                        "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                        "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
+                        "is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question,
+                        "created_at"=>$audit->audit_date //@kiran@09062025#imageinactivity
+                    );
                     $argans->screen_name = 'nclist';//@kiran@19032025 - Feature - Display Serial no. in NC Card
                     $argans->answer_id = !$audit_id ? $audit->answer_id : null;//@kiran@27032025 - Feature - Display Serial no. in NC Card
                     $auditansData = $this->Form_audit_model->getAuditResourceAnswerApi($argans);
@@ -209,6 +234,13 @@ class FormTaskControllerApi extends REST_Controller {
 
                 //@kiran@24062024 - Add a check for whether the closure form is available
                 $audit->nc_form_id = $audit->workflow_ncform_id ? $audit->workflow_ncform_id : $audit->nc_form_id;
+
+                //@kiran@13042026#ncformoptionwise
+                if($audit->option_nc_form_id){
+                    $audit->nc_form_id = $audit->option_nc_form_id;
+                }
+                //End@kiran
+
                 $audit->is_closureform_pending = 0; //Completed or not available NC form 
                 if ($audit->nc_form_id):
                     $ncFormData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $audit->nc_form_id,"deleted_at"=>"0000-00-00 00:00:00"), "fvf_main_form_name,is_allow_multiple_audit")[0] ?? "";
@@ -234,7 +266,7 @@ class FormTaskControllerApi extends REST_Controller {
                 //@kiran@30072024#ncsecondaryclosure
                 $audit->next_ncsecondary_name = '';
                 if ($audit->nc_secondary_users && $audit_id):
-                    $audit->next_ncsecondary_name = $this->Form_task_model->getNextClosureSecondaryFormName(["answer_id"=>$audit->answer_id,"user_id"=>$user_id]);
+                    $audit->next_ncsecondary_name = $this->Form_task_model->getNextClosureSecondaryFormName(["answer_id"=>$audit->answer_id,"user_id"=>$user_id,"closureform_audit_id"=>$audit->closureform_audit_id]);
                 endif;
                 //End@kiran@30072024#ncsecondaryclosure
 
@@ -291,7 +323,9 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
 
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             $pagelimit = 15;
             $arg = (object) array(
@@ -300,7 +334,8 @@ class FormTaskControllerApi extends REST_Controller {
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
                 "filter_status"=>$filter_status,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
 
             $audits = $this->Form_task_model->allNcListApi($arg);
@@ -319,8 +354,8 @@ class FormTaskControllerApi extends REST_Controller {
 
             foreach($audits as $audit):
                 //@kiran@26122023-Process-categorization
-                $audit->process_cate_auditcolor = "";
-                $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->fvf_main_audit_id);
+                //$audit->process_cate_auditcolor = "";
+                $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->fvf_main_audit_id,"process_cate_auditcolor"=>$audit->process_cate_auditcolor);
                 $audit->process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
                 //End-process-categorization
 
@@ -330,10 +365,13 @@ class FormTaskControllerApi extends REST_Controller {
                     "fvf_form_main_question"=>$audit->fvf_form_main_question,
                     "sku_id"=>$audit->sku_id,
                     "resource_id"=>$audit->resource_id,
+                    "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                    "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
                     "is_display_resource"=>$audit->is_display_resource,
                     "resource_label"=>$infraLabel->resource,
                     "sku_label"=>$audit->sku_question,
-                    "screen_name"=>"nclist" //@kiran@19032025 - Feature - Display Serial no. in NC Card
+                    "screen_name"=>"nclist", //@kiran@19032025 - Feature - Display Serial no. in NC Card
+                    "created_at"=>$audit->audit_date //@kiran@09062025#imageinactivity
                 );
 
                 // @gunjan@02092024 - proxy date based on is_fvf_main_proxydate
@@ -592,7 +630,9 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
             
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -601,7 +641,8 @@ class FormTaskControllerApi extends REST_Controller {
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
                 "filter_status"=>$filter_status,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
             $audits = $this->Form_task_model->subFormclosureMainAuditsApi($arg);
             if(!$audits):
@@ -852,7 +893,9 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
 
             $headers = $this->input->request_headers();
-            $filter_json = json_decode($headers['filter_json']);
+            // $filter_json = json_decode($headers['filter_json']);
+            $filter_json = json_decode(getHeaderDataByName("filter_json")); //@mitesh@30012026#headernamechangephpfpm
+            $general_search = trim((string) getHeaderDataByName("general_search")); //@mitesh@20072026#TTM_Search - Read TTM listing quick search from X-General-Search header
 
             $pagelimit = 10;
             $arg = (object) array(
@@ -861,7 +904,8 @@ class FormTaskControllerApi extends REST_Controller {
                 "offset"=>$offset,
                 "pagelimit"=>$pagelimit,
                 "filter_status"=>$filter_status,
-                "filter_json"=>$filter_json
+                "filter_json"=>$filter_json,
+                "general_search"=>$general_search //@mitesh@20072026#TTM_Search - Pass quick search into model arg (AND with filter_json)
             );
             $audits = $this->Form_task_model->secondaryFormclosureMainAuditsApi($arg);
             if(!$audits):
@@ -878,13 +922,24 @@ class FormTaskControllerApi extends REST_Controller {
 
             foreach($audits as $audit):
                 //@kiran@26122023-Process-categorization
-                $audit->process_cate_auditcolor = "";
-                $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->fvf_main_audit_id);
+                $argpr = array("fvf_main_form_id"=>$audit->fvf_main_form_id,"fvf_main_audit_id"=>$audit->fvf_main_audit_id,"process_cate_auditcolor"=>$audit->process_cate_auditcolor);
                 $audit->process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
                 //End-process-categorization
 
                 //@kiran@03012024-Activity main-answer
-                $argans = (object)array("fvf_main_audit_id"=>$audit->fvf_main_audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,"resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question);
+                $argans = (object)array(
+                    "fvf_main_audit_id"=>$audit->fvf_main_audit_id,
+                    "fvf_form_main_question"=>$audit->fvf_form_main_question,
+                    "sku_id"=>$audit->sku_id,
+                    "resource_id"=>$audit->resource_id,
+                    "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                    "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
+                    "is_display_resource"=>$audit->is_display_resource,
+                    "resource_label"=>$infraLabel->resource,
+                    "sku_label"=>$audit->sku_question,
+                    "created_at"=>$audit->created_at, //@kiran@09062025#imageinactivity,
+                    "screen_name"=>'secondary'//@mitesh@26052026#ShowSelectedQuestionAnsersOnTTMSecondaryFormList
+                );
                 $auditansData = $this->Form_audit_model->getAuditResourceAnswerApi($argans);
                 $audit->resource_name = $auditansData->resource_name;
                 $audit->resource_label = $auditansData->resource_label;
@@ -932,6 +987,38 @@ class FormTaskControllerApi extends REST_Controller {
                 endif;
                 //End checksheet-name
                 //@end
+
+                //@kiran@07012026#ttmsecondarytabformbutton
+                $this->load->model('v3/Dynamic_label_model');
+                $showNextSecondaryTtmCard = $this->Dynamic_label_model->getDynamicSingleLabel((object)array('label_slug'=>'show_nextsecondary_ttmcard','module_id'=>$module_id,'is_web'=>1));
+                if($showNextSecondaryTtmCard){
+                    $args = array('fvf_main_form_id'=>$audit->fvf_main_form_id,'fvf_main_audit_id'=>$audit->fvf_main_audit_id,'user_id' => $user_id);
+                    $secondaryFormData = $this->Form_task_model->getNextSecondaryFormName($args);
+                    if($secondaryFormData){
+                        $secondaryFormData->linked_mainaudit_id = $audit->fvf_main_audit_id;
+                        $secondaryFormData->linked_main_form = $audit->fvf_main_form_id;
+                        $secondaryFormData->fvf_section_id = NULL;
+
+                        //@kiran@20012026#sectionwiseusersecondaryform - Show section wise audit if draft save
+                        if($secondaryFormData->fvf_main_audit_id && $secondaryFormData->is_draft_save == 1){
+                            $secondaryFormData->is_section_wise_audit = "1";
+                            $secondaryFormData->is_section_show = "1";
+                        }
+                        //@end
+
+                        if($secondaryFormData->is_section_wise_audit == 1 && $secondaryFormData->is_section_show != 1){
+                            //@kiran@19012026#sectionwiseusersecondaryform - Find section ID based on user assigned section and check only if is section show is not enabled
+                            $sectionData = $this->FormViaFormMainModel->nextSectionIdApi(array("fvf_main_form_id"=>$secondaryFormData->form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? ""));
+                            if($sectionData){
+                                $secondaryFormData->fvf_section_id = $sectionData->fvf_section_id;
+                            }
+                            //@end@kiran
+                        }
+                        $audit->secondaryFormData = $secondaryFormData;
+                        $audit->secondaryFormData->labelData = $showNextSecondaryTtmCard;
+                    }
+                }
+                //end@kiran
 
                 $data[] = $audit;
             endforeach;
@@ -985,8 +1072,12 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
 
             $arg = (object) array("fvf_main_audit_id"=>$fvf_main_audit_id,"fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"filter_status"=>$filter_status);
-            $secondforms = $this->Form_task_model->getSecondaryFormsListApi($arg);
-            // echo '<pre>';print_r($secondforms); echo '</pre>';exit;
+            if($filter_status == 2){
+                //@kiran@15102025 - Retrigger secondary based on resubmission flag
+                $secondforms = $this->Form_task_model->getSecondaryFormsListCompletedApi($arg);
+            }else{
+                $secondforms = $this->Form_task_model->getSecondaryFormsListApi($arg);
+            }
             if(!$secondforms):
                 $response = [
                     'status' => 'error',
@@ -1022,7 +1113,8 @@ class FormTaskControllerApi extends REST_Controller {
                 //End
 
                 $secondForm->secondary_audit_status = "1";
-                if($secondForm->auditor_id):
+                //@kiran@16012026#sectionwiseusersecondaryform - !is_draft_save condition added
+                if($secondForm->auditor_id && !$secondForm->is_draft_save):
                     $secondForm->secondary_audit_status = "2";
                     $audited_by = $this->Sitefunction->fetchData("users",array("user_id"=>$secondForm->auditor_id),"CONCAT(firstname,' ',lastname) as name")[0]->name ?? "";
                     $auditQRcode = $this->Form_audit_model->getAuditQRcode($secondForm->fvf_main_audit_id);
@@ -1049,7 +1141,12 @@ class FormTaskControllerApi extends REST_Controller {
                     continue;
                 endif;
 
-                
+                //@kiran@20012026#sectionwiseusersecondaryform - Show section wise audit if draft save
+                if($secondForm->fvf_main_audit_id && $secondForm->is_draft_save == 1){
+                    $secondForm->is_section_wise_audit = "1";
+                    $secondForm->is_section_show = "1";
+                }
+                //@end
                 
                 //@kiran@18032024#ifblockapproval - Hide form if main-form audit not approved
                 if($secondForm->is_approval_required == 1):
@@ -1081,7 +1178,7 @@ class FormTaskControllerApi extends REST_Controller {
                     continue;
                 endif;
 
-                unset($secondForm->fvf_main_audit_id);
+                //unset($secondForm->fvf_main_audit_id); //@kiran@16012026#sectionwiseusersecondaryform - line commented
                 unset($secondForm->auditor_id);
                 unset($secondForm->audit_date);
                 unset($secondForm->total_audit);
@@ -1205,23 +1302,7 @@ class FormTaskControllerApi extends REST_Controller {
 
             $taskCount = "0";
             if($count_type == 'task_count'):
-                
-                $arg = (object) array("user_id"=>$user_id,"module_id"=>$module_id);
-
-                //@kiran@05092024#showsecondarycount
-                $checkNCaudiTab = $this->db->query("SELECT `nd`.`label_slug` FROM `new_dynamic_label` `nd` LEFT JOIN `new_dynamic_label_modulwise` `ndm` ON `ndm`.`dynamic_label_id` = `nd`.`id` AND `module_id` = {$module_id} WHERE (`ndm`.`module_id` = {$module_id} OR `ndm`.`module_id` IS NULL) AND `nd`.`label_type` = 2 AND (`ndm`.`is_column_display` = 1 OR `ndm`.`is_column_display` IS NULL OR `nd`.`is_on_off` =0) AND nd.label_slug = 'tab_nc_audit' ORDER BY `nd`.`created_at` DESC LIMIT 1")->row();
-                $is_ncaudit_tab = $checkNCaudiTab && $checkNCaudiTab->label_slug ? 1 : 0;
-                $arg->is_ncaudit_tab = $is_ncaudit_tab;
-                //End@kiran
-
-                $taskCount = $this->Form_task_model->getCountsApi($arg);
-
-                //@kiran@05092024#showsecondarycount - Feature - Task to me count be shown of secondary form in Side Bar
-                $arg = (object) array("user_id"=>$user_id,"module_id"=>$module_id);
-                $secondaryMainAuditCount = $this->Form_task_model->getSecondaryCountsApi($arg);
-                $taskCount = (string)((int)$taskCount + (int)$secondaryMainAuditCount);
-                //End@kiran
-
+                $taskCount = (string) $this->Form_task_model->resolveSidebarPendingTaskCount($user_id, $module_id);
             endif;
 
             $countData = (object)array(
@@ -1236,6 +1317,57 @@ class FormTaskControllerApi extends REST_Controller {
             $this->response($response, 200);
 
         }catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 400);
+        }
+    }
+
+    function getLineList_get(){
+        try {
+            $module_id = $this->input->get("module_id");
+            $area_id = $this->input->get("area_id");
+            if($area_id){
+                $lineData = "SELECT l.* FROM `lines` l JOIN departments d ON d.department_id = l.department_id WHERE FIND_IN_SET($module_id,d.area_modules) > 0 AND d.department_id = $area_id AND l.status = 0 AND d.deleted_at = '0000-00-00 00:00:00' AND l.deleted_at = '0000-00-00 00:00:00' ;";
+            }else{
+                $lineData = "SELECT l.* FROM `lines` l JOIN departments d ON d.department_id = l.department_id WHERE FIND_IN_SET($module_id,d.area_modules) > 0 AND l.status = 0 AND d.deleted_at = '0000-00-00 00:00:00' AND l.deleted_at = '0000-00-00 00:00:00' ;";
+            }
+            $result = $this->db->query($lineData);
+            $linesData = $result->result_array();
+            
+            $response = [
+                'status' => 'success',
+                'message' => 'Listed successfully',
+                'Root'=> $linesData
+            ];
+            $this->response($response, 200);
+        }
+        catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 400);
+        }
+    }
+
+    function getAreaList_get(){
+        try {
+            $module_id = $this->input->get("module_id");
+            $areaData = "SELECT * FROM `departments` WHERE FIND_IN_SET($module_id,area_modules) > 0 AND deleted_at = '0000-00-00 00:00:00' ;";
+            $result = $this->db->query($areaData);
+            $areasData = $result->result_array();
+            
+            $response = [
+                'status' => 'success',
+                'message' => 'Listed successfully',
+                'Root'=> $areasData
+            ];
+            $this->response($response, 200);
+        }
+        catch (Exception $e) {
             $response = [
                 'status' => 'error',
                 'message' => $e->getMessage()

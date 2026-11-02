@@ -13,135 +13,145 @@ $login_logo = $logo_data['login_logo'];
 		<?= APP_TITLE; ?> | Reset Password
 	</title>
 	<?php $this->load->view('login/ui_head.php', ['login_logo' => $login_logo]) ?>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 	<style>
+		<?php $this->load->view('login/partials/login_shared_styles'); ?>
+		<?php $this->load->view('login/partials/login_form_styles'); ?>
+
 		.error {
 			color: red;
 			width: 100%;
 			text-align: left;
 		}
 
-		.top-67 {
-			top: 67%;
+		@media (min-width: 1025px) {
+			.login-form-panel .login-form-inner {
+				max-width: 420px;
+			}
+		}
+
+		.login-input-wrap .togglePassword {
+			position: absolute;
+			top: 50%;
+			right: 0.875rem;
+			transform: translateY(-50%);
+			width: 1.25rem;
+			height: 1.25rem;
+			cursor: pointer;
+			border: none;
+			background: none;
+			padding: 0;
+			z-index: 2;
+		}
+
+		#old_password-error-container label.error,
+		#old_password-error-container div.error,
+		#password-error-container label.error,
+		#password-error-container div.error,
+		#confirm_password-error-container label.error,
+		#confirm_password-error-container div.error {
+			color: #dc2626 !important;
+			font-size: 0.8125rem !important;
+			margin-top: 0.35rem;
+			display: block;
+			text-align: left;
+			width: 100%;
 		}
 	</style>
 </head>
 <!-- end::Head -->
 
-<body class="font-poppins md:overflow-hidden bg-[#002147] md:bg-white">
-	<div class="block md:grid md:grid-cols-2 gap-4">
-		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
-			<div class="flex justify-center">
-				<img src="<?= getPageLogo(); ?>" alt="" class="w-[60%]" />
-			</div>
-			<div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#002147] font-medium mt-[31px]">
-				<p class="w-[100%] text-center">
-					<?= LOGIN_PAGE_TEXT ?>
-				</p>
-			</div>
-			<div class="mt-[40px] flex justify-center">
-				<img
-					src="<?= site_url(); ?>assets/login/media/side_image.svg"
-					alt=""
-					class="w-[75%]" />
-			</div>
-		</div>
-		<div class="bg-[#002147] min-h-screen flex items-center justify-center">
-			<div class="w-full md:w-full max-w-[500px] mx-auto">
-				<div class="overflow-auto h-[95vh]">
-					<div class="flex justify-center md:hidden pt-[20px]">
-						<img
-							src="<?= getPageLogo(); ?>"
-							alt=""
-							class="h-[70px]" />
-					</div>
-					<div class="text-white text-center pt-[0px] md:pt-[30px]">
-						<p
-							class="font-ubuntu text-[40px] md:text-[30px] 2xl:text-[40px] font-medium">
-							Reset Password
-						</p>
-						<p class="font-medium text-[14px] mt-[10px] md:mt-[20px] lg:text-[18px] 2xl:text-[24px]">
-						</p>
-						<?php $this->load->view("layout/flash_messages"); ?>
-					</div>
-					
-					<form class="m-login__form m-form" class="m-login__form m-form" action="<?= site_url(); ?>user/reset/newPasswordStore" method="post" id="resetPassform">
-						<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
-						<input type="hidden" name="user_id" value="<?= $user_id; ?>">
-						<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[30px]">
-							<div class="relative w-full">
-								<label for="" class="text-[#F1F1F1] mb-[5px]">Current Password</label>
-								<input
-									type="password"
-									name="old_password"
-									id="old_password"
-									value=""
-									class="w-[100%] h-[45px] pl-[10px] rounded-[5px] focus:outline-none"
-									placeholder="Current Password" required />
-								<img
-									src="<?= site_url(); ?>assets/login/media/show_password.svg"
-									alt="Show Password Icon"
-									data-name="old_password"
-									class="togglePassword top-67 absolute transform -translate-y-1/2 right-[10px] lg:right-[10px] xl:right-[20px] cursor-pointer w-[25px] h-[20px] md:w-[25px] md:h-[25px]" />
-							</div>
-							<div id="old_password-error-container"></div>
-							<div class="text-white relative w-full mx-auto mt-[5px] text-[12px] md:text-[14px] text-left">
-								<?= form_error('old_password'); ?>
-							</div>
+<body class="login-page-body">
+	<div class="login-page-grid">
+		<?php $this->load->view('login/partials/brand_panel'); ?>
 
-							<div class="relative w-full mt-[15px]">
-								<label for="" class="text-[#F1F1F1] mb-[5px]">New Password</label>
-								<input
-									type="password"
-									name="password"
-									id="password"
-									class="w-[100%] h-[45px] pl-[10px] rounded-[5px] focus:outline-none"
-									autocomplete="off"
-									placeholder="New Password" />
-								<img
-									src="<?= site_url(); ?>assets/login/media/show_password.svg"
-									alt="Show Password Icon"
-									data-name="password"
-									class="togglePassword top-67 absolute transform -translate-y-1/2 right-[10px] lg:right-[10px] xl:right-[20px] cursor-pointer w-[25px] h-[20px] md:w-[25px] md:h-[25px]" />
-							</div>
-							<div id="password-error-container"></div>
-							<div class="text-white relative w-full mx-auto mt-[5px] text-[12px] md:text-[14px] text-left">
-								<?= form_error('new_password'); ?>
-							</div>
-							<div class="relative w-full mt-[15px]">
-								<label for="" class="text-[#F1F1F1] mb-[5px]">Confirm Password</label>
-								<input
-									type="password"
-									name="confirm_password"
-									id="confirm_password"
-									class="w-[100%] h-[45px] pl-[10px] rounded-[5px] focus:outline-none"
-									autocomplete="off"
-									placeholder="Confirm Password" />
-								<img
-									src="<?= site_url(); ?>assets/login/media/show_password.svg"
-									alt="Show Password Icon"
-									data-name="confirm_password"
-									class="togglePassword top-67 absolute transform -translate-y-1/2 right-[10px] lg:right-[10px] xl:right-[20px] cursor-pointer w-[25px] h-[20px] md:w-[25px] md:h-[25px]" />
-							</div>
-							<div id="confirm_password-error-container"></div>
-							<div class="text-white relative w-full mx-auto mt-[5px] text-[12px] md:text-[14px] text-left">
-								<?= form_error('confirm_password'); ?>
-							</div>
-						</div>
-						<div class="flex justify-between items-center mt-[30px] text-white w-full  mx-auto md:px-[20px] px-[10px]">
-							<button
-								type="submit"
-								class="btn btn-light w-full h-[40px] font-semibold !text-[#0459BE] text-[14px] lg:text-[16px] 2xl:text-[18px] uppercase">
-								Reset
-							</button>
-						</div>
-					</form>
-					<p class="text-center text-[#E0E0E0] my-[20px]">
-						<a href="<?= site_url(); ?>logout"><span class="font-semibold ml-[10px] cursor-pointer">Login Another Account ?</span></a>
-					</p>
+		<div class="login-form-panel">
+			<div class="login-form-inner">
+				<h2 class="login-welcome-title">Reset Password</h2>
+				<p class="login-welcome-subtitle">You need to update your password because this is the first time you're signing in, or because your password has expired.</p>
+
+				<div class="login-flash-wrap">
+					<?php $this->load->view("layout/flash_messages"); ?>
 				</div>
+
+				<form class="m-login__form m-form" action="<?= site_url(); ?>user/reset/newPasswordStore" method="post" id="resetPassform">
+					<input type="hidden" name="csrf_token"
+                                                        value="<?= $this->security->get_csrf_hash(); ?>" />
+					<input type="hidden" name="user_id" value="<?= $user_id_new; ?>">
+
+					<div class="login-field-group">
+						<label class="login-field-label" for="old_password">Current Password</label>
+						<div class="login-input-wrap">
+							<input
+								type="password"
+								name="old_password"
+								id="old_password"
+								value=""
+								placeholder="Current Password"
+								required />
+							<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
+							<img
+								src="<?= site_url(); ?>assets/login/media/show_password.svg"
+								alt="Show Password Icon"
+								data-name="old_password"
+								class="togglePassword" />
+						</div>
+						<div id="old_password-error-container"></div>
+						<div class="error"><?= form_error('old_password'); ?></div>
+					</div>
+
+					<div class="login-field-group">
+						<label class="login-field-label" for="password">New Password</label>
+						<div class="login-input-wrap">
+							<input
+								type="password"
+								name="password"
+								id="password"
+								autocomplete="off"
+								placeholder="New Password" />
+							<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
+							<img
+								src="<?= site_url(); ?>assets/login/media/show_password.svg"
+								alt="Show Password Icon"
+								data-name="password"
+								class="togglePassword" />
+						</div>
+						<div id="password-error-container"></div>
+						<div class="error"><?= form_error('new_password'); ?></div>
+					</div>
+
+					<div class="login-field-group">
+						<label class="login-field-label" for="confirm_password">Confirm Password</label>
+						<div class="login-input-wrap">
+							<input
+								type="password"
+								name="confirm_password"
+								id="confirm_password"
+								autocomplete="off"
+								placeholder="Confirm Password" />
+							<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
+							<img
+								src="<?= site_url(); ?>assets/login/media/show_password.svg"
+								alt="Show Password Icon"
+								data-name="confirm_password"
+								class="togglePassword" />
+						</div>
+						<div id="confirm_password-error-container"></div>
+						<div class="error"><?= form_error('confirm_password'); ?></div>
+					</div>
+
+					<button type="submit" class="login-submit-btn">Reset</button>
+				</form>
+
+				<p class="login-footer-signup">
+					<a href="<?= site_url(); ?>logout"><span>Login Another Account ?</span></a>
+				</p>
 			</div>
 		</div>
 	</div>
+
 	<script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/js/validator/jquery.validate.js" type="text/javascript"></script>

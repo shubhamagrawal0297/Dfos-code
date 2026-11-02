@@ -45,6 +45,7 @@ $row_arr = array();
                         </div>
                         <div class="col-md-6">
                             <form method="get" action="<?=site_url('admin/hero/nc-summary/audit/report');?>">
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                 <div class="row">
                                     <div class="col-md-5">
                                         <select class="form-control m-input" id="fvf_main_form_id" name="fvf_main_form_id">

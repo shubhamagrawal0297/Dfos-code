@@ -6,7 +6,7 @@
 <?php if($device_idkey): ?>
 <div style="text-align: right;">
     <form method="post" action="<?=site_url();?>admin/ttat/truck/map-truck-devices/delete">
-        <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
         <input type="hidden" name="truck_id" value="<?=$truck_id;?>">
         <input type="hidden" name="device_id" value="<?=$device_idkey;?>">
         <button type="submit" class="btn btn-danger mb-3" onclick="return confirm('Are you sure want to delete?')">Remove Device</button>
@@ -16,7 +16,7 @@
 
 <form method="post" action="<?=site_url();?>admin/ttat/truck/map-truck-devices/store">
     <input type="hidden" name="truck_id" value="<?=$truck_id;?>">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <div class="form-group mb-2">
         <label>Devices</label>
         <select class="form-control device_id_id" name="device_id" required="" style="width: 100%;">

@@ -25,6 +25,20 @@ class FormWebTaskToMeController extends CI_Controller
             unset($getParams['clearfilter']);
         }
 
+        //@kiran@11022026#tableviewuisession - If user is coming from table view, return empty filter
+        $is_uiSwitch = $this->input->get("is_uiSwitch");
+        if($is_uiSwitch){
+            return [];
+        }
+        //end@kiran@11022026
+
+        //@mitesh@20072026#TTM_Search - Strip general_search from GET filter_json; send separately so modal filters stay unchanged
+        $general_search = '';
+        if (isset($getParams['general_search'])) {
+            $general_search = trim((string) $getParams['general_search']);
+            unset($getParams['general_search']);
+        }
+
         $filteredParams = array_filter((is_array($getParams)?$getParams:[]), function ($value) {
             return !empty($value);
         });
@@ -34,6 +48,10 @@ class FormWebTaskToMeController extends CI_Controller
             //@kiran@25062024#ncapprovalweb
             'filter_json' => $filteredParams ? json_encode($filteredParams) : ''
         ];
+        //@mitesh@20072026#TTM_Search - Attach general_search header independently from filter_json
+        if ($general_search !== '') {
+            $requestHeader['general_search'] = $general_search;
+        }
 
         return $requestHeader;
     }
@@ -41,6 +59,7 @@ class FormWebTaskToMeController extends CI_Controller
     //Created for audit activity detail new screen #vipin@15Mar2024
     public function ncTaskList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         $no_header_enable = 0;
@@ -84,6 +103,13 @@ class FormWebTaskToMeController extends CI_Controller
         }
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
+
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'nc_audit_view_type',
+            'card_view'
+        );
+        //@end@kiran@11022026
 
         $filter_status = '4'; //@kiran@30072024#ncsecondaryclosure - default filter changed from (1:pending) to (4:All)
         $url = site_url() . "api/v3/formviaform/task-to-me/nc-list-audits?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=0&filter_status=" . $filter_status;
@@ -166,7 +192,7 @@ class FormWebTaskToMeController extends CI_Controller
         // echo "<pre>";
         // print_r($data);
         // die;
-        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_detail', [
+        $viewData = [
             'nc_list' => $data->Root,
             'offset' => $data->offset,
             'is_more_data' => $data->is_more_data,
@@ -175,7 +201,14 @@ class FormWebTaskToMeController extends CI_Controller
             'no_header_enable' => $no_header_enable,
             'screen' => $screen,
             'audit_id' => $audit_id
-        ]);
+        ];
+
+        if ($screen === 'tabular_view') {
+            $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_detail_table_view', $viewData);
+            return;
+        }
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_detail', $viewData);
     }
 
     // public function ncAuditTaskListDetail($audit_id)
@@ -218,11 +251,33 @@ class FormWebTaskToMeController extends CI_Controller
         if (isset($filterData['filter_status']) && $filterData['filter_status'] !=  '') {
             $requestHeader['filter_status'] = $filterData['filter_status'];
         }
+        if (isset($filterData['area']) && $filterData['area'] !=  '') {
+            $requestHeader['area'] = $filterData['area'];
+        }
+        if (isset($filterData['line']) && $filterData['line'] !=  '') {
+            $requestHeader['line'] = $filterData['line'];
+        }
+        if (isset($filterData['audit_from_date']) && $filterData['audit_from_date'] !=  '') {
+            $requestHeader['audit_from_date'] = $filterData['audit_from_date'];
+        }
+        if (isset($filterData['audit_to_date']) && $filterData['audit_to_date'] !=  '') {
+            $requestHeader['audit_to_date'] = $filterData['audit_to_date'];
+        }
+
+        //@mitesh@20072026#TTM_Search - Read listing quick search from POST (separate from modal #filter fields)
+        $general_search = trim((string) $this->input->post('general_search'));
 
         if ($requestHeader) {
             $requestHeader = [
                 'filter_json' => json_encode($requestHeader)
             ];
+        } else {
+            $requestHeader = [];
+        }
+
+        //@mitesh@20072026#TTM_Search - Keep general_search outside filter_json so Clear Filter / modal logic stay independent
+        if ($general_search !== '') {
+            $requestHeader['general_search'] = $general_search;
         }
 
         return $requestHeader ? $requestHeader : null;
@@ -257,12 +312,21 @@ class FormWebTaskToMeController extends CI_Controller
 
     public function secondaryFormTaskList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         if (!isset($dynamic_labels->tab_secondaryform)) {
             redirect(site_url() . 'admin/web/formviaform/tasktome/nc-list');
             exit;
         }
+
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'secondary_form_view_type',
+            'card_view'
+        );
+        //@end@kiran@11022026
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']); //@mitesh-17062024-To set previous url as current url for TTM filter
 
@@ -271,9 +335,99 @@ class FormWebTaskToMeController extends CI_Controller
 
         $filter_status = $_GET['filter_status'] ?? 1;
 
-        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list', ['secondary_form_list' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'secondary-form-list', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status]);
+        $showLineFilter	= $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_line_filter','module_id'=>$this->module_id));
+        $lineFilterLabel = "";
+        if($showLineFilter && $showLineFilter->is_display == 1 && $showLineFilter->is_column_display == 1){
+            $lineFilterLabel = $showLineFilter->label_name;
+            $showLineFilter = true;
+        }else{
+            $showLineFilter = false;
+        }
+
+        $showAuditDateFilter = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_audit_date_filter','module_id'=>$this->module_id));
+        $auditDateFilterLabel = "";
+        if($showAuditDateFilter && $showAuditDateFilter->is_display == 1 && $showAuditDateFilter->is_column_display == 1){
+            $auditDateFilterLabel = $showAuditDateFilter->label_name;
+            $showAuditDateFilter = true;
+        }else{
+            $showAuditDateFilter = false;
+        }
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list', [
+            'secondary_form_list' => $data->Root,
+            'offset' => $data->offset,
+            'is_more_data' => $data->is_more_data,
+            'activebtn' => 'secondary-form-list',
+            'dynamic_labels' => $dynamic_labels,
+            'filter_status' => $filter_status,
+            'showLineFilter' => $showLineFilter,
+            'showAuditDateFilter' => $showAuditDateFilter,
+            'lineFilterLabel' => $lineFilterLabel,
+            'auditDateFilterLabel' => $auditDateFilterLabel,
+        ]);
     }
 
+    //@mitesh@09012026#secondaryformtabularview
+    public function secondaryFormTaskListTableView()
+    {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
+        $requestHeader = $this->getQueryStringFilter();
+        $dynamic_labels = $this->getDynamicLabel();
+        if (!isset($dynamic_labels->tab_secondaryform)) {
+            redirect(site_url() . 'admin/web/formviaform/tasktome/nc-list');
+            exit;
+        }
+        
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'secondary_form_view_type',
+            'table_view'
+        );
+        //@end@kiran@11022026
+
+        set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']); //@mitesh-17062024-To set previous url as current url for TTM filter
+
+        $url = site_url() . "api/v3/formviaform/task-to-me/secondary-closure-audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=0";
+        $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+
+        $filter_status = $_GET['filter_status'] ?? 1;
+
+        $showLineFilter	= $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_line_filter','module_id'=>$this->module_id));
+        $lineFilterLabel = "";
+        if($showLineFilter && $showLineFilter->is_display == 1){
+            $lineFilterLabel = $showLineFilter->label_name;
+            $showLineFilter = true;
+        }else{
+            $showLineFilter = false;
+        }
+
+        $showAuditDateFilter = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'show_ttm_audit_date_filter','module_id'=>$this->module_id));
+        $auditDateFilterLabel = "";
+        if($showAuditDateFilter && $showAuditDateFilter->is_display == 1){
+            $auditDateFilterLabel = $showAuditDateFilter->label_name;
+            $showAuditDateFilter = true;
+        }else{
+            $showAuditDateFilter = false;
+        }
+
+        $nextSecondaryFormColumn = $this->getNextSecondaryFormColumnConfig();
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_list_table_view', array_merge([
+            'secondary_form_list' => $data->Root,
+            'offset' => $data->offset,
+            'is_more_data' => $data->is_more_data,
+            'activebtn' => 'secondary-form-list',
+            'dynamic_labels' => $dynamic_labels,
+            'filter_status' => $filter_status,
+            'showLineFilter' => $showLineFilter,
+            'showAuditDateFilter' => $showAuditDateFilter,
+            'lineFilterLabel' => $lineFilterLabel,
+            'auditDateFilterLabel' => $auditDateFilterLabel,
+        ], $nextSecondaryFormColumn));
+    }
+
+    //@mitesh@09012026#secondaryformtabularview
     public function secondaryFormTaskListFilter()
     {
         $newURL = $this->input->post('newUrl');
@@ -283,8 +437,10 @@ class FormWebTaskToMeController extends CI_Controller
 
         $offset = $this->input->post('offset');
         $requestHeader = $this->getRequestFilter();
+        $tableView = $this->input->post('tableView');//@mitesh@09012026#secondaryformtabularview
 
         $url = site_url() . "api/v3/formviaform/task-to-me/secondary-closure-audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;
+        
         $secondary_form_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
 
         $dynamic_labels = $this->getDynamicLabel();
@@ -295,11 +451,20 @@ class FormWebTaskToMeController extends CI_Controller
             $filter_status = $filterData['filter_status'];
         }
 
-        $view = $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_data', [
+        //@mitesh@09012026#secondaryformtabularview
+        $viewPage = "form_via_form/webaudit/tasktome/task_to_me_secondary_form_data";
+        $viewData = [
             'secondary_form_list' => $secondary_form_list->Root,
             'dynamic_labels' => $dynamic_labels,
             'filter_status' => $filter_status,
-        ], TRUE);
+        ];
+        if($tableView)
+        {
+            $viewPage = "form_via_form/webaudit/tasktome/task_to_me_secondary_form_list_table_view_tbody";
+            $viewData = array_merge($viewData, $this->getNextSecondaryFormColumnConfig());
+        }
+
+        $view = $this->load->view($viewPage, $viewData, TRUE);
 
         $secondary_form_list->view = $view;
         echo json_encode($secondary_form_list);
@@ -307,6 +472,8 @@ class FormWebTaskToMeController extends CI_Controller
 
     public function subFormTaskList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         if (!isset($dynamic_labels->tab_subform)) {
@@ -400,6 +567,9 @@ class FormWebTaskToMeController extends CI_Controller
         $filter_status = $this->input->get('filter_status');
         $filter_status = $filter_status ? $filter_status : 1;
 
+        //@mitesh@18092026#TtmSecondaryDetailDirectUrlAccess - Block direct URL access when audit is not on TTM Secondary list
+        $this->assertTtmSecondaryListDetailAccess($audit_id, $form_id);
+
         /* @Maulik @27052025 show ttm secondary form dynamic buttons
         1: NC, 2: Secondary Form, 3: Approval (All), 4: Workflow, 5: Form Audit */
         $checksheet_data = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id))[0] ?? '';
@@ -421,20 +591,53 @@ class FormWebTaskToMeController extends CI_Controller
         $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/" . $audit_id . "?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&screen_name=question_list";
         $formData = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
 
-        // echo "<pre>";
-        // print_r();
-        // die;
-        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_secondary_form_detail', [
+        $this->load->model("FormViaFormMainModel"); //@kiran@05022026 - Load model for getButtonURLquestionAnswerID function
+
+        //@kiran@06022026#secondaryformnewui - New UI for secondary form screen
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+        $fileName = "form_via_form/webaudit/tasktome/task_to_me_secondary_form_detail";
+        if($selected_theme == 2 && $filter_status != 2){
+            $fileName = "form_via_form/webaudit/tasktome/new-design/secondary/secondary_form_detail";
+        }
+        //end@kiran@06022026
+
+        $this->load->view($fileName, [
             'filter_status' => $filter_status,
             'secondaryFormList' => $data->forms,
             'main_form' => $formData->main_form,
             'other_data' => $data->other_data,
             'audit_id' => $audit_id,
+            'fvf_main_audit_id' => $audit_id,
             'form_id' => $form_id,
             'module_id' => $this->module_id,
             'secondary_dynamic_buttons' => $secondary_dynamic_buttons,
             'dynamic_labels' => $this->Sitefunction->getDynamicLabel($this->user_id, $this->module_id)
         ]); // #maulik@18062024 - add dynamic value in view
+    }
+
+    /**
+     * Allow TTM Secondary detail only when the main audit is visible on Secondary Form list
+     * (Pending or Completed) for the logged-in user.
+     */
+    private function assertTtmSecondaryListDetailAccess($audit_id, $form_id)
+    {
+        $this->load->model('v3/Form_task_model');
+
+        $canView = $this->Form_task_model->canUserViewTtmSecondaryMainAudit((object) array(
+            'fvf_main_audit_id' => (int) $audit_id,
+            'fvf_main_form_id' => (int) $form_id,
+            'user_id' => $this->user_id,
+            'module_id' => $this->module_id,
+        ));
+
+        if ($canView) {
+            return;
+        }
+
+        $this->session->set_flashdata('error', 'Unauthorized Access');
+        redirect(site_url() . 'admin/web/formviaform/tasktome/secondary-form-list');
+        die;
     }
 
     public function subFormlist()
@@ -457,6 +660,21 @@ class FormWebTaskToMeController extends CI_Controller
         return $this->Sitefunction->getDynamicLabel($this->user_id, $this->module_id);
     }
 
+    private function getNextSecondaryFormColumnConfig()
+    {
+        $this->load->model('v3/Dynamic_label_model');
+        $labelData = $this->Dynamic_label_model->getDynamicSingleLabel((object) [
+            'label_slug' => 'show_nextsecondary_ttmcard',
+            'module_id' => $this->module_id,
+            'is_web' => 1,
+        ]);
+
+        return [
+            'showNextSecondaryFormColumn' => (bool) $labelData,
+            'nextSecondaryFormColumnLabel' => $labelData ? ($labelData->label_name ?: 'Next Secondary Form') : '',
+        ];
+    }
+
     public function auditApprovals()
     {
         $requestHeader = $this->getQueryStringFilter();
@@ -468,13 +686,29 @@ class FormWebTaskToMeController extends CI_Controller
 
         set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
-        $activebtn = 0; #Pending
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'audit_approval_view_type',
+            'card_view'
+        );
+        //@end@kiran@11022026
+
+        $filter_status = (isset($_GET['filter_status']) && $_GET['filter_status'] !== '') ? $_GET['filter_status'] : 1;
         $offset = 0;
 
-        $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $activebtn . "&offset=" . $offset;
+        $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $filter_status . "&offset=" . $offset;
         $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
 
-        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_new', ['approvals' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'audit_approvals', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status]);
+        $lineFilterLabel = 'Line';
+        $showLineFilter = true;
+
+        $areaFilterLabel = 'Area';
+        $showAreaFilter = true;
+
+        $auditDateFilterLabel = 'Audit Date';
+        $showAuditDateFilter = true;
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_new', ['approvals' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'audit_approvals', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status, 'showLineFilter' => $showLineFilter, 'lineFilterLabel' => $lineFilterLabel, 'showAreaFilter' => $showAreaFilter, 'areaFilterLabel' => $areaFilterLabel, 'showAuditDateFilter' => $showAuditDateFilter, 'auditDateFilterLabel' => $auditDateFilterLabel]);
     }
 
     public function auditApprovalsListFilter()
@@ -484,6 +718,16 @@ class FormWebTaskToMeController extends CI_Controller
             set_ttm_previous_url_cookie($newURL); //@mitesh-17062024-To set previous url as filtered url for TTM filter
         }
         $offset = $this->input->post('offset');
+        $tableView = $this->input->post('tableView');
+        $viewPage = "form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data";
+        if($tableView)
+        {
+            if($offset > 0) {
+                $viewPage = "form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data_table_view_tbody";    
+            } else {
+                $viewPage = "form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data_table_view";
+            }
+        }
         $requestHeader = $this->getRequestFilter();
         $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;
         $approvals = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
@@ -496,7 +740,7 @@ class FormWebTaskToMeController extends CI_Controller
             $filter_status = $filterData['filter_status'];
         }
 
-        $view = $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_data', [
+        $view = $this->load->view($viewPage, [
             'approvals' => $approvals->Root,
             'dynamic_labels' => $dynamic_labels,
             'filter_status' => $filter_status,
@@ -509,6 +753,8 @@ class FormWebTaskToMeController extends CI_Controller
     //@kiran@25062024#ncapprovalweb - NC approval fuctionality in web
     public function ncApprovalList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         if (!isset($dynamic_labels->tab_nc_approval)) {
@@ -600,4 +846,84 @@ class FormWebTaskToMeController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
     //End@kiran
+
+    //@kiran@30102025#ncauditstableview
+    public function ncAuditTaskListTableView(){
+        $requestHeader = $this->getQueryStringFilter();
+        $dynamic_labels = $this->getDynamicLabel();
+        $no_header_enable = 0;
+        if (!isset($dynamic_labels->tab_nc_audit)) {
+            redirect(site_url() . 'admin/web/formviaform/tasktome/nc-list');
+            exit;
+        }
+        set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
+
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'nc_audit_view_type',
+            'table_view'
+        );
+        //@end@kiran@11022026
+
+        $filter_status = '4'; //@kiran@30072024#ncsecondaryclosure - default filter changed from (1:pending) to (4:All)
+        $url = site_url() . "api/v3/formviaform/task-to-me/nc-list-audits?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=0&filter_status=" . $filter_status;
+        $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_audits_table_view', ['nc_list' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'nc-audit-list', 'dynamic_labels' => $dynamic_labels, 'no_header_enable' => $no_header_enable]);
+    }
+    public function ncTaskAuditListFilterTableView()
+    {
+        $newURL = $this->input->post('newUrl');
+        if ($newURL) {
+            set_ttm_previous_url_cookie($newURL); //@mitesh-17062024-To set previous url as filtered url for TTM filter
+        }
+        $offset = $this->input->post('offset');
+        $requestHeader = $this->getRequestFilter();
+        $url = site_url() . "api/v3/formviaform/task-to-me/nc-list-audits?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;
+        $nc_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+        $dynamic_labels = $this->getDynamicLabel();
+        $view = $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_table_view_tbody', [
+            'nc_list' => $nc_list->Root,
+            'dynamic_labels' => $dynamic_labels
+        ], TRUE);
+        $nc_list->view = $view;
+        echo json_encode($nc_list);
+    }
+    //end@kiran@30102025#ncauditstableview
+
+    // @bhavesh@08022026 - Audit Approval Table View
+    public function auditApprovalsTableView()
+    {
+        $requestHeader = $this->getQueryStringFilter();
+        $dynamic_labels = $this->getDynamicLabel();
+        if (!isset($dynamic_labels->tab_audit_approval)) {
+            redirect(site_url() . 'admin/web/formviaform/tasktome/nc-list');
+            exit;
+        }
+
+        set_ttm_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
+
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'audit_approval_view_type',
+            'table_view'
+        );
+        //@end@kiran@11022026
+
+        $filter_status = (isset($_GET['filter_status']) && $_GET['filter_status'] !== '') ? $_GET['filter_status'] : 1;
+        $offset = 0;
+
+        $url = site_url() . "api/v3/formviaform/task-to-me/audits-approval?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $filter_status . "&offset=" . $offset;
+        $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+
+        $lineFilterLabel = 'Line';
+        $showLineFilter = true;
+
+        $areaFilterLabel = 'Area';
+        $showAreaFilter = true;
+
+        $auditDateFilterLabel = 'Audit Date';
+        $showAuditDateFilter = true;
+
+        $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_new_table_view', ['approvals' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'audit_approvals', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status, 'showLineFilter' => $showLineFilter, 'lineFilterLabel' => $lineFilterLabel, 'showAreaFilter' => $showAreaFilter, 'areaFilterLabel' => $areaFilterLabel, 'showAuditDateFilter' => $showAuditDateFilter, 'auditDateFilterLabel' => $auditDateFilterLabel]);
+    }
 }

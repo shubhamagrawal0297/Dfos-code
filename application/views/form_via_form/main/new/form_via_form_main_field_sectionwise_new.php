@@ -72,6 +72,12 @@ $this->load->view("layout/header");
 
     .fm_select_all_user {
         margin-left: 20px;
+        margin-top: 3px;
+    }
+
+    .select_all_user {
+        /* margin-left: 20px; */
+        margin-top: 3px;
     }
 
     /* start@mitesh@01052025#input_date_number_text */
@@ -320,6 +326,11 @@ $this->load->view("layout/header");
         transform: translate(-55%, -47%);
         font-size: 1.3rem;
     }
+
+    /* @mitesh@26082025#FlowyUserNodeFilter */
+    li[aria-disabled=true] {
+        display: none !important; /* Hide disabled options */
+    }
 </style>
 
 <!-- //@kiran@23062024#workflowApproveCheck - Disable question edit for Approved or Pending Approval 1,2 status -->
@@ -475,7 +486,7 @@ if (!$isQuestionCreationAvailable):
                         </div>
                     </div>
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <input type="hidden" name="section_id" value="<?= $section_data->fvf_section_id; ?>">
 
@@ -1123,14 +1134,47 @@ if (!$isQuestionCreationAvailable):
 
                                                     <?php if ($qvalue->answer_type == 'User') : ?>
                                                         <div id="userOption_<?= $qvalue->question_id ?>" class="User">
-                                                            <div class="form-group m-form__group row ml-3">
-                                                                <label class="form-label">User</label>
+                                                            <div class="form-group m-form__group row ml-1 mb-4 row">
+                                                                <div class="form-group col-md-4">
+                                                                    <label>Designation</label>
+                                                                    <select name="user_designation[]" class="form-control user_designation" multiple style="width: 100%;">
+                                                                        <?php
+                                                                        foreach ($user_designation as $key => $value) 
+                                                                        {
+                                                                        ?>
+                                                                        <option value="<?=$value->user_designation;?>"><?=$value->user_designation;?></option>
+                                                                        <?php 
+                                                                        } 
+                                                                        ?>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="form-group  col-md-4">
+                                                                    <label>Department</label>
+                                                                    <select name="user_department[]" class="form-control user_department" multiple style="width: 100%;">
+                                                                        <?php
+                                                                        foreach ($user_department as $key => $value) 
+                                                                        {
+                                                                        ?>
+                                                                        <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                                                                        <?php 
+                                                                        } 
+                                                                        ?>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="form-group col-md-2 d-flex align-items-end">
+                                                                    <button type="button" class="btn btn-primary filter_user w-100">Apply Filter</button>
+                                                                </div>
+                                                                <div class="form-group col-md-12">
+                                                                    <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you commit.</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="form-group m-form__group row ml-4">
                                                                 <!-- @gunjan@06082024 - Add Select all option for Resources -->
-                                                                <div class="fm_select_all_user"><input type="checkbox" class="checked_user" data-id="<?php echo $qvalue->question_id; ?>">&nbsp;
+                                                                <div class="select_all_user"><input type="checkbox" class="checked_user" data-id="<?php echo $qvalue->question_id; ?>">&nbsp;
                                                                     <span style="position: absolute;">Select All Users</span>
                                                                 </div>
                                                                 <!-- @end -->
-                                                                <select class="form-control m-select2" id="question_user" name="question_user[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
+                                                                <select class="form-control m-select2 mt-3" id="question_user" name="question_user[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;maring-left:2%">
                                                                     <!-- <option value="">---Select User---</option> -->
                                                                     <!-- <option value="select_all">Select all</option> -->
                                                                     <?php foreach ($company_user_list as $ukey => $uvalue) {
@@ -1140,7 +1184,12 @@ if (!$isQuestionCreationAvailable):
                                                                             $uselected = "";
                                                                         }
                                                                     ?>
-                                                                        <option value="<?= $uvalue->user_id; ?>" <?= $uselected; ?>><?= $uvalue->name; ?></option>
+                                                                        <option 
+                                                                        value="<?= $uvalue->user_id; ?>" 
+                                                                        data-designation="<?=$uvalue->user_designation?>" 
+                                                                        data-department="<?=$uvalue->department?>"
+                                                                        <?= $uselected; ?>
+                                                                        ><?= $uvalue->name; ?></option>
                                                                     <?php } ?>
                                                                 </select>
                                                             </div>
@@ -1181,9 +1230,83 @@ if (!$isQuestionCreationAvailable):
                                                                         endif; ?>
                                                                     </select>
                                                                 </div>
+                                                                <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                                                <div class="col-md-12 mt-3">
+                                                                    <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                        <input type="checkbox" name="drilldown_exclude_same_option_api[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                        <span class="round-slider"></span>
+                                                                    </label>
+                                                                    &nbsp; Exclude Same Option Selection (In Repeat Section)&nbsp;&nbsp;&nbsp;
+                                                                </div>
+                                                                <!-- //@mitesh@03022026#ApiMultipleSelect -->
+                                                                <div class="col-md-12 mt-3">
+                                                                    <label title="Allow multiple selection in Dropdown">
+                                                                        <input type="checkbox" name="allow_multiple_select[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->allow_multiple_select == 1) ? "checked" : ''; ?>>
+                                                                        <span></span>
+                                                                    </label>
+                                                                    &nbsp; Allow Multiple Selection (By allowing this flag, Drilldown will not work)&nbsp;&nbsp;&nbsp;
+                                                                </div>
+                                                                <!-- //end@mitesh@03022026#ApiMultipleSelect -->
                                                             </div>
                                                         </div>
                                                     <?php endif; ?>
+
+                                                    <!-- //@kiran@02012026#scantoapi - FR - New answer type to be introduced similar to API answer type in which QR details can be fetched and be displayed -->
+                                                    <?php if ($qvalue->answer_type == 'scan_to_api') : ?>
+                                                        <div id="scanToApiOption_<?= $qvalue->question_id ?>" class="scan_to_api">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title">Scan To Api Option</h5>
+                                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="row">
+                                                                    <div class="col-md-12">
+                                                                        <div class="m-portlet__body">
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <div class="form-group">
+                                                                                        <label class="form-label fw-bold mb-2">Scan View Type</label>
+                                                                                        <div class="m-radio-inline mt-2">
+                                                                                            <label class="m-radio">
+                                                                                                <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="4" <?= $qvalue->api_view_type == 4 ? 'checked' : ''; ?> /> Textbox
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                            <label class="m-radio">
+                                                                                                <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="2" <?= $qvalue->api_view_type == 2 ? 'checked' : ''; ?> /> Qrcode
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                            <label class="m-radio">
+                                                                                                <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="3" <?= $qvalue->api_view_type == 3 ? 'checked' : ''; ?> /> Barcode
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <div class="form-group">
+                                                                                        <label class="form-label">Scan To Api URL<span id="alert">*</span></label>
+                                                                                        <input class="form-control m-input" type="text" placeholder="Enter API URL" name="api_url[<?= $qvalue->question_id ?>]" value="<?php echo htmlspecialchars($qvalue->api_url, ENT_QUOTES, 'UTF-8'); ?>" required="">
+                                                                                        <small>Enter a valid GET API endpoint that returns JSON. Scanned values will be sent as a GET parameter named '<b>answer</b>'.</small>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                            <div class="m-form__actions">
+                                                                                <div class="row">
+                                                                                    <div class="col-12">
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    <?php endif; ?>
+                                                    <!-- end@kiran -->
 
                                                     <?php if ($qvalue->answer_type == 'Linked') : ?>
                                                         <div id="linkedOption_<?= $qvalue->question_id ?>" class="Linked linkedOptionClass">
@@ -1446,7 +1569,9 @@ if (!$isQuestionCreationAvailable):
 
                                                                                     <div class="col-md-3">
                                                                                         <label class="round-switch">
-                                                                                            <input type="checkbox" id="is_info_display_view_<?= $qvalue->question_id ?>" onchange="displayCheckbox('<?= $qvalue->question_id ?>')" name="is_info_display_view[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_info_display_view == 1) ? "checked" : ''; ?>>
+                                                                                            <!-- on change removed @mitesh@20052025 -->
+                                                                                            <!-- <input type="checkbox" id="is_info_display_view_<?= $qvalue->question_id ?>" onchange="displayCheckbox('<?= $qvalue->question_id ?>')" name="is_info_display_view[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_info_display_view == 1) ? "checked" : ''; ?>> -->
+                                                                                            <input type="checkbox" id="is_info_display_view_<?= $qvalue->question_id ?>" name="is_info_display_view[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_info_display_view == 1) ? "checked" : ''; ?>>
                                                                                             <span class="round-slider"></span>
                                                                                         </label>
                                                                                         &nbsp; Display Info In Question&nbsp;&nbsp;&nbsp;
@@ -1507,6 +1632,18 @@ if (!$isQuestionCreationAvailable):
                                                                                         &nbsp; Default Date Auto-Selected
                                                                                     </div>
                                                                                     <!-- end@kiran -->
+
+                                                                                    <!-- //@kiran@09092025#isrepeatquestion - Repeat Question disabled for drilldown -->
+                                                                                    <?php if ($qvalue->fvf_main_field_type != 'DrillDown') { ?>
+                                                                                    <div class="col-md-3">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_repeat_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_repeat_question == 1) ? "checked" : ''; ?>>
+                                                                                            <span class="round-slider"></span>
+                                                                                        </label>
+                                                                                        &nbsp; Is Repeat Question
+                                                                                    </div> 
+                                                                                    <?php } ?>
+                                                                                    <!-- end -->
 
                                                                             </div>
                                                                             <!-- Show this while external view is enable -->
@@ -1700,6 +1837,31 @@ if (!$isQuestionCreationAvailable):
                                                                                 <embed <?= $cond_p; ?> type="application/pdf" height="700px" width="500" id="pdfpreview<?= $qvalue->question_id ?>">
                                                                             </div>
 
+                                                                            <!-- @mitesh@27012026#question_excel -->
+                                                                            <div class="form-group m-form__group row">
+                                                                                <label for="example-email-input" class="form-label">
+                                                                                    Question Excel
+                                                                                </label>
+                                                                                <?php $is_display_p = '';
+                                                                                if (empty($qvalue->fvf_main_field_excel)) {
+                                                                                    $is_display_p = 'display:none;';
+                                                                                } 
+
+                                                                                $question_excel = "";
+                                                                                if (isset($qvalue) && $qvalue->fvf_main_field_excel != "") {
+                                                                                    $question_excel = site_url() . 'uploads/form_via_form/question_excel/' . $qvalue->fvf_main_field_excel;
+                                                                                }
+                                                                                ?>
+
+                                                                                <span style="<?= $is_display_p ?>;margin-left: 1%;" id="viewExcelIcon<?= $qvalue->question_id ?>"><a href="<?=$question_excel?>" target="_blank" rel="noopener"> (View Excel)</a></span>
+                                                                                <span style="<?= $is_display_p ?>;margin-left: 76%;" id="removeExcelIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeExcel('<?= $qvalue->fvf_main_field_excel ?>','<?= $qvalue->question_id ?>')">Remove Excel</a></span>
+                                                                                <input class="form-control m-input" accept=".xlsx,.xls" type="file" value="" name="question_excel[<?= $qvalue->question_id ?>]" id="questionInfoExcel<?= $qvalue->question_id ?>">
+
+                                                                                <input type="hidden" name="existing_question_excel[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_excel; ?>">
+                                                                                
+                                                                            </div>
+                                                                            <!-- end@mitesh@27012026#question_excel -->
+
                                                                             <div class="form-group m-form__group row">
                                                                                 <label>ESG Report Flags</label>
                                                                                 <select class="form-control flagDrp" name="esg_report_flag[<?= $qvalue->question_id ?>]" style="width: 100%;">
@@ -1724,6 +1886,24 @@ if (!$isQuestionCreationAvailable):
                                                                                 <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->number_value_label : ''; ?>" name="number_value_label[<?= $qvalue->question_id ?>]">
                                                                             </div>
                                                                             <!-- end shraddha code --->
+
+                                                                            <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                                            <div class="form-group m-form__group row">
+                                                                                <label class="form-label">
+                                                                                    Answer Remark Label
+                                                                                </label>
+                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->answer_remark_label : ''; ?>" name="answer_remark_label[<?= $qvalue->question_id ?>]">
+                                                                            </div>
+                                                                            <!-- @kiran@03072025#feature_answer_remark_label -->
+
+                                                                            <!-- //@kiran@01092025#isrepeatquestion -->
+                                                                            <div class="form-group m-form__group row">
+                                                                                <label class="form-label">
+                                                                                    Repeat Question Label
+                                                                                </label>
+                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->repeat_question_label : ''; ?>" name="repeat_question_label[<?= $qvalue->question_id ?>]">
+                                                                            </div>
+                                                                            <!-- end -->
                                                                         </div>
 
                                                                         <div class="tab-pane fade" id="nav-formula<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-formula-tab">
@@ -1823,11 +2003,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         Question Information
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information2-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
-                                                                                                                                                            echo "block";
-                                                                                                                                                        } else {
-                                                                                                                                                            echo "none";
-                                                                                                                                                        } ?>" id="informationCheckbox1_<?= $qvalue->question_id ?>" name="informationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['info1']['flag']) && $data['info1']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;" id="informationCheckbox1_<?= $qvalue->question_id ?>" name="informationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['info1']['flag']) && $data['info1']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
                                                                                     <!--@gunjan@12072024-Add color option for Question Information1-->
                                                                                     <!-- <label class="form-label">Select color</label> -->
@@ -1841,11 +2017,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         Question Information 2
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information2-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
-                                                                                                                                                            echo "block";
-                                                                                                                                                        } else {
-                                                                                                                                                            echo "none";
-                                                                                                                                                        } ?>" id="informationCheckbox2_<?= $qvalue->question_id ?>" name="informationCheckbox2[<?= $qvalue->question_id ?>]" <?= isset($data['info2']['flag']) && $data['info2']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;" id="informationCheckbox2_<?= $qvalue->question_id ?>" name="informationCheckbox2[<?= $qvalue->question_id ?>]" <?= isset($data['info2']['flag']) && $data['info2']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
 
                                                                                     <!--@gunjan@12072024-Add color option for Question Information2-->
@@ -1859,11 +2031,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         Question Information 3
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information3-->
-                                                                                    <input type="checkbox" style="margin-left:20px;float:left;display:<?php if ($qvalue->is_info_display_view == 1) {
-                                                                                                                                                            echo "block";
-                                                                                                                                                        } else {
-                                                                                                                                                            echo "none";
-                                                                                                                                                        } ?>" id="informationCheckbox3_<?= $qvalue->question_id ?>" name="informationCheckbox3[<?= $qvalue->question_id ?>]" <?= isset($data['info3']['flag']) && $data['info3']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="margin-left:20px;float:left;" id="informationCheckbox3_<?= $qvalue->question_id ?>" name="informationCheckbox3[<?= $qvalue->question_id ?>]" <?= isset($data['info3']['flag']) && $data['info3']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
 
                                                                                     <!--@gunjan@12072024-Add color option for Question Information3-->
@@ -1876,11 +2044,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         Question Information 4
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information4-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
-                                                                                                                                                            echo "block";
-                                                                                                                                                        } else {
-                                                                                                                                                            echo "none";
-                                                                                                                                                        } ?>" id="informationCheckbox4_<?= $qvalue->question_id ?>" name="informationCheckbox4[<?= $qvalue->question_id ?>]" <?= isset($data['info4']['flag']) && $data['info4']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;" id="informationCheckbox4_<?= $qvalue->question_id ?>" name="informationCheckbox4[<?= $qvalue->question_id ?>]" <?= isset($data['info4']['flag']) && $data['info4']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
 
                                                                                     <!--@gunjan@12072024-Add color option for Question Information4-->
@@ -1893,11 +2057,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         Question Information 5
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information5-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
-                                                                                                                                                            echo "block";
-                                                                                                                                                        } else {
-                                                                                                                                                            echo "none";
-                                                                                                                                                        } ?>" id="informationCheckbox5_<?= $qvalue->question_id ?>" name="informationCheckbox5[<?= $qvalue->question_id ?>]" <?= isset($data['info5']['flag']) && $data['info5']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;" id="informationCheckbox5_<?= $qvalue->question_id ?>" name="informationCheckbox5[<?= $qvalue->question_id ?>]" <?= isset($data['info5']['flag']) && $data['info5']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
 
                                                                                     <!--@gunjan@12072024-Add color option for Question Information5-->
@@ -1990,8 +2150,9 @@ if (!$isQuestionCreationAvailable):
                                                                                         &nbsp; Enable Answer Reference Audit (Data as Checksheet List)&nbsp;&nbsp;&nbsp;
                                                                                     </div>
                                                                                     <div class="col-md-6">
+                                                                                        <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection - field name changed as per requirement -->
                                                                                         <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
-                                                                                            <input type="checkbox" name="drilldown_exclude_same_option[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                                            <input type="checkbox" name="drilldown_exclude_same_option_drilldown[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
                                                                                             <span class="round-slider"></span>
                                                                                         </label>
                                                                                         &nbsp; Exclude Same Option Selection&nbsp;&nbsp;&nbsp;
@@ -2047,16 +2208,15 @@ if (!$isQuestionCreationAvailable):
                                             <div class="col-md-4">
                                                 <div class="col-md-12 mb-3 pl-0 pr-0" style="display:inline-flex;">
                                                     <div class="col-md-8 btn-group pr-0">
-                                                        <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
+                                                        <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>,1)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
+                                                            <option value="Textbox" data-rel='assets/image_used/texr_blue.svg' <?= ($qvalue->answer_type == 'Textbox') ? 'selected' : ''; ?>>Textbox</option>
                                                             <option value="DateTime" data-rel='assets/image_used/datetime_blue.png' <?= ($qvalue->answer_type == 'DateTime') ? 'selected' : ''; ?>> DateTime</option>
                                                             <option value="Date" data-rel='assets/image_used/date_blue.svg' <?= ($qvalue->answer_type == 'Date') ? 'selected' : ''; ?>>Date</option>
-
                                                             <option value="Time" data-rel='assets/image_used/datetime_blue.png' <?= ($qvalue->answer_type == 'Time') ? 'selected' : ''; ?>> Time</option>
                                                             <option value="no_answer_type" data-rel='assets/image_used/NoAnswer_Blue.png' <?= ($qvalue->answer_type == 'no_answer_type') ? 'selected' : ''; ?>>No Answer Type</option>
                                                             <option value="Checkbox" data-rel='assets/image_used/check-box_blue.svg' <?= ($qvalue->answer_type == 'Checkbox') ? 'selected' : ''; ?>>Checkbox</option>
                                                             <option value="Dropdown" data-rel='assets/image_used/drodown_blue.svg' <?= ($qvalue->answer_type == 'Dropdown') ? 'selected' : ''; ?>>Dropdown</option>
                                                             <option value="Number" data-rel='assets/image_used/number_blue.svg' <?= ($qvalue->answer_type == 'Number') ? 'selected' : ''; ?>>Number</option>
-                                                            <option value="Textbox" data-rel='assets/image_used/texr_blue.svg' <?= ($qvalue->answer_type == 'Textbox') ? 'selected' : ''; ?>>Textbox</option>
                                                             <option value="Scoring" data-rel='assets/image_used/slider_blue.svg' <?= ($qvalue->answer_type == 'Scoring') ? 'selected' : ''; ?>>Scoring</option>
                                                             <option value="Radio" data-rel='assets/image_used/radiobutton_blue.svg' <?= ($qvalue->answer_type == 'Radio') ? 'selected' : ''; ?>>Radio</option>
                                                             <option value="Resource" data-rel='assets/image_used/resources_blue.svg' <?= ($qvalue->answer_type == 'Resource') ? 'selected' : ''; ?>>Resource</option>
@@ -2078,6 +2238,7 @@ if (!$isQuestionCreationAvailable):
                                                             <option value="ExternalApi" data-rel='assets/image_used/api_blue.png' <?= ($qvalue->answer_type == 'ExternalApi') ? 'selected' : ''; ?>>External API</option>
                                                             <option value="Shift" data-rel='assets/image_used/shift_blue.png' <?= ($qvalue->answer_type == 'Shift') ? 'selected' : ''; ?>>Shift</option>
                                                             <option value="DrillDown" data-rel='assets/image_used/drill_down.png' <?= ($qvalue->answer_type == 'DrillDown') ? 'selected' : ''; ?>>DrillDown</option>
+                                                            <option value="scan_to_api" data-rel='assets/image_used/scan-barcode.svg' <?= ($qvalue->answer_type == 'scan_to_api') ? 'selected' : ''; ?>>Scan To Api</option>
                                                         </select>
                                                         <a class="btn btn-secondary" id='popData<?= $qvalue->question_id ?>' onclick="showDataPopUp(<?= $qvalue->question_id ?>)"><i class="fa fa-ellipsis-v" style="color: #ccc; font-size: 22px;"></i></a>
                                                     </div>
@@ -2088,7 +2249,7 @@ if (!$isQuestionCreationAvailable):
                                                 <!-- //@kiran@15042025#universal_tag_id -->
                                                 <div class="col-md-12 mb-3">
                                                     <label>Universal Tag Id</label> 
-                                                    <input type="number" name="universal_tag_id[<?= $qvalue->question_id ?>]" value="<?=$qvalue->universal_tag_id;?>" placeholder="Universal Tag Id" class="form-control"/>
+                                                    <input type="number" name="universal_tag_id[<?= $qvalue->question_id ?>]" value="<?=$qvalue->universal_tag_id;?>" placeholder="Universal Tag Id" class="form-control universal_tag_id"/>
                                                 </div>
                                                 <!-- end -->
                                                 <div class="col-md-12 mb-3">
@@ -2455,11 +2616,44 @@ if (!$isQuestionCreationAvailable):
 
                                     </div>
                                     <div id="userOption">
-                                        <div class="form-group m-form__group row ml-3">
-                                            <label class="form-label">User</label>
+                                        <div class="form-group m-form__group row ml-1 mb-4 row">
+                                                <div class="form-group col-md-4">
+                                                    <label>Designation</label>
+                                                    <select name="user_designation[]" class="form-control user_designation" multiple style="width: 100%;">
+                                                        <?php
+                                                        foreach ($user_designation as $key => $value) 
+                                                        {
+                                                        ?>
+                                                        <option value="<?=$value->user_designation;?>"><?=$value->user_designation;?></option>
+                                                        <?php 
+                                                        } 
+                                                        ?>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group  col-md-4">
+                                                    <label>Department</label>
+                                                    <select name="user_department[]" class="form-control user_department" multiple style="width: 100%;">
+                                                        <?php
+                                                        foreach ($user_department as $key => $value) 
+                                                        {
+                                                        ?>
+                                                        <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                                                        <?php 
+                                                        } 
+                                                        ?>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group col-md-2 d-flex align-items-end">
+                                                    <button type="button" class="btn btn-primary filter_user w-100">Apply Filter</button>
+                                                </div>
+                                                <div class="form-group col-md-12">
+                                                    <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you commit.</span>
+                                                </div>
+                                            </div>
+                                        <div class="form-group m-form__group row ml-4">
                                             <!-- @gunjan@07082024 - Add Select all option for Users -->
-                                            <div class="fm_select_all_user"><input type="checkbox" class="checked_user" data-id="1">&nbsp;
-                                                <span style="position: absolute;margin-left: 16px;">Select All User</span>
+                                            <div class="select_all_user"><input type="checkbox" class="checked_user" data-id="1">&nbsp;
+                                                <span style="position: absolute;">Select All Users</span>
                                             </div>
                                             <!-- @end -->
                                             <select class="form-control m-select2" id="question_user" name="question_user[]" multiple="" style="width: 100%;">
@@ -2472,7 +2666,12 @@ if (!$isQuestionCreationAvailable):
                                                         $selected = "";
                                                     }
                                                 ?>
-                                                    <option value="<?= $uvalue->user_id; ?>" <?= $selected; ?>><?= $uvalue->name; ?></option>
+                                                    <option 
+                                                    value="<?= $uvalue->user_id; ?>" 
+                                                    <?= $selected; ?>
+                                                    data-designation="<?=$uvalue->user_designation?>" 
+                                                    data-department="<?=$uvalue->department?>"
+                                                    ><?= $uvalue->name; ?></option>
                                                 <?php } ?>
                                             </select>
                                         </div>
@@ -2501,8 +2700,80 @@ if (!$isQuestionCreationAvailable):
                                                 <select class="form-control m-select2" name="api_parameters[]" id="api_parameters" style="width: 100%;" multiple="">
                                                 </select>
                                             </div>
+                                            <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                            <div class="col-md-12 mt-3">
+                                                <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                    <input type="checkbox" name="drilldown_exclude_same_option_api[]" value="1">
+                                                    <span class="round-slider"></span>
+                                                </label>
+                                                &nbsp; Exclude Same Option Selection (In Repeat Section)&nbsp;&nbsp;&nbsp;
+                                            </div>
+                                            <!-- //@mitesh@03022026#ApiMultipleSelect -->
+                                            <div class="col-md-12 mt-3">
+                                                <label title="Allow multiple selection in Dropdown">
+                                                    <input type="checkbox" name="allow_multiple_select[]" value="1">
+                                                    <span></span>
+                                                </label>
+                                                &nbsp; Allow Multiple Selection (By allowing this flag, Drilldown will not work)&nbsp;&nbsp;&nbsp;
+                                            </div>
+                                            <!-- //end@mitesh@03022026#ApiMultipleSelect -->
                                         </div>
                                     </div>
+
+                                    <!-- //@kiran@02012026#scantoapi -->
+                                    <div id="scanToApiOption">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Scan To Api Option</h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="m-portlet__body">
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <label class="form-label fw-bold mb-2">Scan View Type</label>
+                                                                    <div class="m-radio-inline mt-2">
+                                                                        <label class="m-radio">
+                                                                            <input type="radio" name="api_view_type[]" value="4" /> Textbox
+                                                                            <span></span>
+                                                                        </label>
+                                                                        <label class="m-radio">
+                                                                            <input type="radio" name="api_view_type[]" value="2" /> Qrcode
+                                                                            <span></span>
+                                                                        </label>
+                                                                        <label class="m-radio">
+                                                                            <input type="radio" name="api_view_type[]" value="3" /> Barcode
+                                                                            <span></span>
+                                                                        </label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group">
+                                                                    <label class="form-label">Scan To Api URL<span id="alert">*</span></label>
+                                                                    <input class="form-control m-input" type="text" placeholder="Enter API URL" name="api_url[]" value="" required="">
+                                                                    <small>Enter a valid GET API endpoint that returns JSON. Scanned values will be sent as a GET parameter named '<b>answer</b>'.</small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="m-portlet__foot m-portlet__foot--fit">
+                                                        <div class="m-form__actions">
+                                                            <div class="row">
+                                                                <div class="col-12">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- end@kiran -->
 
                                     <div id="linkedOption" class="linkedOptionClass">
                                         <div class="row col-md-12">
@@ -2868,6 +3139,16 @@ if (!$isQuestionCreationAvailable):
                                                                 </div>
                                                             <?php } ?>
 
+                                                            <!-- //@kiran@01092025#isrepeatquestion -->
+                                                            <div class="col-md-3">
+                                                                <label class="round-switch">
+                                                                    <input type="checkbox" name="is_repeat_question" value="1">
+                                                                    <span class="round-slider"></span>
+                                                                </label>
+                                                                &nbsp; Is Repeat Question
+                                                            </div>
+                                                            <!-- end -->
+
                                                     </div>
                                                     <div class="form-group m-form__group row externalViewOptions" style="display: none;padding-left: 24px;">
                                                         <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;">
@@ -3189,6 +3470,33 @@ if (!$isQuestionCreationAvailable):
                                                         <input class="form-control m-input" type="text" value="" name="number_value_label">
                                                     </div>
                                                     <!-- end shraddha code --->
+                                                    
+                                                    <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            Answer Remark Label
+                                                        </label>
+                                                        <input class="form-control m-input" type="text" value="" name="answer_remark_label">
+                                                    </div>
+                                                    <!-- end -->
+
+                                                    <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label class="form-label">
+                                                            Answer Remark Label
+                                                        </label>
+                                                        <input class="form-control m-input" type="text" value="" name="answer_remark_label">
+                                                    </div>
+                                                    <!-- @kiran@03072025#feature_answer_remark_label -->
+
+                                                    <!-- //@kiran@01092025#isrepeatquestion -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label class="form-label">
+                                                            Repeat Question Label
+                                                        </label>
+                                                        <input class="form-control m-input" type="text" value="" name="repeat_question_label">
+                                                    </div>
+                                                    <!-- //@kiran@01092025#isrepeatquestion -->
 
                                                 </div>
 
@@ -3309,14 +3617,14 @@ if (!$isQuestionCreationAvailable):
                         <div class="col-md-12 mb-3 pl-0 pr-0" style="display:inline-flex;">
                             <div class="col-md-8 btn-group pr-0">
                                 <select class="form-control m-input " onchange="showDataPopUp(1)" id="answer_type" name="answer_type_edit[1]">
-                                    <option data-rel='assets/image_used/datetime_blue.png' selected value="DateTime">DateTime</option>
+                                    <option data-rel='assets/image_used/texr_blue.svg' value="Textbox" selected>Textbox</option>
+                                    <option data-rel='assets/image_used/datetime_blue.png' value="DateTime">DateTime</option>
                                     <option data-rel='assets/image_used/date_blue.svg' value="Date">Date</option>
                                     <option data-rel='assets/image_used/datetime_blue.png' value="Time">Time</option>
                                     <option data-rel='assets/image_used/NoAnswer_Blue.png' value="no_answer_type">No Answer Type</option>
                                     <option data-rel='assets/image_used/check-box_blue.svg' value="Checkbox">Checkbox</option>
                                     <option data-rel='assets/image_used/drodown_blue.svg' value="Dropdown">Dropdown</option>
                                     <option data-rel='assets/image_used/number_blue.svg' value="Number">Number</option>
-                                    <option data-rel='assets/image_used/texr_blue.svg' value="Textbox">Textbox</option>
                                     <option data-rel='assets/image_used/slider_blue.svg' value="Scoring">Scoring</option>
                                     <option data-rel='assets/image_used/radiobutton_blue.svg' value="Radio">Radio</option>
                                     <option data-rel='assets/image_used/resources_blue.svg' value="Resource">Resource</option>
@@ -3338,6 +3646,7 @@ if (!$isQuestionCreationAvailable):
                                     <option data-rel='assets/image_used/api_blue.png' value="ExternalApi">External API</option>
                                     <option data-rel='assets/image_used/shift_blue.png' value="Shift">Shift</option>
                                     <option data-rel='assets/image_used/drill_down.png' value="DrillDown">Drilldown</option>
+                                    <option data-rel="assets/image_used/scan-barcode.svg" value="scan_to_api">Scan To Api</option>
                                 </select>
                                 <a class="btn btn-secondary popData" onclick="showDataPopUp(1)"><i class="fa fa-ellipsis-v" style="color: #ccc; font-size: 22px;"></i></a>
                             </div>
@@ -3347,7 +3656,7 @@ if (!$isQuestionCreationAvailable):
                         <!-- //@kiran@15042025#universal_tag_id -->
                         <div class="col-md-12 mb-3">
                             <label>Universal Tag Id</label> 
-                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control"/>
+                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control universal_tag_id"/>
                         </div>
                         <!-- end -->
                         <div class="col-md-12">
@@ -3565,6 +3874,16 @@ if (!$isQuestionCreationAvailable):
 
                                                             <?php endif; ?>
 
+                                                            <!-- //@kiran@01092025#isrepeatquestion -->
+                                                            <div class="col-md-3">
+                                                                <label class="round-switch">
+                                                                    <input type="checkbox" name="is_repeat_question" value="1">
+                                                                    <span class="round-slider"></span>
+                                                                </label>
+                                                                &nbsp; Is Repeat Question
+                                                            </div>
+                                                            <!-- end -->
+
                                                     </div>
                                                     <div class="form-group m-form__group row externalViewOptions" style="display: none;padding-left: 24px;">
                                                         <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;">
@@ -3757,6 +4076,15 @@ if (!$isQuestionCreationAvailable):
                                                         <input class="form-control m-input" type="text" value="" name="number_value_label">
                                                     </div>
                                                     <!-- end shraddha code --->
+                                                    
+                                                    <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            Answer Remark Label
+                                                        </label>
+                                                        <input class="form-control m-input" type="text" value="" name="answer_remark_label">
+                                                    </div>
+                                                    <!-- end -->
 
                                                 </div>
 
@@ -3875,14 +4203,14 @@ if (!$isQuestionCreationAvailable):
                         <div class="col-md-12 mb-3 pl-0 pr-0" style="display:inline-flex;">
                             <div class="col-md-8 btn-group pr-0">
                                 <select class="form-control m-input " onchange="showDataPopUp(1)" id="answer_type" name="answer_type_edit[1]">
-                                    <option data-rel='assets/image_used/datetime_blue.png' selected value="DateTime">DateTime</option>
+                                    <option data-rel='assets/image_used/texr_blue.svg' value="Textbox" selected>Textbox</option>
+                                    <option data-rel='assets/image_used/datetime_blue.png' value="DateTime">DateTime</option>
                                     <option data-rel='assets/image_used/date_blue.svg' value="Date">Date</option>
                                     <option data-rel='assets/image_used/datetime_blue.png' value="Time">Time</option>
                                     <option data-rel='assets/image_used/NoAnswer_Blue.png' value="no_answer_type">No Answer Type</option>
                                     <option data-rel='assets/image_used/check-box_blue.svg' value="Checkbox">Checkbox</option>
                                     <option data-rel='assets/image_used/drodown_blue.svg' value="Dropdown">Dropdown</option>
                                     <option data-rel='assets/image_used/number_blue.svg' value="Number">Number</option>
-                                    <option data-rel='assets/image_used/texr_blue.svg' value="Textbox">Textbox</option>
                                     <option data-rel='assets/image_used/slider_blue.svg' value="Scoring">Scoring</option>
                                     <option data-rel='assets/image_used/radiobutton_blue.svg' value="Radio">Radio</option>
                                     <option data-rel='assets/image_used/resources_blue.svg' value="Resource">Resource</option>
@@ -3904,6 +4232,7 @@ if (!$isQuestionCreationAvailable):
                                     <option data-rel='assets/image_used/api_blue.png' value="ExternalApi">External API</option>
                                     <option data-rel='assets/image_used/shift_blue.png' value="Shift">Shift</option>
                                     <option data-rel='assets/image_used/drill_down.png' value="DrillDown">DrillDown</option>
+                                    <option data-rel="assets/image_used/scan-barcode.svg" value="scan_to_api">Scan To Api</option>
                                 </select>
                                 <a class="btn btn-secondary popData" onclick="showDataPopUp(1)"><i class="fa fa-ellipsis-v" style="color: #ccc; font-size: 22px;"></i></a>
                             </div>
@@ -3913,7 +4242,7 @@ if (!$isQuestionCreationAvailable):
                         <!-- //@kiran@15042025#universal_tag_id -->
                         <div class="col-md-12 mb-3">
                             <label>Universal Tag Id</label> 
-                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control"/>
+                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control universal_tag_id"/>
                         </div>
                         <!-- end -->
                         <div class="col-md-12">
@@ -4171,8 +4500,7 @@ if (!$isQuestionCreationAvailable):
     }
 
     //vipin
-    function showDataPopUp(question_id) {
-
+    function showDataPopUp(question_id,isanswertypedrp=null) {
         var sec_ques = '_' + question_id;
         var inputType = $('#answer_type' + sec_ques).val();
 
@@ -4292,6 +4620,15 @@ if (!$isQuestionCreationAvailable):
                 $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('#question_user').select2({
                     placeholder: 'Select User'
                 });
+                $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('.user_designation').select2({
+                    placeholder: 'Select Designation'
+                });
+                $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('.user_department').select2({
+                    placeholder: 'Select Department'
+                });
+
+                $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('.filter_user').attr("id","filter_user_"+eleID).attr("data-id",eleID).attr('edit-data',true);
+
             }
 
             if (inputType == 'Api') {
@@ -4453,7 +4790,14 @@ if (!$isQuestionCreationAvailable):
                 // html.find('[name="text_setting[]"]').attr('name', 'text_setting[' + id_split[1] + ']');
                 $('#textbox_model_view').html('');
                 $('.textbox_model_view').html($('#QuestionOptions #TextboxOption').clone());
-                $('#textboxSettingModel').modal('toggle');
+                
+                //$('#textboxSettingModel').modal('toggle');
+                //@kiran@09122025 - Hide textbox setting modal on the basis while select answer type
+                if (isanswertypedrp == null) {
+                    $('#textboxSettingModel').modal('toggle');
+                }
+                //end@kiran
+                
                 $('.textbox_model_view').find('[name="type_settings_value[]"]').attr('name', 'type_settings_value[' + id_split[1] + ']');
                 $('.textbox_model_view').attr('data-rel', id_split[1]);
                 $('.textbox_model_view').find('[name="text_setting[]"]').attr('name', 'text_setting[' + id_split[1] + ']');
@@ -4531,16 +4875,24 @@ if (!$isQuestionCreationAvailable):
                 html = $('#QuestionOptions #userOption').clone();
                 html.find('[name="question_user[]"]').attr('name', 'question_user[' + id_split[1] + '][]');
                 html.find('[name="qr_linked_checksheet_id[]"]').attr('name', 'qr_linked_checksheet_id[' + id_split[1] + ']');
-
             }
 
             if (inputType == 'Api') {
                 var html = $('#QuestionOptions #apiOption').clone();
                 html.find('[name="api_url[]"]').attr('name', 'api_url[' + id_split[1] + ']');
+                html.find('[name="drilldown_exclude_same_option_api[]"]').attr('name', 'drilldown_exclude_same_option_api[' + id_split[1] + ']'); //@mitesh@23072025#DrillDownExcludeRepeatSelection
                 html.find('[name="api_param_name[]"]').attr('name', 'api_param_name[' + id_split[1] + ']');
                 html.find('[name="api_parameters[]"]').attr('name', 'api_parameters[' + id_split[1] + '][]');
                 html.find('[name="api_view_type[]"]').attr('name', 'api_view_type[' + id_split[1] + ']');
             }
+
+            //@kiran@02012026#scantoapi
+            if (inputType == 'scan_to_api') {
+                var html = $('#QuestionOptions #scanToApiOption').clone();
+                html.find('[name="api_url[]"]').attr('name', 'api_url[' + id_split[1] + ']');
+                html.find('[name="api_view_type[]"]').attr('name', 'api_view_type[' + id_split[1] + ']');
+            }
+            //end@kiran
 
             if (inputType == 'QrBarCode') {
                 // var html = '';    
@@ -4590,7 +4942,15 @@ if (!$isQuestionCreationAvailable):
 
             if (html != '') {
                 $('#' + eleID + ' .hiddenTypes1 .modalBodyContent').html(html);
-                $('#' + eleID + ' .modal').show();
+                
+                //$('#' + eleID + ' .modal').show(); //@kiran@22122025 - Line commented : Hide Setting popup for number answer type on selection
+                //@kiran@22122025 - Line added : Hide Setting popup for number answer type on selection
+                if(isanswertypedrp && inputType == 'Number'){
+                    $('#' + eleID + ' .modal').hide();
+                }else{
+                    $('#' + eleID + ' .modal').show();
+                }
+                //end@kiran@22122025
                 if (inputType == 'Resource') {
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#question_resources').select2({
                         placeholder: 'Select Resource'
@@ -4612,6 +4972,22 @@ if (!$isQuestionCreationAvailable):
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#question_user').select2({
                         placeholder: 'Select User'
                     });
+
+                    //start@mitesh@26082025#FlowyUserNodeFilter
+                    let eleId = 'innerElements_' + id_split[1];
+
+                    $('#' + eleID).find('.modalBodyContent').find('.user_designation').select2({
+                        placeholder: 'Select Designation'
+                    });
+
+                    $('#' + eleID).find('.modalBodyContent').find('.user_department').select2({
+                        placeholder: 'Select Department'
+                    });
+
+                    $('#' + eleID).find('.modalBodyContent').find('.filter_user').attr("id","filter_user_"+eleID).attr("data-id",eleID).attr('edit-data',false);
+
+                    userFilterFn();
+                    //end@mitesh@26082025#FlowyUserNodeFilter
                 }
                 if (inputType == 'Api') {
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#api_param_name').select2({
@@ -4667,10 +5043,7 @@ if (!$isQuestionCreationAvailable):
                 }
             }
         }
-
     }
-
-
     //end
 
     function updateTypeSetting(question_id) {
@@ -4824,11 +5197,15 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.universal_tag_id').attr('name', 'universal_tag_id[' + newEle + ']');//@kiran@15042025#universal_tag_id
         answerTypes.find('#answer_type').attr({
             name: 'answer_type_edit[' + newEle + ']',
-            onchange: 'showDataPopUp(' + newEle + ')',
+            onchange: 'showDataPopUp(' + newEle + ',1)',
             id: 'answer_type_' + newEle
         });
-        answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');
-        answerTypes.find('[value="DateTime"]').prop('checked', true);
+        answerTypes.find('.popData').attr('onclick', 'showDataPopUp(' + newEle + ')');//@kiran@22122025 - Line commmented : Hide Setting popup for number answer type on selection
+        //@kiran@22122025 - Line added : Hide Setting popup for number answer type on selection
+        answerTypes.find('#popData').attr('id','popData'+newEle);
+        answerTypes.find('#popData'+newEle).attr('onclick', 'showDataPopUp(' + newEle + ')');
+        //end@kiran
+        answerTypes.find('[value="Textbox"]').prop('checked', true);
 
 
         lastDiv.after(answerTypes);
@@ -4899,6 +5276,10 @@ if (!$isQuestionCreationAvailable):
 
         answerTypes.find('.questionInformationPopup').find('input[name="question_nc"]').attr('name', 'question_nc[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label"]').attr('name', 'number_value_label[' + newEle + ']'); //@shraddha
+        answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label"]').attr('name', 'answer_remark_label[' + newEle + ']'); //@kiran@03072025#feature_answer_remark_label
+
+        answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label"]').attr('name', 'repeat_question_label[' + newEle + ']'); //@kiran@01092025#isrepeatquestio
+
         answerTypes.find('.questionInformationPopup').find('input[name="question_image"]').attr({
             name: 'question_image[' + newEle + ']',
             onchange: 'readImageUpload1(this,' + newEle + ')',
@@ -4951,6 +5332,10 @@ if (!$isQuestionCreationAvailable):
 
         answerTypes.find('.questionInformationPopup').find('input[name="question_nc[' + newEle + ']"]').val('NC');
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label[' + newEle + ']"]').val(''); //@shraddha
+
+        answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label[' + newEle + ']"]').val('');//@kiran@03072025#feature_answer_remark_label
+
+        answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label[' + newEle + ']"]').val('');//@kiran@01092025#isrepeatquestion
 
         answerTypes.find('.questionInformationPopup').find('select[name="esg_report_flag"]').attr('name', 'esg_report_flag[' + newEle + ']');
 
@@ -5018,6 +5403,10 @@ if (!$isQuestionCreationAvailable):
 
         //@kiran@16042025- Date Auto select based on flag
         answerTypes.find('.questionInformationPopup').find('input[name="is_defaultdate_selected"]').attr('name', 'is_defaultdate_selected[' + newEle + ']');
+        //end
+
+        //@kiran@01092025#isrepeatquestion
+        answerTypes.find('.questionInformationPopup').find('input[name="is_repeat_question"]').attr('name', 'is_repeat_question[' + newEle + ']');
         //end
 
     });
@@ -5278,6 +5667,27 @@ if (!$isQuestionCreationAvailable):
             var idValue = elementID.replace(questionId, newID);
             $(this).attr("href", idValue);
         });
+
+        //@mitesh@06112025#WhileCloneQuestion-ForAttachmentModal-PlusMinusButton
+        clonedQuestion.find('[data-question="' + questionId + '"]').each(function() {
+            $(this).attr("data-question", newID);
+        });
+        clonedQuestion.find('[data-key="' + questionId + '"]').each(function() {
+            $(this).attr("data-key", newID);
+        });
+        clonedQuestion.find('.btn-minus-'+questionId).each(function() {
+            $(this).removeClass('btn-minus-'+questionId);
+            $(this).addClass('btn-minus-'+newID);
+        });
+        clonedQuestion.find('.btn-plus-'+questionId).each(function() {
+            $(this).removeClass('btn-plus-'+questionId);
+            $(this).addClass('btn-plus-'+newID);
+        });
+        clonedQuestion.find('.is_multiimage_mandatory_required_hidden-'+questionId).each(function() {
+            $(this).removeClass('is_multiimage_mandatory_required_hidden-'+questionId);
+            $(this).addClass('is_multiimage_mandatory_required_hidden-'+newID);
+        });
+        //end@mitesh@06112025#WhileCloneQuestion-ForAttachmentModal-PlusMinusButton
 
         clonedQuestion.find('.cloneQuestion').hide();
         clonedQuestion.find('.add_dropdown_question').hide();
@@ -5694,6 +6104,14 @@ if (!$isQuestionCreationAvailable):
             $("#" + eleID + " #apiOption").css("display", "none");
         }
 
+        //@kiran@02012026#scantoapi
+        if (answer_type == 'scan_to_api') {
+            $("#" + eleID + " #scanToApiOption").css("display", "flex");
+        } else {
+            $("#" + eleID + " #scanToApiOption").css("display", "none");
+        }
+        //end@kiran
+
         if (answer_type == 'Linked') {
             $("#" + eleID + " #linkedOption").css("display", "flex");
         } else {
@@ -5746,6 +6164,10 @@ if (!$isQuestionCreationAvailable):
                 success: function(response) {
                     var selectbox_param = $(thiselement).parent().parent().find("#api_parameters");
                     var selectbox_params = $(thiselement).parent().parent().find("#api_param_name");
+
+                    //@kiran@24092025 -  Clear existing options before appending new ones
+                    selectbox_param.empty();
+                    selectbox_params.empty();
 
                     if(response && response.trim() !== "")
                     {
@@ -6121,6 +6543,34 @@ if (!$isQuestionCreationAvailable):
         $('input[name="existing_question_pdf[' + question_id + ']"]').val('');
         $("#removePDFIcon" + question_id).css("display", "none");
 
+    }
+
+    //@mitesh@28012026#question_excel
+    function removeExcel(fileName, question_id) {
+        let isdelete_c = confirm('Are you sure to remove this excel?');
+        if (!isdelete_c) {
+            return false;
+        }
+        $('#questionInfoExcel' + question_id).val('');
+        if (fileName != null && fileName != '') {
+
+            $.ajax({
+                type: 'post',
+                url: site_url + "admin/form_via_form/FormViaFormMainQuestionController/removeQuestionInfoExcel",
+                data: {
+                    question_id: question_id,
+                    fileName: fileName
+                },
+                success: function(data) {
+                    $('input[name="existing_question_excel[' + question_id + ']"]').val('');
+                    $("#removeExcelIcon" + question_id).css("display", "none");
+                    $("#viewExcelIcon" + question_id).css("display", "none");
+                }
+            });
+        }
+        // $('input[name="existing_question_excel[' + question_id + ']"]').val('');
+        // $("#removeExcelIcon" + question_id).css("display", "none");
+        // $("#viewExcelIcon" + question_id).css("display", "none");
     }
 
     function removePDF19062024(fileName, question_id) {
@@ -6507,9 +6957,60 @@ if (!$isQuestionCreationAvailable):
             var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
 
             // Select or deselect all options in the dropdown
-            dropdown.find('option').prop('selected', $(this).prop('checked'));
+            dropdown.find('option').not(':disabled').prop('selected', $(this).prop('checked'));
 
             // Trigger change event to update the UI
             dropdown.trigger('change');
         });
+
+    $(function(){
+        //@mitesh@26082025#FlowyUserNodeFilter
+        userFilterFn();
+    });
+
+    //@mitesh@26082025#FlowyUserNodeFilter
+    function userFilterFn()
+    {
+        $(".filter_user").click(function() {
+            var dataId = $(this).attr("data-id");
+            var isEditData = $(this).attr("edit-data");
+            var selector = '.hiddenTypes1 .modalBodyContent';
+            if(isEditData == 'false')
+            {
+                selector = '.modalBodyContent';
+            }
+            // alert(selector);
+            var $selectedUserId = $('#' + dataId).find(selector).find('#question_user');
+            var selectedDepartments = $('#' + dataId).find(selector).find('.user_department').val();
+            var selectedDesignations = $('#' + dataId).find(selector).find('.user_designation').val();
+
+            var validSelected = [];
+
+            // Show all options by default
+            $selectedUserId.find('option').each(function() {
+                var $option = $(this);
+                var department = $option.data('department');
+                var designation = $option.data('designation');
+
+                // Check if any department/designation is selected
+                var shouldShow = 
+                    (selectedDepartments.length === 0 || selectedDepartments.includes(department)) && 
+                    (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
+                
+                if (shouldShow && $option.is(':selected')) {
+                    validSelected.push($option.val()); // keep it selected
+                }
+
+                $option.toggle(shouldShow).prop('disabled', !shouldShow);
+            });
+
+            $selectedUserId.val(validSelected);
+            $(".checked_user").prop("checked",false);
+
+            // Reinitialize Select2 after updating options
+            $selectedUserId.select2('destroy').select2({
+                placeholder: "Select User"
+            });
+        });
+    }
 </script>

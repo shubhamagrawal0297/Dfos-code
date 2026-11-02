@@ -1,0 +1,443 @@
+/** Sidebar New design css changes by @kiran@12082025#sidebardesign */
+.m-brand .m-brand__tools {
+    display: table-cell !important;
+    text-align: right;
+}
+.m-brand__tools--minimized{
+    text-align: center !important;
+    width: 100% !important;
+}
+.m-aside-left{
+    width: 200px;
+}
+.m-aside-menu .m-menu__nav .m-menu__item{
+    padding: 5px 15px 5px 15px;
+}
+.m-menu__item:not(.fvfreport_subm) > .m-menu__item--active {
+    background: #5670f1 !important;
+    border-radius: 5px !important;
+}
+.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item:not(.m-menu__item--parent):not(.m-menu__item--open):not(.m-menu__item--expanded):not(.m-menu__item--active):hover{
+    background: none;
+}
+.m-aside-menu .m-menu__nav .m-menu__item:not(.fvfreport_subm) > .m-menu__heading:hover,
+.m-aside-menu .m-menu__nav .m-menu__item:not(.fvfreport_subm) > .m-menu__link:hover {
+    background: #5670f1;
+    border-radius: 5px !important;
+}
+/* Logo design */
+.m-brand{
+    width: 200px;
+    padding: 0px 15px; /**Left side spacing**/
+}
+.m-stack.m-stack--general.m-stack--ver > .m-stack__item.m-stack__item--center{
+    text-align: center;
+    width: 71%;
+}
+.m-brand__logo > a > img{
+    width: 120px !important;
+    height: 40px !important;
+    margin-left: 0px;
+}
+/* end logo*/
+.badge1{
+    top: auto !important;
+    /* allow 99+ / multi-digit counts to expand as a pill */
+    width: auto !important;
+    min-width: 22px;
+    border-radius: 999px !important;
+    padding: 0 6px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+/* TTM badge: flow with label (no absolute offset) */
+.fvftasktome-menu .notification-badge {
+    position: static !important;
+    order: 3;
+    margin-left: 8px !important;
+    align-self: center;
+}
+
+.fvftasktome-menu .badge1 {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+}
+
+.fvftasktome-menu > .m-menu__link {
+    align-items: center !important;
+}
+
+.fvftasktome-menu > .m-menu__link > .m-menu__link-text {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    line-height: 22px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    vertical-align: middle !important;
+}
+
+@media (min-width: 993px) {
+    .fvftasktome-menu > .m-menu__link > .m-menu__link-text {
+        margin-top: 0 !important;
+    }
+}
+@media (min-width: 993px) {
+    .m-aside-menu .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__link-title,
+    .m-aside-menu .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__link-text {
+        margin-top: 0.25rem;
+        margin-left: 0.75rem; /**Left side spacing**/
+        text-align: left;
+    }
+    li.m-menu__item:not(.fvfreport_subm) > a {
+        display: flex !important;
+    }
+    .m-aside-left--fixed .m-body{
+        padding-left: 200px;
+    }
+    .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__submenu{
+        margin-left: 185px !important;
+    }
+    .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__submenu--minimized{
+        margin-left: 60px !important;
+    }
+    .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link{
+        padding: 15px 10px 15px 9px;
+    }
+}
+.m-menu__link-text {
+    display: inline-block;
+    max-width: 20ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+.m-menu__link-icon-img{
+    width: 30px; height: 30px;
+}
+/* @Nilesh@17072026 - active class is on <a>, not <li> (footer.php); keep filter as CSS fallback */
+.m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link:hover > img.m-menu__link-icon-img,
+.m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link.m-menu__item--active > img.m-menu__link-icon-img,
+.m-aside-menu .m-menu__nav > .m-menu__item.m-menu__item--active > .m-menu__link > img.m-menu__link-icon-img,
+.m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link:hover > img.m-menu__link-icon,
+.m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link.m-menu__item--active > img.m-menu__link-icon,
+.m-aside-menu .m-menu__nav > .m-menu__item.m-menu__item--active > .m-menu__link > img.m-menu__link-icon {
+    filter: brightness(0) invert(1) !important;
+    -webkit-filter: brightness(0) invert(1) !important;
+    opacity: 1 !important;
+}
+/**End**/
+
+/* Issue resolved not showing submenus of lastmenu */
+#m_ver_menu {
+    padding-bottom: 40px; /* Small buffer for last submenu */
+}
+
+/* @Nilesh@22072026 - Sidebar support CTA card */
+.sidebar-support-section {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    padding: 0 12px;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/*
+ * Desktop: pin support at bottom; menu scrolls ONLY when content overflows.
+ * On submenu hover/open, overflow visible so Settings flyout is not clipped.
+ */
+@media (min-width: 993px) {
+    #m_aside_left:has(.sidebar-support-section) {
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        padding-bottom: 12px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important; /* scrollbar only when needed */
+    }
+    /* Flyout dropdowns (Settings etc.) must escape the scroll clip */
+    #m_aside_left:has(.sidebar-support-section):has(.m-menu__item--hover > .m-menu__submenu),
+    #m_aside_left:has(.sidebar-support-section):has(.m-menu__item--open > .m-menu__submenu) {
+        overflow: visible !important;
+    }
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu:has(.m-menu__item--hover > .m-menu__submenu),
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu:has(.m-menu__item--open > .m-menu__submenu) {
+        overflow: visible !important;
+    }
+    #m_aside_left:has(.sidebar-support-section) .m-menu__item--hover > .m-menu__submenu,
+    #m_aside_left:has(.sidebar-support-section) .m-menu__item--open > .m-menu__submenu {
+        z-index: 1100 !important;
+    }
+    #m_aside_left:has(.sidebar-support-section) .sidebar-support-section {
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        flex: 0 0 auto !important;
+        margin: 0 !important;
+        padding: 8px 12px 12px !important;
+        z-index: 6;
+        background: inherit;
+    }
+    /* Metronic mCustomScrollbar: hide rail until menu hover (only when present) */
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu .mCSB_scrollTools {
+        opacity: 0 !important;
+        transition: opacity 0.15s ease;
+    }
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu:hover .mCSB_scrollTools,
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu .mCSB_scrollTools:hover,
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu .mCSB_scrollTools .mCSB_dragger:active {
+        opacity: 1 !important;
+    }
+}
+.sidebar-support-card {
+    pointer-events: auto;
+    box-sizing: border-box;
+    width: 100%;
+    height: 108px;
+    min-height: 108px;
+    max-height: 108px;
+    background: #F3F6FF;
+    border: 1px solid #E2E8F8;
+    border-radius: 14px;
+    padding: 12px 10px 10px;
+    box-shadow: none;
+    overflow: hidden;
+}
+.sidebar-support-card__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+.sidebar-support-card__icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+.sidebar-support-card__text {
+    min-width: 0;
+}
+.sidebar-support-card__title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #2B2F32;
+    line-height: 1.2;
+}
+.sidebar-support-card__desc {
+    font-size: 10px;
+    font-weight: 400;
+    color: #8A8F98;
+    line-height: 1.3;
+    margin-top: 2px;
+}
+.sidebar-support-card__btn,
+.sidebar-support-card__btn:hover,
+.sidebar-support-card__btn:focus,
+.sidebar-support-card__btn:active,
+.sidebar-support-card__btn:visited,
+.sidebar-support-card__btn:focus-visible,
+.sidebar-support-card a.btn.sidebar-support-card__btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+    margin: 0 !important;
+    text-align: center;
+    min-width: 0;
+    /* @Nilesh@22072026 - fixed size transparent button (no click height shift) */
+    background-color: transparent !important;
+    background-image: none !important;
+    border: 1px solid #5670F1 !important;
+    border-width: 1px !important;
+    color: #5670F1 !important;
+    border-radius: 8px !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    padding: 0 10px !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    outline-offset: 0 !important;
+    transform: none !important;
+    transition: background-color 0.15s ease !important;
+}
+.sidebar-support-card__btn:hover,
+.sidebar-support-card__btn:focus,
+.sidebar-support-card__btn:active,
+.sidebar-support-card__btn:focus-visible {
+    background-color: rgba(86, 112, 241, 0.08) !important;
+}
+/* Hide full card when sidebar is minimized; keep layout clean */
+.m-aside-left--minimize .sidebar-support-section,
+.m-brand--minimize .sidebar-support-section {
+    display: none;
+}
+@media only screen and (max-device-width: 992px) {
+    /* @Nilesh@22072026 - mobile: menu scrolls, support stays at bottom of aside */
+    #m_aside_left:has(.sidebar-support-section) {
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        padding-bottom: 12px !important;
+    }
+    .sidebar-support-section {
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        flex: 0 0 auto !important;
+        margin: 0 !important;
+        padding: 8px 12px 12px !important;
+        z-index: 6;
+        background: inherit;
+    }
+    .m-menu__subnav {
+        min-height: 0 !important;
+        height: auto !important;
+    }
+    /* @Nilesh@22072026 - iPad/tablet: only one sidebar toggle (hide duplicate menu bar) */
+    #m_aside_header_menu_mobile_toggle,
+    #m_aside_header_topbar_mobile_toggle,
+    #m_aside_left_minimize_toggle {
+        display: none !important;
+    }
+}
+/* end@Nilesh */
+.m-menu__submenu.m-menu__submenu--up {
+    bottom: 100%;
+    top: auto !important;
+    margin-bottom: 10px; /* Small gap between menu and submenu */
+}
+/* end */
+
+.modal-content, .modal-content-preview{
+    margin-left: 18% !important;
+    margin-top: 10% !important;
+}
+
+/* @kiran@08092025 - Responsive design header & sidebar */
+@media only screen and (max-device-width: 768px){
+    li.m-menu__item:not(.fvfreport_subm) > a {
+        display: flex !important;
+    }
+    .m-aside-menu .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__link-title,
+    .m-aside-menu .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__link-text {
+        margin-top: 0.25rem;
+        margin-left: 0.75rem; /**Left side spacing**/
+        text-align: left;
+    }
+    .m-aside-menu .m-menu__nav .m-menu__item > .m-menu__heading .m-menu__ver-arrow, .m-aside-menu .m-menu__nav .m-menu__item > .m-menu__link .m-menu__ver-arrow{
+        line-height: 3;
+    }
+    .m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item.m-menu__item--open{
+        background: none;
+    }
+    .m-menu__subnav{
+        display: flex !important;
+        flex-direction: column;
+    }
+    #m_aside_header_topbar_mobile_toggle,
+    #m_aside_header_menu_mobile_toggle{
+        display: none !important;
+    }
+    .raise_ticket{
+        top:0px !important;
+        width:36px !important;
+        height:36px !important;
+        max-width:36px !important;
+        max-height:36px !important;
+    }
+    .new-ui-switch-cls{
+        display: none !important;
+    }
+    .m-menu__subnav{
+        height: auto !important;
+        overflow-y: auto !important;
+        width: 240px !important;
+        padding-right:0px !important;
+        margin-left: 20px !important;
+    }
+    .fvfreport_subm{
+        width:100% !important;
+    }
+    .m-menu__subnav > .m-menu__item > .m-menu__link > .m-menu__link-text{
+        white-space : normal !important;
+    }
+    .m-dropdown.m-dropdown--mobile-full-width.m-dropdown--align-center > .m-dropdown__wrapper,
+    .m-dropdown.m-dropdown--mobile-full-width > .m-dropdown__wrapper{
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        -webkit-transform: translateX(-50%) !important;
+        width: calc(100vw - 32px) !important;
+        max-width: 330px !important;
+        margin: 0 !important;
+    }
+    #m_aside_header_menu_mobile_toggle{
+        display: none !important;
+    }
+    .modal-content, .modal-content-preview{
+        margin-left: 0% !important;
+    }
+}
+/* end */
+
+/* @Nilesh@07052026##border issue when dashboard page loadding */
+    .m-page,
+    .m-header,
+    .m-header .m-container,
+    .m-header .m-stack,
+    .m-header .m-stack__item,
+    .m-brand,
+    #m_header_nav,
+    #m_header_menu,
+    #m_header_topbar,
+    .m-body,
+    .m-wrapper,
+    #m_aside_left,
+    .m-aside-left,
+    .m-aside-menu,
+    .m-aside-menu .m-menu__nav,
+    .m-aside-menu .m-menu__link {
+        border: 0 !important;
+        box-shadow: none;
+    }
+
+    /* .m-aside-menu .m-menu__item, */
+
+    #pageHeader a:focus,
+    #pageHeader button:focus,
+    #m_aside_left a:focus,
+    #m_aside_left button:focus {
+        outline: none !important;
+        box-shadow: none !important;
+    }
+/* @Nilesh@end */

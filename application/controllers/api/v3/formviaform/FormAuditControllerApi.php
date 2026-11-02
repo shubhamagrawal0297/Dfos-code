@@ -57,6 +57,7 @@ class FormAuditControllerApi extends REST_Controller
             $data = array();
 
             $infraLabel = $this->Form_audit_model->getInfraLabels($decodedToken->company_id, "resource");
+            $scoreSummaries = $this->Form_audit_model->getAuditListScoreSummaries($audits);
 
             foreach ($audits as $audit) {
 
@@ -69,18 +70,8 @@ class FormAuditControllerApi extends REST_Controller
 
                 $audit->auditQRcode = $this->Form_audit_model->getAuditQRcode($audit->fvf_main_audit_id);
 
-                //@kiran@15-6-23 Scoring display issue
-                $audit->actual_max_score = "";
-                if ($audit->is_total_score == 1): //Total score enabled
-                    $audit->actual_max_score = 'NA';
-                    $argscore = array("form_id" => $audit->fvf_main_form_id, "audit_id" => $audit->fvf_main_audit_id);
-                    $scoring_max_range = $this->FormViaFormMainModel->getFormMaxScore($argscore);
-                    $actual_score = $this->FormViaFormMainModel->getAuditActualScore($argscore);
-                    if ($actual_score !== false && $scoring_max_range > 0):
-                        $actual_score = $actual_score !== '' ? $actual_score : 0;
-                        $audit->actual_max_score = $actual_score . '/' . $scoring_max_range;
-                    endif;
-                endif;
+                //@kiran@15-6-23 Scoring display issue //@kiran@11062026#activitylistingscore - Use same logic as activity detail obtained score
+                $this->applyActivityListScore($audit, $scoreSummaries);
                 //End scoring
 
                 //Get questions Answers 
@@ -202,6 +193,7 @@ class FormAuditControllerApi extends REST_Controller
             $activity_type = $this->input->post("activity_type");
             $is_totalaudit = $this->input->post("is_totalaudit");
             $filter_json = $this->input->post("filter_json"); //@kiran@28032024#activityadvancedfilter
+            $general_search = $this->input->post("general_search");
 
             $param_req = ['module_id', 'user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, "POST");
@@ -219,7 +211,7 @@ class FormAuditControllerApi extends REST_Controller
             endif;
 
             $pagelimit = 10;
-            $arg = (object) array("user_id" => $user_id, "module_id" => $module_id, "company_id" => $decodedToken->company_id, "user_role" => $decodedToken->user_role, "filter_search" => $filter_search, "offset" => $offset, "pagelimit" => $pagelimit, "activity_type" => $activity_type, "filter_json" => $filter_json, "user_admin_modules" => $decodedToken->user_admin_modules, "api_version" => $decodedToken->api_version);
+            $arg = (object) array("user_id" => $user_id, "module_id" => $module_id, "company_id" => $decodedToken->company_id, "user_role" => $decodedToken->user_role, "filter_search" => $filter_search, "offset" => $offset, "pagelimit" => $pagelimit, "activity_type" => $activity_type, "filter_json" => $filter_json, "general_search" => $general_search ? trim($general_search) : '', "user_admin_modules" => $decodedToken->user_admin_modules, "api_version" => $decodedToken->api_version, "platform_type" => isset($decodedToken->platform_type) ? $decodedToken->platform_type : getHeaderDataByName("platform_type")); //@mitesh@28092026#webDraftListApiVersion
             $audits = $this->Form_audit_model->auditsListApi($arg);
             if (!$audits):
                 $response = [
@@ -233,6 +225,7 @@ class FormAuditControllerApi extends REST_Controller
             $data = array();
 
             $infraLabel = $this->Form_audit_model->getInfraLabels($decodedToken->company_id, "resource");
+            $scoreSummaries = $this->Form_audit_model->getAuditListScoreSummaries($audits);
 
             foreach ($audits as $audit) {
 
@@ -256,18 +249,8 @@ class FormAuditControllerApi extends REST_Controller
 
                 $audit->auditQRcode = $this->Form_audit_model->getAuditQRcode($audit->fvf_main_audit_id);
 
-                //@kiran@15-6-23 Scoring display issue
-                $audit->actual_max_score = "";
-                if ($audit->is_total_score == 1): //Total score enabled
-                    $audit->actual_max_score = 'NA';
-                    $argscore = array("form_id" => $audit->fvf_main_form_id, "audit_id" => $audit->fvf_main_audit_id);
-                    $scoring_max_range = $this->FormViaFormMainModel->getFormMaxScore($argscore);
-                    $actual_score = $this->FormViaFormMainModel->getAuditActualScore($argscore);
-                    if ($actual_score !== false && $scoring_max_range > 0):
-                        $actual_score = $actual_score !== '' ? $actual_score : 0;
-                        $audit->actual_max_score = $actual_score . '/' . $scoring_max_range;
-                    endif;
-                endif;
+                //@kiran@15-6-23 Scoring display issue //@kiran@11062026#activitylistingscore - Use same logic as activity detail obtained score
+                $this->applyActivityListScore($audit, $scoreSummaries);
                 //End scoring
 
                 //Get questions Answers 
@@ -282,7 +265,20 @@ class FormAuditControllerApi extends REST_Controller
                 //End
 
                 //@kiran@03012024-Activity main-answer
-                $argans = (object) array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_form_main_question" => $audit->fvf_form_main_question, "sku_id" => $audit->sku_id, "resource_id" => $audit->resource_id, "is_display_resource" => $audit->is_display_resource, "resource_label" => $infraLabel->resource, "sku_label" => $audit->sku_question);
+                $argans = (object) array(
+                    "fvf_main_audit_id" => $audit->fvf_main_audit_id, 
+                    "fvf_form_main_question" => $audit->fvf_form_main_question, 
+                    "form_hidden_questions" => $audit->form_hidden_questions, //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard
+                    "sku_id" => $audit->sku_id, 
+                    "resource_id" => $audit->resource_id, 
+                    "is_display_resource" => $audit->is_display_resource, 
+                    "resource_label" => $infraLabel->resource, 
+                    "sku_label" => $audit->sku_question,
+                    "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                    "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
+                    "created_at"=>$audit->created_at, //@kiran@09062025#imageinactivity
+                    "screen_name" => "activity", //@kiran@16022026
+                );
                 //@kiran@28032024 - Resource from audit list function
                 $argans->resource_name = $audit->resource_name;
                 $argans->answer_prefix = $audit->answer_prefix;
@@ -294,6 +290,10 @@ class FormAuditControllerApi extends REST_Controller
                 $audit->answer = $auditansData->answer;
                 $audit->answer_json = $auditansData->answer_json;//@mitesh@31032025#378599 - DisplayPrefixInBold
                 //End@kiran@03012024
+
+                //@kiran@06062025#allowauditresubmit - 386658 Only show when login user is auditor and activity type is not a draft
+                $audit->enable_audit_resubmission = ($audit->enable_audit_resubmission && $user_id == $audit->user_id && $activity_type != 2) ? $audit->enable_audit_resubmission : 0;
+                //end
 
                 //Checksheet-Name dynamic
                 if ($audit->is_checksheet_display_type == 2 && $audit->checksheet_masking_name):
@@ -338,11 +338,15 @@ class FormAuditControllerApi extends REST_Controller
                 endif;
 
                 //@kiran@090124-Workflow-status includes task-secondaryform-approval, showing a border color in the activity screen based on the status.
-                $audit->audit_workflow_status = 0; // Hide status
+                /*$audit->audit_workflow_status = 0; // Hide status
                 if ($decodedToken->api_version >= 4 && $activity_type != 2):
                     $argst = array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_main_form_id" => $audit->fvf_main_form_id, "approve_status" => $audit->approve_status, "area_id" => $audit->area_id, "approver_users" => $audit->approver_users, "approval_type" => $audit->approval_type);
                     $audit->audit_workflow_status = $this->Form_audit_model->getAuditWorkflowStatusApi($argst);
-                endif;
+                endif;*/ //@kiran@17022026#activityworkflowfilter - code commented because status managed via query
+
+                //@kiran@23022026#activityworkflowfilter - Code added to resolve datatype issue in ios
+                $audit->audit_workflow_status = (int)$audit->audit_workflow_status;
+                //end@kiran
 
                 //@mitesh@26072024 #saveasdraft - Show is any question level draft in audit for draft list
                 if ($decodedToken->api_version >= 7 && $activity_type == 2):
@@ -357,6 +361,16 @@ class FormAuditControllerApi extends REST_Controller
                 
                 //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
                 $audit->enable_edit_auditing = $this->shouldAllowAuditEditing($audit,$user_id);
+
+                //@mitesh@17062026#AuditEditLoadPreviousAnswers - Resolve fvf_section_id for activity Edit URL when section-wise audit hides section list (same logic as formlist API)
+                $audit->fvf_section_id = ''; //@mitesh@17062026#AuditEditLoadPreviousAnswers - Default empty; only set when formfields URL needs a section id
+                
+                if($audit->is_section_wise_audit == 1)
+                {
+                    $audit->is_section_show = "1";
+                }
+
+                //end@mitesh@17062026#AuditEditLoadPreviousAnswers
 
                 //Remove extra parameters
                 unset($audit->is_checksheet_question);
@@ -450,22 +464,37 @@ class FormAuditControllerApi extends REST_Controller
             //@kiran@13032024#supplierapproveredit-This parameter is used to enable the edit functionality for approvers in the HeroMoto supplier audit report. 
             $is_supplier_report = $this->input->get("is_supplier_report");
 
+            //@kiran@27052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+            $screen_name = $this->input->get("screen_name");//task_to_me_secondary , activity
+
+            $fvf_main_ans_id = $this->input->get("fvf_main_ans_id"); //@kiran@29092025#specificanswerdetail - answer_id for only specific answer detail
+
             $param_req = ['user_id'];
-            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
-            if ($param_error):
-                $this->response($param_error, 403);
-            endif;
 
-            $decodedToken = $this->authorizationcheck->checkAuthorization();
-            if (!$decodedToken):
-                $response = [
-                    'status' => 'invalid',
-                    'message' => SESSION_EXPIRE_MSG
-                ];
-                $this->response($response, 403);
-            endif;
+            //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+            $is_open_url = $this->input->get("is_open_url");
+            $is_open_url = $is_open_url ? $is_open_url : 0;
+            $group_sub_sections = $this->input->get("group_sub_sections");
+            $group_sub_sections = $group_sub_sections ? 1 : 0; //@mitesh@06072026#sub_section
+            if($is_open_url == 0)
+            {
+                $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
+                if ($param_error):
+                    $this->response($param_error, 403);
+                endif;
 
-            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan);
+                $decodedToken = $this->authorizationcheck->checkAuthorization();
+                if (!$decodedToken):
+                    $response = [
+                        'status' => 'invalid',
+                        'message' => SESSION_EXPIRE_MSG
+                    ];
+                    $this->response($response, 403);
+                endif;
+            }
+            //end@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+
+            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan, "screen_name" => $screen_name, "department" => $decodedToken->department, "fvf_main_ans_id"=>$fvf_main_ans_id,"is_open_url"=>$is_open_url, "group_sub_sections" => $group_sub_sections); //@kiran@19092025 - Deparment added  //@kiran@29092025#specificanswerdetail //@mitesh@06072026#sub_section
             $detailData = $this->Form_audit_model->getAuditDetailApi($arg);
             if (!$detailData):
                 $response = [
@@ -541,7 +570,10 @@ class FormAuditControllerApi extends REST_Controller
             $task_user_ids = $ncData->task_responsibility_id ? $ncData->task_responsibility_id : $ncData->workflow_userids;
             $ncData->task_responsibility_name = $this->User->getUsernamesFromIds($task_user_ids);
 
-            $auditorData = $this->User->getUserdataFromId($ncData->user_id);
+            //@kiran@18092025#ncassigntab_itc - Task assigned by column added in db
+            $task_assignedby_id = $ncData->task_assignedby_id ? $ncData->task_assignedby_id : $ncData->user_id;
+            //end@kiran
+            $auditorData = $this->User->getUserdataFromId($task_assignedby_id);
             $ncData->task_assigned_by = $auditorData->name ?? "";
             $ncData->mobile_number = $auditorData->mobile_number ?? "";
             $ncData->task_completion_date = $ncData->task_completion_date != '0000-00-00' ? $ncData->task_completion_date : '';
@@ -634,6 +666,12 @@ class FormAuditControllerApi extends REST_Controller
             //@kiran@12042024 - Action workflow answer level NC form
             $ncData->nc_form_id = $ncData->workflow_ncform_id ? $ncData->workflow_ncform_id : $ncData->nc_form_id;
 
+            //@kiran@13042026#ncformoptionwise
+            if ($ncData->option_nc_form_id) {
+                $ncData->nc_form_id = $ncData->option_nc_form_id;
+            }
+            //@end
+
             $ncData->ncform_obj = (object) [];
             if ($ncData->nc_form_id) {
                 //@kiran@09052024 - added deleted check - Bug :- Closure form is showing in nc, even after deleted the closure form
@@ -676,17 +714,22 @@ class FormAuditControllerApi extends REST_Controller
             if ($fvf_main_ans_id):
                 $ncData->is_task_submit = 0;
                 $ncData->is_task_accept_btn = 0;
-                $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $ncData->fvf_main_field_id), "is_task_completion_image_required,is_dynamic_completion_date")[0] ?? "";
+                $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $ncData->fvf_main_field_id), "is_task_completion_image_required,is_dynamic_completion_date,answer_remark_label")[0] ?? ""; //@kiran@03072025#feature_answer_remark_label
                 $ncData->is_task_completion_image_required = $field_data->is_task_completion_image_required ?? "";
                 $ncData->is_dynamic_completion_date = $field_data->is_dynamic_completion_date ?? "";
+
+                //@kiran@03072025#feature_answer_remark_label
+                $ncData->answer_remark_label = $field_data->answer_remark_label ?? "";
+                //end
 
                 if ($ncData->task_status != 2):
                     $ncData->is_task_submit = 1;
                 endif;
-                if (!$ncData->task_responsibility_id && $ncData->workflow_userids):
+                //@kiran@04072025 - Accept button related code commented hide accept button in NC-closure screen
+                /*if (!$ncData->task_responsibility_id && $ncData->workflow_userids):
                     $ncData->is_task_accept_btn = 1;
                     $ncData->is_task_submit = 0;
-                endif;
+                endif;*/
                 if (isset($ncData->ncform_obj->nc_form_id)):
                     $ncData->ncform_obj->is_nc_form_btn = !$ncAuditData->fvf_main_audit_id && !$ncData->is_task_accept_btn && $ncData->is_task_submit ? 1 : 0;
                     $ncData->is_task_submit = 0;
@@ -1156,4 +1199,20 @@ class FormAuditControllerApi extends REST_Controller
         }
     }
     // end@maulik
+
+    private function applyActivityListScore($audit, array $scoreSummaries)
+    {
+        $audit->actual_max_score = "";
+        if ((int) $audit->is_total_score !== 1) {
+            return;
+        }
+        $audit->actual_max_score = 'NA';
+        $auditId = (int) $audit->fvf_main_audit_id;
+        $scoreSummary = isset($scoreSummaries[$auditId])
+            ? $scoreSummaries[$auditId]
+            : array('total_score_obtain' => 0, 'total_score_max' => 0);
+        if ($scoreSummary['total_score_max'] > 0) {
+            $audit->actual_max_score = $scoreSummary['total_score_obtain'] . '/' . $scoreSummary['total_score_max'];
+        }
+    }
 }

@@ -1,6 +1,0 @@
-Section Name,Question Name,Answer Type,Radio1 ( as Ok),Radio2 (as NotOk),Radio3 (as N/A),Is value requied (if required then pass 1),Is description requied (if required then pass 1),Is Scoring value requied (if required then pass 1),Scoring Min Range,Scoring Max Range,Is Critical Point Mapping (if required then pass 1),Is Number Range (if required then pass 1),Number Min range,Number Max range
-Toilet Header,Test Question,Radio,Ok,Not Ok,N/A,,,,,,,,,
-Toilet Header,Test textbox,Textbox,,,,,,,,,,,,
-Toilet Header,Test Scoring,Scoring,,,,,,,10,20,,,,
-Toilet Header,Test Scoring + Radio,Radio,ok,Not Ok,N/A,,,1,20,30,,,,
-Toilet Header,Test Number,Number,,,,,,,,,,1,10,20

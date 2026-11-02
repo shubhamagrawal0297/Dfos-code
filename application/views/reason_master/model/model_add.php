@@ -8,173 +8,231 @@ $this->load->view("layout/header");
 	.timePlan {
 		background-color: #ebedf2 !important;
 	}
-	#sample_2 tbody td#rchader{
-        max-width: 750px !important; 
-        min-width: 300px !important;
-        white-space: normal;
-    }
-    #sample_2 thead th#rchader{
-        max-width: 750px !important; 
-        min-width: 300px !important;
-        white-space: normal;
-    }
-	#sample_2 tbody td#mdskuth{
-        max-width: 750px !important; 
-        min-width: 150px !important;
-        white-space: normal;
-    }
-    #sample_2 thead th#mdskuth{
-        max-width: 750px !important; 
-        min-width: 150px !important;
-        white-space: normal;
-    }
-
 	.rowCheckbox {
 		transform: scale(1.5); /* Increase size */
 		margin: 5px; /* Add some spacing */
 	}
+	div.dt-buttons{
+		right: 0 !important;
+	}
+	table {
+  		/* table-layout: fixed; */
+  		width: 100%;
+	}
+	#sample_2 th, #sample_2 td{
+		max-width: 350px !important;
+		min-width: 150px !important;
+	}
+	th#minCol, td#minCol{
+		max-width: 150px !important;
+		min-width: 120px !important;
+	}
+	#sample_2>thead>tr>th {
+        word-break: break-all;
+    }
+	.form-control[readonly] {
+		background-color: #e5e8eb !important;
+		cursor: not-allowed;
+	}
+
+	/* Resource, Model and FG/SAP stay narrow so the form table scrolls less */
+	#sample_2 #rchader,
+	#sample_2 th:nth-child(1),
+	#sample_2 td:nth-child(1) {
+		width: 180px !important;
+		min-width: 170px !important;
+		max-width: 190px !important;
+	}
+	#sample_2 #mdskuth,
+	#sample_2 th:nth-child(2),
+	#sample_2 td:nth-child(2),
+	#sample_2 th:nth-child(3),
+	#sample_2 td:nth-child(3) {
+		width: 155px !important;
+		min-width: 145px !important;
+		max-width: 165px !important;
+	}
+	.model-plan-note {
+		margin: 0 0 12px;
+		font-size: 12px;
+		color: #7e8299;
+	}
+	.req-star {
+		color: #f4516c;
+		font-weight: 700;
+		margin-left: 2px;
+	}
+	#sample_2 > thead > tr > th {
+		background: #f8fafc;
+		vertical-align: middle;
+		line-height: 1.35;
+		white-space: normal;
+	}
+	#sample_2 tbody td {
+		vertical-align: top !important;
+		padding: 12px 8px !important;
+	}
+	#sample_2 .form-group {
+		margin-bottom: 0;
+	}
+	#sample_2 .select2-container {
+		width: 100% !important;
+	}
+	#sample_2 label.model-field-error,
+	#sample_2 label.error {
+		color: #f4516c !important;
+		font-size: 11px !important;
+		font-weight: 500;
+		display: block !important;
+		width: 100% !important;
+		max-width: 100%;
+		margin: 4px 0 0 !important;
+		line-height: 1.35;
+		text-align: left;
+		white-space: normal !important;
+		word-break: break-word;
+		position: static !important;
+	}
+	#sample_2 .form-control.error,
+	#sample_2 .select2-selection.model-field-invalid {
+		border-color: #f4516c !important;
+	}
 
 </style>
 <div class="m-content">
-	<div class="row">
-		<div class="col-md-12">
-			<div class="m-portlet m-portlet--tab">
-				<div class="m-portlet__head">
-					<div class="m-portlet__head-caption">
-						<div class="m-portlet__head-title" style="width:100%;">
-							<span class="m-portlet__head-icon m--hide">
-								<i class="la la-gear"></i>
-							</span>
-							<h3 class="m-portlet__head-text">
-								<a class="btn btn-blueButton" href="<?= site_url('admin/reason/master') ?>">Rejection Reason</a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/reason/master/downtime/reason/add') ?>">Downtime Reason</a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/station/master/add') ?>"><?= $stationMasterDynamicLabel ?></a>
-								<a class="btn btn-success" href="<?= site_url('admin/model/add') ?>">Add Model Planning</a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/model/interlock-mapping') ?>">Interlock Mapping</a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/department/master/add') ?>">Department Master</a>
-							</h3>
-						</div>
-					</div>
+	<?php $this->load->view('reason_master/master_header'); ?>
+	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+		<div class="m-portlet__head">
+			<div class="m-portlet__head-caption">
+				<div class="m-portlet__head-title" style="width:100%;">
+					<h3 class="m-portlet__head-text">
+						<span  style="float: left;margin-top:8px;" >Add Model Planning</span>
+						<a href="<?=site_url('admin/model/bulk/upload-new');?>" class="btn btn-white hidden" style="float: right;background-color:rgb(248, 250, 252);"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
+					</h3>
 				</div>
 			</div>
 		</div>
-	</div>
-	<div class="row">
-		<div class="col-md-12">
-			<div class="m-portlet m-portlet--tab">
-				<div class="m-portlet__head">
-					<div class="m-portlet__head-caption">
-						<div class="m-portlet__head-title" style="width:100%;">
-							<span class="m-portlet__head-icon m--hide">
-								<i class="la la-gear"></i>
-							</span>
-							<h3 class="m-portlet__head-text">Add Model Planning</h3>
-							<a href="<?=site_url('admin/model/bulk/upload');?>" class="btn btn-blueButton float-right mt-4" >Bulk Upload</a>
-						</div>
-					</div>
-				</div>
-				<?php $this->load->view("layout/flash_messages"); ?>
-				<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/model_store'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-					<div class="m-portlet__body table-responsive">
-						<table id="sample_2" class="table table-bordered">
-							<thead>
-								<tr>
-									<th id="rchader">Resource</th>
-									<th id="mdskuth">Model/Product/SKU</th>
-									<th id="mdskuth">FG/SAP Code</th>
-									<th>Multiplier</th>
-									<th>Active Multiplier</th>
-									<th>Cavity Weight (In Gram)</th>
-									<th>Energy Multiplier</th>
-									<th>Ideal Cycle Time(in ml Sec.)1Sec=1000mlSec</th>
-									<!-- <th>ICT Frequency</th> -->
-									<th>UploadImage</th>
-									<th>Action</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td id="rchader">
-										<select class="form-control m-input m-select2 resource_id" id="" name="resource_id[0][]" multiple required >
-											<option value="">Select Resource</option>
-											<?php if (!empty($resource_list)) :
-												$resourceids = !empty($edit_data) && !empty($edit_data->resource_ids) ? explode(",", $edit_data->resource_ids) : array();
-											?>
-												<?php foreach ($resource_list as $key => $rrow) : ?>
-													<option value="<?= $rrow->location_id; ?>" <?= !empty($resourceids) && in_array($rrow->location_id, $resourceids) ? "selected" : ''; ?>><?= $rrow->location_name; ?></option>
-												<?php endforeach; ?>
-											<?php endif; ?>
-										</select>
-									</td>
-									<td id="mdskuth">
-										<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->mould_id : ''); ?>" name="id[]">
-										<div class="form-group">
-											<input type='text' class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->mould_name : ''); ?>" name="mould_name[]" placeholder="Model Name" required />
-										</div>
-									</td>
-									<td id="mdskuth">
-										<input type='text' class="form-control m-input" name="sap_code[]" value="<?= (!empty($edit_data) ? $edit_data->sap_code : ''); ?>" placeholder="FG/SAP Code" required />
-									</td>
-									<td>
-										<input type='number' class="form-control m-input" name="no_of_cavities[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->no_of_cavities : 1); ?>"  placeholder="No. Of Cavities" required />
-									</td>
-									<td>
-										<input type='number' class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value="<?= (!empty($edit_data) ? $edit_data->active_cavities : ""); ?>" placeholder="No. of Active Cavities" required />
-									</td>
-									<td>
-										<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?= (!empty($edit_data) ? $edit_data->cavity_weight : ""); ?>" min="0" placeholder="Cavity Weight (In Gram)" required />
-									</td>
-									<td>
-										<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?= (!empty($edit_data) ? $edit_data->energy_multipler : ""); ?>"  min="0"  placeholder="Energy Multiplier" required />
-									</td>
-									<td>
-										<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->ideal_cycle_time : 1); ?>" placeholder="Ideal Cycle Time" required />
-									</td>
-									<!-- <td>
-										<input type='number' class="form-control m-input" name="ict_frequency[]" min="0" value="<?= (!empty($edit_data) ? $edit_data->ict_frequency : ""); ?>" placeholder="No. of Active Cavities" required />
-									</td> -->
-									<td>
-										<?php if (!empty($edit_data->model_image)) : ?>
-											<a href="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" target="_blank">
-												<img src="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" width="100px">
-											</a>
+		<div class="m-portlet__body">
+			<?php $this->load->view("layout/flash_messages"); ?>
+			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/model_store'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+				<p class="model-plan-note"><span class="req-star">*</span> Required fields</p>
+				<div class="m-portlet__body table-responsive">
+					<table id="sample_2" class="table table-bordered resourceTbl " style="width: 100%;">
+						<thead>
+							<tr>
+								<th id="rchader">Resource<span class="req-star">*</span></th>
+								<th id="mdskuth">Model/Product/SKU<span class="req-star">*</span></th>
+								<th id="mdskuth">FG/SAP Code<span class="req-star">*</span></th>
+								<th id="minCol">Multiplier<span class="req-star">*</span></th>
+								<th>Active Multiplier<span class="req-star">*</span></th>
+								<th>Cavity Weight (In Gram)<span class="req-star">*</span></th>
+								<th>Energy Multiplier<span class="req-star">*</span></th>
+								<th id="minCol">Ideal Cycle Time(in ml Sec.)1Sec=1000mlSec<span class="req-star">*</span></th>
+								<th id="minCol">UploadImage</th>
+								<th id="minCol" class="text-center">Action</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td id="rchader">
+									<select class="form-control m-input m-select2 resource_id" id="" name="resource_id[0][]" multiple required data-msg-required="Please select a resource.">
+										<option value="">Select Resource</option>
+										<?php if (!empty($resource_list)) :
+											$resourceids = !empty($edit_data) && !empty($edit_data->resource_ids) ? explode(",", $edit_data->resource_ids) : array();
+										?>
+											<?php foreach ($resource_list as $key => $rrow) : ?>
+												<option value="<?= $rrow->location_id; ?>" <?= !empty($resourceids) && in_array($rrow->location_id, $resourceids) ? "selected" : ''; ?>><?= $rrow->location_name; ?></option>
+											<?php endforeach; ?>
 										<?php endif; ?>
-										<input type="file" class="form-control m-input" accept="image/*" name="model_image[]">
-									</td>
-									<td>
-										<i style="float: left;cursor: pointer;" class="fa fa-close ml-3 unitkpideleterow" data-id="<?= (!empty($edit_data) ? $edit_data->mould_id : ''); ?>" data-rel="checkboxOptionTable"></i>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-						<div class="row">
-							<div class="col-8 text-left">
-								<strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable">Add New Value</strong>
+									</select>
+									<div class="m-checkbox-inline mb-2">
+										<label class="m-checkbox m-checkbox--state-primary">
+											<input type="checkbox" class="select-all-checkbox"> Select All
+											<span></span>
+										</label>
+									</div>
+								</td>
+								<td id="mdskuth">
+									<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->mould_id : ''); ?>" name="id[]">
+									<div class="form-group">
+										<input type='text' class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->mould_name : ''); ?>" name="mould_name[]" placeholder="Model Name" <?= !empty($edit_data) ? 'readonly' : 'required' ?> data-msg-required="Please enter model name." />
+									</div>
+								</td>
+								<td id="mdskuth">
+									<input type='text' class="form-control m-input" name="sap_code[]" value="<?= (!empty($edit_data) ? $edit_data->sap_code : ''); ?>" placeholder="FG/SAP Code" <?= !empty($edit_data) ? 'readonly' : 'required' ?> data-msg-required="Please enter FG/SAP code." />
+								</td>
+								<td id="minCol">
+									<input type='number' class="form-control m-input" name="no_of_cavities[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->no_of_cavities : 1); ?>"  placeholder="No. Of Cavities" required data-msg-required="Please enter multiplier." data-msg-min="Multiplier must be at least 1." />
+								</td>
+								<td>
+									<input type='number' class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value="<?= (!empty($edit_data) ? $edit_data->active_cavities : ""); ?>" placeholder="No. of Active Cavities" required data-msg-required="Please enter active multiplier." data-rule-activenotgreater="true" />
+								</td>
+								<td>
+									<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?= (!empty($edit_data) ? $edit_data->cavity_weight : ""); ?>" min="0" placeholder="Cavity Weight (In Gram)" required data-msg-required="Please enter cavity weight." data-msg-min="Cavity weight cannot be negative." />
+								</td>
+								<td>
+									<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?= (!empty($edit_data) ? $edit_data->energy_multipler : ""); ?>"  min="0"  placeholder="Energy Multiplier" required data-msg-required="Please enter energy multiplier." data-msg-min="Energy multiplier cannot be negative." />
+								</td>
+								<td id="minCol">
+									<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->ideal_cycle_time : 1); ?>" placeholder="Ideal Cycle Time" required data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." />
+								</td>
+								<!-- <td>
+									<input type='number' class="form-control m-input" name="ict_frequency[]" min="0" value="<?= (!empty($edit_data) ? $edit_data->ict_frequency : ""); ?>" placeholder="No. of Active Cavities" required />
+								</td> -->
+								<td id="minCol">
+									<label for="file-upload" class="file-upload-button" data-text="Choose File">
+										<input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload">
+									</label>
+									<?php if (!empty($edit_data->model_image)) : ?>
+										<a href="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" target="_blank" rel="noopener">
+											<img src="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" width="100px">
+										</a>
+									<?php endif; ?>
+									<!-- <input type="file" class="form-control m-input" accept="image/*" name="model_image[]"> -->
+								</td>
+								<td id="minCol" align="center">
+									<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="<?= (!empty($edit_data) ? $edit_data->mould_id : ''); ?>">
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+							<div class="col-md-6">
+								<button type="button" class="btn btn-add addNewRow mb-2" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
 							</div>
-							<div class="col-4 text-right">
-								<button type="Submit" class="btn btn-success">
-									Submit
-								</button>
-								<a href="<?= site_url('admin/model/add'); ?>" class="btn btn-secondary"> Cancel</a>
-							</div>
-						</div>
-					</div>
-				</form>
-			</div>
+                            <div class="col-md-6">
+                                <button type="Submit" class="btn btn-success mb-2">Submit</button>
+                                <button type="button" onclick="window.location.href='<?=site_url('admin/model/add');?>'" class="btn btn-secondary mb-2">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+			</form>
 		</div>
 	</div>
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
-			<table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+			<!-- <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+				<div>
+                    <button type="button" class="btn btn-white btn-custom" id="btnDelete" style="padding: 9px 30px;">
+						<img src="<?=site_url();?>assets/image_used/Delete.svg" width="16px" style="margin-right: 8px;"> Delete
+					</button>
+                </div>
+			</div> -->
+			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
 				<thead>
 					<tr>
 						<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Sr.No</th>
 						<th style="width:40%;">Resources</th>
 						<th>Model Id</th>
 						<th>Model/Product/SKU</th>
-						<th>QR Code</th>
+						<th>QRCode</th>
 						<th>FG/SAP Code</th>
+						<th>SAP QRCode</th>
 						<th>Multiplier</th>
 						<th>Active Multiplier</th>
 						<th>Cavity Weight (In Gram)</th>
@@ -193,152 +251,293 @@ $this->load->view("layout/header");
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<!-- @Nilesh@28012026#responsive ui design for mobile screen -->
+<style>
+    @media (max-width: 767px) {
+    /* 1. Force the container to stack items vertically */
+    .dataTables_wrapper {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 2. Position Buttons on the first row */
+    .dt-buttons {
+        width: 100% !important;
+        float: none !important;
+        display: flex !important;
+        justify-content: flex-start; /* Aligns buttons to the left */
+        margin-bottom: 10px !important;
+    }
+
+    /* 3. Position Search bar on the second row */
+    .dataTables_filter {
+        width: 100% !important;
+        text-align: left !important;
+        float: none !important;
+        margin-left: 0 !important;
+    }
+
+    .dataTables_filter label {
+        width: 100%;
+        display: flex !important;
+        align-items: center;
+    }
+
+    .dataTables_filter input {
+        width: 100% !important;
+        margin-left: 10px !important;
+    }
+    #sample_1_filter img{
+        margin-top:0;
+    }
+    
+    /* Ensure table scrolls horizontally if too wide */
+    .dataTables_wrapper {
+        overflow-x: auto;
+    }
+	button.dt-button.buttons-excel{
+		margin-left:0 !important;
+		margin-right:0 !important;
+	}
+	
+}
+</style>
+<!-- @end -->
 <script type="text/javascript">
 	$(document).ready(function(){
     	ajaxTableLoad();
 	});
-base_url = '<?=site_url();?>';
-function ajaxTableLoad(is_filter=null){    
-	var offset_start = 0;
-	var page_limit = 0;
-	var pdf_url = base_url+"admin/model/qr/pdf?offset=0&limit=50";
-    $('#sample_1').dataTable({
-        order: [],
-        dom: 'lBfrtip',
-        scrollX: true,
-        buttons: [
-                'excel',
+	base_url = '<?=site_url();?>';
+	function ajaxTableLoad(is_filter=null){    
+		var offset_start = 0;
+		var page_limit = 50;
+		var pdf_url = base_url+"admin/model/qr/pdf?offset=0&limit=50";
+		$('#sample_1').dataTable({
+			order: [],
+			dom: 'fBrtlip',
+			scrollX: true,
+			buttons: [
 				{
-					text: 'Delete', // Text for the custom button
-					className: 'btn-custom', // Add a custom class for styling
-					id: 'updateButton',
-					action: function (e, dt, node, config) {
-						// Define what happens when the button is clicked
+					extend: 'excelHtml5',
+					text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+					titleAttr: 'Excel',
+					exportOptions: {
+						columns: ':not(:first-child):not(:last-child)', // Skip first & last
+						format: {
+							body: function (data, row, column, node) {
+								// Force column 3 & 4 as text
+								// if (column === 3 || column === 4) {
+								// 	return '="' + $(data).text() + '"';  
+								// }
 
-						// Select all checked checkboxes
-						const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+								// If data looks like HTML → parse with jQuery
+								if (/<[a-z][\s\S]*>/i.test(data)) {
+									let $el = $('<div>' + data + '</div>'); // wrap safely
 
-						// Map the checked checkboxes into an array of objects
-						const selectedData = checkedCheckboxes.map(cb => ({
-							mould_id: cb.getAttribute('rel') // `rel` attribute
-						}));
+									if ($el.find('img').length) {
+										return $el.find('img').attr('src'); // image URL
+									}
+									if ($el.find('a').length) {
+										return $el.find('a').attr('href'); // link URL
+									}
 
-						// Output the resulting array
-						
-
-						var mould_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
-						if (mould_id.length > 0) {
-							$.ajax({
-								type: 'get',
-								url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiModel",
-								data: {
-									mould_id: mould_id
-								},
-								success: function(data) {
-									window.location.replace(site_url + "admin/model/add");
+									return $el.text();
 								}
-							});
-						} else {
-							alert("Please select at least one checkbox.");
+
+								// If it's plain text, return as-is
+								return data;
+							}
 						}
+					},
 
-					}
-				}
-            ],
-        scrollCollapse: true,
-        // scrollY: '50vh',
-        // scrollX: '50vh',
-        pageLength: 50,
-		"drawCallback": function( settings ) {
-			// console.log("page lenght = "+settings.oAjaxData.length);
-			page_limit = settings.oAjaxData.length;
-			offset_start = settings.oAjaxData.start;
-			var pdf_url = base_url+"admin/model/qr/pdf?offset="+offset_start+"&limit="+page_limit;
-			$("#qrcode-btn").attr("href", pdf_url);
-        },
-	   	initComplete: function(){
-	      	$("div.dt-buttons").append('<a href="'+pdf_url+'" class="btn btn-blueButton" id="qrcode-btn" >QR Code PDF</a>');           
-	   	},       
-        "lengthMenu": [ 10, 20, 50 , 100 , 200 , 500 ,1000,2000],
-        "bSort":false,
-        'processing': true,
-        'serverSide': true,
-        "ordering": false,
-        'serverMethod': 'post',
-        'ajax': {
-            // 'url':site_url+'admin/digital-twin-new/users-filter',
-            'url':site_url+'admin/reason_master/ReasonMasterController/reportModelFilter',
-            'data': function(data){
-                // data.mindate = $('#min').val(),
-                // data.maxdate = $('#max').val()
-            },
-
-        },
-        'deferRender': true,
-        'columns': [
-            // { data: 'sr_no'},
-			{
-				data: '',
-				render: function(data, type, detail, meta) {
-					var html_action = '';
-					if (detail.mould_id) {
-							html_action += `<input type="checkbox" class="rowCheckbox" rel="${detail.mould_id}" /> `;
-					}
-					html_action += detail.sr_no;
-					return html_action;
 				},
+			],
+		"language": {
+				"search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+				"searchPlaceholder": "Search",
+				"lengthMenu": '_MENU_ items per page',
+				"info": '_START_ - _END_ of _TOTAL_ items',
 			},
-			{ data: 'location_name'},
-			{ data: 'mould_id'},
-			{ data: 'mould_name'},
-            { 
-                data:'',
-                render: function (data, type, detail, meta) {
-                    var html_action = '';
-					if(detail.model_qrcode != ''){
-						html_action = `<a href="${detail.model_qrcode}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_qrcode}" width="30"></a>`;
-					}
-                    return html_action;
-                },
-            },
-			{ data: 'sap_code'},
-            { data: 'no_of_cavities'},
-            { data: 'active_cavities'},
-			{ data: 'cavity_weight'},
-			{ data: 'energy_multipler'},
-			{ data: 'ideal_cycle_time'},
-			{ data: 'ict_frequency'},
-			{ 
-                data:'',
-                render: function (data, type, detail, meta) {
-					var is_checkd = detail.model_status == 1 ? 'checked' : '';
+			pageLength: 50,
+			initComplete: function() {
+			//  Append the QR button once the table initializes
+				$("div.dt-buttons").append(
+					'<a href="javascript:void(0)" class="btn btn-white ml-2" rel="0" data-id="50" id="qrcode-btn">' +
+					'<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
+				);
 
-					return `<input type="checkbox" value="${detail.model_status}" ${is_checkd} onclick="model_status(this);" id="model_status" style="width:18px;height:18px;" rel="${detail.mould_id}" name="model_status">`;
-                },
-            },
-			{ 
-                data:'',
-                render: function (data, type, detail, meta) {
-                    var html_action = '';
-					if(detail.model_image != ''){
-						html_action = `<a href="${detail.model_image}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_image}" width="30"></a>`;
-					}
-                    return html_action;
-                },
-            },
-            {
-                data:'',
-                render: function (data, type, detail, meta) {
-                    let html_action = '';
-					html_action += `<a href="${site_url}admin/model/add?mould_id=${detail.mould_id}"><i class="flaticon-edit-1 editIcon" title="Edit"></i></a>`;
-                    html_action += `<a class="btn action_btn" href="${site_url}admin/settings/digital_twin/DigitaltwinController/deletemould/${detail.mould_id}" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a>`;
-                    return html_action;
-                },
-            },
-        ]
-    });
-}
+				$("div.dt-buttons").append(
+					`<button type="button" class="btn btn-white btn-custom ml-2" id="btnDelete">
+						<img src="<?=site_url();?>assets/image_used/Delete.svg" width="16px" style="margin-right: 8px;"> Delete
+					</button>`
+				);
+
+			},
+
+			"drawCallback": function( settings ) {
+				// console.log("page lenght = "+settings.oAjaxData.length);
+				page_limit = settings.oAjaxData.length;
+				offset_start = settings.oAjaxData.start;
+				var pdf_url = base_url+"admin/model/qr/pdf?offset="+offset_start+"&limit="+page_limit;
+				if ($('#qrcode-btn').length) {
+					$('#qrcode-btn')
+						.attr('rel', offset_start)
+						.attr('data-id', page_limit);
+						// .attr('href', pdf_url);
+				} else {
+					console.warn('QR Code button not found in DOM');
+				}
+				// $("#qrcode-btn").attr("href", pdf_url);
+			},
+			// initComplete: function(){
+			//   	$("div.dt-buttons").append('<a href="javascript:void(0)" class="btn btn-white" rel="' + offset_start + '" data-id="' + offset_start + '"  id="qrcode-btn" > <img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> QR Code PDF</a>');           
+			// },       
+			"lengthMenu": [ 10, 20, 50 , 100 , 200 , 500 ,1000,2000],
+			"bSort":false,
+			'processing': true,
+			'serverSide': true,
+			"ordering": false,
+			'serverMethod': 'post',
+			'ajax': {
+				// 'url':site_url+'admin/digital-twin-new/users-filter',
+				'url':site_url+'admin/reason_master/ReasonMasterController/reportModelFilter',
+				'data': function(data){
+					// data.mindate = $('#min').val(),
+					// data.maxdate = $('#max').val()
+				},
+
+			},
+			'deferRender': true,
+			'columns': [
+				// { data: 'sr_no'},
+				{
+					data: '',
+					render: function(data, type, detail, meta) {
+						var html_action = '';
+						if (detail.mould_id) {
+								html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" rel="${detail.mould_id}" />`;
+						}
+						html_action += detail.sr_no;
+
+						html_action += `</div> `;
+
+						return html_action;
+					},
+				},
+				{ data: 'location_name'},
+				{ data: 'mould_id'},
+				{ data: 'mould_name'},
+				{ 
+					data:'',
+					render: function (data, type, detail, meta) {
+						var html_action = '';
+						if(detail.model_qrcode != ''){
+							html_action = `<a href="${detail.model_qrcode}" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_qrcode}" width="30"></a>`;
+						}
+						return html_action;
+					},
+				},
+				{ data: 'sap_code'},
+				{ 
+					data:'',
+					render: function (data, type, detail, meta) {
+						var html_action = '';
+						if(detail.sap_code_qrcode != ''){
+							html_action = `<a href="${detail.sap_code_qrcode}" class="" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.sap_code_qrcode}" width="30"></a>`;
+						}else{
+							html_action = `<a class="" href="${site_url}admin/model/sap-qr-code/generate/${detail.mould_id}" title="Download SAP Qrcode"><img title="Download SAP Qrcode" src="${site_url}assets/image_used/importicon.svg?&gt;" class="importIcon"></a>`;
+						}
+						return html_action;
+					},
+				},
+				{ data: 'no_of_cavities'},
+				{ data: 'active_cavities'},
+				{ data: 'cavity_weight'},
+				{ data: 'energy_multipler'},
+				{ data: 'ideal_cycle_time'},
+				{ data: 'ict_frequency'},
+				{ 
+					data:'',
+					render: function (data, type, detail, meta) {
+						var is_checkd = detail.model_status == 1 ? 'checked' : '';
+
+						var status_text = detail.model_status == 1 ? 'Active' : 'Inactive';
+
+						// return `<input type="checkbox" value="${detail.model_status}" ${is_checkd} onclick="model_status(this);" id="model_status" style="width:18px;height:18px;" rel="${detail.mould_id}" name="model_status">`;
+
+						return `<div class="d-flex"><span class="m-switch m-switch--outline m-switch--warning"><label><input type="checkbox" class="model_status" name="model_status" rel="${detail.mould_id}" ${is_checkd} id="model_status"><span></span></label></span><span class="ml-2">${status_text}</span></div>`;
+
+					},
+				},
+				{ 
+					data:'',
+					render: function (data, type, detail, meta) {
+						var html_action = '';
+						if(detail.model_image != ''){
+							html_action = `<a href="${detail.model_image}" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_image}" width="30"></a>`;
+						}
+						return html_action;
+					},
+				},
+				{
+					data:'',
+					class:'text-center',
+					render: function (data, type, detail, meta) {
+						var html_action = '';
+						var deletemsg = "'Are you sure want to delete?'";
+					
+						html_action +=  `<a class="dropdown-item editShiftBtn" href="${site_url}admin/model/add?mould_id=${detail.mould_id}" title="Edit"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
+					
+						html_action +=  `<a class="dropdown-item" href="${site_url}admin/settings/digital_twin/DigitaltwinController/deletemould/${detail.mould_id}" onclick="return confirm(${deletemsg})" title="Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete"> Delete </a>`;
+
+						return '\
+							<div class="dropdown">\
+								<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+									<img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+								</a>\
+								<div class="dropdown-menu dropdown-menu-right">\
+									'+html_action+'\
+								</div>\
+							</div>\
+						';
+					},
+
+				},
+			]
+		});
+	}
+
+	$(document).on("click", "#btnDelete", function(){
+		// Define what happens when the button is clicked
+		// Select all checked checkboxes
+		const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+
+		// Map the checked checkboxes into an array of objects
+		const selectedData = checkedCheckboxes.map(cb => ({
+			mould_id: cb.getAttribute('rel') // `rel` attribute
+		}));
+
+		// Output the resulting array
+		
+
+		var mould_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+		if (mould_id.length > 0) {
+			$.ajax({
+				type: 'get',
+				url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiModel",
+				data: {
+					mould_id: mould_id
+				},
+				success: function(data) {
+					window.location.replace(site_url + "admin/model/add");
+				}
+			});
+		} else {
+			alert("Please select at least one checkbox.");
+		}
+	});
 
 	$(document).ready(function () {
 		// When checkAll checkbox is clicked
@@ -357,42 +556,69 @@ function ajaxTableLoad(is_filter=null){
 		});
 	});
 
-	function model_status(thisStatus) {
-        var model_id = $(thisStatus).attr("rel");
-        status = thisStatus.checked == true ? 'Enable' : 'Disable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        $.ajax({
-            type: 'POST',
-            url: site_url + 'admin/reason_master/ReasonMasterController/modelStatusChange',
-            data: {
-                status: status,
-                id: model_id,
-                'csrf_token': csrf_token
-            },
-            success: function(data) {}
-        });
+	
+	// @Nilesh@16082024##- model status chagnes 
+	$(document).on('change', '.model_status', function(e) {
+		e.preventDefault(); // Prevent immediate toggle
+    	var $this = $(this);
+		var status_state = e.target.checked; // Use the `state` parameter to determine the status
+    	var status = status_state == true ? 'Enable' : 'Disable';
+    	var model_id = $this.attr("rel");
 
-    }
+		//var model_id = $(thisStatus).attr("rel");
+		//var $this = $(thisStatus);
+		//status = thisStatus.checked == true ? 'Enable' : 'Disable';
+		var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
-	// 
-	// $('#sample_1').dataTable({
-	// 	order: [],
-	// 	dom: 'Bfrtip',
-	// 	buttons: [
-	// 		'excel'
-	// 	],
-	//    	initComplete: function(){
-	//       	$("div.dt-buttons").append('<a href="<?=site_url('admin/model/qr/pdf');?>" class="btn btn-blueButton">QR Code PDF</a>');           
-	//    	},       
+		// SweetAlert confirmation dialog
+		Swal.fire({
+			title: 'Are you sure?',
+			text: "Do you really want to change the model status?",
+			icon: 'warning',
+			showCancelButton: true,
+			confirmButtonColor: '#3085d6',
+			cancelButtonColor: '#d33',
+			cancelButtonText: 'Cancel',
+			confirmButtonText: 'Yes',
+		}).then((result) => {
+			if (result.isConfirmed) {
+				// User confirmed the change, proceed with the status update
+				$.ajax({
+					type: 'POST',
+					url: site_url + 'admin/reason_master/ReasonMasterController/modelStatusChange',
+					data: {
+						status: status,
+						id: model_id,
+						'csrf_token': csrf_token
+					},
+					success: function(data) {
+						Swal.fire(
+							'Updated!',
+							'Model status has been updated successfully.',
+							'success'
+						);
+						$('#sample_1').dataTable().fnDestroy();
 
-	// 	"drawCallback": function(settings) {
-	// 		$(".company_status_change").bootstrapSwitch();
-	// 	},
-	// 	aoColumnDefs: [{
-	// 		bSortable: false,
-	// 		aTargets: [-1]
-	// 	}]
-	// });
+						ajaxTableLoad();
+					},
+					error: function(xhr, status, error) {
+						$this.prop('checked', !status_state);
+						Swal.fire(
+							'Error!',
+							'An error occurred while updating model statuts.',
+							'error'
+						);
+					}
+				});
+			} else {
+				// User cancelled the change, revert the checkbox to its previous state
+				$this.prop('checked', !status_state);
+			}
+		});
+    });
+	// end
+
+	
 	$('#sample_2').dataTable({
 		"paging": false,
 		"ordering": false,
@@ -405,16 +631,16 @@ function ajaxTableLoad(is_filter=null){
 	var j = 0;
 	$(".addNewRow").on("click", function() {
 		j++;
-		// <td><input type="number" class="form-control m-input" name="ict_frequency[]" min="0" value="" placeholder="No. of Active Cavities" required /></td>
-		var rowHtml = '<tr><td style="width:20%;"><select class="form-control m-input m-select2 resource_id" id="" name="resource_id[' + j + '][]" multiple required ><option value="">Select Resource</option><?php if (!empty($resource_list)) : ?><?php foreach ($resource_list as $key => $rrow) : ?><option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option><?php endforeach; ?><?php endif; ?></select></td><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required /></td><td><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value=""    placeholder="No. of Active Cavities" required /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" placeholder="Energy Multiplier" required /></td><td><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required /></td><td><input type="file" accept="image/*" class="form-control m-input"  name="model_image[]"></td><td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 unitkpideleterow" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
-		$("#sample_2").append(rowHtml);
+		var rowHtml = '<tr><td><select class="form-control m-input m-select2 resource_id" id="" name="resource_id[' + j + '][]" multiple required data-msg-required="Please select a resource."><option value="">Select Resource</option><?php if (!empty($resource_list)) : ?><?php foreach ($resource_list as $key => $rrow) : ?><option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option><?php endforeach; ?><?php endif; ?></select><div class="m-checkbox-inline mb-2"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" class="select-all-checkbox"> Select All<span></span></label></div></td><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required data-msg-required="Please enter model name." /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required data-msg-required="Please enter FG/SAP code." /></td><td id="minCol"><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required data-msg-required="Please enter multiplier." data-msg-min="Multiplier must be at least 1." /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value=""    placeholder="No. of Active Cavities" required data-msg-required="Please enter active multiplier." data-rule-activenotgreater="true" /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required data-msg-required="Please enter cavity weight." /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" placeholder="Energy Multiplier" required data-msg-required="Please enter energy multiplier." /></td><td id="minCol"><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." /></td><td id="minCol"><label for="file-upload" class="file-upload-button" data-text="Choose File"><input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload"></label></td><td id="minCol" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var $newRow = $(rowHtml);
+		assignModelPlanRowIds($newRow);
+		$("#sample_2").append($newRow);
 		$(".resource_id").select2({
 			placeholder: "Select Resource"
 		});
-		// var rowHtml = '<div class="row col-md-12" id="rowId_'+j+'" ><div class="col-md-3"><div class="form-group"><input type="hidden" value="" name="id[]"><input type="text" class="form-control m-input" name="mould_name[]"    placeholder="Model Name"/></div></div><div class="col-md-2"><div class="form-group"><input type="number" class="form-control m-input" min="1" name="no_of_cavities[]"    placeholder="No. Of Cavities"/></div></div><div class="col-md-2"><div class="form-group"><input type="number" class="form-control m-input" min="1" name="active_cavities[]"    placeholder="No. of Active Cavities"/></div></div><div class="col-md-3"><div class="form-group" style="display: flex;" ><input type="number" class="form-control m-input" min="1" name="ideal_cycle_time[]"    placeholder="Ideal Cycle Time"/></div></div><div class="col-md-2"><div class="form-group" style="display: flex;"><input type="number" class="form-control m-input" name="ict_frequency[]" min="0" value="0" placeholder="No. of Active Cavities"/><i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" data-id="" data-rel="checkboxOptionTable" onclick="functionDeleteRow('+j+')" ></i></div></div></div>';
-		// $(".boxList").append(rowHtml);
+		
 	});
-	$("#sample_2").on('click', '.unitkpideleterow', function() {
+	$("#sample_2").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
 		if (typeof id != 'undefined' && id != '') {
 			var confirm_action = confirm("Are you sure to delete!");
@@ -458,6 +684,225 @@ function ajaxTableLoad(is_filter=null){
 			$(divRow).remove();
 		}
 	}
+</script>
+
+<script>
+	//  Works even for dynamically created buttons
+	$(document).on("click", "#qrcode-btn", function() {
+		let offset_start = $(this).attr('rel');
+		let page_limit   = $(this).attr('data-id');
+
+		// console.log("QR Button clicked");
+		// console.log("Offset:", offset_start, "Limit:", page_limit);
+
+		// Example: open the PDF in a new tab
+		var pdf_url = base_url + "admin/model/qr/pdf?offset=" + offset_start + "&limit=" + page_limit;
+
+		// Select all checked checkboxes
+		const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+
+		// Map the checked checkboxes into an array of objects
+		const selectedData = checkedCheckboxes.map(cb => ({
+			mould_id: cb.getAttribute('rel') // `rel` attribute
+		}));
+
+		// Output the resulting array
+		
+
+		var mould_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+
+
+		// console.log(mould_id);
+
+		if (mould_id.length > 0) {
+			var pdf_url = base_url + "admin/model/qr/pdf?mould_ids= " + mould_id;
+		}else{
+			// Example: open the PDF in a new tab
+			var pdf_url = base_url + "admin/model/qr/pdf?offset=" + offset_start + "&limit=" + page_limit;
+		}
+		
+		window.open(pdf_url);
+	});
+
+	$(document).ready(function() {
+    
+		// Handle the Check All functionality
+		$(document).on('change', '.select-all-checkbox', function() {
+			// Find the select element in the same table cell
+			var $select = $(this).closest('td').find('.resource_id');
+			
+			if ($(this).is(':checked')) {
+				// Select all options except the empty placeholder
+				$select.find('option').prop('selected', true);
+				$select.find('option[value=""]').prop('selected', false);
+			} else {
+				// Deselect all options
+				$select.find('option').prop('selected', false);
+			}
+			
+			// Trigger change for Select2 to refresh the UI
+			$select.trigger('change');
+		});
+
+		// Optional: Uncheck the "Select All" box if a user manually deselects an item
+		$(document).on('change', '.resource_id', function() {
+			var $td = $(this).closest('td');
+			var totalOptions = $(this).find('option[value!=""]').length;
+			var selectedOptions = $(this).val() ? $(this).val().length : 0;
+			
+			if (selectedOptions < totalOptions) {
+				$td.find('.select-all-checkbox').prop('checked', false);
+			} else if (selectedOptions === totalOptions && totalOptions > 0) {
+				$td.find('.select-all-checkbox').prop('checked', true);
+			}
+		});
+	});
+
+	function isActiveMultiplierAllowed(value, element) {
+		var activeValue = Number(value);
+		if (isNaN(activeValue) || activeValue <= 0) {
+			return false;
+		}
+		var multiplierValue = Number($(element).closest("tr").find('input[name="no_of_cavities[]"]').val());
+		if (!isNaN(multiplierValue) && multiplierValue > 0 && activeValue > multiplierValue) {
+			return false;
+		}
+		return true;
+	}
+
+	function activeMultiplierErrorMessage(element) {
+		var activeValue = Number($(element).val());
+		if (isNaN(activeValue) || activeValue <= 0) {
+			return "Active multiplier must be greater than 0.";
+		}
+		var multiplierValue = Number($(element).closest("tr").find('input[name="no_of_cavities[]"]').val());
+		return "Active multiplier cannot be greater than multiplier (" + multiplierValue + ").";
+	}
+
+	function placeModelPlanError(error, element) {
+		error.addClass("model-field-error");
+		if (element.hasClass("resource_id")) {
+			var $select2 = element.next(".select2");
+			if ($select2.length) {
+				error.insertAfter($select2);
+				return;
+			}
+		}
+		error.insertAfter(element);
+	}
+
+	function markModelPlanInvalid(element, errorClass, validClass) {
+		if (element.type === "radio") {
+			this.findByName(element.name).addClass(errorClass).removeClass(validClass);
+		} else {
+			$(element).addClass(errorClass).removeClass(validClass);
+		}
+		if ($(element).hasClass("resource_id")) {
+			$(element).next(".select2").find(".select2-selection").addClass("model-field-invalid");
+		}
+	}
+
+	function markModelPlanValid(element, errorClass, validClass) {
+		if (element.type === "radio") {
+			this.findByName(element.name).removeClass(errorClass).addClass(validClass);
+		} else {
+			$(element).removeClass(errorClass).addClass(validClass);
+		}
+		if ($(element).hasClass("resource_id")) {
+			$(element).next(".select2").find(".select2-selection").removeClass("model-field-invalid");
+		}
+	}
+
+	function shouldRecheckModelField($field) {
+		return $field.hasClass("error") || $.trim($field.val()) !== "";
+	}
+
+	var modelPlanFieldSeq = 0;
+
+	function ensureModelPlanFieldId(element) {
+		if (!element || element.id) {
+			return;
+		}
+		modelPlanFieldSeq += 1;
+		element.id = "model_plan_field_" + modelPlanFieldSeq;
+	}
+
+	function assignModelPlanRowIds($row) {
+		$row.find("input, select, textarea").each(function () {
+			if (this.type === "hidden" || this.type === "file" || this.type === "checkbox") {
+				return;
+			}
+			ensureModelPlanFieldId(this);
+		});
+	}
+
+	function collectModelPlanElements() {
+		var validator = this;
+		var seen = {};
+		return $(this.currentForm)
+			.find("input, select, textarea, [contenteditable]")
+			.not(":submit, :reset, :image, :disabled")
+			.not(this.settings.ignore)
+			.filter(function () {
+				if (!this.name) {
+					return false;
+				}
+				ensureModelPlanFieldId(this);
+				var key = validator.idOrName(this);
+				if (seen[key] || !validator.objectLength($(this).rules())) {
+					return false;
+				}
+				seen[key] = true;
+				return true;
+			});
+	}
+
+	$(document).ready(function () {
+		if (!$.fn.validate) {
+			return;
+		}
+		$.validator.addMethod("activenotgreater", function (value, element) {
+			if (this.optional(element)) {
+				return true;
+			}
+			return isActiveMultiplierAllowed(value, element);
+		}, function (params, element) {
+			return activeMultiplierErrorMessage(element);
+		});
+
+		$("#sample_2 tbody tr").each(function () {
+			assignModelPlanRowIds($(this));
+		});
+
+		var $form = $("#registerForm");
+		var validator = $form.data("validator") || $form.validate();
+		validator.settings.errorPlacement = placeModelPlanError;
+		validator.settings.highlight = markModelPlanInvalid;
+		validator.settings.unhighlight = markModelPlanValid;
+		validator.elements = collectModelPlanElements;
+	});
+
+	$(document).on("input change", 'input[name="active_cavities[]"]', function () {
+		ensureModelPlanFieldId(this);
+		if (shouldRecheckModelField($(this))) {
+			$(this).valid();
+		}
+	});
+
+	$(document).on("input change", 'input[name="no_of_cavities[]"]', function () {
+		var $active = $(this).closest("tr").find('input[name="active_cavities[]"]');
+		ensureModelPlanFieldId($active.get(0));
+		if ($.trim($active.val()) !== "") {
+			$active.valid();
+		}
+	});
+
+	$(document).on("change", ".resource_id", function () {
+		var selected = $(this).val();
+		if ($(this).hasClass("error") || (selected && selected.length)) {
+			$(this).valid();
+		}
+	});
 </script>
 
 

@@ -273,6 +273,13 @@
     var userEmail = `<?=$userEmail;?>`;
     var secretCodeKey = `<?=$secretCode;?>`;
     var report_path = "";
+    var reportServerBaseUrl = `<?=$reportServerBaseUrl;?>`;//@kiran@13062025#boldreportsite2-387441 - Without login needs to implement in Xreport Site 2
+    //@kiran@12112025 - Hero - Code changes required for New URL related to Bold Report
+    var boldReportHostname = `<?=$boldReportHostname;?>`;
+    var reportServiceDynamicUrl = `https://${boldReportHostname}/reporting/reportservice/api/Viewer`;
+    var reportServerBaseUrlViewer = `<?=$reportServerBaseUrlViewer;?>`;
+    var serverTimeStamp = <?= time(); ?>;//@kiran@20072026 - Use server unix timestamp for bold report embed token
+    //end
 </script>
 
 <script type="text/javascript">
@@ -307,8 +314,9 @@
     function GetTokenWithEmbedSecreKey(){
         var userName = userEmail;
         //var userName = "chandrma.verma@designx.in";
-        var reportServiceUrl = 'https://xreport.dfos.co/reporting/api/site/site1/token';
-        var timeStamp = DateTimeToUnixTimeStamp(Date.now());
+        //var reportServiceUrl = 'https://xreport.dfos.co/reporting/api/site/site1/token';
+        var reportServiceUrl = `${reportServerBaseUrl}/token`;//@kiran@13062025#boldreportsite2
+        var timeStamp = serverTimeStamp;//@kiran@20072026 - Use server unix timestamp for bold report embed token
         var nonce = createGuid();
         var embedMessage = "embed_nonce=" + nonce + "&user_email=" + userName + "&timestamp=" + timeStamp;
         var signature = SignURL(embedMessage.toLowerCase(), secretCodeKey);
@@ -338,7 +346,8 @@
         });
     }
     function GetReportpath(access_token, report_id, callback) {
-        var URL = `https://xreport.dfos.co/reporting/api/site/site1/v1.0/items/${report_id}`;
+        //var URL = `https://xreport.dfos.co/reporting/api/site/site1/v1.0/items/${report_id}`;
+        var URL = `${reportServerBaseUrl}/v1.0/items/${report_id}`;//@kiran@13062025#boldreportsite2
         $.ajax({
             url: URL,
             method: 'GET',
@@ -402,21 +411,58 @@
         });
 
         // Convert the parameters into the desired format
-        const formattedParams = Object.keys(params).map(key => ({
+        /*const formattedParams = Object.keys(params).map(key => ({
             name: key,
             labels: params[key],
             values: params[key]
+        }));*///Code commented @kiran@12052025
+
+
+        //@kiran@12052025 - BUG - embeded xreport url mulitple paramter not working // Merge with existing params (if any)
+        const urlParams = getUrlParams();
+        const mergedParams = { ...params, ...urlParams };
+        //Convert the parameters into the desired format
+        const formattedParams = Object.keys(mergedParams).map(key => ({
+            name: key,
+            labels: Array.isArray(mergedParams[key]) ? mergedParams[key] : [mergedParams[key]],
+            values: Array.isArray(mergedParams[key]) ? mergedParams[key] : [mergedParams[key]],
         }));
+        //end@kiran
 
         return formattedParams;
     }
 
+    //@kiran@12052025 - BUG - embeded xreport url mulitple paramter not working
+    function getUrlParams() {
+        var params = {};
+        $.each(window.location.search.substring(1).split('&'), function() {
+            var pair = this.split('=');
+            if (pair[0]) {
+                var key = decodeURIComponent(pair[0]);
+                var value = decodeURIComponent(pair[1] || '');
+                // Skip 'reporturl'
+                if (key == 'reporturl') {
+                    return true; // equivalent to 'continue'
+                }
+                if (key in params) {
+                    if (!Array.isArray(params[key])) {
+                        params[key] = [params[key]];
+                    }
+                    params[key].push(value);
+                } else {
+                    params[key] = value;
+                }
+            }
+        });
+        return params;
+    }
 
     function loadBoldReport(access_token) {
         const reportParameters = getFormattedParameters(`<?=$reporturl;?>`);//@kiran@11112024
         $("#viewer").boldReportViewer({
-            reportServiceUrl: "https://xreport.dfos.co/reporting/reportservice/api/Viewer",
-            reportServerUrl: "https://xreport.dfos.co/reporting/api/site/site1",
+            reportServiceUrl: reportServiceDynamicUrl,
+            //reportServerUrl: "https://xreport.dfos.co/reporting/api/site/site1",
+            reportServerUrl: reportServerBaseUrlViewer, //@kiran@13062025#boldreportsite2
             serviceAuthorizationToken: `bearer ${access_token}`,
             reportPath: report_path,
             toolbarRenderMode: "Classic",

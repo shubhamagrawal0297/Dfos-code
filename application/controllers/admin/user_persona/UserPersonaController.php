@@ -133,12 +133,14 @@ class UserPersonaController extends CI_Controller
 
         // Initialize an empty array to hold access level data
         $access_level_data = [];
+        $access_level_datas = [];
 
         // Fetch access levels grouped by screen_id
         foreach ($screen_data as $screen) {
             $screen_id = $screen->id;
             $access_levels = $this->Sitefunction->fetchData("user_persona_access_levels", ["screen_id" => $screen_id], "id,screen_id,name");
             $access_level_data[$screen_id] = $access_levels;
+            $access_level_datas[$screen->name] = $access_levels;
         }
 
         // Fetch assigned access levels for the user group
@@ -153,6 +155,7 @@ class UserPersonaController extends CI_Controller
         // Pass data to the view
         $data['screen_data'] = $screen_data;
         $data['access_level_data'] = $access_level_data;
+        $data['access_level_datas'] = $access_level_datas;
         $data['assigned_levels'] = $assigned_levels;
         $data['group_id'] = $userGroupId;  // Pass the group_id to the view
 

@@ -1,5 +1,10 @@
 <?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
-	class ThingsConnectReportController extends CI_Controller
+	// Import the PhpSpreadsheet classes
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+
+    class ThingsConnectReportController extends CI_Controller
 	{		
 		public function __construct()
 		{
@@ -17,6 +22,8 @@
         	$this->load->model('ModuleModel');
         	$this->load->model('IOTModel');
             $this->load->model('ThingsConnectReportModel');
+            $this->load->model('ReportColumnDynamicModel');
+            $this->load->model('DepartmentModel');
 
 			// ini_set('display_errors', '1');
        		// error_reporting(E_ALL);
@@ -297,13 +304,17 @@
             $this->data['machine_list'] = $this->IOTModel->machineList_New($this->module_id); //machine list 
             $this->data['machine_id'] = !empty($this->data['machine_list']) && empty($this->data['machine_array']) ? $this->data['machine_list'][0]->location_id : 0;
             
-            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",array(),"shift_id","ASC");
+            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"shift_id","ASC");
             if(empty($this->data['shift_list'])){
                 $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift","company_id",$this->company_id); //shift list 
             }
-
+            // echo $this->db->last_query();
             // echo "<pre>";print_r($this->data['shift_list']);exit;
-            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","reason_type","downtime","*",array("company_id"=>$this->company_id,"module_id"=>$this->module_id));
+            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","reason_type","downtime","*",array("deleted_at"=>"0000-00-00 00:00:00","company_id"=>$this->company_id,"module_id"=>$this->module_id));
+
+            $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_report"));  
+            
+            // echo "<pre>";print_r($this->data['report_columns']);exit;
 
             // echo $this->db->last_query();exit;
             $this->load->view('things_connect/report/HPI_reports/downtime_report',$this->data);
@@ -333,11 +344,6 @@
                 $todate = date('Y-m-d');
 			}
 
-            // $monthtemp = date('m',strtotime($fromdate));
-            // $year = date('Y',strtotime($fromdate));
-            // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
-            // $tablename = "tbl_combined_oee_".$this->module_id."_".$monthtemp."_".$year;
-
             // @Nilesh@23012025##-update combined table to partitioned datatable
             $tablename = "tbl_oee_partitioned_".$this->module_id; 
 
@@ -353,14 +359,14 @@
             }
 
 			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);
-			$totalRecords = $this->ThingsConnectReportModel->downtimeReportData($arg_total);
+			$totalRecords = $this->ThingsConnectReportModel->downtimeReportData_optimize($arg_total);
 		
 			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);  //@preamshankar@13062024 - To add user_id in arg
-			$records = $this->ThingsConnectReportModel->downtimeReportData($arg);
+			$records = $this->ThingsConnectReportModel->downtimeReportData_optimize($arg);
 			// echo $this->db->last_query();exit;
 			$arg['is_limit'] = 0;
 			$arg['is_total'] = 1;
-			$totalRecordsWithFilter = $this->ThingsConnectReportModel->downtimeReportData($arg);
+			$totalRecordsWithFilter = $this->ThingsConnectReportModel->downtimeReportData_optimize($arg);
 			
 			$response = array(
 				"draw" => intval($draw),
@@ -374,7 +380,7 @@
 
         // @Nilesh@12082024 downtime add model show 
         public function downtimeAdd(){
-            $this->load->model('ReportColumnDynamicModel');
+            // $this->load->model('ReportColumnDynamicModel');
             $resource_id = $this->input->get("resource_id");
             $active_date = $this->input->get("fromdate");
             $total_downtime = $this->input->get("total_downtime");
@@ -383,17 +389,24 @@
             $filterTo = $this->input->get("filterTo");
             $report_type = $this->input->get("report_type");
             $balance_production = $this->input->get("balance_production");
+            $model_id = $this->input->get("model_id") ?? 0;
             $hours = $this->input->get("hours");
             if(!empty($resource_id)){
                 $this->data['model_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_mould_planning","location_id",$resource_id);
                 $this->data['rejection_list'] = $this->ThingsConnectModel->get_reason_data($resource_id,"downtime");
                 $hours_arr = explode("-",$hours);
 
+                $this->data['active_model'] = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_id",$model_id,"mould_id AS model_id,mould_name AS model_name",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+                // echo $this->db->last_query();
+                // echo "<pre>";print_r($this->data['active_model']);exit;
+
                 $this->data['hours_start'] = $hours_arr[0] ?? "00:00:00";
                 $this->data['hours_end'] = $hours_arr[1] ?? "00:00:00";
 
-                $this->data['dataList'] = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$resource_id,"*",array("DATE(rejection_date)"=>date('Y-m-d',strtotime($active_date)),"shift_hours_start"=>$this->data['hours_start'],"shift_hours_end"=>$this->data['hours_end']));
-                // echo $this->db->last_query();exit();
+                $this->data['dataList'] = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$resource_id,"*",array("DATE(rejection_date)"=>date('Y-m-d',strtotime($active_date)),"shift_hours_start"=>$this->data['hours_start'],"shift_hours_end"=>$this->data['hours_end'],"model_id" => $model_id));
+                // echo $this->db->last_query();
+                // echo "<pre>";print_r($this->data['dataList']);exit;
                 $this->data['report_type'] = $report_type;
                 $this->data['balance_production'] = $balance_production;
                 $this->data['active_date'] = $active_date;
@@ -405,6 +418,7 @@
                 $this->data['filterTo'] = $filterTo;
                 $this->data['station_master_list'] = $this->ThingsConnectModel->table_master_list($resource_id,$this->company_id);
                 $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_add_popup"));    
+                $this->data['model_id'] = $model_id;
                 // echo "<pre>";print_r($this->data['report_columns']);exit;
                 $this->load->view("things_connect/report/HPI_reports/downtime_add",$this->data);
                 // $this->load->view("reason_master/hourly_rejected_reason",$this->data);
@@ -443,6 +457,9 @@
             $starthour = !empty($hours_start) ? $hours_start : '00:00:00';
             $endhour = !empty($hours_end) ? $hours_end : '00:00:00';
             $where_arr = array("DATE(report_date)"=>$fromdate,"shift_hour_start"=>$starthour,"shift_hour_end"=>$endhour);
+
+            $model_id = $this->input->post("model_id");
+
             $rejectiontotal = 0;
             if(!empty($resource_id) && !empty($downtime_minutes[0]) && !empty($rejection_id)){
                 foreach ($downtime_minutes as $key => $downtime_min) {
@@ -452,6 +469,7 @@
                         "resource_id" => $resource_id,
                         "hour_id" => 0,
                         "rejection_id" => !empty($rejection_id[$key]) ? $rejection_id[$key] : 0,
+                        "model_id" => !empty($model_id[$key]) ? $model_id[$key] : 0,
                         "sub_reason_id" => !empty($sub_reason_id[$key]) ? $sub_reason_id[$key] : 0,
                         "station_master_id" => !empty($station_master_id[$key]) ? $station_master_id[$key] : 0,
                         "rejection_date" => date('Y-m-d',strtotime($fromdate)),
@@ -462,6 +480,9 @@
                         "production_loss_reason" => isset($production_loss_reason[$key]) && !empty($production_loss_reason[$key]) ? $production_loss_reason[$key] : "",
                         "updated_at" => CURRENT_DATETIME,
                     );
+
+                    // echo "<pre>";print_r($dataArray);exit();
+
                     if($rejection_id[$key] == 123456 || $rejection_id[$key] == 123457 || $rejection_id[$key] == 123458 || $rejection_id[$key] == 123459){
                         $rejectiontotal = $rejectiontotal + $downtime_min;
                     }
@@ -525,42 +546,47 @@
 
             $downtime_data = json_decode($this->input->post('downtime_array'));
 
+            
             $machine_ids = $this->input->post("muchine_ids");
             $filterFrom = $this->input->post("filterFrom");
             $filterTo = $this->input->post("filterTo");
-
+            
             $report_type = $this->input->post("report_type");
-
+            
             if(!empty($downtime_data) && count($downtime_data) > 0){
-
+                
                 // echo "<pre>";
+                // echo "<pre>"; print_r($downtime_data);exit;
                 foreach ($downtime_data as $key => $value) {
+                    
+                    if(!empty($value->machine_id) && $value->downtime > 0){
+                        $hours_arr = explode("-",$value->hours);
 
-                    $hours_arr = explode("-",$value->hours);
+                        $starthour = $hours_arr[0] ?? "00:00:00";
+                        $endhour = $hours_arr[1] ?? "00:00:00";
 
-                    $starthour = $hours_arr[0] ?? "00:00:00";
-                    $endhour = $hours_arr[1] ?? "00:00:00";
+                        $dataArray = array(
+                            "company_id" => $this->company_id,
+                            "user_id" => $this->user_id,
+                            "resource_id" => $value->machine_id,
+                            "model_id" => $value->model_id ?? 0,
+                            "hour_id" => 0,
+                            "rejection_id" => !empty($rejection_id) ? $rejection_id : 0,
+                            // "station_master_id" => !empty($station_master_id[$key]) ? $station_master_id[$key] : 0,
+                            "rejection_date" => date('Y-m-d',strtotime($value->shift_date)),
+                            "shift_hours_start" => $starthour,
+                            "shift_hours_end" => $endhour,
+                            "downtime_minutes" => $value->downtime,
+                            "remark" => !empty($remark) ? $remark : "",
+                            "updated_at" => CURRENT_DATETIME,
+                            "created_at" => CURRENT_DATETIME
+                        );
 
-                    $dataArray = array(
-                        "company_id" => $this->company_id,
-                        "user_id" => $this->user_id,
-                        "resource_id" => $value->machine_id,
-                        "hour_id" => 0,
-                        "rejection_id" => !empty($rejection_id) ? $rejection_id : 0,
-                        // "station_master_id" => !empty($station_master_id[$key]) ? $station_master_id[$key] : 0,
-                        "rejection_date" => date('Y-m-d',strtotime($value->shift_date)),
-                        "shift_hours_start" => $starthour,
-                        "shift_hours_end" => $endhour,
-                        "downtime_minutes" => $value->downtime,
-                        "remark" => !empty($remark) ? $remark : "",
-                        "updated_at" => CURRENT_DATETIME,
-                        "created_at" => CURRENT_DATETIME
-                    );
+                        //  echo "<pre>";print_r($dataArray);exit;
 
-                    // print_r($dataArray);
-
-                    $this->SitefunctionIot->insertData("tbl_hourly_downtime_reason",$dataArray);
-                    $this->session->set_flashdata('success', 'Inserted succesfully.');
+                        $this->SitefunctionIot->insertData("tbl_hourly_downtime_reason",$dataArray);
+                        $this->session->set_flashdata('success', 'Inserted succesfully.');
+                    }
                 }
             }else{
                 $this->session->set_flashdata('error', 'please complete all fields.');
@@ -568,7 +594,9 @@
 
             if(!empty($report_type) && $report_type == "onchange"){
                 $url = site_url('admin/things-connect/on-change-downtime-report').'?resource_id='.$machine_ids.'&fromdate='.$filterFrom.'&todate='.$filterTo;
-            }else{
+            }elseif(!empty($report_type) && $report_type == "fin_press"){
+                $url = site_url('admin/things-connect/fin-press-downtime/production-loss-report').'?resource_id='.$machine_ids.'&fromdate='.$filterFrom.'&todate='.$filterTo;
+            } else{
                 $url = site_url('admin/things-connect/downtime-report').'?resource_id='.$machine_ids.'&fromdate='.$filterFrom.'&todate='.$filterTo;
             }
             redirect($url,'refresh');
@@ -589,11 +617,14 @@
             $this->data['machine_array'] = !empty($resource_id) ? explode(",",$resource_id) : array();
             $this->data['machine_list'] = $this->IOTModel->machineList_New($this->module_id); //machine list
             $this->data['machine_id'] = !empty($this->data['machine_list']) && empty($this->data['machine_array']) ? $this->data['machine_list'][0]->location_id : 0; 
-            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",array(),"shift_id","ASC");
+            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"shift_id","ASC");
             if(empty($this->data['shift_list'])){
                 $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift","company_id",$this->company_id); //shift list 
             }
-            // echo "<pre>";print_r($this->data);exit;
+
+            $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"rejection_report"));  
+            // echo $this->db->last_query();exit;
+            // echo "<pre>";print_r($this->data['report_columns']);exit;
             
 
             $this->data['rejection_list'] = $this->ThingsConnectModel->get_reason_data($resource_id,"downtime");
@@ -622,15 +653,6 @@
 				$fromdate = date('Y-m-d');
                 $todate = date('Y-m-d');
 			}
-
-            // $year = date('Y',strtotime($fromdate));
-            // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
-
-            // $monthtemp = date('m',strtotime($fromdate));
-            // $year = date('Y',strtotime($fromdate));
-            // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
-            // $tablename = "tbl_combined_oee_".$this->module_id."_".$monthtemp."_".$year;
-
             // @Nilesh@23012025##-update combined table to partitioned datatable
             $tablename = "tbl_oee_partitioned_".$this->module_id; 
             if(empty($resource_id) ||  !$this->db->table_exists($tablename)){
@@ -647,15 +669,15 @@
 
 
 			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);
-			$totalRecords = $this->ThingsConnectReportModel->rejectionReportData($arg_total);
+			$totalRecords = $this->ThingsConnectReportModel->rejection_report_data($arg_total);
 		
 			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);  //@preamshankar@13062024 - To add user_id in arg
 
-			$records = $this->ThingsConnectReportModel->rejectionReportData($arg);
+			$records = $this->ThingsConnectReportModel->rejection_report_data($arg);
 			// echo $this->db->last_query();exit;
 			$arg['is_limit'] = 0;
 			$arg['is_total'] = 1;
-			$totalRecordsWithFilter = $this->ThingsConnectReportModel->rejectionReportData($arg);
+			$totalRecordsWithFilter = $this->ThingsConnectReportModel->rejection_report_data($arg);
 			
 			$response = array(
 				"draw" => intval($draw),
@@ -668,7 +690,7 @@
 
         // @Nilesh@16082024 ##- rejection add form 
         public function rejectionAdd(){
-            $this->load->model('ReportColumnDynamicModel');
+            // $this->load->model('ReportColumnDynamicModel');
             $resource_id = $this->input->get("resource_id");
             $hours = $this->input->get("hours");
             $fromdate = $this->input->get("fromdate");
@@ -687,6 +709,7 @@
 
             $report_type = $this->input->get("report_type");
 
+            //  echo "<pre>";print_r($this->input->get());exit();
             if(!empty($resource_id) && !empty($fromdate) && $hours != ''){
 
                 $hours_arr = explode("-",$hours);
@@ -703,7 +726,7 @@
                 $this->data['rejection_list'] = $this->ThingsConnectModel->get_reason_data($resource_id);
                 $this->data['station_master_list'] = $this->ThingsConnectModel->table_master_list($resource_id,$this->company_id);
                 
-                $this->data['dataList'] = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","resource_id",$resource_id,"*",array("start_time"=>$this->data['hours_start'],"reason_date"=>$fromdate,"end_time"=>$this->data['hours_end'],"reason_type"=>"rejection"));
+                $this->data['dataList'] = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","resource_id",$resource_id,"*",array("start_time"=>$this->data['hours_start'],"reason_date"=>$fromdate,"end_time"=>$this->data['hours_end'],"reason_type"=>"rejection","model_id"=> $model_id));
                 // echo $this->db->last_query();exit();
                 $this->data['report_type'] = $report_type;
                 $this->data['total_downtime'] = $production;
@@ -714,7 +737,6 @@
                 $this->data['machine_ids'] = !empty($machine_ids) ? implode(",",$machine_ids) : "";
 
                 $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"rejection_add_popup"));  
-                // echo "<pre>";print_r($this->data['report_columns']);exit();
                 $this->load->view("things_connect/report/HPI_reports/rejection_add",$this->data);
             }else{
                 return false;
@@ -872,14 +894,18 @@
             $this->data['machine_id'] = (!empty($this->data['machine_list']) && empty($this->data['machine_array'])) ? $this->data['machine_list'][0]->location_id : 0;
             
             // Fetch shift list
-            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift", "module_id", $this->module_id, "*", array(), "shift_id", "ASC");
+            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift", "module_id", $this->module_id, "*", array("deleted_at"=>"0000-00-00 00:00:00"), "shift_id", "ASC");
             if(empty($this->data['shift_list'])){
                 $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift", "company_id", $this->company_id); 
             }
             
             // Fetch downtime reasons
-            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master", "reason_type", "downtime", "*",array("company_id" => $this->company_id, "module_id" => $this->module_id));
+            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master", "reason_type", "downtime", "*",array("deleted_at"=>"0000-00-00 00:00:00","company_id" => $this->company_id, "module_id" => $this->module_id));
             
+            $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_report"));  
+
+            // echo "<pre>";print_r($this->data['report_columns']);exit;
+
             // Load downtime report view
             $this->load->view('things_connect/report/onchange_reports/downtime_report', $this->data);
         }
@@ -905,7 +931,7 @@
             
             // Define partitioned table name
             $tablename = "tbl_oee_partitioned_" . $this->module_id;
-            
+            // echo $tablename;exit;
             // Check if table exists
             if (empty($resource_id) || !$this->db->table_exists($tablename)) {
                 echo json_encode([
@@ -930,7 +956,7 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $totalRecords = $this->ThingsConnectReportModel->onChangeDowntimeReportData($arg_total);
+            $totalRecords = $this->ThingsConnectReportModel->on_change_report_data($arg_total);
             
             // Fetch filtered records with limit
             $arg = [
@@ -947,12 +973,12 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $records = $this->ThingsConnectReportModel->onChangeDowntimeReportData($arg);
+            $records = $this->ThingsConnectReportModel->on_change_report_data($arg);
             
             // Fetch total records count with filter
             $arg['is_limit'] = 0;
             $arg['is_total'] = 1;
-            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onChangeDowntimeReportData($arg);
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->on_change_report_data($arg);
             
             // Prepare response
             echo json_encode([
@@ -986,13 +1012,15 @@
             $this->data['machine_id'] = (!empty($this->data['machine_list']) && empty($this->data['machine_array'])) ? $this->data['machine_list'][0]->location_id : 0;
             
             // Fetch shift list
-            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift", "module_id", $this->module_id, "*", [], "shift_id", "ASC");
+            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift", "module_id", $this->module_id, "*", array("deleted_at"=>"0000-00-00 00:00:00"),"shift_id", "ASC");
             if (empty($this->data['shift_list'])) {
                 $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift", "company_id", $this->company_id);
             }
             
             // Fetch rejection reasons
             $this->data['rejection_list'] = $this->ThingsConnectModel->get_reason_data($resource_id, "downtime");
+
+            $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"rejection_report"));  
             
             // Load rejection report view
             $this->load->view('things_connect/report/onchange_reports/rejection_report', $this->data);
@@ -1043,7 +1071,7 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $totalRecords = $this->ThingsConnectReportModel->onchageRejectionReportData($arg_total);
+            $totalRecords = $this->ThingsConnectReportModel->onchange_rejection_data($arg_total);
             
             // Fetch filtered records with limit
             $arg = [
@@ -1060,12 +1088,12 @@
                 "shift" => $shift,
                 "tablename" => $tablename
             ];
-            $records = $this->ThingsConnectReportModel->onchageRejectionReportData($arg);
+            $records = $this->ThingsConnectReportModel->onchange_rejection_data($arg);
             
             // Fetch total records count with filter
             $arg['is_limit'] = 0;
             $arg['is_total'] = 1;
-            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onchageRejectionReportData($arg);
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->onchange_rejection_data($arg);
             
             // Prepare response
             echo json_encode([
@@ -1102,7 +1130,7 @@
             $this->data['machine_id'] = (!empty($this->data['machine_list']) && empty($this->data['machine_array'])) ? $this->data['machine_list'][0]->location_id : 0;
 
             // Fetch shift list from IOT database
-            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",[],"shift_id", "ASC");
+            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"shift_id", "ASC");
 
             // If no shift list found in IOT, fetch from company data
             if (empty($this->data['shift_list'])) {
@@ -1168,6 +1196,7 @@
             // Prepare arguments for total record count
             $arg_total = [
                 "company_id" => $this->company_id,
+                "module_id" => $this->module_id,
                 "site_id" => $this->site_id,
                 "user_role" => $this->user_role,
                 "user_id" => $this->user_id,
@@ -1183,6 +1212,7 @@
             // Prepare arguments for fetching paginated records
             $arg = [
                 "company_id" => $this->company_id,
+                "module_id" => $this->module_id,
                 "user_id" => $this->user_id,
                 "fromdate" => $fromdate,
                 "todate" => $todate,
@@ -1211,6 +1241,8 @@
                 "iTotalDisplayRecords" => $totalRecordsWithFilter,
                 "aaData" => $records
             ];
+
+            //  echo "<pre>";print_r($response);exit;
             echo json_encode($response);
         }
         
@@ -1223,6 +1255,852 @@
             echo json_encode($subReasonList); // Return data as JSON
         }
     
+        #@Nilesh@16122025#- generate excel from downtime report data and download
+        public function downtimeExcel(){
+			$postData = $this->input->get();
+			$fromdate = $postData['fromdate'];
+            $todate = $postData['todate'];
+            $resource_id = $postData['resource_id'];
+            $shift = $postData['shift'];
+            $planning_type = $postData['planning_type'];
 
+			if(!empty($fromdate) && !empty($todate)){
+				$fromdate = date('Y-m-d',strtotime($fromdate));
+                $todate = date('Y-m-d',strtotime($todate));
+			}else{
+				$fromdate = date('Y-m-d');
+                $todate = date('Y-m-d');
+			}
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
+
+			$arg_total = array("fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);
+			$records = $this->ThingsConnectReportModel->downtime_excel_data($arg_total);
+
+            // echo "<pre>"; print_r($records); exit;
+			
+			// 2. Generate and stream the Excel file using PhpSpreadsheet (or PHPExcel/CSV method)
+            $this->generateExcelFile($records);
+		}
+
+        /**
+        * Helper function to handle the actual Excel generation and streaming.
+        */
+        private function generateExcelFile($data) {
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('Downtime Report Data');
+            
+            // 1. Define Headers & Style them immediately
+            $headers = ['Date', 'Hour', 'Machine Name', 'Model/SKU', 'Uptime','Available Min','Total Downtime (mins.)','Planned Downtime (mins.)','UnPlanned Downtime (mins.)','Downtime Reason','Remark'];
+            $sheet->fromArray($headers, NULL, 'A1'); 
+            
+            // Make Header Bold and Centered
+            $headerStyle = [
+                'font' => ['bold' => true],
+                'alignment' => [
+                    'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ];
+            $sheet->getStyle('A1:K1')->applyFromArray($headerStyle);
+
+            // 2. Data Writing & Merge Logic
+            $startRow = 2; 
+            $currentRow = 2;
+            $previousKey = null;
+
+            foreach ($data as $record) {
+                $currentKey = $record['shift_date'] . '|' . $record['hours'] . '|' . $record['machine_name'] . '|' . $record['model_name']. '|' . $record['uptime']. '|' . $record['available_minutes'] . '|' . $record['downtime'];
+
+                // Write all columns
+                $sheet->setCellValueByColumnAndRow(1, $currentRow, $record['shift_date']); 
+                $sheet->setCellValueByColumnAndRow(2, $currentRow, $record['hours']); 
+                $sheet->setCellValueByColumnAndRow(3, $currentRow, $record['machine_name']); 
+                $sheet->setCellValueByColumnAndRow(4, $currentRow, $record['model_name']); 
+                $sheet->setCellValueByColumnAndRow(5, $currentRow, $record['uptime']); 
+                $sheet->setCellValueByColumnAndRow(6, $currentRow, $record['available_minutes']);
+                $sheet->setCellValueByColumnAndRow(7, $currentRow, $record['downtime']); 
+                $sheet->setCellValueByColumnAndRow(8, $currentRow, $record['planned_downtime']); 
+                $sheet->setCellValueByColumnAndRow(9, $currentRow, $record['unplanned_downtime']); 
+                $sheet->setCellValueByColumnAndRow(10, $currentRow, $record['reasons_list']);
+                $sheet->setCellValueByColumnAndRow(11, $currentRow, $record['remark']); 
+
+                // Trigger Merge when group changes
+                if ($previousKey !== null && $currentKey !== $previousKey) {
+                    $endRow = $currentRow - 1;
+                    if ($endRow > $startRow) {
+                        $this->applyGroupMerge($sheet, $startRow, $endRow);
+                    }
+                    $startRow = $currentRow; 
+                }
+
+                $previousKey = $currentKey;
+                $currentRow++;
+            }
+
+            // Final Merge for the last group
+            $endRow = $currentRow - 1;
+            if ($endRow > $startRow) {
+                $this->applyGroupMerge($sheet, $startRow, $endRow);
+            }
+
+            // 3. Final Global Formatting
+            // Set Text Alignment (Left)
+            foreach (['A', 'B', 'C', 'D', 'J', 'K'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+            }
+            // Set Number Alignment (Right)
+            foreach (['E', 'F', 'G', 'H', 'I'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            }
+            
+            // Auto-size all columns
+            foreach (range('A', 'K') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            // 4. Clean buffer and Output
+            if (ob_get_contents()) ob_end_clean();
+
+            $filename = 'Downtime_Report_' . date('Ymd_His') . '.xlsx';
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $filename . '"');
+            header('Cache-Control: max-age=0');
+            
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save('php://output');
+            exit;
+        }
+
+        // Helper function to keep the code clean
+        private function applyGroupMerge($sheet, $startRow, $endRow) {
+            $columnsToMerge = ['E', 'F', 'G'];  //'A', 'B', 'C', 'D',
+            foreach ($columnsToMerge as $col) {
+                $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
+                $sheet->getStyle("{$col}{$startRow}")->getAlignment()->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
+            }
+        }
+        #end
+
+        #@Nilesh@18122025#- onchange downtime report excel download function 
+        public function onchangeDowntimeExcel(){
+            $postData = $this->input->get();
+            // Extract filter parameters
+            $fromdate = !empty($postData['fromdate']) ? date('Y-m-d', strtotime($postData['fromdate'])) : date('Y-m-d');
+            $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : date('Y-m-d');
+            $resource_id = $postData['resource_id'] ?? '';
+            $shift = $postData['shift'] ?? '';
+            
+            // Define partitioned table name
+            $tablename = "tbl_oee_partitioned_" . $this->module_id;
+
+             // Fetch total records count
+            $arg_total = [
+                "company_id" => $this->company_id,
+                "fromdate" => $fromdate,
+                "todate" => $todate,
+                "resource_id" => $resource_id,
+                "shift" => $shift,
+                "tablename" => $tablename
+            ];
+
+            $totalRecords = $this->ThingsConnectReportModel->onchangeDowntimeExcelData($arg_total);
+            // 2. Generate and stream the Excel file using PhpSpreadsheet (or PHPExcel/CSV method)
+            $this->generateExcelFileForOnchange($totalRecords);
+        }
+        #end
+          /**
+        * Helper function to handle the actual Excel generation and streaming.
+        */
+        private function generateExcelFileForOnchange($data) {
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('On-change Downtime Report Data');
+            
+            // 1. Define Headers & Style them immediately
+            $headers = ['Date', 'Hour', 'Machine Name', 'Model/SKU', 'Uptime','Available Min','Total Downtime (mins.)','Planned Downtime (mins.)','UnPlanned Downtime (mins.)','Downtime Reason','Station Master','Remark'];
+            $sheet->fromArray($headers, NULL, 'A1'); 
+            
+            // Make Header Bold and Centered
+            $headerStyle = [
+                'font' => ['bold' => true],
+                'alignment' => [
+                    'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ];
+            $sheet->getStyle('A1:K1')->applyFromArray($headerStyle);
+
+            // 2. Data Writing & Merge Logic
+            $startRow = 2; 
+            $currentRow = 2;
+            $previousKey = null;
+
+            foreach ($data as $record) {
+                $currentKey = $record['shift_date'] . '|' . $record['hours'] . '|' . $record['machine_name'] . '|' . $record['model_name']. '|' . $record['uptime']. '|' . $record['available_minutes'] . '|' . $record['downtime'];
+
+                // Write all columns
+                $sheet->setCellValueByColumnAndRow(1, $currentRow, $record['shift_date']); 
+                $sheet->setCellValueByColumnAndRow(2, $currentRow, $record['hours']); 
+                $sheet->setCellValueByColumnAndRow(3, $currentRow, $record['machine_name']); 
+                $sheet->setCellValueByColumnAndRow(4, $currentRow, $record['model_name']); 
+                $sheet->setCellValueByColumnAndRow(5, $currentRow, $record['uptime']); 
+                $sheet->setCellValueByColumnAndRow(6, $currentRow, $record['available_minutes']);
+                // $sheet->setCellValueByColumnAndRow(7, $currentRow, $record['npa']);
+                $sheet->setCellValueByColumnAndRow(7, $currentRow, $record['downtime']); 
+                $sheet->setCellValueByColumnAndRow(8, $currentRow, $record['planned_downtime']); 
+                $sheet->setCellValueByColumnAndRow(9, $currentRow, $record['unplanned_downtime']); 
+                $sheet->setCellValueByColumnAndRow(10, $currentRow, $record['reasons_list']);
+                $sheet->setCellValueByColumnAndRow(11, $currentRow, $record['station_master']);
+                $sheet->setCellValueByColumnAndRow(12, $currentRow, $record['remark']); 
+
+                // Trigger Merge when group changes
+                if ($previousKey !== null && $currentKey !== $previousKey) {
+                    $endRow = $currentRow - 1;
+                    if ($endRow > $startRow) {
+                        $this->applyGroupMerge($sheet, $startRow, $endRow);
+                    }
+                    $startRow = $currentRow; 
+                }
+
+                $previousKey = $currentKey;
+                $currentRow++;
+            }
+
+            // Final Merge for the last group
+            $endRow = $currentRow - 1;
+            if ($endRow > $startRow) {
+                $this->applyGroupMerge($sheet, $startRow, $endRow);
+            }
+
+            // 3. Final Global Formatting
+            // Set Text Alignment (Left)
+            foreach (['A', 'B', 'C', 'D', 'J','K', 'L'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+            }
+            // Set Number Alignment (Right)
+            foreach (['E', 'F', 'G', 'H', 'I'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            }
+            
+            // Auto-size all columns
+            foreach (range('A', 'L') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            // 4. Clean buffer and Output
+            if (ob_get_contents()) ob_end_clean();
+
+            $filename = 'OnChange_Downtime_Report_' . date('Ymd_His') . '.xlsx';
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $filename . '"');
+            header('Cache-Control: max-age=0');
+            
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save('php://output');
+            exit;
+        }
+        #end
+
+        #@Nilesh@18122025#- onchange rejection report custom excel get data function
+        public function onchangeRejectionExcel(){
+            $postData = $this->input->get();
+            // Extract and sanitize input parameters
+            $fromdate = !empty($postData['fromdate']) ? date('Y-m-d', strtotime($postData['fromdate'])) : date('Y-m-d');
+            $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : date('Y-m-d');
+            $resource_id = $postData['resource_id'] ?? '';
+            $shift = $postData['shift'] ?? '';
+            
+            // Define partitioned table name
+            $tablename = "tbl_oee_partitioned_" . $this->module_id;
+            
+            // Fetch total records count
+            $arg_array = [
+                "company_id" => $this->company_id,
+                "fromdate" => $fromdate,
+                "todate" => $todate,
+                "resource_id" => $resource_id,
+                "shift" => $shift,
+                "tablename" => $tablename
+            ];
+            $totalRecords = $this->ThingsConnectReportModel->onchageRejectionExcelData($arg_array);
+            // echo "<pre>"; print_r($totalRecords);exit;
+            $this->generateExcelFileForOnchangeRejectionData($totalRecords);
+        }
+        #end
+
+        private function generateExcelFileForOnchangeRejectionData($data){
+             $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('On-change Rejection Report Data');
+            
+            // 1. Define Headers & Style them immediately
+            $headers = ['Date', 'Shift', 'Hour', 'Machine Name', 'Model/SKU', 'Production','Rejection Qty','Rejection Reasons','Rejection Weight','Station Master','Rework/Trial Qty','Remark'];
+            $sheet->fromArray($headers, NULL, 'A1'); 
+            
+            // Make Header Bold and Centered
+            $headerStyle = [
+                'font' => ['bold' => true],
+                'alignment' => [
+                    'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ];
+            $sheet->getStyle('A1:K1')->applyFromArray($headerStyle);
+
+            // 2. Data Writing & Merge Logic
+            $startRow = 2; 
+            $currentRow = 2;
+            $previousKey = null;
+
+            foreach ($data as $record) {
+                $currentKey = $record['shift_date'] . '|' . $record['shift'] . '|' . $record['hours'] . '|' . $record['machine_name'] . '|' . $record['model_name']. '|' . $record['actual_production'];
+
+                // Write all columns
+                $sheet->setCellValueByColumnAndRow(1, $currentRow, $record['shift_date']);     //A 
+                $sheet->setCellValueByColumnAndRow(2, $currentRow, $record['shift']);           //B
+                $sheet->setCellValueByColumnAndRow(3, $currentRow, $record['hours']);           //C
+                $sheet->setCellValueByColumnAndRow(4, $currentRow, $record['machine_name']);    //D
+                $sheet->setCellValueByColumnAndRow(5, $currentRow, $record['model_name']);      //E
+                $sheet->setCellValueByColumnAndRow(6, $currentRow, $record['actual_production']);//f
+                $sheet->setCellValueByColumnAndRow(7, $currentRow, $record['rejection_qty']);   //G
+                $sheet->setCellValueByColumnAndRow(8, $currentRow, $record['rejection_reason']); //H
+                $sheet->setCellValueByColumnAndRow(9, $currentRow, $record['rejection_weight']); //I
+                $sheet->setCellValueByColumnAndRow(10, $currentRow, $record['station_master']);//J
+                $sheet->setCellValueByColumnAndRow(11, $currentRow, $record['rework_trial_qty']);//K
+                $sheet->setCellValueByColumnAndRow(12, $currentRow, $record['remark']);         //L
+
+                // Trigger Merge when group changes
+                if ($previousKey !== null && $currentKey !== $previousKey) {
+                    $endRow = $currentRow - 1;
+                    if ($endRow > $startRow) {
+                        $this->applyGroupMergeForRejection($sheet, $startRow, $endRow);
+                    }
+                    $startRow = $currentRow; 
+                }
+
+                $previousKey = $currentKey;
+                $currentRow++;
+            }
+
+            // Final Merge for the last group
+            $endRow = $currentRow - 1;
+            if ($endRow > $startRow) {
+                $this->applyGroupMergeForRejection($sheet, $startRow, $endRow);
+            }
+
+            // 3. Final Global Formatting
+            // Set Text Alignment (Left)
+            foreach (['A', 'B', 'C', 'E', 'H','J', 'L'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+            }
+            // Set Number Alignment (Right)
+            foreach (['F', 'G', 'I', 'K'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            }
+            
+            // Auto-size all columns
+            foreach (range('A', 'L') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            // 4. Clean buffer and Output
+            if (ob_get_contents()) ob_end_clean();
+
+            $filename = 'OnChange_Rejection_Report_' . date('Ymd_His') . '.xlsx';
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $filename . '"');
+            header('Cache-Control: max-age=0');
+            
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save('php://output');
+            exit;
+        }
+
+        private function applyGroupMergeForRejection($sheet, $startRow, $endRow) {
+            $columnsToMerge = ['F'];
+            //@Nilesh@31032026 remove shift column merge//  'A', 'B','C', 'D', 'E', 
+            foreach ($columnsToMerge as $col) {
+                $sheet->mergeCells("{$col}{$startRow}:{$col}{$endRow}");
+                $sheet->getStyle("{$col}{$startRow}")->getAlignment()->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
+            }
+        }
+        #end
+
+        #@Nilesh@18122025#- rejection report custom excel generation 
+         public function RejectionExcel(){
+			$postData = $this->input->get();
+			$fromdate = $postData['fromdate'];
+            $todate = $postData['todate'];
+            $resource_id = $postData['resource_id'];
+            $shift = $postData['shift'];
+
+			if(!empty($fromdate) && !empty($todate)){
+				$fromdate = date('Y-m-d',strtotime($fromdate));
+                $todate = date('Y-m-d',strtotime($todate));
+			}else{
+				$fromdate = date('Y-m-d');
+                $todate = date('Y-m-d');
+			}
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
+
+			$arg_array = array("fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);
+			$totalRecords = $this->ThingsConnectReportModel->rejectionExcelData($arg_array);
+            // echo  "<pre>";print_r($totalRecords);exit;
+            $this->generateExcelFileForRejectionData($totalRecords);
+		}
+
+        private function generateExcelFileForRejectionData($data){
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('Rejection Report Data');
+            
+            // 1. Define Headers & Style them immediately
+            $headers = ['Date', 'Shift', 'Hour', 'Machine Name', 'Model/SKU', 'Production','Rejection Qty','Rejection Reasons(In Gram)','Rejection Weight','Station Master','Rework/Trial Qty','Remark'];
+            $sheet->fromArray($headers, NULL, 'A1'); 
+            
+            // Make Header Bold and Centered
+            $headerStyle = [
+                'font' => ['bold' => true],
+                'alignment' => [
+                    'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                ],
+            ];
+            $sheet->getStyle('A1:K1')->applyFromArray($headerStyle);
+
+            // 2. Data Writing & Merge Logic
+            $startRow = 2; 
+            $currentRow = 2;
+            $previousKey = null;
+
+            foreach ($data as $record) {
+                $currentKey = $record['shift_date'] . '|' . $record['shift'] . '|' . $record['hours'] . '|' . $record['machine_name'] . '|' . $record['model_name']. '|' . $record['actual_production'];
+
+                // Write all columns
+                $sheet->setCellValueByColumnAndRow(1, $currentRow, $record['shift_date']);     //A 
+                $sheet->setCellValueByColumnAndRow(2, $currentRow, $record['shift']);           //B
+                $sheet->setCellValueByColumnAndRow(3, $currentRow, $record['hours']);           //C
+                $sheet->setCellValueByColumnAndRow(4, $currentRow, $record['machine_name']);    //D
+                $sheet->setCellValueByColumnAndRow(5, $currentRow, $record['model_name']);      //E
+                $sheet->setCellValueByColumnAndRow(6, $currentRow, $record['actual_production']);//f
+                $sheet->setCellValueByColumnAndRow(7, $currentRow, $record['rejection_qty']);   //G
+                $sheet->setCellValueByColumnAndRow(8, $currentRow, $record['rejection_reason']); //H
+                $sheet->setCellValueByColumnAndRow(9, $currentRow, $record['rejection_weight']); //I
+                $sheet->setCellValueByColumnAndRow(10, $currentRow, $record['station_master']);//J
+                $sheet->setCellValueByColumnAndRow(11, $currentRow, $record['rework_trial_qty']);//K
+                $sheet->setCellValueByColumnAndRow(12, $currentRow, $record['remark']);         //L
+
+                // Trigger Merge when group changes
+                if ($previousKey !== null && $currentKey !== $previousKey) {
+                    $endRow = $currentRow - 1;
+                    if ($endRow > $startRow) {
+                        $this->applyGroupMergeForRejection($sheet, $startRow, $endRow);
+                    }
+                    $startRow = $currentRow; 
+                }
+
+                $previousKey = $currentKey;
+                $currentRow++;
+            }
+
+            // Final Merge for the last group
+            $endRow = $currentRow - 1;
+            if ($endRow > $startRow) {
+                $this->applyGroupMergeForRejection($sheet, $startRow, $endRow);
+            }
+
+            // 3. Final Global Formatting
+            // Set Text Alignment (Left)
+            foreach (['A', 'B', 'C', 'E', 'H','J', 'L'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+            }
+            // Set Number Alignment (Right)
+            foreach (['F', 'G', 'I', 'K'] as $col) {
+                $sheet->getStyle($col . '2:' . $col . $endRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+            }
+            
+            // Auto-size all columns
+            foreach (range('A', 'L') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            // 4. Clean buffer and Output
+            if (ob_get_contents()) ob_end_clean();
+
+            $filename = 'Rejection_Report_' . date('Ymd_His') . '.xlsx';
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $filename . '"');
+            header('Cache-Control: max-age=0');
+            
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save('php://output');
+            exit;
+        }
+        #end
+
+        // @Nilesh@04062026## - production data report for picl 
+        public function productionDataReport(){
+            $this->data['line_list'] = [
+                (object) ['line_value'=>'PSC_Assembly_Line_1','disp_name' => 'Assembly Line 1'],
+                (object) ['line_value'=>'PSC_Assembly_Line_2','disp_name' => 'Assembly Line 2'],
+                (object) ['line_value'=>'PSC_Assembly_Line_3','disp_name' => 'Assembly Line 3'],
+                (object) ['line_value'=>'PSC_Assembly_Line_4','disp_name' => 'Assembly Line 4'],
+                (object) ['line_value'=>'PSC_Assembly_Line_5','disp_name' => 'Assembly Line 5'],
+                (object) ['line_value'=>'PSC_Assembly_Line_6','disp_name' => 'Assembly Line 6'],
+                (object) ['line_value'=>'PSC_Assembly_Line_7','disp_name' => 'Assembly Line 7'],
+                (object) ['line_value'=>'PSC_Assembly_Line_8','disp_name' => 'Assembly Line 8'],
+                (object) ['line_value'=>'PSC_Assembly_Line_9','disp_name' => 'Assembly Line 9'],
+                (object) ['line_value'=>'PSC_Assembly_Line_10','disp_name' => 'Assembly Line 10']
+            ];
+
+            $fromdate = $this->input->get('fromdate');
+            $todate = $this->input->get('todate');
+            $line_id = $this->input->get('line_id');
+            
+            $this->data['search_data'] = (object)[
+                'formdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id
+            ];
+
+            // echo "<pre>";print_r($this->data['line_list']);exit;
+            $this->load->view('things_connect/report/picl/production_data_report', $this->data);
+        }
+
+        public function productionDataReportFilter(){
+            $postData = $this->input->post();
+            $draw = intval($postData['draw'] ?? 0);
+            $start = intval($postData['start'] ?? 0);
+            $rowperpage = intval($postData['length'] ?? 10);
+            $orderColumnIndex = intval($postData['order'][0]['column'] ?? 0);
+            $orderDir = $postData['order'][0]['dir'] ?? 'asc';
+            $searchValue = $postData['search']['value'] ?? '';
+            $fromdate = !empty($postData['fromdate']) ? date('Y-m-d', strtotime($postData['fromdate'])) : '';
+            $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : '';
+            $line_id = !empty($postData['line_id']) ? $postData['line_id'] : '';
+            $columnMap = [
+                0 => 'loss_start_time', // Sr No (ordering disabled) → match DB query default
+                1 => 'Production_date',
+                2 => 'cus_shift',
+                3 => 'section',
+                4 => 'line_name',
+                5 => 'model',
+                6 => 'loss_start_time',
+                7 => 'loss_end_time',
+                8 => 'loss_time'
+            ];
+            $orderColumn = $columnMap[$orderColumnIndex] ?? 'loss_start_time';
+
+            $arg_total = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'is_total' => 1,
+                'is_limit' => 0,
+                'searchValue' => ''
+            ];
+            $totalRecords = $this->ThingsConnectReportModel->productionDataReportData($arg_total);
+
+            $arg = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'searchValue' => $searchValue,
+                'orderColumn' => $orderColumn,
+                'orderDir' => $orderDir,
+                'is_limit' => 1,
+                'rowperpage' => $rowperpage,
+                'start' => $start
+            ];
+            $records = $this->ThingsConnectReportModel->productionDataReportData($arg);
+
+            $arg['is_limit'] = 0;
+            $arg['is_total'] = 1;
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->productionDataReportData($arg);
+
+            $response = [
+                'draw' => $draw,
+                'iTotalRecords' => $totalRecords,
+                'iTotalDisplayRecords' => $totalRecordsWithFilter,
+                'aaData' => $records
+            ];
+
+            echo json_encode($response);
+        }
+        public function getProductionLossData(){
+            $row_id = $this->input->get('row_id');
+            // loss_type: 0 = Assembly, 1 = Winding
+            $loss_type = intval($this->input->get('loss_type') ?? 0);
+            $table = $this->getLossDataModelTable($loss_type);
+            $this->data['loss_category'] = $this->getLossCategoryGrouped($table);
+            $this->data['loss_reason'] = $this->SitefunctionIot->get_data_by_id($table,"deleted_at","0000-00-00 00:00:00","id,Loss_Reason,Loss_Category");
+
+            $this->data['department'] = $this->DepartmentModel->getAllDepartmentList($this->company_id);
+
+            $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason","downtime_id",$row_id,"*",array("deleted_at"=>null,"loss_type"=>$loss_type))[0] ?? [];
+            $this->data['row_id'] = $row_id;
+            $this->data['loss_type'] = $loss_type;
+            // echo "<pre>";print_r($this->data);exit;
+            $this->load->view('things_connect/report/picl/production_loss_data_model', $this->data);
+        }
+
+        public function getLossReasonsByCategory(){
+            $loss_category = trim($this->input->get('loss_category'));
+            $loss_type = intval($this->input->get('loss_type') ?? 0);
+
+            if($loss_category === ''){
+                echo json_encode(['status' => 'success', 'data' => []]);
+                return;
+            }
+
+            $table = $this->getLossDataModelTable($loss_type);
+            $reasons = $this->SitefunctionIot->get_data_by_id(
+                $table,
+                "Loss_Category",
+                $loss_category,
+                "id,Loss_Reason,Loss_Category",
+                array("deleted_at" => "0000-00-00 00:00:00")
+            );
+
+            echo json_encode(['status' => 'success', 'data' => $this->uniqueLossReasonList($reasons)]);
+        }
+
+        private function getLossDataModelTable($loss_type){
+            return ($loss_type == 1) ? 'data_model_11' : 'data_model_10';
+        }
+
+        private function getLossCategoryGrouped($table){
+            if(!$this->db->table_exists($table)){
+                return [];
+            }
+            $this->db->select('Loss_Category');
+            $this->db->from($table);
+            $this->db->where('deleted_at', '0000-00-00 00:00:00');
+            $this->db->where("Loss_Category IS NOT NULL", null, false);
+            $this->db->where("Loss_Category !=", '');
+            $this->db->group_by('Loss_Category');
+            $this->db->order_by('Loss_Category', 'ASC');
+            $res = $this->db->get();
+            return $res->num_rows() > 0 ? $res->result() : [];
+        }
+
+        private function uniqueLossReasonList($reasons){
+            $unique = [];
+            $list = [];
+            if(empty($reasons)){
+                return $list;
+            }
+            foreach($reasons as $reason){
+                $name = trim($reason->Loss_Reason ?? '');
+                if($name === '' || isset($unique[$name])){
+                    continue;
+                }
+                $unique[$name] = true;
+                $list[] = [
+                    'id' => $reason->id,
+                    'Loss_Reason' => $name
+                ];
+            }
+            return $list;
+        }
+
+        public function productionLossUpdate(){
+            $postData = $this->input->post();
+            $row_id = $postData['row_id'];
+            $loss_type = 0; // Assembly
+            if(!$row_id){
+                $this->session->set_flashdata('error', 'Row ID is missing. Unable to update data.');
+                redirect('admin/production/data/report');
+            }
+
+            $alreadyExists = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason", "downtime_id", $row_id, "*", array("deleted_at"=>null,"loss_type"=>$loss_type))[0] ?? null;
+
+            $updateData = [
+                'downtime_id' => $row_id,
+                'loss_type' => $loss_type,
+                'loss_category' => $postData['loss_category'],
+                'loss_reason' => $postData['loss_reason'],
+                'department' => $postData['department'],
+                'remark' => $postData['remarks'],
+                'updated_at' => CURRENT_DATETIME
+            ];
+            if(!empty($alreadyExists) && $alreadyExists->id){
+                $this->SitefunctionIot->updateData('downtime_losses_reason', 'id', $alreadyExists->id, $updateData);
+                $this->session->set_flashdata('success', 'Production loss data updated successfully.');
+            }else{
+                $updateData['created_at'] = CURRENT_DATETIME;
+                $this->SitefunctionIot->insertData("downtime_losses_reason", $updateData);
+                $this->session->set_flashdata('success', 'Production loss data updated successfully.');
+            }
+
+            $filter_fromdate = $this->input->post('filter_fromdate');
+            $filter_todate = $this->input->post('filter_todate');
+            $filter_line_id = $this->input->post('filter_line_id');
+
+            $redirect_url = 'admin/production/data/report';
+            $params = [];
+            if ($filter_fromdate) {
+                $params['fromdate'] = date('d-m-Y', strtotime($filter_fromdate));
+            }
+            if ($filter_todate) {
+                $params['todate'] = date('d-m-Y', strtotime($filter_todate));
+            }
+            if ($filter_line_id) {
+                $params['line_id'] = $filter_line_id;
+            }
+
+            if (!empty($params)) {
+                $redirect_url .= '?' . http_build_query($params);
+            }
+            redirect($redirect_url);
+        }
+
+        // end
+
+        // @Nilesh@07082026## - picl winding line tracebility report
+        public function windingLineTracebilityReport(){
+            $fromdate = $this->input->get('fromdate');
+            $todate = $this->input->get('todate');
+            $line_id = $this->input->get('line_id');
+
+            $line_list = [
+                (object) ['line_value'=>'Winding Line 1','disp_name' => 'Winding Line 1'],
+                (object) ['line_value'=>'Winding Line 2','disp_name' => 'Winding Line 2'],
+                (object) ['line_value'=>'Winding Line 3','disp_name' => 'Winding Line 3'],
+                (object) ['line_value'=>'Winding Line 4','disp_name' => 'Winding Line 4'],
+                (object) ['line_value'=>'Winding Line 5','disp_name' => 'Winding Line 5'],
+                (object) ['line_value'=>'Winding Line 6','disp_name' => 'Winding Line 6'],
+                (object) ['line_value'=>'Winding Line 7','disp_name' => 'Winding Line 7'],
+                (object) ['line_value'=>'Winding Line 8','disp_name' => 'Winding Line 8'],
+                (object) ['line_value'=>'Winding Line 9','disp_name' => 'Winding Line 9'],
+                (object) ['line_value'=>'Winding Line 10','disp_name' => 'Winding Line 10'],
+                (object) ['line_value'=>'Winding Line 11','disp_name' => 'Winding Line 11']
+            ];
+
+            $this->data['line_list'] = $line_list;
+            $this->data['search_data'] = (object)[
+                'formdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id
+            ];
+            $this->data['search_data']->line_id = !empty($line_id) ? $line_id : '';
+
+            $this->load->view('things_connect/report/picl/winding_line_tracebility_report', $this->data);
+        }
+
+        public function windingLineTracebilityReportFilter(){
+            $postData = $this->input->post();
+            $draw = intval($postData['draw'] ?? 0);
+            $start = intval($postData['start'] ?? 0);
+            $rowperpage = intval($postData['length'] ?? 10);
+            $orderColumnIndex = intval($postData['order'][0]['column'] ?? 0);
+            $orderDir = $postData['order'][0]['dir'] ?? 'asc';
+            $searchValue = $postData['search']['value'] ?? '';
+            $fromdate = !empty($postData['fromdate']) ? date('Y-m-d', strtotime($postData['fromdate'])) : '';
+            $todate = !empty($postData['todate']) ? date('Y-m-d', strtotime($postData['todate'])) : '';
+            $line_id = !empty($postData['line_id']) ? $postData['line_id'] : '';
+
+            $columnMap = [
+                0 => 'loss_start_time',
+                1 => 'Production_date',
+                2 => 'cus_shift',
+                3 => 'line_name',
+                4 => 'model',
+                5 => 'loss_start_time',
+                6 => 'loss_end_time',
+                7 => 'loss_time'
+            ];
+            $orderColumn = $columnMap[$orderColumnIndex] ?? 'loss_start_time';
+
+            $arg_total = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'is_total' => 1,
+                'is_limit' => 0,
+                'searchValue' => ''
+            ];
+            $totalRecords = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg_total);
+
+            $arg = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'searchValue' => $searchValue,
+                'orderColumn' => $orderColumn,
+                'orderDir' => $orderDir,
+                'is_limit' => 1,
+                'rowperpage' => $rowperpage,
+                'start' => $start
+            ];
+            $records = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg);
+
+            $arg['is_limit'] = 0;
+            $arg['is_total'] = 1;
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->windingLineTracebilityReportData($arg);
+
+            $response = [
+                'draw' => $draw,
+                'iTotalRecords' => $totalRecords,
+                'iTotalDisplayRecords' => $totalRecordsWithFilter,
+                'aaData' => $records
+            ];
+
+            echo json_encode($response);
+        }
+
+        public function windingLineTracebilityLossUpdate(){
+            $postData = $this->input->post();
+            $row_id = $postData['row_id'];
+            $loss_type = 1; // Winding
+            if(!$row_id){
+                $this->session->set_flashdata('error', 'Row ID is missing. Unable to update data.');
+                redirect('admin/winding/line/tracebility/report');
+            }
+
+            $alreadyExists = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason", "downtime_id", $row_id, "*", array("deleted_at"=>null,"loss_type"=>$loss_type))[0] ?? null;
+
+            $updateData = [
+                'downtime_id' => $row_id,
+                'loss_type' => $loss_type,
+                'loss_category' => $postData['loss_category'],
+                'loss_reason' => $postData['loss_reason'],
+                'department' => $postData['department'],
+                'remark' => $postData['remarks'],
+                'updated_at' => CURRENT_DATETIME
+            ];
+
+            if(!empty($alreadyExists) && $alreadyExists->id){
+                $this->SitefunctionIot->updateData('downtime_losses_reason', 'id', $alreadyExists->id, $updateData);
+                $this->session->set_flashdata('success', 'Winding loss data updated successfully.');
+            }else{
+                $updateData['created_at'] = CURRENT_DATETIME;
+                $this->SitefunctionIot->insertData("downtime_losses_reason", $updateData);
+                $this->session->set_flashdata('success', 'Winding loss data updated successfully.');
+            }
+
+            $filter_fromdate = $this->input->post('filter_fromdate');
+            $filter_todate = $this->input->post('filter_todate');
+            $filter_line_id = $this->input->post('filter_line_id');
+
+            $redirect_url = 'admin/winding/line/tracebility/report';
+            $params = [];
+            if ($filter_fromdate) {
+                $params['fromdate'] = date('d-m-Y', strtotime($filter_fromdate));
+            }
+            if ($filter_todate) {
+                $params['todate'] = date('d-m-Y', strtotime($filter_todate));
+            }
+            if ($filter_line_id) {
+                $params['line_id'] = $filter_line_id;
+            }
+
+            if (!empty($params)) {
+                $redirect_url .= '?' . http_build_query($params);
+            }
+            redirect($redirect_url);
+        }
+        // end
     }
 ?>

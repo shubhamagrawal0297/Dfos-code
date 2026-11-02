@@ -1,5 +1,5 @@
 <?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
-session_start();
+
 require "vendor/autoload.php";
 use myPHPnotes\Microsoft\Auth;
 use myPHPnotes\Microsoft\Handlers\Session;
@@ -27,7 +27,7 @@ class OutlookLoginController extends CI_Controller {
 
             $this->clientId = "a3b6a9ad-bc76-4498-a83f-252aa47153c6";
             $this->tenantId = "common";//4244aabd-0060-4324-a188-b683e653be9c
-            $this->client_secret = "5uA8Q~HxtktVSHv5e407CaUO.fd.8BZKPwQb7bPK";//BDN8Q~gsGTbXJQn.ct3DrFmTz7wh1r2r8MZxJcec//@kiran@21032025  
+            $this->client_secret = "yLZ8Q~~w_svorH2Qfb65nM0.dkaZI5bh2VvOybW_";//BDN8Q~gsGTbXJQn.ct3DrFmTz7wh1r2r8MZxJcec//@kiran@21032025  //@kiran@17092025 - Outlook secret changed due to existing key expired
         }
         $this->callback = base_url()."signin/data";
         $this->scopes = ["User.Read"]; 
@@ -59,6 +59,8 @@ class OutlookLoginController extends CI_Controller {
             $this->session->set_flashdata('error', $api_response->message);
             redirect('login');
         }
+
+        $this->session->set_userdata('is_sociallogin', 'outlook');//@kiran@16052025
 
         $post_data = array("outlook_token"=>$accessToken,"email"=>$email); 
         $url = site_url()."api/v1/login/outlook";
@@ -92,19 +94,21 @@ class OutlookLoginController extends CI_Controller {
             "last_password_update" => $login_data->password_updated_at,
             'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
-            'useragent' => $_SERVER['HTTP_USER_AGENT']
+            'useragent' => $_SERVER['HTTP_USER_AGENT'],
+            'selected_theme' => $this->User->ensureThemeTypeIsNewUi($login_data), //@bhavesh@15072025 //@mitesh@19092026#ForceThemeType2
          );
         
         //@kiran@25112024 - VAPT Session fixation issue resolved
         $this->session->sess_regenerate(TRUE);
-
-         $this->session->set_userdata('is_user_logged_in', $session_data);
+        $this->session->set_userdata('is_user_logged_in', $session_data);
+        $this->session->set_userdata('is_sociallogin', 'outlook');
 
          $company_data = $this->CommonConnectionModel->getIdWiseData("companies","company_id",$login_data->company_id);
          //@kiran@23042025-Improvement - Welcome text color set option for either white or black
          $company_session = array("company_id"=>$login_data->company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color,
          "font_color"=>$company_data->font_color);
          $this->session->set_userdata('company_data' ,$company_session);
+         enable_announcement_popup();
          $this->session->set_flashdata('success', 'Login Successfully.'); 
 
         //  if($login_data->user_role == 1){
@@ -114,7 +118,11 @@ class OutlookLoginController extends CI_Controller {
         //     redirect("admin/digital/twin");
         //  }
          
-         redirect("admin/dashboard");  
+        if($login_data->theme_type == 2) {
+            redirect("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+        } else {
+            redirect("admin/dashboard");  
+        }
     
     }
 
@@ -125,7 +133,7 @@ class OutlookLoginController extends CI_Controller {
         $login_user_id = $this->session->userdata('login_user_id');
 
         if(!$login_email_id || !$login_user_id){
-            $this->session->set_flashdata('error', 'UserId not found'); 
+            //$this->session->set_flashdata('error', 'UserId not found'); 
             redirect('login');
         }
         
@@ -158,40 +166,60 @@ class OutlookLoginController extends CI_Controller {
         $login_type = !$is_sociallogin ? 'email' : $is_sociallogin;
 
         $url  = site_url()."api/v4/user/company-user-data?user_id=".$login_user_id."&login_type=".$login_type;
-        $login_data = $this->Sitefunction->callAPI("GET",$url,"",$authorization);
-        if(!$login_data){
-            $this->session->set_flashdata('error', 'Record not found for this user.'); 
+        $api_response = $this->Sitefunction->callAPI("GET",$url,"",$authorization,"return_status");
+        if(!$api_response || $api_response->status != 'success' || empty($api_response->Root)){
+            $message = ($api_response && !empty($api_response->message))
+                ? $api_response->message
+                : 'Record not found for this user.';
+            $this->session->set_flashdata('error', $message);
+            if ($this->session->userdata('login_email_id')) {
+                $this->session->set_flashdata('email', $this->session->userdata('login_email_id'));
+            }
             redirect('login');
         }
+
+        $login_data = $api_response->Root;
 
         //@kiran@040402025 - Improvement - Implement Outlook login reference URL redirection functionalit
         $is_sociallogin = $this->session->userdata('is_sociallogin');
         if(!$is_sociallogin){
-            $isPassExpiredData = $this->User->checkPasswordExpired($login_data); //Check 90 days password expire policy
-            if($isPassExpiredData){
-                $this->session->set_flashdata(
-                    'error',
-                    'Your password has expired. Please update it to continue accessing your account.'
-                );
-                redirect('user/reset/newpassword/'.$isPassExpiredData);
-            }
-
+            //@kiran@25082026#forcedPasswordReset - 90-day policy handled in process_login / resolvePostLoginPasswordReset after auth
             //@kiran@08052025#socialloginenable - Check MFA and Verify OTP
             if($login_data->enable_mfa == 1){
+                if (empty($login_data->dataValue)) {
+                    $this->session->set_flashdata(
+                        'error',
+                        !empty($login_data->mfa_otp_error)
+                            ? $login_data->mfa_otp_error
+                            : 'No mobile number is registered on your account. Please contact your admin to update your profile.'
+                    );
+                    if ($this->session->userdata('login_email_id')) {
+                        $this->session->set_flashdata('email', $this->session->userdata('login_email_id'));
+                    }
+                    redirect('login');
+                }
+
                 $otp_verification_url = site_url('user/verifyOtp');
-                $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-			    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-                $dataToEncrypt = json_encode($login_data);
-                $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-                $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-                $this->session->set_flashdata('success', 'An OTP has been sent to your registered email ID');
-                $this->session->set_userdata('otp_userData', $encryptedPayload);
-                $this->session->set_userdata('otp_userEmail', $login_data->email_encrypted);
+                $this->session->set_flashdata('success', 'An OTP has been sent to your registered mobile number.');
+                $this->session->set_userdata('otp_session_token', $login_data->dataValue);
+                $this->session->set_userdata('otp_masked_mobile', $login_data->masked_mobile ?? '');
                 redirect($otp_verification_url);
             }
             //end@kiran
         }
         //End
+
+        //@kiran@25082026#forcedPasswordReset - Web: no session until password is changed (email login only)
+        if (!$this->User->isSocialLoginContext($login_data)) {
+            $login_data->type = '';
+            $login_data->login_type = $login_type;
+            if ($this->User->redirectWebToMandatoryPasswordIfRequired($login_data) === true) {
+                return;
+            }
+            if ($this->User->redirectWebTo90DayPasswordIfRequired($login_data) === true) {
+                return;
+            }
+        }
 
         $session_data = array(
             'USER_ID' => $login_data->user_id,
@@ -205,24 +233,36 @@ class OutlookLoginController extends CI_Controller {
             "last_password_update" => $login_data->password_updated_at,
             'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
-            'useragent' => $_SERVER['HTTP_USER_AGENT']
+            'useragent' => $_SERVER['HTTP_USER_AGENT'],
+            'selected_theme' => $this->User->ensureThemeTypeIsNewUi($login_data), //@bhavesh@15072025 //@mitesh@19092026#ForceThemeType2
         );
         //@kiran@25112024 - VAPT Session fixation issue resolved
         $this->session->sess_regenerate(TRUE);
         $this->session->set_userdata('is_user_logged_in', $session_data);
+        if ($is_sociallogin) {
+            $this->session->set_userdata('is_sociallogin', $is_sociallogin);
+        }
 
         $company_data = $login_data;
         //@kiran@23042025-Improvement - Welcome text color set option for either white or black
         $company_session = array("company_id"=>$company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color,"font_color"=>$company_data->font_color);
         $this->session->set_userdata('company_data' ,$company_session);
+        enable_announcement_popup();
         $this->session->set_flashdata('success', 'Login Successfully.');
-        
+
         if($login_data->user_role == 1){ //Super-admin
             redirect("admin/company/list");
         }
 
         //@kiran@040402025 - Improvement - Implement Outlook login reference URL redirection functionalit
         $referrer_url = $this->session->userdata('referrer_url');
+
+        //@kiran@10022026#impSecurityResetpassword
+        if ($referrer_url && strpos($referrer_url, 'user/resetpassword') !== false) {
+            redirect('admin/dashboard');
+            exit;
+        }
+        //end@kiran
 
         //@kiran@24042025 - Select company redirect issue
         $this->load->library('user_agent');
@@ -244,7 +284,11 @@ class OutlookLoginController extends CI_Controller {
         }
         //End
         
-        redirect("admin/dashboard");  
+        if($login_data->theme_type == 2) {
+            redirect("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+        } else {
+            redirect("admin/dashboard");  
+        }
     
     }
 

@@ -1,0 +1,4 @@
+machine_id,machine_name,area_id,line_id,module_ids
+101,24th Avenue,12,5,201##202
+102,25th Avenue,12,0,201
+103,26th Avenue,0,0,

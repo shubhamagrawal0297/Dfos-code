@@ -28,6 +28,10 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         //vipin@26Mar2024
         $filter_search = $this->input->get("filter_search");
+
+        //@mitesh@31072026#MyFormsNewUI - web sends include_uat=1; mobile omits it and stays Live only
+        $include_uat = $this->input->get("include_uat");
+        $sort = $this->input->get("sort");
                 
         if(!$user_id || !$module_id) {
             $status = 'incomplete';
@@ -67,14 +71,36 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //#vipin@23Mar2024
         $pagelimit = 20;
         
-        $array_arg = array("company_id"=>$decodedToken->company_id,"module_id"=>$module_id,"user_id"=>$user_id,"location_qrcode_id"=>$location_qrcode_id,"form_unique_number"=>$form_unique_number,"offset"=>$offset,"pagelimit"=>$pagelimit,"filter_search"=>$filter_search);
+        $array_arg = array(
+            "company_id"=>$decodedToken->company_id,
+            "module_id"=>$module_id,
+            "user_id"=>$user_id,
+            "location_qrcode_id"=>$location_qrcode_id,
+            "form_unique_number"=>$form_unique_number,
+            "offset"=>$offset,
+            "pagelimit"=>$pagelimit,
+            "filter_search"=>$filter_search,
+            "include_uat"=>$include_uat,
+            "sort"=>$sort,
+        );
         $data = $this->FormViaFormMainModel->getMainFormListApi($array_arg);
+        //@mitesh@01102026#MyFormsCountsAlways - counts are returned for every caller; include_uat still controls the list
+        $formCounts = $this->FormViaFormMainModel->getMainFormListCountsApi($array_arg);
+        //@mitesh@01102026#MyFormsUatLabel - label copy only; status 15 still means Under UAT
+        $uatStatusText = 'Awaiting UAT';
 
         if(count($data) == 0){
             $status = "error";
             $message = "No record found";
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $returnData = array(
+                'status'=>$status,
+                'message'=>$message,
+                'Root'=>$techfiles,
+                'form_counts'=>$formCounts,
+                'uat_status_text'=>$uatStatusText
+            );
+            $this->response($returnData, 200);
         }
 
         $status = "success";
@@ -84,7 +110,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $returnData = array(
             'status'=>$status,
             'message'=>$message,
-            'Root'=>$techfiles
+            'Root'=>$techfiles,
+            'form_counts'=>$formCounts,
+            'uat_status_text'=>$uatStatusText
         );
 
         //vipin@23Mar2024
@@ -278,30 +306,34 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $user_id = trim($this->input->post("user_id"));
         $date = trim($this->input->post("date"));
         $is_attachment = trim($this->input->post("is_attachment"));//Pass 1 in case of call api for answer attachment
-
+        $is_open_url = trim($this->input->post("is_open_url"));
+        
         if(!$user_id  || !$_FILES['audit_temp_image'] || !$_FILES['audit_temp_image']['tmp_name']) {
             $status = 'incomplete';
-            $message = 'Please complete all fields.';
+            // $message = 'Please complete all fields.';
+            $message = 'Image upload failed. Please check your internet connection or try a again.'; //@kiran@20032026 - HUL nesa
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
         
         $headers = $this->input->request_headers();
         $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
-        if (empty($headers['Authorization'])) {
+        if (empty($headers['Authorization']) && !$is_open_url) {
             $status = "header request failed";
             $message = '';
             $techfiles =  array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-        
-        if (!$decodedToken) {
-            $status = "invalid";
-            $message = SESSION_EXPIRE_MSG;
-            $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        if(!$is_open_url){
+            $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+            
+            if (!$decodedToken) {
+                $status = "invalid";
+                $message = SESSION_EXPIRE_MSG;
+                $techfiles = array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
         }
 
         $audit_temp_image = '';
@@ -330,6 +362,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
     public function uploadTempFile_post()
     {
         $user_id = trim($this->input->post("user_id"));
+        $is_open_url = trim($this->input->post("is_open_url"));
         
         if(!$user_id  || !$_FILES['audit_temp_file'] || !$_FILES['audit_temp_file']['tmp_name']) {
             $status = 'incomplete';
@@ -340,20 +373,20 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         $headers = $this->input->request_headers();
         $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
-        if (empty($headers['Authorization'])) {
+        if (empty($headers['Authorization']) && !$is_open_url) {
             $status = "header request failed";
             $message = '';
             $techfiles =  array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-        }
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+            $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
         
-        if (!$decodedToken) {
-            $status = "invalid";
-            $message = SESSION_EXPIRE_MSG;
-            $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            if (!$decodedToken) {
+                $status = "invalid";
+                $message = SESSION_EXPIRE_MSG;
+                $techfiles = array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
         }
         
         $audit_temp_file = '';
@@ -376,6 +409,78 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $techfiles = (object) array("audit_temp_file"=>$audit_temp_file,"audit_temp_file_url"=>$audit_temp_file_url);
         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
     }
+
+    // @Nilesh@29062026##-upload Voice Recording file 
+    public function uploadVoiceRecordingFile_post()
+    {
+        $user_id = trim($this->input->post("user_id"));
+        $date = trim($this->input->post("date"));
+        $is_open_url = trim($this->input->post("is_open_url"));
+        
+        if(!$user_id  || !$_FILES['audit_temp_voice_record_file'] || !$_FILES['audit_temp_voice_record_file']['tmp_name']) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        $allowed_voice_extensions = ['mp3', 'wav', 'm4a', 'caf', 'amr', 'aac', 'ogg', 'webm', 'acc','mp42'];
+
+        $file_name = $_FILES['audit_temp_voice_record_file']['name'];
+        $tmp_name = $_FILES['audit_temp_voice_record_file']['tmp_name'];
+        $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+
+        if (!in_array($file_ext, $allowed_voice_extensions, true)) {
+            $status = 'error';
+            $message = 'Only voice recording files are allowed.';
+            $techfiles = (object) array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (empty($headers['Authorization']) && !$is_open_url) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        if(!$is_open_url){
+            $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+            
+            if (!$decodedToken) {
+                $status = "invalid";
+                $message = SESSION_EXPIRE_MSG;
+                $techfiles = array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+        }
+
+        $audit_temp_voice = '';
+        $audit_temp_voice_url = '';
+        $date = $date ? date('Y-m-d',strtotime($date)) : date('Y-m-d',strtotime(CURRENT_DATETIME));
+        if(isset($_FILES['audit_temp_voice_record_file']) && $_FILES['audit_temp_voice_record_file'] !=''){
+            $upload_path = ANSWER_IMAGE_PATH;
+            $argimg = (object)array("fileName"=>'audit_temp_voice_record_file',"upload_path"=>$upload_path,"is_date"=>1,"date"=>$date);//is_date=>1
+            $audit_temp_voice = $this->ImageUpload->imageUploadNew($argimg);
+            // echo $audit_temp_voice;exit;
+            $audit_temp_voice_url = $this->ImageUpload->getAnswerImageUrl($audit_temp_voice,$date);
+        }
+        
+        if(!$audit_temp_voice){
+            $status = "error";
+            $message = "Something went wrong";
+            $techfiles = (object) array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $status = "success";
+        $message = "Voice recording uploaded";
+        $techfiles = (object) array("audit_temp_voice"=>$audit_temp_voice,"audit_temp_voice_url"=>$audit_temp_voice_url);
+        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+    }
+    // @Nilesh@end
 
     //New
     public function fvmAuditApprove_post()
@@ -937,6 +1042,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1006,10 +1113,15 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $techfiles = $data;
         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
     }
-
+    
     public function formDetail_get($fvf_main_form_id){
 
         $user_id = $this->input->get("user_id");
+        $type = $this->input->get("type"); //@kiran@16012026#qrscansecondaryform
+        $linked_mainaudit_id = $this->input->get("linked_mainaudit_id"); //@kiran@16012026#qrscansecondaryform
+        //@mitesh@09062026#RepeatSectionIssue - Added fvf_main_audit_id and repeat_section GET params to identify repeat-section flow on submitted audit
+        $fvf_main_audit_id = trim($this->input->get("fvf_main_audit_id"));
+        $repeat_section = trim($this->input->get("repeat_section"));
 
         if(!$fvf_main_form_id || !$user_id)
         {
@@ -1020,6 +1132,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1036,11 +1150,44 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
         
-        $formdata = $this->FormViaFormMainModel->getMainFormDetailApi($fvf_main_form_id);
+        //$formdata = $this->FormViaFormMainModel->getMainFormDetailApi($fvf_main_form_id);//@kiran@27052025 - line commented
+        //@kiran@27052025 - new code added with deleted_at check and status check //@kiran@14102025#checksheetofflineapi
+        //@mitesh@09062026#RepeatSectionIssue - Added fv.enable_edit_auditing in select to allow repeat section when edit auditing is enabled
+        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users,fvf_main_form_status,is_checksheet_offline,linked_main_form,fv.is_allow_multiple_audit,fv.enable_edit_auditing,fv.workflow_approve_status')
+            ->from('form_via_form_main_forms fv')
+            ->where('fvf_main_form_id', $fvf_main_form_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            //->where('fvf_main_form_status',0)//@kiran@27052025-389265 - Improvement - Form QR Scanning Message Change (On scanning the the checksheet QR if its status is disabled) 
+            ->limit(1)
+            ->get()
+            ->row();
 
         if(!$formdata){
             $status = "error";
             $message = "No record found";
+            $techfiles = (object) array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+ 
+        //@kiran@30092026 - Bug [Internal] Scanning a Pending status form redirects to No Record Found page on mobile
+        $workflowStatus = (int) $formdata->workflow_approve_status;
+        if (!in_array($workflowStatus, array(1, 15), true)) { //Accepted , UAT
+            $status = "error";
+            $message = "This checksheet is not approved for audit. Please contact your administrator.";
+            $techfiles = (object) array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        //end@kiran@30092026
+
+        //@kiran@27062025 - 389265 - Improvement - Form QR Scanning Message Change (On scanning the the checksheet QR if its status is disabled)
+        if($formdata->fvf_main_form_status == 1){
+            $status = "error";
+            $message = "The display status for this form checksheet is set to disabled.Please contact your administrator.";
+            //@kiran@03092025 - 394405 - PPAP - Checksheet status disabled alert to be changed to (This checksheet audit has been submitted and requires no further action)
+            if (isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] == 'web.dfos.co' && isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/ppap') !== false) {
+                $message = "This checksheet audit has already been submitted. No further action required.";
+            }
+            //end@kiran
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
@@ -1063,6 +1210,124 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $auditID = $this->FormViaFormMainModel->getShiftLastAuditID($formdata);
             $formdata->fvf_main_audit_id = $auditID ?? "";
         }
+
+        //@kiran@16012026#qrscansecondaryform- Access via QR : If the is_section_wise_audit check is enabled, the first section should be assigned to the user who is auditing the check sheet. // Find first section ID in case of is section show is not enabled
+        $formdata->fvf_section_id = NULL;
+        if($formdata->is_section_wise_audit == 1 && $formdata->is_section_show != 1){
+            $this->db->select("fvf_section_id,fvf_section_users");
+            $this->db->where("fvf_main_form_id",$formdata->fvf_main_form_id);
+            $this->db->where("is_hide_section",0);
+            $this->db->where("deleted_at","0000-00-00 00:00:00");
+            $this->db->order_by("order_sequence","asc");
+            $this->db->where("(fvf_section_users IS NULL OR fvf_section_users = '' OR find_in_set('".$user_id."',fvf_section_users))");
+            $this->db->limit(1,0);
+            $section = $this->db->get("form_via_form_main_sections");
+            if($section->num_rows() > 0){
+                $formdata->fvf_section_id = $section->row()->fvf_section_id;
+            }else{
+                $status = "error";
+                $message = "No section found.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+        }
+        //end@kiran@16012026#qrscansecondaryform
+        
+        //@kiran@16012026#qrscansecondaryform - Validate if secondary form already submitted then show error message
+        if($type == 'secondary_form' && $linked_mainaudit_id){
+
+            //Validate linked_mainaudit_id
+            $this->db->select("fvf_main_audit_id,fvf_main_form_id");
+            $this->db->from("form_via_form_main_audits");
+            $this->db->where("fvf_main_audit_id",$linked_mainaudit_id);
+            $this->db->where("(linked_mainaudit_id IS NULL OR linked_mainaudit_id = 0)",NULL,FALSE);
+            $this->db->where("deleted_at","0000-00-00 00:00:00");
+            $this->db->limit(1,0);
+            $audit = $this->db->get();
+            if(!$audit->num_rows() > 0){
+                //Return error invalid QR-code
+                $status = "error";
+                $message = "Invalid QR-code.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+
+            //Validate Form - linked_main_form with linked_mainaudit_id - Form not matched
+            $mainFormAudit = $audit->row();
+            if($mainFormAudit->fvf_main_form_id && $mainFormAudit->fvf_main_form_id != $formdata->linked_main_form){
+                $status = "error";
+                $message = "Invalid QR-code for this form.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+
+            //@kiran@19012026#qrscansecondaryform - Validate does form is available to audit and assigned to user
+            $assigned_users = $formdata->assigned_users;
+            if($assigned_users){
+                $assigned_users_ex = explode(',', $assigned_users);
+                if($assigned_users_ex && !in_array($user_id, $assigned_users_ex)){
+                    $status = "error";
+                    $message = "This form has not been assigned to you.";
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                }
+            }
+
+            //Validate if secondary form available to audit
+            $this->db->select('id');
+            $this->db->from('form_via_form_ifblock_status');
+            $this->db->where('form_id',$formdata->fvf_main_form_id);
+            $this->db->where('audit_id',$linked_mainaudit_id);
+            $this->db->where('is_auditable',1);
+            $this->db->where('is_terminate',0);
+            $this->db->group_start();
+            $this->db->where('ifblock_users IS NOT NULL');
+            $this->db->like('ifblock_users', $user_id, 'both');
+            $this->db->or_where('ifblock_users IS NULL');
+            $this->db->group_end();
+            $this->db->limit(1,0);
+            $ifblock = $this->db->get();
+            if(!$ifblock->num_rows() > 0){
+                $status = "error";
+                $message = "This form is not available to audit.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+
+            //Get Already submitted audit
+            $this->db->select('fvf_main_audit_id,is_draft_save');
+            $this->db->where("linked_mainaudit_id",$linked_mainaudit_id);
+            $this->db->where("fvf_main_form_id",$formdata->fvf_main_form_id);
+            $this->db->where("deleted_at","0000-00-00 00:00:00");
+            $this->db->order_by('fvf_main_audit_id','desc');
+            $this->db->limit(1,0);
+            $audit = $this->db->get("form_via_form_main_audits");
+            if($audit->num_rows() > 0){
+                $audit = $audit->row();
+                if($audit->is_draft_save == 1){ //In-draft
+                    $formdata->fvf_main_audit_id = $audit->fvf_main_audit_id;
+                    $formdata->is_section_wise_audit = "1";
+                    $formdata->is_section_show = "1";
+                }else{
+                    if(!$formdata->is_allow_multiple_audit){
+                        //@mitesh@09062026#RepeatSectionIssue - Skip "already submitted" error when repeat_section=1 or enable_edit_auditing=1 and fvf_main_audit_id matches existing audit; set audit id for continuation
+                        $isRepeatSectionRequest = ($repeat_section == 1 || $formdata->enable_edit_auditing == 1);
+                        $isContinuingExistingAudit = $fvf_main_audit_id && (int)$fvf_main_audit_id === (int)$audit->fvf_main_audit_id;
+                        if($isRepeatSectionRequest && $isContinuingExistingAudit){
+                            $formdata->fvf_main_audit_id = $audit->fvf_main_audit_id;
+                            $formdata->is_section_wise_audit = "1";
+                            $formdata->is_section_show = "1";
+                        }else{
+                            $status = "error";
+                            $message = "This audit has already been submitted.";
+                            $techfiles = (object) array();
+                            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                        }
+                    }
+                }
+            }
+        }
+        //end@kiran@16012026#qrscansecondaryform
         
         $status = "success";
         $message = "Form data.";
@@ -1083,6 +1348,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1099,7 +1366,58 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $is_deleted = $this->db->query("DELETE FROM form_via_form_main_audits WHERE fvf_main_audit_id = '".$fvf_main_audit_id."' AND is_draft_save = 1");
+        //@kiran@23052025 - Delete draft remove audit id from intervals table
+        $auditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",["fvf_main_audit_id"=>$fvf_main_audit_id],"fvf_schedule_id,fvf_schedule_interval_id");
+        if($auditData && $auditData->fvf_schedule_interval_id){
+            $updateAudit = array("audit_id"=>NULL);
+            $this->Sitefunction->updateData("form_via_form_schedule_intervals","id",$auditData->fvf_schedule_interval_id,$updateAudit);
+
+            $scheduleIdData = $this->Sitefunction->getScheduleIdFromIntervalId($auditData->fvf_schedule_interval_id);
+            if($scheduleIdData)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfScheduleCombined($scheduleIdData,'application/controllers/api/v2/FormViaFormMainControllerApi.php > draftDelete_post');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
+
+            //@kiran@16092025 - delete log added for draft audit delete #ActivityLog-start
+            $logData = [
+                "action" => "delete",
+                "table_name" => "form_via_form_schedule_intervals",
+                "table_id" => $fvf_main_audit_id,
+                "user_id" => $decodedToken->user_id,
+                "log_type" => 'audit_delete',
+                "additional_data" => "set audit_id = 0 in form_via_form_schedule_intervals table and updated following table with key linked_mainaudit_id = fvf_main_audit_id: form_via_form_main_audits,form_via_form_main_audit_answers",
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            //end@kiran #ActivityLog-end
+
+        }
+        //end
+
+        //@kiran@11082025 - Hard delete code removed and soft delete code added
+        $current_datetime = CURRENT_DATETIME;
+        $is_deleted = $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '{$current_datetime}' WHERE fvf_main_audit_id = '{$fvf_main_audit_id}' AND is_draft_save = 1");
+        $is_deleted = $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '{$current_datetime}' WHERE fvf_main_audit_id = '{$fvf_main_audit_id}'");
+        //end@kiran
+
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/api/v2/FormViaFormMainControllerApi.php > draftDelete_post');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
+
+        //@kiran@16092025 - #ActivityLog-start
+        $logData = [
+            "action" => "delete",
+            "table_name" => "form_via_form_main_audits",
+            "table_id" => $fvf_main_audit_id,
+            "user_id" => $decodedToken->user_id,
+            "log_type" => 'audit_delete',
+            "additional_data" => "Also updated following table : form_via_form_sub_audits,form_via_form_main_audit_answers,form_via_form_sub_audit_answers,material_store",
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        //end@kiran #ActivityLog-end
         
         $status = "success";
         $message = "Draft deleted successfully";
@@ -1200,8 +1518,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
-        
-
+    
         $answer_data = $this->FormViaFormMainModel->getAnswerDataEditView(array("fvf_main_ans_id"=>$fvf_main_ans_id));
         if(!$answer_data){
             $status = "error";
@@ -1210,8 +1527,23 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
+        // print_r($answer_data);exit;
+
+        /*
+            @mitesh@24022026#NotAuditedButton -- 
+            Added main form field data - 
+            to check if NA and Not Audited etc flags are enabled or not, 
+            based on this in edit audit i need to show buttons
+        */
+        $mainformfield_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_fields",['fvf_main_field_id'=>$answer_data->fvf_main_field_id]);
+        $answer_data->main_form_fields = $mainformfield_data;
+        //end@mitesh@24022026#NotAuditedButton
+
         //@kiran@26-6-2023
         $answer_data->is_na_ans = $answer_data->is_na_ans ? "1" : "0";
+        
+        //@mitesh@24022026#NotAuditedButton
+        $answer_data->is_not_audited_ans = $answer_data->is_not_audited_ans ? "1" : "0";
 
         //@kiran@29-6-23
         $answer_data->answer_multiple_image_url = "";
@@ -1241,6 +1573,13 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $answer_data->answer_image_url = !empty($images_ar) ? implode(',', $images_ar) : '';
             $answer_data->answer_image = !empty($answer_image_new) ? implode(',', $answer_image_new) : '';
         endif;
+        
+        //@Nilesh@03072026#VoiceRecording File url passed
+        $answer_data->voice_recording_file_url = "";
+        if($answer_data->voice_recording_file):
+            $answer_data->voice_recording_file_url = $this->ImageUpload->getAnswerImageUrl($answer_data->voice_recording_file,$answer_data->created_at);
+        endif;
+        //@Nilesh@03072026#VoiceRecording File url passed end
 
         //@kiran@19022025#attachmentmultiselect - Attachment Type Multiselection
         $answer_data->answer_attachment_url = "";
@@ -1282,6 +1621,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $answer_attachment = trim($this->input->post("answer_attachment"));//#M01 @maulik@010724 pass answer attachment in audit submit #enable attachment audit edit api
         $is_value = trim($this->input->post("is_value"));
         $answer_remark = trim($this->input->post("answer_remark")); 
+        $voice_recording_file = trim($this->input->post("voice_recording_file"));
 
         //added
         $is_nc_marked = trim($this->input->post("is_nc_marked")); 
@@ -1292,6 +1632,12 @@ class FormViaFormMainControllerApi extends REST_Controller {
 
         //@kiran@26-6-23
         $is_na = trim($this->input->post("is_na"));
+        
+        //@mitesh@24022026#NotAuditedButton
+        $is_not_audited = trim($this->input->post("is_not_audited"));
+
+        // @Nilesh@24032026#RNCEditButton
+        $is_rnc = trim($this->input->post("is_rnc"));
 
         //@kiran@18-08-2023
         $workflow_type = trim($this->input->post("workflow_type"));
@@ -1308,6 +1654,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
 
         //@kiran@05072024 - Feature - Number Value to be Added in Edit Option
         $answer_number_value = trim($this->input->post("answer_number_value"));
+
+        //@kiran@03062025#EditAuditNcButton - NC remark added in edit answer
+        $nc_remark = trim($this->input->post("nc_remark"));
 
         if(!$user_id || !$fvf_main_ans_id) {
             $status = 'incomplete';
@@ -1334,15 +1683,25 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $answer_data = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$fvf_main_ans_id),"fvf_main_audit_id,fvf_main_field_id,fvf_main_field_type,linked_mainaudit_id,fvf_main_form_id")[0] ?? "";
+        $answer_data = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$fvf_main_ans_id),"fvf_main_audit_id,fvf_main_field_id,fvf_main_field_type,linked_mainaudit_id,fvf_main_form_id,task_status")[0] ?? "";
         if(!$answer_data){
             $status = "error";
             $message = "No record found";
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+
+        //@kiran@02032026#secondsselectionhide // Change format from HH:MM:SS to HH:MM // If DateTime and seconds not present, add :00
+        if (
+            $answer_data->fvf_main_field_type == 'DateTime' &&
+            !empty($answer) &&
+            strlen($answer) == 16
+        ) {
+            $answer .= ':00';
+        }
+        //End
         
-        $update_ans = array("answer"=>$answer);
+        $update_ans = array("answer"=>$answer,"updated_at"=>CURRENT_DATETIME);
 
         //@kiran@12012024-Store option-id in edit
         if($fvf_main_field_option_id){
@@ -1358,8 +1717,24 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $update_ans['is_na'] = $is_na ? 'NA' : null;
             if($is_na == 1):
                 $update_ans['answer'] = "";
+                $update_ans['is_not_audited'] = null;//@mitesh@24022026#NotAuditedButton
+                $update_ans['answer_remark'] = ""; //@mitesh@24022026#NotAuditedButton
             endif;
         endif;
+        
+        //@mitesh@24022026#NotAuditedButton
+        if($is_not_audited !== ''):
+            $update_ans['is_not_audited'] = $is_not_audited ? 'Not Audited' : null;
+            if($is_not_audited == 1):
+                $update_ans['answer'] = "";
+                $update_ans['is_na'] = null;
+            endif;
+        endif;
+
+        // @Nilesh@24032026##RNCEditButton
+        if($is_rnc !== ''){
+            $update_ans['is_rnc'] = $is_rnc ? $is_rnc : 0;
+        }
         
         if($is_value || $is_value == 0):
             $update_ans['is_value'] = $is_value;
@@ -1375,8 +1750,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
             }
         }
 
-        //@kiran@09022024-NEW NC mark on edit answer
-        if($is_nc_marked == 1 && $task_status == 0):
+        //@kiran@09022024-NEW NC mark on edit answer //@kiran@13042026#ncformoptionwise - task_status check added
+        if($is_nc_marked == 1 && $answer_data->task_status != 2):
             $update_ans['is_nc_marked'] = 1;
             $update_ans['task_status'] = 1;
             $update_ans['task_assigned_at'] = CURRENT_DATETIME;
@@ -1387,6 +1762,20 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 $update_ans['task_target_date'] = $task_target_date;
             endif;
         endif;
+        //End
+
+        //@kiran@13042026#ncformoptionwise - FR - To trigger different CAPA forms on the basis of option selected for a question. In case of NG selection, CAPA_1 to be triggered, and in case of OK-OPFI selection CAPA_2 to be selected.
+        if($fvf_main_field_option_id && in_array($answer_data->fvf_main_field_type,['Dropdown','Radio'])){
+            $optionData = $this->db->from('form_via_form_main_field_options')
+                ->select('option_nc_form_id')
+                ->where('fvf_main_field_option_id', $fvf_main_field_option_id)
+                ->where('deleted_at', 0)
+                ->get()
+                ->row();
+            if($optionData && $optionData->option_nc_form_id){
+                $update_ans['option_nc_form_id'] = $optionData->option_nc_form_id;
+            }
+        }
         //End
 
         if($workflow_type):
@@ -1402,8 +1791,19 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $update_ans['answer_image'] = $answer_image;
         $update_ans['answer_attachment'] = $answer_attachment; //@maulik@010724 pass answer attachment in audit submit
 
+        // @Nilesh@03072026#RecordVoiceEditUpdate - Voice Recording Update in Edit Answer
+        if($voice_recording_file){
+            $update_ans['voice_recording_file'] = $voice_recording_file;
+        }
+        //End
+
         //@kiran@05072024 - Feature - Number Value to be Added in Edit Option
         $update_ans['answer_number_value'] = $answer_number_value !=='' ? $answer_number_value : null;
+
+        //@kiran@03062025#EditAuditNcButton - NC remark added in edit answer
+        if($nc_remark !==''){
+            $update_ans['nc_remark'] = $nc_remark;
+        }
 
         //@kiran@27072023 - Option-id not insert before this date
         if(!$fvf_main_field_option_id && in_array($answer_data->fvf_main_field_type,['Dropdown','Radio','Checkbox'])):
@@ -1434,9 +1834,34 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 $update_ans['fvf_main_field_option_id'] = $userdata->user_id;
             }
         }
+        $resolvedOptionId = isset($update_ans['fvf_main_field_option_id']) ? $update_ans['fvf_main_field_option_id'] : $fvf_main_field_option_id;
+        $this->applyIdBackedAnswerOptionValue($update_ans, $answer_data->fvf_main_field_type, $resolvedOptionId, $fvf_main_field_option_value);
+        //end
+
+        //@kiran@03062025#EditAuditNcButton - Remove NC marking in NA and NC task responsibility
+        if(($is_na !=='' && $is_na == 1) || ($is_not_audited !== '' && $is_not_audited == 1)){ //@mitesh@24022026#NotAuditedButton - Or condition added for Not audited
+            $update_ans['is_nc_marked'] = 0;
+            $update_ans['nc_remark'] = "";
+            $update_ans['fvf_main_field_option_id'] = 0;
+            $update_ans['task_responsibility_id'] = 0;
+            $update_ans['answer_option_value'] = null;
+            $update_ans['task_target_date'] = '0000-00-00';
+            $update_ans['task_status'] = 0;
+            $update_ans['task_assigned_at'] = null;
+            $update_ans['answer_number_value'] = null;
+            $update_ans['workflow_type'] = null;
+        }
         //end
         
         $is_updated = $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$update_ans);
+
+        //@mitesh@02072025#HiddenQuestionDrillDown - Soft Delete the existing answers if found
+        $existingRefAuditIds = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_opt_quest_audits",['fvf_main_ans_id'=>$fvf_main_ans_id],"GROUP_CONCAT(fvf_main_op_quest_audit_id) as fvf_main_op_quest_audit_id_list");
+        $existingRefAuditIds = $existingRefAuditIds->fvf_main_op_quest_audit_id_list;
+        if($existingRefAuditIds)
+        {
+            $this->db->query("UPDATE form_via_form_main_opt_quest_audits SET deleted_at = '".CURRENT_DATETIME."' WHERE ref_fvf_main_op_quest_audit_id IN ($existingRefAuditIds)");
+        }
 
         //@kiran@04072024#hideqnauditedit
         if($answer_data->fvf_main_field_type == 'Dropdown'):
@@ -1450,19 +1875,62 @@ class FormViaFormMainControllerApi extends REST_Controller {
                         "opt_question_name"=>$opqn_answer->opt_question_name,
                         "answer_type"=>$opqn_answer->answer_type,
                         "fvf_main_op_quest_answer"=> ($opqn_answer->fvf_main_op_quest_answer !=='') ? $opqn_answer->fvf_main_op_quest_answer : "",
-                        "fvf_main_op_quest_answer_remark"=>$opqn_answer->fvf_main_op_quest_answer_remark ?? "",
+                        //"fvf_main_op_quest_answer_remark"=>$opqn_answer->fvf_main_op_quest_answer_remark ?? "",//@mitesh@25072025#NextLevelHiddenQuestionRemark - Code line commented
                         "is_value"=>$opqn_answer->is_value ? $opqn_answer->is_value : NULL,
                         "ans_opt_question_id" => $opqn_answer->ans_opt_question_id ? $opqn_answer->ans_opt_question_id : null, //@kiran@05022025#dropdownoptionquestionaudit
                         "ans_opt_question_value" => $opqn_answer->ans_opt_question_value !=='' ? $opqn_answer->ans_opt_question_value : null, //@kiran@05022025#dropdownoptionquestionaudit
+                        "fvf_main_op_quest_answer_remark" => $opqn_answer->answer_remark !=='' ? $opqn_answer->answer_remark : null, //@mitesh@25072025#NextLevelHiddenQuestionRemark
                         "updated_at"=>CURRENT_DATETIME
                     );
-                    $hideAuditData = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits",array("opt_question_id"=>$opqn_answer->opt_question_id,"fvf_main_ans_id"=>$fvf_main_ans_id),"fvf_main_op_quest_audit_id")[0] ?? false;
+                    
+                    //@mitesh@02072025#HiddenQuestionDrillDown - if audit id found then update the record against it 
+                    if(isset($opqn_answer->fvf_main_op_quest_audit_id) && $opqn_answer->fvf_main_op_quest_audit_id)
+                    {
+                        $whereCondition = array("fvf_main_op_quest_audit_id"=>$opqn_answer->fvf_main_op_quest_audit_id);
+                    }
+                    else
+                    {
+                        $whereCondition = array("opt_question_id"=>$opqn_answer->opt_question_id,"fvf_main_ans_id"=>$fvf_main_ans_id);
+                    }
+
+                    $hideAuditData = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits",$whereCondition,"fvf_main_op_quest_audit_id,ref_fvf_main_op_quest_audit_id")[0] ?? false;
+
                     if($hideAuditData):
+                        //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard - For level 2 hidden question answer there is no need of fvf_main_ans_id
+                        if($hideAuditData->ref_fvf_main_op_quest_audit_id)
+                        {
+                            $insertHideQn['fvf_main_ans_id'] = null;//To avoid update fvf_main_ans_id if record is mapped with ref id
+                        }
+                        $insertHideQn['deleted_at'] = "0000-00-00 00:00:00"; //@mitesh@02072025#HiddenQuestionDrillDown - Update the deleted flag if record matched
                         $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$hideAuditData->fvf_main_op_quest_audit_id,$insertHideQn);
                     else:
                         $insertHideQn['created_at'] = CURRENT_DATETIME;
-                        $this->Sitefunction->insertData("form_via_form_main_opt_quest_audits",$insertHideQn);
+                        $inserted_id = $this->Sitefunction->insertData("form_via_form_main_opt_quest_audits",$insertHideQn);
+
+                        // @mitesh@02072025#HiddenQuestionDrillDown - Map the audit id with ref audit id
+                        $refHiddenDrilldown = $this->getRefHiddenDrilldown($opqn_answer->opt_question_id,$fvf_main_ans_id);
+                        if($refHiddenDrilldown && $refHiddenDrilldown->fvf_main_op_quest_audit_id)
+                        {
+                            $ref_fvf_main_op_quest_audit_id = $inserted_id;
+                            $updateData = [
+                                'ref_fvf_main_op_quest_audit_id'=>$refHiddenDrilldown->fvf_main_op_quest_audit_id,
+                                'fvf_main_ans_id'=>null, #Updating fvf_main_ans_id as null due to avoid report related changes, as it fetch all data related to fvf_main_ans_id, To get this ans id we can join on same table with PK =  fvf_main_op_quest_audit_id with ref_fvf_main_op_quest_audit_id
+                            ];
+                            $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$ref_fvf_main_op_quest_audit_id,$updateData);
+
+                            /*
+                            To get all record based on answer id use below query 
+
+                            SELECT a.*
+                            FROM form_via_form_main_opt_quest_audits a
+                            LEFT JOIN form_via_form_main_opt_quest_audits b 
+                                ON a.ref_fvf_main_op_quest_audit_id = b.fvf_main_op_quest_audit_id
+                            WHERE a.fvf_main_ans_id = 1442737 OR b.fvf_main_ans_id = 1442737
+
+                            */
+                        }
                     endif;
+
                 endforeach;
             else:
                 //Delete data in-case of no answer selected for qn
@@ -1509,7 +1977,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             endif;
         endif;
         //End
-
+        
         //@kiran@20082024#processcategoryaudit - Update the color code if a color already exists at audit time for these audits. If yes, then compare the answer ID and update the new answer color code based on the condition.
         try {
             if($answer !=='') {
@@ -1530,10 +1998,52 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         //End@kiran@20082024#processcategoryaudit
 
+        //@kiran@19062025#combinedtablebotcall - 387970 - Need to call this dag and pass audit id and url on any form audit, edit of an audit, or deletion in an audit:
+        $this->load->model('v3/BotModel');
+        $botdataarg = array(
+            "audit_id" => $answer_data->fvf_main_audit_id,
+            "url" => site_url()
+        );
+        $this->BotModel->auditSubmitCombinedTableBotStatic($botdataarg);
+        //end
+
+        //@mitesh@09122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForFvfCombined($answer_data->fvf_main_audit_id, 'application/controllers/api/v2/FormViaFormMainControllerApi.php > answerDataEditStore_post');
+        //end@mitesh@09122025#ProcessQueueForFvfCombined
+
         $status = "success";
         $message = "Answer Updated";
         $techfiles = (object) array();
         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+    }
+
+    //@mitesh@02072025#HiddenQuestionDrillDown
+    private function applyIdBackedAnswerOptionValue(&$updateAns, $fieldType, $optionId, $optionValue)
+    {
+        $idBackedTypes = array('User', 'Resource', 'Linked', 'Shift', 'Material');
+        if (!in_array($fieldType, $idBackedTypes, true)) {
+            return;
+        }
+        $optionId = trim((string) $optionId);
+        if ($optionId === '' || $optionId === '0' || !ctype_digit($optionId)) {
+            return;
+        }
+        $optionValue = trim((string) $optionValue);
+        if ($optionValue !== '' && $optionValue !== '0' && ctype_digit($optionValue)) {
+            return;
+        }
+        $updateAns['answer_option_value'] = $optionId;
+    }
+
+    public function getRefHiddenDrilldown($opt_question_id,$fvfMainAnsId)
+    {
+        $this->db->select('a.fvf_main_op_quest_audit_id');
+        $this->db->from('form_via_form_main_fields_opt_questions f');
+        $this->db->join('form_via_form_main_opt_quest_audits a', 'f.rel_opt_question_id = a.opt_question_id');
+        $this->db->where('f.opt_question_id', $opt_question_id);
+        $this->db->where('a.fvf_main_ans_id', $fvfMainAnsId);
+        $query = $this->db->get();
+        return $query->row(); // returns a single object
     }
     
     public function formDataUniqueNumber_post(){
@@ -1620,6 +2130,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $fvf_main_ans_id = $this->input->post("fvf_main_ans_id");
         $sentForApproval = $this->input->post("sentForApproval"); //Sent for approval flag when NC audit is sent for approval fro NC audit Tab
         $is_remark_checked = $this->input->post("is_remark_checked"); // is_remark_checked flag is 2 which means audit is closed after approve or reject
+        $rejection_remark = $this->input->post("rejection_remark"); //@mitesh@06042026#RejectRemarkForNCAudit
 
         if(!$nc_approve_status || !$user_id || !$fvf_main_ans_id){
             $status = 'incomplete';
@@ -1649,54 +2160,66 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $fvf_main_ans_ids = isset($fvf_main_ans_id) ? explode(',', $fvf_main_ans_id) : [];
         foreach ($fvf_main_ans_ids as $fvf_main_ans_id) {
 
-        $nc_approve_insert = array(
-            "fvf_main_ans_id"=>$fvf_main_ans_id,
-            "nc_approve_status"=>$nc_approve_status,
-            "nc_approver_remark"=>$nc_approver_remark,
-            "nc_approver_id"=>$user_id,
-            "nc_audit_type"=>"main",
-            "nc_approval_stage"=>1,
-            "created_at"=>CURRENT_DATETIME
-        );
-        $this->Sitefunction->insertData("form_via_form_nc_approvers",$nc_approve_insert);
+            $nc_approve_insert = array(
+                "fvf_main_ans_id"=>$fvf_main_ans_id,
+                "nc_approve_status"=>$nc_approve_status,
+                "nc_approver_remark"=>$nc_approver_remark,
+                "nc_approver_id"=>$user_id,
+                "nc_audit_type"=>"main",
+                "nc_approval_stage"=>1,
+                "created_at"=>CURRENT_DATETIME
+            );
+            $this->Sitefunction->insertData("form_via_form_nc_approvers",$nc_approve_insert);
 
-        //@gunjan@16072024# Update Sent for approval status in answers table while checking sentForApproval flag
-        // if($sentForApproval==1)
-        // {
-        //     $updateAuditStatus = array("is_remark_checked" => $is_remark_checked);
-        //     $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$updateAuditStatus);
-        // }
+            //@gunjan@16072024# Update Sent for approval status in answers table while checking sentForApproval flag
+            // if($sentForApproval==1)
+            // {
+            //     $updateAuditStatus = array("is_remark_checked" => $is_remark_checked);
+            //     $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$updateAuditStatus);
+            // }
 
-        //@kiran@07082024 - Send for approval mark as completed for NC approval submit - above code if($sentForApproval==1) is commented by kiran
-        $updateAuditStatus = array("is_remark_checked" => 2);//2:Completed
-        $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$updateAuditStatus);
-        //End@kiran
+            //@kiran@07082024 - Send for approval mark as completed for NC approval submit - above code if($sentForApproval==1) is commented by kiran
+            $updateAuditStatus = array("is_remark_checked" => 2);//2:Completed
+            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$updateAuditStatus);
+            //End@kiran
 
-        $approve_status_name  = $nc_approve_status == 1 ? "NC Approved" : ($nc_approve_status == 3 ? "NC Return" : "NC Rejected");
+            $approve_status_name  = $nc_approve_status == 1 ? "NC Approved" : ($nc_approve_status == 3 ? "NC Return" : "NC Rejected");
 
-        if($nc_approve_status == 3 || $nc_approve_status == 2){ //@gunjan@10082024 - enabled task pending flow for Nc reject
-            $update_nc = array("task_status"=>1,"is_remark_checked" => 3); //@gunjan@13082024 - add is_remark_checked=3 while returning or rejecting NC form for approval status
-            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$update_nc);
-            $this->db->query("delete FROM form_via_form_nc_approvers where fvf_main_ans_id = $fvf_main_ans_id"); //@gunjan@12082024 - Audit status is deleted when user reject and add new form to activate sent for approval option.
-        }
-        
-
-        //@kiran@11072024#botforbuttonNew - Button BOT on NC approval
-        $this->load->model("v3/BotModel");
-        $ansData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",["fvf_main_ans_id"=>$fvf_main_ans_id],"fvf_main_form_id,fvf_main_audit_id")[0] ?? false;
-        if($ansData && in_array($nc_approve_status,[1,2])):
-            $findModuleID = $this->Sitefunction->fetchData("form_via_form_main_forms",["fvf_main_form_id"=>$ansData->fvf_main_form_id],"module_id")[0] ?? false;
-            if($findModuleID):
-                $btnlocationID = $nc_approve_status == 1 ? 8 : 9; // 8 as Approved Bot , 9 : Rejected bot
-                $findBot = $this->Sitefunction->fetchData("modules_url",["module_id"=>$findModuleID->module_id,"button_url_type"=>'3',"is_button_location"=>$btnlocationID])[0] ?? false;
-                if($findBot):
-                    $argb = array("form_id"=>$ansData->fvf_main_form_id,"audit_id"=>$ansData->fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"id"=>$findBot->modules_url_id);
-                    $this->BotModel->dynamicButtonBotApi($argb);
+            if($nc_approve_status == 3 || $nc_approve_status == 2){ //@gunjan@10082024 - enabled task pending flow for Nc reject
+                $update_nc = array(
+                    "task_status"=>1,
+                    "is_remark_checked" => 3,
+                    "rejection_remark" => $rejection_remark //@mitesh@06042026#RejectRemarkForNCAudit
+                ); //@gunjan@13082024 - add is_remark_checked=3 while returning or rejecting NC form for approval status
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$update_nc);
+                $this->db->query("delete FROM form_via_form_nc_approvers where fvf_main_ans_id = $fvf_main_ans_id"); //@gunjan@12082024 - Audit status is deleted when user reject and add new form to activate sent for approval option.
+            }
+            
+            //@kiran@11072024#botforbuttonNew - Button BOT on NC approval
+            $this->load->model("v3/BotModel");
+            $ansData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",["fvf_main_ans_id"=>$fvf_main_ans_id],"fvf_main_form_id,fvf_main_audit_id")[0] ?? false;
+            if($ansData && in_array($nc_approve_status,[1,2])):
+                $findModuleID = $this->Sitefunction->fetchData("form_via_form_main_forms",["fvf_main_form_id"=>$ansData->fvf_main_form_id],"module_id")[0] ?? false;
+                if($findModuleID):
+                    $btnlocationID = $nc_approve_status == 1 ? 8 : 9; // 8 as Approved Bot , 9 : Rejected bot
+                    $findBot = $this->Sitefunction->fetchData("modules_url",["module_id"=>$findModuleID->module_id,"button_url_type"=>'3',"is_button_location"=>$btnlocationID])[0] ?? false;
+                    if($findBot):
+                        $argb = array("form_id"=>$ansData->fvf_main_form_id,"audit_id"=>$ansData->fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"id"=>$findBot->modules_url_id);
+                        $this->BotModel->dynamicButtonBotApi($argb);
+                    endif;
                 endif;
             endif;
-        endif;
-        //End
-    }
+            //End
+
+            $auditIdQueue = $this->Sitefunction->getAuditId($fvf_main_ans_id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormMainControllerApi.php > fvmNCApprove_post');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
+        }
+
         $status = "success";
         $message = $approve_status_name." successfully.";
         $techfiles = (object) array("fvf_main_ans_id"=>$fvf_main_ans_id);
@@ -1718,6 +2241,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1743,6 +2268,14 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $update_ans = array("is_value_approved"=>$is_approved ?? 0,"is_value_approvedby"=>$user_id);
         $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$update_ans);
         
+        $auditIdQueue = $this->Sitefunction->getAuditId($fvf_main_ans_id);
+        if($auditIdQueue)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormMainControllerApi.php > fvmMaterialQtyApprove_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+        }
+
         $status = "success";
         $message = $approve_status_name." successfully.";
         $techfiles = (object) array("fvf_main_ans_id"=>$fvf_main_ans_id);
@@ -1893,7 +2426,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 if(!in_array($user_id,$assigned_users))continue;
 
                 //@kiran@05092023 If-status api not called then return no-data
-                $check_ifblock_cnd = $this->Sitefunction->fetchData("form_via_form_if_blocks",array("right_form_id"=>$secondform->fvf_main_form_id),"id")[0] ?? "";
+                $check_ifblock_cnd = $this->Sitefunction->fetchData("form_via_form_if_blocks",array("right_form_id"=>$secondform->fvf_main_form_id,"deleted_at"=>null),"id")[0] ?? "";
                 if(!$is_statusapi && $is_newflow == 1 && $check_ifblock_cnd){
                     //continue;
                     //@kiran@22092023 - Ifblock multiple form open not auditable issue resolved
@@ -2023,7 +2556,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $question_data = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",array("opt_question_id"=>$hideans_data->opt_question_id),"image_attachment_mandatory,is_value_operation,is_value,question_material,scoring_step_range,scoring_max_range,scoring_min_range,")[0] ?? "";
+        // @Nilesh@04062026## - added past_days,future_days for date question type in hide answer view
+        $question_data = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",array("opt_question_id"=>$hideans_data->opt_question_id),"image_attachment_mandatory,is_value_operation,is_value,question_material,scoring_step_range,scoring_max_range,scoring_min_range,past_days,future_days")[0] ?? "";
         // Convert objects to arrays
         $hideans_data = (array) $hideans_data;
         $question_data = (array) $question_data;
@@ -2061,6 +2595,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //@kiran@05022025#dropdownoptionquestionaudit
         $ans_opt_question_id = trim($this->input->post("ans_opt_question_id"));
         $ans_opt_question_value = trim($this->input->post("ans_opt_question_value"));
+        $hidden_answer_remark = trim($this->input->post("answer_remark"));//@mitesh@24072025#NextLevelHiddenQuestionRemark
         
         if(!$user_id || !$fvf_main_op_quest_audit_id) {
             $status = 'incomplete';
@@ -2070,6 +2605,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -2089,6 +2626,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             "fvf_main_op_quest_answer"=>$fvf_main_op_quest_answer,
             "ans_opt_question_id" => $ans_opt_question_id ? $ans_opt_question_id : null,
             "ans_opt_question_value" => $ans_opt_question_value !=='' ? $ans_opt_question_value : null,
+            "fvf_main_op_quest_answer_remark" => $hidden_answer_remark,//@mitesh@24072025#NextLevelHiddenQuestionRemark
         );
         $is_updated = $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$fvf_main_op_quest_audit_id,$update_ans);
 
@@ -2098,6 +2636,25 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+
+        //@mitesh@09122025#ProcessQueueForFvfCombined
+        $fvf_main_audit_id = $this->db->query("
+                SELECT fvf_main_audit_id 
+                FROM form_via_form_main_audit_answers 
+                WHERE fvf_main_ans_id = (
+                    SELECT fvf_main_ans_id 
+                    FROM form_via_form_main_opt_quest_audits
+                    WHERE fvf_main_op_quest_audit_id = ?
+                )
+            ", [$fvf_main_op_quest_audit_id])->row('fvf_main_audit_id');
+
+        if($fvf_main_audit_id)
+        {
+            //@mitesh@09122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/api/v2/FormViaFormMainControllerApi.php > hideAnswerStore_post');
+            //end@mitesh@09122025#ProcessQueueForFvfCombined
+        }
+        //end@mitesh@09122025#ProcessQueueForFvfCombined
 
         $status = "success";
         $message = "Answer Updated";

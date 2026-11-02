@@ -98,6 +98,14 @@ class ImageMigrationController extends CI_Controller {
 			$this->db->where("fvf_main_ans_id", $ans_data->answer_id);
         	$this->db->update('form_via_form_main_audit_answers', $data_up);
 
+			$auditIdQueue = $this->Sitefunction->getAuditId($ans_data->answer_id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/admin/form_via_form/ImageMigrationController.php > _migrateAnswerImage');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
+
 		endforeach;
 
 		echo "File transfer completed successfully-".$audits[0]->answer_id;die();

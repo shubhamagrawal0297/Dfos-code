@@ -23,40 +23,85 @@ class UserController extends REST_Controller
         $techfiles = array();
     }
 
+    /**
+     * Maximum wrong OTP entries allowed against a single login challenge.
+     * Not reset by a resend, so the cap holds for the life of the challenge.
+     */
+    const MAX_OTP_ATTEMPTS = 5;
+
+    //@kiran@21082026#mfaRateLimit - OTP issue/verify budgets
+    /** Minimum gap between two OTP sends on the same challenge. */
+    const RESEND_COOLDOWN_SECONDS = 60;
+    /** Total resends allowed per challenge, on top of the initial send. */
+    const MAX_OTP_RESENDS = 3;
+    /** Per-IP resend budget, so one host cannot mail-bomb across many challenges. */
+    const RESEND_PER_IP_LIMIT = 10;
+    const RESEND_PER_IP_WINDOW = 600;   // 10 minutes
+    /** Per-IP verify budget, independent of the per-challenge attempt cap. */
+    const VERIFY_PER_IP_LIMIT = 20;
+    const VERIFY_PER_IP_WINDOW = 300;   // 5 minutes
+
     public function resend_otp_post()
     {
-        $email = $this->input->post('email_encrypted');
+        //@kiran@21082026#mfaChallenge - `email_encrypted` now carries the opaque challenge handle
+        //rather than an AES blob of the address. The parameter name is unchanged so existing
+        //Android/iOS builds keep working; they only ever echo back what login returned.
+        //An OTP can therefore only be sent to someone who has already passed the password check.
+        $challenge_token = $this->input->post('email_encrypted');
+        $challenge = $this->User->getMfaChallenge($challenge_token);
 
-        $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e'; // Replace this with the same key used for encryption
-
-        // Decrypt the email
-        list($encryptedEmailData, $emailIv) = explode('::', base64_decode($email), 2);
-        $email = openssl_decrypt($encryptedEmailData, 'aes-256-cbc', $key, 0, $emailIv);
-
-
-        if (!$email) {
-            $status = 'errror';
-            $message = 'Please complete all fieldsd.';
-            $techfiles = array();
-            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        if (!$challenge) {
+            $this->response(array(
+                'status' => 'error',
+                'message' => 'Your verification session has expired. Please sign in again.',
+                'Root' => array(),
+            ), 200);
         }
 
-        // $headers = $this->input->request_headers();
-        // if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
-        //     $status = "header request failed";
-        //     $message = '';
-        //     $techfiles =  array();
-        //     $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-        // }
+        //@kiran@21082026#mfaRateLimit
+        //A NULL otp_sent_at means this is the first send, which arrives over the internal
+        //cURL call from api/v1/login - i.e. from the server's own IP. Only genuine resends
+        //(from a browser or the app) are cooled down and counted, otherwise a per-IP budget
+        //would throttle every user's initial OTP against the one server address.
+        $is_resend = !empty($challenge->otp_sent_at);
 
-        // Fetch user data based on email
-        $user = $this->Sitefunction->getIdWiseData('users', 'email', $email);
+        if ($is_resend) {
+            $elapsed = time() - strtotime($challenge->otp_sent_at);
+
+            if ($elapsed < self::RESEND_COOLDOWN_SECONDS) {
+                $wait = self::RESEND_COOLDOWN_SECONDS - $elapsed;
+                $this->response(array(
+                    'status' => 'error',
+                    'message' => 'Please wait ' . $wait . ' second' . ($wait == 1 ? '' : 's') . ' before requesting another OTP.',
+                    'retry_after' => $wait,
+                    'Root' => array(),
+                ), 200);
+            }
+
+            if ($challenge->resend_count >= self::MAX_OTP_RESENDS) {
+                $this->response(array(
+                    'status' => 'error',
+                    'message' => 'You have reached the maximum number of OTP requests. Please sign in again.',
+                    'Root' => array(),
+                ), 200);
+            }
+
+            if (!strict_ratelimit('mfa_resend_ip_' . $this->input->ip_address(), self::RESEND_PER_IP_LIMIT, self::RESEND_PER_IP_WINDOW)) {
+                $this->response(array(
+                    'status' => 'error',
+                    'message' => 'Too many OTP requests. Please try again later.',
+                    'Root' => array(),
+                ), 200);
+            }
+        }
+
+        // Identity is read from the database, never from the request.
+        $user = $this->User->getLoginDataById($challenge->user_id);
 
         if ($user) {
-            // Generate and send OTP
-            $this->generate_and_send_otp($user->user_id, $user->email);
+            $this->generate_and_send_otp($challenge, $user->email, $is_resend);
 
-            $this->response(array('status' => 'success', 'message' => 'An OTP has been sent to your registered email ID.', 'Root' => $email), 200);
+            $this->response(array('status' => 'success', 'message' => 'An OTP has been sent to your registered email ID.', 'Root' => $user->email), 200);
         } else {
             $this->response(array('status' => 'error', 'message' => 'User not found.'), 404);
         }
@@ -64,124 +109,160 @@ class UserController extends REST_Controller
 
     public function verify_otp_post()
     {
-        // ini_set('display_errors', '1');
-        // ini_set('display_startup_errors', '1');
-        // error_reporting(E_ALL);
-        $email = trim($this->input->post('userEmail'));
-        $otp = trim($this->input->post('otp'));
-        $dataValue = $this->input->post('dataValue');
+        //@kiran@21082026#mfaChallenge - Rewritten so the session is built from the database rather than
+        //from a client-supplied blob. `userEmail` and `dataValue` keep their names and are still both
+        //accepted, so existing Android/iOS builds need no change; they now carry the opaque challenge
+        //handle that login returned instead of AES-encrypted user data.
+        $otp = trim((string) $this->input->post('otp'));
+        $challenge_token = $this->input->post('dataValue') ?: $this->input->post('userEmail');
 
-        //$key = bin2hex(random_bytes(32));
-        $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e'; // Replace this with the same key used for encryption
-
-        // Decrypt the email
-        list($encryptedEmailData, $emailIv) = explode('::', base64_decode($email), 2);
-        $email = openssl_decrypt($encryptedEmailData, 'aes-256-cbc', $key, 0, $emailIv);
-
-        // Decode base64 data
-        list($encryptedData, $iv) = explode('::', base64_decode($dataValue), 2);
-        // Decrypt the data
-        $decryptedData = openssl_decrypt($encryptedData, 'aes-256-cbc', $key, 0, $iv);
-        $dataValue = json_decode($decryptedData);
-
-        if (!$email || !$otp) {
-            $status = 'error';
-            $message = 'Please complete all fields.';
-            $techfiles = array();
-            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        if (!$challenge_token || !$otp) {
+            $this->response(array('status' => 'error', 'message' => 'Please complete all fields.', 'Root' => array()), 200);
         }
 
-        // $headers = $this->input->request_headers();
-        // if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
-        //     $status = "header request failed";
-        //     $message = '';
-        //     $techfiles =  array();
-        //     $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-        // }
+        //@kiran@21082026#mfaRateLimit - Per-IP ceiling on top of the per-challenge attempt cap.
+        //The per-challenge cap alone can be sidestepped by cycling through fresh challenges;
+        //this bounds total guesses from one host. Unlike verify, this endpoint is always called
+        //directly by the browser or app, so ip_address() is the real client here.
+        if (!strict_ratelimit('mfa_verify_ip_' . $this->input->ip_address(), self::VERIFY_PER_IP_LIMIT, self::VERIFY_PER_IP_WINDOW)) {
+            $this->response(array(
+                'status' => 'error',
+                'message' => 'Too many verification attempts. Please try again later.',
+                'Root' => array(),
+            ), 200);
+        }
 
-        // Get user by email
-        $user = $this->Sitefunction->getIdWiseData('users', 'email', $email);
+        $challenge = $this->User->getMfaChallenge($challenge_token);
 
-        if ($user) {
-            // Check if OTP is correct and not expired
-            //$otp_data = $this->db->get_where('user_otps', array('user_id' => $user->user_id, 'otp' => $otp))->row();
-            $otp_data = $this->db->where('user_id', $user->user_id)
-                //->where('otp', $otp)
-                ->where('used', 0)
-                ->order_by('id', 'DESC')   // Order by 'id' in descending order
-                ->limit(1)                 // Limit to 1 result
-                ->get('user_otps')          // Fetch from 'user_otps' table
-                ->row();
+        if (!$challenge) {
+            // Unknown, already-used or malformed handle - all indistinguishable to the caller.
+            $this->response(array('status' => 'error', 'message' => 'Your verification session has expired. Please sign in again.'), 200);
+        }
 
-            if ($otp_data->otp == $otp) {
-                $current_time = date('Y-m-d H:i:s');
-                //$this->complete_login($user);
-                // $password = 'Dfos@12345';
-                // $password = $this->Sitefunction->encrypt($password);
-                // $is_admin = 1;
-                // $res = $this->User->login_app($user->email, $password,$is_admin);
+        // Bounded guessing: burn the challenge rather than allow unlimited tries.
+        if ($challenge->attempts >= self::MAX_OTP_ATTEMPTS) {
+            $this->User->consumeMfaChallenge($challenge->id);
+            $this->response(array('status' => 'error', 'message' => 'Too many incorrect attempts. Please sign in again to request a new OTP.'), 200);
+        }
 
-                //$res->type = 'otp';
-                //$dataValue['type'] = 'otp';
-                $dataValue->type = 'otp';
-                //$redirect_url = $this->User->process_login($dataValue);
-                //$this->response(array('status' => 'success', 'message' => 'OTP verified successfully.', 'redirect_url' => $redirect_url), 200);
+        $this->User->incrementMfaAttempts($challenge->id);
 
-                if ($current_time <= $otp_data->expires_at) {
-                    // OTP is valid, complete the login
-                    //$this->complete_login($user);
+        // Constant-time compare against the stored hash; no plaintext OTP at rest.
+        if (empty($challenge->otp_hash) || !hash_equals($challenge->otp_hash, hash('sha256', $otp))) {
+            $this->response(array('status' => 'error', 'message' => 'Invalid OTP.'), 200);
+        }
 
-                    //update otp as used otp
-                    $updatedData = array("used" => 1);
-                    $this->db->where('id', $otp_data->id);
-                    $this->db->update('user_otps', $updatedData);
+        if (date('Y-m-d H:i:s') > $challenge->expires_at) {
+            $this->response(array('status' => 'error', 'message' => 'OTP has expired. Please request a new one.'), 200);
+        }
 
-                    //@gunjan@26092024 - 90 days password Validation
-                    $this->db->select('user_id');
-                    $this->db->from('users');
-                    $this->db->where('email', $email);
-                    $this->db->where('deleted_at', '0000-00-00 00:00:00');
-                    $query = $this->db->get();
-                    $userID = $query->row();
+        // The identity for the session - read from the database, with the same status
+        // guards login_app() applies, so a disabled or soft-deleted row cannot log in.
+        $login_data = $this->User->getLoginDataById($challenge->user_id);
 
-                    $this->db->select('password_updated_at, created_at,enable_password, user_id');
-                    $this->db->from('users');
-                    $this->db->where('user_id', $userID->user_id);
-                    $this->db->where('deleted_at', '0000-00-00 00:00:00');
-                    $query = $this->db->get();
-                    $result = $query->row();
-
-                    //@gunjan@29102024 - check 90 Days Password Update
-                    if ($result->enable_password == 1) {
-                        $encrypt_user_id = $this->User->checkPasswordChange($result);
-                        if ($encrypt_user_id) {
-                            $dataValue->is_new_password_90 = 1;
-                            $dataValue->is_new_password_90Msg = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
-                            //redirect("user/reset/newpassword/".$encrypt_user_id);
-                            $redirect_url = site_url("user/reset/newpassword/" . $encrypt_user_id);
-                            $this->response(array('status' => 'success', 'message' => 'OTP verified successfully.', 'redirect_url' => $redirect_url), 200);
-                        }
-                    }
-                    //@end
-
-                    $redirect_url = $this->User->process_login($dataValue);
-                    $site_url = site_url();
-                    // Remove duplicate occurrences of site_url in the URL
-                    $redirect_url = preg_replace("#^(" . preg_quote($site_url, '#') . ")+#", $site_url, $redirect_url);
-
-                    $this->response(array('status' => 'success', 'message' => 'OTP verified successfully.', 'redirect_url' => $redirect_url), 200);
-                } else {
-                    //$this->response(array('status' => 'error', 'message' => 'OTP has expired. Please request a new one.'), 400);
-                    $this->response(array('status' => 'error', 'message' => 'OTP has expired. Please request a new one.'), 200);
-                }
-            } else {
-                //$this->response(array('status' => 'error', 'message' => 'Invalid OTP.'), 400);
-                $this->response(array('status' => 'error', 'message' => 'Invalid OTP.'), 200);
-            }
-        } else {
-            //$this->response(array('status' => 'error', 'message' => 'User not found.'), 404);
+        if (!$login_data) {
+            $this->User->consumeMfaChallenge($challenge->id);
             $this->response(array('status' => 'error', 'message' => 'User not found.'), 200);
         }
+
+        $device_type  = trim((string) $this->input->post('device_type'));
+        $device_token = trim((string) $this->input->post('device_token'));
+        $pending_token = $challenge->pending_token;
+
+        // Single use: consumed before the session is built, so a replay finds nothing.
+        $this->User->consumeMfaChallenge($challenge->id);
+
+        $login_data->type        = 'otp';
+        $login_data->device_type = $device_type;
+
+        //@kiran@25082026#forcedPasswordReset - Web: password screen before session or active JWT
+        if (!$this->User->isNativeAppClient($device_type)) {
+            $mandatoryUrl = $this->User->redirectWebToMandatoryPasswordIfRequired($login_data);
+            if (is_string($mandatoryUrl)) {
+                $root = $this->buildOtpVerifyRoot($login_data, $mandatoryUrl);
+                $this->response(array(
+                    'status'       => 'success',
+                    'message'      => 'OTP verified successfully.',
+                    'redirect_url' => $mandatoryUrl,
+                    'Root'         => $root,
+                ), 200);
+                return;
+            }
+            if ($mandatoryUrl === true) {
+                return;
+            }
+
+            $ninetyDayUrl = $this->User->redirectWebTo90DayPasswordIfRequired($login_data);
+            if (is_string($ninetyDayUrl)) {
+                $root = $this->buildOtpVerifyRoot($login_data, $ninetyDayUrl);
+                $this->response(array(
+                    'status'       => 'success',
+                    'message'      => 'OTP verified successfully.',
+                    'redirect_url' => $ninetyDayUrl,
+                    'Root'         => $root,
+                ), 200);
+                return;
+            }
+            if ($ninetyDayUrl === true) {
+                return;
+            }
+        }
+
+        // MFA is complete - only now does the JWT minted at login become usable.
+        if ($pending_token) {
+            $this->User->activatePendingToken($login_data->user_id, $pending_token);
+            $login_data->Authorization = $pending_token;
+        }
+
+        $this->save_device_token($login_data->user_id, $device_type, $device_token);
+
+        $redirect_url = $this->User->process_login($login_data);
+        $site_url = site_url();
+        // Remove duplicate occurrences of site_url in the URL
+        $redirect_url = preg_replace("#^(" . preg_quote($site_url, '#') . ")+#", $site_url, $redirect_url);
+
+        if ($this->User->isNativeAppClient($device_type)) {
+            $login_data = $this->User->applyNativePasswordResetFlags($login_data);
+        } else {
+            $login_data = $this->User->refreshPasswordResetFlags($login_data);
+        }
+
+        $root = $this->buildOtpVerifyRoot($login_data, $redirect_url);
+
+        $this->response(array(
+            'status'        => 'success',
+            'message'       => 'OTP verified successfully.',
+            'redirect_url'  => $redirect_url,
+            // Additive: lets a future app build take the token from here instead of from login.
+            'Authorization' => $login_data->Authorization ?? '',
+            'Root'          => $root,
+        ), 200);
+    }
+
+    /**
+     * Same shape as api/v1/login Root: user fields plus optional redirect_url.
+     */
+    private function buildOtpVerifyRoot($login_data, $redirect_url = null)
+    {
+        $login_data = $this->User->refreshPasswordResetFlags($login_data);
+
+        if (!empty($login_data->company_id)) {
+            $company_data = $this->Sitefunction->getIdWiseData('companies', 'company_id', $login_data->company_id);
+            if ($company_data) {
+                $login_data->company_base_url = $company_data->company_base_url ?? '';
+                $login_data->company_name     = $company_data->company_name ?? '';
+                $login_data->company_logo_url = '';
+                if (!empty($company_data->company_logo) && file_exists('uploads/company_logos/' . $company_data->company_logo)) {
+                    $login_data->company_logo_url = site_url() . 'uploads/company_logos/' . $company_data->company_logo;
+                }
+            }
+        }
+
+        if ($redirect_url !== null) {
+            $login_data->redirect_url = $redirect_url;
+        }
+
+        return $login_data;
     }
 
     private function complete_login($user)
@@ -218,21 +299,19 @@ class UserController extends REST_Controller
     }
 
     //@gunjan@01102024 - function for generate and send otp on mail for multifactor authentication
-    private function generate_and_send_otp($user_id, $email)
+    //@kiran@21082026#mfaChallenge - now attaches the OTP to an existing challenge row instead of
+    //inserting a free-standing one, uses a CSPRNG, and stores only a hash.
+    private function generate_and_send_otp($challenge, $email, $is_resend = false)
     {
-        // Generate a 6-digit OTP
-        $otp = rand(100000, 999999);
-        //$otp = 278715;
+        // Generate a 6-digit OTP. random_int() is cryptographically secure; rand() was not.
+        $otp = random_int(100000, 999999);
+
         // Set expiration time for 10 minutes from now
         $expiry_time = date('Y-m-d H:i:s', strtotime('+10 minutes'));
 
-        // Save the OTP in the user_otps table
-        $otp_data = array(
-            'user_id' => $user_id,
-            'otp' => $otp,
-            'expires_at' => $expiry_time
-        );
-        $this->db->insert('user_otps', $otp_data);
+        // Stored as a sha256 hash, so a database read does not disclose live OTPs.
+        // Stamps otp_sent_at for the cooldown, and counts the send if it is a resend.
+        $this->User->attachOtpToChallenge($challenge->id, $otp, $expiry_time, $is_resend);
 
         // Send the OTP via email
         $this->send_otp_email($email, $otp);
@@ -267,54 +346,54 @@ class UserController extends REST_Controller
         $this->Sitefunction->updateData("users", "user_id", $user_id, $update_token);
     }
 
-    public function sampleApi_post()
-    {
-        // Database connection
-        $host = '34.93.224.200'; // Your database host
-        $dbname = 'techfile_ifactory_tf'; // Your database name
-        $username = 'root'; // Your database username
-        $password = 'Dfos@123'; // Your database password
+    // public function sampleApi_post()
+    // {
+    //     // Database connection
+    //     $host = '34.93.224.200'; // Your database host
+    //     $dbname = 'techfile_ifactory_tf'; // Your database name
+    //     $username = 'root'; // Your database username
+    //     $password = 'Dfos@123'; // Your database password
 
-        try {
-            $conn = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
-            $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    //     try {
+    //         $conn = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);
+    //         $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-            // Fetch data from POST request
-            $first_name = isset($_POST['first_name']) ? $_POST['first_name'] : '';
-            $last_name = isset($_POST['last_name']) ? $_POST['last_name'] : '';
-            $email = isset($_POST['email']) ? $_POST['email'] : '';
+    //         // Fetch data from POST request
+    //         $first_name = isset($_POST['first_name']) ? $_POST['first_name'] : '';
+    //         $last_name = isset($_POST['last_name']) ? $_POST['last_name'] : '';
+    //         $email = isset($_POST['email']) ? $_POST['email'] : '';
 
-            // Insert data into the table
-            $sql = "INSERT INTO user_temp (first_name, last_name, email) VALUES (:first_name, :last_name, :email)";
-            $stmt = $conn->prepare($sql);
-            $stmt->bindParam(':first_name', $first_name);
-            $stmt->bindParam(':last_name', $last_name);
-            $stmt->bindParam(':email', $email);
+    //         // Insert data into the table
+    //         $sql = "INSERT INTO user_temp (first_name, last_name, email) VALUES (:first_name, :last_name, :email)";
+    //         $stmt = $conn->prepare($sql);
+    //         $stmt->bindParam(':first_name', $first_name);
+    //         $stmt->bindParam(':last_name', $last_name);
+    //         $stmt->bindParam(':email', $email);
 
-            if ($stmt->execute()) {
-                // Success response
-                $response = [
-                    'status' => true,
-                    'message' => 'User inserted successfully!',
-                    'user_id' => $conn->lastInsertId() // Return the inserted user ID
-                ];
-            } else {
-                // Failure response
-                $response = [
-                    'status' => false,
-                    'message' => 'Failed to insert user.'
-                ];
-            }
-        } catch (PDOException $e) {
-            // Error response
-            $response = [
-                'status' => false,
-                'message' => 'Database error: ' . $e->getMessage()
-            ];
-        }
+    //         if ($stmt->execute()) {
+    //             // Success response
+    //             $response = [
+    //                 'status' => true,
+    //                 'message' => 'User inserted successfully!',
+    //                 'user_id' => $conn->lastInsertId() // Return the inserted user ID
+    //             ];
+    //         } else {
+    //             // Failure response
+    //             $response = [
+    //                 'status' => false,
+    //                 'message' => 'Failed to insert user.'
+    //             ];
+    //         }
+    //     } catch (PDOException $e) {
+    //         // Error response
+    //         $response = [
+    //             'status' => false,
+    //             'message' => 'Database error: ' . $e->getMessage()
+    //         ];
+    //     }
 
-        // Return response as JSON
-        header('Content-Type: application/json');
-        echo json_encode($response);
-    }
+    //     // Return response as JSON
+    //     header('Content-Type: application/json');
+    //     echo json_encode($response);
+    // }
 }

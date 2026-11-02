@@ -191,4 +191,8 @@ class Welcome extends CI_Controller {
             'token' => $token,
         ]);
     }
+
+    public function reactDemo() {
+        $this->load->view('react-app/react-demo');
+    }
 }

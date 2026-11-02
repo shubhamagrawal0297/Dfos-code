@@ -1,11 +1,38 @@
-
+# Deny access to sensitive files exposed at webroot - VAPT
+<FilesMatch "(^error_log$|^php\.ini$|^\.user\.ini$|\.ini$|\.log$)">
+<IfModule authz_core_module>
+        Require all denied
+</IfModule>
+<IfModule !authz_core_module>
+        Deny from all
+</IfModule>
+</FilesMatch>
+ 
 <IfModule mod_headers.c>
     Header set Access-Control-Allow-Origin "*"
+    # Override /etc/apache2/conf-available/security.conf CSP so inline scripts (site_url) and CDN assets can load
+    # Enabled only for devn.dfos.co
+    # frame-src allows a Grafana dashboard URL (for example https://xplot.dfos.co) inside DFOS.
+    # cdn.boldreports.com, xreport.dfos.co, and dfosreport.heromotocorp.com are required for external Bold Reports.
+    # The devn.dfos.co policy must allow the same Bold Reports script, style, and export hosts.
+    # form-action includes the report server so PDF, Excel, and the other export options can download.
+    # connect-src allows Zebra Browser Print on this PC: HTTP 9100, and HTTPS 9101 when the page is HTTPS.
+    <IfModule mod_setenvif.c>
+        SetEnvIf Host ".*" APPLY_DEFAULT_CSP
+        SetEnvIf Host "(?i)^devn\.dfos\.co(:[0-9]+)?$" APPLY_DEVN_CSP
+        SetEnvIf Host "(?i)^devn\.dfos\.co(:[0-9]+)?$" !APPLY_DEFAULT_CSP
+    </IfModule>
+    Header always unset Content-Security-Policy env=APPLY_DEVN_CSP
+    Header unset Content-Security-Policy env=APPLY_DEVN_CSP
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self' https://xreport.dfos.co https://dfosreport.heromotocorp.com; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.boldreports.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.boldreports.com; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https: http://127.0.0.1:9100 https://127.0.0.1:9101; frame-src 'self' https: blob:; frame-ancestors 'self';" env=APPLY_DEVN_CSP
+    Header always unset Content-Security-Policy env=APPLY_DEFAULT_CSP
+    Header unset Content-Security-Policy env=APPLY_DEFAULT_CSP
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self' https://xreport.dfos.co https://dfosreport.heromotocorp.com; frame-ancestors 'self'; frame-src 'self' https: blob:; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://code.jquery.com https://cdn.datatables.net https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://www.googletagmanager.com https://www.google-analytics.com https://cdn.boldreports.com; style-src 'self' 'unsafe-inline' https://fonts.bunny.net https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.datatables.net https://ajax.googleapis.com https://stackpath.bootstrapcdn.com https://cdn.boldreports.com; font-src 'self' data: https://fonts.bunny.net https://fonts.gstatic.com https://cdn.boldreports.com; img-src 'self' data: blob: https://maps.googleapis.com https://maps.gstatic.com https://khms0.googleapis.com https://khms1.googleapis.com https://khms2.googleapis.com https://khms3.googleapis.com https://mt0.googleapis.com https://mt1.googleapis.com https://mt2.googleapis.com https://mt3.googleapis.com https://cdn.boldreports.com https://xreport.dfos.co https://dfosreport.heromotocorp.com; connect-src 'self' http://127.0.0.1:9100 https://127.0.0.1:9101 https://maps.googleapis.com https://maps.gstatic.com https://cdn.jsdelivr.net https://stackpath.bootstrapcdn.com https://www.google-analytics.com https://www.googletagmanager.com https://cdn.boldreports.com https://xreport.dfos.co https://dfosreport.heromotocorp.com; upgrade-insecure-requests;" env=APPLY_DEFAULT_CSP
 </IfModule>
 <IfModule mod_env.c>
     SetEnv CI_ENV production
 </IfModule>
-
+ 
 <IfModule mod_php5.c>
 #php_value post_max_size 200M
 #php_value upload_max_filesize 200M
@@ -14,12 +41,16 @@
 #php_value max_input_time 259200
 #php_value session.gc_maxlifetime 1200
 </IfModule>
-
+ 
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK)
 RewriteRule .* - [F]
 RewriteRule .* - [e=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+ 
+# Keep the DAG AI package out of the public web tree
+RewriteRule ^dfos-dag-ai-package(/|$) - [F,L]
+ 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ index.php/$1 [L] 
@@ -27,25 +58,37 @@ RewriteRule ^(.*)$ index.php/$1 [L]
 #RewriteCond     %{SERVER_PORT} ^80$
 #RewriteRule     ^(.*)$ https://%{SERVER_NAME}%{REQUEST_URI} [L,R]
 # Force SSL for ALL domains EXCEPT dfos.azurewebsites.net @kiran@17042025
-RewriteCond %{HTTP_HOST} !^dfos\.azurewebsites\.net$ [NC]
-RewriteCond %{HTTPS} off
-RewriteCond %{SERVER_PORT} 80
-RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+#RewriteCond %{HTTP_HOST} !^dfos\.azurewebsites\.net$ [NC]
+#RewriteCond %{HTTPS} off
+#RewriteCond %{SERVER_PORT} 80
+#RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+ 
+# Block direct IP access entirely - bhavesh30032026 - VAPT
+RewriteCond %{HTTP_HOST} ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$
+RewriteRule ^ - [F,L]
+ 
+# Deny access to vendor directory - bhavesh30032026 - VAPT
+RewriteRule ^vendor/ - [F,L]
+ 
+# Deny access to .git directory - VAPT
+RewriteRule ^\.git - [F,L]
 </IfModule>
-
+ 
 # php -- BEGIN cPanel-generated handler, do not edit
 # This domain inherits the “PHP” package.
 # php -- END cPanel-generated handler, do not edit
-
+ 
 # BEGIN cPanel-generated php ini directives, do not edit
 # Manual editing of this file may result in unexpected behavior.
 # To make changes to this file, use the cPanel MultiPHP INI Editor (Home >> Software >> MultiPHP INI Editor)
 # For more information, read our documentation (https://go.cpanel.net/EA4ModifyINI)
+# NOTE: php_value below applies only to mod_php / lsapi.
+# PHP-FPM ignores these — use .user.ini and/or /etc/php/*/fpm/pool.d/www.conf instead.
 <IfModule php7_module>
    php_value max_execution_time 2500
    php_value max_input_time 25252
    php_flag display_errors Off
-   php_value max_input_vars 5000
+   php_value max_input_vars 12000
    php_value memory_limit 1024M
    php_value upload_max_filesize 500M
    php_value post_max_size 150M
@@ -53,11 +96,21 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
    php_value session.save_path "/var/cpanel/php/sessions/ea-php70"
    php_flag zlib.output_compression Off
 </IfModule>
+<IfModule mod_php.c>
+   php_value max_execution_time 2500
+   php_value max_input_time 25252
+   php_flag display_errors Off
+   php_value max_input_vars 12000
+   php_value memory_limit 1024M
+   php_value upload_max_filesize 500M
+   php_value post_max_size 150M
+   php_flag zlib.output_compression Off
+</IfModule>
 <IfModule lsapi_module>
    php_value max_execution_time 2500
    php_value max_input_time 25252
    php_flag display_errors Off
-   php_value max_input_vars 5000
+   php_value max_input_vars 12000
    php_value memory_limit 1024M
    php_value post_max_size 150M
    php_value upload_max_filesize 500M
@@ -66,4 +119,3 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
    php_flag zlib.output_compression Off
 </IfModule>
 # END cPanel-generated php ini directives, do not edit
-

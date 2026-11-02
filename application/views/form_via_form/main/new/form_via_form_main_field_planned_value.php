@@ -9,7 +9,7 @@ $this->load->view("layout/header");
 <div class="m-content">
     <div class="row">
         <div class="col-md-12">
-            <a class="btn btn-secondary mb-2" href="<?=site_url();?>admin/formviaform/main/field/sections-questions/<?=$question_data->fvf_main_form_id;?>/<?=$question_data->fvf_section_id;?>">Back</a>
+            <a class="btn btn-secondary mb-2" href="<?=site_url();?>admin/formviaform/main/field/section-details/<?=$question_data->fvf_main_form_id;?>/<?=$question_data->fvf_section_id;?>">Back</a>
             <div class="m-portlet m-portlet--tab">
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
@@ -34,7 +34,7 @@ $this->load->view("layout/header");
                     </div>
                     <div class="reportColumns col-md-12 mt-3">
                         <form method="post" action="<?=site_url();?>admin/formviaform/main/field/planned-value-store">
-                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="question_id" value="<?=$question_data->fvf_main_field_id;?>">
                             <style type="text/css">.table th{font-weight: bold;}</style>
                             <table class="table table-bordered" style="width:100%">

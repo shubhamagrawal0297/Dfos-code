@@ -13,159 +13,141 @@ $login_logo = $logo_data['login_logo'];
 		<?= APP_TITLE; ?> | Login
 	</title>
 	<?php $this->load->view('login/ui_head.php', ['login_logo' => $login_logo]) ?>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 	<style>
-		.alert-danger {
-			font-size: 14px !important;
-			color: red !important;
-			/* width: 91%;
-			margin: 0 0px 0px 21px; */
-			margin: 2%;
-			background: white;
-		}
+		<?php $this->load->view('login/partials/login_shared_styles'); ?>
+		<?php $this->load->view('login/partials/login_form_styles'); ?>
 	</style>
 </head>
 <!-- end::Head -->
 
-<body class="font-poppins md:overflow-hidden bg-[#002147] md:bg-white">
-	<div class="block md:grid md:grid-cols-2 gap-4">
-		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
-			<div class="flex justify-center">
-				<img src="<?= getPageLogo(); ?>" alt="" class="w-[60%]" />
-			</div>
-			<div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#002147] font-medium mt-[31px]">
-				<p class="w-[100%] text-center">
-					<?= LOGIN_PAGE_TEXT ?>
-				</p>
-			</div>
-			<div class="mt-[40px] flex justify-center">
-				<img
-					src="<?= site_url(); ?>assets/login/media/side_image.svg"
-					alt=""
-					class="w-[75%]" />
-			</div>
-		</div>
-		<div class="bg-[#002147] min-h-screen flex items-center justify-center">
-			<div class="w-full md:w-full max-w-[500px] mx-auto">
-				<div class="flex justify-center md:hidden pt-[20px]">
-					<img
-						src="<?= getPageLogo(); ?>"
-						alt=""
-						class="h-[70px]" />
-				</div>
-				<div class="text-white text-center pt-[0px] md:pt-[30px]">
-					<p
-						class="font-ubuntu text-[30px] lg:text-[40px] 2xl:text-[50px] font-medium">
-						Hello!!
-					</p>
-					<p class="font-medium text-[14px] lg:text-[18px] 2xl:text-[24px]">
-						Sign In To Admin
-					</p>
-					<?php $this->load->view("layout/flash_messages"); ?>
-				</div>
+<body class="login-page-body">
+	<div class="login-page-grid">
+		<?php $this->load->view('login/partials/brand_panel'); ?>
 
-				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="loginForm" novalidate>
-					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[30px]">
-						<div class="relative w-full  mx-auto">
-							<input
-								type="text"
-								name="email"
-								id=""
-								value="<?= htmlspecialchars($this->session->flashdata('email')); ?>"
-								autocomplete="off"
-								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"
-								placeholder="Enter your email" required />
-							<img
-								src="<?= site_url(); ?>assets/login/media/email.svg"
-								alt="Email Icon"
-								class="absolute top-1/2 transform -translate-y-1/2 left-[10px] lg:left-[15px] w-[20px] h-[20px] md:w-[26px] md:h-[26px]" />
-						</div>
-						<div id="email-error-container"></div>
-
-						<div
-							class="relative w-full mx-auto mt-[20px] md:mt-[40px]">
-							<input
-								type="password"
-								name="password"
-								id="password"
-								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"
-								placeholder="Enter your Password"
-								required />
-							<img
-								src="<?= site_url(); ?>assets/login/media/password.svg"
-								alt="Password Icon"
-								class="absolute top-1/2 transform -translate-y-1/2 left-[10px] lg:left-[15px] w-[20px] h-[20px] md:w-[26px] md:h-[26px]" />
-							<img
-								src="<?= site_url(); ?>assets/login/media/show_password.svg"
-								alt="Show Password Icon"
-								id="togglePassword"
-								class="absolute top-1/2 transform -translate-y-1/2 right-[10px] lg:right-[10px] xl:right-[20px] cursor-pointer w-[25px] h-[20px] md:w-[25px] md:h-[25px]" />
-						</div>
-						<div id="password-error-container"></div>
-					</div>
-
-					<div
-						class="flex justify-between items-center mt-[20px] text-white w-full mx-auto md:px-[20px] px-[10px]">
-						<div class="flex items-center">
-							<label class="flex items-center">
-								<input type="checkbox" class="checkbox hidden" name="remember" />
-								<span
-									class="checkbox-custom w-[18px] h-[18px] lg:w-[20px] lg:h-[20px] border border-gray-300 rounded-[5px] transition duration-300"></span>
-							</label>
-							<label
-								for=""
-								class="ml-[10px] text-[10px] md:text-[12px] lg:text-[14px] tracking-wide">
-								Remember me
-							</label>
-						</div>
-						<div class="cursor-pointer text-[10px] md:text-[12px] lg:text-[14px] tracking-wide">
-							<a href="<?= site_url('forgot-password') ?>">Forgot password?</a>
-						</div>
-					</div>
-
-					<div
-						class="flex justify-between items-center mt-[30px] text-white w-full  mx-auto md:px-[20px] px-[10px]">
-						<button
-							type="submit" class="btn btn-light w-full h-[40px] font-semibold !text-[#0459BE] text-[14px] lg:text-[16px] 2xl:text-[18px] uppercase">
-							Log in
-						</button>
-					</div>
-				</form>
-
-				<div class="flex justify-center items-center my-[20px] w-[100%] mx-auto">
-					<hr class="border-[2px] border-solid border-[#E0E0E0] w-[42%]" />
-					<p
-						class="text-[#E0E0E0] text-[10px] md:text-[12px] lg:text-[14px] mx-[10px]">
-						or
-					</p>
-					<hr class="border-[2px] border-solid border-[#E0E0E0] w-[42%]" />
-				</div>
-				<div
-					class="flex justify-between items-center mt-[30px] text-white w-[100%] mx-auto md:px-[20px] px-[10px]">
-					<a href="<?= site_url() ?>signin/google"
-						class="btn w-[50%] h-[40px] xl:h-[50px] font-medium border-[1px] border-solid border-white !text-white text-[12px] lg:text-[14px] uppercase tracking-wide flex justify-center items-center">
+		<!-- Right: Login form panel -->
+		<?php
+			$host = isset($_SERVER['HTTP_HOST']) ? strtolower($_SERVER['HTTP_HOST']) : '';
+			$isHeroHost = (strpos($host, HERO_URL) !== false);
+		?>
+		<div class="login-form-panel">
+			<div class="login-form-inner">
+				<?php if ($isHeroHost): ?>
+					<div class="login-form-hero-logo">
 						<img
-							src="<?= site_url(); ?>assets/login/media/google.svg"
-							alt=""
-							class="w-[18px] lg:w-[25px] h-[18px] lg:h-[25px]" />
-						<p class="ml-[10px]">Google</p>
-					</a>
-					<a href="<?= site_url() ?>signin/outlook"
-						class="btn w-[50%] h-[40px] xl:h-[50px] border-[1px] border-solid border-white font-medium !text-white text-[12px] lg:text-[14px] uppercase ml-[20px] lg:ml-[40px] tracking-wide flex justify-center items-center">
-						<img
-							src="<?= site_url(); ?>assets/login/media/outlook.svg"
-							alt=""
-							class="w-[18px] lg:w-[25px] h-[18px] lg:h-[25px]" />
-						<p class="ml-[10px]">Outlook</p>
-					</a>
+							src="<?= site_url(); ?>assets/login/media/Hero_MotoCorp_Logo.svg"
+							alt="Hero MotoCorp"
+							class="login-form-hero-logo__img"
+						/>
+					</div>
+				<?php endif; ?>
+				<div class="login-signin-view" id="signinView">
+					<h2 class="login-welcome-title">Welcome back</h2>
+					<p class="login-welcome-subtitle">Sign in to your Df-OS account.</p>
+
+					<div class="login-flash-wrap">
+						<?php $this->load->view("layout/flash_messages"); ?>
+					</div>
+
+					<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="loginForm" novalidate>
+						<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
+
+						<div class="login-email-fields" id="emailFields">
+							<div class="login-field-group">
+								<label class="login-field-label" for="login-email">Email</label>
+								<div class="login-input-wrap">
+									<input
+										type="text"
+										name="email"
+										id="login-email"
+										value="<?= $this->session->flashdata('email') ? htmlspecialchars($this->session->flashdata('email')) : ''; ?>"
+										autocomplete="username"
+										placeholder="Enter your Email"
+										required />
+									<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'user']); ?>
+								</div>
+								<div id="email-error-container"></div>
+							</div>
+
+							<div class="login-field-group">
+								<label class="login-field-label" for="password">Password</label>
+								<div class="login-input-wrap">
+									<input
+										type="password"
+										name="password"
+										id="password"
+										placeholder="Enter your password"
+										autocomplete="current-password"
+										required />
+									<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
+									<button type="button" id="togglePassword" class="login-toggle-password" aria-label="Toggle password visibility">
+										<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'eye-show']); ?>
+										<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'eye-hide']); ?>
+									</button>
+								</div>
+								<div id="password-error-container"></div>
+							</div>
+
+							<div class="login-options-row" id="loginOptionsRow">
+								<label class="login-remember-wrap">
+									<input type="checkbox" class="checkbox hidden" name="remember" />
+									<span class="checkbox-custom w-[18px] h-[18px] border border-gray-300 rounded-[5px] transition duration-300"></span>
+									<span class="login-remember-text">Remember me</span>
+								</label>
+								<a href="<?= site_url('forgot-password') ?>" class="login-forgot-link">Forgot password?</a>
+							</div>
+						</div>
+
+						<button type="submit" class="login-submit-btn" id="loginSubmitBtn">Sign in</button>
+					</form>
+
+					<div class="login-or-divider" aria-hidden="true" id="loginOrDivider">
+						<span class="login-divider-line"></span>
+						<span class="login-or-divider-text">or continue with</span>
+						<span class="login-divider-line"></span>
+					</div>
+
+					<div class="login-two-col login-social-row" id="loginSocialRow">
+						<a href="<?= site_url() ?>signin/google" class="login-social-btn">
+							<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+								<path d="M17.64 9.2045C17.64 8.5665 17.5827 7.952 17.4764 7.3635H9V10.845H13.8436C13.635 11.97 13.0009 12.923 12.0477 13.561V15.8195H14.9564C16.6582 14.2525 17.64 11.9455 17.64 9.2045Z" fill="#4285F4"/>
+								<path d="M9 18C11.43 18 13.467 17.1945 14.9564 15.8195L12.0477 13.561C11.2418 14.1015 10.2109 14.4205 9 14.4205C6.65591 14.4205 4.67182 12.8373 3.96409 10.71H0.957275V13.0418C2.43818 15.9832 5.48182 18 9 18Z" fill="#34A853"/>
+								<path d="M3.96409 10.71C3.78409 10.17 3.68182 9.593 3.68182 9C3.68182 8.407 3.78409 7.83 3.96409 7.29V4.95825H0.957275C0.347727 6.17325 0 7.54775 0 9C0 10.4523 0.347727 11.8268 0.957275 13.0418L3.96409 10.71Z" fill="#FBBC05"/>
+								<path d="M9 3.5795C10.3214 3.5795 11.5077 4.03375 12.4405 4.92525L15.0218 2.344C13.4632 0.8915 11.4259 0 9 0C5.48182 0 2.43818 2.01675 0.957275 4.95825L3.96409 7.29C4.67182 5.16275 6.65591 3.5795 9 3.5795Z" fill="#EA4335"/>
+							</svg>
+							<span>Google</span>
+						</a>
+						<a href="<?= site_url() ?>signin/outlook" class="login-social-btn">
+							<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+								<rect x="1" y="1" width="7.5" height="7.5" fill="#F25022"/>
+								<rect x="9.5" y="1" width="7.5" height="7.5" fill="#7FBA00"/>
+								<rect x="1" y="9.5" width="7.5" height="7.5" fill="#00A4EF"/>
+								<rect x="9.5" y="9.5" width="7.5" height="7.5" fill="#FFB900"/>
+							</svg>
+							<span>Microsoft</span>
+						</a>
+					</div>
+
+					<div class="login-footer-stack" id="loginFooterStack">
+						<?php if (!$isHeroHost): ?>
+							<!-- <p class="login-footer-signup">
+								Don&rsquo;t have an account?
+								<a href="<?= site_url(); ?>user/signup">Sign up</a>
+							</p> -->
+							<span class="login-footer-divider" aria-hidden="true"></span>
+						<?php endif; ?>
+						<p class="login-footer-legal">
+							<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'shield-privacy']); ?>
+							<span>By signing in, you agree to the <a href="https://www.dfos.ai/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy policy</a></span>
+						</p>
+					</div>
 				</div>
-				<p class="text-center text-[#E0E0E0] my-[20px]">
-					Don’t have an account yet ?
-					<a href="<?= site_url(); ?>user/signup"><span class="font-semibold ml-[10px] cursor-pointer">Sign Up</span></a>
-				</p>
 			</div>
 		</div>
 	</div>
+
 	<script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/js/validator/jquery.validate.js" type="text/javascript"></script>
@@ -182,15 +164,9 @@ $login_logo = $logo_data['login_logo'];
 	$(document).ready(function() {
 		$('#togglePassword').click(function() {
 			const passwordField = $('#password');
-			const type = passwordField.attr('type') === 'password' ? 'text' : 'password';
-			passwordField.attr('type', type);
-			if (type == "text") {
-				$(this).attr('src', '<?= site_url(); ?>assets/login/media/hide_password.svg');
-			} else {
-				$(this).attr('src', '<?= site_url(); ?>assets/login/media/show_password.svg');
-			}
-			// Toggle the eye icon
-			//$(this).toggleClass('fa-eye fa-eye-slash');
+			const isPassword = passwordField.attr('type') === 'password';
+			passwordField.attr('type', isPassword ? 'text' : 'password');
+			$(this).toggleClass('is-visible', isPassword);
 		});
 	});
 </script>
@@ -200,20 +176,17 @@ $login_logo = $logo_data['login_logo'];
 		const msie = ua.indexOf('MSIE ');
 		const trident = ua.indexOf('Trident/');
 		if (msie > 0 || trident > 0) {
-			//Internet - Explorer
 			return true;
 		} else if (ua.indexOf('Edge/') > 0) {
-			//Edge
 			return false;
 		} else {
-			//Crome
 			return false;
 		}
 	}
 	let isIE = checkIEbrowser();
 	if (isIE) {
 		alert("Sorry, this website does not support Internet Explorer. Please use a modern browser like Google Chrome, Mozilla Firefox, or Microsoft Edge.");
-		window.location.href = "https://www.google.com/chrome/"; // redirect to Chrome download page
+		window.location.href = "https://www.google.com/chrome/";
 	}
 </script>
 <!-- End -->

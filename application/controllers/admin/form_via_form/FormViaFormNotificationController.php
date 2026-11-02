@@ -179,6 +179,26 @@ class FormViaFormNotificationController extends CI_Controller {
 
     public function auditMailNotification() {
         
+        // @Nilesh@25052026##// Skip entire function execution for module_id 2060 in workspace environment
+        // 1. Detect if running via Command Line (Cron) vs Web Request
+        $is_cli = (php_sapi_name() === 'cli' || defined('STDIN'));
+        
+        $isWorkspace = false;
+        if ($is_cli) {
+            // CRON JOB LOGIC: Evaluate the absolute file path of the application
+            // FCPATH contains the absolute path to your index.php (e.g., /var/www/html/workspace/)
+            if (strpos(FCPATH, '/workspace') !== false) {
+                $isWorkspace = true;
+            } 
+        } else {
+            // WEB REQUEST LOGIC: Standard HTTP verification
+            $http_host   = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+            $request_uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
+            if ($http_host == 'web.dfos.co' && strpos($request_uri, '/workspace') !== false) {
+                $isWorkspace = true;
+            }
+        }
+        
         //http://localhost/dfos/cronjob/formviaform/audit-mail-notify
         //Every 5 minutes
         /*
@@ -191,6 +211,11 @@ class FormViaFormNotificationController extends CI_Controller {
 
         $fromdate = date('Y-m-d H:i:s', strtotime('-5 minutes'));
         $todate = date('Y-m-d H:i:s');
+
+        //@kiran@17102025 - Define time interval run cronjob every 5 minutes
+        $fromdate = date('Y-m-d H:i:s', strtotime('-6 minutes'));
+        $todate = date('Y-m-d H:i:s',strtotime('-1 minutes'));
+
         $argAudit = (object) array("fromdate"=>$fromdate,"todate"=>$todate);
         $audits = $this->getAuditsNotify($argAudit);
        
@@ -198,6 +223,8 @@ class FormViaFormNotificationController extends CI_Controller {
         //die;
         if (!empty($audits)){
             foreach($audits as $audit_data):
+
+                $module_id = $audit_data->module_id;
 
                 //@kiran@15092023//Anupam Rasayan India Ltd.
                 if ($audit_data->company_id == 170)return false;//Disable mail
@@ -290,22 +317,32 @@ class FormViaFormNotificationController extends CI_Controller {
 
                 //Send mail to Email answer type answer
                 if ($audit_data->open_url_status == 1):
+                    // @Nilesh@29042026##-- commentted Send mail to Email answer type answer
                     $email_answerdata = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_audit_id"=>$audit_data->audit_id,"fvf_main_field_type"=>"Email"),"answer")[0] ?? "";
-                    $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
+                    // $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
                     $audit_data->audited_by = $email_answerdata->answer;
                 endif;
                 //@kiran@04122023
                 if ($audit_data->open_url_status !=1 && !$audit_data->is_secondary):
-                    $email_answerdata = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_audit_id"=>$audit_data->audit_id,"fvf_main_field_type"=>"Email"),"answer")[0] ?? "";
-                    $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
+                    //  @Nilesh@29042026##-- remove secondary form email answer type from mail 
+                    // $email_answerdata = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_audit_id"=>$audit_data->audit_id,"fvf_main_field_type"=>"Email"),"answer")[0] ?? "";
+                    // $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
                 endif;
                 //end
                 if ($audit_data->is_secondary && $audit_data->linked_mainaudit_id):
-                    $email_answerdata = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_audit_id"=>$audit_data->linked_mainaudit_id,"fvf_main_field_type"=>"Email"),"answer")[0] ?? "";
-                    $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
+                    // @Nilesh@29042026##-- remove main form email answer type from mail 
+                    // $email_answerdata = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_audit_id"=>$audit_data->linked_mainaudit_id,"fvf_main_field_type"=>"Email"),"answer")[0] ?? "";
+                    // $email_ids = $email_answerdata ? $email_ids.",".$email_answerdata->answer : $email_ids;
                     $audit_data->audited_by = $audit_data->audited_by." (".$auditor_data->email.")";
                 endif;
                 //End
+
+                // @Nilesh@25052026##// Skip sending email for module_id 2060 in workspace environment
+                if($isWorkspace && $module_id == 2060)
+                {
+                    continue; 
+                }
+                // end@Nilesh
 
                 //@kiran@04012024
                 $emailArray = explode(',', $email_ids);
@@ -347,11 +384,16 @@ class FormViaFormNotificationController extends CI_Controller {
                 );
 
                 if ($templateData->send_attachment) {
-                    #PDF attachment
-                    $pdfoutput = $this->generateAuditDetailPDF($audit_data);
-                    $argMail->attachment = $pdfoutput;
-                    $argMail->attachment_name = "Audit Report.pdf";
-                    $argMail->attachment_type = "pdf";
+                    try { //@kiran@03102025 - added Try catch block to resolve pdf file related issue
+                        #PDF attachment
+                        $pdfoutput = $this->generateAuditDetailPDF($audit_data);
+                        $argMail->attachment = $pdfoutput;
+                        $argMail->attachment_name = "Audit Report.pdf";
+                        $argMail->attachment_type = "pdf";
+                    } catch (\Throwable $e) {
+                        // Log the error if needed, but do not stop the process
+                        log_message('error', 'Notification error: ' . $e->getMessage());
+                    }
                 }
 
                 $is_email_sent = $this->EmailModel->sendMailNew($argMail);
@@ -361,7 +403,6 @@ class FormViaFormNotificationController extends CI_Controller {
                     log_message('debug', '#1-mainform_audit_submitted :: updateEmailLogFn function call - emailLogId '.$emailLogId);
                     #End-updateEmailLog
                 }
-
             endforeach;
         }
 
@@ -377,6 +418,8 @@ class FormViaFormNotificationController extends CI_Controller {
             {
                 // echo "Audit Data = ";
                 // print_r($audit);
+
+                $module_id = $audit->module_id;
 
                 $auditId = "";
                 if($audit->is_secondary_audit == 1) {
@@ -469,16 +512,24 @@ class FormViaFormNotificationController extends CI_Controller {
                                         #Send Attachment code here if any
                                     }*/
 
-                                    #Send Email
-                                    $is_email_sent = $this->EmailModel->sendMailNew($argMail);
-                                    if ($is_email_sent) {
-                                        #updateEmailLog
-                                        $this->updateEmailLogFn($emailLogId);
-                                        log_message('debug', '#1-mainform_audit_submitted :: updateEmailLogFn function call - emailLogId '.$emailLogId);
-                                        #End-updateEmailLog
-                                    }
-                                }
+                                    //@Nilesh@25052026##// Skip sending email for module_id 2060 in workspace environment 
+                                    if($isWorkspace && $module_id == 2060)
+                                    {
+                                        // log_message('debug', '#1-mainform_audit_submitted-if block conndition :: Skipping email send for module_id 2060 in workspace environment');
+                                        // continue;
+                                    }else{
 
+                                        #Send Email
+                                        $is_email_sent = $this->EmailModel->sendMailNew($argMail);
+                                        if ($is_email_sent) {
+                                            #updateEmailLog
+                                            $this->updateEmailLogFn($emailLogId);
+                                            log_message('debug', '#1-mainform_audit_submitted :: updateEmailLogFn function call - emailLogId '.$emailLogId);
+                                            #End-updateEmailLog
+                                        }
+
+                                    } 
+                                }
                                 if($deviceTokens)
                                 {
                                     if ($templateData->send_push) {
@@ -920,11 +971,16 @@ class FormViaFormNotificationController extends CI_Controller {
             );
 
             if ($templateData->send_attachment) {
-                #PDF attachment
-                $pdfoutput = $this->generateAuditDetailPDF($audit_data);
-                $argMail->attachment = $pdfoutput;
-                $argMail->attachment_name = "Audit Report.pdf";
-                $argMail->attachment_type = "pdf";
+                try { //@kiran@03102025 - added Try catch block to resolve pdf file related issue
+                    #PDF attachment
+                    $pdfoutput = $this->generateAuditDetailPDF($audit_data);
+                    $argMail->attachment = $pdfoutput;
+                    $argMail->attachment_name = "Audit Report.pdf";
+                    $argMail->attachment_type = "pdf";
+                } catch (\Throwable $e) {
+                    // Log the error if needed, but do not stop the process
+                    log_message('error', 'Notification error: ' . $e->getMessage());
+                }
             }
 
             $is_email_sent = $this->EmailModel->sendMailNew($argMail);
@@ -1364,11 +1420,16 @@ class FormViaFormNotificationController extends CI_Controller {
             );
             
             if ($templateData->send_attachment) {
-                #PDF attachment
-                $pdfoutput = $this->generateAuditDetailPDF($audit_data);
-                $argMail->attachment = $pdfoutput;
-                $argMail->attachment_name = "Notification Audit Report.pdf";
-                $argMail->attachment_type = "pdf";
+                try { //@kiran@03102025 - added Try catch block to resolve pdf file related issue
+                    #PDF attachment
+                    $pdfoutput = $this->generateAuditDetailPDF($audit_data);
+                    $argMail->attachment = $pdfoutput;
+                    $argMail->attachment_name = "Notification Audit Report.pdf";
+                    $argMail->attachment_type = "pdf";
+                } catch (\Throwable $e) {
+                    // Log the error if needed, but do not stop the process
+                    log_message('error', 'Notification error: ' . $e->getMessage());
+                }
             }
 
             $is_email_sent = $this->EmailModel->sendMailNew($argMail);
@@ -1613,13 +1674,17 @@ class FormViaFormNotificationController extends CI_Controller {
         else:
             $auditpdfhtml = $this->load->view("form_via_form/emailtemplate/audit_detail_pdf", $data, true);
         endif;
-        ob_clean();
 
-        $pdf = new Mpdf();
-        $pdf->WriteHTML($auditpdfhtml);
-        $pdf->SetTitle("Audit Report");
-        return $pdf->Output('Audit Report.pdf','S');
-
+        try { //@kiran@03102025 - added Try catch block to resolve pdf file related issue
+            ob_clean();
+            $pdf = new Mpdf();
+            $pdf->WriteHTML($auditpdfhtml);
+            $pdf->SetTitle("Audit Report");
+            return $pdf->Output('Audit Report.pdf','S');
+        } catch (\Throwable $e) {
+            return true;
+        }
+        
         //below code is for DOMPDF
         // $this->load->library('pdf');
         // $dompdf = new Dompdf\Dompdf();

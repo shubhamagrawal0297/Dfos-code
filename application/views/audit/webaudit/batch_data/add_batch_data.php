@@ -16,6 +16,40 @@ $dylabels = $this->Sitefunction->getDynamicLables();
         min-width: 200px !important;
         white-space: normal;
     }
+
+    /* @nilesh@08102025#- pagination new css ui changes */
+    .pagination-container {
+        display: flex;
+        justify-content: left;
+        align-items: center;
+        gap: 6px;
+        margin-top: 20px;
+    }
+
+    .pagination-container a,
+    .pagination-container strong {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+        color: #4a4a4a;
+        border: 1px solid #e0e0e0;
+        background-color: #fff;
+        transition: all 0.2s ease;
+    }
+
+    .pagination-container a:hover {
+        background-color: #f5f5f5;
+        border-color: #bdbdbd;
+    }
+
+    .pagination-container strong {
+        background-color: #4f46e5; /* your blue tone */
+        border-color: #4f46e5;
+        color: white;
+    }
+    /* end */
 </style>
 <div class="m-content">
 
@@ -37,21 +71,16 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 		<div class="m-portlet__body">
             <form method="post" action="<?=site_url('admin/audit/webaudit/AuditDashModuleController/updateBatchTableData');?>" >
                 <input type="hidden" name="resource_id" value="<?=$resource_id?>">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <div class="table-responsive">
                     <table id="sample_2" class="table-bordered display nowrap">
                         <thead>
                             <tr>
                                 <th>Action</th>
-                                <?php foreach ($columns_list as $key => $value) : ?>
-                                    <?php if($value != 'created_at' && $value != 'id') : ?>
-                                        <?php 
-                                            $tag_type = ucfirst($value);
-                                            if($value != 'id') {
-                                                $tag_type = $this->SitefunctionIot->get_data_by_id("ank_tags","tag_id",substr($value, 3),"tag_type",array(),"","","","row")->tag_type ?? ''; 
-                                                $tag_type = $tag_type.'('.$value.')';
-                                            }
-                                        ?>
-                                        <th><?=$tag_type;?></th>
+                                <?php foreach ($tags_list as $key => $value) : ?>
+                                    <?php $col_name = "tag".$value->tag_id; ?>
+                                    <?php if(in_array($col_name,$columns_list)) : ?>
+                                        <th><?=$value->tag_type;?></th>
                                     <?php endif;?>
                                 <?php endforeach; ?>
                             </tr>
@@ -63,19 +92,22 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                         <input type="hidden" name="id[<?=$rowindex;?>]" value="<?=$row->id?>">
                                         <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 deleteRow" data-id="<?=(!empty($row->id) ? $row->id : '');?>" data-rel="checkboxOptionTable"></i>
                                     </td>
-                                    <?php foreach ($columns_list as $key => $tagname) : ?>
-                                        <?php if($tagname != 'created_at' && $tagname != 'id') : ?>
+                                    <?php foreach ($tags_list as $key => $value) : ?>
+                                        <?php $columnname = "tag".$value->tag_id; ?>
+                                        <?php if(in_array($columnname,$columns_list)) : ?>
                                             <td>
-                                                <input type="text" class="form-control" name="<?=$tagname?>[<?=$rowindex;?>]" value="<?=$row->$tagname;?>" >
+                                                <input type="text" class="form-control" name="<?=$columnname?>[<?=$rowindex;?>]" value="<?=$row->$columnname;?>" >
                                             </td>
                                         <?php endif;?>
                                     <?php endforeach; ?>
                                 </tr>
                             <?php endforeach; ?>
-                            
                         </tbody>
                     </table>
                 <!--end: Datatable -->
+                </div>
+                <div class="pagination-container" style="margin-top:15px;">
+                    <?=$pagination_links;?>
                 </div>
                 <div class="group-btn" style="text-align: right;margin-top: 15px;">
                     <strong style="text-decoration: underline;cursor: pointer;" class="addValueNew" data-rel="checkboxOptionTable" >Add New Value</strong>
@@ -100,9 +132,10 @@ $dylabels = $this->Sitefunction->getDynamicLables();
     $(".addValueNew").click(function(){
         total_count++;
         var row_html = '<tr><td><input type="hidden" name="id['+total_count+']" value="0"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 deleteRow" data-id="" data-rel="checkboxOptionTable"></i></td>';
-        <?php foreach ($columns_list as $key => $tagname) : ?>
-            <?php if($tagname != 'created_at' && $tagname != 'id') : ?>
-                row_html += '<td><input type="text" class="form-control" name="<?=$tagname?>['+total_count+']" value="" ></td>';
+        <?php foreach ($tags_list as $key => $value) : ?>
+            <?php $columnname = "tag".$value->tag_id; ?>
+            <?php if(in_array($columnname,$columns_list)) : ?>
+                row_html += '<td><input type="text" class="form-control" name="<?=$columnname?>['+total_count+']" value="" ></td>';
             <?php endif;?>
         <?php endforeach; ?>
         row_html += '<tr>';

@@ -63,7 +63,8 @@ a.text-white,
 .truncate-block {
   overflow: hidden;
   position: relative;
-  display: -webkit-box;
+  /* display: -webkit-box; */
+  display: table; /* @kiran@21112025 */
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   text-overflow: -o-ellipsis-lastline;

@@ -7,8 +7,8 @@ class UserHooks {
     {
         $CI =& get_instance();  // Get the CodeIgniter instance to access models and session
         
-        $user_id = $CI->session->userdata("is_user_logged_in")['USER_ID'];
-        $company_id = $CI->session->userdata('company_data')['company_id'];#@mitesh@04202024
+        $user_id = $CI->session->userdata("is_user_logged_in")['USER_ID'] ?? null;
+        $company_id = $CI->session->userdata('company_data')['company_id'] ?? null;#@mitesh@04202024
 
         if ($user_id) {
             
@@ -48,9 +48,15 @@ class UserHooks {
             if(!$user->password_updated_at){
                 return true;
             }
+
+            $sessionUser = $CI->session->userdata('is_user_logged_in');
+            $userRole = (int) ($sessionUser['USER_ROLE'] ?? 0);
+            if ($userRole === 1 || $userRole === 2 || !empty($CI->session->userdata('is_sociallogin'))) {
+                return true;
+            }
             
             // Check if the user's password has been updated
-            $session_last_password_update = $CI->session->userdata('is_user_logged_in')['last_password_update'];
+            $session_last_password_update = $sessionUser['last_password_update'] ?? null;
             if (strtotime($user->password_updated_at) > strtotime($session_last_password_update)) {
                 // Log the user out and destroy the session
                 $message = 'Your login password has been changed. Please log in with your new password.';

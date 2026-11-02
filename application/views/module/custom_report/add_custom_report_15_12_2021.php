@@ -4,13 +4,13 @@ $this->load->view("layout/header");
 <style type="text/css">
     table.dynamicTable > thead {
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }
     table.dynamicTable thead th {
         /*border: 0;*/
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }
@@ -24,7 +24,7 @@ $this->load->view("layout/header");
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/module/ModuleController/addModuleCustomReport');?>">
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="module_id" value="<?=$module_id;?>">
                     <input type="hidden" name="id" value="<?=(!empty($reportedit) && $reportedit->id != '' ? $reportedit->id : '');?>" >
@@ -158,7 +158,7 @@ $this->load->view("layout/header");
                                                     </div>
                                                     <form name="limitForm" method="post" action="<?=site_url('admin/module/ModuleController/addReportTagList');?>">
 
-                                                        <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                                                         <?php 
                                                         // $tagList = $this->Sitefunction->getIdWiseDataAllData("ank_tags","resource_id",$row->resource_id);

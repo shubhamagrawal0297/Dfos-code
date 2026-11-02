@@ -208,7 +208,7 @@ class UserController extends CI_Controller
                     } else {
                         $insertData['user_role'] = isset($_POST['user_role']) ? $_POST['user_role'] : 3;
                         $insertData['company_id'] = $company_id;
-                        $insertData['password'] = $this->Sitefunction->encrypt($_POST['password']);
+                        $insertData['password'] = $this->Sitefunction->hashPassword($_POST['password']);
 
                         if (isset($_POST['user_id'])) {
                             $user_id = $_POST['user_id'];
@@ -365,7 +365,7 @@ class UserController extends CI_Controller
                 );
 
                 $this->session->set_flashdata('success', 'User Deleted Successfully.');
-                redirect($_SERVER['HTTP_REFERER']);
+                redirect_back('admin/digital-twin-new/users');
             }
         }
     }
@@ -384,6 +384,29 @@ class UserController extends CI_Controller
             $data['company_department_list'] = $this->Sitefunction->getIdWiseDataAllData("company_department", "company_id", $company_id);
             // get module list #vipin@05Oct2023
             $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
+            $data['active_twin'] = 'man';
+
+            $employee_salary_status = $this->SitefunctionIot->get_data_by_id(
+                'companies',
+                'company_id',
+                $company_id,
+                'employee_salary_status',
+                array(),
+                '',
+                '',
+                '',
+                'row'
+            )->employee_salary_status ?? 0;
+
+            $showEmployeeSalarySample = $this->canDownloadEmployeeSalarySample($company_id, (int) $employee_salary_status);
+            $data['bulk_user_insert_sample'] = $showEmployeeSalarySample
+                ? 'user_add_csv_techfiles_with_salary.csv'
+                : 'user_add_csv_techfiles.csv';
+            $data['bulk_user_mapping_sample'] = $showEmployeeSalarySample
+                ? 'user_mapping_update_csv_techfiles_with_salary.csv'
+                : 'user_mapping_update_csv_techfiles.csv';
+            $data['show_employee_salary_sample'] = $showEmployeeSalarySample;
+
             $this->load->view('user/user_csv_upload', $data);
         } else {
             redirect("login", 'refresh');
@@ -429,7 +452,7 @@ class UserController extends CI_Controller
 
                             if ($already == '') {
 
-                                $password = $this->Sitefunction->encrypt(addslashes($data[5]));
+                                $password = $this->Sitefunction->hashPassword(addslashes($data[5]));
 
                                 $insert_user = array(
                                     "firstname" => addslashes($data[0]),
@@ -514,11 +537,21 @@ class UserController extends CI_Controller
             $data['user_id'] = $user_id;
             $data['edit_data'] = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $user_id);
 
-            $token = generate_csrf_token("custom_csrf_token_user_controller");
-            $data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_user_controller");
+            //$data['csrf'] = $token;
 
             // @maulik@26122024 - ## pass company prefix
             $data['emp_id_prefix'] = $this->Sitefunction->fetchData("companies", array("company_id" => $this->company_id), "emp_id_prefix")[0]->emp_id_prefix ?? "";
+
+            $data['is_mobile_verified'] = false;
+            $data['masked_mobile'] = '';
+            $this->load->model('OtpServiceModel');
+            if (!empty($data['edit_data']->mobile_number)
+                && $this->OtpServiceModel->isMobileVerifiedViaOtpLogin($user_id)) {
+                $data['is_mobile_verified'] = true;
+                $data['masked_mobile'] = $this->OtpServiceModel->getMaskedMobileForUser($data['edit_data']);
+            }
+
             $this->load->view('user/user_profile', $data);
         } else {
             redirect("login", 'refresh');
@@ -539,7 +572,7 @@ class UserController extends CI_Controller
                 $array_update = array("firstname" => $firstname, "lastname" => $lastname, "employee_id" => $employee_id, "email" => $email, "updated_at" => CURRENT_DATETIME);
 
                 if ($change_password != '') {
-                    $array_update['password'] = $this->Sitefunction->encrypt($change_password);
+                    $array_update['password'] = $this->Sitefunction->hashPassword($change_password);
                 }
 
                 if (isset($_FILES['user_avatar']) && $_FILES['user_avatar'] != '' && isset($_FILES['user_avatar']['name']) && $_FILES['user_avatar']['name'] != '') {
@@ -678,7 +711,7 @@ class UserController extends CI_Controller
                     $insertData['company_id'] = $company_id;
                     $insertData['site_id'] = $userData->site_id;
                     $insertData['plant_id'] = $userData->plant_id;
-                    $insertData['password'] = $this->Sitefunction->encrypt('12345');
+                    $insertData['password'] = $this->Sitefunction->hashPassword('12345');
 
 
                     $insertData['created_at'] = CURRENT_DATETIME;
@@ -842,14 +875,14 @@ class UserController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
+        $password_en = $this->Sitefunction->hashPassword($password);
 
         if($user_modules){
             $user_modules = implode(',', $user_modules);
         }*/
 
         if ($user_id) {
-            $password_en = $this->Sitefunction->encrypt($_POST['password'][0]);
+            $password_en = $this->Sitefunction->hashPassword($_POST['password'][0]);
 
             $array_arg_check = array("table" => "users", "fieldname" => "email", "id" => $_POST['email'][0], "fieldnotequal" => "user_id", "fieldnotid" => $user_id);
             $already = $this->CommonConnectionModel->checkAlreadyExitsName($array_arg_check);
@@ -896,7 +929,7 @@ class UserController extends CI_Controller
             foreach ($_POST['firstname'] as $key => $value) {
 
                 if ($value) {
-                    $password_en = $this->Sitefunction->encrypt($_POST['password'][$key]);
+                    $password_en = $this->Sitefunction->hashPassword($_POST['password'][$key]);
 
                     $array_arg_check = array("table" => "users", "fieldname" => "email", "id" => $_POST['email'][$key], "fieldnotequal" => "user_id", "fieldnotid" => $user_id);
                     $already = $this->CommonConnectionModel->checkAlreadyExitsName($array_arg_check);
@@ -1039,7 +1072,6 @@ class UserController extends CI_Controller
         $departmentId = $postData['department_id'];
         $userModules = $postData['user_modules'];
         $userRole = $postData['user_role'];
-        $mobileNumber = $postData['mobile_number'];
         $aggregatorStatus = $postData['user_aggregator_status'];
         $userResources = $postData['user_resources'];
         $userType = $postData['user_type'];
@@ -1065,13 +1097,6 @@ class UserController extends CI_Controller
         }
         //end
 
-        //@maulik20062024 Validate mobile number length
-        if ($mobileNumber !== '' && strlen($mobileNumber) !== 10) {
-            $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
-            echo json_encode($response);
-            return false;
-        }
-
         //@kiran17062024#userAdminModule - Note - This user has now been made an admin for the selected modules, and can therefore view all audits submitted in those modules in activity tab.
         // @maulik@18072024 - Allow user role IT admin to select admin modules.
         // $adminModules = $adminModules && $userRole == 5 ? implode(',', $adminModules) : '';
@@ -1083,9 +1108,8 @@ class UserController extends CI_Controller
             'user_resources' => $userResources ?: '',
             'user_admin_modules' => $adminModules ?: '',
             'user_role' => $userRole,
-            'mobile_number' => $mobileNumber,
             'user_aggregator_status' => isset($aggregatorStatus) && $aggregatorStatus != '' ? $aggregatorStatus : '0',
-            'group_id' => $user_group, // @maulik@29-08-2024 ##Userpersona
+            'group_id' => $user_group !=='' ? $user_group : null, // @maulik@29-08-2024 ##Userpersona
             'is_man_power_planning' => $is_man_power_planning // @Nilesh@27012025##-manpower planning checked added
         ];
 
@@ -1181,7 +1205,7 @@ class UserController extends CI_Controller
     public function profile_store()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_user_controller");
+        // validateCsrf("custom_csrf_token_user_controller");
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
@@ -1193,11 +1217,34 @@ class UserController extends CI_Controller
         $email = $this->input->post("email");
         $employee_id = $this->input->post("employee_id");
         $employee_id_prefix = $this->input->post("employee_id_prefix"); // @maulik@06012025 - ## add employee prefix along with employee id
+        //@kiran@24072026#mobileOtpLogin - Optional mobile + country code on web edit profile
+        $mobile_number = trim((string) $this->input->post('mobile_number'));
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== '' ? preg_replace('/\D/', '', $mobile_number) : '';
         // $change_password = $this->input->post("change_password");
         // $old_password = $this->input->post("old_password");
 
         //@gunjan@10092024 - #vaptreport - Account Takeover via IDOR on Profile Update
         $user_id = $this->Sitefunction->decrypt($user_id);
+
+        //@kiran@25082026#mobileOtpLogin - Verified mobile (OTP login) cannot be changed from profile edit
+        $this->load->model('OtpServiceModel');
+        if ($this->OtpServiceModel->isMobileVerifiedViaOtpLogin((int) $user_id)) {
+            $existingMobile = $this->db
+                ->select('mobile_number, country_code')
+                ->from('users')
+                ->where('user_id', (int) $user_id)
+                ->limit(1)
+                ->get()
+                ->row();
+            if ($existingMobile) {
+                $mobile_number = preg_replace('/\D/', '', (string) ($existingMobile->mobile_number ?? ''));
+                $country_code = trim((string) ($existingMobile->country_code ?? ''));
+                if ($country_code === '') {
+                    $country_code = '+91';
+                }
+            }
+        }
         $logged_in_user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         if ($logged_in_user_id != $user_id) {
             $this->session->set_flashdata('error', 'Unauthorized action detected.');
@@ -1219,12 +1266,42 @@ class UserController extends CI_Controller
         //end@maulik
 
         $array_update = array(
-            "firstname" => $firstname,
-            "lastname" => $lastname,
+            "firstname" => $firstname,//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API //@kiran@06112025 - Improvement - Allow user to edit first name & last name in my profile screen
+            "lastname" => $lastname,//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API //@kiran@06112025 - Improvement - Allow user to edit first name & last name in my profile screen
             //"employee_id" => $employee_id,//@kiran@10042025 - email & emp edit removed profile
             //"email" => $email, //@kiran@10042025 - email & emp edit removed profile
             "updated_at" => CURRENT_DATETIME
         );
+
+        //@kiran@24072026#mobileOtpLogin - Optional: update only when mobile number is entered
+        if ($mobile_number !== '') {
+            $mobileValidation = validate_mobile_number($country_code, $mobile_number, [
+                'require_country_code' => true,
+            ]);
+            if ($mobileValidation !== true) {
+                $this->session->set_flashdata('error', $mobileValidation);
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            //@kiran@28072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
+            if ($this->User->isMobileNumberAlreadyInUse(
+                $mobile_number,
+                $user_id,
+                $this->user_role,
+                $this->company_id
+            )) {
+                $this->session->set_flashdata('error', 'This mobile number is already in use.');
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
+
+            $array_update['mobile_number'] = $mobile_number;
+            $array_update['country_code'] = $country_code;
+        }else{
+            $array_update['mobile_number'] = null;
+            $array_update['country_code'] = null;
+        }
 
         // @gunjan@20092024 - Call the custom helper function to validate the password
         // if ($change_password) {
@@ -1242,11 +1319,13 @@ class UserController extends CI_Controller
         // }
         //@end
 
-        $valid_img = $this->Sitefunction->uploadFileExtensionValidity($_FILES['user_avatar']['name'], 'image');
-        if (isset($_FILES['user_avatar']) && $_FILES['user_avatar']['name'] && $valid_img) {
-            $this->load->model('ImageUpload');
-            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/";
-            $array_update['user_avatar'] = $this->ImageUpload->file_upload($upload_path, 'user_avatar');
+        if (isset($_FILES['user_avatar']) && $_FILES['user_avatar']['name']) {
+            $valid_img = $this->Sitefunction->uploadFileExtensionValidity($_FILES['user_avatar']['name'], 'image');
+            if($valid_img){
+                $this->load->model('ImageUpload');
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/";
+                $array_update['user_avatar'] = $this->ImageUpload->file_upload($upload_path, 'user_avatar');
+            }
         }
 
         $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
@@ -1259,9 +1338,12 @@ class UserController extends CI_Controller
         $session_data = $this->session->userdata("is_user_logged_in");
         $session_data['firstname'] = $firstname;
         $session_data['lastname'] = $lastname;
+        $session_data['USER_NAME'] = $firstname . " " . $lastname;//@kiran@12052025
         $session_data['email'] = $email;
         $session_data['employee_id'] = $employee_id;
-        $session_data['user_avatar'] = $array_update['user_avatar']; // @maulik@17102024 - update new uploaded image from session
+        if($array_update['user_avatar']){//@kiran@14052025 - Profile pic session issue resolved
+            $session_data['user_avatar'] = $array_update['user_avatar']; // @maulik@17102024 - update new uploaded image from session
+        }
 
         $this->session->set_userdata('is_user_logged_in', $session_data);
 
@@ -1342,7 +1424,7 @@ class UserController extends CI_Controller
     
         if(!$area_ids){
             $this->Sitefunction->deleteData("user_areas","user_id",$user_id);
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/users');
         }
 
         $assigned_data = $this->User->userAssignedAreas($user_id);
@@ -1370,7 +1452,7 @@ class UserController extends CI_Controller
             }
         }*/
 
-        redirect($_SERVER['HTTP_REFERER']);
+        respond_ajax_or_redirect_back('admin/digital-twin-new/users');
     }
     public function mapPlantView()
     {
@@ -1513,7 +1595,7 @@ class UserController extends CI_Controller
             $this->Sitefunction->deleteData("user_lines", "user_id", $user_id);//@kiran@13052025 - Bug :- Area mapping to user getting disabled if we click on submit again or mapp other area to the user again.
         }
         if (!$plant_ids && !$area_ids && !$area_ids) {
-            redirect($_SERVER['HTTP_REFERER']);
+            respond_ajax_or_redirect_back('admin/digital-twin-new/users');
         }
         
         //$assigned_data = $this->User->userAssignedPlants($user_id);//@mitesh@02042025#UserLog - Code commented and moved same line above
@@ -1603,7 +1685,7 @@ class UserController extends CI_Controller
         $additionalData['lines'] = $assignedLine_data->line_assigned;
         $this->addUserLog('plant','update', $user_id,null,$additionalData);
 
-        redirect($_SERVER['HTTP_REFERER']);
+        respond_ajax_or_redirect_back('admin/digital-twin-new/users');
     }
 
     public function delete_user_plant()
@@ -1721,7 +1803,7 @@ class UserController extends CI_Controller
                     }
                 }
 
-                $password_new = $this->Sitefunction->encrypt($password);
+                $password_new = $this->Sitefunction->hashPassword($password);
                 $plant_id = isset($data[10]) ? addslashes($data[10]) : '';
                 $plantdata = $this->Sitefunction->fetchData("plants", array("plant_id" => $plant_id), "site_id")[0] ?? "";
 
@@ -1903,7 +1985,7 @@ class UserController extends CI_Controller
                 continue;
             }
             // echo '<pre>';print_r($data);exit;
-            $password_new = $this->Sitefunction->encrypt($password);
+            $password_new = $this->Sitefunction->hashPassword($password);
             $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
             $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -2041,7 +2123,7 @@ class UserController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
 
-    public function userInsertCSV()
+    public function userInsertCSV_25022026()
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
@@ -2064,15 +2146,29 @@ class UserController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        $employee_salary_status = $this->SitefunctionIot->get_data_by_id("companies","company_id",$company_id,"employee_salary_status",array(),"","","","row")->employee_salary_status ?? 0;
+
         $file = $_FILES['user_csv']['tmp_name'];
         $handle = fopen($file, "r");
 
         // Validate CSV header
         $headers = fgetcsv($handle, 10000, ",");
         // @maulik@16122024 - add field user designation, role type and date of joining
-        if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)']) {
-            $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
-            redirect($_SERVER['HTTP_REFERER']);
+        
+        if($employee_salary_status == 1){
+            // echo "<pre>";print_r($headers);exit;
+            if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)', 'employee_salary']) {
+                $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        }else{
+            if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)']) 
+            {
+                if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)', 'employee_salary']) {
+                    $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
+                    redirect($_SERVER['HTTP_REFERER']);
+                }
+            }
         }
 
         $second_incre = 1;
@@ -2097,8 +2193,10 @@ class UserController extends CI_Controller
 
             $password = !empty($data[6]) ? addslashes($data[6]) : 12345;
             $mobile1 = isset($data[7]) ? addslashes($data[7]) : '';
+            $mobile1 = $mobile1 != '' ? sprintf('%.0F', $mobile1) : '';
             // $mobile2 = isset($data[8]) ? addslashes($data[8]) : '';
             $land_line_no1 = isset($data[8]) ? addslashes($data[8]) : '';
+            $land_line_no1 = $land_line_no1 != '' ? sprintf('%.0F', $land_line_no1) : '';
             // $land_line_no2 = isset($data[10]) ? addslashes($data[10]) : '';
 
             if (!empty($mobile1) && !preg_match('/^[0-9]{10}$/', $mobile1)) {
@@ -2112,7 +2210,7 @@ class UserController extends CI_Controller
                 continue;
             }
             // echo '<pre>';print_r($data);exit;
-            $password_new = $this->Sitefunction->encrypt($password);
+            $password_new = $this->Sitefunction->hashPassword($password);
             $plant_id = !empty($data[9]) ? addslashes($data[9]) : '';
 
             $area_ids_str = !empty($data[10]) ? addslashes($data[10]) : '';
@@ -2125,6 +2223,15 @@ class UserController extends CI_Controller
             $user_designation = isset($data[13]) ? addslashes($data[13]) : '';
             $role_type = isset($data[14]) ? addslashes($data[14]) : '';
             $doj = isset($data[15]) ? addslashes($data[15]) : '';
+            $employee_salary = isset($data[16]) ? addslashes($data[16]) : '';
+          
+            //@mitesh@17062025
+            $date = DateTime::createFromFormat('d/m/Y', $doj);
+            if ($date) {
+                $doj =  $date->format('Y-m-d H:i:s');
+            } else {
+                $doj = "";
+            }
 
             // @maulik@26-07-2024 - append emp_id prefix with emp id
             $prefix = $this->Sitefunction->fetchData("companies", array("company_id" => $company_id))[0] ?? "";
@@ -2152,7 +2259,8 @@ class UserController extends CI_Controller
                 "is_new_password" => 1,  //@gunjan@26092024 - is_new_password check is on while uploading bulk users for password validation
                 "user_designation" => $user_designation ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
                 "role_type" => $role_type ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
-                "date_of_joining" => !empty($doj) ? date('Y-m-d H:i:s', strtotime($doj)) : null  //@maulik@16122024 - add field user designation, role type and date of joining
+                "date_of_joining" => !empty($doj) ? $doj : null,  //@maulik@16122024 - add field user designation, role type and date of joining
+                "employee_salary" => $employee_salary ?? null
             );
 
 
@@ -2172,9 +2280,34 @@ class UserController extends CI_Controller
                 $insert_user["site_id"] = '';
             }
 
-            $email_already = $this->Sitefunction->fetchData("users", array("email" => $email, "deleted_at" => "0000-00-00 00:00:00"), "user_id")[0] ?? "";
+            //@kiran@03092025 - Bug - QA - User is not able to map resources to particular user using bulk upload.
+            $resource_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
+            $resource_ids = explode('##', $resource_ids_str);
+            $valid_resource_ids = [];
+            if (!empty($resource_ids_str)) {
+                foreach ($resource_ids as $resource_id) {
+                    $resource_exists = $this->Sitefunction->fetchData(
+                        "locations",
+                        array(
+                            "location_id" => $resource_id,
+                            "company_id" => $this->company_id,
+                            "deleted_at" => "0000-00-00 00:00:00"
+                        )
+                    )[0] ?? "";
+                    if ($resource_exists) {
+                        $valid_resource_ids[] = $resource_id;
+                    }
+                }
+                if (!empty($valid_resource_ids)) {
+                    $insert_user['user_resources'] = implode(',', $valid_resource_ids);
+                }
+            }
+            //end@kiran
+
+
+            $email_already = $this->Sitefunction->fetchData("users", array("email" => $email, "deleted_at" => "0000-00-00 00:00:00","company_id"=>$company_id), "user_id,user_modules")[0] ?? "";
             // echo '<pre>';print_r($email_already->user_id);exit;
-            $employee_id_already = $this->Sitefunction->fetchData("users", array("employee_id" => $prefix->emp_id_prefix . $employee_id, "deleted_at" => "0000-00-00 00:00:00"), "user_id")[0] ?? "";
+            $employee_id_already = $this->Sitefunction->fetchData("users", array("employee_id" => $prefix->emp_id_prefix . $employee_id, "deleted_at" => "0000-00-00 00:00:00","company_id"=>$company_id), "user_id")[0] ?? "";
             // update records
             if ($email_already) {
                 // echo '<pre>';print_r('update');exit;
@@ -2220,6 +2353,18 @@ class UserController extends CI_Controller
                 if (empty($data[11])) {
                     $this->Sitefunction->deleteData("user_lines", "user_id", $email_already->user_id);
                 }
+
+                //@kiran@26052025-Bug :- I had previously mapped 3 NPD modules to the user Abhineet Garg: (Npd schedule , NPD QAV User Master (IT Use Only), 100141 - MOHINDRA FASTENERS LTD. - N). Now, all NPD modules have been unmapped or removed, and only "Fire & Safety Vendor Maste
+                if (!empty($insert_user['user_modules'])) {
+                    $existing_modules = explode(',', $email_already->user_modules);
+                    $new_modules = explode(',', $insert_user['user_modules']);
+                    $combined_modules = array_unique(array_merge($existing_modules, $new_modules));
+                    $insert_user['user_modules'] = implode(',', $combined_modules);
+                }else{
+                    $insert_user['user_modules'] = $email_already->user_modules;
+                }
+                //end@kiran
+
                 $this->Sitefunction->updateData("users", "user_id", $email_already->user_id, $insert_user);
                 $this->session->set_flashdata('success', 'User updated successfully');
             } else if ($employee_id_already) {
@@ -2325,7 +2470,7 @@ class UserController extends CI_Controller
                 continue;
             }
 
-            $password_new = $this->Sitefunction->encrypt($password);
+            $password_new = $this->Sitefunction->hashPassword($password);
             $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
             $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -2478,7 +2623,7 @@ class UserController extends CI_Controller
                 );
                 $id = $this->Sitefunction->insertData("user_plants", $insert_data);
             } else {
-                $this->session->set_flashdata('error', 'Plant id is not exist.');
+                //$this->session->set_flashdata('error', 'Plant id is not exist.');
             }
         }
     }
@@ -2503,7 +2648,7 @@ class UserController extends CI_Controller
                 );
                 $this->Sitefunction->insertData("user_areas", $insert_data);
             } else {
-                $this->session->set_flashdata('error', 'Area id does not exist.');
+                //$this->session->set_flashdata('error', 'Area id does not exist.');
                 continue;
             }
         }
@@ -2634,7 +2779,7 @@ class UserController extends CI_Controller
                     }
                 }
 
-                $password_new = $this->Sitefunction->encrypt($password);
+                $password_new = $this->Sitefunction->hashPassword($password);
                 $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
                 $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -2828,7 +2973,7 @@ class UserController extends CI_Controller
                     continue;
                 }
 
-                $password_new = $this->Sitefunction->encrypt($password);
+                $password_new = $this->Sitefunction->hashPassword($password);
                 $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
 
                 $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
@@ -3004,7 +3149,7 @@ class UserController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
+        $password_en = $this->Sitefunction->hashPassword($password);
         $user_modules = $user_modules ? implode(',', $user_modules) : "";
 
         $insert_array = array(
@@ -3070,17 +3215,27 @@ class UserController extends CI_Controller
     {
         // echo "<pre>";print_r($this->input->post());exit();
         $company_id = $this->input->post("company_id");
-        $user_id = $this->input->post("user_id");
+        $user_id = $this->input->post("user_id"); // signup_temp.id
         $firstname = $this->input->post("firstname");
         $lastname = $this->input->post("lastname");
-        $password = $this->input->post("password");
         $email = $this->input->post("email");
         $employee_id = $this->input->post("employee_id");
         $user_modules = $this->input->post("user_modules");
         $user_qrcode = $this->input->post("user_qrcode");
         $user_role = $this->input->post("user_role");
         $user_type = $this->input->post("user_type");
-        $password_en = $this->Sitefunction->encrypt($password);
+        //@kiran@19082026#mobileOtpLogin - Persist signup country code and mobile onto users
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $this->input->post('mobile_number');
+        $mobile_number = $mobile_number !== null && $mobile_number !== '' ? preg_replace('/\D/', '', (string) $mobile_number) : '';
+
+        header('Content-Type: application/json');
+
+        //@kiran@19082026 - Assign company is required before creating the user
+        if ($company_id === null || $company_id === '' || $company_id === '0') {
+            echo json_encode(array('success' => false, 'error' => 'Please select a company'));
+            return;
+        }
 
         $insert_array = array(
             "company_id" => $company_id,
@@ -3091,19 +3246,34 @@ class UserController extends CI_Controller
             "user_type" => $user_type ?? 'Normal'
         );
 
-        if ($password) {
-            $insert_array['password'] = $password_en;
+        if ($mobile_number !== '') {
+            $insert_array['mobile_number'] = $mobile_number;
+            $insert_array['country_code'] = $country_code !== '' ? $country_code : '+91';
+        }
+
+        //@kiran@22082026#passwordHashMigration - carry the already-hashed password straight from signup_temp; it can no longer be decrypted/re-entered via the approval form
+        $signupTemp = $this->Sitefunction->fetchData("signup_temp", array("id" => $user_id))[0] ?? null;
+        if ($signupTemp && $signupTemp->password) {
+            $insert_array['password'] = $signupTemp->password;
         }
 
         $insert_array['created_at'] = CURRENT_DATETIME;
         $this->Sitefunction->insertData("users", $insert_array);
+
+        $company_row = $this->Sitefunction->fetchData("companies", array("company_id" => $company_id), "company_name")[0] ?? null;
+        $company_name = $company_row->company_name ?? '';
+        echo json_encode(array(
+            'success' => true,
+            'company_name' => $company_name,
+            'message' => 'User assigned to ' . $company_name
+        ));
     }
 
 
 
     public function subUserDelete($id)
     {
-        if (isset($this->session->userdata("is_user_logged_in")['USER_ID']) && $this->session->userdata('is_user_logged_in')['USER_ROLE'] == 2) {
+        if (isset($this->session->userdata("is_user_logged_in")['USER_ID']) && $this->session->userdata('is_user_logged_in')['USER_ROLE'] == 1) {
             if ($id != '') {
                 $deleteUp = array("deleted_at" => CURRENT_DATETIME);
                 $this->CommonConnectionModel->updateData("signup_temp", "id", $id, $deleteUp);
@@ -3135,10 +3305,19 @@ class UserController extends CI_Controller
 
         $company_id = $this->session->userdata("company_data")['company_id'];
         $user_id = $this->input->post("user_id");
+        //@Nilesh@15102026## - Reject a first name that is only spaces
         $firstname = $this->input->post("firstname");
+        $firstname = is_string($firstname) ? trim($firstname) : $firstname;
+        if ($firstname === '' || $firstname === null) {
+            header('Content-Type: application/json');
+            echo json_encode(array('success' => false, 'error' => 'First name is required.'));
+            return false;
+        }
         $lastname = $this->input->post("lastname");
         $password = $this->input->post("password");
+        //@Nilesh@15102026## - Reject an incomplete email such as abc@xyz
         $email = $this->input->post("email");
+        $email = is_string($email) ? trim($email) : $email;
         $employee_id = $this->input->post("employee_id");
         $user_modules = $this->input->post("user_modules");
         $user_qrcode = $this->input->post("user_qrcode");
@@ -3146,15 +3325,46 @@ class UserController extends CI_Controller
         $user_type = trim($this->input->post("user_type"));
         $emp_id_prefix = $this->input->post("emp_id_prefix");
         $mobile_number = $this->input->post("mobile_number");
+        //@kiran@24072026#mobileOtpLogin - Country dial code from Digital Twin user form
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== null && $mobile_number !== '' ? preg_replace('/\D/', '', (string) $mobile_number) : '';
+
+        //@kiran@25082026#mobileOtpLogin - Verified mobile (OTP login) cannot be changed from admin edit
+        if ($user_id) {
+            $this->load->model('OtpServiceModel');
+            if ($this->OtpServiceModel->isMobileVerifiedViaOtpLogin((int) $user_id)) {
+                $existingMobile = $this->db
+                    ->select('mobile_number, country_code')
+                    ->from('users')
+                    ->where('user_id', (int) $user_id)
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                if ($existingMobile) {
+                    $mobile_number = preg_replace('/\D/', '', (string) ($existingMobile->mobile_number ?? ''));
+                    $country_code = trim((string) ($existingMobile->country_code ?? ''));
+                    if ($country_code === '') {
+                        $country_code = '+91';
+                    }
+                }
+            }
+        }
+
         // $mobile_number2 = $this->input->post("mobile_number2");
+        //@Nilesh@15102026## - Landline stays optional; a filled value must be digits
         $land_line_no1 = $this->input->post("land_line_no1");
+        $land_line_no1 = is_string($land_line_no1) ? trim($land_line_no1) : $land_line_no1;
         // $land_line_no2 = $this->input->post("land_line_no2");
         $department = $this->input->post("department"); //@pravesh-03062024-department name field to be added in main field
         $is_new_password = $this->input->post("is_new_password"); // for mandatory password change #vipin@24Apr2024
         // @maulik@13122024 - ## add user designation, role type and date of joining
         $user_designation = $this->input->post("user_designation");
         $role_type = $this->input->post("role_type");
+        //@Nilesh@15102026## - Reject a joining date that is not a real date on or before today
         $date_of_joining = $this->input->post("date_of_joining");
+        $date_of_joining = is_string($date_of_joining) ? trim($date_of_joining) : $date_of_joining;
+        $specialAccess = $this->input->post("special_access");
+        $employee_salary = $this->input->post("employee_salary");
 
         header('Content-Type: application/json');
         if (!$email || (!$password && !$user_id) || !$firstname || !$employee_id) {
@@ -3162,11 +3372,20 @@ class UserController extends CI_Controller
             echo json_encode($response);
             return false;
         }
-        //@maulik23jan2024 Validate mobile number length
-        if ($mobile_number !== '' && strlen($mobile_number) !== 10) {
-            $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
+        if (!$this->isCompleteUserEmail($email)) {
+            $response = array('success' => false, 'error' => 'Enter a valid email.');
             echo json_encode($response);
             return false;
+        }
+        //@maulik23jan2024 Validate mobile number length
+        //@kiran@27072026#mobileOtpLogin - Shared country-code mobile validation via custom_helper
+        if ($mobile_number !== '') {
+            $mobileValidation = validate_mobile_number($country_code, $mobile_number);
+            if ($mobileValidation !== true) {
+                $response = array('success' => false, 'error' => $mobileValidation);
+                echo json_encode($response);
+                return false;
+            }
         }
 
         // @gunjan@20092024 - Call the custom helper function to validate the password
@@ -3182,8 +3401,18 @@ class UserController extends CI_Controller
         }
         //@end
 
+        if (is_string($land_line_no1) && $land_line_no1 !== '' && !$this->isDigitsOnlyLandline($land_line_no1)) {
+            $response = array('success' => false, 'error' => 'Enter a valid landline number.');
+            echo json_encode($response);
+            return false;
+        }
         if ($land_line_no1 !== '' && strlen($land_line_no1) > 12 || $land_line_no2 !== '' && strlen($land_line_no2) > 12) {
             $response = array('success' => false, 'error' => 'Land Line Number should not be greater than 12 digits.');
+            echo json_encode($response);
+            return false;
+        }
+        if (is_string($date_of_joining) && $date_of_joining !== '' && !$this->isAllowedJoiningDate($date_of_joining)) {
+            $response = array('success' => false, 'error' => 'Enter a valid date of joining.');
             echo json_encode($response);
             return false;
         }
@@ -3204,30 +3433,39 @@ class UserController extends CI_Controller
         }
 
         /* -------@kiran@14042025 ---*/
-        //Check if email already exists with join to companies table
-        $this->db->select('email');
-        $this->db->from('users u');
-        $this->db->join('companies c','u.company_id = c.company_id','inner');
-        $this->db->where('u.email',$email);
-        $this->db->where('u.deleted_at',"0000-00-00 00:00:00");
-        $this->db->where('c.deleted_at',"0000-00-00 00:00:00");
-        if ($user_role == 7) {
-            $this->db->where('u.company_id',$this->company_id);
-        }
-        if ($user_id) {
-            $this->db->where('u.user_id !=',$user_id);
-        }
-        $this->db->limit(1);
-        $email_already = $this->db->get();
-        if ($email_already->num_rows() > 0) {
+        //@kiran@04082026#mobileOtpLogin - Shared email uniqueness (same rules as mobile)
+        $target_user_role = empty($user_role) ? 3 : $user_role;
+        if ($this->User->isEmailAlreadyInUse(
+            $email,
+            $user_id ?: null,
+            $target_user_role,
+            $this->company_id
+        )) {
             $response = array(
-                'success' => false, 
+                'success' => false,
                 'error' => 'Email already exists.'
             );
             echo json_encode($response);
             return false;
         }
         //End email
+
+        //@kiran@04082026#mobileOtpLogin - Block insert/update when mobile number already exists
+        if ($mobile_number !== '' && $this->User->isMobileNumberAlreadyInUse(
+            $mobile_number,
+            $user_id ?: null,
+            $target_user_role,
+            $this->company_id
+        )) {
+            $response = array(
+                'success' => false,
+                'error' => 'This mobile number is already in use.'
+            );
+            echo json_encode($response);
+            return false;
+        }
+        //End mobile
+
         //Check if employee already exists with join to companies table
         if (strpos($employee_id, $emp_id_prefix) !== 0) {
             $employee_id = $emp_id_prefix . $employee_id;
@@ -3256,7 +3494,8 @@ class UserController extends CI_Controller
         /*---------@kiran@end@14042025-------*/
 
         if ($password) {
-            $password_en = $this->Sitefunction->encrypt($password);
+            $password_en = $this->Sitefunction->hashPassword($password);
+
         }
         $user_modules = $user_modules ? implode(',', $user_modules) : "";
 
@@ -3264,6 +3503,23 @@ class UserController extends CI_Controller
 
         //@maulik@1102024##AddLogsWhenPasswordChanged Fetch existing user data for password comparison
         $existing_user = $this->Sitefunction->fetchData("users", array("user_id" => $user_id), "password")[0] ?? "";
+
+        //@bhavesh - 26022026 - password history check
+        //@kiran@22082026#passwordHashMigration - compare via password_verify(), and pass plaintext to verifyPasswordHistory (oldPassword is already a hash)
+        if($password && $existing_user && !$this->Sitefunction->verifyPassword($password, $existing_user->password)){
+            $passwordData = [
+                'user_id' => $user_id,
+                'password' => $password,
+                'oldPassword' => $existing_user->password
+            ];
+            $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
+            if($isPasswordUsed == false){
+                $response = array('success' => false, 'error' => 'You cannot use your previous 5 passwords. Please try a different one.');
+                echo json_encode($response);
+                return false;
+            }
+        }
+        //@bhavesh - 26022026 - password history check end
 
         $insert_array = array(
             "company_id" => $company_id,
@@ -3283,8 +3539,21 @@ class UserController extends CI_Controller
             'user_designation' => $user_designation ?? null,
             // 'role_type' => strtolower($role_type) ?? null,
             'role_type' => isset($role_type) ? $role_type : null,
-            'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null
+            //@Nilesh@15102026## - Store the DD/MM/YYYY joining date as Y-m-d
+            'date_of_joining' => $this->joiningDateForSave($date_of_joining),
+            'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null,
+            'employee_salary' => $employee_salary ?? null
         );
+
+        //@kiran@24072026#mobileOtpLogin - Persist country code when provided (default +91 on form)
+        if ($country_code !== '') {
+            $insert_array['country_code'] = $country_code;
+        } elseif ($mobile_number !== '') {
+            $insert_array['country_code'] = '+91';
+        }
+
+        // echo "<pre>";print_r($insert_array);exit;
+
         if ($this->user_role == 5) {
             $insert_array['site_id'] = $this->site_id;
         }
@@ -3296,9 +3565,12 @@ class UserController extends CI_Controller
         }
         // for mandatory password change #vipin@24Apr2024
         // removed user role 2 condition #maulik@08102024
-        $insert_array['is_new_password'] = empty($is_new_password) ? '0' : $is_new_password;
-        if (!empty($is_new_password)) {
-            $insert_array['Authorization'] = NULL;
+        // Edit form no longer posts is_new_password (managed via list toggle); preserve DB flags on update.
+        if (!$user_id || $this->input->post('is_new_password') !== null) {
+            $insert_array['is_new_password'] = empty($is_new_password) ? '0' : $is_new_password;
+            if (!empty($is_new_password)) {
+                $insert_array['Authorization'] = NULL;
+            }
         }
         //end
 
@@ -3306,6 +3578,7 @@ class UserController extends CI_Controller
 
             //@kiran@11032025- Improvement - Password to view option to be hidden & Mandatory Change Password Change to be default enabled for new user
             $insert_array['is_new_password'] = 1;
+            $insert_array['is_reset_password'] = 1;
             //End
 
             $insert_array['created_at'] = CURRENT_DATETIME;
@@ -3581,6 +3854,11 @@ class UserController extends CI_Controller
 
     public function getUserModulesName($module_id)
     {
+        $module_id = trim($module_id, ',');
+        if(!$module_id){
+            return '';
+        }
+
         $listQuery = "SELECT GROUP_CONCAT(module_name) AS user_modules FROM modules WHERE module_id IN ($module_id);";
         $result = $this->db->query($listQuery)->row();
         if($result)
@@ -3710,8 +3988,8 @@ class UserController extends CI_Controller
             $data['user_id'] = $user_id;
 
             //Generate Custom Csrf Token
-            $token = generate_csrf_token("custom_csrf_token_user_controller");
-            $data['csrf'] = $token;
+            //$token = generate_csrf_token("custom_csrf_token_user_controller");
+            //$data['csrf'] = $token;
 
             // $this->load->view('user/mandatory_password', $data); //Old UI - @mitesh@12112024
             $this->load->view('login/mandatory_password', $data); //New UI - @mitesh@12112024
@@ -3721,7 +3999,7 @@ class UserController extends CI_Controller
     public function mandatoryNewPasswordStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_user_controller");
+        //validateCsrf("custom_csrf_token_user_controller");
 
         // print_r($this->input->post());
         $user_id = $this->input->post("user_id");
@@ -3741,8 +4019,8 @@ class UserController extends CI_Controller
             $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
             if ($matchdata->num_rows() > 0) {
                 $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                $newPassword = $this->Sitefunction->encrypt($password);
-                if ($currentPassword != $newPassword) //@mitesh@28102024
+                //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
+                if (!$this->Sitefunction->verifyPassword($password, $currentPassword)) //@mitesh@28102024
                 {
                     $this->load->model('AuditDashModel');
                     $this->Authorization = $this->AuditDashModel->getUserAuthToken($user_id);
@@ -3776,35 +4054,138 @@ class UserController extends CI_Controller
 
 
     // @maulik@27092024 - ##MFA
+    //@kiran@26082026#authFlagsEmail - MFA, reset password, SSO, and 90-day password update all active users by email ID
+    private function resolveAuthFlagEmail($email = null, $user_id = null)
+    {
+        $email = trim((string) $email);
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $email;
+        }
+
+        if ($user_id) {
+            $user = $this->db->select('email')
+                ->from('users')
+                ->where('user_id', (int) $user_id)
+                ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                ->limit(1)
+                ->get()
+                ->row();
+
+            $email = trim((string) ($user->email ?? ''));
+            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return $email;
+            }
+        }
+
+        return null;
+    }
+
+    private function respondAuthFlagValidationError($message)
+    {
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'status'  => 'error',
+                'message' => $message,
+            ]));
+    }
+
+    private function respondAuthFlagSuccess($message)
+    {
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'status'  => 'success',
+                'message' => $message,
+            ]));
+    }
+
+    private function getActiveUsersByEmail($email)
+    {
+        return $this->db->select('user_id, mobile_number')
+            ->from('users')
+            ->where('email', $email)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->get()
+            ->result();
+    }
+
+    private function userHasMobileForMfa($users)
+    {
+        foreach ($users as $user) {
+            $mobileNumber = preg_replace('/\D/', '', (string) ($user->mobile_number ?? ''));
+            if ($mobileNumber !== '') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function updateUsersAuthFlagByEmail($email, array $statusData)
+    {
+        $users = $this->getActiveUsersByEmail($email);
+        if (empty($users)) {
+            return 0;
+        }
+
+        foreach ($users as $user) {
+            $existingUser = $this->getUserDetails($user->user_id);
+            $this->Sitefunction->updateData('users', 'user_id', $user->user_id, $statusData);
+            $this->addUserLog('user', 'update', $user->user_id, $existingUser);
+        }
+
+        return count($users);
+    }
+
     public function updateUserMFAStatus()
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
-        $mfa_status = $this->input->post("mfa_status");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            $statusData = array("enable_mfa" => $mfa_status);
-            
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
+        $mfa_status = (int) $this->input->post("mfa_status");
+        $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
 
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating MFA.');
+            return;
         }
+
+        if ($mfa_status === 1) {
+            $users = $this->getActiveUsersByEmail($email);
+            if (!$this->userHasMobileForMfa($users)) {
+                $this->respondAuthFlagValidationError('Mobile number is not added for this user. Please add a mobile number before enabling MFA.');
+                return;
+            }
+        }
+
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, array('enable_mfa' => $mfa_status));
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
+        }
+
+        $this->respondAuthFlagSuccess('MFA status has been updated for all accounts with this email ID.');
     }
 
     // @maulik@30092024 ##changePasswordNewForm
     public function changePassword()
     {
+        //@kiran@10022026 - ##Super Admin can't change password
+        if(isset($this->session->userdata("is_user_logged_in")['USER_ROLE']) && $this->session->userdata("is_user_logged_in")['USER_ROLE'] == 1){
+            redirect("/admin/dashboard");
+        }
+        //end@kiran
+
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
 
             $data['user_id'] = $user_id;
 
-            $token = generate_csrf_token("custom_csrf_token_user_controller");
-            $data['csrf'] = $token;
+            $data['user_id_new'] = $this->Sitefunction->encrypt($user_id); //@kiran@10022026#impSecurityResetpassword
+
+            //$token = generate_csrf_token("custom_csrf_token_user_controller");
+            //$data['csrf'] = $token;
 
             $this->load->view("user/change_password", $data);
         }
@@ -3812,8 +4193,14 @@ class UserController extends CI_Controller
 
     public function changePasswordStore()
     {
+        //@kiran@10022026 - ##Super Admin can't change password
+        if(isset($this->session->userdata("is_user_logged_in")['USER_ROLE']) && $this->session->userdata("is_user_logged_in")['USER_ROLE'] == 1){
+            redirect("/admin/dashboard");
+        }
+        //end@kiran
+
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_user_controller");
+        // validateCsrf("custom_csrf_token_user_controller");
 
         $new_password = $this->input->post("new_password");
         $confirm_password = $this->input->post("confirm_password");
@@ -3829,16 +4216,34 @@ class UserController extends CI_Controller
             }
         }
         //@end
+        
+        $user_id = $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
         if ($new_password && $old_password && $confirm_password) {
-            $old_password_encrypt = $this->Sitefunction->encrypt($old_password);
-            $matchdata = $this->db->query("SELECT user_id FROM users WHERE user_id = " . $user_id . " AND password = '" . $old_password_encrypt . "'");
-            if ($matchdata->num_rows() > 0) {
-                $newPasswordEncrypt = $this->Sitefunction->encrypt($new_password); //@mitesh@28102024
-                if ($old_password_encrypt != $newPasswordEncrypt) //@mitesh@28102024
+            //@kiran@22082026#passwordHashMigration - fetch by user_id only, verify old password via password_verify() (bcrypt hashes can't be matched in SQL)
+            $matchdata = $this->db->query("SELECT user_id, password FROM users WHERE user_id = " . $user_id);
+            if ($matchdata->num_rows() > 0 && $this->Sitefunction->verifyPassword($old_password, $matchdata->row()->password)) {
+                $currentPasswordHash = $matchdata->row()->password;
+                if (!$this->Sitefunction->verifyPassword($new_password, $currentPasswordHash)) //@mitesh@28102024
                 {
-                    $array_update['password'] = $newPasswordEncrypt;
+                    //@bhavesh - 26022026 - password history check
+                    //@kiran@22082026#passwordHashMigration - 'password' is plaintext (verified against history hashes), 'oldPassword' is already a hash
+                    $passwordData = [
+                        'user_id' => $user_id,
+                        'password' => $new_password,
+                        'oldPassword' => $currentPasswordHash
+                    ];
+                    $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
+                    if($isPasswordUsed == false){
+                        $this->session->set_flashdata('error', 'You cannot use your previous 5 passwords. Please try a different one.');
+                        redirect($_SERVER['HTTP_REFERER']);
+                    }
+                    //@bhavesh - 26022026 - password history check end
+
+                    $array_update['password'] = $this->Sitefunction->hashPassword($new_password);
                     $array_update['password_updated_at'] = CURRENT_DATETIME;
+                    $array_update['is_new_password'] = 0;
+                    $array_update['is_reset_password'] = 0;
                     $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
                     $this->session->set_flashdata('success', 'Password Changed Successfully.');
                     //@maulik@01102024 - ##ActivityLog-start
@@ -3874,21 +4279,25 @@ class UserController extends CI_Controller
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
-        $password_status = $this->input->post("password_status");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            // Check password status and set dateTime accordingly
-            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
-            $statusData = array("enable_password" => $password_status, "password_updated_at" => $dateTime);
+        $password_status = (int) $this->input->post("password_status");
+        $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
 
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
-
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating 90 days password.');
+            return;
         }
+
+        $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
+        $statusData = array("enable_password" => $password_status, "password_updated_at" => $dateTime);
+
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, $statusData);
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
+        }
+
+        $this->respondAuthFlagSuccess('90 days password status has been updated for all accounts with this email ID.');
     }
     //@end
 
@@ -3897,21 +4306,28 @@ class UserController extends CI_Controller
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
-        $password_status = $this->input->post("password_status");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            // Check password status and set dateTime accordingly
-            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
-            $statusData = array("is_new_password" => $password_status);
+        $password_status = (int) $this->input->post("password_status");
+        $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
 
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
-
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating reset password.');
+            return;
         }
+
+        $statusData = array(
+            "is_new_password"   => $password_status,
+            //@kiran@25082026#forcedPasswordReset - 1 = reset required, 0 = cleared
+            "is_reset_password" => ($password_status == 1) ? 1 : 0,
+        );
+
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, $statusData);
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
+        }
+
+        $this->respondAuthFlagSuccess('Reset password status has been updated for all accounts with this email ID.');
     }
     //@end
 
@@ -3932,13 +4348,1235 @@ class UserController extends CI_Controller
     //@kiran@25032025#ssoMultiEmail
     public function updateSSOloginFlag(){
         $this->UrlAccessModel->canAcessDigitalTwin();
-        $enable_sso = $this->input->post("enable_sso");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            $statusData = array("enable_sso" => $enable_sso);
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+        $enable_sso = (int) $this->input->post("enable_sso");
+        $user_id = (int) $this->input->post("user_id");
+        $email = $this->resolveAuthFlagEmail($this->input->post("email"), $user_id);
+
+        if (!$email) {
+            $this->respondAuthFlagValidationError('Email ID is not added for this user. Please add a valid email address before updating SSO.');
+            return;
         }
+
+        $updatedCount = $this->updateUsersAuthFlagByEmail($email, array('enable_sso' => $enable_sso));
+        if ($updatedCount === 0) {
+            $this->respondAuthFlagValidationError('No active user found for this email ID.');
+            return;
+        }
+
+        $this->respondAuthFlagSuccess('SSO login status has been updated for all accounts with this email ID.');
     }
     //@end
-    
+
+    //@kiran@25022026 - User's plant-site , created_at getting updated in csv issue resolved
+    public function userInsertCSV()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin();
+
+        $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+        $company_id = $this->session->userdata("company_data")['company_id'];
+        $assign_modules = $this->input->post("assign_modules");
+
+        $user_modules = !empty($assign_modules) ? implode(',', $assign_modules) : '';
+
+        if (!$_FILES['user_csv']['size'] > 0) {
+            $this->session->set_flashdata('error', 'Please upload file.');
+            redirect_back('admin/user/csv_upload');
+        }
+
+        $ext = pathinfo($_FILES['user_csv']['name'], PATHINFO_EXTENSION);
+        if ($ext != 'csv') {
+            $this->session->set_flashdata('error', 'Please upload csv file.');
+            redirect_back('admin/user/csv_upload');
+        }
+
+        $file = $_FILES['user_csv']['tmp_name'];
+        $handle = fopen($file, "r");
+
+        $headers = fgetcsv($handle, 10000, ",");
+
+        $headerCheck = $this->validateBulkInsertCsvHeaders($headers);
+        if (!$headerCheck['valid']) {
+            fclose($handle);
+            $this->session->set_flashdata('error', 'Invalid CSV format. Please download and use the sample file.');
+            redirect_back('admin/user/csv_upload');
+        }
+
+        $hasSalaryColumn = $headerCheck['has_salary'];
+        $canApplySalary = $this->canApplyEmployeeSalaryInBulk();
+
+        $already_exists_users = [];
+        $mobile_not_saved = [];
+        $inserted_count = 0;
+        $second_incre = 1;
+
+        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+
+            $duration = "10" . $second_incre;
+            $current_date = date("Y-m-d H:i:s", strtotime("+$duration sec"));
+
+            $firstname = addslashes($data[0] ?? '');
+            $lastname = addslashes($data[1] ?? '');
+            $email = addslashes($data[2] ?? '');
+            $department = addslashes($data[3] ?? '');
+            $employee_id = addslashes($data[4] ?? '');
+
+            if (!$firstname || !$email) {
+                $second_incre++;
+                continue;
+            }
+
+            if (!empty($firstname) && !preg_match('/^[A-Za-z\s]+$/', trim($firstname))) {
+                $second_incre++;
+                continue;
+            }
+
+            if (!empty($lastname) && !preg_match('/^[A-Za-z\s]+$/', trim($lastname))) {
+                $second_incre++;
+                continue;
+            }
+
+            $user_type = addslashes($data[5] ?? '');
+            $user_type = ($user_type != 'Approver') ? "Normal" : $user_type;
+
+            $password = !empty($data[6]) ? addslashes($data[6]) : 12345;
+            $password_new = $this->Sitefunction->hashPassword($password);
+
+            $mobile1 = isset($data[7]) ? sprintf('%.0F', $data[7]) : '';
+            $land_line_no1 = isset($data[8]) ? sprintf('%.0F', $data[8]) : '';
+            //@kiran@04082026#mobileOtpLogin - country_code is last CSV column (index 17 with salary, 16 without)
+            $countryCodeIndex = $hasSalaryColumn ? 17 : 16;
+            $country_code = trim((string) ($data[$countryCodeIndex] ?? ''));
+
+            if (!empty($mobile1)) {
+                $mobile1 = normalize_mobile_number($mobile1);
+                if ($country_code === '') {
+                    $country_code = '+91';
+                }
+                $mobileValidation = validate_mobile_number($country_code, $mobile1);
+                if ($mobileValidation !== true) {
+                    $second_incre++;
+                    continue;
+                }
+                // Bulk CSV creates Normal users (role 3) — IT-admin mobiles elsewhere must block
+                if ($this->User->isMobileNumberAlreadyInUse(
+                    $mobile1,
+                    null,
+                    3,
+                    $this->company_id
+                )) {
+                    $second_incre++;
+                    continue;
+                }
+            }
+
+            $plant_id = addslashes($data[9] ?? '');
+            $area_ids = !empty($data[10]) ? explode('##', addslashes($data[10])) : [];
+            $line_ids = !empty($data[11]) ? explode('##', addslashes($data[11])) : [];
+            $resource_ids = !empty($data[12]) ? explode('##', addslashes($data[12])) : [];
+
+            $user_designation = addslashes($data[13] ?? '');
+            $role_type = addslashes($data[14] ?? '');
+            $doj_raw = trim($data[15] ?? '');
+            $employee_salary_value = '';
+            if ($hasSalaryColumn) {
+                $employee_salary_value = trim($data[16] ?? '');
+            }
+
+            $doj = $this->parseBulkUserDateOfJoining($doj_raw);
+
+            $valid_resource_ids = $this->validateResourceIdsForCompany($resource_ids, $company_id);
+            $user_resources_csv = !empty($valid_resource_ids) ? implode(',', $valid_resource_ids) : null;
+
+            $prefix = $this->Sitefunction->fetchData("companies", ["company_id" => $company_id])[0] ?? null;
+            $newEmpId = !empty($prefix) ? $prefix->emp_id_prefix . $employee_id : $employee_id;
+
+            $insert_user = [
+                "firstname" => $firstname,
+                "lastname" => $lastname,
+                "email" => $email,
+                "user_type" => $user_type,
+                "user_role" => 3,
+                "company_id" => $company_id,
+                "password" => $password_new,
+                "user_modules" => $user_modules,
+                "employee_id" => $newEmpId,
+                "created_at" => $current_date,
+                "user_status" => 0,
+                "mobile_number" => $mobile1,
+                "landline1" => $land_line_no1,
+                "department" => $department,
+                "is_new_password" => 1,
+                "user_designation" => $user_designation ?: null,
+                "role_type" => $role_type ?: null,
+                "date_of_joining" => $doj,
+            ];
+
+            //@kiran@28072026#mobileOtpLogin - Persist country code with mobile
+            if ($country_code !== '' && !empty($mobile1)) {
+                $insert_user['country_code'] = $country_code;
+            }
+            
+            if ($canApplySalary && $hasSalaryColumn && $employee_salary_value !== '') {
+                $insert_user['employee_salary'] = addslashes($employee_salary_value);
+            }
+
+            if ($user_resources_csv !== null) {
+                $insert_user['user_resources'] = $user_resources_csv;
+            }
+
+            // 🔎 Check existing email
+            $existing_user = $this->Sitefunction->fetchData(
+                "users",
+                ["email" => $email, "deleted_at" => "0000-00-00 00:00:00", "company_id"=>$company_id],
+                "user_id,user_modules,user_resources"
+            )[0] ?? null;
+
+            if ($existing_user) {
+
+                $user_id = $existing_user->user_id;
+
+                $already_exists_users[] = $email;
+
+                $existingUserForLog = $this->getUserDetails($user_id);
+                $existingUpdate = [];
+
+                if (!empty($user_modules)) {
+                    $existing_modules = $existing_user->user_modules;
+                    $existing_array = !empty($existing_modules) ? explode(',', $existing_modules) : [];
+                    $new_array = explode(',', $user_modules);
+                    $merged_modules = array_unique(
+                        array_merge(
+                            array_map('trim', $existing_array),
+                            array_map('trim', $new_array)
+                        )
+                    );
+                    $existingUpdate['user_modules'] = implode(',', $merged_modules);
+                }
+
+                if ($doj !== null) {
+                    $existingUpdate['date_of_joining'] = $doj;
+                }
+
+                if ($canApplySalary && $hasSalaryColumn && $employee_salary_value !== '') {
+                    $existingUpdate['employee_salary'] = addslashes($employee_salary_value);
+                }
+
+                if (!empty($mobile1)) {
+                    $mobileResolve = $this->resolveBulkMobileForSave($mobile1, $company_id, $user_id);
+                    if ($mobileResolve['mobile'] !== null) {
+                        $existingUpdate['mobile_number'] = $mobileResolve['mobile'];
+                    } elseif ($mobileResolve['warning'] !== null) {
+                        $mobile_not_saved[] = $email . ': ' . $mobileResolve['warning'];
+                    }
+                }
+
+                if (!empty($existingUpdate)) {
+                    $this->Sitefunction->updateData('users', 'user_id', $user_id, $existingUpdate);
+                    $this->addUserLog('user', 'update', $user_id, $existingUserForLog);
+                }
+
+                if (!empty($resource_ids)) {
+                    $this->mergeMappingResources(
+                        $user_id,
+                        array_values(array_filter(array_map('trim', $resource_ids))),
+                        $company_id,
+                        $existing_user->user_resources ?? ''
+                    );
+                }
+
+                #ActivityLog-start
+                $logData = [
+                    "action" => "update",
+                    "table_name" => "users",
+                    "table_id" => $user_id,
+                    "log_type" => 'user_module_added',
+                    "additional_data" => "users_id = $user_id",
+                    "existing_entry" => null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                #ActivityLog-end
+
+                $second_incre++;
+                continue;
+            }
+
+            // 🔎 Check employee ID
+            $employee_id_already = $this->Sitefunction->fetchData(
+                "users",
+                ["employee_id" => $newEmpId, "deleted_at" => "0000-00-00 00:00:00", "company_id"=>$company_id],
+                "user_id"
+            )[0] ?? null;
+
+            if ($employee_id_already) {
+                $second_incre++;
+                continue;
+            }
+
+            if (!empty($mobile1)) {
+                $mobileResolve = $this->resolveBulkMobileForSave($mobile1, $company_id, null);
+                if ($mobileResolve['mobile'] !== null) {
+                    $insert_user['mobile_number'] = $mobileResolve['mobile'];
+                } else {
+                    $insert_user['mobile_number'] = '';
+                    if ($mobileResolve['warning'] !== null) {
+                        $mobile_not_saved[] = $email . ': ' . $mobileResolve['warning'];
+                    }
+                }
+            }
+
+            // ✅ Insert New User
+            $inserted_id = $this->Sitefunction->insertData("users", $insert_user);
+            $inserted_count++;
+
+            $this->addUserLog('user','insert', $inserted_id, null);
+            #ActivityLog-start
+            $logData = [
+                "action" => "insert",
+                "table_name" => "users",
+                "table_id" => $inserted_id,
+                "log_type" => 'user_module_added',
+                "additional_data" => "users_id = $inserted_id",
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+
+            // ✅ Mapping Logic (UNCHANGED)
+            if (!empty($plant_id)) {
+                $this->mapPlantToUser($plant_id, $inserted_id);
+            }
+            
+            if (!empty($area_ids)) {
+                $this->mapAreasToUser($plant_id, $area_ids, $inserted_id);
+            }
+
+            if (!empty($line_ids)) {
+                $this->mapLinesToUser($area_ids, $line_ids, $inserted_id);
+            }
+
+            $second_incre++;
+        }
+
+        fclose($handle);
+
+        // ✅ Final Combined Message
+        $message = "";
+
+        if ($inserted_count > 0) {
+            $message .= $inserted_count . " users inserted successfully.<br><br>";
+        }
+
+        if (!empty($already_exists_users)) {
+            $message .= count($already_exists_users) . " users already exist. Modules, date of joining, mobile, and resources from the file are merged where provided:<br>";
+            $message .= implode("<br>", $already_exists_users);
+        }
+
+        if (!empty($mobile_not_saved)) {
+            if ($message !== '') {
+                $message .= '<br><br>';
+            }
+            $message .= 'Mobile number could not be saved (already in use):<br>';
+            $message .= implode('<br>', $mobile_not_saved);
+        }
+
+        if (!empty($message)) {
+            $this->session->set_flashdata('success', $message);
+        }
+
+        redirect_back('admin/user/csv_upload');
+    }
+
+    public function userMappingUpdateCSV()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin();
+
+        $company_id = $this->company_id;
+
+        if (empty($_FILES['user_mapping_csv']['size'])) {
+            $this->session->set_flashdata('error', 'Please upload file.');
+            redirect_back('admin/user/csv_upload');
+        }
+
+        $ext = strtolower(pathinfo($_FILES['user_mapping_csv']['name'], PATHINFO_EXTENSION));
+        if ($ext !== 'csv') {
+            $this->session->set_flashdata('error', 'Please upload csv file.');
+            redirect_back('admin/user/csv_upload');
+        }
+
+        $expectedHeadersWithSalary = $this->getBulkMappingCsvHeaders(true);
+        $expectedHeadersWithoutSalary = $this->getBulkMappingCsvHeaders(false);
+
+        $file = $_FILES['user_mapping_csv']['tmp_name'];
+        $handle = fopen($file, 'r');
+        $headers = fgetcsv($handle, 10000, ',');
+        if (!empty($headers[0])) {
+            $headers[0] = preg_replace('/^\xEF\xBB\xBF/', '', $headers[0]);
+        }
+
+        $hasSalaryColumn = false;
+        if ($headers === $expectedHeadersWithSalary) {
+            $hasSalaryColumn = true;
+        } elseif ($headers !== $expectedHeadersWithoutSalary) {
+            fclose($handle);
+            $this->session->set_flashdata('error', 'Invalid CSV format. Please use the sample file.');
+            redirect_back('admin/user/csv_upload');
+        }
+
+        $canApplySalary = $this->canApplyEmployeeSalaryInBulk();
+
+        $prefix = $this->Sitefunction->fetchData('companies', ['company_id' => $company_id])[0] ?? null;
+        $companyModuleIds = $this->getCompanyModuleIdList();
+
+        $updatedCount = 0;
+        $rowNumber = 1;
+        $rowErrors = [];
+
+        while (($data = fgetcsv($handle, 10000, ',')) !== false) {
+            $rowNumber++;
+            $rowLabel = 'Row ' . $rowNumber;
+            $row = $this->mapCsvRowByHeaders($headers, $data);
+
+            if ($this->isBulkMappingCsvRowEmpty($row)) {
+                continue;
+            }
+
+            $email = trim($row['email'] ?? '');
+            $employeeIdRaw = trim($row['employee_id'] ?? '');
+            if ($employeeIdRaw !== '' && is_numeric($employeeIdRaw)) {
+                $employeeIdRaw = sprintf('%.0F', $employeeIdRaw);
+            }
+
+            if ($email === '' && $employeeIdRaw === '') {
+                $rowErrors[] = $rowLabel . ': Email or employee ID is required.';
+                continue;
+            }
+
+            $user = $this->findUserForMappingUpdate($email, $employeeIdRaw, $prefix);
+            if (!$user) {
+                $identifier = $email !== '' ? $email : $employeeIdRaw;
+                $rowErrors[] = $rowLabel . ': User not found for ' . $identifier . '.';
+                continue;
+            }
+
+            $userId = $user->user_id;
+            $rowWarnings = [];
+            $rowUpdated = false;
+
+            $profileResult = $this->buildMappingProfileUpdate($row, $company_id, $canApplySalary, $hasSalaryColumn, $userId);
+            $profileUpdate = $profileResult['update'];
+            if (!empty($profileResult['warnings'])) {
+                $rowWarnings = array_merge($rowWarnings, $profileResult['warnings']);
+            }
+            if (!empty($profileUpdate)) {
+                $existingUser = $this->getUserDetails($userId);
+                $this->Sitefunction->updateData('users', 'user_id', $userId, $profileUpdate);
+                $this->addUserLog('user', 'update', $userId, $existingUser);
+                $rowUpdated = true;
+            }
+
+            $siteIdsRaw = $this->parseMappingCsvIdList($row['site_id'] ?? '');
+            $allowedSiteIds = [];
+            foreach ($siteIdsRaw as $siteIdCandidate) {
+                $siteIdCandidate = (int) $siteIdCandidate;
+                if ($siteIdCandidate <= 0) {
+                    continue;
+                }
+                $site = $this->Sitefunction->fetchData(
+                    'sites',
+                    ['site_id' => $siteIdCandidate, 'company_id' => $company_id, 'deleted_at' => '0000-00-00 00:00:00']
+                )[0] ?? null;
+                if ($site) {
+                    $allowedSiteIds[] = $siteIdCandidate;
+                } else {
+                    $rowWarnings[] = 'Invalid site_id ' . $siteIdCandidate . '.';
+                }
+            }
+            $allowedSiteIds = array_values(array_unique($allowedSiteIds));
+
+            if (!empty($allowedSiteIds)) {
+                $siteResult = $this->applyMappingSiteUpdate($userId, (string) $allowedSiteIds[0], $company_id);
+                if ($siteResult === true) {
+                    $rowUpdated = true;
+                } elseif ($siteResult !== false) {
+                    $rowWarnings[] = $siteResult;
+                }
+            }
+
+            $plantIds = $this->parseMappingCsvIdList($row['plant_id'] ?? '');
+            foreach ($plantIds as $plantId) {
+                $plantResult = $this->mergeMappingPlant($userId, $plantId, $company_id, $allowedSiteIds);
+                if ($plantResult === true) {
+                    $rowUpdated = true;
+                } elseif ($plantResult !== false) {
+                    $rowWarnings[] = $plantResult;
+                }
+            }
+
+            $userPlantIds = $this->getUserPlantIds($userId);
+            $areaIds = $this->parseMappingCsvIdList($row['area_id'] ?? '');
+            foreach ($areaIds as $areaId) {
+                $areaResult = $this->mergeMappingArea($userId, $areaId, $userPlantIds);
+                if ($areaResult === true) {
+                    $rowUpdated = true;
+                    $userPlantIds = $this->getUserPlantIds($userId);
+                } elseif ($areaResult !== false) {
+                    $rowWarnings[] = $areaResult;
+                }
+            }
+
+            $userAreaIds = $this->getUserAreaIds($userId);
+            $lineIds = $this->parseMappingCsvIdList($row['line_id'] ?? '');
+            foreach ($lineIds as $lineId) {
+                $lineResult = $this->mergeMappingLine($userId, $lineId, $userAreaIds);
+                if ($lineResult === true) {
+                    $rowUpdated = true;
+                    $userAreaIds = $this->getUserAreaIds($userId);
+                } elseif ($lineResult !== false) {
+                    $rowWarnings[] = $lineResult;
+                }
+            }
+
+            $moduleIds = $this->parseMappingCsvIdList($row['mapped_modules'] ?? '');
+            if (!empty($moduleIds)) {
+                $moduleResult = $this->mergeMappingModules($userId, $moduleIds, $companyModuleIds, $user->user_modules ?? '');
+                if ($moduleResult === true) {
+                    $rowUpdated = true;
+                } elseif ($moduleResult !== false) {
+                    $rowWarnings[] = $moduleResult;
+                }
+            }
+
+            $resourceIds = $this->parseMappingCsvIdList($row['mapped_resources'] ?? '');
+            if (!empty($resourceIds)) {
+                $resourceResult = $this->mergeMappingResources($userId, $resourceIds, $company_id, $user->user_resources ?? '');
+                if ($resourceResult === true) {
+                    $rowUpdated = true;
+                } elseif ($resourceResult !== false) {
+                    $rowWarnings[] = $resourceResult;
+                }
+            }
+
+            if ($rowUpdated) {
+                $updatedCount++;
+            }
+
+            if (!empty($rowWarnings)) {
+                $rowErrors[] = $rowLabel . ': ' . implode(' ', $rowWarnings);
+            } elseif (!$rowUpdated) {
+                $rowErrors[] = $rowLabel . ': No valid updates found.';
+            }
+        }
+
+        fclose($handle);
+
+        $message = '';
+        if ($updatedCount > 0) {
+            $message .= $updatedCount . ' user(s) updated successfully.';
+        }
+
+        if (!empty($rowErrors)) {
+            if ($message !== '') {
+                $message .= '<br><br>';
+            }
+            $message .= implode('<br>', $rowErrors);
+        }
+
+        if ($updatedCount > 0) {
+            $this->session->set_flashdata('success', $message);
+        } elseif (!empty($rowErrors)) {
+            $this->session->set_flashdata('error', $message);
+        } else {
+            $this->session->set_flashdata('error', 'No records were updated.');
+        }
+
+        redirect_back('admin/user/csv_upload');
+    }
+
+    private function parseMappingCsvIdList($value)
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', explode('##', $value)), function ($item) {
+            return $item !== '';
+        }));
+    }
+
+    private function isBulkMappingCsvRowEmpty($row)
+    {
+        if (!is_array($row) || empty($row)) {
+            return true;
+        }
+
+        foreach ($row as $value) {
+            if (trim((string) $value) !== '') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function getCompanyModuleIdList()
+    {
+        $modules = $this->ModuleModel->getModulesFromCompanyIds(['id' => $this->company_id]);
+        $moduleIds = [];
+        foreach ($modules as $module) {
+            $moduleIds[] = (string) $module->module_id;
+        }
+
+        return $moduleIds;
+    }
+
+    private function findUserForMappingUpdate($email, $employeeIdRaw, $prefix)
+    {
+        if ($email !== '') {
+            $user = $this->Sitefunction->fetchData(
+                'users',
+                ['email' => $email, 'company_id' => $this->company_id, 'deleted_at' => '0000-00-00 00:00:00'],
+                'user_id,user_modules,user_resources,site_id'
+            )[0] ?? null;
+            if ($user) {
+                return $user;
+            }
+        }
+
+        if ($employeeIdRaw === '') {
+            return null;
+        }
+
+        $employeeId = $employeeIdRaw;
+        if (!empty($prefix) && !empty($prefix->emp_id_prefix) && strpos($employeeId, $prefix->emp_id_prefix) !== 0) {
+            $employeeId = $prefix->emp_id_prefix . $employeeId;
+        }
+
+        return $this->Sitefunction->fetchData(
+            'users',
+            ['employee_id' => $employeeId, 'company_id' => $this->company_id, 'deleted_at' => '0000-00-00 00:00:00'],
+            'user_id,user_modules,user_resources,site_id'
+        )[0] ?? null;
+    }
+
+    private function buildMappingProfileUpdate($row, $company_id, $canApplySalary = false, $hasSalaryColumn = false, $excludeUserId = null)
+    {
+        $update = [];
+        $warnings = [];
+
+        $firstname = trim($row['firstname'] ?? '');
+        if ($firstname !== '' && preg_match('/^[A-Za-z\s]+$/', $firstname)) {
+            $update['firstname'] = addslashes($firstname);
+        }
+
+        $lastname = trim($row['lastname'] ?? '');
+        if ($lastname !== '' && preg_match('/^[A-Za-z\s]+$/', $lastname)) {
+            $update['lastname'] = addslashes($lastname);
+        }
+
+        $userType = trim($row['user_type'] ?? '');
+        if ($userType !== '') {
+            $update['user_type'] = ($userType === 'Approver') ? 'Approver' : 'Normal';
+        }
+
+        $mobile = trim($row['mobile_number'] ?? '');
+        if ($mobile !== '') {
+            $mobileResolve = $this->resolveBulkMobileForSave($mobile, $company_id, $excludeUserId);
+            if ($mobileResolve['mobile'] !== null) {
+                $update['mobile_number'] = $mobileResolve['mobile'];
+            } elseif ($mobileResolve['warning'] !== null) {
+                $warnings[] = $mobileResolve['warning'];
+            }
+        }
+
+        $landline = trim($row['landline_number'] ?? '');
+        if ($landline !== '') {
+            $landline = sprintf('%.0F', $landline);
+            if (strlen($landline) <= 12) {
+                $update['landline1'] = $landline;
+            }
+        }
+
+        $designation = trim($row['user_designation'] ?? '');
+        if ($designation !== '') {
+            $update['user_designation'] = addslashes($designation);
+        }
+
+        $department = trim($row['department'] ?? '');
+        if ($department !== '') {
+            $update['department'] = addslashes($department);
+        }
+
+        $roleType = trim($row['role_type'] ?? '');
+        if ($roleType !== '') {
+            $update['role_type'] = addslashes($roleType);
+        }
+
+        if ($canApplySalary && $hasSalaryColumn) {
+            $employeeSalary = trim($row['employee_salary'] ?? '');
+            if ($employeeSalary !== '') {
+                $update['employee_salary'] = addslashes($employeeSalary);
+            }
+        }
+
+        $dojRaw = trim($row['date_of_joining(dd/mm/yyyy)'] ?? '');
+        if ($dojRaw !== '') {
+            $doj = $this->parseBulkUserDateOfJoining($dojRaw);
+            if ($doj !== null) {
+                $update['date_of_joining'] = $doj;
+            }
+        }
+
+        if (!empty($update)) {
+            $update['updated_at'] = CURRENT_DATETIME;
+        }
+
+        return ['update' => $update, 'warnings' => $warnings];
+    }
+
+    private function applyMappingSiteUpdate($userId, $siteId, $company_id)
+    {
+        $siteId = (int) $siteId;
+        if ($siteId <= 0) {
+            return 'Invalid site_id ' . $siteId . '.';
+        }
+
+        $site = $this->Sitefunction->fetchData(
+            'sites',
+            ['site_id' => $siteId, 'company_id' => $company_id, 'deleted_at' => '0000-00-00 00:00:00']
+        )[0] ?? null;
+
+        if (!$site) {
+            return 'Invalid site_id ' . $siteId . '.';
+        }
+
+        $user = $this->SitefunctionIot->get_data_by_id('users', 'user_id', $userId, 'site_id', [], '', '', '', 'row');
+        $currentSiteId = !empty($user) && !empty($user->site_id) ? (int) $user->site_id : 0;
+
+        if ($currentSiteId > 0 && $currentSiteId !== $siteId) {
+            $this->Sitefunction->deleteData('user_areas', 'user_id', $userId);
+            $this->Sitefunction->deleteData('user_plants', 'user_id', $userId);
+        }
+
+        $existingUser = $this->getUserDetails($userId);
+        $this->Sitefunction->updateData('users', 'user_id', $userId, ['site_id' => $siteId]);
+        $this->addUserLog('user', 'update', $userId, $existingUser);
+
+        return true;
+    }
+
+    private function getUserPlantIds($userId)
+    {
+        $assigned = $this->User->userAssignedPlants($userId);
+        if (empty($assigned) || empty($assigned->plant_assigned)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', explode(',', $assigned->plant_assigned))));
+    }
+
+    private function getUserAreaIds($userId)
+    {
+        $assigned = $this->User->userAssignedAreas($userId);
+        if (empty($assigned) || empty($assigned->area_assigned)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('trim', explode(',', $assigned->area_assigned))));
+    }
+
+    private function mergeMappingPlant($userId, $plantId, $company_id, $allowedSiteIds = [])
+    {
+        $plantId = (int) $plantId;
+        if ($plantId <= 0) {
+            return 'Invalid plant_id ' . $plantId . '.';
+        }
+
+        $plant = $this->Sitefunction->fetchData(
+            'plants',
+            ['plant_id' => $plantId, 'deleted_at' => '0000-00-00 00:00:00', 'plant_status' => '0']
+        )[0] ?? null;
+
+        if (!$plant) {
+            return 'Invalid plant_id ' . $plantId . '.';
+        }
+
+        $site = $this->Sitefunction->fetchData(
+            'sites',
+            ['site_id' => $plant->site_id, 'company_id' => $company_id, 'deleted_at' => '0000-00-00 00:00:00']
+        )[0] ?? null;
+
+        if (!$site) {
+            return 'plant_id ' . $plantId . ' does not belong to company.';
+        }
+
+        $allowedSiteIds = is_array($allowedSiteIds) ? array_filter(array_map('intval', $allowedSiteIds)) : [];
+        if (!empty($allowedSiteIds) && !in_array((int) $plant->site_id, $allowedSiteIds, true)) {
+            return 'plant_id ' . $plantId . ' does not belong to site_id(s) ' . implode('##', $allowedSiteIds) . '.';
+        }
+
+        $existing = $this->Sitefunction->fetchData('user_plants', ['user_id' => $userId, 'plant_id' => $plantId])[0] ?? null;
+        if ($existing) {
+            return false;
+        }
+
+        $this->mapPlantToUser($plantId, $userId);
+        return true;
+    }
+
+    private function mergeMappingArea($userId, $areaId, $userPlantIds)
+    {
+        $areaId = (int) $areaId;
+        if ($areaId <= 0) {
+            return 'Invalid area_id ' . $areaId . '.';
+        }
+
+        if (empty($userPlantIds)) {
+            return 'area_id ' . $areaId . ' skipped because user has no mapped plant.';
+        }
+
+        $area = $this->Sitefunction->fetchData('departments', ['department_id' => $areaId])[0] ?? null;
+        if (!$area || !in_array((string) $area->plant_id, array_map('strval', $userPlantIds), true)) {
+            return 'Invalid area_id ' . $areaId . ' for mapped plant(s).';
+        }
+
+        $existing = $this->Sitefunction->fetchData('user_areas', ['user_id' => $userId, 'area_id' => $areaId])[0] ?? null;
+        if ($existing) {
+            return false;
+        }
+
+        $this->mapAreasToUser($area->plant_id, [$areaId], $userId);
+        return true;
+    }
+
+    private function mergeMappingLine($userId, $lineId, $userAreaIds)
+    {
+        $lineId = (int) $lineId;
+        if ($lineId <= 0) {
+            return 'Invalid line_id ' . $lineId . '.';
+        }
+
+        if (empty($userAreaIds)) {
+            return 'line_id ' . $lineId . ' skipped because user has no mapped area.';
+        }
+
+        $this->db->where(['line_id' => $lineId, 'deleted_at' => '0000-00-00 00:00:00']);
+        $this->db->where_in('department_id', $userAreaIds);
+        $line = $this->db->get('lines')->row();
+
+        if (!$line) {
+            return 'Invalid line_id ' . $lineId . ' for mapped area(s).';
+        }
+
+        $existing = $this->Sitefunction->fetchData('user_lines', ['user_id' => $userId, 'line_id' => $lineId])[0] ?? null;
+        if ($existing) {
+            return false;
+        }
+
+        $this->mapLinesToUser([$line->department_id], [$lineId], $userId);
+        return true;
+    }
+
+    private function mergeMappingModules($userId, $moduleIds, $companyModuleIds, $existingModules)
+    {
+        $validModuleIds = [];
+        $invalidModuleIds = [];
+
+        foreach ($moduleIds as $moduleId) {
+            if (in_array((string) $moduleId, $companyModuleIds, true)) {
+                $validModuleIds[] = (string) $moduleId;
+            } else {
+                $invalidModuleIds[] = $moduleId;
+            }
+        }
+
+        if (empty($validModuleIds)) {
+            return !empty($invalidModuleIds)
+                ? 'Invalid mapped_modules: ' . implode(',', $invalidModuleIds) . '.'
+                : false;
+        }
+
+        $existing = [];
+        if (!empty($existingModules)) {
+            $existing = array_values(array_filter(array_map('trim', explode(',', $existingModules))));
+        }
+
+        $merged = array_values(array_unique(array_merge($existing, $validModuleIds)));
+        if ($merged === $existing) {
+            if (!empty($invalidModuleIds)) {
+                return 'Invalid mapped_modules skipped: ' . implode(',', $invalidModuleIds) . '.';
+            }
+            return false;
+        }
+
+        $this->Sitefunction->updateData('users', 'user_id', $userId, ['user_modules' => implode(',', $merged)]);
+
+        if (!empty($invalidModuleIds)) {
+            return 'Invalid mapped_modules skipped: ' . implode(',', $invalidModuleIds) . '.';
+        }
+
+        return true;
+    }
+
+    private function mergeMappingResources($userId, $resourceIds, $company_id, $existingResources)
+    {
+        $validResourceIds = [];
+        $invalidResourceIds = [];
+
+        foreach ($resourceIds as $resourceId) {
+            $resource = $this->Sitefunction->fetchData(
+                'locations',
+                [
+                    'location_id' => $resourceId,
+                    'company_id' => $company_id,
+                    'deleted_at' => '0000-00-00 00:00:00',
+                ]
+            )[0] ?? null;
+
+            if ($resource) {
+                $validResourceIds[] = (string) $resourceId;
+            } else {
+                $invalidResourceIds[] = $resourceId;
+            }
+        }
+
+        if (empty($validResourceIds)) {
+            return !empty($invalidResourceIds)
+                ? 'Invalid mapped_resources: ' . implode(',', $invalidResourceIds) . '.'
+                : false;
+        }
+
+        $existing = [];
+        if (!empty($existingResources)) {
+            $existing = array_values(array_filter(array_map('trim', explode(',', $existingResources))));
+        }
+
+        $merged = array_values(array_unique(array_merge($existing, $validResourceIds)));
+        if ($merged === $existing) {
+            if (!empty($invalidResourceIds)) {
+                return 'Invalid mapped_resources skipped: ' . implode(',', $invalidResourceIds) . '.';
+            }
+            return false;
+        }
+
+        $this->Sitefunction->updateData('users', 'user_id', $userId, ['user_resources' => implode(',', $merged)]);
+
+        if (!empty($invalidResourceIds)) {
+            return 'Invalid mapped_resources skipped: ' . implode(',', $invalidResourceIds) . '.';
+        }
+
+        return true;
+    }
+
+    private function formatBulkUserIdentifier($user)
+    {
+        if (!empty($user->email)) {
+            return $user->email;
+        }
+
+        if (!empty($user->employee_id)) {
+            return $user->employee_id;
+        }
+
+        return 'user #' . ($user->user_id ?? '');
+    }
+
+    private function findUserOwningMobileNumber($mobile, $company_id, $exclude_user_id = null)
+    {
+        $mobile = trim((string) $mobile);
+        if ($mobile === '') {
+            return null;
+        }
+
+        $mobile = sprintf('%.0F', $mobile);
+        if (!preg_match('/^[0-9]{10}$/', $mobile)) {
+            return null;
+        }
+
+        $owners = $this->Sitefunction->fetchData(
+            'users',
+            [
+                'mobile_number' => $mobile,
+                'company_id' => $company_id,
+                'deleted_at' => '0000-00-00 00:00:00',
+            ],
+            'user_id,email,employee_id'
+        );
+
+        foreach ($owners as $owner) {
+            if ($exclude_user_id !== null && (int) $owner->user_id === (int) $exclude_user_id) {
+                continue;
+            }
+
+            return $owner;
+        }
+
+        return null;
+    }
+
+    private function getBulkMobileConflictMessage($mobile, $owner)
+    {
+        $label = $this->formatBulkUserIdentifier($owner);
+
+        return 'Mobile number ' . $mobile . ' is already assigned to user ' . $label . '.';
+    }
+
+    private function resolveBulkMobileForSave($mobile, $company_id, $exclude_user_id = null)
+    {
+        $mobile = trim((string) $mobile);
+        if ($mobile === '') {
+            return ['mobile' => null, 'warning' => null];
+        }
+
+        $mobile = sprintf('%.0F', $mobile);
+        if (!preg_match('/^[0-9]{10}$/', $mobile)) {
+            return ['mobile' => null, 'warning' => null];
+        }
+
+        $owner = $this->findUserOwningMobileNumber($mobile, $company_id, $exclude_user_id);
+        if ($owner) {
+            return [
+                'mobile' => null,
+                'warning' => $this->getBulkMobileConflictMessage($mobile, $owner),
+            ];
+        }
+
+        return ['mobile' => $mobile, 'warning' => null];
+    }
+
+    private function isEmployeeSalaryEnabledForCompany($company_id = null)
+    {
+        $company_id = $company_id ?? $this->company_id;
+        $status = $this->SitefunctionIot->get_data_by_id(
+            'companies',
+            'company_id',
+            $company_id,
+            'employee_salary_status',
+            array(),
+            '',
+            '',
+            '',
+            'row'
+        )->employee_salary_status ?? 0;
+
+        return (int) $status === 1;
+    }
+
+    private function canApplyEmployeeSalaryInBulk()
+    {
+        return $this->isEmployeeSalaryEnabledForCompany()
+            && in_array((int) $this->user_role, [2, 7], true);
+    }
+
+    private function canDownloadEmployeeSalarySample($company_id = null, $employeeSalaryStatus = null)
+    {
+        if ($employeeSalaryStatus === null) {
+            $employeeSalaryStatus = $this->SitefunctionIot->get_data_by_id(
+                'companies',
+                'company_id',
+                $company_id ?? $this->company_id,
+                'employee_salary_status',
+                array(),
+                '',
+                '',
+                '',
+                'row'
+            )->employee_salary_status ?? 0;
+        }
+
+        if ((int) $employeeSalaryStatus !== 1) {
+            return false;
+        }
+
+        return in_array((int) $this->user_role, [2, 7], true);
+    }
+
+    private function getBulkInsertCsvHeaders($withSalary)
+    {
+        $headers = [
+            'firstname',
+            'lastname',
+            'email',
+            'department',
+            'employee_id',
+            'user_type',
+            'password',
+            'mobile_number',
+            'land_line_no1',
+            'plant_id',
+            'area_id',
+            'line_id',
+            'resource_id',
+            'user_designation',
+            'role_type',
+            'date_of_joining(dd/mm/yyyy)',
+        ];
+
+        if ($withSalary) {
+            $headers[] = 'employee_salary';
+        }
+
+        //@kiran@04082026#mobileOtpLogin - country_code is always the last CSV column
+        $headers[] = 'country_code';
+
+        return $headers;
+    }
+
+    private function getBulkMappingCsvHeaders($withSalary)
+    {
+        $headers = [
+            'email',
+            'employee_id',
+            'firstname',
+            'lastname',
+            'user_type',
+            'site_id',
+            'plant_id',
+            'area_id',
+            'line_id',
+            'mobile_number',
+            'landline_number',
+            'user_designation',
+            'department',
+            'role_type',
+        ];
+
+        if ($withSalary) {
+            $headers[] = 'employee_salary';
+        }
+
+        $headers[] = 'date_of_joining(dd/mm/yyyy)';
+        $headers[] = 'mapped_modules';
+        $headers[] = 'mapped_resources';
+
+        return $headers;
+    }
+
+    private function validateBulkInsertCsvHeaders($headers)
+    {
+        if ($headers === $this->getBulkInsertCsvHeaders(true)) {
+            return ['valid' => true, 'has_salary' => true];
+        }
+
+        if ($headers === $this->getBulkInsertCsvHeaders(false)) {
+            return ['valid' => true, 'has_salary' => false];
+        }
+
+        return ['valid' => false, 'has_salary' => false];
+    }
+
+    private function mapCsvRowByHeaders($headers, $data)
+    {
+        $data = array_pad($data, count($headers), '');
+        $row = array_combine($headers, $data);
+
+        return is_array($row) ? $row : [];
+    }
+
+    private function parseBulkUserDateOfJoining($raw)
+    {
+        $raw = trim((string) $raw);
+        if ($raw === '') {
+            return null;
+        }
+
+        $formats = ['d/m/Y', 'd-m-Y', 'd.m.Y'];
+        foreach ($formats as $format) {
+            $date = DateTime::createFromFormat($format, $raw);
+            if ($date instanceof DateTime) {
+                $errors = DateTime::getLastErrors();
+                if (empty($errors['warning_count']) && empty($errors['error_count'])) {
+                    return $date->format('Y-m-d H:i:s');
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function validateResourceIdsForCompany(array $resourceIds, $company_id)
+    {
+        $validResourceIds = [];
+
+        foreach ($resourceIds as $resourceId) {
+            $resourceId = trim((string) $resourceId);
+            if ($resourceId === '') {
+                continue;
+            }
+
+            $resource = $this->Sitefunction->fetchData(
+                'locations',
+                [
+                    'location_id' => $resourceId,
+                    'company_id' => $company_id,
+                    'deleted_at' => '0000-00-00 00:00:00',
+                ]
+            )[0] ?? null;
+
+            if ($resource) {
+                $validResourceIds[] = (string) $resourceId;
+            }
+        }
+
+        return array_values(array_unique($validResourceIds));
+    }
+
+    //@Nilesh@15102026## - A usable email needs a domain dot and a real ending
+    private function isCompleteUserEmail($email)
+    {
+        if (!is_string($email) || $email === '') {
+            return false;
+        }
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            return false;
+        }
+        return preg_match('/\.[A-Za-z]{2,}$/', $email) === 1;
+    }
+
+    //@Nilesh@15102026## - A landline value, when present, is digits only
+    private function isDigitsOnlyLandline($landline)
+    {
+        return is_string($landline) && preg_match('/^[0-9]+$/', $landline) === 1;
+    }
+
+    //@Nilesh@15102026## - Joining date is optional; a value must be DD/MM/YYYY on or before today
+    private function isAllowedJoiningDate($value)
+    {
+        $date = $this->parseJoiningDate($value);
+        if ($value === '' || $value === null) {
+            return true;
+        }
+        if (!$date) {
+            return false;
+        }
+        $today = new DateTime('today');
+        return $date <= $today;
+    }
+
+    //@Nilesh@15102026## - Convert a DD/MM/YYYY joining date to the stored Y-m-d value
+    private function joiningDateForSave($value)
+    {
+        $date = $this->parseJoiningDate($value);
+        if (!$date) {
+            return null;
+        }
+        return $date->format('Y-m-d');
+    }
+
+    //@Nilesh@15102026## - Read a joining date only when it is exactly DD/MM/YYYY
+    private function parseJoiningDate($value)
+    {
+        if (!is_string($value) || trim($value) === '') {
+            return null;
+        }
+        $value = trim($value);
+        $date = DateTime::createFromFormat('!d/m/Y', $value);
+        $errors = DateTime::getLastErrors();
+        $hasDateError = is_array($errors) && (!empty($errors['warning_count']) || !empty($errors['error_count']));
+        if (!$date || $hasDateError || $date->format('d/m/Y') !== $value) {
+            return null;
+        }
+        return $date;
+    }
+
 }

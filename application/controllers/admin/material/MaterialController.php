@@ -55,6 +55,8 @@ class MaterialController extends CI_Controller {
         $data['sub_sku_list'] = $this->Sitefunction->getIdWiseDataAllData("material_subSku","company_id",$this->company_id);
 
         // echo '<pre>';print_r($data); echo '</pre>';exit;
+        $data['active_material'] = 'sku';
+        $data['active_twin'] = 'material';
         $this->load->view('material/material_type',$data);
     }
 
@@ -694,6 +696,8 @@ class MaterialController extends CI_Controller {
         $data['material_tag_list'] = $res->result();
         // print_r($data['edit_data']);
         // exit;  
+        $data['active_twin'] = 'material';
+        $data['active_material'] = 'material';
         $this->load->view('material/material_add',$data);
     }
     public function deleteMaterial($id)
@@ -1395,6 +1399,7 @@ class MaterialController extends CI_Controller {
         $data['material_units'] = $this->MaterialModel->getMaterialUnits();
         $module_list = $this->ModuleModel->getModulesFromCompanyIds(array('id'=>$this->company_id));
         $data['module_list'] = $module_list;
+        $data['active_twin'] = 'material';
         $this->load->view('material/material_csv',$data);
     }
 
@@ -1539,13 +1544,15 @@ class MaterialController extends CI_Controller {
         //if material id exist
         if(!$material_id){
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect('admin/digital/twin?machine=3','refresh');
+            respond_ajax_or_redirect_back('admin/digital-twin-new/materials', array('success' => false, 'error' => 'Please complete all fields.'), 'refresh');
+            return;
         }
 
         if(!$user_modules){
             $this->Sitefunction->deleteData("materials_description","material_id",$material_id); 
             $this->session->set_flashdata('success', 'Material map succesfully.');
-            redirect('admin/digital/twin?machine=3','refresh');
+            respond_ajax_or_redirect_back('admin/digital-twin-new/materials', array('success' => true), 'refresh');
+            return;
         }
         #changes by vipin@15mar2023
         $user_modules = implode(',', $user_modules);
@@ -1639,7 +1646,8 @@ class MaterialController extends CI_Controller {
         }
 
         // $data['sub_sku_list'] = $this->Sitefunction->getIdWiseDataAllData("material_subSku","company_id",$this->company_id);
-
+        $data['active_twin'] = 'material';
+        $data['active_material'] = 'sub sku';
         $this->load->view('material/material_subsku',$data);
     }
     //add subsku data @vipin

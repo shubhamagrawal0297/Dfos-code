@@ -104,6 +104,7 @@ class GoogleLoginController extends CI_Controller {
         }
 
         $this->session->set_userdata('is_user_logged_in', $session_data);
+        enable_announcement_popup();
         $this->session->set_flashdata('success', 'Login Successfully.');
         
         if($res->user_role == 1){

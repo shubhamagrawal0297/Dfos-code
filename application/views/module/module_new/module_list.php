@@ -4,6 +4,12 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 $this->load->view("layout/header");
 ?>
 <style type="text/css">
+    .dt-buttons {
+        right: 0px !important;
+    }
+
+
+
     a.moduleImage.active {
         background-color: darkgrey;
     }
@@ -52,7 +58,11 @@ $this->load->view("layout/header");
         max-width: 1500px !important;
         min-width: 1050px !important;
         white-space: normal;
-    } */
+    } 
+
+    #sample_1 tbody td#md_dashboard {
+        max-width: 1500px !important;
+    }*/
 
     #sample_1>thead {
         background: rgb(17, 28, 49) !important;
@@ -69,40 +79,71 @@ $this->load->view("layout/header");
     .dt-buttons {
         margin-left: 10px !important;
     }
+
     /* @maulik@13-08-2024 - text overlapping issue */
     #sample_1>tbody>tr>td {
         word-break: break-all;
     }
+
     /* end@maulik */
+    .action-switch {
+        float: right;
+        margin-top: -50px;
+    }
+
+    button.dt-button.buttons-excel {
+        background: #F8FAFC !important;
+        border: 1px solid #d1d5db;
+        /* optional: subtle border */
+        /* optional: dark text */
+    }
+
+    #sample_1_filter input[type="search"] {
+        border: 1px solid #d1d5db !important;
+    }
+
+    #sample_1_filter {
+        margin-bottom: 20px;
+    }
+    td.module_image img {
+        background-color: #ECECEC;
+        padding: 10px;
+        border-radius: 5px;
+    }
 </style>
 <div class="m-content">
     <!-- <div class="mb-4" style="text-align: right;">
         <a href="<?= site_url(); ?>admin/module/new/list" class="btn btn-secondary mr-3">Switch To Old</a>
     </div> -->
-    <div class="m-portlet m-portlet--mobile">
-        <div class="m-portlet__head">
-            <div class="m-portlet__head-caption">
+    <?php $this->load->view('module/module_new/module_header'); ?>
+
+    <div class="m-portlet m-portlet--mobile  mt-20 mb-20  rounded-12 bg-white ">
+        <div class="m-portlet__head ">
+            <div class="m-portlet__head-caption ">
                 <div class="m-portlet__head-title">
                     <span class="m-portlet__head-icon m--hide"><i class="la la-gear"></i></span>
                     <h3 class="m-portlet__head-text">Module List</h3>
                 </div>
-
+                <div class="action-switch">
+                    <!-- <a href="<?= site_url('admin/module/info/data/view'); ?>" class="btn btn-primary">Module Info Report</a> -->
+                </div>
             </div>
         </div>
-        <div class="m-portlet__body">
+        <div class="m-portlet__body " style="padding: 10px !important">
             <?php $this->load->view("layout/flash_messages"); ?>
             <div id="questionListFilter">
                 <!--   <div class="form-group">
                     <span class="btn btn-blueButton resetFilter">Reset</span>
                 </div> -->
-                <div class="table-responsive">
-                    <table id="sample_1" class="table table-bordered display nowrap" style="width:100%;">
+                <div class="table-responsive ">
+                    <table id="sample_1" class="table table-bordered display nowrap " style="width:100%;">
                         <thead>
                             <tr>
                                 <th>Id</th>
                                 <th title="Field #2">Module Name</th>
                                 <th>Module Type</th>
                                 <th>Module Image</th>
+                                <th>BG Color</th>
                                 <!-- <th>Department</th> -->
                                 <!-- <?php if ($user_role != 5) : ?>
                                     <th>IOT Tab</th>
@@ -113,6 +154,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
                                 <!-- <th>Email notification</th> -->
                                 <th id="md_dashboard" title="Field #4">Action</th>
+                                <th>Go Live</th> <!--//@kiran@09072025 - send mail button - Send mail to all users of module-->
                             </tr>
                         </thead>
                         <tbody>
@@ -128,19 +170,21 @@ $this->load->view("layout/header");
 <div class="modal fade" id="modulesettingmodel" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">
-                    Module Settings
-                </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">
-                        &times;
-                    </span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="modulesetting_div">
+            <div class="m-portlet__body">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">
+                        Module Settings
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">
+                            &times;
+                        </span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="modulesetting_div">
 
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -398,8 +442,64 @@ $this->load->view("layout/header");
 <!-- end -->
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/newDesignJsCss"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
+<!-- @Nilesh@28012026#responsive ui design for mobile screen -->
+<style>
+    @media (max-width: 767px) {
+    /* 1. Force the container to stack items vertically */
+    .dataTables_wrapper {
+        display: flex;
+        flex-direction: column;
+        
+    }
+
+    /* 2. Position Buttons on the first row */
+    .dt-buttons {
+        width: 100% !important;
+        float: none !important;
+        display: flex !important;
+        justify-content: flex-start; /* Aligns buttons to the left */
+        margin-bottom: 10px !important;
+        margin-left: 0px !important;
+    }
+
+    /* 3. Position Search bar on the second row */
+    .dataTables_filter {
+        width: 100% !important;
+        text-align: left !important;
+        float: none !important;
+        margin-left: 0 !important;
+    }
+
+    .dataTables_filter label {
+        width: 100%;
+        display: flex !important;
+        align-items: center;
+    }
+
+    .dataTables_filter input {
+        width: 100% !important;
+        margin-left: 10px !important;
+    }
+
+    /* Clean up button margins */
+    button.dt-button.buttons-excel {
+        margin-left: 0;
+        /* margin-bottom: 0.5rem !important; */
+    }
+    #sample_1_filter img{
+        margin-top:0;
+    }
+    
+    /* Ensure table scrolls horizontally if too wide */
+    .dataTables_wrapper {
+        overflow-x: auto;
+    }
+}
+</style>
+<!-- @end -->
 <script type="text/javascript">
     $('.DynamicSelect').select2();
     $(document).ready(function() {
@@ -409,33 +509,51 @@ $this->load->view("layout/header");
 
     function ajaxTableLoad(is_filter = null) {
         var showAdminColumns = <?php echo ($user_role != 5) ? 'true' : 'false'; ?>;
-        $('#sample_1').dataTable({
+        // Destroy any existing instance
+        $('#sample_1').DataTable().destroy();
+
+        // Reinitialize with new configuration
+        var table = $('#sample_1').DataTable({
             order: [],
-            dom: 'lBfrtip',
+            dom: 'fBrtlip',
             scrollX: true,
-            buttons: [
-                'excel'
-            ],
             scrollCollapse: true,
             scrollY: '50vh',
-            scrollX: '50vh',
+            buttons: [{
+                extend: 'excelHtml5',
+                text: '<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel',
+                className: 'excel-btn-custom', // add custom class
+                exportOptions: {
+                    columns: ':not(:last-child)',
+                    format: {
+                        body: function(data, row, column, node) {
+                            return $(node).text().trim();
+                        }
+                    }
+                }
+            }],
+            language: {
+                search: '<img src="' + site_url + 'assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                searchPlaceholder: "Search",
+                lengthMenu: '_MENU_ items per page',
+                info: '_START_ - _END_ of _TOTAL_ items',
+            },
             pageLength: 10,
-            "drawCallback": function(settings) {
-                // $(".audit_date_cls").datepicker();
+            lengthMenu: [10, 50, 100, 200, 500, 1000, 2000],
+            bSort: false,
+            ordering: false,
+            processing: true,
+            serverSide: true,
+            serverMethod: 'post',
+            ajax: {
+                url: site_url + 'admin/module/ModuleController/listFilter',
+                data: function(data) {
+                    // Add any dynamic filters here if needed
+                }
             },
-            "lengthMenu": [10, 50, 100, 200, 500, 1000, 2000],
-            "bSort": false,
-            'processing': true,
-            'serverSide': true,
-            "ordering": false,
-            'serverMethod': 'post',
-            'ajax': {
-                'url': site_url + 'admin/module/ModuleController/listFilter',
-                'data': function(data) {},
-
-            },
-            'deferRender': true,
-            'columns': [{
+            deferRender: true,
+            columns: [{
                     data: 'module_id'
                 },
                 {
@@ -445,92 +563,74 @@ $this->load->view("layout/header");
                     data: 'md_type'
                 },
                 {
-                    data: 'image_url'
-                },
-                // {
-                //     data: 'module_department_name'
-                // },
-                // {
-                //     data: '',
-                //     visible: showAdminColumns,
-                //     render: function(data, type, detail, meta) {
-                //         let html_action = '';
-                //         html_action = `<span> ${detail.is_iot_tab}<span>`;
-                //         return html_action;
-                //     }
-                // },
-                // {
-                //     data: '',
-                //     visible: showAdminColumns,
-                //     render: function(data, type, detail, meta) {
-                //         var html_action = '';
-                //         var md_status = "";
-                //         if (detail.module_status && detail.module_status == 0) {
-                //             md_status = 'checked="checked"';
-                //         }
-                //         html_action += `<input type="checkbox" value="${detail.module_status}" ${md_status} onclick="moduleassign_status_change(this);" id="moduleassign_status_change" style="width:18px;height:18px;" rel="${detail.module_id}" name="moduleassign_status_change">`;
-                //         return html_action;
-                //     },
-                // },
-                // {
-                //     data: '',
-                //     visible: showAdminColumns,
-                //     render: function(data, type, detail, meta) {
-                //         var html_action = '';
-                //         var md_status = "";
-                //         if (detail.module_dashboard_status && detail.module_dashboard_status == 0) {
-                //             md_status = 'checked="checked"';
-                //         }
+                    data: 'image_main_url',
+                    class: 'text-center module_image',
+                    render: function(data, type, row) {
+                        var fallback = '<?= base_url(THUMB_IMAGE) #//@mitesh@10072025#ModuleThumbImage 
+                                        ?>';
 
-                //         html_action += `<input type="checkbox" value="${detail.module_dashboard_status}" ${md_status}  onclick="moduledashboard_status_change(this);" id="moduledashboard_status_change" style="width:18px;height:18px;" rel="${detail.module_id}" name="moduledashboard_status_change">`;
-                //         if (detail.module_dashboard_status && detail.module_dashboard_status == 0 && detail.module_type == 'form_via_form') {
-                //             html_action += `&nbsp;&nbsp;<a href="${base_url}admin/module/edit/dashboard/label/${detail.module_id}" id="linkedit" title="Dashboard Configuration" ><i class="flaticon-settings-1"></i></a>`;
-                //         }
-                //         if (detail.module_dashboard_status && detail.module_dashboard_status == 0 && detail.module_type == 'audit') {
-                //             html_action += `&nbsp;<a href="${base_url}admin/module/dashboard/label/edit/${detail.module_id}" id="linkedit" title="Dashboard Configuration" ><i class="flaticon-settings-1"></i></a>`;
-                //             if (detail.weld_insight_status == "1") {
-                //                 html_action += `&nbsp;&nbsp;<a href="${base_url}admin/weld/dashboard/label/config/${detail.module_id}" id="linkedit" title="Weld Insight Dashboard Settings" ><i class="fa fa-wpforms" style="font-size: 16px;" ></i></a>`;
-                //             }
-                //         }
-                //         if (detail.module_dashboard_status && detail.module_dashboard_status == 0 && detail.module_type == 'things_connect_performance') {
-                //             html_action += ` &nbsp;&nbsp;<a href="${base_url}admin/module/dashboard/label/resource/wise/add/${detail.module_id}" id="linkedit" title="Dashboard Configuration" ><i class="flaticon-settings-1"></i></a>`;
-                //         }
-                //         if (detail.module_dashboard_status && detail.module_dashboard_status == 0 && detail.module_type == 'mom') {
-                //             html_action += `&nbsp;&nbsp;<a href="${base_url}admin/module/dashboard/mom/setting/${detail.module_id}" id="linkedit" title="Dashboard Configuration" ><i class="flaticon-settings-1"></i></a>`;
-                //         }
-                //         return html_action;
-                //     },
-                // },
-                // {
-                //     data: '',
-                //     render: function(data, type, detail, meta) {
-                //         var html_action = '';
-                //         var md_status = "";
-                //         if (detail.notification_status && detail.notification_status == '1') {
-                //             md_status = 'checked="checked"';
-                //         }
-                //         html_action += `<input type="checkbox" value="${detail.notification_status}" ${md_status}  onchange="notification_switch(this);" id="notification_switch" style="width:18px;height:18px;" rel="${detail.module_id}" name="notification_switch">`;
-                //         return html_action;
-                //     },
-                // },
+                        // If data is null, empty, or not a string, use fallback directly
+                        if (!data || typeof data !== 'string' || data.trim() === '') {
+                            return "<img src='" + fallback + "' width='50' height='50'/>";
+                        }
+
+                        data = data + '?v=1'; //@kiran@23022026 - add version to image url
+
+                        // Else use normal image with onerror fallback
+                        return "<img src='" + data + "' onerror=\"this.onerror=null; this.src='" + fallback + "';\" width='50' height='50'/>";
+                    }
+                },
+                {
+                    data: 'module_bgcolor',
+                    class: 'text-center',
+                    render: function(data, type, row) {
+                        return "<div style='width:30px; height:30px; margin: 0 auto; background-color:" + data + "'></div>";
+                    }
+                },
                 {
                     data: '',
+                    class: 'text-center',
                     render: function(data, type, detail, meta) {
                         var html_action = '';
-                        var md_status = "";
-                        if (detail.notification_status && detail.notification_status == '1') {
-                            md_status = 'checked="checked"';
-                        }
-                        html_action += `<a class="btn action_btn" title="Edit" href="${base_url}admin/module/edit/${detail.module_id}"><i class="flaticon-edit-1"></i></a>`;
-                        html_action += `&nbsp;&nbsp;<a href="${base_url}admin/module/list/controls/${detail.module_id}" class="btn btn-primary view_controls" rel="${detail.module_id}" title="View Controls">View Controls</a>`;
+
+                        // Action: Edit
+                        html_action += `<a class="dropdown-item" href="${base_url}admin/module/edit/${detail.module_id}">
+            <img src="<?= site_url(); ?>assets/image_used/edit.svg" alt="Edit"> Edit
+        </a>`;
+
+                        // Action: View Controls
+                        html_action += `<a class="dropdown-item view_controls" href="${base_url}admin/module/list/controls/${detail.module_id}" rel="${detail.module_id}">
+            <img src="<?= site_url(); ?>assets/image_used/Manage.svg" alt="View Controls"> View Controls
+        </a>`;
+
+                        // Wrap in dropdown
+                        return `
+            <div class="dropdown">
+                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                </a>
+                <div class="dropdown-menu dropdown-menu-right">
+                    ${html_action}
+                </div>
+            </div>
+        `;
+
                         return html_action;
                     },
                 },
+                { //@kiran@09072025 - send mail button - Send mail to all users of module
+                    data: '',
+                    class: 'text-center',
+                    render: function(data, type, detail, meta) {
+                        return `<button class="btn btn-sm btn-success sendMailBtn" rel="${detail.module_id}" style="background-color: #5670F1 !important;">Send Mail</button>`;
+                    }
+                }
             ],
-            "drawCallback": function(settings) {
-                $('.DynamicSelect').select2();
-            },
+            drawCallback: function(settings) {
+                $('.DynamicSelect').select2(); // or any other UI re-initialization
+            }
         });
+
     }
 
     // module setting module open
@@ -785,4 +885,36 @@ $this->load->view("layout/header");
             }
         });
     }
+
+    //@kiran@09072025 - send mail button - Send mail to all users of module
+    $(document).on('click', '.sendMailBtn', function() {
+        const moduleId = $(this).attr('rel');
+        Swal.fire({
+            title: 'Are you sure you want to send mail to all users of this module?',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Send it!',
+            cancelButtonText: 'No, cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: site_url + 'admin/module/ModuleController/sendMailModule',
+                    type: 'POST',
+                    data: {
+                        module_id: moduleId
+                    },
+                    success: function(response) {
+                        if (response) {
+                            Swal.fire('Mail sent successfully', '', 'success');
+                        } else {
+                            Swal.fire('Error sending mail', '', 'error');
+                        }
+                    },
+                    error: function() {
+                        Swal.fire('Error sending mail', '', 'error');
+                    }
+                });
+            }
+        });
+    });
+    //end@kiran
 </script>

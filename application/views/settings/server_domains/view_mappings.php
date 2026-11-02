@@ -37,6 +37,7 @@ $this->load->view("layout/header");
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" action="<?= site_url(); ?>admin/server-domain/getMappings" method="post" id="mappingForm">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <?php
                     if (isset($server_id) && $server_id) {
                     ?>

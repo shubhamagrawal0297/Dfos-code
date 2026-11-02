@@ -90,6 +90,8 @@ class LocationController extends CI_Controller
         $data['module_list'] = $module_list;
 
         $data['plantadmins'] = $this->User->getPlantAdmins($this->company_id);
+        $data['active_twin'] = 'machine';
+        $data['submenu_active'] = 'resource_upload';
         $this->load->view('settings/infra/infraSettings/location/location_csv', $data);
     }
 
@@ -167,7 +169,7 @@ class LocationController extends CI_Controller
 
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->Sitefunction->updateData("locations", "location_id", $id, $deleteUp);
-            $locationData = $this->Sitefunction->fetchData("locations", array("location_id" => $id), "location_name")[0] ?? "";//@maulik@mixpanel-11/11/2024
+            $locationData = $this->Sitefunction->fetchData("locations", array("location_id" => $id), "location_name")[0] ?? ""; //@maulik@mixpanel-11/11/2024
             #ActivityLog-start
             $logData = [
                 "action" => "delete",
@@ -228,7 +230,7 @@ class LocationController extends CI_Controller
 
     public function locationListFromDepartment()
     {
-        $department_id = $this->input->get("department_id");// ex . 1
+        $department_id = $this->input->get("department_id"); // ex . 1
         if (!$department_id) {
             echo "";
             die();
@@ -240,7 +242,7 @@ class LocationController extends CI_Controller
 
     public function locationListFromDepartmentwise()
     {
-        $department_id = $this->input->get("department_id");// ex . 1
+        $department_id = $this->input->get("department_id"); // ex . 1
         if ($department_id != '') {
             echo "";
             die();
@@ -275,6 +277,23 @@ class LocationController extends CI_Controller
         while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
             if ($w > 0) {
                 $location = addslashes($data[0]);
+
+
+                $planning_required_status = isset($data[1]) && trim($data[1]) !== '' ? addslashes($data[1]) : 0;
+                $planning_required_status = ($planning_required_status == 2) ? 0 : 1;
+
+                $compatibility_status = isset($data[2]) && trim($data[2]) !== '' ? addslashes($data[2]) : 0;
+                $compatibility_status = ($compatibility_status == 2) ? 0 : 1;
+
+                $batch_compatible = isset($data[3]) && trim($data[3]) !== '' ? addslashes($data[3]) : 0;
+                $batch_compatible = ($batch_compatible == 2) ? 0 : 1;
+
+                // If both are 1, make batch_compatible 0
+                if ($batch_compatible == 1 && $compatibility_status == 1) {
+                    $batch_compatible = 0;
+                }
+
+
                 if ($location) {
                     // Check if location already exists
                     $loc_arg_check = array(
@@ -311,8 +330,47 @@ class LocationController extends CI_Controller
 
                         // Optionally update the location status and QR code
                         $resource_qrcode = $this->generateResourceQRCode($location_id);
-                        $array_up = array("resource_qrcode" => $resource_qrcode, "location_status" => 1);
+                        $array_up = array(
+                            "resource_qrcode" => $resource_qrcode,
+                            "location_status" => 1,
+                            "planning_required_status" => $planning_required_status ?? 0,
+                            "compatibility_status" => $compatibility_status ?? 0,
+                            "batch_compatible" => $batch_compatible ?? 0,
+
+                        );
                         $this->Sitefunction->updateData("locations", "location_id", $location_id, $array_up);
+                        if ($batch_compatible != '' && $batch_compatible == 1) {
+                            $table_name = "plc_floattable_" . $location_id;
+                            $ntable = $table_name . '_history';
+                            if ($this->db->table_exists($table_name)) {
+                                //     print_r($table_name.' exist');
+                                # Some code if table already exist;
+                            } else {
+                                $success = $this->createTable($table_name);
+                                if ($success != '') {
+                                    $updateData['plc_table_name'] = $table_name;
+                                    $updateData['equivalent_table_name'] = $ntable;
+                                    $this->Sitefunction->updateData("locations", "location_id", $location_id, $updateData);
+                                }
+                            }
+                        }
+
+                        if ($compatibility_status != '' && $compatibility_status == 1) {
+                            $table_name = "plc_floattable_" . $location_id;
+                            $table_name_countbool = "plc_floattable_" . $location_id . "_countbool";
+                            $ntable = $table_name . '_history';
+                            if ($this->db->table_exists($table_name)) {
+                                # Some code if table already exist;
+                            } else {
+                                $success = $this->createTable($table_name);
+                                if ($success != '') {
+                                    $updateData['plc_table_name'] = $table_name;
+                                    $updateData['equivalent_table_name'] = $ntable;
+                                    $this->Sitefunction->updateData("locations", "location_id", $location_id, $updateData);
+                                }
+                            }
+                        }
+
                         $this->session->set_flashdata('success_csv', 'Resource updated successfully.');
                         // redirect($url);
                     } else {
@@ -322,9 +380,34 @@ class LocationController extends CI_Controller
                             'company_id' => $this->company_id,
                             'user_id' => $this->user_id,
                             'location_name' => $location,
+                            "planning_required_status" => $planning_required_status ?? 0,
+                            "compatibility_status" => $compatibility_status ?? 0,
+                            "batch_compatible" => $batch_compatible ?? 0,
                             'created_at' => CURRENT_DATETIME
                         );
                         $data_insert_loc_id = $this->Sitefunction->insertData("locations", $locationInsert);
+                        $location_id = $data_insert_loc_id;
+                        $base_table_name = "plc_floattable_" . $location_id;
+                        $history_table_name = $base_table_name . '_history';
+                        $countbool_table_name = $base_table_name . '_countbool';
+
+                        $create_table_needed = false;
+
+                        // Check if either flag is set to 1
+                        if (($batch_compatible == 1 || $compatibility_status == 1)) {
+                            // Check if the table already exists
+                            if (!$this->db->table_exists($base_table_name)) {
+                                // Create the table once
+                                $success = $this->createTable($base_table_name);
+
+                                if (!empty($success)) {
+                                    $updateData['plc_table_name'] = $base_table_name;
+                                    $updateData['equivalent_table_name'] = $history_table_name;
+                                    $this->Sitefunction->updateData("locations", "location_id", $location_id, $updateData);
+                                }
+                            }
+                        }
+
 
                         // Insert module mappings for the new location
                         $assign_machine_modules = $this->input->post('assign_machine_modules');
@@ -416,8 +499,6 @@ class LocationController extends CI_Controller
                         $resource_qrcode = $this->generateResourceQRCode($data_insert_loc_id);
                         $array_up = array("resource_qrcode" => $resource_qrcode, "location_status" => 1);
                         $id1 = $this->Sitefunction->updateData("locations", "location_id", $data_insert_loc_id, $array_up);
-
-
                     }
                 }
             } else {
@@ -433,7 +514,6 @@ class LocationController extends CI_Controller
         fclose($handle);
         if (!isset($data_insert_loc_id)) {
             $this->session->set_flashdata('error_csv', 'Insert Error.');
-
         } else {
             $this->session->set_flashdata('success_csv', 'Resource inserted successfully.');
         }
@@ -458,7 +538,7 @@ class LocationController extends CI_Controller
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         $location_id = $this->input->get("location_id");
-
+        $data['location_id'] = $location_id;
         //get data according to map of modules with form #vipin@28mar2023
         $data['location_data'] = $this->db->select('locations.*,group_concat(ram.module_id) as module_id_list,group_concat(ram.form_id) as form_id_list', false)->join('resource_assigned_modules as ram', 'locations.location_id = ram.resource_id', 'left')->get_where('locations', array('location_id' => $location_id))->row();
 
@@ -470,8 +550,51 @@ class LocationController extends CI_Controller
         $moduleqry = $this->db->query("SELECT module_id,module_name,module_type FROM modules WHERE company_id = " . $this->company_id . " AND module_status = 0 AND module_type IN ('form_via_form','facility_reservations') AND module_id IN (select module_id from machine_maps where location_id = $location_id) AND deleted_at = '0000-00-00 00:00:00' ");
 
         $data['modules'] = $moduleqry->num_rows() > 0 ? $moduleqry->result() : array();
-
+        $data['active_twin'] = 'machine';
+        $data['active_info'] = 'basic';
         $this->load->view('settings/infra/infraSettings/location/location_additional_info_add', $data);
+    }
+    public function locationVendorInfoAdd()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
+        $location_id = $this->input->get("location_id");
+        $data['location_id'] = $location_id;
+        //get data according to map of modules with form #vipin@28mar2023
+        $data['location_data'] = $this->db->select('locations.*,group_concat(ram.module_id) as module_id_list,group_concat(ram.form_id) as form_id_list', false)->join('resource_assigned_modules as ram', 'locations.location_id = ram.resource_id', 'left')->get_where('locations', array('location_id' => $location_id))->row();
+
+        $data['asset_types'] = $this->Sitefunction->getTableData("resource_asset_types");
+
+        $this->load->model("SubResourceModel");
+        $data['subresource_list'] = $this->SubResourceModel->getSubResourceListDropdown($location_id);
+        //get modules list mapped with machine changes on #vipin@28mar2023
+        $moduleqry = $this->db->query("SELECT module_id,module_name,module_type FROM modules WHERE company_id = " . $this->company_id . " AND module_status = 0 AND module_type IN ('form_via_form','facility_reservations') AND module_id IN (select module_id from machine_maps where location_id = $location_id) AND deleted_at = '0000-00-00 00:00:00' ");
+
+        $data['modules'] = $moduleqry->num_rows() > 0 ? $moduleqry->result() : array();
+        $data['active_twin'] = 'machine';
+        $data['active_info'] = 'vendor';
+        $this->load->view('settings/infra/infraSettings/location/location_vendor_info_add', $data);
+    }
+    public function locationXKonnectInfoAdd()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
+        $location_id = $this->input->get("location_id");
+        $data['location_id'] = $location_id;
+        //get data according to map of modules with form #vipin@28mar2023
+        $data['location_data'] = $this->db->select('locations.*,group_concat(ram.module_id) as module_id_list,group_concat(ram.form_id) as form_id_list', false)->join('resource_assigned_modules as ram', 'locations.location_id = ram.resource_id', 'left')->get_where('locations', array('location_id' => $location_id))->row();
+
+        $data['asset_types'] = $this->Sitefunction->getTableData("resource_asset_types");
+
+        $this->load->model("SubResourceModel");
+        $data['subresource_list'] = $this->SubResourceModel->getSubResourceListDropdown($location_id);
+        //get modules list mapped with machine changes on #vipin@28mar2023
+        $moduleqry = $this->db->query("SELECT module_id,module_name,module_type FROM modules WHERE company_id = " . $this->company_id . " AND module_status = 0 AND module_type IN ('form_via_form','facility_reservations') AND module_id IN (select module_id from machine_maps where location_id = $location_id) AND deleted_at = '0000-00-00 00:00:00' ");
+
+        $data['modules'] = $moduleqry->num_rows() > 0 ? $moduleqry->result() : array();
+        $data['active_twin'] = 'machine';
+        $data['active_info'] = 'xkonnect';
+        $this->load->view('settings/infra/infraSettings/location/location_xkonnect_info_add', $data);
     }
 
     function moduleForms()
@@ -561,8 +684,93 @@ class LocationController extends CI_Controller
 
         $purchase_date = $purchase_date ? date("Y-m-d", strtotime($purchase_date)) : "0000-00-00";
         $calibration_duedate = $calibration_duedate ? date("Y-m-d", strtotime($calibration_duedate)) : null;
+        $update_data = array();
+        if (!empty($resource_id)) {
+            $update_data['resource_id'] = $resource_id;
+        }
+        if (!empty($resource_status)) {
+            $update_data['resource_status'] = $resource_status;
+        }
+        if (!empty($resource_asset_type_id)) {
+            $update_data['resource_asset_type_id'] = $resource_asset_type_id;
+        }
+        if (!empty($invoice_number)) {
+            $update_data['invoice_number'] = $invoice_number;
+        }
+        if (!empty($cost)) {
+            $update_data['cost'] = $cost;
+        }
+        if (!empty($asset_current_location)) {
+            $update_data['asset_current_location'] = $asset_current_location;
+        }
+        if (!empty($vendor_phone_number)) {
+            $update_data['vendor_phone_number'] = $vendor_phone_number;
+        }
+        if (!empty($vendor_ID)) {
+            $update_data['vendor_ID'] = $vendor_ID;
+        }
+        if (!empty($asset_location_latitude)) {
+            $update_data['asset_location_latitude'] = $asset_location_latitude;
+        }
+        if (!empty($asset_location_longitude)) {
+            $update_data['asset_location_longitude'] = $asset_location_longitude;
+        }
+        if (!empty($primary_category)) {
+            $update_data['primary_category'] = $primary_category;
+        }
+        if (!empty($secondary_category)) {
+            $update_data['secondary_category'] = $secondary_category;
+        }
+        if (!empty($machine_planned_time)) {
+            $update_data['machine_planned_time'] = $machine_planned_time;
+        }
+        if (!empty($hourly_target)) {
+            $update_data['hourly_target'] = $hourly_target;
+        }
+        if (!empty($po_number)) {
+            $update_data['po_number'] = $po_number;
+        }
+        if (!empty($gateway_id)) {
+            $update_data['gateway_id'] = $gateway_id;
+        }
+        if (!empty($gateway_mac_id)) {
+            $update_data['gateway_mac_id'] = $gateway_mac_id;
+        }
+        if (!empty($gateway_ip)) {
+            $update_data['gateway_ip'] = $gateway_ip;
+        }
+        if (!empty($flow_name)) {
+            $update_data['flow_name'] = $flow_name;
+        }
+        if (!empty($ivm_flow_url)) {
+            $update_data['ivm_flow_url'] = $ivm_flow_url;
+        }
+        if (!empty($ivm_flow_name)) {
+            $update_data['ivm_flow_name'] = $ivm_flow_name;
+        }
+        if (!empty($data_source)) {
+            $update_data['data_source'] = $data_source;
+        }
+        if (!empty($data_source_communication_details)) {
+            $update_data['data_source_communication_details'] = $data_source_communication_details;
+        }
+        if (!empty($authentication_detail)) {
+            $update_data['authentication_detail'] = $authentication_detail;
+        }
+        if (!empty($data_source_tag_address)) {
+            $update_data['data_source_tag_address'] = $data_source_tag_address;
+        }
+        if (!empty($data_push_row_table)) {
+            $update_data['data_push_row_table'] = $data_push_row_table;
+        }
+        if (!empty($calibration_duedate)) {
+            $update_data['calibration_duedate'] = $calibration_duedate;
+        }
+        if (!empty($asset_specification)) {
+            $update_data['asset_specification'] = $asset_specification;
+        }
 
-        $update_data = array(
+        /*$update_data = array(
             "resource_id" => $resource_id,
             "resource_status" => $resource_status,
             "resource_asset_type_id" => $resource_asset_type_id,
@@ -596,7 +804,7 @@ class LocationController extends CI_Controller
             // "form_module_id"=>$form_module_id ?? NULL,
             // "form_id"=>$form_id ?? NULL,
             "asset_specification" => $asset_specification ?? NULL
-        );
+        );*/
 
         if (isset($_FILES['resource_photo']) && $_FILES['resource_photo'] != '' && $_FILES['resource_photo']['name'] != '') {
             $upload_path = 'uploads/resource/resource_photo/';
@@ -677,7 +885,6 @@ class LocationController extends CI_Controller
                 );
                 $this->db->insert('resource_assigned_modules', $insert);
             }
-
         }
 
         $this->session->set_flashdata('success', 'Resource additional info inserted successfully.');
@@ -898,7 +1105,6 @@ class LocationController extends CI_Controller
                     $this->session->set_flashdata('success', 'Inserted Successfully.');
                 } else {
                     $this->session->set_flashdata('error', 'Shift is already created.');
-
                 }
             }
         }
@@ -992,10 +1198,11 @@ class LocationController extends CI_Controller
 
         // @Nilesh@04022025##-partition added
         // Get the current date
-        $currentDate = CURRENT_DATETIME;
+        // $currentDate = CURRENT_DATETIME;
+        $currentDate = date('Y-m-01');
 
         // Start building the SQL statement
-        $sql = "CREATE TABLE `".$table_name."` (
+        $sql = "CREATE TABLE `" . $table_name . "` (
             `id` INT NOT NULL AUTO_INCREMENT,
             `created_at` DATETIME NOT NULL,
             PRIMARY KEY (`id`, `created_at`) USING BTREE
@@ -1004,12 +1211,12 @@ class LocationController extends CI_Controller
         // Generate partitions for the next 12 months
         for ($i = 1; $i <= 12; $i++) {
             $nextMonth = $currentDate;
-            $nextMonth = date("Y-m-01", strtotime("+".$i." month", strtotime($nextMonth)));
+            $nextMonth = date("Y-m-01", strtotime("+" . $i . " month", strtotime($nextMonth)));
 
-            $lastMonth = date("Y-m-01", strtotime("+".($i - 1)." month", strtotime($currentDate)));
+            $lastMonth = date("Y-m-01", strtotime("+" . ($i - 1) . " month", strtotime($currentDate)));
 
-            $partitionName = "p" . date('Ym',strtotime($lastMonth));
-            $nextMonthStart = $nextMonth." 00:00:00";
+            $partitionName = "p" . date('Ym', strtotime($lastMonth));
+            $nextMonthStart = $nextMonth . " 00:00:00";
 
             $sql .= "PARTITION $partitionName VALUES LESS THAN ('$nextMonthStart'), ";
         }
@@ -1092,13 +1299,15 @@ class LocationController extends CI_Controller
 
         if (!$machine_id) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect('admin/digital/twin?machine=2', 'refresh');
+            respond_ajax_or_redirect_back('admin/digital-twin-new/machines', array('success' => false, 'error' => 'Please complete all fields.'), 'refresh');
+            return;
         }
 
         if (!$user_modules) {
             $this->Sitefunction->deleteData("machine_maps", "location_id", $machine_id);
             $this->session->set_flashdata('success', 'Material map succesfully.');
-            redirect('admin/digital/twin?machine=2', 'refresh');
+            respond_ajax_or_redirect_back('admin/digital-twin-new/machines', array('success' => true), 'refresh');
+            return;
         }
 
         $assigned_data = $this->LocationModel->getMachineAssignedModules($machine_id);
@@ -1132,9 +1341,9 @@ class LocationController extends CI_Controller
         $this->db->update('machine_maps', array('area_id' => $user_area, 'line_id' => $user_line), array('location_id' => $machine_id));
 
         // @maulik@17012025 update department_id and line_id when mapped resourses
-        $this->db->update('locations', array('department_id' => $user_area, 'line_id' => $user_line), array('location_id' => $machine_id)); 
+        $this->db->update('locations', array('department_id' => $user_area, 'line_id' => $user_line), array('location_id' => $machine_id));
         //@maulik@mixpanel-11/11/2024
-        $locationData = $this->Sitefunction->fetchData("locations", array("location_id" => $machine_id), "location_name")[0] ?? "";//@maulik@mixpanel-11/11/2024
+        $locationData = $this->Sitefunction->fetchData("locations", array("location_id" => $machine_id), "location_name")[0] ?? ""; //@maulik@mixpanel-11/11/2024
         $this->MixPanelModal->trackActivity(
             $this->user_id,
             'Admin - Machine mapping changed',
@@ -1146,7 +1355,7 @@ class LocationController extends CI_Controller
         );
 
         $this->session->set_flashdata('success', 'Machine map succesfully.');
-        redirect('admin/digital/twin?machine=2', 'refresh');
+        respond_ajax_or_redirect_back('admin/digital-twin-new/machines', array('success' => true), 'refresh');
     }
     /* end */
 
@@ -1280,6 +1489,231 @@ class LocationController extends CI_Controller
             die();
         }
         echo json_encode($res->result());
+    }
+
+    public function machineMapCSV()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin();
+
+        $data['active_twin'] = 'machine';
+        $data['submenu_active'] = 'machine_map_upload';
+        $this->load->view('settings/infra/infraSettings/location/machine_map_csv', $data);
+    }
+
+    public function machineMapCSVStore()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin();
+
+        $url = $_SERVER['HTTP_REFERER'];
+
+        if (empty($_FILES['machine_map_csv_file']['size'])) {
+            $this->session->set_flashdata('error_csv', 'Please upload a CSV file.');
+            redirect($url);
+            die();
+        }
+
+        $ext = pathinfo($_FILES['machine_map_csv_file']['name'], PATHINFO_EXTENSION);
+        if (strtolower($ext) != 'csv') {
+            $this->session->set_flashdata('error_csv', 'Please upload file in CSV format.');
+            redirect($url);
+            die();
+        }
+
+        $file = $_FILES['machine_map_csv_file']['tmp_name'];
+        $handle = fopen($file, "r");
+        $headers = array_map('trim', fgetcsv($handle, 1000, ","));
+        $expected_headers = ['machine_id', 'machine_name', 'area_id', 'line_id', 'module_ids'];
+
+        if ($headers !== $expected_headers) {
+            fclose($handle);
+            $this->session->set_flashdata('error_csv', 'Invalid CSV format. Please use the sample file.');
+            redirect($url);
+            die();
+        }
+
+        $success_count = 0;
+        $error_messages = array();
+        $row_number = 1;
+
+        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+            $row_number++;
+            $machine_id = isset($data[0]) ? trim($data[0]) : '';
+            $machine_name = isset($data[1]) ? trim($data[1]) : '';
+            $area_id = isset($data[2]) && trim($data[2]) !== '' ? trim($data[2]) : 0;
+            $line_id = isset($data[3]) && trim($data[3]) !== '' ? trim($data[3]) : 0;
+            $module_ids_str = isset($data[4]) ? trim($data[4]) : '';
+
+            if ($machine_id === '' && $module_ids_str === '' && $area_id == 0 && $line_id == 0) {
+                continue;
+            }
+
+            if ($machine_id === '') {
+                $error_messages[] = "Row {$row_number}: machine_id is required.";
+                continue;
+            }
+
+            $machine = $this->Sitefunction->fetchData(
+                "locations",
+                array(
+                    "location_id" => $machine_id,
+                    "company_id" => $this->company_id,
+                    "deleted_at" => "0000-00-00 00:00:00"
+                ),
+                "location_id,location_name"
+            )[0] ?? "";
+
+            if (!$machine) {
+                $error_messages[] = "Row {$row_number}: Machine ID {$machine_id} not found.";
+                continue;
+            }
+
+            if ($machine_name !== '' && strcasecmp(trim($machine->location_name), $machine_name) !== 0) {
+                $error_messages[] = "Row {$row_number}: Machine name '{$machine_name}' does not match Machine ID {$machine_id}.";
+                continue;
+            }
+
+            if ($area_id != 0) {
+                $area = $this->Sitefunction->fetchData(
+                    "departments",
+                    array("department_id" => $area_id, "deleted_at" => "0000-00-00 00:00:00"),
+                    "department_id,plant_id"
+                )[0] ?? "";
+
+                if (!$area) {
+                    $error_messages[] = "Row {$row_number}: Area ID {$area_id} not found.";
+                    continue;
+                }
+
+                $area_company = $this->db->query(
+                    "SELECT dt.department_id FROM departments dt
+                    JOIN plants pl ON pl.plant_id = dt.plant_id
+                    JOIN sites st ON st.site_id = pl.site_id
+                    WHERE dt.department_id = ? AND st.company_id = ? AND dt.deleted_at = '0000-00-00 00:00:00'
+                    AND pl.deleted_at = '0000-00-00 00:00:00'",
+                    array($area_id, $this->company_id)
+                )->row();
+
+                if (!$area_company) {
+                    $error_messages[] = "Row {$row_number}: Area ID {$area_id} does not belong to your company.";
+                    continue;
+                }
+            }
+
+            if ($line_id != 0) {
+                if ($area_id == 0) {
+                    $error_messages[] = "Row {$row_number}: line_id requires a valid area_id.";
+                    continue;
+                }
+
+                $line = $this->Sitefunction->fetchData(
+                    "lines",
+                    array("line_id" => $line_id, "department_id" => $area_id, "deleted_at" => "0000-00-00 00:00:00"),
+                    "line_id"
+                )[0] ?? "";
+
+                if (!$line) {
+                    $error_messages[] = "Row {$row_number}: Line ID {$line_id} not found for Area ID {$area_id}.";
+                    continue;
+                }
+            }
+
+            $user_modules = array();
+            if ($module_ids_str !== '') {
+                $user_modules = array_filter(array_map('trim', explode('##', $module_ids_str)));
+            }
+
+            foreach ($user_modules as $module_id) {
+                $module = $this->Sitefunction->fetchData(
+                    "modules",
+                    array("module_id" => $module_id, "company_id" => $this->company_id, "deleted_at" => "0000-00-00 00:00:00"),
+                    "module_id"
+                )[0] ?? "";
+
+                if (!$module) {
+                    $error_messages[] = "Row {$row_number}: Module ID {$module_id} not found.";
+                    continue 2;
+                }
+            }
+
+            $result = $this->bulkApplyMachineMapping($machine_id, $user_modules, $area_id, $line_id);
+            if ($result === true) {
+                $success_count++;
+            } else {
+                $error_messages[] = "Row {$row_number}: {$result}";
+            }
+        }
+
+        fclose($handle);
+
+        if ($success_count > 0 && empty($error_messages)) {
+            $this->session->set_flashdata('success_csv', "{$success_count} machine(s) mapped successfully.");
+        } elseif ($success_count > 0 && !empty($error_messages)) {
+            $this->session->set_flashdata('success_csv', "{$success_count} machine(s) mapped successfully.");
+            $this->session->set_flashdata('error_csv', implode('<br>', array_slice($error_messages, 0, 10)));
+        } elseif (!empty($error_messages)) {
+            $this->session->set_flashdata('error_csv', implode('<br>', array_slice($error_messages, 0, 10)));
+        } else {
+            $this->session->set_flashdata('error_csv', 'No machines were mapped.');
+        }
+
+        redirect($url);
+    }
+
+    private function bulkApplyMachineMapping($machine_id, $user_modules, $user_area, $user_line)
+    {
+        $user_area = !empty($user_area) ? $user_area : 0;
+        $user_line = !empty($user_line) ? $user_line : 0;
+        $user_modules = is_array($user_modules) ? array_filter($user_modules) : array();
+
+        if (!$user_modules) {
+            $this->Sitefunction->deleteData("machine_maps", "location_id", $machine_id);
+            $this->db->update('locations', array('department_id' => $user_area, 'line_id' => $user_line), array('location_id' => $machine_id));
+            return true;
+        }
+
+        $assigned_data = $this->LocationModel->getMachineAssignedModules($machine_id);
+        $assigned_modules = ($assigned_data && $assigned_data->module_assigned) ? explode(',', $assigned_data->module_assigned) : array();
+
+        $add_array = array_diff($user_modules, $assigned_modules);
+        $add_array = array_filter($add_array);
+        $remove_array = array_diff($assigned_modules, $user_modules);
+        $remove_array = array_filter($remove_array);
+
+        if ($add_array) {
+            foreach ($add_array as $value) {
+                $insert_data = array(
+                    "user_id" => $this->user_id,
+                    "location_id" => $machine_id,
+                    "module_id" => $value,
+                    "area_id" => $user_area,
+                    "line_id" => $user_line,
+                    "created_at" => CURRENT_DATETIME,
+                );
+                $this->Sitefunction->insertData("machine_maps", $insert_data);
+            }
+        }
+
+        if ($remove_array) {
+            foreach ($remove_array as $value) {
+                $this->db->query("DELETE FROM machine_maps WHERE module_id = '" . $value . "' AND location_id = '" . $machine_id . "'");
+            }
+        }
+
+        $this->db->update('machine_maps', array('area_id' => $user_area, 'line_id' => $user_line), array('location_id' => $machine_id));
+        $this->db->update('locations', array('department_id' => $user_area, 'line_id' => $user_line), array('location_id' => $machine_id));
+
+        $locationData = $this->Sitefunction->fetchData("locations", array("location_id" => $machine_id), "location_name")[0] ?? "";
+        $this->MixPanelModal->trackActivity(
+            $this->user_id,
+            'Admin - Machine mapping changed (bulk)',
+            array(
+                "Company ID" => $this->company_id,
+                "Machine Id" => $machine_id,
+                "Machine Name" => $locationData->location_name ?? '',
+            )
+        );
+
+        return true;
     }
 
 }

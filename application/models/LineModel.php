@@ -12,7 +12,7 @@ Class LineModel extends CI_Model
     */
     public function linesListDigitalTwinNew($arg){
 
-        $this->db->select("l.*,dt.department_id as area_id,dt.department_name as area_name,pt.plant_id,pt.plant_name,(CASE WHEN (SELECT COUNT(*) FROM locations WHERE line_id = l.line_id AND compatibility_status = '1') THEN 1 ELSE 0 END) AS machine_status");
+        $this->db->select("l.*,dt.department_id as area_id,dt.department_name as area_name,pt.plant_id,pt.plant_name,(CASE WHEN (SELECT COUNT(*) FROM locations WHERE line_id = l.line_id AND compatibility_status = '1') THEN 1 ELSE 0 END) AS machine_status,(SELECT GROUP_CONCAT(location_id) FROM locations WHERE line_id = l.line_id) AS resource");
         $this->db->from("lines l");
         $this->db->join("departments dt","l.department_id = dt.department_id",'left');
         $this->db->join("plants pt","dt.plant_id = pt.plant_id");

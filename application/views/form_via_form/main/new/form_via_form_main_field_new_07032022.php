@@ -118,7 +118,7 @@ $this->load->view("layout/header");
         <div class="col-md-6">
             <div class="m-portlet m-portlet--tab">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/main/question/assign">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id;?>">
                     <div class="m-portlet__body">
                         <div class="col-12 row">
@@ -155,7 +155,7 @@ $this->load->view("layout/header");
         <div class="col-md-6">
             <div class="m-portlet m-portlet--tab">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/main/imagequestion/assign">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id;?>">
                     <div class="m-portlet__body">
                         <div class="col-12 row">
@@ -189,7 +189,7 @@ $this->load->view("layout/header");
         <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/mainform/infra/store">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id;?>">
                     <div class="m-portlet__body">
                         <div class="col-12 row">
@@ -245,7 +245,7 @@ $this->load->view("layout/header");
         <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/mainform/ncusers/store">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id;?>">
                     <div class="m-portlet__body">
                         <div class="col-12 row">
@@ -295,7 +295,7 @@ $this->load->view("layout/header");
         <div class="col-md-8">
             <div class="m-portlet m-portlet--tab">
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/main/field/store/new/sectionwise/excelupload" enctype="multipart/form-data">
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id;?>">
                     <div class="m-portlet__body row" style="padding: 10px 0 0;">
                         <div class="form-group m-form__group col-md-6">
@@ -320,7 +320,7 @@ $this->load->view("layout/header");
                 <!--<?=site_url();?>admin/question/insert-->
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="questionForm" action="<?=site_url();?>admin/formviaform/main/field/store/new/sectionwise" enctype="multipart/form-data" novalidate>
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <?php if(isset($fvf_main_field_id)) { ?>
                         <input type="hidden" name="id" value="<?=$fvf_main_field_id;?>">
@@ -1186,7 +1186,7 @@ $this->load->view("layout/header");
                             <div class="row col-md-12">
                                 <div class="col-md-12">
                                     <label class="form-label">Api URL<span id="alert">*</span></label>
-                                    <input class="form-control m-input" type="text" placeholder="" name="api_url[]" value="https://www.nrvdesignx.com/polistapi/polistapi.php" required="">
+                                    <input class="form-control m-input" type="text" placeholder="" name="api_url[]" value="" required="">
                                     <button type="button" class="btn btn-success mt-2 mb-3" onclick="return fetchApiData(this)">Fetch Data</button>
                                 </div>
                                 <div class="col-md-12 mt-2"> 

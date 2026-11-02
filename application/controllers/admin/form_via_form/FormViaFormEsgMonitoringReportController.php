@@ -30,6 +30,16 @@ class FormViaFormEsgMonitoringReportController extends CI_Controller {
 
     public function esgCustomReport(){
         
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"esg_monitoring_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
+
         $fromdate = date("Y-m-d", strtotime("-1 month"));
         $todate = date("Y-m-d");
         
@@ -170,6 +180,16 @@ class FormViaFormEsgMonitoringReportController extends CI_Controller {
 
     public function esgAggregateReport(){
         
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"esg_aggregate_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end    
+
         $year_list = $this->yearAry();
         
         $rpt_clms = $this->FormViaFormEsgMonitoringReportModel->getEsgAggregateReportColumns($this->module_id);
@@ -193,6 +213,10 @@ class FormViaFormEsgMonitoringReportController extends CI_Controller {
 
         $this->db->query("DELETE FROM form_via_form_main_audit_answers WHERE is_hide_question = 1 AND fvf_main_form_id = ".$form_id." AND deleted_at = '0000-00-00 00:00:00'");
 
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForDeleteCompany($form_id,'main_form_id');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
+
         redirect($_SERVER['HTTP_REFERER']);
     }
 
@@ -206,6 +230,11 @@ class FormViaFormEsgMonitoringReportController extends CI_Controller {
         $this->db->query("UPDATE form_via_form_main_audits SET is_hide_inserted = 0 WHERE is_hide_inserted = 1 AND fvf_main_form_id = '".$formData->fvf_main_form_id."' AND deleted_at = '0000-00-00 00:00:00'");
         $this->db->query("DELETE FROM form_via_form_main_audit_answers WHERE is_hide_question = 1 AND fvf_main_form_id = '".$formData->fvf_main_form_id."' AND deleted_at = '0000-00-00 00:00:00'");
         $this->session->set_flashdata('success', 'All data fresh synced.');
+
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForDeleteCompany($formData->fvf_main_form_id,'main_form_id');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
+        
         redirect($_SERVER['HTTP_REFERER']);
     }
     public function esgSyncMonthly(){

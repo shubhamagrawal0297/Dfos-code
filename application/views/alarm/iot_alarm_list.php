@@ -15,119 +15,107 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 	.action_btn:hover{
 		text-decoration: none;
 	}
+	#sample_1 tbody td {
+        max-width: 500px;
+        min-width: 150px;
+        white-space: normal;
+    }
+	.dt-buttons{
+        right: 0 !important;
+   	}
 </style>
 <div class="m-content">
-			
-
-	<div class="m-portlet m-portlet--mobile">
-	
+	<div class="m-portlet m-portlet--mobile mb-0">
 		<div class="m-portlet__head">
 		  <div class="m-portlet__head-caption">
 			  <div class="m-portlet__head-title" style="width:100%;">
-			  	<div class="row">
-			  		<div class="col-md-6">
-			  			&nbsp;&nbsp;
-					  <span class="m-portlet__head-icon m--hide">
-						  <i class="la la-gear"></i>
-					  </span>
-					  <h3 class="m-portlet__head-text" >
-						  IOT Alarms <?=(!empty($resourceData) ? '/ '.$resourceData->location_name : '');?>
-					  </h3>
-					</div>
-					<div class="col-md-6 mt-3 text-right">
-						<!-- <div class="datefilter row mb-3">
-							<div class="col-md-3"></div>
-							<div class="col-md-6">
-								<input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="" />
-								<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value=""  />
-								<div id="datepicker_todate" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
-								    <i class="fa fa-calendar"></i>&nbsp;
-								    <span></span> <i class="fa fa-caret-down"></i>
-								</div>
-							</div>
-							<div class="col-md-2">
-								<button class="btn default applydatefilter">Apply</button>
-							</div>
-						</div> -->
-					</div>
+					<span class="m-portlet__head-icon m--hide">
+						<i class="la la-gear"></i>
+					</span>
+					<h3 class="m-portlet__head-text" >
+						IOT Alarms <?=(!empty($resourceData) ? '/ '.$resourceData->location_name : '');?>
+					</h3>
 				</div>
-				 
-			  </div>
-		  </div>
-		</div>
-	
-		<div class="m-portlet__body">
-			<div class="form-group">
-                <span class="btn btn-blueButton resetFilter">Reset</span>
-            </div>
-			<div id="divFilter">
-				<table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
-					<thead>
-						<tr>
-							<th width="10%">Controls</th>
-							<th>Alarm Name</th>
-							<th>Today's Alarm Count</th>
-							<th>Trigger Count</th>
-							<th>Parameter</th>
-							<th>Parameter Type</th>
-							<?php if(empty($resourceData)) : ?>
-								<th width="15%"><?=$dylabels->resource_label;?></th>
-							<?php endif; ?>
-							<th width="20%">Users</th>
-							<th>Approver</th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php
-							if($alarm_list){
-								foreach ($alarm_list as $key => $value) {	
-								$todayCountData = $this->db->query("SELECT count(alarm_id) as todayCount FROM `ank_trigger_push_notification` where alarm_id = $value->alarm_id and date_format(created_at, '%Y-%m-%d') = '".date('Y-m-d')."' ")->row();
-
-								$countData = $this->db->query("SELECT count(alarm_id) as alarmCount FROM `ank_trigger_push_notification` where alarm_id = $value->alarm_id")->row();
-								
-						?>
-						<tr style="background-color: <?=$value->alarm_closure == true ? 'red;' : '';?>;color: <?=$value->alarm_closure == true ? '#FFFFFF;' : '#575962;';?>">
-							<td><a class="btn action_btn" href="<?php echo site_url("admin/alarmMail/details/".$value->alarm_id.""); ?>"><i class="fa fa-eye" style="color:#000" title="View"></i></a></td>
-							<td><?=$value->alarm_name;?></td>
-							<td><?=$todayCountData->todayCount;?></td>
-							<td><?=$countData->alarmCount;?></td>
-							<td><?=$value->tag_type;?></td>
-							<td><?=strtoupper($value->parameter_name);?></td>
-							<?php if(empty($resourceData)) : ?>
-							<td><?=$value->location_name;?></td>
-							<?php endif; ?>
-							<td><?=$value->user_name;?></td>
-							<td><?=$value->approve_user;?></td>
-						</tr>
-						<?php
-								}
-							}
-						?>
-					</tbody>
-				</table>
 			</div>
-			<div class="form-group text-left">
-				<span class="btn btn-blueButton resetFilter">Reset</span>&nbsp;
-				<a href="javascript:void(0)" class="btn btn-success btn_filter">Load More</a>
-			</div>  
 		</div>
-		
+	</div>
+	<div class="m-portlet__body pt-0 hidden">
+		<div id="divFilter">
+			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
+				<thead>
+					<tr>
+						<th width="10%">Controls</th>
+						<th>Alarm Name</th>
+						<th>Today's Alarm Count</th>
+						<th>Trigger Count</th>
+						<th>Parameter</th>
+						<th>Parameter Type</th>
+						<?php if(empty($resourceData)) : ?>
+							<th width="15%"><?=$dylabels->resource_label;?></th>
+						<?php endif; ?>
+						<th width="20%">Users</th>
+						<th>Approver</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php
+						if($alarm_list){
+							foreach ($alarm_list as $key => $value) {	
+							$todayCountData = $this->db->query("SELECT count(alarm_id) as todayCount FROM `ank_trigger_push_notification` where alarm_id = $value->alarm_id and date_format(created_at, '%Y-%m-%d') = '".date('Y-m-d')."' ")->row();
+
+							$countData = $this->db->query("SELECT count(alarm_id) as alarmCount FROM `ank_trigger_push_notification` where alarm_id = $value->alarm_id")->row();
+							
+					?>
+					<tr style="background-color: <?=$value->alarm_closure == true ? 'red;' : '';?>;color: <?=$value->alarm_closure == true ? '#FFFFFF;' : '#575962;';?>">
+						<td><a class="btn action_btn" href="<?php echo site_url("admin/alarmMail/details/".$value->alarm_id.""); ?>"><i class="fa fa-eye" style="color:#000" title="View"></i></a></td>
+						<td><?=$value->alarm_name;?></td>
+						<td><?=$todayCountData->todayCount;?></td>
+						<td><?=$countData->alarmCount;?></td>
+						<td><?=$value->tag_type;?></td>
+						<td><?=strtoupper($value->parameter_name);?></td>
+						<?php if(empty($resourceData)) : ?>
+						<td><?=$value->location_name;?></td>
+						<?php endif; ?>
+						<td><?=$value->user_name;?></td>
+						<td><?=$value->approve_user;?></td>
+					</tr>
+					<?php
+							}
+						}
+					?>
+				</tbody>
+			</table>
+		</div>
+		<!-- <div class="form-group text-left"> -->
+			<!-- <span class="btn btn-blueButton resetFilter">Reset</span>&nbsp; -->
+			<!-- <a href="javascript:void(0)" class="btn btn-success btn_filter">Load More</a> -->
+		<!-- </div>   -->
 	</div>
 </div>
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 
 <script type="text/javascript">
     $('#sample_1').dataTable({
-        dom: 'Bfrtip',
+        dom: 'fBrtlip',
         order: [],
+        scrollX: true,
         buttons: [
-            {extend: 'excel', text: 'Export to Excel'}	//'excel'
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel'
+            },
         ],
-        "drawCallback": function( settings ) {
-	        $(".checksheet_status_change").bootstrapSwitch();
-	    },
+        "language": {
+            "search": "",  // removes the "Search:" label
+            "searchPlaceholder": "Search", // keeps only placeholder
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
         aoColumnDefs: [
             {
                 bSortable: false,

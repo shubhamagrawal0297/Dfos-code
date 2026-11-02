@@ -2,7 +2,7 @@
 <div class="modal-body">
 	<style type="text/css">
 		#sample_2 > thead{
-			background: rgb(17,28,49) !important;
+			background: rgb(30,62,158) !important;
 	    	color: white;
 		}
 	</style>
@@ -128,7 +128,7 @@
 			</button>
 		<?php endif;?>
     <?php // endif;?>
-    <!-- <a href="https://dfos.azurewebsites.net/getApi/getApi_new.php" target="_blank">
+    <!-- <a href="https://<?=HERO_URL?>/getApi/getApi_new.php" target="_blank">
 	<button type="button" class="btn btn-warning">
         Send SAP    
     </button>

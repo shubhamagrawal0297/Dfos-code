@@ -1,8 +1,11 @@
 <?php $this->load->view("layout/header"); ?>
 <div class="m-content">
-    <a href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>" class="btn btn-secondary mb-2 ml-0">Back</a>
-    <div class="m-portlet m-portlet--mobile">
-        <div class="m-portlet__head">
+    <?php $this->load->view('module/module_new/module_header'); ?>
+    <?php $this->load->view('module/module_new/module_sub_header'); ?>
+    <br>
+    <a href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>" class="btn btn-white mb-2 ml-0">Back</a>
+    <div class="m-portlet m-portlet--mobile mt-20 rounded-12">
+        <div class="m-portlet__head bg-white">
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text">
@@ -16,7 +19,7 @@
             <div id="questionListFilter">
                 <form method="post" action="<?= site_url('admin/weld_insight/WeldInsightController/addGraphData'); ?>">
 
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
                     <div class="table-responsive">
@@ -36,14 +39,21 @@
                                     <?php foreach ($edit_list as $key => $row) : ?>
                                         <tr>
                                             <td>
-                                                <i style="float: left;cursor: pointer;margin-top:10px;" class="fa fa-close ml-3 remove_kpi" data-id="<?= $row->id ?>" data-rel="checkboxOptionTable"></i>&nbsp;&nbsp;
+                                                <img src="<?= site_url(); ?>assets/image_used/module_control/trash.png" class="remove_kpi" data-id="<?= $row->id ?>" data-rel="checkboxOptionTable" width="16px" style="margin-right: 4px;">
+
+                                                <!-- <i style="float: left;cursor: pointer;margin-top:10px;" class="fa fa-close ml-3 remove_kpi" data-id="<?= $row->id ?>" data-rel="checkboxOptionTable"></i>&nbsp;&nbsp; -->
                                                 <a href="javascript:void(0)" rel="<?= $row->id ?>" data-id="<?= $module_id ?>" class="btn btn-default btn_avtive" title="Add Resources"><i class="fa fa-pencil-square-o"></i></a>
                                             </td>
                                             <td id="status" style="text-align: center;">
                                                 <input type="hidden" name="id[]" value="<?= $row->id ?>">
-                                                <div class="form-group" style="display:inline-flex;">
-                                                    <input type="checkbox" name="status[<?= $key; ?>]" <?= (!empty($row->graph_status) && $row->graph_status == '1' ? 'checked' : ''); ?> style="margin-top: 12px;">
+                                                <div class="form-group m-checkbox-inline">
+                                                    <label class="m-checkbox m-checkbox--brand">
+                                                        <input type="checkbox" name="status[<?= $key; ?>]" <?= (!empty($row->graph_status) && $row->graph_status == '1' ? 'checked' : ''); ?>>
+                                                        <span></span>
+                                                    </label>
                                                 </div>
+
+
                                             </td>
                                             <td id="order">
                                                 <input type="text" class="form-control m-input" value="<?= (!empty($row->graph_title) ? $row->graph_title : ''); ?>" name="graph_title[]">
@@ -62,7 +72,9 @@
                                 <?php else : ?>
                                     <tr>
                                         <td>
-                                            <i style="float: left;cursor: pointer;margin-top:10px;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i>&nbsp;&nbsp;
+                                            <img src="<?= site_url(); ?>assets/image_used/module_control/trash.png" class="remove_kpi" data-id="" data-rel="checkboxOptionTable" width="16px" style="margin-right: 4px;">
+
+                                            <!-- <i style="float: left;cursor: pointer;margin-top:10px;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i>&nbsp;&nbsp; -->
                                             <!-- <a href="javascript:void(0)" class="btn btn-default btn_avtive" title="Add Resources"><i class="fa fa-pencil-square-o"></i></a> -->
                                         </td>
                                         <td id="status" style="text-align: center;">
@@ -88,14 +100,23 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="group-btn" style="text-align: right;margin-top: 15px;">
-                        <strong style="text-decoration: underline;cursor: pointer;" class="addNewKpiRow" data-rel="checkboxOptionTable">Add New Value</strong>
-                        <input class="btn btn-success m-btn" type="submit" name="submit" value="Submit">
-                    </div>
-                </form>
             </div>
             <!--end: Datatable -->
         </div>
+        <div class="m-portlet__foot m-portlet__foot--fit">
+            <div class="m-form__actions">
+                <div class="row">
+                    <div class="col-md-12 mt-3">
+
+                        <button type="button" class="btn btn-white addNewKpiRow" data-rel="checkboxOptionTable" style="border: 1px solid #6C7D91; border-radius: 6px;"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 4px;">Add New Value</button>
+
+                        <input class="btn btn-success m-btn" type="submit" name="submit" value="Submit">
+                    </div>
+                </div>
+            </div>
+        </div>
+        </form>
+
     </div>
 </div>
 <div class="modal fade" id="weld_insight_modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -126,6 +147,7 @@
 </div>
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<?php $this->load->view("layout/newDesignJsCss"); ?>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
 <script type="text/javascript">
     $('#sample_1').dataTable({

@@ -1,5 +1,64 @@
 <?php
 ob_start(); // Start output buffering// Rest of the CI index.php code
+
+//@kiran@14082026#env_variable_credentials
+$envFile = __DIR__ . '/.env';
+$envLines = (is_file($envFile) && is_readable($envFile))
+    ? file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)
+    : false;
+if (is_array($envLines)) {
+    foreach ($envLines as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#') {
+            continue;
+        }
+        if (strpos($line, '=') === false) {
+            continue;
+        }
+        list($name, $value) = explode('=', $line, 2);
+        $name = trim($name);
+        $value = trim($value);
+        if ($value !== '' && ($value[0] === '"' || $value[0] === "'")) {
+            $quote = $value[0];
+            if (substr($value, -1) === $quote) {
+                $value = substr($value, 1, -1);
+            }
+        }
+        putenv($name . '=' . $value);
+        $_ENV[$name] = $value;
+        $_SERVER[$name] = $value;
+    }
+}
+
+if (!function_exists('env')) {
+    function env($key, $default = '')
+    {
+        if (array_key_exists($key, $_ENV) && $_ENV[$key] !== '') {
+            return $_ENV[$key];
+        }
+        if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
+            return $_SERVER[$key];
+        }
+        $value = getenv($key);
+        return ($value !== false && $value !== '') ? $value : $default;
+    }
+}
+//end@kiran@14082026#env_variable_credentials
+//@bhavesh@23102026#curl_ssl_verify_peer
+if (!function_exists('dfos_curl_ssl_verify_peer')) {
+    function dfos_curl_ssl_verify_peer()
+    {
+        $value = env('CURL_SSL_VERIFYPEER', '');
+        if ($value === '') {
+            return true;
+        }
+        $value = strtolower(trim((string) $value));
+        return !in_array($value, ['0', 'false', 'off', 'no'], true);
+    }
+}
+//end@bhavesh@23102026#curl_ssl_verify_peer
+
+
 /**
  * CodeIgniter
  *
@@ -59,7 +118,7 @@ ob_start(); // Start output buffering// Rest of the CI index.php code
 	ini_set('max_execution_time', '0');
 
 	@ini_set('expose_php', 'off'); //@gunjan@03092024 #vaptreport - Server Version in Response Header 
-	header("X-Frame-Options: DENY"); //@gunjan@03092024 #vaptreport - Application is vulnerable to Clickjacking
+	//header("X-Frame-Options: DENY"); //@gunjan@03092024 #vaptreport - Application is vulnerable to Clickjacking //@kiran@15052025-Bug :- User not able to plan production from link provided in dashboard. Showing DFOS Refused to connect)
 	//header("Content-Security-Policy: style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; frame-ancestors 'none'; connect-src 'self'; font-src 'self'; media-src 'self'; form-action 'self'; base-uri 'self';"); //@gunjan@03092024 #vaptreport - Content Security Policy (CSP) Header is Missing
 	//header("Content-Security-Policy: img-src 'self' data: https:; frame-ancestors 'none'; media-src 'self'; form-action 'self'; base-uri 'self';"); //@gunjan@03092024 #vaptreport - Content Security Policy (CSP) Header is Missing //object-src 'none'; is removed by @mitesh@21112024 as its creating issue in <embed> pdf view //@kiran@23122024 - commented this line due to export issue in embeded bold-report
 
@@ -79,7 +138,7 @@ ob_start(); // Start output buffering// Rest of the CI index.php code
 switch (ENVIRONMENT)
 {
 	case 'development':
-		error_reporting(-1);
+		error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 		ini_set('display_errors', 1);
 	break;
 

@@ -65,6 +65,13 @@ class DynamicLabelControllerApi extends REST_Controller {
             $data = [];
 
             foreach($list as $row){
+
+                //@kiran@09092025#ncassigntab_itc
+                if($row->label_slug == 'tab_nc_assign' && $row->is_column_display == 0){
+                    continue;
+                }
+                //@end@kiran
+
                 $data[$row->label_slug] = $row->label_name;
             }
 

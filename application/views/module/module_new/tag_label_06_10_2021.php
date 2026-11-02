@@ -139,7 +139,7 @@ $selected_val = '';
         opacity: 1;
     }
     #sample_new_1 > thead{
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
         border: 0;
@@ -202,7 +202,7 @@ $selected_val = '';
     /*new style*/
     #samplenew_1 > thead {
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }
@@ -257,6 +257,7 @@ $selected_val = '';
             <?php $this->load->view("layout/flash_messages"); ?>
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addKPILabel');?>" >
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" id="module_id" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" id="resource_id" name="resource_id" value="<?=$resource_id;?>">
                 <div class="table-responsive" id="divFilterTable" style="overflow-y: hidden;">
@@ -610,6 +611,7 @@ $selected_val = '';
             </div>
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/tagLabelUpdate');?>" >
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" id="module_id" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" id="resource_id" name="resource_id" value="<?=$resource_id;?>">
                 <div class="table-responsive" id="divFilterTable" style="overflow-y: hidden;">
@@ -812,6 +814,7 @@ $selected_val = '';
             </div>
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/graphLabelAdd');?>" >
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
                 <div class="table-responsive" id="divFilterGraph" style="overflow-y: hidden;">
@@ -919,6 +922,7 @@ $selected_val = '';
             <?php //$this->load->view("layout/flash_messages"); ?>
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/dynamicTagGraphAdd');?>" >
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
                 <div class="table-responsive">
@@ -1087,6 +1091,7 @@ $selected_val = '';
             <?php //$this->load->view("layout/flash_messages"); ?>
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addAnkTagLabel');?>" >
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
                 <div class="table-responsive">
@@ -1293,6 +1298,7 @@ $selected_val = '';
             <?php //$this->load->view("layout/flash_messages"); ?>
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addLimitGraph');?>" >
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
                 <!-- <div class="table-responsive"> -->
@@ -1358,6 +1364,7 @@ $selected_val = '';
             <?php //$this->load->view("layout/flash_messages"); ?>
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addBooleanTag');?>" >
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="module_id" value="<?=$module_id;?>">
                 <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
                 <div class="table-responsive">

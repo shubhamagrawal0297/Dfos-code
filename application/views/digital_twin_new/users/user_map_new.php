@@ -8,8 +8,12 @@
 	.modal-dialog{
 		max-width: 700px;
 	}
+	.select2-search__field {
+		width: 100% !important;
+	}
 </style>
 <div id="validationMessageContainer" class="col-md-12"></div>
+<?php /*
 <form action="<?=site_url();?>admin/user/mapuser/store" id="submit_map" method="post" novalidate>
 	
 	<input type="hidden" name="csrf_token" id="csrf_token_id" value="<?=$this->security->get_csrf_hash();?>" />
@@ -160,6 +164,187 @@
 		</div>
 	</div>
 </form>
+*/?>
+
+<form method="post" action="<?=site_url();?>admin/user/mapuser/store" id="submit_map" novalidate>
+	<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+	<input type="hidden" name="user_id" value="<?=$user_data->user_id;?>">
+
+    <div class="m-portlet__body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label class="form-label">
+                        User Name 
+                    </label>
+                    <!-- add onkeypress #vipin@10Apr2023 -->
+                    <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" title="First Name" disabled>
+                </div>
+            </div>
+			<div class="col-md-4">
+                <div class="form-group">
+                    <label class="form-label">User Role <span id="alert">*</span></label>
+                    <select class="form-control m-select2" id="user_role_id" name="user_role" style="width:100%;" <?= ($user_role == 5) ? 'disabled' : '' ?>> <!-- @maulik@03102024 - disabled user role selection for normal admin -->>
+						<option value="3" <?=$user_data->user_role == "3" ? 'selected' : '';?>>User</option>
+						<option value="5" <?=$user_data->user_role == "5" ? 'selected' : '';?>>Normal Admin</option>
+						<!-- @maulik@09102024 - ## add machine managar role to be visible in IT admin also -->
+						<option value="8" <?=$user_data->user_role == "8" ? 'selected' : '';?>>Machine Manager</option>
+						<?php if($user_role == 2):?>
+							<option value="7" <?=$user_data->user_role == "7" ? 'selected' : '';?>>IT Admin</option>
+						<?php endif;?>
+					</select>
+					<!-- @maulik@29102024 - ## add default role when role slection is disabled for normal admin -->
+					<?php if($user_role == 5):?>
+						<input type="hidden" id="hidden_user_role" name="user_role" value="<?= $user_data->user_role?>">
+					<?php endif;?>	
+					<!-- end -->
+                </div>
+                <!-- End add onkeypress #vipin@10Apr2023 -->
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label class="form-label">User Type <span id="alert">*</span></label>
+                    <select class="form-control m-select2" id="user_type_id" name="user_type" style="width:100%;">
+						<option value="Normal" <?=$user_data->user_type == "Normal" ? 'selected' : '';?>>Normal</option>
+						<option value="Approver" <?=$user_data->user_type == "Approver" ? 'selected' : '';?>>Approver</option>
+					</select>
+                </div>
+            </div>
+			<!-- <div class="col-md-4">
+                <div class="form-group">
+                    <label class="form-label">Mobile Number </label> 
+                    <input id="mobile_number" type="number" class="form-control m-input" name="mobile_number" value="<?=!empty($user_data->mobile_number) ? $user_data->mobile_number : '';?>" placeholder="Mobile Number" style="width:100%;" oninput="validateMobileNumber()">
+					<small><span>(<strong>Note : </strong>Please do not enter prefix country code.)</span></small>
+					<div id="mobileNumberError" class="error"></div>
+                </div>
+            </div> -->
+			<div class="col-md-4 mt-4" id="manpowerDiv">
+                <div class="form-group">
+					<div class="m-checkbox-inline">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="is_man_power_planning" value="1" name="is_man_power_planning" <?=!empty($user_data) && $user_data->is_man_power_planning == 1 ? "checked" : '';?> >Manpower Planning
+							<span></span>
+						</label>
+					</div>
+                </div>
+            </div>
+			<div class="col-md-4 userGroupDiv">
+                <div class="form-group">
+                    <label class="form-label">User group (User Persona Group) </label>
+                    <select class="form-control m-select2" placeholder="Modules" id="user_group" name="user_group" style="width:100%;">
+						<option value=""></option>
+						<option value="0">NA</option>
+						<?php foreach ($user_group as $key => $value) { 
+							$selected_group = isset($user_data->group_id) && ($user_data->group_id == $value->id) ? 'selected' : '';
+						?>
+						<option value="<?=$value->id;?>" <?= $selected_group ?>><?=$value->name;?></option>
+						<?php
+						}
+						?>
+					</select>
+                </div>
+            </div>
+			<div class="col-md-4 mt-4 aggrigrationmodule" style="display: <?=$user_data->user_role == "5" ? 'block' : 'none';?>;" >
+                <div class="form-group">
+					<div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input name="user_aggregator_status" type="checkbox" value="1" id="flexCheckDefault" <?=($user_data->user_aggregator_status == '1' ? 'checked' : '');?> >Enable Aggregate Dashboard
+							<span></span>
+						</label>
+					</div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 moduleAssignView">
+                <div class="form-group">
+                    <label class="form-label">User Modules Mapping</label>
+                    <select class="form-control m-select2" placeholder="Modules" id="user_modules" name="user_modules[]" style="width:100%;" multiple>
+						<?php 
+							$selected_modules = isset($user_data) && $user_data->user_modules ? explode(',', $user_data->user_modules) : array();
+							foreach ($module_list as $key => $value) { 
+						?>
+						<option value="<?=$value->module_id;?>" data-id="<?=$value->module_type;?>" <?=in_array($value->module_id, $selected_modules) ? "selected" : "";?>><?=$value->module_name;?></option>
+						<?php
+							}
+						?>
+					</select>
+					<div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="checkAllModules" name="checkAllModules">Select All
+							<span></span>
+						</label>
+					</div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="form-label">Resources</label>
+                    <select class="form-control m-select2" id="user_resources" name="user_resources[]" style="width:100%;" multiple>
+						<?php foreach ($resource_list as $key => $value) { 
+							$selected_resources = isset($user_data) && $user_data->user_resources ? explode(',',$user_data->user_resources) : array();
+						?>
+						<option value="<?=$value->resource_id;?>" <?=in_array($value->resource_id, $selected_resources) ? "selected" : "";?>><?=$value->resource_name;?></option>
+						<?php
+						}
+						?>
+					</select>
+					<div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="checkAll" name="checkAll">Select All
+							<span></span>
+						</label>
+					</div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 moduleAdminDiv">
+                <div class="form-group">
+                    <label class="form-label">Modules For Admin Purpose </label>
+                    <select class="form-control m-select2" placeholder="Modules" id="user_admin_modules" name="user_admin_modules[]" style="width:100%;" multiple>
+						<?php foreach ($module_list as $key => $value):
+							//if($value->module_type !='form_via_form')continue;//@kiran@23092024- line commented
+							$selected_admin_modules = isset($user_data) && $user_data->user_admin_modules ? explode(',',$user_data->user_admin_modules) : array();
+						?>
+							<option value="<?=$value->module_id;?>" data-id="<?=$value->module_type;?>" <?=in_array($value->module_id, $selected_admin_modules) ? "selected" : "";?>><?=$value->module_name;?></option>
+						<?php endforeach;?>
+					</select>
+					<!-- @kiran@07042025 - 380511 - Select All Option for Modules For Admin Purpose -->
+					<div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="checkAllAdminModules" name="checkAllAdminModules">Select All
+							<span></span>
+						</label>
+
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="moduleMarkNA" name="module_marked_na" value="1" <?=$user_data->user_admin_modules == '00000' ? 'checked' : '';?>>Marked as NA
+							<span></span>
+						</label>
+					</div>
+					<!-- end -->
+					<!-- @kiran@05052025 - Improvement - Add option to select NA in admin for module purpose -->
+					
+					<!-- end -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="m-portlet__foot m-portlet__foot--fit">
+        <div class="m-form__actions">
+            <div class="row">
+                <div class="col-12">
+                    <button type="Submit" class="btn btn-success">
+                        Submit
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
 
 <!-- // @maulik@01102024 - ##show selected as it is when unchecked select all checkbox -->
 <?php
@@ -187,13 +372,13 @@ $selected_resources = $user_data->user_resources; // PHP array
 	// // @maulik@29-08-2024 ##Userpersona
 	$('#user_group').select2({
 		placeholder:"Select Group",
-		dropdownParent: $('#map-usermodel'),
+		//dropdownParent: $('#map-usermodel'),
     });
 	// end@maulik
 
 	// @Nilesh@27012025##--show/hide manpower planning checkbox
 	$('#manpowerDiv').hide();
-	var userRole = "<?=!empty($user_data) && $user_data->user_role == 8 ? 'show' : 'hide';?>";
+	var userRole = "<?=!empty($user_data) && in_array($user_data->user_role, array(5, 7, 8)) ? 'show' : 'hide';?>";
 	if(userRole == 'show'){
 		$('#manpowerDiv').show();
 	}
@@ -242,6 +427,7 @@ $selected_resources = $user_data->user_resources; // PHP array
 		if(selected_role == 5 || selected_role == 7){
 			$('.moduleAdminDiv').show();
 			$('.userGroupDiv').show();
+			$('#manpowerDiv').show();
 		}
 
 		if(selected_role == 8){

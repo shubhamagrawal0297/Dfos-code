@@ -4,7 +4,7 @@ $this->load->view("layout/header");
 ?>
 <style type="text/css">
 	table.tblLog > thead, table.tblLog > thead > tr{
-		background: rgb(17,28,49) !important;
+		background: rgb(30,62,158) !important;
 	    color: white;
 	    vertical-align: middle;
 	    border: 0;
@@ -30,7 +30,7 @@ $this->load->view("layout/header");
                 <?php $this->load->view("layout/flash_messages"); ?>
 				<form class="m-login__form m-form" action="<?=site_url('admin/company/CompanyController/addJobsType');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 					
 					<input type="hidden" name="id" value="<?=(!empty($edit_data) && $edit_data->id != '' ? $edit_data->id : '');?>">
 					<div class="m-portlet__body">

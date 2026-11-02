@@ -1,0 +1,33 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Big sparkle -->
+  <path d="M128 20
+           C135 70 150 85 200 92
+           C150 99 135 114 128 164
+           C121 114 106 99 56 92
+           C106 85 121 70 128 20Z"
+        fill="#ffffff"/>
+
+  <!-- Top-right sparkle -->
+  <path d="M195 40
+           C198 58 208 68 226 71
+           C208 74 198 84 195 102
+           C192 84 182 74 164 71
+           C182 68 192 58 195 40Z"
+        fill="#ffffff"/>
+
+  <!-- Bottom-right sparkle -->
+  <path d="M190 150
+           C193 165 202 174 218 177
+           C202 180 193 189 190 205
+           C187 189 178 180 162 177
+           C178 174 187 165 190 150Z"
+        fill="#ffffff"/>
+
+  <!-- Small plus sparkle -->
+  <path d="M50 55
+           C52 65 60 67 70 69
+           C60 71 52 73 50 83
+           C48 73 40 71 30 69
+           C40 67 48 65 50 55Z"
+        fill="#ffffff"/>
+</svg>

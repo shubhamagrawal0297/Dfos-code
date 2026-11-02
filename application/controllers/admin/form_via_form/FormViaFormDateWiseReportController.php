@@ -44,6 +44,15 @@ class FormViaFormDateWiseReportController extends CI_Controller {
     }
 
     public function reportAuditList(){
+        // @Nilesh@05032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"daily_audit_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $data['audit_list'] = $this->FormViaFormDateWiseReportModel->getReportAuditList(array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"plant_id"=>$this->plant_id));
         $this->load->view('form_via_form/report/report_datewise_audit_list',$data);
     }

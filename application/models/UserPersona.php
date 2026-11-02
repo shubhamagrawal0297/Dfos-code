@@ -56,6 +56,8 @@ Class UserPersona extends CI_Model
         // Get user role from session
         $userRole = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 
+        
+
         // Deny access if the user is a Normal User (userRole == 3)
         if ($userRole == 3) {
             return false; // No access for normal users
@@ -66,8 +68,11 @@ Class UserPersona extends CI_Model
             return true; // Full access for company admin users
         }
 
+
         //@kiran@16092024 - Get group ID from users table for already logged in users
         $group_id_session = $this->session->userdata("is_user_logged_in")['group_id'];
+
+        
         if(!$group_id_session):
             $user_id_session = $this->session->userdata("is_user_logged_in")['USER_ID'];
             $userData = $this->db->query("SELECT group_id FROM users WHERE user_id = {$user_id_session} LIMIT 1");
@@ -130,6 +135,176 @@ Class UserPersona extends CI_Model
 
             return $returnData;
         }
+    }
+
+    // @mitesh@24082026#hideFromSidebar - Hide menu only when the group actually has this access row.
+    // getAccessLevelData() returns true for company admin / missing group_id; those must not hide items.
+    public function isSidebarItemHidden($screen_slug, $access_level_slug)
+    {
+        $loggedIn = $this->session->userdata("is_user_logged_in");
+        $access = $this->getAccessLevelData(array(
+            'group_id' => isset($loggedIn['group_id']) ? $loggedIn['group_id'] : null,
+            'screen_slug' => $screen_slug,
+            'access_level_slug' => $access_level_slug
+        ));
+        return is_object($access);
+    }
+
+    // @mitesh@24082026#hideFromSidebar - Block direct URL when the matching sidebar item is hidden for the group.
+    public function enforceHiddenSidebarDirectAccess()
+    {
+        if (is_cli()) {
+            return;
+        }
+        $loggedIn = $this->session->userdata("is_user_logged_in");
+        if (empty($loggedIn['USER_ID'])) {
+            return;
+        }
+        $screen = $this->getSidebarHideScreenForRequest();
+        if (!$screen) {
+            return;
+        }
+        $this->blockDirectAccessIfHidden($screen[0], $screen[1]);
+    }
+
+    public function blockDirectAccessIfHidden($screen_slug, $access_level_slug)
+    {
+        if (!$this->isSidebarItemHidden($screen_slug, $access_level_slug)) {
+            return;
+        }
+        redirect($this->getHiddenPageRedirectUrl(
+            $this->input->server('HTTP_REFERER'),
+            current_url()
+        ));
+    }
+
+    public function getSidebarHideScreenForRequest()
+    {
+        $fromUri = $this->getSidebarHideScreenForUri($this->uri->uri_string());
+        if ($fromUri) {
+            return $fromUri;
+        }
+        $class = $this->router->class;
+        $directory = $this->router->directory;
+        if ($class === 'SetupInfraNewController' || strpos($directory, 'settings/infra') !== false) {
+            return array('setup_infra', 'setup_infra_hide_from_sidebar');
+        }
+        if ($class === 'DigitalTwinNewUserController') {
+            return array('man_digital_twin', 'man_digital_twin_hide_from_sidebar');
+        }
+        return null;
+    }
+
+    public function getSidebarHideScreenForUri($uri)
+    {
+        $uri = trim($uri, '/');
+        $maps = array(
+            array('setup_infra', 'setup_infra_hide_from_sidebar', $this->setupInfraUriPrefixes()),
+            array('man_digital_twin', 'man_digital_twin_hide_from_sidebar', $this->digitalTwinManUriPrefixes()),
+            array('settings', 'settings_hide_from_sidebar', $this->settingsUriPrefixes()),
+        );
+        foreach ($maps as $map) {
+            if ($this->uriMatchesAnyPrefix($uri, $map[2])) {
+                return array($map[0], $map[1]);
+            }
+        }
+        return null;
+    }
+
+    public function getHiddenPageRedirectUrl($referer, $currentUrl)
+    {
+        $dashboard = site_url('admin/dashboard?clear=1');
+        $base = rtrim(site_url(), '/');
+        if (!$referer || strpos($referer, $base) !== 0) {
+            return $dashboard;
+        }
+        $refererUri = $this->pathFromAbsoluteUrl($referer);
+        $currentUri = $this->pathFromAbsoluteUrl($currentUrl);
+        if (!$refererUri || $refererUri === $currentUri) {
+            return $dashboard;
+        }
+        if ($this->getSidebarHideScreenForUri($refererUri)) {
+            return $dashboard;
+        }
+        return $referer;
+    }
+
+    private function setupInfraUriPrefixes()
+    {
+        return array(
+            'admin/infra',
+            'admin/settings/infra',
+            'admin/site/list',
+            'admin/site/insert',
+            'admin/site/delete',
+            'admin/plant/list',
+            'admin/plant/insert',
+            'admin/plant/delete',
+            'admin/department/list',
+            'admin/department/insert',
+            'admin/department/delete',
+            'admin/department/changeStatus',
+            'admin/department/csv',
+            'admin/line/insert',
+            'admin/line/delete',
+        );
+    }
+
+    private function digitalTwinManUriPrefixes()
+    {
+        return array(
+            'admin/digital-twin-new/users',
+            'admin/digital-twin-new/show-log',
+            'admin/digital-twin-new/subusers',
+            'admin/digital-twin-new/send-mail',
+        );
+    }
+
+    private function settingsUriPrefixes()
+    {
+        return array(
+            'admin/module/list/new',
+            'admin/module/list/controls',
+            'admin/module/edit',
+            'admin/reason/master',
+            'admin/iot_data_upload_list',
+            'admin/global/question/tag',
+            'admin/dynamiclabel',
+            'admin/dynamiclabelnew',
+            'admin/module/url',
+            'admin/bot-api',
+            'admin/data_api_builder',
+            'admin/bot_api_builder',
+            'admin/bot_external_api/bot_runs',
+            'admin/builder',
+            'admin/pqcs/vendor-material',
+            'admin/settings/manage-fvf-combined',
+            'admin/settings/manage_highlights',
+        );
+    }
+
+    private function uriMatchesAnyPrefix($uri, $prefixes)
+    {
+        foreach ($prefixes as $prefix) {
+            if ($uri === $prefix || strpos($uri, $prefix . '/') === 0 || strpos($uri, $prefix . '-') === 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function pathFromAbsoluteUrl($url)
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+        if (!$path) {
+            return '';
+        }
+        $basePath = parse_url(site_url(), PHP_URL_PATH);
+        $basePath = $basePath ? rtrim($basePath, '/') : '';
+        if ($basePath && strpos($path, $basePath) === 0) {
+            $path = substr($path, strlen($basePath));
+        }
+        return trim($path, '/');
     }
 }
 

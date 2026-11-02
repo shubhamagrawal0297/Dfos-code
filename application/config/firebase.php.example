@@ -1,0 +1,15 @@
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+/*
+| Firebase Cloud Messaging (FCM) credentials.
+|
+| Copy this file to firebase.php and set the values for your environment.
+| The service account JSON must be placed outside version control — see
+| application/config/keys/firebase-adminsdk.json.example.
+*/
+
+$config['firebase_project_id'] = 'your-firebase-project-id';
+$config['firebase_service_account_path'] = APPPATH . 'config/keys/firebase-adminsdk.json';
+$config['firebase_legacy_api_key'] = 'your-firebase-legacy-server-key';
+
+/* End of file firebase.php */

@@ -117,6 +117,13 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
                 // Update auditID in schedule intervals table
                 if ($newData['fvf_schedule_interval_id']) {
                     $this->Sitefunction->updateData("form_via_form_schedule_intervals", "id", $fvf_schedule_interval_id, ["audit_id" => $fvf_main_audit_id]);
+                    $scheduleIdData = $this->Sitefunction->getScheduleIdFromIntervalId($fvf_schedule_interval_id);
+                    if($scheduleIdData)
+                    {
+                        //@mitesh@16122025#ProcessQueueForFvfCombined
+                        $this->Sitefunction->addQueueForFvfScheduleCombined($scheduleIdData,'application/controllers/api/v4/formviaform/FormAuditSubmissionControllerApi_codenew.php > auditSubmit_post');
+                        //end@mitesh@16122025#ProcessQueueForFvfCombined
+                    }
                 }
             }
             else {
@@ -424,11 +431,14 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
         return $approvalType;
     }
     private function getPlatformType() {
-        $headers = $this->input->request_headers();
-        $platformType = 0; // 1 : Web , 2 : Android , 3 : Iphone
-        if (isset($headers['platform_type']) && $headers['platform_type']) {
-            $platformType = $headers['platform_type'];
-        }
+        //$headers = $this->input->request_headers();
+        //$platformType = 0; // 1 : Web , 2 : Android , 3 : Iphone
+        //$if (isset($headers['platform_type']) && $headers['platform_type']) {
+        //$platformType = $headers['platform_type'];
+        //$}
+        //$return $platformType;
+        // 1 : Web , 2 : Android , 3 : Iphone
+        $platformType = getHeaderDataByName("platform_type");//@kiran@29012026#headernamechangephpfpm
         return $platformType;
     }
     private function findScheduleForToday($input, &$fvf_schedule_id, &$fvf_schedule_interval_id) {
@@ -643,6 +653,10 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
                         $this->response($error, 500);
                     }
 
+                    //@mitesh@16122025#ProcessQueueForFvfCombined
+                    $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/api/v4/formviaform/FormAuditSubmissionControllerApi_codenew.php > processAnswerData');
+                    //end@mitesh@16122025#ProcessQueueForFvfCombined
+
                     // Handle relational questions (hide questions) for dropdown answers
                     if ($answerData->fvf_main_field_type == 'Dropdown' && $answerData->option_question_answer && $answerData->fvf_main_ans_id) {
                         $argDataHide = ["answerId" => $answerData->fvf_main_ans_id, "user_id" => $input['user_id'],"currentDateTime"=> $currentDateTime];
@@ -815,6 +829,18 @@ class FormAuditSubmissionControllerApi extends REST_Controller {
             "is_remark_checked" => 0 //@gunjan@13082024 - add is_remark_checked=0 while completing NC form task
         );
         $isSuccess = $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$nc_id,$update_nc);
+        
+        if($isSuccess)
+        {
+            $auditIdQueue = $this->Sitefunction->getAuditId($nc_id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v4/formviaform/FormAuditSubmissionControllerApi_codenew.php > checkNCclosureSubmission');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
+        }
+        
         if(!$isSuccess):
             $this->db->trans_rollback();
             $error = [

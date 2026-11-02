@@ -167,8 +167,7 @@ class CompanyController extends CI_Controller {
             $data['edit_data'] = $edit_data;
             $data['company_id'] = $company_id;
             $company_admindata = $this->CompanyModel->getCompanyAdminDetail($company_id);
-            $password_de = $this->Sitefunction->decrypt($company_admindata->password);
-            $company_admindata->password = $password_de;
+            //@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash and can't be decrypted; unused by views/company/job/job_list.php anyway
             $data['company_admindata'] = $company_admindata;
         }
         $data['company_list'] = $this->CompanyModel->getCompanyList("companies");
@@ -284,6 +283,10 @@ class CompanyController extends CI_Controller {
         
         if($company_name && $industry_id && $firstname && $email)
         {
+            if (mb_strlen($company_name) > 100) {
+                $this->session->set_flashdata('error', 'Company name cannot exceed 100 characters.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
 
             $id = $id !=null && $id !='' ? $id : null;
             $company_already = $this->Sitefunction->checkValueAlreadyExits("companies","company_name",$company_name,"company_id",$id);
@@ -325,7 +328,7 @@ class CompanyController extends CI_Controller {
 
             if($company_id)
             {
-                $password_en = $this->Sitefunction->encrypt($password);
+                $password_en = $this->Sitefunction->hashPassword($password);
 
                 $insert_admin = array(
                     "company_id"=>$company_id,
@@ -397,35 +400,43 @@ class CompanyController extends CI_Controller {
 
         // echo "<pre>";print_r($this->input->post());exit;   
         $company_name = trim($this->input->post('company_name'));
-        $company_postal_code = trim($this->input->post('company_postal_code'));
-        $company_address = trim($this->input->post('company_address'));
-        $industry_id = trim($this->input->post('industry_id'));
-        $company_logo = trim($this->input->post('company_logo'));
+        $company_postal_code = $this->input->post('company_postal_code')?trim($this->input->post('company_postal_code')):null;
+        $company_address = $this->input->post('company_address')?trim($this->input->post('company_address')):null;
+        $industry_id = $this->input->post('industry_id')?trim($this->input->post('industry_id')):null;
+        $company_logo = $this->input->post('company_logo')?trim($this->input->post('company_logo')):null;
 
-        $firstname = trim($this->input->post('firstname'));
-        $lastname = trim($this->input->post('lastname'));
-        $email = trim($this->input->post('email'));
-        $password = trim($this->input->post('password'));
-        $company_base_url = trim($this->input->post('company_base_url'));
+        $firstname = $this->input->post('firstname')?trim($this->input->post('firstname')):null;
+        $lastname = $this->input->post('lastname')?trim($this->input->post('lastname')):null;
+        $email = $this->input->post('email')?trim($this->input->post('email')):null;
+        $password = $this->input->post('password')?trim($this->input->post('password')):null;
+        $company_base_url = $this->input->post('company_base_url')?trim($this->input->post('company_base_url')):null;
 
-        $id = trim($this->input->post('company_id'));
-        $company_admin_id = trim($this->input->post('company_admin_id'));
+        $id = $this->input->post('company_id')?trim($this->input->post('company_id')):null;
+        $company_admin_id = $this->input->post('company_admin_id')?trim($this->input->post('company_admin_id')):null;
 
-        $register_admin = trim($this->input->post('register_admin'));
-        $dashboard_status = trim($this->input->post('super_dashboard_status'));
-        $valid_till = trim($this->input->post('valid_till'));
-        $production_planning_type = trim($this->input->post('production_planning_type'));
-        $emp_id_prefix = trim($this->input->post('emp_id_prefix'));
+        $register_admin = $this->input->post('register_admin')?trim($this->input->post('register_admin')):null;
+        $dashboard_status = $this->input->post('super_dashboard_status')?trim($this->input->post('super_dashboard_status')):null;
+        $valid_till = $this->input->post('valid_till')?trim($this->input->post('valid_till')):null;
+        $production_planning_type = $this->input->post('production_planning_type')?trim($this->input->post('production_planning_type')):null;
+        $emp_id_prefix = $this->input->post('emp_id_prefix')?trim($this->input->post('emp_id_prefix')):null;
 
         //@gunjan@11062024-Add theme color
-        $theme_color = trim($this->input->post('theme_color'));
+        $theme_color = $this->input->post('theme_color')?trim($this->input->post('theme_color')):null;
 
         //@kiran@23042025-Improvement - Welcome text color set option for either white or black
-        $font_color = trim($this->input->post('font_color'));
+        $font_color = $this->input->post('font_color')?trim($this->input->post('font_color')):null;
+
+        #@Nilesh@25112025#-employee salary status for company wise enable/disable option added
+        $employee_salary_status = $this->input->post('employee_salary_status')?trim($this->input->post('employee_salary_status')):null;
 
         // if(!$company_name || !$industry_id || !$firstname || !$email || !$company_base_url){
         if(!$company_name || !$industry_id || !$firstname || !$email){
             $this->session->set_flashdata('error', 'Please fill all field.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        if (mb_strlen($company_name) > 100) {
+            $this->session->set_flashdata('error', 'Company name cannot exceed 100 characters.');
             redirect($_SERVER['HTTP_REFERER']);
         }
 
@@ -447,6 +458,29 @@ class CompanyController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        $formatted_valid_till = '0000-00-00';
+        if (!empty($valid_till)) {
+            $clean_date_str = str_replace('/', '-', $valid_till);
+            $parsed_time = strtotime($clean_date_str);
+            if ($parsed_time !== false) {
+                $formatted_valid_till = date('Y-m-d', $parsed_time);
+            }
+            if ($formatted_valid_till !== '0000-00-00') {
+                $today = date('Y-m-d');
+                if ($formatted_valid_till < $today) {
+                    $existing_valid_till = null;
+                    if ($id) {
+                        $existing_company = $this->Sitefunction->getIdWiseData("companies", "company_id", $id);
+                        $existing_valid_till = $existing_company ? $existing_company->valid_till : null;
+                    }
+                    if (!$id || $formatted_valid_till !== $existing_valid_till) {
+                        $this->session->set_flashdata('error', 'Valid Till date cannot be a past date.');
+                        redirect($_SERVER['HTTP_REFERER']);
+                    }
+                }
+            }
+        }
+
         $insert_company = array(
             "company_name"=>$company_name,
             "company_postal_code"=>$company_postal_code,
@@ -455,12 +489,13 @@ class CompanyController extends CI_Controller {
             "company_status"=>$register_admin !=null && $register_admin !='' ? 0 : 1,
             "super_dashboard_status"=>$dashboard_status !=null && $dashboard_status == '1' ? '1' : '0',
             "company_base_url"=>$company_base_url !=null ? $company_base_url : "",
-            "valid_till" => !empty($valid_till) ? date('Y-m-d',strtotime($valid_till)) : '0000-00-00',
+            "valid_till" => $formatted_valid_till,
             "production_planning_type"=>$production_planning_type !=null ? $production_planning_type : "quantity",
             "emp_id_prefix"=>$emp_id_prefix ?? NULL,
             //@gunjan@11062024-Add theme color
             "theme_color"=>$theme_color ?? NULL,
-            "font_color" => $font_color ?? NULL //@kiran@23042025
+            "font_color" => $font_color ?? NULL, //@kiran@23042025
+            "employee_salary_status" => $employee_salary_status ?? 0
         ); //print_r($insert_company);die;
         if($_FILES['company_logo'] && $_FILES['company_logo']['tmp_name']){
             //vipin@21062023
@@ -480,6 +515,7 @@ class CompanyController extends CI_Controller {
         }else{
             $insert_company['created_at'] = CURRENT_DATETIME;
             $insert_company['company_logo'] = $insert_company['company_logo'] ? $insert_company['company_logo'] : $company_logo;
+            $insert_company['is_schedule_fun'] = 1; //@Nilesh@11092026: Added is_schedule_fun = 1 for new company
             $company_id = $this->Sitefunction->insertData("companies",$insert_company);
         }
 
@@ -488,18 +524,23 @@ class CompanyController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
         $insert_admin = array(
             "company_id"=>$company_id,
             "firstname"=>$firstname,
             "lastname"=>$lastname,
             "email"=>$email,
-            "password"=>$password_en,
             "user_role"=>2,
             "user_status"=>0,
+            "updated_at"=>CURRENT_DATETIME
         );
+        if ($password) {
+            $insert_admin["password"] = $this->Sitefunction->hashPassword($password);
+        } elseif (!$id) {
+            $this->session->set_flashdata('error', 'Please fill all field.');
+            redirect($_SERVER['HTTP_REFERER']);
+            return;
+        }
         if($id){
-            $insert_company['updated_at'] = CURRENT_DATETIME;
             $user_id = $this->Sitefunction->updateData("users","user_id",$company_admin_id,$insert_admin);
             $user_id = $company_admin_id;
 
@@ -507,7 +548,7 @@ class CompanyController extends CI_Controller {
             redirect("admin/company/list");
 
         }else{
-            $insert_company['created_at'] = CURRENT_DATETIME;
+            $insert_admin['created_at'] = CURRENT_DATETIME;
             $user_id = $this->Sitefunction->insertData("users",$insert_admin);
 
             $this->session->set_flashdata('success', 'Inserted Successfully.');
@@ -545,6 +586,17 @@ class CompanyController extends CI_Controller {
         $schedule_fun_status = $this->input->get("schedule_fun_status");  
         $data = array("updated_at"=>CURRENT_DATETIME,"is_schedule_fun"=>$schedule_fun_status);
         $this->Sitefunction->updateData("companies","company_id",$company_id,$data);
+        $this->session->set_flashdata('success', 'Company Updated.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    //@kiran@18082026#mobileOtpLogin - Enable/Disable mobile OTP login (1 = enable, default 0)
+    public function changeMobileOtpLoginStatus(){
+        $company_id = $this->input->get("company_id");
+        $otp_login_status = (int) $this->input->get("otp_login_status");
+        $otp_login_status = $otp_login_status === 1 ? 1 : 0;
+        $data = array("updated_at" => CURRENT_DATETIME, "is_mobile_otp_login" => $otp_login_status);
+        $this->Sitefunction->updateData("companies", "company_id", $company_id, $data);
         $this->session->set_flashdata('success', 'Company Updated.');
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -599,14 +651,15 @@ class CompanyController extends CI_Controller {
     public function cronUserUpdate(){
         $company_id = $this->input->post('company_id');
         $cron_users = $this->input->post('cron_users');
-        if($company_id && !empty($cron_users)){
-            $dataArray = array("cron_active_users" => implode(",", $cron_users));
+        if(!empty($company_id)){
+            $cron_active_users = (!empty($cron_users) && is_array($cron_users)) ? implode(",", array_filter($cron_users)) : "";
+            $dataArray = array("cron_active_users" => $cron_active_users);
             $this->Sitefunction->updateData("companies","company_id",$company_id,$dataArray);
             $this->session->set_flashdata('success', 'Updated Successfully.');
         }else{
             $this->session->set_flashdata('error', 'Something went wrong.');
         }
-        redirect($_SERVER['HTTP_REFERER'],'refresh');
+        redirect(!empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : 'admin/company', 'refresh');
     }
     public function companyUserList(){
         $this->data['company_list'] = $this->CompanyModel->getCompanyList("companies","deleted");
@@ -631,7 +684,7 @@ class CompanyController extends CI_Controller {
             //@kiran@25032025#ssoMultiEmail
             $company_mapping = "";
             if(in_array($member->user_role,[2,7])):
-                $company_mapping = '<button class="btn btn-success mapCompany" rel="'.$member->user_id.'" data-email="'.$member->email.'">Map company</button>';
+                $company_mapping = '<button class="btn btn-success mapCompany" rel="'.$member->user_id.'" data-email="'.$member->email.'"><i class="la la-sitemap" style="margin-right: 6px; font-size: 14px;"></i>Map company</button>';
             endif;
             $member->user_role_name = $this->Sitefunction->fetchDataSingleRow("user_role",["role_id"=>$member->user_role],"role_name")->role_name ?? "";
             //end
@@ -662,8 +715,8 @@ class CompanyController extends CI_Controller {
         $data['company_list'] = $this->CompanyModel->getCompanyList("companies","inActive");
         
         //@mitesh@29102024 - CSRF Token Added
-        $token = generate_csrf_token("custom_csrf_token_company_list");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_company_list");
+        //$data['csrf'] = $token;
 
         $this->load->view('company/company_list_inactive',$data);
     }
@@ -680,9 +733,11 @@ class CompanyController extends CI_Controller {
     }
     // delete company wise all data 
     public function deleteCompanyData(){
-
+        
+        return false; //@kiran@31082026#deleteCompanyData - Disable delete company data functionality
+        
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_company_list"); //@mitesh@29102024
+        //validateCsrf("custom_csrf_token_company_list"); //@mitesh@29102024
         
         $company_id = $this->Sitefunction->decrypt($this->input->post('company_id'));
         if($company_id){
@@ -1053,6 +1108,10 @@ class CompanyController extends CI_Controller {
                 // delete main audit answers data 20/10/2023 
                 $this->db->query("DELETE FROM form_via_form_main_audit_answers WHERE fvf_main_form_id IN(SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE company_id = ".$company_id.")"); 
 
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForDeleteCompany($company_id,'company_id');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+                
                 // delete iot_uploaded_data_table_test data 20/10/2023 
                 $this->db->query("DELETE FROM iot_uploaded_data_table_test WHERE tag_id IN(SELECT tag_id FROM ank_tags WHERE company_id = ".$company_id.")");
 
@@ -1320,6 +1379,11 @@ class CompanyController extends CI_Controller {
                 $this->SitefunctionIot->deleteData("tbl_mould_planning","company_id",$company_id); // model delete
                 $this->SitefunctionIot->deleteData("form_via_form_main_forms","company_id",$company_id); // Main form delete
                 $this->SitefunctionIot->deleteData("form_via_form_schedules","company_id",$company_id);//main form schedule delete
+
+                //@mitesh@22012026#ScheduleJobWorker
+                $this->Sitefunction->addQueueForDeleteSchedule($company_id,'company_id');
+                //end@mitesh@22012026#ScheduleJobWorkerined
+
                 $this->SitefunctionIot->deleteData("form_via_form_sub_forms","company_id",$company_id); //sub form delete
                 $this->db->query("SET FOREIGN_KEY_CHECKS = 0;");
                 $this->SitefunctionIot->deleteData("modules","company_id",$company_id); //Module delete
@@ -1347,6 +1411,8 @@ class CompanyController extends CI_Controller {
     */
     public function industryList()
     {
+        $this->output->set_header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        $this->output->set_header('Pragma: no-cache');
         $industry_id = $this->input->get("industry_id");
         if($industry_id){
             $edit_data = $this->Sitefunction->getIdWiseData("industries","industry_id",$industry_id);
@@ -1365,34 +1431,92 @@ class CompanyController extends CI_Controller {
     {
         $industry_names = $this->input->post('industry_name');
         $industry_id = $this->input->post('industry_id');
-        foreach ($industry_names as $industry_name) {
-            if(empty($industry_name)){
-                continue;
-            }
-            $is_exist = $this->db->get_where('industries',array('industry_name' => $industry_name))->row_array();
-            if(!empty($is_exist)){
-                continue;
-            }
-            $dataArray = array(
-                "industry_name" => $industry_name,
-                "updated_at" => CURRENT_DATETIME
-            );
-            if(!empty($industry_id)){
-                $this->db->update('industries',$dataArray,array('industry_id' => $industry_id));
-                $this->session->set_flashdata('success', 'Updated Successfully.');
-            }
-            else
-            {
-                $dataArray['user_id'] = $this->user_id;
-                $dataArray['created_at'] = CURRENT_DATETIME;
-                $this->db->insert('industries',$dataArray);
-                $this->session->set_flashdata('success', 'Added Successfully.');
+        $has_saved = false;
+        $duplicate_found = false;
+        $blank_found = false;
+
+        if (!empty($industry_names) && is_array($industry_names)) {
+            foreach ($industry_names as $industry_name) {
+                $trimmed_name = trim(preg_replace('/\s+/', ' ', (string)$industry_name));
+                if(empty($trimmed_name)){
+                    $blank_found = true;
+                    continue;
+                }
+
+                if ($this->industryNameAlreadyExists($trimmed_name, $industry_id)) {
+                    $duplicate_found = true;
+                    continue;
+                }
+
+                $dataArray = array(
+                    "industry_name" => $trimmed_name,
+                    "updated_at" => CURRENT_DATETIME
+                );
+                if(!empty($industry_id)){
+                    //$this->db->update('industries',$dataArray,array('industry_id' => $industry_id));
+                    $this->Sitefunction->updateData('industries','industry_id',$industry_id,$dataArray);
+                    $this->session->set_flashdata('success', 'Updated Successfully.');
+                    $has_saved = true;
+                }
+                else
+                {
+                    $dataArray['user_id'] = $this->user_id;
+                    $dataArray['created_at'] = CURRENT_DATETIME;
+                    //$this->db->insert('industries',$dataArray);
+                    $this->Sitefunction->insertData('industries',$dataArray);
+                    $this->session->set_flashdata('success', 'Added Successfully.');
+                    $has_saved = true;
+                }
             }
         }
-        
-   
-        redirect("admin/industry/list",'refresh');
-        // redirect($_SERVER['HTTP_REFERER'],'refresh');
+
+        if (!$has_saved) {
+            $this->session->set_flashdata('error', $this->industrySaveErrorMessage($duplicate_found, $blank_found));
+        }
+
+        $this->redirectAfterIndustrySave($industry_id, $duplicate_found);
+    }
+
+    // @Nilesh@13102026 - case-insensitive match so Manufacturing and manufacturing are the same industry
+    private function industryNameAlreadyExists($industryName, $excludeIndustryId)
+    {
+        $normalized = strtolower(trim(preg_replace('/\s+/', ' ', (string) $industryName)));
+        if ($normalized === '') {
+            return false;
+        }
+
+        $this->db->from('industries');
+        $this->db->where(
+            "LOWER(TRIM(REGEXP_REPLACE(industry_name, '[[:space:]]+', ' '))) = " . $this->db->escape($normalized),
+            null,
+            false
+        );
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        if (!empty($excludeIndustryId)) {
+            $this->db->where('industry_id !=', $excludeIndustryId);
+        }
+        $existing = $this->db->get()->row_array();
+        return !empty($existing);
+    }
+
+    private function industrySaveErrorMessage($duplicateFound, $blankFound)
+    {
+        if ($duplicateFound) {
+            return 'This industry name already exists.';
+        }
+        if ($blankFound) {
+            return 'Industry name cannot be blank or whitespace only.';
+        }
+        return 'Please enter a valid industry name.';
+    }
+
+    private function redirectAfterIndustrySave($industryId, $duplicateFound)
+    {
+        if (!empty($industryId) && $duplicateFound) {
+            redirect("admin/industry/list?industry_id=" . $industryId);
+            return;
+        }
+        redirect("admin/industry/list");
     }
 
     /*  delete  of industry
@@ -1446,14 +1570,15 @@ class CompanyController extends CI_Controller {
 
     // @maulik@04122024 - ## add new company
     public function addCompany(){
+        $data = array();
         $company_id = $this->input->get("company_id");
         if($company_id){
             $edit_data = $this->Sitefunction->getIdWiseData("companies","company_id",$company_id);
             $data['edit_data'] = $edit_data;
             $data['company_id'] = $company_id;
             $company_admindata = $this->CompanyModel->getCompanyAdminDetail($company_id);
-            $password_de = $this->Sitefunction->decrypt($company_admindata->password);
-            $company_admindata->password = $password_de;
+            //@kiran@22082026#passwordHashMigration - password is now a one-way bcrypt hash; never expose it to the view, admin must re-enter a password on every edit
+            $company_admindata->password = '';
             $data['company_admindata'] = $company_admindata;
              // echo "<pre>";print_r($data['edit_data']);exit();
         }
@@ -1528,6 +1653,10 @@ class CompanyController extends CI_Controller {
             $insert_data['last_logged_in'] = NULL;
             $insert_data['web_session_module_id'] = NULL;
             $insert_data['group_id'] = NULL;
+            // @Nilesh@13102026 - new mapped user row should not keep a zero created_at
+            $insert_data['created_at'] = $this->mappedUserCreatedAt(
+                isset($insert_data['created_at']) ? $insert_data['created_at'] : ''
+            );
             // Insert new mapping
             $this->Sitefunction->insertData("users", $insert_data);
         }
@@ -1536,6 +1665,262 @@ class CompanyController extends CI_Controller {
         redirect($_SERVER['HTTP_REFERER']);
     }
     // end@kiran
+
+    public function changeInsightStatus(){
+        $company_id = $this->input->get("company_id");
+        $insight_status = $this->input->get("insight_status");  
+        $data = array("updated_at"=>CURRENT_DATETIME,"dashboard_insight_status"=>$insight_status);
+        $this->Sitefunction->updateData("companies","company_id",$company_id,$data);
+        $this->session->set_flashdata('success', 'Company Updated.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    // @Nilesh@10092026## - user acknowledgement list
+    public function userAcknowledgementList(){
+        $acknowledgement_id = (int) $this->input->get("acknowledgement_id");
+        $data = array();
+        if ($acknowledgement_id > 0) {
+            $edit_data = $this->getLaunchableAcknowledgement($acknowledgement_id);
+            if ($edit_data === null) {
+                $this->session->set_flashdata('error', 'Only a draft consent can be edited.');
+                redirect("admin/user/acknowledgement/list", 'refresh');
+                return;
+            }
+            $data['edit_data'] = $edit_data;
+            $data['acknowledgement_id'] = $acknowledgement_id;
+        }
+        $data['user_acknowledgement_list'] = $this->Sitefunction->fetchData(
+            "user_acknowledgement",
+            array("deleted_at" => "0000-00-00 00:00:00"),
+            null,
+            "id",
+            "DESC"
+        );
+        $data['ack_field_limits'] = $this->getUserAcknowledgementFieldLimits();
+        $this->load->view('company/user_acknowledgement_list', $data);
+    }
+
+    public function userAcknowledgementAdd(){
+        $acknowledgement_id = $this->input->post('acknowledgement_id');
+        if (!empty($acknowledgement_id) && $this->getLaunchableAcknowledgement((int) $acknowledgement_id) === null) {
+            $this->session->set_flashdata('error', 'Only a draft consent can be updated.');
+            redirect("admin/user/acknowledgement/list", 'refresh');
+            return;
+        }
+
+        $fields = $this->getTrimmedUserAcknowledgementFields();
+        $validationError = $this->getUserAcknowledgementFieldError($fields);
+        if ($validationError !== '') {
+            $this->session->set_flashdata('error', $validationError);
+            redirect("admin/user/acknowledgement/list", 'refresh');
+            return;
+        }
+
+        $payload = $this->buildUserAcknowledgementPayload($fields);
+
+        if (!empty($acknowledgement_id)) {
+            $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, $payload);
+            $this->session->set_flashdata('success', 'Consent Updated Successfully.');
+        } else {
+            $payload['created_at'] = CURRENT_DATETIME;
+            $payload['deleted_at'] = '0000-00-00 00:00:00';
+            $payload['acknowlegment_status'] = 0;
+            $this->Sitefunction->insertData("user_acknowledgement", $payload);
+            $this->session->set_flashdata('success', 'Consent Added Successfully.');
+        }
+        redirect("admin/user/acknowledgement/list", 'refresh');
+    }
+
+    public function userAcknowledgementChangeStatus(){
+        $acknowledgement_id = (int) $this->input->post('acknowledgement_id');
+        $status = (int) $this->input->post('acknowlegment_status');
+        if ($status !== 0) {
+            $status = 1;
+        }
+
+        if ($acknowledgement_id < 1) {
+            echo json_encode(array('status' => false));
+            return;
+        }
+
+        $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, array(
+            "acknowlegment_status" => $status,
+            "updated_at" => CURRENT_DATETIME,
+        ));
+        echo json_encode(array('status' => true, 'new_value' => $status));
+    }
+
+    public function userAcknowledgementLaunch(){
+        $acknowledgement_id = (int) $this->input->post('acknowledgement_id');
+        $row = $this->getLaunchableAcknowledgement($acknowledgement_id);
+        if ($row === null) {
+            echo json_encode(array('status' => false, 'message' => 'Only a draft consent can be launched.'));
+            return;
+        }
+
+        $validationError = $this->getUserAcknowledgementFieldError(
+            $this->getUserAcknowledgementFieldsFromRow($row)
+        );
+        if ($validationError !== '') {
+            echo json_encode(array(
+                'status' => false,
+                'message' => 'Cannot launch this consent. ' . $validationError
+            ));
+            return;
+        }
+
+        $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, array(
+            "acknowlegment_status" => 1,
+            "updated_at" => CURRENT_DATETIME,
+        ));
+        $this->archiveOtherAcknowledgements($acknowledgement_id);
+        echo json_encode(array('status' => true));
+    }
+
+    private function getLaunchableAcknowledgement($acknowledgement_id){
+        if ($acknowledgement_id < 1) {
+            return null;
+        }
+        $row = $this->Sitefunction->getIdWiseData("user_acknowledgement", "id", $acknowledgement_id);
+        if (empty($row) || (string) $row->deleted_at !== '0000-00-00 00:00:00') {
+            return null;
+        }
+        if ((int) $row->acknowlegment_status !== 0) {
+            return null;
+        }
+        return $row;
+    }
+
+    private function archiveOtherAcknowledgements($acknowledgement_id){
+        $this->Sitefunction->update_data(
+            "user_acknowledgement",
+            array(
+                "id !=" => $acknowledgement_id,
+                "deleted_at" => "0000-00-00 00:00:00",
+                "acknowlegment_status" => 1,
+            ),
+            array(
+                "acknowlegment_status" => 2,
+                "updated_at" => CURRENT_DATETIME,
+            )
+        );
+    }
+
+    public function userAcknowledgementDelete(){
+        $acknowledgement_id = $this->input->get('acknowledgement_id');
+        if (!empty($acknowledgement_id)) {
+            $deleteUp = array(
+                "deleted_at" => CURRENT_DATETIME,
+                "updated_at" => CURRENT_DATETIME
+            );
+            $this->Sitefunction->updateData("user_acknowledgement", "id", $acknowledgement_id, $deleteUp);
+            $this->session->set_flashdata('success', 'Consent Deleted Successfully.');
+        }
+        redirect("admin/user/acknowledgement/list", 'refresh');
+    }
+
+    private function getTrimmedUserAcknowledgementFields(){
+        return array(
+            'title' => $this->getRawAcknowledgementPost('acknowlegment_title'),
+            'description' => $this->getRawAcknowledgementPost('acknowlegment_description'),
+            'checkbox_title' => $this->getRawAcknowledgementPost('acknowlegment_checkbox_title'),
+            'button_title' => $this->getRawAcknowledgementPost('acknowlegment_button_title'),
+        );
+    }
+
+    private function getRawAcknowledgementPost($fieldName){
+        return trim((string) $this->input->post($fieldName, FALSE));
+    }
+
+    private function getUserAcknowledgementFieldsFromRow($row){
+        return array(
+            'title' => trim((string) $row->acknowlegment_title),
+            'description' => trim((string) $row->acknowlegment_description),
+            'checkbox_title' => trim((string) $row->acknowlegment_checkbox_title),
+            'button_title' => trim((string) $row->acknowlegment_button_title),
+        );
+    }
+
+    private function getUserAcknowledgementFieldLimits(){
+        return array(
+            'title' => 100,
+            'description' => 1000,
+            'checkbox_title' => 150,
+            'button_title' => 50,
+        );
+    }
+
+    private function getAcknowledgementCharLength($value){
+        if (function_exists('mb_strlen')) {
+            return mb_strlen($value, 'UTF-8');
+        }
+        return strlen($value);
+    }
+
+    private function getUserAcknowledgementFieldError($fields){
+        $messages = array();
+        if ($fields['title'] === '') {
+            $messages[] = 'Acknowledgement title is required.';
+        }
+        if ($fields['description'] === '') {
+            $messages[] = 'Acknowledgement description is required.';
+        }
+        if ($fields['checkbox_title'] === '') {
+            $messages[] = 'Acknowledgement checkbox title is required.';
+        }
+        if ($fields['button_title'] === '') {
+            $messages[] = 'Acknowledgement button title is required.';
+        }
+
+        $limits = $this->getUserAcknowledgementFieldLimits();
+        $lengthLabels = array(
+            'title' => 'Acknowledgement title',
+            'description' => 'Acknowledgement description',
+            'checkbox_title' => 'Acknowledgement checkbox title',
+            'button_title' => 'Acknowledgement button title',
+        );
+        foreach ($limits as $fieldKey => $maxLength) {
+            if ($fields[$fieldKey] === '') {
+                continue;
+            }
+            if ($this->getAcknowledgementCharLength($fields[$fieldKey]) > $maxLength) {
+                $messages[] = $lengthLabels[$fieldKey] . ' cannot exceed ' . $maxLength . ' characters.';
+            }
+        }
+
+        if (empty($messages)) {
+            return '';
+        }
+        return implode(' ', $messages);
+    }
+
+    private function buildUserAcknowledgementPayload($fields){
+        return array(
+            "acknowlegment_title" => $fields['title'],
+            "acknowlegment_description" => $fields['description'],
+            "acknowlegment_checkbox_title" => $fields['checkbox_title'],
+            "acknowlegment_button_title" => $fields['button_title'],
+            "updated_at" => CURRENT_DATETIME,
+        );
+    }
+
+    // @Nilesh@13102026 - keep a real created_at when a company mapping inserts a user row
+    private function mappedUserCreatedAt($createdAt)
+    {
+        if (!is_string($createdAt)) {
+            return CURRENT_DATETIME;
+        }
+        $createdAt = trim($createdAt);
+        if ($createdAt === '' || strpos($createdAt, '0000-00-00') === 0) {
+            return CURRENT_DATETIME;
+        }
+        $date = DateTime::createFromFormat('Y-m-d H:i:s', $createdAt);
+        if (!$date instanceof DateTime || $date->format('Y-m-d H:i:s') !== $createdAt) {
+            return CURRENT_DATETIME;
+        }
+        return $createdAt;
+    }
+    // end@Nilesh@10092026## - user acknowledgement list
 
 }
 

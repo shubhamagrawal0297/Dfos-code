@@ -20,10 +20,10 @@ Class CommonConnectionModel extends CI_Model
         
     }
 
+    //@kiran@22082026#passwordHashMigration - password compared via password_verify() in PHP
     public function login_app($email, $password)
     {
         $res_login = $this->db
-                ->where('password', trim($password))
                 ->where("(email='".trim($email)."' OR unique_id='".trim($email)."' OR employee_id='".trim($email)."')")
                 ->where("deleted_at","0000-00-00 00:00:00")
                 ->where("user_status",0)
@@ -32,16 +32,17 @@ Class CommonConnectionModel extends CI_Model
 
         if ($res_login->num_rows() > 0)
         {
-            return $res_login->row();
+            $row = $res_login->row();
+            if ($this->Sitefunction->verifyPassword(trim($password), $row->password))
+            {
+                return $row;
+            }
         }
-        else
-        {
-            return false;
-        }
+        return false;
     }
-    
+
+    //@kiran@22082026#passwordHashMigration - password compared via password_verify() in PHP
     public function login_admin($email,$password){
-        $this->db->where('password', trim($password));
         $this->db->where("(email='".trim($email)."' OR unique_id='".trim($email)."' OR employee_id='".trim($email)."' OR mobile_number='".trim($email)."')");
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $this->db->where("user_status",0);
@@ -51,6 +52,9 @@ Class CommonConnectionModel extends CI_Model
             return false;
         }
         $dataLogin = $res->row();
+        if (!$this->Sitefunction->verifyPassword(trim($password), $dataLogin->password)) {
+            return false;
+        }
         return $dataLogin;//Without url check return data
         $this->db->where("company_id", $dataLogin->company_id);
         $company_data = $this->db->get($this->table_companies)->row();
@@ -92,8 +96,9 @@ Class CommonConnectionModel extends CI_Model
         //remove html js tags
         $data = array();
         $exclude_fields = array("flowdata","trigger_condition");
+        $csrf_fields = array('csrf_token', 'ci_csrf_token');
         foreach ($data1 as $key => $value):
-            if($key == "csrf_token"){
+            if (in_array($key, $csrf_fields, true)) {
                 continue;
             }
             if(!in_array($key, $exclude_fields)):
@@ -112,8 +117,9 @@ Class CommonConnectionModel extends CI_Model
         //remove html js tags
         $data = array();
         $exclude_fields = array("flowdata","trigger_condition");
+        $csrf_fields = array('csrf_token', 'ci_csrf_token');
         foreach ($data1 as $key => $value):
-            if($key == "csrf_token"){
+            if (in_array($key, $csrf_fields, true)) {
                 continue;
             }
             if(!in_array($key, $exclude_fields)):
@@ -161,21 +167,22 @@ Class CommonConnectionModel extends CI_Model
         }
     }
     
+    //@kiran@22082026#passwordHashMigration - password compared via password_verify() in PHP
     public function oldpasswordcheck($user_id,$password)
     {
         $res_login = $this->db
                 ->where('user_id', trim($user_id))
-                ->where('password', trim($password))
                 ->get($this->table_users);
 
         if ($res_login->num_rows() > 0)
         {
-            return $res_login->row();
+            $row = $res_login->row();
+            if ($this->Sitefunction->verifyPassword(trim($password), $row->password))
+            {
+                return $row;
+            }
         }
-        else
-        {
-            return false;
-        }
+        return false;
     }
     public function checkEmailRegistered($email) //Gmail Login
     {
@@ -329,7 +336,12 @@ Class CommonConnectionModel extends CI_Model
     public function checkValueAlreadyExits($table, $fieldname, $id,$fieldname2,$id2)
     {
         $tablename = 'table_'.$table;
-        $this->db->where($fieldname, $id);
+        if (($table === 'companies' || $table === 'table_companies') && $fieldname === 'company_name') {
+            $normalized_name = strtolower(trim(preg_replace('/\s+/', ' ', (string)$id)));
+            $this->db->where("LOWER(TRIM(REGEXP_REPLACE(company_name, '[[:space:]]+', ' '))) = " . $this->db->escape($normalized_name), NULL, FALSE);
+        } else {
+            $this->db->where($fieldname, $id);
+        }
         if($fieldname2 !=null && $id2 !=null){
             $this->db->where($fieldname2."!=", $id2);
         }

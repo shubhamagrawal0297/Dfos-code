@@ -16,14 +16,14 @@ class UserLoginController extends CI_Controller
     public function login()
     {
         $previousURL = '';
-        $isClear = (isset($_GET['clear']) && $_GET['clear'] == 1)?true:false;
-        
-        if(!$isClear)
-        {
+        $isClear = (isset($_GET['clear']) && $_GET['clear'] == 1) ? true : false;
+        if (!$isClear && isset($_SERVER['HTTP_REFERER'])) {
             $previousURL = $_SERVER['HTTP_REFERER'];
         }
+        // Fixed version - store explode result in variable first
+        $pathParts = explode("/", $previousURL);
+        $endpoint = end($pathParts);
 
-        $endpoint = end(explode("/", $previousURL));
         $excludedEndpoints = [
             'logout',
             'signup',
@@ -33,19 +33,48 @@ class UserLoginController extends CI_Controller
             'signin'
         ];
 
-        if ($previousURL && !in_array($endpoint, $excludedEndpoints)) {
+        //@kiran@19022026 - URLs that should NOT be stored
+        $excludedUrlPatterns = [
+            'query/view_file/ems',
+            'query/view_file/filter',
+            'query/view_file/iot',
+            'admin/mandatoryPasswordAlert',
+            'user/reset/mandatorypassword',
+            'user/reset/newpassword',
+            'user/resetpassword'
+        ];
+        $shouldExclude = false;
+        // Check endpoint exclusion
+        if (in_array($endpoint, $excludedEndpoints)) {
+            $shouldExclude = true;
+        }
+        // Check URL pattern exclusion
+        foreach ($excludedUrlPatterns as $pattern) {
+            if (strpos($previousURL, $pattern) !== false) {
+                $shouldExclude = true;
+                break;
+            }
+        }
+ 
+        if ($previousURL && !$shouldExclude) {
             $this->session->set_userdata('referrer_url', $previousURL);
         } else {
             $this->session->unset_userdata('referrer_url');
         }
 
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+            $grafanaReturn = $this->User->takeGrafanaAuthReturn();
+            if ($grafanaReturn !== '') {
+                redirect($grafanaReturn, 'refresh');
+                return;
+            }
             redirect("admin/dashboard", 'refresh');
             die();
         } else {
             //@kiran@23092024#usersessionlogout
-            if ($this->input->get('returnMsg')):
-                $this->session->set_flashdata('error', $this->input->get('returnMsg'));
+            $returnMsg = $this->input->get('returnMsg') ? strip_tags($this->input->get('returnMsg')) : '';
+            if ($returnMsg):
+                $this->session->set_flashdata('error', $returnMsg);
             endif;
             //end
             $this->load->view('login/login');
@@ -63,8 +92,7 @@ class UserLoginController extends CI_Controller
             die();
         }
 
-        $password_en = $this->Sitefunction->encrypt($password);
-        $res = $this->CommonConnectionModel->login_admin($email, $password_en);
+        $res = $this->CommonConnectionModel->login_admin($email, $password);
         // echo "<pre>";print_r($res);exit;
         if (!$res) {
             $usrres = $this->CommonConnectionModel->getIdWiseData("users", "email", $email);
@@ -264,29 +292,16 @@ class UserLoginController extends CI_Controller
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
         // echo "<pre>";print_r($api_response);exit;
-
+        
         //@gunjan@14102024 - MFA feature
         if ($api_response && $api_response->newstatus == "otp_success") {
             $otp_verification_url = site_url('user/verifyOtp');
 
-            $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-			$iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-
-			// Convert $otp_userData to JSON format
-			$dataToEncrypt = json_encode($api_response->Root);
-            //print_r($api_response->Root->email_encrypted);die;
-			// Encrypt the data
-			$encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-
-			// Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-			$encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-            
-            $api_response->Root->dataValue = $encryptedPayload;
-
+            //@kiran@25082026#mobileMfaOtp - Store the opaque otp_session_token and masked mobile
+            //for the dedicated MFA verification screen (api/v1/auth/otp/*).
             $this->session->set_flashdata('success', $api_response->message);
-            $this->session->set_userdata('otp_userData', $encryptedPayload);
-            $this->session->set_userdata('otp_userEmail', $api_response->Root->email_encrypted); // Store the user email in session
-            //$this->session->set_userdata('otp_userData', $api_response->Root); // Store the user email in session
+            $this->session->set_userdata('otp_session_token', $api_response->Root->dataValue);
+            $this->session->set_userdata('otp_masked_mobile', $api_response->Root->masked_mobile ?? '');
             redirect($otp_verification_url);
         }
         //@end
@@ -299,6 +314,13 @@ class UserLoginController extends CI_Controller
         }
 
         $login_data = $api_response->Root;
+
+        //@kiran@23052025
+        if(!$login_data){
+            $this->session->set_flashdata('error', 'Login data not found');
+            redirect('login');
+        }
+        //end
 
         // create/update a profile @mitesh@mixpanel
         $this->MixPanelModal->setupProfile($login_data);
@@ -322,18 +344,6 @@ class UserLoginController extends CI_Controller
             redirect("admin/user/outlook/OutlookLoginController/selectCompany");
         }
         //end
-
-        //@gunjan@29102024 - check 90 Days Password Update
-        if ($login_data->enable_password == 1) {
-            //@gunjan@26092024 - 90 days password Validation
-            $encrypt_user_id = $this->User->checkPasswordChange($login_data);
-            if ($encrypt_user_id) { //echo "hello";die;
-                $login_data->is_new_password = "1";
-                $login_data->is_new_password_Msg = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
-                redirect("user/reset/newpassword/" . $encrypt_user_id);
-            }
-        }
-
 
         $this->User->process_login($login_data);
     }
@@ -376,6 +386,7 @@ class UserLoginController extends CI_Controller
         $this->session->unset_userdata('is_user_logged_in');
         $this->session->unset_userdata('company_data');
         $this->session->unset_userdata('token');
+        clear_announcement_popup();
 
         //Delete-cookie
         $this->load->helper('cookie');
@@ -383,7 +394,8 @@ class UserLoginController extends CI_Controller
 
         //Delete all cookies and session @mitesh@05122024
         delete_cookie('get_ttm_previous_url_cookie');
-        $this->session->set_userdata('referrer_url', '');
+        $this->session->unset_userdata('referrer_url');
+        $this->session->unset_userdata('is_sociallogin');
 
         // Regenerate the session ID
         $this->session->sess_regenerate();
@@ -391,7 +403,7 @@ class UserLoginController extends CI_Controller
         redirect('login?clear=1');
     }
 
-    public function resetpassword()
+    public function resetpassword_10022026()
     {
         $link = $this->input->get("link");
         // @gunjan@26112024 - #vaptreport - Reset Password link can be used multiple times
@@ -410,7 +422,7 @@ class UserLoginController extends CI_Controller
         }
     }
 
-    public function resetpassword_action()
+    public function resetpassword_action_10022026()
     {
         $user_id = $this->input->post("user_id");
         $password = $this->input->post("password");
@@ -432,28 +444,28 @@ class UserLoginController extends CI_Controller
         if ($user_id && $password) {
             if($password == $confirmpassword)
             {
-                // @gunjan@10092024 - #vaptreport - update is_reset_password to 0 when forgot link is sent - Reset Password link can be used multiple times
-                if($resetPasswordStatus==0)
+                // @gunjan@10092024 - #vaptreport - is_reset_password=1 means reset link is active
+                if($resetPasswordStatus == 1)
                 {
                     $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
                     if ($matchdata->num_rows() > 0) {
                         $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                        $password = $this->Sitefunction->encrypt($password);
-                        if ($currentPassword != $password) //@mitesh@28102024
+                        //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
+                        if (!$this->Sitefunction->verifyPassword($password, $currentPassword)) //@mitesh@28102024
                         {
                             // @gunjan@20092024 - Call the custom helper function to validate the password
-                            $validation = validate_password($password); 
-                            if ($validation !== true) { 
+                            $validation = validate_password($password);
+                            if ($validation !== true) {
                                 // session_start();
                                 // $this->session->set_flashdata('error', $validation);
                                 redirect($_SERVER['HTTP_REFERER'] . '&errormsg=' . $validation);
                             }
-                            //@end                                                      
-                            $update_pass = array("password" => $password);
+                            //@end
+                            $update_pass = array("password" => $this->Sitefunction->hashPassword($password));
                             $update_pass['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
                             $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_pass);
 
-                            $updateResetPasswordStatus = array("is_reset_password" => 1,"is_new_password" => 0); //@gunjan@10122024 - Change mandatory password status  is_new_password from enabled to disabled.
+                            $updateResetPasswordStatus = array("is_reset_password" => 0,"is_new_password" => 0); //@gunjan@10122024 - Change mandatory password status  is_new_password from enabled to disabled.
                             $this->Sitefunction->updateData("users","user_id",$user_id,$updateResetPasswordStatus);
 
                             $this->session->set_flashdata('success', 'Password changed Successfully.');
@@ -486,16 +498,16 @@ class UserLoginController extends CI_Controller
             redirect("admin/dashboard", 'refresh');
         } else {
             //Generate Custom Csrf Token
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('login/register', $data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('login/register');
         }
     }
 
     public function registerUserStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
         // Load form validation library
         $this->load->library('form_validation');
         // Set validation rules for text input
@@ -521,9 +533,9 @@ class UserLoginController extends CI_Controller
         // Check if validation is successful
         if ($this->form_validation->run() == FALSE) {
             // Validation failed, show errors
-            $token = generate_csrf_token("custom_csrf_token_login_controller");
-            $data['csrf'] = $token;
-            $this->load->view('login/register', $data);
+            //$token = generate_csrf_token("custom_csrf_token_login_controller");
+            //$data['csrf'] = $token;
+            $this->load->view('login/register');
         } else {
             $company_name = clean_string(trim($this->input->post('company_name')));
             $company_postal_code = trim($this->input->post('company_postal_code'));
@@ -593,7 +605,7 @@ class UserLoginController extends CI_Controller
                 }
 
                 if ($company_id) {
-                    $password_en = $this->Sitefunction->encrypt($password);
+                    $password_en = $this->Sitefunction->hashPassword($password);
 
                     $insert_admin = array(
                         "company_id" => $company_id,
@@ -602,7 +614,7 @@ class UserLoginController extends CI_Controller
                         "email" => $email,
                         "password" => $password_en,
                         "user_role" => 2,
-                        "user_status" => 0,
+                        "user_status" => 1, //@kiran@10022026 - Mark signup user as in-active
                     );
 
                     if ($id != null && $id != '') {
@@ -713,14 +725,21 @@ class UserLoginController extends CI_Controller
     public function checkCompanyAlready()
     {
         $company_name = $this->input->get("company_name");
-        //@maulik@03122024 ## check if company name is changed or not
         $currentCompanyName = $this->input->get('current_company_name');
-        if ($company_name === $currentCompanyName) {
+        $company_id = $this->input->get("company_id") ?: $this->input->get("user_id");
+
+        $clean_name = trim(preg_replace('/\s+/', ' ', (string)$company_name));
+        $clean_current = trim(preg_replace('/\s+/', ' ', (string)$currentCompanyName));
+
+        //@maulik@03122024 ## check if company name is changed or not
+        if ($clean_current !== '' && strcasecmp($clean_name, $clean_current) === 0) {
             echo 'true'; // Skip validation if the name matches the current name
             return;
         }
         //end
-        $data = $this->CommonConnectionModel->checkValueAlreadyExits("companies", "company_name", $company_name, null, null);
+
+        $id = (!empty($company_id) && is_numeric($company_id)) ? $company_id : null;
+        $data = $this->CommonConnectionModel->checkValueAlreadyExits("companies", "company_name", $clean_name, "company_id", $id);
         echo $data ? 'false' : 'true';
     }
 
@@ -758,7 +777,7 @@ class UserLoginController extends CI_Controller
         }
     }
 
-    public function forgetPassword()
+    public function forgetPassword_10022026()
     {
         //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Sending Password Reset Link
         //$this->load->helper('ratelimit_helper');
@@ -821,9 +840,9 @@ class UserLoginController extends CI_Controller
                 $this->session->set_flashdata('error', $this->input->get('returnMsg'));
             endif;
             //end
-            $token = generate_csrf_token("custom_csrf_token_forgot_password");
-            $data['csrf'] = $token;
-            $this->load->view('login/forgot_password',$data);
+            //$token = generate_csrf_token("custom_csrf_token_forgot_password");
+            //$data['csrf'] = $token;
+            $this->load->view('login/forgot_password');
         }
     }
 
@@ -852,19 +871,29 @@ class UserLoginController extends CI_Controller
     //@gunjan@30092024 -  function to load verify otp view
     public function verifyOtp()
     {
-        $otp_userData = $this->session->userdata('otp_userData'); //store userData in session.
-        $otp_userEmail = $this->session->userdata('otp_userEmail');
-
-        if (empty($otp_userData)) {
-            redirect($_SERVER['HTTP_REFERER']);
-            //echo "Session 'otp_root' is empty!";
-        } else {
-            $data['otp_userData'] = $otp_userData;
-            $data['otp_userEmail'] = $otp_userEmail;
-            // $this->load->view('user/login/verify_otp',$data);
-            $this->load->view('login/verify_otp', $data);
-            //print_r($otp_root); // This should display the Root data
+        if (isset($this->session->userdata('is_user_logged_in')['USER_ID'])) {
+            redirect('admin/dashboard', 'refresh');
+            return;
         }
+
+        $otp_session_token = $this->session->userdata('otp_session_token');
+        $otp_masked_mobile = $this->session->userdata('otp_masked_mobile');
+
+        if (empty($otp_session_token)) {
+            redirect('login');
+        }
+
+        $data['otp_session_token'] = $otp_session_token;
+        $data['otp_masked_mobile'] = $otp_masked_mobile;
+        $this->load->view('login/verify_otp', $data);
+    }
+
+    //@kiran@25082026#mobileMfaOtp - Abandon MFA and return to the sign-in screen
+    public function cancelMfaOtp()
+    {
+        $this->session->unset_userdata('otp_session_token');
+        $this->session->unset_userdata('otp_masked_mobile');
+        redirect('login');
     }
     //@end
 
@@ -874,9 +903,11 @@ class UserLoginController extends CI_Controller
         $user_id = $this->Sitefunction->decrypt($encrypt_user_id);
 
         $data['user_id'] = $user_id;
+        $data['user_id_new'] = $encrypt_user_id; //@kiran@10022026#impSecurityResetpassword
+
         //Generate Custom Csrf Token
-        $token = generate_csrf_token("custom_csrf_token_login_controller");
-        $data['csrf'] = $token;
+        //$token = generate_csrf_token("custom_csrf_token_login_controller");
+        //$data['csrf'] = $token;
         // $this->load->view('user/login/mandatory_new_password', $data);
         $this->load->view('login/mandatory_new_password', $data); //@mitesh@19112024 - New page for 90 day password page
     }
@@ -884,7 +915,7 @@ class UserLoginController extends CI_Controller
     public function newPasswordStore()
     {
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_login_controller");
+        //validateCsrf("custom_csrf_token_login_controller");
         
         // print_r($this->input->post());
         $user_id = $this->input->post("user_id");
@@ -899,12 +930,14 @@ class UserLoginController extends CI_Controller
         }
             //@end
 
+        $user_id = $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
+
         if ($user_id && $password && $old_password) {
             $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
             if ($matchdata->num_rows() > 0) {
                 $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                $newPassword = $this->Sitefunction->encrypt($password);
-                if ($currentPassword != $newPassword) //@mitesh@28102024
+                //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
+                if (!$this->Sitefunction->verifyPassword($password, $currentPassword)) //@mitesh@28102024
                 {
                     $this->load->model('AuditDashModel');
                     $this->Authorization = $this->AuditDashModel->getUserAuthToken($user_id);
@@ -912,9 +945,10 @@ class UserLoginController extends CI_Controller
                     $url  = site_url() . "api/v1/user/changepass";
                     $api_response = $this->Sitefunction->callAPI("POST", $url, $params, $this->Authorization, 'response');
                     if ($api_response->status == 'success') {
-                        //$this->session->set_flashdata('success', $api_response->message);
-                        $this->session->set_flashdata('success', "Your password has been successfully changed. Please log in again using your new password.");
-                        redirect("/login");
+                        $successMessage = !empty($api_response->message)
+                            ? $api_response->message
+                            : 'Your password has been changed successfully. Please log in with your new password.';
+                        redirect('login?successMsg=' . rawurlencode($successMessage));
                     } else {
                         $this->session->set_flashdata('error', $api_response->message);
                         redirect($_SERVER['HTTP_REFERER']);
@@ -938,4 +972,133 @@ class UserLoginController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
     }
+
+    //@kiran@10022026#impSecurityResetpassword
+    public function forgetPassword()
+    {
+        //Validate CSRF token
+        //validateCsrf("custom_csrf_token_forgot_password");
+        
+        // Allow POST only
+        if ($this->input->method(TRUE) !== 'POST') {
+            show_error('Invalid request method', 405);
+        }
+
+        // Input sanitization
+        $email = trim($this->input->post('email', TRUE));
+
+        // Basic validation (no enumeration)
+        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->session->set_flashdata(
+                'success',
+                'If your email address is registered with us, you will receive further instructions.'
+            );
+            redirect('forgot-password');
+            return;
+        }
+
+        // Prepare API payload
+        $post_data = [
+            'email' => $email,
+        ];
+
+        // Call updated API
+        $url = site_url('api/v1/forgotpassword');
+        $api_response = $this->Sitefunction->callAPI(
+            'POST',
+            $url,
+            $post_data,
+            $this->Authorization,
+            'return_status'
+        );
+
+        // Mixpanel (do NOT send email)
+        $this->MixPanelModal->trackActivity(
+            null,
+            'Forgot Password Attempt',
+            [
+                'Type' => 'email'
+            ]
+        );
+
+        /*
+        * IMPORTANT:
+        * Regardless of API response, always show generic success
+        * to prevent user enumeration.
+        */
+        $this->session->set_flashdata(
+            'success',
+            'If your email address is registered with us, you will receive the password reset instructions.'
+        );
+
+        redirect('forgot-password');
+        return;
+    }
+
+    public function resetpassword()
+    {
+        $token = $this->input->get('token', TRUE);
+
+        if (empty($token)) {
+            $this->showResetPasswordView('', 'Invalid password reset link.');
+            return;
+        }
+
+        // Fetch valid token
+        $user = $this->db
+            ->select('user_id')
+            ->where('reset_token', $token)
+            ->where('reset_token_expiry >=', date('Y-m-d H:i:s'))
+            ->limit(1)
+            ->get('users')
+            ->row();
+
+        if (!$user) {
+            $this->showResetPasswordView('', 'This password reset link is invalid or expired.');
+            return;
+        }
+
+        // Pass token only (NOT user_id)
+        $this->showResetPasswordView($token, '');
+    }
+
+    private function showResetPasswordView($token, $linkError)
+    {
+        if ($linkError !== '') {
+            $this->output->set_status_header(400);
+        }
+
+        $this->load->view('login/resetpassword', array(
+            'token' => $token,
+            'link_error' => $linkError,
+        ));
+    }
+    public function resetpassword_action()
+    {
+        $this->load->model('OtpServiceModel');
+
+        $result = $this->OtpServiceModel->resetPasswordWithToken([
+            'token'            => $this->input->post('token', TRUE),
+            'password'         => $this->input->post('password', TRUE),
+            'confirmpassword'  => $this->input->post('confirmpassword', TRUE),
+            'ip_address'       => $this->input->ip_address(),
+        ]);
+
+        $body = $result['body'];
+
+        if (($body['status'] ?? '') === 'success') {
+            redirect('login?successMsg=' . rawurlencode($body['message']));
+            return;
+        }
+
+        $this->session->set_flashdata('error', $body['message'] ?? 'Unable to reset password. Please try again.');
+
+        if (($result['http_code'] ?? 0) === 410) {
+            redirect('/login');
+            return;
+        }
+
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+    //end@kiran
 }

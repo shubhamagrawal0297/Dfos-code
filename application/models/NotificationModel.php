@@ -129,8 +129,14 @@ Class NotificationModel extends CI_Model
 
         $fields = json_encode ( $fields );
         
+        $this->config->load('firebase');
+        $firebaseApiKey = $this->config->item('firebase_legacy_api_key');
+        if (empty($firebaseApiKey)) {
+            return false;
+        }
+
         $headers = array (
-                'Authorization: key=' . "AAAAdL-ojUE:APA91bHrpXaibrZBtph_hKZd-2VAE8C8bfbpkbWvbqWdAlfu5wnDIbg5ydBXpOl_E28O2AHu9eKdMYLZ9E51CPHULiUmFiadjZMVG4H0ayIKuqb3xwksGfyxN1lv_pbXOXPxwDnJkpwU",
+                'Authorization: key=' . $firebaseApiKey,
                 'Content-Type: application/json'
         );
         
@@ -162,9 +168,16 @@ Class NotificationModel extends CI_Model
             $device_type = $arg['device_type']; // Android , Iphone
             
             //Credentials
-            $projectId = 'techfiles-361e5';
-            $serviceAccount = APPPATH . 'config/keys/techfiles-361e5-firebase-adminsdk-q3anf-c668f9d43c.json';
-            $serviceAccount = json_decode(file_get_contents($serviceAccount), true);
+            $this->config->load('firebase');
+            $projectId = $this->config->item('firebase_project_id');
+            $serviceAccountPath = $this->config->item('firebase_service_account_path');
+            if (empty($projectId) || empty($serviceAccountPath) || !file_exists($serviceAccountPath)) {
+                return false;
+            }
+            $serviceAccount = json_decode(file_get_contents($serviceAccountPath), true);
+            if (empty($serviceAccount)) {
+                return false;
+            }
 
             //@kiran@29112024 - Check class added before loading Get access token oauth2
             if (class_exists('Google\Auth\Credentials\ServiceAccountCredentials') && class_exists('GuzzleHttp\Client')) {
@@ -767,7 +780,12 @@ Class NotificationModel extends CI_Model
         //firebase server url to send the curl request
         $url = 'https://fcm.googleapis.com/fcm/send';
         
-        $FIREBASE_API_KEY = 'AAAAdL-ojUE:APA91bHrpXaibrZBtph_hKZd-2VAE8C8bfbpkbWvbqWdAlfu5wnDIbg5ydBXpOl_E28O2AHu9eKdMYLZ9E51CPHULiUmFiadjZMVG4H0ayIKuqb3xwksGfyxN1lv_pbXOXPxwDnJkpwU';
+        $CI =& get_instance();
+        $CI->config->load('firebase');
+        $firebaseApiKey = $CI->config->item('firebase_legacy_api_key');
+        if (empty($firebaseApiKey)) {
+            return false;
+        }
         
         //To Do : details added to the array of object type for redirection 
         $notification_data = (object) array("notification_type" => $notification_key['notification_type'], "module_id" => $notification_key['module_id'], "audit_unique_id" => $notification_key['audit_unique_id'], "module_type" => $notification_key['module_type'], "form_id" => $notification_key['form_id']); 
@@ -799,7 +817,7 @@ Class NotificationModel extends CI_Model
         
         //building headers for the request
         $headers = array(
-            'Authorization: key='.$FIREBASE_API_KEY,
+            'Authorization: key='.$firebaseApiKey,
             'Content-Type: application/json'
         );
         
@@ -811,7 +829,7 @@ Class NotificationModel extends CI_Model
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);#This is required to match some conditions
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fields));
  
         $result = curl_exec($ch);

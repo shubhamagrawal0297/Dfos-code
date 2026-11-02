@@ -7,6 +7,10 @@ class FormWebActivityController extends CI_Controller{
     public function __construct(){
         parent::__construct();
         $this->load->model('AuditDashModel');
+        
+        //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+        $is_open_url = $this->input->get('is_open_url') ?: $this->input->post('is_open_url');
+
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID']) && !$is_open_url) {
             redirect("login", 'refresh');die();
         }
@@ -47,7 +51,8 @@ class FormWebActivityController extends CI_Controller{
                 "submitted_by_details" => "Submitted By",
                 "submission_duration_details" => "Submission Duration",
                 "app_question" => "Question",
-                "app_answer" => "Answer"
+                "app_answer" => "Answer",
+                "main_form_answer" => "Main Form Answer"
             );
         }
         //vipin@11Apr2024
@@ -77,22 +82,144 @@ class FormWebActivityController extends CI_Controller{
     }
 
     public function activityList(){
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $dynamic_labels = $this->getDynamicLabel();
         $is_draft = $this->input->get('is_draft');
-        $activity_type = 1;
+
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'activity_view_type',
+            'card_view'
+        );
+        //@end@kiran@11022026
+
+        $activity_type = 3;
         $activebtn = 'activity-list';
         if($is_draft == 1){
             $activity_type = 2;
             $activebtn = 'draft-list';
         }
-        $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => 0, 'activity_type' => $activity_type);
+        $post_data = $this->activityListPostData($activity_type);
         $url = site_url() . "api/v3/formviaform/audits-new";
         $data = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
-        // echo $this->Authorization;
-        // echo "<pre>";
-        // print_r($data);
-        // die;
-        $this->load->view('form_via_form/webaudit/activity/audit_activity_list',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]);
+        $list_payload = $this->activityListViewPayload($data, isset($post_data['filter_json']));
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list', array_merge($list_payload, ['activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type,'activity_page_title' => $this->activityListPageTitle($activity_type)]));
+    }
+
+    #@mitesh@07102025#ActivityScreenTableView
+    public function activityListTableView(){
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+        $dynamic_labels = $this->getDynamicLabel();
+        $is_draft = $this->input->get('is_draft');
+        
+        //@kiran@11022026#tableviewuisession
+        $this->Sitefunction->handleViewTypeTableUISession(
+            'activity_view_type',
+            'table_view'
+        );
+        //@end@kiran@11022026
+
+        $activity_type = 3;
+        $activebtn = 'activity-list';
+        if($is_draft == 1){
+            $activity_type = 2;
+            $activebtn = 'draft-list';
+        }
+        $post_data = $this->activityListPostData($activity_type);
+        $url = site_url() . "api/v3/formviaform/audits-new";
+        $data = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
+        $list_payload = $this->activityListViewPayload($data, isset($post_data['filter_json']));
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_table_view', array_merge($list_payload, ['activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type,'activity_page_title' => $this->activityListPageTitle($activity_type)]));
+    }
+
+    private function activityListPageTitle($activity_type)
+    {
+        if ((int) $activity_type !== 2) {
+            return 'Activity';
+        }
+        $company_data = $this->session->userdata('company_data');
+        $company_id = (is_array($company_data) && isset($company_data['company_id'])) ? $company_data['company_id'] : 0;
+        $draft_label = $this->Sitefunction->dynamicLabelWithDisplay(array(
+            'labelKey' => 'tab_mydraft',
+            'module_id' => $this->module_id,
+            'company_id' => $company_id,
+        ));
+        if (is_object($draft_label) && isset($draft_label->label_name) && $draft_label->label_name !== '') {
+            return $draft_label->label_name;
+        }
+        return 'My Draft';
+    }
+
+    /**
+     * First paint uses the same audits-new filter as the status chips.
+     * All (missing or 4) stays unfiltered. Pending (1) and Completed (2) stay in the URL after refresh.
+     */
+    private function activityListPostData($activity_type)
+    {
+        $post_data = array(
+            "user_id" => $this->user_id,
+            "module_id" => $this->module_id,
+            "offset" => 0,
+            "activity_type" => $activity_type
+        );
+        $filter_json = $this->activityListQueryFilterJson($activity_type);
+        if ($filter_json !== '') {
+            $post_data['filter_json'] = $filter_json;
+        }
+        return $post_data;
+    }
+
+    private function activityListQueryFilterJson($activity_type)
+    {
+        $filter = array();
+        $filter_keys = array(
+            'checksheet_name',
+            'ticket_no',
+            'main_answer',
+            'auditor_name',
+            'resource_name',
+            'unique_no',
+            'audit_from_date',
+            'audit_to_date',
+        );
+        foreach ($filter_keys as $key) {
+            $value = $this->input->get($key);
+            if ($value === null || $value === '') {
+                continue;
+            }
+            $filter[$key] = $value;
+        }
+
+        if ((int) $activity_type !== 2) {
+            $filter_status = $this->input->get('filter_status');
+            if ($filter_status !== null && $filter_status !== '' && (string) $filter_status !== '4') {
+                $filter['filter_status'] = $filter_status;
+            }
+        }
+
+        if (!$filter) {
+            return '';
+        }
+
+        return json_encode($filter);
+    }
+
+    private function activityListViewPayload($data, $apply_query_filter)
+    {
+        if (!$apply_query_filter) {
+            return array(
+                'activity_list' => $data->Root,
+                'offset' => $data->offset,
+                'is_more_data' => $data->is_more_data,
+            );
+        }
+
+        $has_rows = is_object($data) && isset($data->Root) && is_array($data->Root);
+        return array(
+            'activity_list' => $has_rows ? $data->Root : array(),
+            'offset' => (is_object($data) && isset($data->offset)) ? $data->offset : 0,
+            'is_more_data' => (is_object($data) && isset($data->is_more_data)) ? $data->is_more_data : false,
+        );
     }
     
     public function activityListFilter()
@@ -100,12 +227,35 @@ class FormWebActivityController extends CI_Controller{
         $offset = $this->input->post('offset');
         $activity_type = $this->input->post('activity_type');
         $filter = json_encode($this->input->post('filter'));
+        $filter = $filter && $filter !="null" ? $filter : '';
+        $general_search = trim((string) $this->input->post('general_search'));
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => $offset, 'activity_type' => $activity_type,'filter_json' => $filter);
+        if ($general_search !== '') {
+            $post_data['general_search'] = $general_search;
+        }
+        $tableView = $this->input->post('tableView');
+
+        //@kiran@18022026 - Page showing json content while back press
+        if (!$this->input->is_ajax_request()) {
+            $activity_view_type = $this->session->userdata('activity_view_type');
+            $activity_url = site_url()."admin/web/formviaform/main/auditedforms";
+            if($activity_view_type && $activity_view_type == 'table_view'){
+                $activity_url = site_url()."admin/web/formviaform/main/auditedforms-table-view";
+            }
+            redirect($activity_url);
+        }
+        //end@kiran@18022026
+        
+        $viewPage = "form_via_form/webaudit/activity/audit_activity_list_cards";
+        if($tableView)
+        {
+            $viewPage = "form_via_form/webaudit/activity/audit_activity_list_table_view_tbody";
+        }
 
         $url = site_url() . "api/v3/formviaform/audits-new";
         $activity_list = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
         
-        $view = $this->load->view('form_via_form/webaudit/activity/audit_activity_list_cards',[
+        $view = $this->load->view($viewPage,[
             'activity_list'=>$activity_list->Root,
             'dynamic_labels'=>$this->getDynamicLabel(),
             'activity_type'=>$activity_type
@@ -117,6 +267,8 @@ class FormWebActivityController extends CI_Controller{
 
     public function deleteDraft($auditId) //@mitesh@25072024
     {
+        #@mitesh@07102025#ActivityScreenTableView
+        $isTableView = $this->input->get('table_view');
         if($auditId)
         {
             $url = site_url() . "api/v2/formviaform/draft/delete";
@@ -134,18 +286,101 @@ class FormWebActivityController extends CI_Controller{
             }
         }
 
-        redirect('admin/web/formviaform/main/auditedforms?is_draft=1');
+        #@mitesh@07102025#ActivityScreenTableView
+        if($isTableView)
+        {
+            redirect('admin/web/formviaform/main/auditedforms-table-view?is_draft=1');
+        }
+        else
+        {
+            redirect('admin/web/formviaform/main/auditedforms?is_draft=1');
+        }
     }
 
     public function activityDataDetail($audit_id){
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+        if ($this->activityDetailRequiresListAccess() && !$this->userCanOpenListedActivity($audit_id)) {
+            $this->redirectToActivityList();
+            return;
+        }
         $fvf_section_id = $this->input->get('fvf_section_id');//@kiran@08052024
         $is_informationform = $this->input->get('is_informationform');//@kiran@23052024#informationForm
         $is_screen = $this->input->get('is_screen');//@kiran@04062024 - detail screen as activity
+        //@kiran@23052025
+        $backbtn = $this->input->get('backbtn');
+        if($backbtn){
+            $backbtn = base64_decode($backbtn);
+        }
+        //end@kiran
         $dynamic_labels = $this->getDynamicLabel();
         $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/".$audit_id."?user_id=" . $this->user_id ."&module_id=".$this->module_id;
         $data = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
        
-        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_detail',['main_form' => $data->main_form,'secondary_forms' => $data->secondary_forms,'sub_forms' => $data->sub_forms,'audit_id'=>$audit_id,'dynamic_labels'=>$dynamic_labels,"fvf_section_id"=>$fvf_section_id,"is_informationform"=>$is_informationform,"is_screen"=>$is_screen]);
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_detail',['main_form' => $data->main_form,'secondary_forms' => $data->secondary_forms,'sub_forms' => $data->sub_forms,'audit_id'=>$audit_id,'dynamic_labels'=>$dynamic_labels,"fvf_section_id"=>$fvf_section_id,"is_informationform"=>$is_informationform,"is_screen"=>$is_screen,"backbtn"=>$backbtn]);
+    }
+
+    private function activityDetailRequiresListAccess()
+    {
+        $query = $this->input->get();
+        if (!is_array($query) || !$query) {
+            return true;
+        }
+        $listOnlyKeys = array('view', 'clearfilter');
+        foreach ($query as $key => $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+            if (!in_array($key, $listOnlyKeys, true)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private function userCanOpenListedActivity($audit_id)
+    {
+        if (!ctype_digit((string) $audit_id) || (int) $audit_id < 1) {
+            return false;
+        }
+        if ($this->listedActivityExists($audit_id, 3)) {
+            return true;
+        }
+        return $this->listedActivityExists($audit_id, 2);
+    }
+
+    private function listedActivityExists($audit_id, $activity_type)
+    {
+        $user = $this->session->userdata('is_user_logged_in');
+        $userRow = $this->Sitefunction->fetchDataSingleRow('users', array('user_id' => $this->user_id), 'user_admin_modules');
+        $adminModules = (is_object($userRow) && isset($userRow->user_admin_modules)) ? $userRow->user_admin_modules : '';
+        $this->load->model('v3/Form_audit_model');
+        $arg = (object) array(
+            'user_id' => $this->user_id,
+            'module_id' => $this->module_id,
+            'company_id' => 0,
+            'user_role' => (is_array($user) && isset($user['USER_ROLE'])) ? $user['USER_ROLE'] : 0,
+            'filter_search' => '',
+            'offset' => 0,
+            'pagelimit' => 1,
+            'activity_type' => $activity_type,
+            'filter_json' => '',
+            'general_search' => '',
+            'user_admin_modules' => $adminModules,
+            'api_version' => 7,
+            'platform_type' => 1,
+            'only_audit_id' => (int) $audit_id,
+        );
+        return (bool) $this->Form_audit_model->auditsListApi($arg);
+    }
+
+    private function redirectToActivityList()
+    {
+        $this->session->set_flashdata('error', 'You do not have access to this activity.');
+        if ($this->session->userdata('activity_view_type') === 'table_view') {
+            redirect('admin/web/formviaform/main/auditedforms-table-view');
+            return;
+        }
+        redirect('admin/web/formviaform/main/auditedforms');
     }
 
     public function activityMultipleFormDataDetail($audit_id,$form_id){
@@ -173,10 +408,24 @@ class FormWebActivityController extends CI_Controller{
     
     public function activityDataFormDetail($auditId){
         
-        $redirect = $this->input->get('redirect') ?? ''; 
+        $redirect = $this->input->get('redirect') ?? '';
+        $is_supplier_report = $this->input->get('is_supplier_report') ?? 0;
+        $page_screen = $this->input->get('page_screen');//@mitesh@27062024-to identify from which page this call occures - possible values = 'audit_detail' => if value is audit_detail then show edit icon in front of question
         $fvf_section_id = $this->input->get("fvf_section_id") ?? "";//@kiran@08052024
-        $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id;
+        $linked_mainaudit_id = $this->input->get('linked_mainaudit_id');
+        $is_open_url = $this->input->get('is_open_url');//@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+
+        //@mitesh@27052025#AllowEditSecondaryForm -- added screen_name in below url
+        $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id."&screen_name=".$page_screen."&is_open_url=".$is_open_url."&group_sub_sections=1";//@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails - Added is_open_url //@mitesh@06072026#sub_section - nest sub-sections under main section on activity detail
         $activity_details = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        if (isset($activity_details->other_data->fvf_main_form_id) && !isset($activity_details->other_data->is_audit_question_flag_count)) {
+            $formData = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_main_forms",
+                array("fvf_main_form_id" => $activity_details->other_data->fvf_main_form_id),
+                "is_audit_question_flag_count"
+            );
+            $activity_details->other_data->is_audit_question_flag_count = $formData->is_audit_question_flag_count ?? 0;
+        }
         if($activity_details->other_data->approval_data->is_approval_history == 1):
             $aprhistory = site_url()."api/v3/formviaform/approval-history?user_id=".$this->user_id."&audit_id=".$auditId;
             $approvalhistory = $this->Sitefunction->callAPI("GET",$aprhistory,"",$this->Authorization);
@@ -188,8 +437,10 @@ class FormWebActivityController extends CI_Controller{
         // $subformlist = $this->Sitefunction->callAPI("GET", $urlsub, "", $this->Authorization);
 
 
+        $call_from = $this->input->get('call_from');//@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+        $activity_detail_ui = $this->input->get('activity_detail_ui');
+
         $labelData = $this->getDynamicLabel();
-        $page_screen = $this->input->get('page_screen');//@mitesh@27062024-to identify from which page this call occures - possible values = 'audit_detail' => if value is audit_detail then show edit icon in front of question
         #subformList #vipin@04Apr2024
         $this->load->view('form_via_form/webaudit/activity/audit_form_activity_detail',[
             'activity_details' => $activity_details,
@@ -197,7 +448,10 @@ class FormWebActivityController extends CI_Controller{
             "approvalhistory"=>$approvalhistory,
             "labelData"=>$labelData,
             'page_screen'=>$page_screen,
-            'current_url'=>$currentUrl
+            'current_url'=>$currentUrl,
+            'linked_mainaudit_id'=>$linked_mainaudit_id,
+            'call_from'=>$call_from, //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+            'activity_detail_ui'=>$activity_detail_ui,
         ]);
     }
 
@@ -212,6 +466,12 @@ class FormWebActivityController extends CI_Controller{
 
 
     public function draftSectionList($form_id,$audit_id){
+        
+        // @Nilesh@12052025##- get theme type new ui or old ui
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $form_unique_number = $this->input->get("form_unique_number");
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
         $redirect = $this->input->get("redirect");
@@ -248,19 +508,64 @@ class FormWebActivityController extends CI_Controller{
             }
         }
         #end@mitesh@05042025#FeatureAuditEdit
+        $draftScheduleLink = $this->draftScheduleLink($audit_id); //@mitesh@05102026#ScheduleVsNormalAudit
+        if(isset($selected_theme) && $selected_theme == 2 && false){
 
-        //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
-        $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list',[
-            'section_list' => $data->section_list,
-            'audit_id'=>$audit_id,
-            'dynamic_labels'=>$dynamic_labels,
-            "fvf_main_audit_id"=>$audit_id,
-            "form_unique_number"=>$form_unique_number,
-            "linked_mainaudit_id"=>$linked_mainaudit_id,
-            "is_informationform"=>$is_informationform,
-            "redirect"=>$redirect,
-            "allowEditAudit"=>$allowEditAudit
-        ]);
+            //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
+            $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list',[
+                'section_list' => $data->section_list,
+                'audit_id'=>$audit_id,
+                'dynamic_labels'=>$dynamic_labels,
+                "fvf_main_audit_id"=>$audit_id,
+                "form_unique_number"=>$form_unique_number,
+                "linked_mainaudit_id"=>$linked_mainaudit_id,
+                "is_informationform"=>$is_informationform,
+                "redirect"=>$redirect,
+                "allowEditAudit"=>$allowEditAudit,
+                "is_sectionwise_score_detail" => $data->is_sectionwise_score_detail ?? 0,
+                "fvf_schedule_id" => $draftScheduleLink['fvf_schedule_id'],
+                "fvf_schedule_interval_id" => $draftScheduleLink['fvf_schedule_interval_id'],
+            ]);
+        }else{
+
+            //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
+            $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list_old_ui',[
+                'section_list' => $data->section_list,
+                'audit_id'=>$audit_id,
+                'dynamic_labels'=>$dynamic_labels,
+                "fvf_main_audit_id"=>$audit_id,
+                "form_unique_number"=>$form_unique_number,
+                "linked_mainaudit_id"=>$linked_mainaudit_id,
+                "is_informationform"=>$is_informationform,
+                "redirect"=>$redirect,
+                "allowEditAudit"=>$allowEditAudit,
+                "is_sectionwise_score_detail" => $data->is_sectionwise_score_detail ?? 0,
+                "fvf_schedule_id" => $draftScheduleLink['fvf_schedule_id'],
+                "fvf_schedule_interval_id" => $draftScheduleLink['fvf_schedule_interval_id'],
+            ]);
+
+        }
+    }
+
+    //@mitesh@05102026#ScheduleVsNormalAudit - Continue a schedule draft with its schedule ids. A My Forms draft stays unlinked.
+    private function draftScheduleLink($auditId)
+    {
+        $empty = array('fvf_schedule_id' => '', 'fvf_schedule_interval_id' => '');
+        $audit = $this->Sitefunction->fetchDataSingleRow(
+            'form_via_form_main_audits',
+            array('fvf_main_audit_id' => $auditId),
+            'fvf_schedule_id,fvf_schedule_interval_id,is_schedule_audit'
+        );
+        if (!$audit || empty($audit->fvf_schedule_id)) {
+            return $empty;
+        }
+        if (isset($audit->is_schedule_audit) && (string) $audit->is_schedule_audit === '0') {
+            return $empty;
+        }
+        return array(
+            'fvf_schedule_id' => $audit->fvf_schedule_id,
+            'fvf_schedule_interval_id' => $audit->fvf_schedule_interval_id ?? '',
+        );
     }
 
     public function getDynamicLabel(){

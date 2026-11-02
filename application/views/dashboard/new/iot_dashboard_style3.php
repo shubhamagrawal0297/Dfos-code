@@ -221,7 +221,7 @@ $module_active_status = 0;
                 </div>
             </div>
             <div class="col-md-4 mt-2 text-right">
-                <span id="datetimeView" style="background-color:<?=!empty($selectedModule->dashboard_color) ? $selectedModule->dashboard_color : '#00a963';?>; border: 1px solid <?=!empty($selectedModule->dashboard_color) ? $selectedModule->dashboard_color : '#00a963';?>;" ><i class="fa fa-calendar" aria-hidden="true"></i> <?=date('d-m-Y H:i:s',strtotime(CURRENT_DATETIME));?></span>
+                <span id="datetimeView" style="background-color:<?=!empty($selectedModule->dashboard_color) ? $selectedModule->dashboard_color : '#00a963';?>; border: 1px solid <?=!empty($selectedModule->dashboard_color) ? $selectedModule->dashboard_color : '#00a963';?>;" ><i class="fa fa-calendar" aria-hidden="true"></i> <span id="currentdateTime"><?=date('d-m-Y H:i:s',strtotime(CURRENT_DATETIME));?></span></span>
                   <!-- <label>Auto Refresh</label>
                   <span class="m-switch m-switch--outline m-switch--success">
                       <label style="margin-bottom: -13px;">
@@ -233,8 +233,8 @@ $module_active_status = 0;
             </div>
               
           </div>
-          <div class="m-portlet__body">
-            <div class="row">
+          <div class="m-portlet__body"  >
+            <div class="row" id="dashboard-boday">
               <?php 
                 if(!empty($location_list)) : 
                     //echo '<pre>'; print_r($location_list);
@@ -575,3 +575,54 @@ $(document).ready(function(){
         $('form#filterForm').submit();
     });
 </script>
+
+<!-- @nilesh@11082025##- every minutes datashboard refresh  -->
+<script>
+
+  // Function to run every minute
+  function refreshFunction() {
+      console.log("Function executed at: " + new Date().toLocaleTimeString());
+
+      var current_date_time = getFormattedDateTime();
+
+      $("#currentdateTime").text(current_date_time);
+    $.ajax({
+        type:'get',
+        url:site_url+"admin/DashboardController/machineStatusDashboardFilter",
+        data:{module_id:"<?=$module_id;?>"},
+        // dataType: 'JSON',
+        success:function(res){
+            $("#dashboard-boday").html(res);  
+        },
+        error: function(){
+          console.error("Error fetching dashboard data");
+        }
+    });
+
+  }
+
+  function getFormattedDateTime() {
+    let now = new Date();
+    
+    let day = String(now.getDate()).padStart(2, '0');
+    let month = String(now.getMonth() + 1).padStart(2, '0'); // Months start at 0
+    let year = now.getFullYear();
+    
+    let hours = String(now.getHours()).padStart(2, '0');
+    let minutes = String(now.getMinutes()).padStart(2, '0');
+    let seconds = String(now.getSeconds()).padStart(2, '0');
+
+    return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
+  }
+
+
+  // Run immediately once (optional)
+  // refreshFunction();
+
+  // Then repeat every 60 seconds (60000 ms)
+  setInterval(refreshFunction, 60 * 1000);
+
+
+  
+</script>
+<!-- end -->

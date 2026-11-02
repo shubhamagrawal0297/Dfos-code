@@ -86,7 +86,7 @@
                         <div class="row col-md-12" style="margin: auto;">
                             <div class="col-md-3" style="margin-bottom: 10px;">
                                <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/formviaform/tabular/breakdownabove/<?=$form_id; ?>"  novalidate>
-                                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                 <?php if(!empty($date_formula) && $date_formula == 'range')
                                     { ?>
                                 <span style="color: #000;">Range: <?php echo $str_date; ?>/ <?php echo $end_date; ?>  <span><br>
@@ -169,7 +169,7 @@
                                                 if($answer_data->fvf_main_field_type == "no_answer_type" && $answer_data->answer_image):?>
                                                     <img src="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" width="100" class="mb-3">
                                                     <strong style="word-break: break-word;">
-                                                        <a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" target="_blank"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?></a>
+                                                        <a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" target="_blank" rel="noopener"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?></a>
                                                     </strong>
                                                 <?php else: ?>
                                                     <?=$answer_data ? $answer_data->answer : "";?>
@@ -184,7 +184,7 @@
                                             <td>
                                                 <?php if($answer_data->fvf_sub_field_type == "no_answer_type" && $answer_data->answer_image):?>
                                                 <img src="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" width="100" class="mb-3">
-                                                <strong style="word-break: break-word;"><a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" target="_blank"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?></a></strong>
+                                                <strong style="word-break: break-word;"><a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" target="_blank" rel="noopener"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?></a></strong>
                                                 <?php else: ?>
                                                     <?=$answer_data ? $answer_data->answer : "";?>
                                                 <?php endif;?>
@@ -200,7 +200,7 @@
                                         <td><?=$lastncdata ? $lastncdata->task_remark : "";?></td>
                                         <td><?php if($lastncdata->task_completion_image):?>
                                                 <img src="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?>" width="100" class="mb-3">
-                                                <strong style="word-break: break-word;"><a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?>" target="_blank"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?></a></strong>
+                                                <strong style="word-break: break-word;"><a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?>" target="_blank" rel="noopener"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?></a></strong>
                                             <?php endif;?>
                                         </td>
 

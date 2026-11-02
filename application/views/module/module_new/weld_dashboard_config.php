@@ -9,7 +9,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
     }
     #sample_1 > thead {
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }
@@ -73,7 +73,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <?php $this->load->view("layout/flash_messages"); ?>
             <div id="questionListFilter">
                 <form method="post" action="<?=site_url('admin/module/ModuleController/addWeldDashboardData');?>" >
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" id="module_id" name="module_id" value="<?=$module_id;?>">
                 <div class="table-responsive" id="divFilterTable" style="overflow-x: auto;max-height:550px;">
                 <table id="sample_1" class="table-bordered display">

@@ -13,132 +13,164 @@ $login_logo = $logo_data['login_logo'];
 		<?= APP_TITLE; ?> | Reset Password
 	</title>
 	<?php $this->load->view('login/ui_head.php', ['login_logo' => $login_logo]) ?>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 	<style>
+		<?php $this->load->view('login/partials/login_shared_styles'); ?>
+		<?php $this->load->view('login/partials/login_form_styles'); ?>
+
 		.error {
 			color: red;
 			width: 100%;
 			text-align: left;
 		}
 
-		.alert-success {
-			color: #03c503;
+		@media (min-width: 1025px) {
+			.login-form-panel .login-form-inner {
+				max-width: 420px;
+			}
 		}
 
-		.alert-danger {
-			color: #f59595;
+		.login-input-wrap #togglePassword,
+		.login-input-wrap #toggleConfirmPassword {
+			position: absolute;
+			top: 50%;
+			right: 0.875rem;
+			transform: translateY(-50%);
+			width: 1.25rem;
+			height: 1.25rem;
+			cursor: pointer;
+			border: none;
+			background: none;
+			padding: 0;
+			z-index: 2;
 		}
-		#confirmpassword-error
-		{
-			color:white!important;
+
+		#password-error-container label.error,
+		#password-error-container div.error,
+		#confirm_password-error-container label.error,
+		#confirm_password-error-container div.error {
+			color: #dc2626 !important;
+			font-size: 0.8125rem !important;
+			margin-top: 0.35rem;
+			display: block;
+			text-align: left;
+			width: 100%;
+		}
+
+		#confirm_password-error-container {
+			font-size: 0.8125rem;
+			margin-top: 0.35rem;
+			display: block;
+			text-align: left;
+			width: 100%;
+			line-height: 1.4;
+		}
+
+		#confirm_password-error-container.password-match-error {
+			color: #dc2626 !important;
+		}
+
+		#confirm_password-error-container.password-match-success {
+			color: #16a34a !important;
+		}
+
+		a.login-submit-btn {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			text-decoration: none;
+			box-sizing: border-box;
+			color: #ffffff;
+		}
+
+		a.login-submit-btn:hover {
+			color: #ffffff;
+			text-decoration: none;
 		}
 	</style>
 </head>
 <!-- end::Head -->
 
-<body class="font-poppins md:overflow-hidden bg-[#002147] md:bg-white">
-	<div class="block md:grid md:grid-cols-2 gap-4">
-		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
-			<div class="flex justify-center">
-				<img src="<?= getPageLogo(); ?>" alt="" class="w-[60%]" />
-			</div>
-			<div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#002147] font-medium mt-[31px]">
-				<p class="w-[100%] text-center">
-					<?= LOGIN_PAGE_TEXT ?>
-				</p>
-			</div>
-			<div class="mt-[20px] flex justify-center">
-				<img
-					src="<?= site_url(); ?>assets/login/media/ForgotImg.svg"
-					alt=""
-					class="w-[75%]" />
-			</div>
-		</div>
-		<div class="bg-[#002147] min-h-screen flex items-center justify-center">
-			<div class="w-full md:w-full max-w-[500px] mx-auto">
-				<div class="flex justify-center md:hidden pt-[20px]">
-					<img
-						src="<?= getPageLogo(); ?>"
-						alt=""
-						class="h-[70px]" />
-				</div>
-				<div class="text-white text-center pt-[0px] md:pt-[30px]">
-					<p
-						class="font-ubuntu text-[30px] lg:text-[40px] 2xl:text-[50px] font-medium">
-						Reset Password
-					</p>
-					<p class="font-medium text-[14px] mt-[10px] md:mt-[20px] lg:text-[18px] 2xl:text-[24px]">
-						Enter new password to reset it
-					</p>
-					<?php $this->load->view("layout/flash_messages"); ?>
-				</div>
-				
-				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/resetpassword_action" method="post" id="resetPassform">
-					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-					<input type="hidden" name="user_id" value="<?= $user_id; ?>">
-					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[40px]">
-						<div
-							class="relative mx-auto">
-							<input
-								type="password"
-								name="password"
-								id="password"
-								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"
-								placeholder="Enter New Password"
-								required />
-							<img
-								src="<?= site_url(); ?>assets/login/media/password.svg"
-								alt="Password Icon"
-								class="absolute top-1/2 transform -translate-y-1/2 left-[10px] lg:left-[15px] w-[20px] h-[20px] md:w-[26px] md:h-[26px]" />
-							<img
-								src="<?= site_url(); ?>assets/login/media/show_password.svg"
-								alt="Show Password Icon"
-								id="togglePassword"
-								class="absolute top-1/2 transform -translate-y-1/2 right-[10px] lg:right-[10px] xl:right-[20px] cursor-pointer w-[25px] h-[20px] md:w-[25px] md:h-[25px]" />
-						</div>
-						<div id="password-error-container"></div>
+<body class="login-page-body">
+	<div class="login-page-grid">
+		<?php $this->load->view('login/partials/brand_panel'); ?>
+
+		<div class="login-form-panel">
+			<div class="login-form-inner">
+				<?php
+				$linkError = isset($link_error) ? (string) $link_error : '';
+				$resetToken = isset($token) ? (string) $token : '';
+				$isValidResetLink = ($linkError === '' && $resetToken !== '');
+				?>
+				<?php if (!$isValidResetLink) : ?>
+					<h2 class="login-welcome-title">Reset password?</h2>
+					<p class="login-welcome-subtitle"><?= htmlspecialchars($linkError !== '' ? $linkError : 'This password reset link is invalid or expired.', ENT_QUOTES, 'UTF-8') ?></p>
+
+					<div class="forgot-actions-row">
+						<a href="<?= site_url(); ?>forgot-password" class="login-submit-btn">Try again</a>
+						<a href="<?= site_url(); ?>login" class="login-outline-btn">Cancel</a>
+					</div>
+				<?php else : ?>
+					<h2 class="login-welcome-title">Reset password?</h2>
+					<p class="login-welcome-subtitle">Enter a new password to reset your account</p>
+
+					<div class="login-flash-wrap">
+						<?php $this->load->view("layout/flash_messages"); ?>
+						<div id="resetResponseDiv" style="display: none;"></div>
 					</div>
 
-					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[40px]">
-						<div
-							class="relative mx-auto">
-							<input
-								type="password"
-								name="confirmpassword"
-								id="confirmpassword"
-								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"
-								placeholder="Confirm Password"
-								oninput="validatePassword()"
-								required />
-							<img
-								src="<?= site_url(); ?>assets/login/media/password.svg"
-								alt="Password Icon"
-								class="absolute top-1/2 transform -translate-y-1/2 left-[10px] lg:left-[15px] w-[20px] h-[20px] md:w-[26px] md:h-[26px]" />
-							<img
-								src="<?= site_url(); ?>assets/login/media/show_password.svg"
-								alt="Show Password Icon"
-								id="toggleConfirmPassword"
-								class="absolute top-1/2 transform -translate-y-1/2 right-[10px] lg:right-[10px] xl:right-[20px] cursor-pointer w-[25px] h-[20px] md:w-[25px] md:h-[25px]" />
+					<form class="m-login__form m-form" action="#" method="post" id="resetPassform">
+						<input type="hidden" name="token" id="resetToken" value="<?= htmlspecialchars($resetToken, ENT_QUOTES, 'UTF-8') ?>">
+						<div class="login-field-group">
+							<label class="login-field-label" for="password">New password</label>
+							<div class="login-input-wrap">
+								<input
+									type="password"
+									name="password"
+									id="password"
+									placeholder="Enter new password"
+									oninput="validatePassword()"
+									required />
+								<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
+								<img
+									src="<?= site_url(); ?>assets/login/media/show_password.svg"
+									alt="Show Password Icon"
+									id="togglePassword" />
+							</div>
+							<div id="password-error-container"></div>
 						</div>
-						<div id="confirm_password-error-container"></div>
-					</div>
 
-					<div
-						class="flex justify-between items-center mt-[30px] text-white w-full  mx-auto md:px-[20px] px-[10px]">
-						<button
-							type="submit"
-							class="btn btn-light w-[50%] h-[40px] font-semibold !text-[#0459BE] text-[14px] lg:text-[16px] 2xl:text-[18px] uppercase tracking-wide">
-							Reset
-						</button>
-						<a
-							href="<?= site_url() ?>login"
-							class="btn w-[50%] h-[40px] border-[3px] border-solid border-white font-semibold !text-white text-[14px] lg:text-[16px] 2xl:text-[18px] uppercase ml-[40px] tracking-wide">
-							Cancel
-						</a>
-					</div>
-				</form>
+						<div class="login-field-group">
+							<label class="login-field-label" for="confirmpassword">Confirm password</label>
+							<div class="login-input-wrap">
+								<input
+									type="password"
+									name="confirmpassword"
+									id="confirmpassword"
+									placeholder="Confirm password"
+									oninput="validatePassword()"
+									required />
+								<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'lock']); ?>
+								<img
+									src="<?= site_url(); ?>assets/login/media/show_password.svg"
+									alt="Show Password Icon"
+									id="toggleConfirmPassword" />
+							</div>
+							<div id="confirm_password-error-container"></div>
+						</div>
+
+						<div class="forgot-actions-row">
+							<button type="submit" class="login-submit-btn" id="resetSubmitBtn">Reset</button>
+							<a href="<?= site_url() ?>login" class="login-outline-btn">Cancel</a>
+						</div>
+					</form>
+				<?php endif; ?>
 			</div>
 		</div>
 	</div>
+
 	<script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/js/validator/jquery.validate.js" type="text/javascript"></script>
@@ -173,26 +205,122 @@ $login_logo = $logo_data['login_logo'];
 			const passwordField = $('#confirmpassword');
 			const type = passwordField.attr('type') === 'password' ? 'text' : 'password';
 			passwordField.attr('type', type);
-			// Toggle the eye icon
-			//$(this).toggleClass('fa-eye fa-eye-slash');
+			if (type == "text") {
+				$(this).attr('src', '<?= site_url(); ?>assets/login/media/hide_password.svg');
+			} else {
+				$(this).attr('src', '<?= site_url(); ?>assets/login/media/show_password.svg');
+			}
 		});
 	});
 
-	function validatePassword() { 
-    var newPassword = $('#password').val(); // Get the value of new password
-    var confirmPassword = $('#confirmpassword').val(); // Get the value of confirm password
-    var passwordError = $('#confirm_password-error-container');
-    var submitButton = $('button[type="Submit"]');
+	function validatePassword() {
+		var newPassword = $('#password').val();
+		var confirmPassword = $('#confirmpassword').val();
+		var passwordError = $('#confirm_password-error-container');
+		var submitButton = $('#resetSubmitBtn');
 
-    if (confirmPassword !== newPassword) {
-        passwordError.text("Password and confirm password do not match").css("color", "white").show(); // Show the error message
-        submitButton.prop('disabled', true); // Disable submit button
-    } else {
-        passwordError.hide(); // Hide the error message
-        submitButton.prop('disabled', false); // Enable submit button
-        passwordError.text("Passwords match!").css("color", "white").show(); // Show success message
-    }
-}
+		if (!confirmPassword) {
+			passwordError.text('').removeClass('password-match-error password-match-success').hide();
+			submitButton.prop('disabled', false);
+			return;
+		}
+
+		if (confirmPassword !== newPassword) {
+			passwordError
+				.text('Password and confirm password do not match')
+				.removeClass('password-match-success')
+				.addClass('password-match-error')
+				.show();
+			submitButton.prop('disabled', true);
+		} else {
+			passwordError
+				.text('Passwords match!')
+				.removeClass('password-match-error')
+				.addClass('password-match-success')
+				.show();
+			submitButton.prop('disabled', false);
+		}
+	}
+
+	function showResetError(message) {
+		var iconSvg = '<path d="M8 5.5V8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11" r="0.75" fill="currentColor"/><path d="M8 1.5L14.5 13.5H1.5L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>';
+		var $banner = $('#resetResponseDiv');
+		$banner
+			.attr('class', 'sf-flash-banner sf-flash-banner--error')
+			.attr('role', 'alert')
+			.html(
+				'<div class="sf-flash-banner__body">' +
+					'<span class="sf-flash-banner__icon" aria-hidden="true">' +
+						'<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' + iconSvg + '</svg>' +
+					'</span>' +
+					'<p class="sf-flash-banner__message"></p>' +
+				'</div>' +
+				'<button type="button" class="sf-flash-banner__close" aria-label="Dismiss">&times;</button>'
+			);
+		$banner.find('.sf-flash-banner__message').text(message);
+		$banner.css({ display: 'flex', opacity: '', transform: '' });
+	}
+
+	$(document).ready(function () {
+		if (!$('#resetPassform').length) {
+			return;
+		}
+
+		$('#resetPassform').on('submit', function (e) {
+			e.preventDefault();
+
+			var token = $('#resetToken').val();
+			var password = $('#password').val();
+			var confirmPassword = $('#confirmpassword').val();
+
+			if (!token || !password || !confirmPassword) {
+				showResetError('Please complete all fields.');
+				return;
+			}
+
+			if (password !== confirmPassword) {
+				showResetError('New password and confirm password do not match.');
+				return;
+			}
+
+			$('#resetSubmitBtn').prop('disabled', true);
+
+			$.ajax({
+				type: 'POST',
+				url: site_url + 'api/v1/auth/reset-password',
+				dataType: 'json',
+				data: {
+					token: token,
+					password: password,
+					confirm_password: confirmPassword
+				},
+				success: function (response) {
+					if (response.status === 'success') {
+						window.location.href = site_url + 'login?successMsg=' + encodeURIComponent(response.message);
+						return;
+					}
+
+					showResetError(response.message || 'Unable to reset password. Please try again.');
+					$('#resetSubmitBtn').prop('disabled', false);
+
+					if (response.message && response.message.indexOf('expired') !== -1) {
+						setTimeout(function () {
+							window.location.href = site_url + 'login';
+						}, 2500);
+					}
+				},
+				error: function (xhr) {
+					var response = xhr.responseJSON || {};
+					showResetError(response.message || 'An error occurred while resetting your password. Please try again.');
+					$('#resetSubmitBtn').prop('disabled', false);
+				}
+			});
+		});
+
+		$(document).on('click', '#resetResponseDiv .sf-flash-banner__close', function () {
+			$('#resetResponseDiv').hide();
+		});
+	});
 </script>
 <script type="text/javascript">
 	function checkIEbrowser() {

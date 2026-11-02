@@ -46,7 +46,7 @@ Class FormViaFormReportModel extends CI_Model
     // function to make filter and pagintion of audit report #vipin@14Apr2023
     public function getReportAuditListFilter($array_arg)
     {
-        $this->db->select('fa.fvf_main_audit_id,fa.fvf_main_form_id,fa.created_at,fvf.fvf_main_form_name,CONCAT(ur.firstname," ",ur.lastname) audited_by,fa.proxy_date',false)
+        $this->db->select('fa.fvf_main_audit_id,fa.fvf_main_form_id,fa.created_at,fvf.fvf_main_form_name,CONCAT(ur.firstname," ",ur.lastname) audited_by,fa.proxy_date,fa.is_draft_save',false)
             ->from($this->table_form_via_form_main_audits." fa")
             ->join($this->table_form_via_form_main_forms." fvf", 'fa.fvf_main_form_id = fvf.fvf_main_form_id')
             ->join("users ur", 'fa.user_id = ur.user_id','left')

@@ -9,7 +9,7 @@
 		<meta name="description" content="Latest updates and statistic charts">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-		<meta name="description" content="Fully Featured Audit based Web Application.">
+		<meta name="description" content="<?=getWebDescription();?>">
 		<!--begin::Web font -->
 		<script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.16/webfont.js"></script>
 		<script>
@@ -69,7 +69,7 @@
 									<?php $this->load->view("layout/flash_messages"); ?>
 									<form class="m-login__form m-form" action="<?=site_url();?>admin/vendorloginAction" method="post" id="vendorloginForm" novalidate>
 
-										<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 										<div class="form-group"><!-- m-form__group -->
 											<input class="form-control m-input" type="text" placeholder="Enter Vendor Email" name="email" value="" autocomplete="off" required="">
@@ -109,6 +109,7 @@
 										</div>
 									</div>
 									<form class="m-login__form m-form" action="" id="forgotpassForm">
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 										<div class="form-group">
 											<input class="form-control m-input" type="text" placeholder="Email" name="email" id="m_email" autocomplete="off" required="">
 										</div>

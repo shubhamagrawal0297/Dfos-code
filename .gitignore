@@ -34,6 +34,7 @@ database_log.sql
 /uploads_workspace/
 
 # Ignore environment-specific files
+application/config/dag_ai_local.php
 /.env
 
 # Ignore system folder
@@ -60,5 +61,19 @@ composer.lock
 application/config/database_bk.php
 uploads_zips/*
 .vscode/
+.cursor/rules/sonarqube-and-business-logic.mdc
 #React
 build/
+
+#@mitesh@19062025#LoadBalancer
+.htaccess
+
+#@Nilesh@10062026
+.editorconfig
+
+#@bhavesh280726
+application/config/firebase.php
+application/config/integrations.php
+application/config/keys/*.json
+!application/config/keys/*.json.example
+application/config/keys/Grafana_*.pem

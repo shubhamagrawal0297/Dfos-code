@@ -1,5 +1,7 @@
 <?php $this->load->view("layout/header_flow"); ?>
 
+<?php $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE']; ?>
+
 <!-- <link href='<?=site_url();?>assets/flowy-master/demo/styles.css' rel='stylesheet' type='text/css'>
 <link href='<?=site_url();?>assets/flowy-master/demo/flowy.min.css' rel='stylesheet' type='text/css'> -->
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
@@ -12,6 +14,63 @@
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/micromodal.min.js"></script>
 
 <style type="text/css">
+    /* @mitesh@25052026#FlowyChanges */
+    .swal-connection-options-popup.swal2-popup {
+        width: 680px;
+        max-width: 95%;
+    }
+    .swal-connection-options-text {
+        text-align: left;
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 4px;
+    }
+    .swal-connection-options {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 10px;
+        width: 100%;
+        margin-top: 16px;
+    }
+    .swal-connection-options .sf-opt-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0 !important;
+        padding: 11px 8px !important;
+        font-size: 13px !important;
+        font-weight: 600;
+        line-height: 1.35;
+        white-space: normal;
+        word-break: break-word;
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        box-sizing: border-box;
+        box-shadow: none;
+    }
+    .swal-connection-options .sf-opt-btn-insert {
+        background-color: #3085d6;
+        color: #fff;
+    }
+    .swal-connection-options .sf-opt-btn-insert:hover {
+        background-color: #2874bd;
+    }
+    .swal-connection-options .sf-opt-btn-remove {
+        background-color: #d33;
+        color: #fff;
+    }
+    .swal-connection-options .sf-opt-btn-remove:hover {
+        background-color: #bd2c2c;
+    }
+    .swal-connection-options .sf-opt-btn-cancel {
+        background-color: #6c757d;
+        color: #fff;
+    }
+    .swal-connection-options .sf-opt-btn-cancel:hover {
+        background-color: #5a6268;
+    }
+    /* end@mitesh@25052026#FlowyChanges */
     .modal {
        display: none; 
        position: fixed;
@@ -24,13 +83,31 @@
        background-color: rgb(0,0,0);
        background-color: rgba(0,0,0,0.4); 
    }
+   body > .modal.flow-node-modal {
+       z-index: 10050 !important;
+       left: 0 !important;
+       top: 0 !important;
+       width: 100% !important;
+       height: 100% !important;
+       align-items: safe center;
+       justify-content: safe center;
+       box-sizing: border-box;
+       padding: 24px 16px;
+       overflow: auto;
+   }
+   body > .modal.flow-node-modal > .modal-content {
+       margin: auto !important;
+       flex: 0 1 auto;
+       min-height: 0;
+       max-height: calc(100vh - 48px);
+       overflow: auto;
+   }
    .modal-content {
        background-color: #fefefe;
        margin: 15% auto;
        padding: 20px;
        border: 1px solid #888;
        width: 30%;
-       margin-left: 40%;
    }
    .close {
        color: #aaa;
@@ -50,7 +127,9 @@
       margin-bottom: 15px;
    }
    
-    .modal-open .select2-dropdown {
+    .modal-open .select2-dropdown,
+    body > .modal.flow-node-modal ~ .select2-container .select2-dropdown,
+    .select2-container--open .select2-dropdown {
         z-index: 10060;
     }
 
@@ -106,7 +185,7 @@
     .form-control {
         display: block;
         width: 100% !important;
-        height: calc(1.5em + .75rem + 2px) !important;
+        /* height: calc(1.5em + .75rem + 2px); */
         padding: .375rem .75rem;
         font-size: 1rem !important;
         font-weight: 400;
@@ -148,6 +227,34 @@
         left: 185px;
         top: 4px;
     }
+    /* @kiran@06082026 - Red status dot for invalid / incomplete bot node */
+    color.redColor {
+        background-color: #d33;
+        width: 10px;
+        height: 10px;
+        border-radius: 15px;
+        display: inline-block;
+        position: absolute;
+        left: 185px;
+        top: 4px;
+    }
+    /* @kiran@06082026 - Reddish shadow only for invalid bot (red dot) */
+    .drawflow-node.bot.bot-url-invalid {
+        border: none !important;
+        box-shadow: 0 0 10px 3px rgba(211, 51, 51, 0.55), 0 0 4px 1px rgba(211, 51, 51, 0.35);
+    }
+    .bot-url-stored-info {
+        display: block;
+        color: #a94442;
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 4px;
+        padding: 8px 10px;
+        margin-top: 6px;
+        font-size: 12px;
+        word-break: break-all;
+        white-space: pre-wrap;
+    }
     .drawflow-node.action img{ cursor: pointer; }
     img { cursor: pointer; }
 
@@ -177,6 +284,20 @@
     .gray-bg{
         background: #dfdfdf !important;
     }
+
+    /* @mitesh@26082025#FlowyUserNodeFilter */
+    li[aria-disabled=true] {
+        display: none !important; /* Hide disabled options */
+    }
+
+    /* Make the selected option text fully visible @mitesh@03092025*/
+	.select2-container .select2-selection--multiple .select2-selection__rendered {
+		display: flex !important;
+		flex-wrap: wrap !important;     /* allows wrapping to new lines */
+		max-height: none !important;    /* remove height restriction */
+		overflow: visible !important;   /* prevent cutting off */
+		white-space: normal !important; /* allow wrapping text */
+	}
 </style>
 
 <style type="text/css">
@@ -221,6 +342,16 @@
     display: none;
   }
   .main_form .drawflow-delete { display: none!important; }
+
+  /* @kiran@05022026 - hide delete or remove node from flolwy */
+  /*.secondary_form .drawflow-delete { display: none!important; }
+  .deviation .drawflow-delete { display: none!important; }
+  .users .drawflow-delete { display: none!important; }
+  .schedule .drawflow-delete { display: none!important; }
+  .information_form .drawflow-delete { display: none!important; }
+  .drawflow-delete { display: none !important; }*/
+  /* end */
+
   .select2-results__group
 {
   cursor:pointer !important;
@@ -235,6 +366,24 @@
 .input-group-addon a, a:hover{color:#565252;}
 .input-group .input-group-addon{background-color: #d5d6d9;}
 /* end */
+
+.col-right { position: relative; }
+.flow-canvas-flash {
+    position: absolute;
+    top: 16px;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+.flow-canvas-flash .sf-flash-banner {
+    width: auto;
+    max-width: 480px;
+    margin: 0;
+    pointer-events: auto;
+}
 </style>
 
     <div class="wrapper" style="margin-top: 80px;">
@@ -253,22 +402,23 @@
                 } elseif ($screen == "workflow_list") {
                     $backURL = site_url() . "admin/formviaform/gui/flow?fvfflowview=1";
                 } else if ($screen == "schedule_list") {
-                    $backURL = site_url() . "admin/formviaform/schedule/list/" . $fvf_main_form_id;
+                    $backURL = site_url('admin/formviaform/gui/flow');
+                    // $backURL = site_url() . "admin/formviaform/schedule/list/" . $fvf_main_form_id;
                 }
             ?>
                 <!-- <a href="<?=site_url();?>admin/formviaform/gui/flow?fvfflowview=1" class="btn btn-default mt-2" style="margin-bottom: 10px;">Back</a> -->
                 <!-- Back Button -->
-                <a href="<?= $backURL; ?>" class="btn btn-default mt-2" style="margin-bottom: 10px;">Back</a>
+                <a href="<?= $backURL; ?>" id="flowBuilderBack" class="btn btn-default mt-2" style="margin-bottom: 10px;">Back</a>
 
 
                 <?php if(!$edit_data):?>
                     <a href="" class="btn btn-default mb-2" id="removeblockid">Reset</a>
                 <?php endif;?>
             </div>
-            <?php $this->load->view("layout/flash_messages"); ?>
-            <form id="createFlow" action="<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainStoreNew" method="post" />
+            <form id="createFlow" action="<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainStoreNew" method="post">
 
-                <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                <input type="hidden" name="csrf_token"
+                                                        value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="csrf_time" value="<?= $csrfTime; ?>" />
               
                 <input type="hidden" name="workflow_thumb" id="workflow_thumb" value="">
@@ -284,15 +434,15 @@
           </div>
           <div class="TabDiv">
               <ul>
-                <li class="clickmeTab TabActive"><a href="javascript:void();" class="TabName" data-tag="one">
+                <li class="clickmeTab TabActive"><a href="javascript:void(0);" class="TabName" data-tag="one">
                     <span>Activity</span>
                   </a>
                 </li>
-                <li class="clickmeTab"><a href="javascript:void();" class="TabName" data-tag="two">
+                <li class="clickmeTab"><a href="javascript:void(0);" class="TabName" data-tag="two">
                     <span>4M</span>
                   </a>
                 </li>
-                <li class="clickmeTab"><a href="javascript:void();" class="TabName" data-tag="three">
+                <li class="clickmeTab"><a href="javascript:void(0);" class="TabName" data-tag="three">
                     <span>Automation</span>
                   </a>
                 </li>
@@ -372,7 +522,7 @@
                 </div>
             </div>
             <!-- End -->
-            <div class="drag-drawflow sub_form" draggable="true" ondragstart="drag(event)" data-node="sub_form">
+            <div class="drag-drawflow sub_form" draggable="false" ondragstart="drag(event)" data-node="sub_form">
                 <div class="title-box">
                     <img src="<?=site_url()?>assets/image_used/sub_form.png" width="35px"><span> Sub Form</span>
                 </div>
@@ -519,6 +669,9 @@
         </div>
         
         <div class="col-right">
+            <div class="flow-canvas-flash">
+                <?php $this->load->view("layout/flash_messages"); ?>
+            </div>
             <div id="drawflow" ondrop="drop(event)" ondragover="allowDrop(event)">
                 
 
@@ -663,23 +816,61 @@
         </div>
 
         <div class="modal" id="userModel">
-            <div class="modal-content" style="width: 862px !important;margin-left: 28%;margin-top: 7%;">
+            <div class="modal-content" style="width: 862px !important;margin-left: auto;margin-right: auto;margin-top: 7%;">
                 <span class="close">&times;</span>
                 <div class="modal-body" style="padding: 0px !important;">
-                    <div class="form-group m-form__group">
-                      <label>User Group</label>
-                        <input type="text" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
-                        <input type="password" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
-                      <input type="text" name="user_group[]" id="user_group" value="" class="form-control" />
+                    <div class="row">
+                        <div class="form-group m-form__group col-md-3">
+                            <label>User Group</label>
+                                <input type="text" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
+                                <input type="password" style="display:none"> <!-- @maulik@18092024 ##disableautofill -->
+                            <input type="text" name="user_group[]" id="user_group" value="" class="form-control" />
+                        </div>
+                        <!-- //start@mitesh@26082025#FlowyUserNodeFilter -->
+                        <div class="form-group m-form__group col-md-3">
+                            <label>Designation</label>
+                            <select name="user_designation[]" id="user_designation" class="form-control" multiple style="width: 100%;">
+                                <?php
+                                foreach ($user_designation as $key => $value) 
+                                {
+                                ?>
+                                <option value="<?=$value->user_designation;?>"><?=$value->user_designation;?></option>
+                                <?php 
+                                } 
+                                ?>
+                            </select>
+                        </div>
+                        <div class="form-group m-form__group col-md-3">
+                            <label>Department</label>
+                            <select name="user_department[]" id="user_department" class="form-control" multiple style="width: 100%;">
+                                <?php
+                                foreach ($user_department as $key => $value) 
+                                {
+                                ?>
+                                <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                                <?php 
+                                } 
+                                ?>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group m-form__group col-md-3">
+                            <button type="button" class="btn btn-primary filter_user" style="margin-top:16%">Apply Filter</button>
+                        </div>
+                        
+                        <div class="form-group m-form__group col-md-12">
+                            <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you commit.</span>
+                        </div>
+                        <!-- //end@mitesh@26082025#FlowyUserNodeFilter -->
+                        
                     </div>
-                     <span>
-                           <p id="usercodename" style="color:red;display:none;">Please enter user group name</p>
+                    <span>
+                        <p id="usercodename" style="color:red;display:none;">Please enter user group name</p>
                     </span>
                     <!-- @pravesh@13062024 - Select all functionality  -->
                     <div class="form-group m-form__group">
-                        <label class="form-label">Users</label>
-                        <div class="fm_select_all_user"><input type="checkbox" class="checked_user">&nbsp; <span style="position: absolute;margin-top:-4px;margin-left: 16px;">Select All User</span></div>
-                        
+                        <div class="" style="margin-top:1%;"><input type="checkbox" class="checked_user">&nbsp; <span style="position: absolute;margin-top:-4px;margin-left: 16px;">Select All User</span></div>
+
                         <select class="form-control all_checked_user" id="selected_user_id" name="selected_user_id[]" multiple multiselect-select-all="true" data-value="" style="width: 100%;" >
                             
                             <?php
@@ -690,11 +881,18 @@
                                         $selected = "";
                                     }
                             ?>
-                            <option value="<?=$value->user_id;?>" <?=$selected;?>><?=$value->name;?></option>
+                            <option 
+                            value="<?=$value->user_id;?>" 
+                            data-designation="<?=$value->user_designation?>" 
+                            data-department="<?=$value->department?>" 
+                            <?=$selected;?>
+                            ><?=$value->name;?>
+                        </option>
                             <?php } ?>
                            
                         </select>
-                    </div> 
+                    </div>
+                    <p class="user_select_error" style="color:red;display:none;">Please select user</p>
                     <input type="button" name="btn" value="Add Users" class="btn btn-primary addUsers" style="margin-top: 15px;" />
                 </div>
             </div>
@@ -998,29 +1196,32 @@
         </div>
 
         <div class="modal" id="bot_model">
-            <div class="modal-content" style="margin:10% auto;width: 750px !important;">
+            <div class="modal-content" style="margin:2% auto;width: 900px !important;">
                 <span class="close">&times;</span>
                 <div class="modal-body" style="padding: 0px !important;">
                     <!-- @kiran@01072024#botApiImplementation -->
                     <div class="col-md-12 row">
                         <span class="col-md-12 botvalidate" style="color:red"></span>
-                        <div class="col-md-6 form-group m-form__group">
-                            <label>Enter BOT Name <span style="color:red">*</span></label>
+                        <div class="col-md-12 form-group m-form__group">
+                            <label>Enter BOT Name<span style="color:red">*</span></label>
                             <input type="text" name="bot[]" id="bot" value="" class="form-control" />
                             <span class="error"></span>
                         </div>
-                        <div class="col-md-6 form-group m-form__group">
+                        <div class="col-md-12 form-group m-form__group">
                             <label>Enter BOT URL <span style="color:red">*</span></label>
-                            <input type="text" name="bot_url[]" id="boturl" value="" class="form-control" />
+                            <!-- @kiran@06082026 - textarea for long bot URLs -->
+                            <textarea name="bot_url[]" id="boturl" class="form-control bot-url-input" rows="3"></textarea>
                             <span class="error"></span>
                         </div>
                         <div class="col-md-6 form-group m-form__group">
                             <label>BOT Conf</label>
-                            <input type="text" name="bot_conf[]" id="botconf" value='' class="form-control" />
+                            <!-- @kiran@07082026 - textarea same as BOT Note -->
+                            <textarea name="bot_conf[]" id="botconf" class="form-control" rows="3" cols="50"></textarea>
                         </div>
                         <div class="col-md-6 form-group m-form__group">
                             <label>BOT Note</label>
-                            <input type="text" name="bot_note[]" id="botnote" value="" class="form-control" />
+                            <!-- <input type="text" name="bot_note[]" id="botnote" value="" class="form-control" /> -->
+                            <textarea name="bot_note[]" id="botnote" class="form-control" rows="3" cols="50"></textarea>
                         </div>
                         <!-- @maulik@31012025 ## bot_credentials ## remove bot username and password field -->
                         <!-- <div class="col-md-6 form-group m-form__group">
@@ -1046,6 +1247,9 @@
                         </div> -->
                         <div class="col-md-6">
                             <input type="button" name="btn" value="Add Bot" class="btn btn-primary addBot" style="margin-top: 15px;" />
+                            <!-- //@kiran@13012026#viewbotbuttonflowy -->
+                            <a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button" style="margin-top: 15px;"  href="<?= site_url('admin/bot_external_api?redirect=' . urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING'])) ?>" target="_blank">View Bot</a>
+                            <!-- end@kiran -->
                         </div>
                     </div>
                     <!-- End@kiran@01072024#botApiImplementation -->
@@ -1239,7 +1443,7 @@
                         <p id="ifb_name_error" style="color:red;display:none;">Please enter if block name</p>
                     </span>
                     <input type="button" name="btn" value="Add Name" class="btn btn-primary add_ifb_name" style="margin-top: 15px;" />
-                    <a href="" class="btn btn-success add_condition" title="Add Condition" style="margin-top: 15px;" >Add Condition</a>
+                    <a href="javascript:void(0)" class="btn btn-success add_condition" title="Add Condition" style="margin-top: 15px;" >Add Condition</a>
                 </div>
             </div>
         </div>
@@ -1312,6 +1516,87 @@
     var site_url="<?=site_url();?>";
     var module_flow_id = "<?=$module_flow_id ? $module_flow_id : '';?>";
     var fvf_main_form_id = "<?=$fvf_main_form_id ? $fvf_main_form_id : '';?>";
+    var botWhitelistedURLs = <?= json_encode($this->BotModel->botWhitelistedURLs()); ?>;
+
+    function isValidWhitelistedBotUrl(botUrl) {
+        if (!botUrl || !String(botUrl).trim()) {
+            return { valid: false, message: 'Please fill all required fields' };
+        }
+
+        //@kiran@07082026 - block multiline / multiple URLs / spaces
+        if (/[\r\n]/.test(botUrl)) {
+            return { valid: false, message: 'BOT URL cannot contain line breaks. Enter a single URL only (no Enter / no multiple URLs).' };
+        }
+
+        var trimmedUrl = String(botUrl).trim();
+        if (/\s/.test(trimmedUrl)) {
+            return { valid: false, message: 'BOT URL cannot contain spaces. Enter a single valid URL.' };
+        }
+
+        //@kiran@07082026 - reject concatenated multiple URLs (e.g. .../dagRunshttps://...)
+        var schemeMatches = trimmedUrl.match(/https?:\/\//gi);
+        if (schemeMatches && schemeMatches.length > 1) {
+            return { valid: false, message: 'BOT URL looks like multiple URLs joined together. Enter only one URL.' };
+        }
+
+        try {
+            var parsedUrl = new URL(trimmedUrl);
+            if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+                return { valid: false, message: 'Please enter a valid BOT URL (http/https only)' };
+            }
+
+            var isWhitelisted = botWhitelistedURLs.includes(parsedUrl.hostname) || botWhitelistedURLs.includes(parsedUrl.host);
+            if (!isWhitelisted) {
+                return { valid: false, message: 'BOT URL host is not whitelisted. Allowed: ' + botWhitelistedURLs.join(', ') };
+            }
+
+            return { valid: true, normalizedUrl: trimmedUrl };
+        } catch (error) {
+            return { valid: false, message: 'Please enter a valid BOT URL. Example: https://qabot.dfos.co:8080/api/v1/dags/your_dag/dagRuns' };
+        }
+    }
+
+    //@kiran@06082026 @kiran@07082026 - Green for valid URL; red + shadow otherwise
+    function setBotNodeStatus(nodeId, isConfigured) {
+        var $node = $('#node-' + nodeId);
+        var $dot = $node.find('color');
+        if ($dot.length === 0) {
+            $node.find('.botShowText, .title-box > span').first().append('<color class="redColor"></color>');
+            $dot = $node.find('color');
+        }
+        if (isConfigured) {
+            $dot.removeClass('grayColor redColor').addClass('greenColor');
+            $node.removeClass('bot-url-invalid bot-url-valid');
+        } else {
+            $dot.removeClass('grayColor greenColor').addClass('redColor');
+            $node.removeClass('bot-url-valid').addClass('bot-url-invalid');
+        }
+    }
+
+    function showBotUrlStoredInfo($botModal, message, storedUrl) {
+        var $info = $botModal.find('.bot-url-stored-info');
+        if (!$info.length) {
+            return;
+        }
+        var displayUrl = storedUrl ? String(storedUrl).replace(/\r/g, '\\r').replace(/\n/g, '\\n') : '';
+        $info.html(
+            '<b>Invalid stored BOT URL</b><br>' +
+            message +
+            (displayUrl ? '<br><br><b>Stored value:</b><br>' + $('<div/>').text(displayUrl).html() : '')
+        ).show();
+    }
+
+    function clearBotUrlStoredInfo($botModal) {
+        $botModal.find('.bot-url-stored-info').hide().empty();
+    }
+
+    // Block Enter in BOT URL field so multiline URLs cannot be typed
+    $(document).on('keydown', '.bot-url-input, [name="bot_url[]"]', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            return false;
+        }
+    });
 </script>
 
 
@@ -1320,6 +1605,69 @@
 
 
 <script type="text/javascript">
+    function isFlowNodeModal(element) {
+        var $el = $(element);
+        if (!$el.hasClass('modal')) {
+            return false;
+        }
+        if ($el.data('modalHome')) {
+            return true;
+        }
+        return $el.closest('#drawflow').length > 0;
+    }
+
+    function flowModalNodeParts($button, $modal) {
+        var modelNode = $button.parents('.drawflow-node').attr('id');
+        var modelCnt = modelNode ? modelNode.split('-') : [];
+        if (modelCnt[1]) {
+            return modelCnt;
+        }
+        var nodeRel = $modal.attr('data-rel') || '';
+        if (!nodeRel) {
+            var modalId = $modal.attr('id') || '';
+            var modalMatch = modalId.match(/_(\d+)$/);
+            nodeRel = modalMatch ? modalMatch[1] : '';
+        }
+        return ['node', nodeRel];
+    }
+
+    (function() {
+        var jqShow = $.fn.show;
+        var jqHide = $.fn.hide;
+
+        $.fn.show = function() {
+            var $flowModals = this.filter(function() {
+                return isFlowNodeModal(this);
+            });
+            $flowModals.each(function() {
+                var $el = $(this);
+                if (!$el.data('modalHome')) {
+                    $el.data('modalHome', $el.parent());
+                }
+                $el.addClass('flow-node-modal').css({ left: '', top: '' }).appendTo(document.body);
+            });
+            var result = jqShow.apply(this, arguments);
+            $flowModals.css('display', 'flex');
+            return result;
+        };
+
+        $.fn.hide = function() {
+            var $flowModals = this.filter(function() {
+                return isFlowNodeModal(this) && $(this).data('modalHome');
+            });
+            var result = jqHide.apply(this, arguments);
+            $flowModals.each(function() {
+                var $el = $(this);
+                var $home = $el.data('modalHome');
+                $el.removeClass('flow-node-modal');
+                if ($home && $home.length) {
+                    $home.append($el);
+                }
+            });
+            return result;
+        };
+    })();
+
     var approverUserList = document.getElementById("approver_model").innerHTML;
     var userList = document.getElementById("userModel").innerHTML;
     var mointorUserList = document.getElementById("monitor_users_model").innerHTML;
@@ -1327,11 +1675,6 @@
     $('#drawflow').find('.approvers').find('.approver_model').html(approverUserList);
     $('#drawflow').find('.users').find('.user_model').html(userList);
     $('#drawflow').find('.monitorUsers').find('.monitor_model').html(mointorUserList);
-
-    $(document).on("click", '.subForm', function() {
-      //console.log($(this).parent().find('.drawflow-node').attr('id'));
-    });
-
 
     // @pravesh @05062024 - Select All Option
     // $(document).on("keyup", "#selected_user_id", function(){
@@ -1345,16 +1688,19 @@
     });
     
     $(document).on('click', '.checksheetShow', function(){
-        var id = $(this).data('rel');
-        $("#model_checksheet_"+id).find('#fvf_main_type').select2();
-        $("#model_checksheet_"+id).show();
+        var id = $(this).attr('data-rel');
+        var $diceModal = $(this).closest('.drawflow-node').find('.checksheet_model').first();
+        if (!$diceModal.length) {
+            $diceModal = $('#model_checksheet_' + id);
+        }
+        $diceModal.find('#fvf_main_type').select2();
+        $diceModal.show();
 
         var is_ncclose_mandatory = '<?=$edit_data->is_ncclose_mandatory;?>';
         var selected_ncmandatory = '';
         if(is_ncclose_mandatory == 1){ selected_ncmandatory = 'checked'; }
-        $("#model_checksheet_"+id).find('.ncclose_mandatory').remove();
-        $("#model_checksheet_"+id).find("#is_section_wise_audit").parents(".form-group").append('<div class="ncclose_mandatory"><input type="checkbox" style="width: 20px;height: 18px;margin-right: 8px;" class="" name="is_ncclose_mandatory" id="is_ncclose_mandatory" value="1" '+selected_ncmandatory+'>Enable Mandatory NC Close</div>');
-        // is_sequence_wise_audit_1
+        $diceModal.find('.ncclose_mandatory').remove();
+        $diceModal.find("#is_section_wise_audit").parents(".form-group").append('<div class="ncclose_mandatory"><input type="checkbox" style="width: 20px;height: 18px;margin-right: 8px;" class="" name="is_ncclose_mandatory" id="is_ncclose_mandatory" value="1" '+selected_ncmandatory+'>Enable Mandatory NC Close</div>');
 
         $('[name="nc_types"]').parents('.form-group').remove();
     });
@@ -1364,6 +1710,15 @@
         // alert(modelNode);
         //var id = $(this).data('rel');
         $("#model_user_"+modelCnt[1]).find('#selected_user_id').select2();
+        $("#model_user_"+modelCnt[1]).find('#user_designation').select2({
+            "placeholder":"Designation"
+        });
+        $("#model_user_"+modelCnt[1]).find('#user_department').select2({
+            "placeholder":"Department"
+        });
+
+        $("#model_user_"+modelCnt[1]).find('.filter_user').attr("id","filter_user_"+modelCnt[1]).attr("data-id",modelCnt[1]);
+
         $('#node-'+modelCnt[1]).find(".modal").show();
     });
     $(document).on('click','.subForm',function(){
@@ -1419,25 +1774,27 @@
             openUrl = openUrl + "new/list/"+fvf_main_form_id+"?iconclick=ifblock&connector_id="+deviation_id+next_connector_id;
         }
         
+        var selectedNode = $(this).closest('.drawflow-node').attr('id') || '';
+        var modelCnt = selectedNode.split('-');
+        var modelNode = modelCnt[1] || '';
+        var $ifbModal = $('#ifb_model_' + modelNode);
+        var $addCondition = $ifbModal.find('.add_condition');
         if(!deviation_id)
         {
-            $(".add_condition").hide();
+            $addCondition.hide();
         }
         else{
-            $(".add_condition").show();
+            $addCondition.show();
         }
 
-        var selectedNode = $(this).closest(".deviation").attr('id');
-        var modelCnt = selectedNode.split('-');        
-        var modelNode = modelCnt[1];
         //alert(modelNode);
         var currentIfbName = $("#node-"+modelNode+" .if_block_name").text();
-        $('#node-'+modelNode).find('[name="ifb_block_name[]"]').val(currentIfbName);
-        $('#node-'+modelNode).find("#ifb_model_"+modelNode).show();
+        $ifbModal.find('[name="ifb_block_name[]"]').val(currentIfbName);
         if(fvf_main_form_id){
-            //window.location.href = openUrl; //Prevent old action of redirection
-            $('#node-'+modelNode+" .add_condition").attr("href",openUrl);
+            // Same destination as before. Set it before show(), which moves the modal to document.body.
+            $addCondition.attr("href", openUrl);
         }
+        $ifbModal.show();
     });
 
     $(document).on('click','.processCategoriRedirect img',function(){
@@ -1497,8 +1854,6 @@
     function bindSeqApproverDDChangeEvent(modelId,selectedValue)
     {
         //used to prevent duplicate values to be select in same modal
-        console.log("bindSeqApproverDDChangeEvent = "+selectedValue+", modal ID = "+modelId);
-        
         // $(".sa_model#" + modelId + " .seq_approver").each(function(){
         //     $(this).find("option[value="+selectedValue+"]").prop("disabled",true).trigger("change");
         // });
@@ -1647,24 +2002,28 @@
         $('.information_form_model').hide();//@kiran@23052024#informationForm
     });
 
+    $(document).on('keydown', function(e) {
+        if (e.key !== 'Escape' || $('.select2-container--open').length) {
+            return;
+        }
+        $('.flow-node-modal:visible').hide();
+    });
+
     $(document).on('click', '.addChecksheet', function(){
 
         var modelCnt = $(this).parents('.checksheet_model').attr('data-rel');
         // alert(modelCnt);
-        var checksheet_name = $(this).parents('.checksheet_model').find('[name="main_form_name[]"]').val();
+        var $formName = $(this).parents('.checksheet_model').find('[name="main_form_name[]"]');
+        var checksheet_name = $.trim($formName.val());
+        $formName.val(checksheet_name);
         
         var x = document.getElementById("codenwdatanw");
         //var reg = /^[0-9a-zA-Z]+$/;
-        if(checksheet_name !== '')
-        {    
-             x.style.display = "none";
-        }
-        else
-        {
+        if (checksheet_name === '') {
            x.style.display = "block";
            return false;
-        
-        } 
+        }
+        x.style.display = "none"; 
         $('#createFlow').find('#main_form_name_'+modelCnt).attr('value',checksheet_name);
         $(this).parents('.checksheet_model').find('[name="main_form_name[]"]').attr('data-value',checksheet_name);
 
@@ -1686,8 +2045,6 @@
             $('#createFlow').find('#is_signature1').attr('value','0');
         }
 
-        // new changes 01/03/2022
-         
         var is_section_wise_audit = $(this).parents('.checksheet_model').find('[name="is_section_wise_audit"]').val();
         if ($(this).parents('.checksheet_model').find('[name="is_section_wise_audit"]').is(":checked")){
           $('#createFlow').find('#is_section_wise_audit1').attr('value','1');
@@ -1729,17 +2086,29 @@
     });
 
     $(document).on('click','.addUsers',function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
-        // alert(modelCnt);
-        var checksheet_name = $(this).parents('.user_model').find('[name="selected_user_id[]"]').val();
-        var userGroup = $(this).parents('.user_model').find('[name="user_group[]"]').val();
+        var $userModal = $(this).closest('.user_model');
+        var modelCnt = flowModalNodeParts($(this), $userModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
+        var checksheet_name = $userModal.find('[name="selected_user_id[]"]').val();
+        var userGroup = $userModal.find('[name="user_group[]"]').val() || '';
+        var $userError = $userModal.find('.user_select_error');
+        if (!$userError.length) {
+            $userError = $('<p class="user_select_error" style="color:red;display:none;">Please select user</p>');
+            $userModal.find('.addUsers').before($userError);
+        }
+        if (!checksheet_name || !checksheet_name.length) {
+            $userError.css('display', 'block');
+            return false;
+        }
+        $userError.css('display', 'none');
 
         var x = document.getElementById("usercodename");
-        var str = !userGroup.trim().length; console.log(str);
+        var str = !userGroup.trim().length;
         if(str){
-           x.style.display = "block";
-           return true;
+           //x.style.display = "block"; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
+           //return true; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
         }
         else {
           x.style.display = "none";
@@ -1751,8 +2120,8 @@
         }
         else if(str === true)
         {
-           x.style.display = "block";
-           return true;
+           //x.style.display = "block"; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
+           //return true; //@kiran@12012026 - Line commeneted to remove  mandatory requirement to put user group in flowly
         }
 
         if($('#selected_user_id_'+modelCnt[1]).length == 0) {
@@ -1837,15 +2206,17 @@
     });
 
     $(document).on('click', '.addApprovers',function(){
-        //var modelCnt = $(this).parents('.approver_model').attr('data-rel');
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
+        var $approverModal = $(this).closest('.approver_model');
+        var modelCnt = flowModalNodeParts($(this), $approverModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
 
-        var approver_ids = $(this).parents('.approver_model').find('[name="checksheet_approvers[]"]').val();
+        var approver_ids = $approverModal.find('[name="checksheet_approvers[]"]').val();
         var approverGroup = $(this).parents('.approver_model').find('[name="approver_group[]"]').val();
         
         var x = document.getElementById("acode");
-        var str = !approverGroup.trim().length; console.log(str);
+        var str = !approverGroup.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -1908,7 +2279,7 @@
         var machine_name = $(this).parents('.machine_model').find('[name="machine_name[]"]').val();
 
         var x = document.getElementById("machinecode");
-        var str = !machine_name.trim().length; console.log(str);
+        var str = !machine_name.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -1949,7 +2320,7 @@
 
         
         var x = document.getElementById("materialcode");
-        var str = !material_name.trim().length; console.log(str);
+        var str = !material_name.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -1990,7 +2361,7 @@
 
         
         var x = document.getElementById("methodcode");
-        var str = !method.trim().length; console.log(str);
+        var str = !method.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -2029,7 +2400,7 @@
         var sap = $(this).parents('.sap_model').find('[name="sap[]"]').val();
         var x = document.getElementById("apicode");
         
-        var str = !sap.trim().length; console.log(str);
+        var str = !sap.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -2142,7 +2513,7 @@
         var alarm = $(this).parents('.alarm_model').find('[name="alarm[]"]').val();
         
         var x = document.getElementById("alarmcode");
-        var str = !alarm.trim().length; console.log(str);
+        var str = !alarm.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -2177,34 +2548,45 @@
     $(document).on('click', '.addBot',function(){
         
         //@kiran@01072024#botApiImplementation
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
-        var bot = $(this).parents('.bot_model').find('[name="bot[]"]').val();
-        var botURL = $(this).parents('.bot_model').find('[name="bot_url[]"]').val();
-        var botConf = $(this).parents('.bot_model').find('[name="bot_conf[]"]').val();
-        var botNote = $(this).parents('.bot_model').find('[name="bot_note[]"]').val();
-        var botUser = $(this).parents('.bot_model').find('[name="bot_user[]"]').val();
-        var botPass = $(this).parents('.bot_model').find('[name="bot_pass[]"]').val();
+        var $botModal = $(this).closest('.bot_model');
+        var modelCnt = flowModalNodeParts($(this), $botModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
+        var bot = $botModal.find('[name="bot[]"]').val();
+        var botURL = $botModal.find('[name="bot_url[]"]').val();
+        var botConf = $botModal.find('[name="bot_conf[]"]').val();
+        var botNote = $botModal.find('[name="bot_note[]"]').val();
+        var botUser = $botModal.find('[name="bot_user[]"]').val();
+        var botPass = $botModal.find('[name="bot_pass[]"]').val();
+        var botUrlValidation = isValidWhitelistedBotUrl(botURL);
+
+        $botModal.find('.botvalidate').text("");
+        clearBotUrlStoredInfo($botModal);
         $('#createFlow').find('#bot_'+modelCnt[1]).attr('value',bot);
-        $('#createFlow').find('#boturl_'+modelCnt[1]).attr('value',botURL);
-        $('#createFlow').find('#botconf_'+modelCnt[1]).attr('value',botConf);
+        $('#createFlow').find('#botconf_'+modelCnt[1]).val(botConf);
         $('#createFlow').find('#botnote_'+modelCnt[1]).attr('value',botNote);
         $('#createFlow').find('#botuser_'+modelCnt[1]).attr('value',botUser);
         $('#createFlow').find('#botpass_'+modelCnt[1]).attr('value',botPass);
-        
-        $(this).parents('.bot_model').find('.botvalidate').text("");
+
         if(!bot || !botURL){
-            $(this).parents('.bot_model').find('.botvalidate').text('Please fill all required fields');
+            $botModal.find('.botvalidate').text('Please fill all required fields');
+            setBotNodeStatus(modelCnt[1], false); //@kiran@06082026
             return false;
         }
 
-        if(bot != ''){
-            $('#node-'+modelCnt[1]).find('color').removeClass('grayColor');
-            $('#node-'+modelCnt[1]).find('color').addClass('greenColor');
-        }else{
-            $('#node-'+modelCnt[1]).find('color').addClass('grayColor');
-            $('#node-'+modelCnt[1]).find('color').removeClass('greenColor');
+        if(!botUrlValidation.valid){
+            $botModal.find('.botvalidate').text(botUrlValidation.message);
+            setBotNodeStatus(modelCnt[1], false); //@kiran@06082026 - red for invalid / non-whitelisted URL
+            return false;
         }
+
+        botURL = botUrlValidation.normalizedUrl;
+        $botModal.find('[name="bot_url[]"]').val(botURL);
+        $('#createFlow').find('#boturl_'+modelCnt[1]).attr('value',botURL);
+
+        //@kiran@28072026 @kiran@06082026 - Green only when name + valid whitelisted URL
+        setBotNodeStatus(modelCnt[1], true);
         //End @kiran@01072024#botApiImplementation
 
         $('.bot_model').hide();
@@ -2216,7 +2598,7 @@
         var bulkUpload = $(this).parents('.bulk_model').find('[name="bulk_upload[]"]').val();
 
         var x = document.getElementById("excelcode");
-        var str = !bulkUpload.trim().length; console.log(str);
+        var str = !bulkUpload.trim().length;
         if(str){
            x.style.display = "block";
            return true;
@@ -2249,9 +2631,12 @@
     });
 
     $(document).on('click', '.addTerminate',function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
-        var processTerminate = $(this).parents('.terminate_model').find('[name="process_terminate[]"]').val();
+        var $terminateModal = $(this).closest('.terminate_model');
+        var modelCnt = flowModalNodeParts($(this), $terminateModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
+        var processTerminate = $terminateModal.find('[name="process_terminate[]"]').val();
         var x = document.getElementById("codenw"); criteria
         //var reg = /^[0-9a-zA-Z]+$/;
         if(processTerminate !== '' )
@@ -2278,9 +2663,12 @@
     });
 
     $(document).on('click', '.addCategorisation',function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
-        var processCategorisation = $(this).parents('.categorisation_model').find('[name="process_cateorisation[]"]').val();
+        var $categorisationModal = $(this).closest('.categorisation_model');
+        var modelCnt = flowModalNodeParts($(this), $categorisationModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
+        var processCategorisation = $categorisationModal.find('[name="process_cateorisation[]"]').val();
         var x = document.getElementById("criteria"); 
         //ar reg = /^[0-9a-zA-Z]+$/;
         if(processCategorisation !== '')
@@ -2307,9 +2695,12 @@
     });
    
     $(document).on('click', '.addSchedule',function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        var modelCnt = modelNode.split('-');
-        var schedule = $(this).parents('.schedule_model').find('[name="schedule[]"]').val();
+        var $scheduleModal = $(this).closest('.schedule_model');
+        var modelCnt = flowModalNodeParts($(this), $scheduleModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
+        var schedule = $scheduleModal.find('[name="schedule[]"]').val();
         var x = document.getElementById("codeschedue");
         
         if(schedule !== '' )
@@ -2352,29 +2743,33 @@
 
     //Save Secondary Form name into canvas
     $(document).on('click', '.addSecondaryForm', function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        //Get node number
-        var modelCnt = modelNode.split('-');
-        //Fetching the name of secondary form
-        var secondary_name = $(this).parents('.secondary_form_model').find('[name="secondary_form_name[]"]').val();
-        //Storing name into form section for final submission
-        $('#createFlow').find('[name="secondary_form_name['+modelCnt[1]+']"]').attr('value',secondary_name);
-        $(this).parents('.secondary_form_model').find('[name="secondary_form_name[]"]').attr('data-value',secondary_name);        
-        
-        //validation if name is filled
-        var x = document.getElementById("datacodenw");
-        //var reg = /^[0-9a-zA-Z]+$/;
-        if(secondary_name !== '')
-        {    
-            x.style.display = "none";
-        }
-        else
-        {
-            x.style.display = "block";
+        var $secondaryModal = $(this).closest('.secondary_form_model');
+        var modelCnt = flowModalNodeParts($(this), $secondaryModal);
+        if (!modelCnt[1]) {
             return false;
         }
+        var $secondaryName = $secondaryModal.find('[name="secondary_form_name[]"]');
+        var secondary_name = $.trim($secondaryName.val() || '');
+        $secondaryName.val(secondary_name);
+
+        var $secondaryError = $secondaryModal.find('[id="datacodenw"]');
+        if(secondary_name === '')
+        {
+            $secondaryError.css('display', 'block');
+            return false;
+        }
+        $secondaryError.css('display', 'none');
+
+        $('#createFlow').find('[name="secondary_form_name['+modelCnt[1]+']"]').attr('value',secondary_name);
+        $secondaryName.attr('data-value',secondary_name);
         //highlighting the box with gray or green color dot, indicating filled or not
         if(secondary_name != ''){
+            //@mitesh@25052026#FlowyChanges
+            $('#node-'+modelCnt[1]).find('.title-box > span').first().text(secondary_name);
+            if ($('#node-'+modelCnt[1]).find('.title-box > span color').length === 0) {
+                $('#node-'+modelCnt[1]).find('.title-box > span').first().append('<color class="greenColor"></color>');
+            }
+            //end@mitesh@25052026#FlowyChanges
             $('#node-'+modelCnt[1]).find('color').removeClass('grayColor');
             $('#node-'+modelCnt[1]).find('color').addClass('greenColor');
         }else{
@@ -2387,11 +2782,12 @@
 
     ////@kiran@23052024#informationForm - Save Information node Form name into canvas
     $(document).on('click', '.addInformationForm', function(){
-        var modelNode = $(this).parents('.drawflow-node').attr('id');
-        //Get node number
-        var modelCnt = modelNode.split('-');
-        //Fetching the name of secondary form
-        var information_name = $(this).parents('.information_form_model').find('[name="information_form_name[]"]').val();
+        var $informationModal = $(this).closest('.information_form_model');
+        var modelCnt = flowModalNodeParts($(this), $informationModal);
+        if (!modelCnt[1]) {
+            return false;
+        }
+        var information_name = $informationModal.find('[name="information_form_name[]"]').val();
         //Storing name into form section for final submission
         $('#createFlow').find('[name="information_form_name['+modelCnt[1]+']"]').attr('value',information_name);
         $(this).parents('.information_form_model').find('[name="information_form_name[]"]').attr('data-value',information_name);        
@@ -2424,22 +2820,23 @@
     $(document).on('click', '.add_ifb_name', function(){
         var modelNode = $(this).closest('.ifb_model').data('rel');
         //Fetching the name of secondary form
-        var ifbName = $(this).parents('.ifb_model').find('[name="ifb_block_name[]"]').val();
+        var $ifbInput = $(this).parents('.ifb_model').find('[name="ifb_block_name[]"]');
+        var ifbName = plainWorkflowText($ifbInput.val());
+        $ifbInput.val(ifbName);
         //alert(ifbName);
         //Storing name into form section for final submission
         //$(this).parents('.ifb_model').find('[name="ifb_block_name[]"]').attr('data-value',ifbName);        
         //$('form#createFlow').append('<input type="hidden" name="ifb_block_name['+modelNode+']" id="ifb_block_name_'+modelNode+'" value="'+ifbName+'">');
 
-        //validation if name is filled
-        var x = document.getElementById("ifb_name_error");
-        //var reg = /^[0-9a-zA-Z]+$/;
+        //validation if name is filled — message lives in each node modal, not the hidden template
+        var $ifbError = $(this).closest('.ifb_model').find('[id="ifb_name_error"]');
         if(ifbName !== '')
         {    
-            x.style.display = "none";
+            $ifbError.css('display', 'none');
         }
         else
         {
-            x.style.display = "block";
+            $ifbError.css('display', 'block');
             return false;
         }
         //highlighting the box with gray or green color dot, indicating filled or not
@@ -2459,27 +2856,36 @@
 
     function bindIfbName(modelNode,ifbName,bindModal=true)
     {
-        ifbName = ifbName.trim();//Remove extra spaces
-        
-        // Assign if__block name - on load and after change in modal
-        var imgSrc = $('#node-'+modelNode).find('.IfBlockRedirect img').attr("src");
-        var imgWidth = $('#node-'+modelNode).find('.IfBlockRedirect img').attr("width");
-        // var ifbModalData = $('#node-'+modelNode).find('.IfBlockRedirect .ifb_model').html();
-        var newHtml = `<img src="${imgSrc}" width="${imgWidth}"> <span class="if_block_name"> ${ifbName}</span>`;
-        
-        if($('form#createFlow #ifb_block_name_'+modelNode).length) {
-            $('form#createFlow #ifb_block_name_'+modelNode).val(ifbName);
-        }
-        else {
-            $('form#createFlow').append('<input type="hidden" name="ifb_block_name['+modelNode+']" id="ifb_block_name_'+modelNode+'" value="'+ifbName+'">');
-        }
-        $('#node-'+modelNode).find('.IfBlockRedirect').html(newHtml);
+        ifbName = plainWorkflowText(ifbName);
 
-        if(!$('#node-'+modelNode).find('.IfBlockRedirect .ifb_model').length && bindModal)
+        var $redirect = $('#node-'+modelNode).find('.IfBlockRedirect');
+        var $img = $redirect.find('img').first().detach();
+        $redirect.empty();
+        if ($img.length) {
+            $redirect.append($img);
+        }
+        $('<span>', { 'class': 'if_block_name' }).text(ifbName === '' ? '' : (' ' + ifbName)).appendTo($redirect);
+
+        var $hidden = $('form#createFlow #ifb_block_name_'+modelNode);
+        if ($hidden.length) {
+            $hidden.val(ifbName);
+        } else {
+            $('<input>', {
+                type: 'hidden',
+                name: 'ifb_block_name['+modelNode+']',
+                id: 'ifb_block_name_'+modelNode,
+                value: ifbName
+            }).appendTo('form#createFlow');
+        }
+
+        if(!$redirect.find('.ifb_model').length && bindModal)
         {
             var ifbMV = document.getElementById("ifbModel").innerHTML;
-            var ifbModalHtml = `<div class="ifb_model modal" id="ifb_model_${modelNode}" data-rel="${modelNode}" >${ifbMV}</div>`
-            $('#node-'+modelNode).find('.IfBlockRedirect').append(ifbModalHtml);
+            $('<div>', {
+                'class': 'ifb_model modal',
+                id: 'ifb_model_' + modelNode,
+                'data-rel': modelNode
+            }).html(ifbMV).appendTo($redirect);
         }
     }
 
@@ -2535,8 +2941,6 @@
             return true;
         }
         
-        //console.log("squential_approver = "+selectedSeqUsers);
-        
         //Bind selected sequential approver values to form
         if($('#squential_approver_'+modelNode).length == 0) {
             $('form#createFlow').append('<input type="hidden" name="squential_approver['+modelNode+']" id="squential_approver_'+modelNode+'" value="'+selectedSeqUsers+'">');
@@ -2551,14 +2955,50 @@
 </script>
 
 <script type="text/javascript">
-    $("form").on('submit', function(e) {
+    function botModalForNode(nodeId) {
+        var $modal = $('#node-' + nodeId).find('.bot_model').first();
+        if ($modal.length > 0) {
+            return $modal;
+        }
+        $modal = $('#model_bot_' + nodeId);
+        if ($modal.length > 0) {
+            return $modal;
+        }
+        return $('.bot_model').filter(function() {
+            return String($(this).attr('data-rel') || '') === String(nodeId);
+        }).first();
+    }
+
+    function syncBotConfFields() {
+        $('#createFlow').find('input[name^="bot_conf["]').each(function() {
+            var $hidden = $(this);
+            var match = ($hidden.attr('name') || '').match(/^bot_conf\[(\d+)\]$/);
+            if (!match) {
+                return;
+            }
+            var $modal = botModalForNode(match[1]);
+            if ($modal.length === 0) {
+                return;
+            }
+            var $conf = $modal.find('[name="bot_conf[]"]').first();
+            if ($conf.length === 0) {
+                return;
+            }
+            $hidden.val($conf.val());
+        });
+    }
+
+    $("#createFlow").on('submit', function(e) {
         e.preventDefault(); // prevent form submission
-        console.log('Submit Prevented...');
         
         $("#error_messages").text("");
          var flowdata = JSON.stringify(editor.export(), null,4);
          $('#flowdata').val(flowdata);
-         var formdata = $('form').serialize();
+         if (typeof window.getCsrfHash === 'function') {
+            $(this).find('input[name="csrf_token"]').val(window.getCsrfHash());
+         }
+         syncBotConfFields();
+         var formdata = $('#createFlow').serialize();
          var url = $("#createFlow").attr("action");
 
          //var csrf_token = '<?=$this->security->get_csrf_hash();?>';
@@ -2569,26 +3009,34 @@
              url  :   url,
              data : formdata,
              success : function(data){
-                if ($.trim(data) == 'users') {
+                var response = $.trim(data);
+
+                if (response === 'users' || response.slice(-5) === 'users') {
                   alert('Please assign users to sub form!');
-                } else if ($.trim(data) == 'conflicts') {
+                } else if (response === 'conflicts' || response.slice(-9) === 'conflicts') {
                     alert('You cannot use sub form and secondary form together, either remove anyone!');
                 }
                 
                 //@kiran@03072024 - Bug :- Checksheet data is getting transferred to the different module or server if multiple tabs are open. 
-                else if ($.trim(data) == 'save_error') {
+                else if (response === 'save_error' || (response.indexOf('save_error') !== -1 && response.indexOf('save_error_alreadyname') === -1 && response.indexOf('flowy_error::') !== 0)) {
                     Swal.fire({ title: 'Something went wrong. Please select a valid workflow to update for the current module.'});
                 } 
                 //End@kiran
 
                 //@kiran@19022025 - BUG - On editing and removing users for existing forms in user node, after committing the form it does not updates the users in user node
-                else if ($.trim(data) == 'save_error_alreadyname') {
+                else if (response === 'save_error_alreadyname' || response.slice(-22) === 'save_error_alreadyname') {
                     Swal.fire({ title: 'The workflow name already exists in the current module.'});
                 }
                 //End@kiran
 
+                else if (response.indexOf('flowy_error::') === 0) {
+                    Swal.fire({ title: response.substring(13) });
+                }
+                else if (/^https?:\/\/[^\s<>"']+$/i.test(response)) {
+                    window.location.href = response;
+                }
                 else {
-                  window.location.href = data;  
+                    Swal.fire({ title: 'Unable to save the workflow. Please fill the required fields and try again.' });
                 }
              },
              error: function(xhr, status, error) { //@mitesh@25102024
@@ -2603,6 +3051,61 @@
 </script>
 
 <script type="text/javascript">
+  var flowBuilderSavedSnapshot = '';
+
+  function readFlowBuilderControlValue($el) {
+    if ($el.is(':checkbox') || $el.is(':radio')) {
+      return $el.is(':checked') ? String($el.val()) : '';
+    }
+    var value = $el.val();
+    if (Array.isArray(value)) {
+      return value.join(',');
+    }
+    return value == null ? '' : String(value);
+  }
+
+  function flowBuilderSnapshot() {
+    var fieldState = [];
+    $('#drawflow').find('input[name], select[name], textarea[name]').each(function() {
+      var $el = $(this);
+      fieldState.push($el.attr('name') + '=' + readFlowBuilderControlValue($el));
+    });
+    var formState = $('#createFlow').serializeArray().filter(function(item) {
+      return item.name !== 'csrf_token' && item.name !== 'csrf_time';
+    });
+    return JSON.stringify(editor.export()) + '\n' + fieldState.join('&') + '\n' + JSON.stringify(formState);
+  }
+
+  function captureFlowBuilderSnapshot() {
+    if (typeof editor === 'undefined' || typeof editor.export !== 'function') {
+      return;
+    }
+    flowBuilderSavedSnapshot = flowBuilderSnapshot();
+  }
+
+  function flowBuilderHasUnsavedChanges() {
+    if (flowBuilderSavedSnapshot === '') {
+      return false;
+    }
+    return flowBuilderSnapshot() !== flowBuilderSavedSnapshot;
+  }
+
+  function confirmLeaveFlowBuilder(leaveUrl) {
+    Swal.fire({
+      title: 'Unsaved changes',
+      text: 'Leave without saving? Your current changes will be lost.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Leave',
+      cancelButtonText: 'Stay',
+      allowOutsideClick: false
+    }).then(function(result) {
+      if (result.value) {
+        window.location.href = leaveUrl;
+      }
+    });
+  }
+
   $(document).ready(function(){
     $('.clickmeTab a').click(function(){
         $('.clickmeTab').removeClass('TabActive');
@@ -2625,8 +3128,29 @@
         $is_ncclose_mandatory_value = 0;
         $is_hira_checksheet_value = 0;
 
-        $main_user_node_arr = explode('_', $edit_data->user_node);
-        $main_approver_node_arr = explode('_', $edit_data->approver_node);
+        $main_user_node_arr = explode('_', (string) ($edit_data->user_node ?? ''));
+        $main_approver_node_arr = explode('_', (string) ($edit_data->approver_node ?? ''));
+
+        $main_form_node_number = '';
+        if (!empty($edit_data->flowdata)) {
+            $flowArr = json_decode($edit_data->flowdata, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $flowArr = json_decode(stripslashes($edit_data->flowdata), true);
+            }
+            if (is_array($flowArr) && !empty($flowArr['drawflow'])) {
+                foreach ($flowArr['drawflow'] as $moduleData) {
+                    if (empty($moduleData['data']) || !is_array($moduleData['data'])) {
+                        continue;
+                    }
+                    foreach ($moduleData['data'] as $nodeId => $node) {
+                        if (($node['class'] ?? '') === 'main_form') {
+                            $main_form_node_number = (string) $nodeId;
+                            break 2;
+                        }
+                    }
+                }
+            }
+        }
 
         if($edit_data->is_sequence_wise_audit == 1){
           $is_sequence_wise_audit_value = 1;?>
@@ -2681,8 +3205,15 @@
           }
         <?php }*/ ?>
 
-        var main_form_node_no = $('[name="main_form_name[]"]').parents('.drawflow-node').attr('id');
-        var node_number_main = main_form_node_no.split('-');
+        var main_form_node_no = $('.drawflow-node.main_form').first().attr('id');
+        if (!main_form_node_no) {
+            main_form_node_no = $('[name="main_form_name[]"]').closest('.drawflow-node').attr('id');
+        }
+        if (!main_form_node_no && '<?= $main_form_node_number ?>') {
+            main_form_node_no = 'node-<?= $main_form_node_number ?>';
+        }
+        var node_number_main = main_form_node_no ? main_form_node_no.split('-') : [];
+        if (node_number_main[1]) {
 
         $('[name="main_form_name[]"]').attr('value','<?= $checksheetTitle;?>');
         $('[name="main_form_name[]"]').attr('autocomplete','one-time-code'); /* @maulik@18092024 ##disableautofill */
@@ -2699,7 +3230,7 @@
         var mainApproverValue = '<?=$edit_data->approver_users?>';
         var mainApproverNode = '<?= ($edit_data->approver_node) ? $main_approver_node_arr[1] : ""?>';
         
-        $('#node-'+node_number_main[1]).find('.checksheetShowText').text('<?= $checksheetTitle;?> / <?=$control_number;?>');
+        $('#node-'+node_number_main[1]).find('.checksheetShowText').text('<?= $checksheetTitle;?> <?=$control_number?' / '.$control_number:'';?>');
         
         //Bind data-title attr to modal so it can be used when Sequential Modal bind 
         $('#node-'+node_number_main[1]).attr('data-title','<?= $checksheetTitle;?> / <?=$control_number;?>');
@@ -2743,7 +3274,7 @@
         if(mainUserValue){
           var mainSelectedOptions = mainUserValue.split(",");
           for(var i in mainSelectedOptions) {
-              var mainOptionVal = mainSelectedOptions[i];//console.log(mainOptionVal);console.log('#model_user_<?=$main_user_node_arr[1]?>');
+              var mainOptionVal = mainSelectedOptions[i];
               $('#model_user_<?=$main_user_node_arr[1]?>').find("select").find("option[value="+mainOptionVal+"]").prop("selected", "selected");
           }
 
@@ -2766,7 +3297,7 @@
         if(mainApproverValue){
           var mainApproverSelectedOptions = mainApproverValue.split(",");
           for(var i in mainApproverSelectedOptions) {
-              var mainApproverOptionVal = mainApproverSelectedOptions[i];//console.log(mainApproverOptionVal);console.log('#model_approver_<?=$main_approver_node_arr[1]?>');
+              var mainApproverOptionVal = mainApproverSelectedOptions[i];
               $('#model_approver_<?=$main_approver_node_arr[1]?>').find("select").find("option[value="+mainApproverOptionVal+"]").prop("selected", "selected");
           }  
 
@@ -2817,10 +3348,10 @@
             $('#node-'+node_number_main[1]).find('color').addClass('grayColor');
             <?php 
         }
-        ?> 
-        //console.log('testing '+node_number_main[1]);
+        ?>
         var questionAddHTML = '<a href="<?=site_url();?>admin/formviaform/main/field/sections/<?=$edit_data->fvf_main_form_id;?>" class="btn btn-success" title="Add Question" style="margin-top: 15px;" >Add Main Form Questions</a>';
           $('#node-'+node_number_main[1]).find('.model-body').append(questionAddHTML);
+        }
 
         <?php
         //echo '<pre>';
@@ -2871,7 +3402,7 @@
           if(userValue){
               var selectedOptions = userValue.split(",");
               for(var i in selectedOptions) {
-                  var optionVal = selectedOptions[i];console.log(optionVal);console.log('#model_user_<?=$user_node_arr[1]?>');
+                  var optionVal = selectedOptions[i];
                   $('#model_user_<?=$user_node_arr[1]?>').find("select").find("option[value="+optionVal+"]").prop("selected", "selected");
               }
               //Node Label and click event arrangment
@@ -2895,7 +3426,7 @@
           if(approverValue){
               var approverSelectedOptions = approverValue.split(",");
               for(var i in approverSelectedOptions) {
-                  var approverOptionVal = approverSelectedOptions[i];console.log(approverOptionVal);console.log('#model_approver_<?=$approver_node_arr[1]?>');
+                  var approverOptionVal = approverSelectedOptions[i];
                   $('#model_approver_<?=$approver_node_arr[1]?>').find("select").find("option[value="+approverOptionVal+"]").prop("selected", "selected");
               }
               //Node Label and click event arrangment
@@ -2950,7 +3481,9 @@
         // print_r($node_connectors);
         // exit;
 
-        if(isset($node_connectors)): 
+        if(isset($node_connectors)):
+            //@mitesh@25052026#FlowyChanges
+            $processedSecondaryNode2 = array();
             foreach ($node_connectors as $nkey => $nvalue) {
                 if($nvalue->nodeName == 'machine'){?>
                     $('form#createFlow').append('<input type="hidden" name="location_id[<?=$nvalue->node2?>]" id="location_id_<?=$nvalue->node2?>" value="<?=$nvalue->typeID?>">');
@@ -3092,7 +3625,6 @@
                     }
 
                     var questionListData = getTableQuestionList(tblName, tblCl, '<?=$nvalue->left_node_id?>', tblFld,selectedID, "notify_question_list_<?=$nvalue->node2?>");
-                    //console.log(questionListData);
 
                     $('.notify_question_list').select2();
                 <?php 
@@ -3191,7 +3723,6 @@
                     }
 
                     //var questionListData = getTableQuestionList(tblName, tblCl, '<?=$nvalue->left_node_id?>', tblFld,selectedID, "dnotify_question_list_<?=$nvalue->node2?>");
-                    //console.log(questionListData);
 
                     //$('.dnotify_question_list').select2();
                 <?php 
@@ -3245,37 +3776,96 @@
                 {
                     //@kiran@01072024#botApiImplementation
                     $botExitsData = $this->Sitefunction->fetchData("bot_configurations",array("form_id"=>$nvalue->left_node_id,"modules_url_id"=>null,"deleted_at"=>null))[0] ?? false;
+                    $botNameSafe = ($botExitsData && isset($botExitsData->bot_name)) ? $botExitsData->bot_name : '';
+                    $botUrlSafe = ($botExitsData && isset($botExitsData->bot_url)) ? $botExitsData->bot_url : '';
+                    $botConfSafe = ($botExitsData && isset($botExitsData->bot_conf)) ? $botExitsData->bot_conf : '';
+                    $botNoteSafe = ($botExitsData && isset($botExitsData->bot_note)) ? $botExitsData->bot_note : '';
+                    $botUserSafe = ($botExitsData && isset($botExitsData->bot_user)) ? $botExitsData->bot_user : '';
+                    $botPassSafe = ($botExitsData && isset($botExitsData->bot_pass)) ? $botExitsData->bot_pass : '';
+                    //@kiran@07082026 - validate stored URL (multiline etc.) and force red + info when invalid
+                    $botUrlErrorMsg = $this->BotModel->getBotUrlValidationError($botUrlSafe);
+                    $botFormId = $nvalue->left_node_id;
+                    $botNodeExists = false;
+                    if($botFormId){
+                        $botNodeExists = $this->db->query("SELECT fvf_node_connector_id FROM form_via_form_node_connector WHERE left_node_id = {$botFormId} AND nodeName = 'bot'")->row();
+                    }
+                    $isBotConfigured = ($botNodeExists && !empty($botNameSafe) && $botUrlErrorMsg === null);
                     //End
                 ?>
-                    //@kiran@01072024#botApiImplementation
-                    $('form#createFlow').append('<input type="hidden" name="bot[<?=$nvalue->node2?>]" id="bot_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_name?>">');
-                    $('form#createFlow').append('<input type="hidden" name="bot_url[<?=$nvalue->node2?>]" id="boturl_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_url?>">');
-                    $('form#createFlow').append(`<input type="hidden" name="bot_conf[<?=$nvalue->node2?>]" id="botconf_<?=$nvalue->node2?>" value='<?=$botExitsData->bot_conf?>'>`);
-                    $('form#createFlow').append('<input type="hidden" name="bot_note[<?=$nvalue->node2?>]" id="botnote_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_note?>">');
-                    $('form#createFlow').append('<input type="hidden" name="bot_user[<?=$nvalue->node2?>]" id="botuser_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_user?>">');
-                    $('form#createFlow').append('<input type="hidden" name="bot_pass[<?=$nvalue->node2?>]" id="botpass_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_pass?>">');
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot[]"]').attr('value',"<?=$botExitsData->bot_name?>");
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_url[]"]').attr('value',"<?=$botExitsData->bot_url?>");
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_conf[]"]').attr('value','<?=$botExitsData->bot_conf?>');
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_note[]"]').attr('value',"<?=$botExitsData->bot_note?>");
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_user[]"]').attr('value',"<?=$botExitsData->bot_user?>");
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('value',"<?=$botExitsData->bot_pass?>");
-                    $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('type',"password"); // @maulik@12092024 replace type to password
-                    //End@kiran@01072024#botApiImplementation
+                    // @kiran@06082026 @kiran@07082026 - safe bot load (json_encode prevents multiline URL from breaking JS)
+                    $('#node-<?=$nvalue->node2?>').find('.bot_model').html($('#bot_model').html());
+                    (function(){
+                        var botNodeId = '<?=$nvalue->node2?>';
+                        var botNameVal = <?= json_encode($botNameSafe) ?>;
+                        var botUrlVal = <?= json_encode($botUrlSafe) ?>;
+                        var botConfVal = <?= json_encode($botConfSafe) ?>;
+                        var botNoteVal = <?= json_encode($botNoteSafe) ?>;
+                        var botUserVal = <?= json_encode($botUserSafe) ?>;
+                        var botPassVal = <?= json_encode($botPassSafe) ?>;
+                        var botUrlError = <?= json_encode($botUrlErrorMsg) ?>;
+                        var isBotConfigured = <?= $isBotConfigured ? 'true' : 'false' ?>;
 
-                    //Node Label and click event arrangment
-                    $('#node-<?=$nvalue->node2?>').find('span.botShow').removeClass('botShow');
-                    $('#node-<?=$nvalue->node2?>').find('.title-box > span').addClass('botShowText');
-                    $('#node-<?=$nvalue->node2?>').find('.title-box > img').attr('data-rel', '<?=$nvalue->node2?>');
-                    $('#node-<?=$nvalue->node2?>').find('.title-box > img').addClass('botShow');
-                    //End Node Label and click event arrangment
-                    <?php 
-                        if($nvalue->typeName != ''){?>
-                          $('#node-<?=$nvalue->node2?>').find('.botShowText').text('<?=$botExitsData->bot_name?>');//@kiran@01072024#botApiImplementation
-                          $('#node-<?=$nvalue->node2?>').find('.botShowText').append('<color class="greenColor"></color>');
-                        <?php 
-                    }?>
-                    
+                        $('form#createFlow').find('#bot_'+botNodeId+', #boturl_'+botNodeId+', #botconf_'+botNodeId+', #botnote_'+botNodeId+', #botuser_'+botNodeId+', #botpass_'+botNodeId).remove();
+                        $('<input>').attr({type:'hidden', name:'bot['+botNodeId+']', id:'bot_'+botNodeId, value: botNameVal}).appendTo('form#createFlow');
+                        $('<input>').attr({type:'hidden', name:'bot_url['+botNodeId+']', id:'boturl_'+botNodeId, value: botUrlVal}).appendTo('form#createFlow');
+                        $('<input>', {type:'hidden', name:'bot_conf['+botNodeId+']', id:'botconf_'+botNodeId}).val(botConfVal).appendTo('form#createFlow');
+                        $('<input>').attr({type:'hidden', name:'bot_note['+botNodeId+']', id:'botnote_'+botNodeId, value: botNoteVal}).appendTo('form#createFlow');
+                        $('<input>').attr({type:'hidden', name:'bot_user['+botNodeId+']', id:'botuser_'+botNodeId, value: botUserVal}).appendTo('form#createFlow');
+                        $('<input>').attr({type:'hidden', name:'bot_pass['+botNodeId+']', id:'botpass_'+botNodeId, value: botPassVal}).appendTo('form#createFlow');
+
+                        var $botNode = $('#node-'+botNodeId);
+                        var $botModal = $botNode.find('.bot_model').first();
+                        $botModal.attr('id', 'model_bot_' + botNodeId).attr('data-rel', botNodeId);
+                        $botNode.find('[name="bot[]"]').val(botNameVal);
+                        $botNode.find('[name="bot_url[]"]').val(botUrlVal);
+                        $botNode.find('[name="bot_conf[]"]').val(botConfVal);
+                        $botNode.find('[name="bot_note[]"]').val(botNoteVal);
+                        $botNode.find('[name="bot_user[]"]').val(botUserVal);
+                        $botNode.find('[name="bot_pass[]"]').val(botPassVal).attr('type','password');
+
+                        $botNode.find('span.botShow').removeClass('botShow');
+                        $botNode.find('.title-box > span').addClass('botShowText');
+                        $botNode.find('.title-box > img').attr('data-rel', botNodeId).addClass('botShow');
+
+                        if(botNameVal){
+                            $botNode.find('.botShowText').text(botNameVal);
+                        }
+                        setBotNodeStatus(botNodeId, isBotConfigured);
+
+                        if(botUrlError){
+                            $botModal.find('.botvalidate').text(botUrlError);
+                        } else {
+                            $botModal.find('.botvalidate').text('');
+                            clearBotUrlStoredInfo($botModal);
+                        }
+
+                        <?php if($user_role == 2 || $user_role == 7) : ?>
+                        //@kiran@07082026 - View log only for a clean single-line valid URL
+                        if(isBotConfigured && botUrlVal){
+                            try {
+                                var match = botUrlVal.match(/\/dags\/([^/]+)\/dagRuns/);
+                                var dagName = match ? match[1] : '';
+                                if (dagName) {
+                                    var domain = new URL(botUrlVal).host;
+                                    var viewLogBtn = `<a class="btn btn-blueButton view-log-btn" href="https://${domain}/dags/${dagName}/grid" target="_blank" style="margin-top: 15px; margin-left:10px;">View log</a>`;
+                                    $botNode.find(".addBot").after(viewLogBtn);
+                                    $botNode.find(".view-bot-button").remove();
+                                    let viewBotUrl = "<?= site_url('admin/bot_external_api?redirect=' .  urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING']))?>";
+                                    $botNode.find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;" href="' + viewBotUrl + '" target="_blank">View Bot</a>');
+                                    let existingViewBtnUrl = viewBotUrl;
+                                    if(existingViewBtnUrl){
+                                        if(!dagName.includes('.txt')){
+                                            dagName = dagName + '.txt';
+                                        }
+                                        let separator = existingViewBtnUrl.includes('?') ? '&' : '?';
+                                        existingViewBtnUrl += separator + "file=" + encodeURIComponent(dagName);
+                                        $botNode.find(".view-bot-button").attr('href', existingViewBtnUrl);
+                                    }
+                                }
+                            } catch (e) {}
+                        }
+                        <?php endif; ?>
+                    })();
                   <?php 
                 }
                 if($nvalue->nodeName == 'schedule'){?>
@@ -3352,7 +3942,7 @@
 
                     if($nvalue->typeName != ''){?>
                         // Assign if__block name
-                        bindIfbName(<?=$nvalue->node2?>,'<?=$nvalue->typeName?>',false);
+                        bindIfbName(<?= (int) $nvalue->node2 ?>, <?= json_encode((string) $nvalue->typeName, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>, false);
                     <?php 
                     }
                     ?>
@@ -3394,9 +3984,13 @@
                   }
                 }
                 //Secondary form node connectors 
-                if($nvalue->nodeName == 'secondary_form'){
+                if($nvalue->nodeName == 'secondary_form' && !empty($nvalue->typeID) && !isset($processedSecondaryNode2[$nvalue->node2])){
+                    $processedSecondaryNode2[$nvalue->node2] = true;
                     //from connector get the secondary form detail
                     $getSecondaryFormData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms",array("fvf_main_form_id"=>$nvalue->typeID));
+                    if(!$getSecondaryFormData) {
+                        continue;
+                    }
                     //is user is assigned to secondary
                     if($getSecondaryFormData->assigned_users){  
                         //get the node number
@@ -3453,6 +4047,8 @@
                     //basic values assigning for secondary form model
                     $('form#createFlow').append('<input type="hidden" name="secondary_form[<?=$nvalue->node2?>][]" value="<?=$nvalue->nodeName?>" />');
                     $('form#createFlow').append('<input type="hidden" name="secondary_form_name[<?=$nvalue->node2?>]" id="secondary_form_name_<?=$nvalue->node2?>" value="<?=$getSecondaryFormData->fvf_main_form_name?>">');
+                    $('form#createFlow').append('<input type="hidden" name="secondary_form_typeid[<?=$nvalue->node2?>]" value="<?=$nvalue->typeID?>">');
+                    $('#node-<?=$nvalue->node2?>').attr('data-secondary-form-id', '<?=$nvalue->typeID?>');
                     $('#node-<?=$nvalue->node2?>').find('.secondary_form_model').attr('id', 'model_secondary_form_<?=$nvalue->node2?>');
                     $('#node-<?=$nvalue->node2?>').find('.secondary_form_model').attr('data-rel', '<?=$nvalue->node2?>');
                     $('#node-<?=$nvalue->node2?>').find('.secondary_form_model').find('[name="secondary_form_name[]"]').attr('value',"<?=$getSecondaryFormData->fvf_main_form_name?>");
@@ -3465,8 +4061,17 @@
                     $('#node-<?=$nvalue->node2?>').find('color').addClass('greenColor');
 
                     //Add question button
-                    var questionAddHTMLSecondary = '<a href="<?=site_url();?>admin/formviaform/main/field/sections/<?=$nvalue->typeID;?>" class="btn btn-success" title="Add Question" style="margin-top: 15px;" >Add Secondary Form Questions</a>';
-                    $('#node-<?=$nvalue->node2?>').find('.model-body').append(questionAddHTMLSecondary);
+                    // var questionAddHTMLSecondary = '<a href="<?=site_url();?>admin/formviaform/main/field/sections/<?=$nvalue->typeID;?>" class="btn btn-success" title="Add Question" style="margin-top: 15px;" >Add Secondary Form Questions</a>';
+                    // $('#node-<?=$nvalue->node2?>').find('.model-body').append(questionAddHTMLSecondary);
+
+                    //@kiran@05032026#multiplenodesecondaryform - Validate is form already exists form same node2 connector
+                    var questionAddHTMLSecondary = '<a href="<?=site_url();?>admin/formviaform/main/field/sections/<?=$nvalue->typeID;?>" class="btn btn-success secondaryformid<?=$nvalue->typeID;?>" title="Add Question" style="margin-top: 15px;" >Add Secondary Form Questions</a>';
+                    var nodeSelector = '#node-<?=$nvalue->node2?>';
+                    if($(nodeSelector).find('.secondaryformid<?=$nvalue->typeID;?>').length === 0){
+                        $(nodeSelector).find('.model-body').append(questionAddHTMLSecondary);
+                    }
+                    //end@kiran@05032026
+
                     <?php 
                 }
 
@@ -3555,10 +4160,16 @@
                 }
             ?>
                 //making a connector attributes for storing purpose
-                $('form#createFlow').append('<input type="hidden" name="connector[]" value="<?=$nvalue->node1.'_'.$nvalue->node2?>">');
-                $('form#createFlow').append('<input type="hidden" name="node[<?=$nvalue->node2?>]" value="<?=$nvalue->nodeName?>">');
+                var connVal = '<?=$nvalue->node1.'_'.$nvalue->node2?>';
+                if ($('form#createFlow').find('[name="connector[]"][value="'+connVal+'"]').length === 0) {
+                    $('form#createFlow').append('<input type="hidden" name="connector[]" value="'+connVal+'">');
+                }
+                if ($('form#createFlow').find('[name="node[<?=$nvalue->node2?>]"]').length === 0) {
+                    $('form#createFlow').append('<input type="hidden" name="node[<?=$nvalue->node2?>]" value="<?=$nvalue->nodeName?>">');
+                }
              <?php
           }
+            //end@mitesh@25052026#FlowyChanges
         endif;?>
 
 
@@ -3575,6 +4186,10 @@
 
   $('#selected_user_id').select2({
       placeholder:"Select User"
+  }); 
+
+  $('#user_designation').select2({
+      placeholder:"Select Designation"
   }); 
 
   $('#fvf_monitor_users').select2({
@@ -3600,7 +4215,7 @@
 $(document).on('click','.checked_user', function(){ 
     var nodeId = $(this).data('id');
     if($(this).prop('checked') == true){ 
-        $('.checked_specific_user'+nodeId+' option').prop("selected","selected");
+        $('.checked_specific_user'+nodeId+' option').not(':disabled').prop("selected","selected");
         $('.checked_specific_user'+nodeId+' option').trigger("change"); 
     }else{
         $('.checked_specific_user'+nodeId+' option').prop("selected","");
@@ -3629,9 +4244,6 @@ $(document).on('keypress', '[name="user_group[]"], [name="main_form_name[]"], [n
 <script type="text/javascript">
     $(document).ready(function () {
         $(document).on('click','#togglePassword', function(){
-            // Debugging: Check if the click event is triggered
-            console.log('Toggle password clicked');
-
             const passwordField = $('#botpass');
             const currentType = passwordField.attr('type');
 
@@ -3646,5 +4258,51 @@ $(document).on('keypress', '[name="user_group[]"], [name="main_form_name[]"], [n
                 $(this).attr('src', '<?= site_url(); ?>assets/login/media/show_password.svg');
             }
         });
+
+        //@mitesh@26082025#FlowyUserNodeFilter
+        $(".filter_user").click(function() {
+            var dataId = $(this).attr("data-id");
+            var $userModel = $("#model_user_" + dataId);
+            var $selectedUserId = $userModel.find('#selected_user_id');
+            var selectedDepartments = $userModel.find('#user_department').val();
+            var selectedDesignations = $userModel.find('#user_designation').val();
+
+            var validSelected = [];
+
+            // Show all options by default
+            $selectedUserId.find('option').each(function() {
+                var $option = $(this);
+                var department = $option.data('department');
+                var designation = $option.data('designation');
+
+                // Check if any department/designation is selected
+                var shouldShow = 
+                    (selectedDepartments.length === 0 || selectedDepartments.includes(department)) && 
+                    (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
+                
+                if (shouldShow && $option.is(':selected')) {
+                    validSelected.push($option.val()); // keep it selected
+                }
+
+                $option.toggle(shouldShow).prop('disabled', !shouldShow);
+            });
+
+            $selectedUserId.val(validSelected);
+
+            // Reinitialize Select2 after updating options
+            $selectedUserId.select2('destroy').select2({
+                placeholder: "Select User"
+            });
+        });
+
+        captureFlowBuilderSnapshot();
+        $('#flowBuilderBack').on('click', function(e) {
+            if (!flowBuilderHasUnsavedChanges()) {
+                return;
+            }
+            e.preventDefault();
+            confirmLeaveFlowBuilder($(this).attr('href'));
+        });
     });
+
 </script>

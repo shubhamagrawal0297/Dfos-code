@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="1248" height="1248" viewBox="0 0 1248 1248" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect x="0" y="0" width="1248" height="1248" rx="120" ry="120" fill="#1557C7"/>
+
+  <!-- Outer white circle -->
+  <circle cx="624" cy="624" r="435" fill="none" stroke="#EAEAEA" stroke-width="165"/>
+
+  <!-- Inner blue ring -->
+  <circle cx="624" cy="624" r="223" fill="#EAEAEA"/>
+
+  <!-- Top cut arc -->
+  <path d="M 355 300
+           A 420 420 0 0 1 893 300
+           L 820 375
+           A 315 315 0 0 0 428 375
+           Z"
+        fill="#EAEAEA"/>
+</svg>

@@ -11,7 +11,7 @@
     }
     #sample_22 > thead {
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }
@@ -30,7 +30,8 @@
     }
 </style>
 <form action="<?=site_url('admin/form_via_form/FormViaFormGuiController/updateMqttSetting');?>" method="post">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+    <?= formviaform_view_controls_query_hidden_fields($this->input->get('screen'), $this->input->get('reference_form_id')); ?>
     <input type="hidden" name="fvf_main_form_id" value="<?=$fvf_main_form_id;?>">
     <label>
         <strong>Form Name :</strong> <?=ucfirst($form_data->fvf_main_form_name ?? '');?>

@@ -440,6 +440,17 @@ class SiteFunction extends CI_Model
     protected $table_failed_login_attempts = "failed_login_attempts";
     protected $table_operational_logs = "operational_logs";//@mitesh@01042025#UserLog
 
+    protected $table_dataApi = "dataAPi";//@bhavsh@24092025#DataAPI
+    protected $table_externalBotApi = "externalBotApi";//@bhavsh@25092025#ExternalBotAPI
+    
+    protected $table_dfos_credentials = "dfos_credentials";//@kiran@11112025
+    protected $table_dashboard_highlights = "dashboard_highlights";//@mitesh@12122025
+    protected $table_fvf_combined = "fvf_combined";//@kiran@15012026
+
+    protected $table_form_via_form_audit_required_sections = "form_via_form_audit_required_sections"; //@kiran@22012026##conditionalsectionopen
+    protected $table_custom_query = "custom_query"; //@mitesh@17022026#CustomQueryTable
+    protected $table_pqcs_vendor_material_validation = "pqcs_vendor_material_validation"; //@mitesh@06032026#PQCSConfirmation
+    
     public function __construct()
     {
         parent::__construct();
@@ -473,7 +484,11 @@ class SiteFunction extends CI_Model
         $tablename = 'table_' . $table;
         $this->db->select('*');
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
-        $res_login = $this->db->get($this->$tablename);
+        if(property_exists($this, $tablename)){
+            $res_login = $this->db->get($this->$tablename);
+        }else{
+            $res_login = $this->db->get($table);
+        }
         if ($res_login->num_rows() > 0) {
             return $res_login->result();
         } else {
@@ -489,7 +504,11 @@ class SiteFunction extends CI_Model
         if ($fieldname2 != null && $id2 != null) {
             $this->db->where($fieldname2, $id2);
         }
-        $res = $this->db->get($this->$tablename)->row();
+        if(property_exists($this, $tablename)){
+            $res = $this->db->get($this->$tablename)->row();
+        }else{
+            $res = $this->db->get($table)->row();
+        }
         return $res;
     }
 
@@ -499,7 +518,11 @@ class SiteFunction extends CI_Model
         $this->db->where($fieldname, $id);
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->select('*');
-        $res_login = $this->db->get($this->$tablename);
+        if(property_exists($this, $tablename)){
+            $res_login = $this->db->get($this->$tablename);
+        }else{
+            $res_login = $this->db->get($table);
+        }
         if ($res_login->num_rows() > 0) {
             return $res_login->result();
         } else {
@@ -532,7 +555,7 @@ class SiteFunction extends CI_Model
 
     function tableFieldList($table_name = "")
     {
-
+        
         if ($this->db->table_exists($table_name)) {
             $fields = $this->db->list_fields($table_name);
             return $fields;
@@ -546,7 +569,14 @@ class SiteFunction extends CI_Model
         $this->db->where($fieldname, $id);
         $this->db->where("deleted_at !=", "0000-00-00 00:00:00");
         $this->db->select('*');
-        $res_login = $this->db->get($this->$tablename);
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $res_login = $this->db->get($this->$tablename);
+        } else {
+            // Use the tablename directly for dynamic tables
+            $res_login = $this->db->get($table);
+        }
         if ($res_login->num_rows() > 0) {
             return $res_login->result();
         } else {
@@ -556,14 +586,15 @@ class SiteFunction extends CI_Model
 
     public function insertData($table, $data1)
     {
-        //remove html js tags
+        //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
-        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
+        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
+        $csrf_fields = array('csrf_token', 'ci_csrf_token');
         foreach ($data1 as $key => $value):
-            if ($key == "csrf_token") {
+            if (in_array($key, $csrf_fields, true)) {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)):
+            if (!in_array($key, $exclude_fields) && is_string($value)):
                 if ($value !== NULL): //@kiran@11082023
                     $value = trim(strip_tags($value));
                 endif;
@@ -573,20 +604,28 @@ class SiteFunction extends CI_Model
 
         $tablename = 'table_' . $table;
         $this->db->set($data);
-        $this->db->insert($this->$tablename, $data);
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $this->db->insert($this->$tablename, $data);
+        } else {
+            // Use the tablename directly for dynamic tables
+            $this->db->insert($table, $data);
+        }
         return $this->db->insert_id();
     }
-
+    
     public function updateData($table, $id_field_name, $id, $data1)
     {
-        //remove html js tags
+        //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
-        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
+        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
+        $csrf_fields = array('csrf_token', 'ci_csrf_token');
         foreach ($data1 as $key => $value):
-            if ($key == "csrf_token") {
+            if (in_array($key, $csrf_fields, true)) {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)):
+            if (!in_array($key, $exclude_fields) && is_string($value)):
                 if ($value !== NULL): //@kiran@11082023
                     $value = trim(strip_tags($value));
                 endif;
@@ -596,7 +635,15 @@ class SiteFunction extends CI_Model
 
         $tablename = 'table_' . $table;
         $this->db->where($id_field_name, $id);
-        $this->db->update($this->$tablename, $data);
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $this->db->update($this->$tablename, $data);
+        } else {
+            // Use the tablename directly for dynamic tables
+            $this->db->update($table, $data);
+        }
+        //$this->db->update($this->$tablename, $data);
         return true;
     }
 
@@ -604,26 +651,76 @@ class SiteFunction extends CI_Model
     {
         $tablename = 'table_' . $table;
         $this->db->where($id_field_name, $id);
-        return $this->db->delete($this->$tablename);
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            return $this->db->delete($this->$tablename);
+        } else {
+            // Use the tablename directly for dynamic tables
+            return $this->db->delete($table);
+        }
+        //return $this->db->delete($this->$tablename);
+    }
+
+    //@mitesh@14072025
+    public function softDeleteData($table, $id_field_name, $id)
+    {
+        $tablename = 'table_' . $table;
+        $this->db->where($id_field_name, $id);
+        $updateData = [
+            'deleted_at'=>date("Y-m-d H:i:s")
+        ];
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $this->db->update($this->$tablename, $updateData);
+        } else {
+            // Use the tablename directly for dynamic tables
+            $this->db->update($table, $updateData);
+        }
+        //$this->db->update($this->$tablename,$updateData);
+
+        return $this->db->affected_rows();
     }
 
     public function getIdWiseData($table, $fieldname, $id)
     {
         $tablename = 'table_' . $table;
         $this->db->where($fieldname, $id);
-        $res = $this->db->get($this->$tablename)->row();
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $res = $this->db->get($this->$tablename)->row();
+        } else {
+            // Use the tablename directly for dynamic tables
+            $res = $this->db->get($table)->row();
+        }
+        //$res = $this->db->get($this->$tablename)->row();
         return $res;
     }
 
     public function checkValueAlreadyExits($table, $fieldname, $id, $fieldname2, $id2)
     {
         $tablename = 'table_' . $table;
-        $this->db->where($fieldname, $id);
+        if (($table === 'companies' || $table === 'table_companies') && $fieldname === 'company_name') {
+            $normalized_name = strtolower(trim(preg_replace('/\s+/', ' ', (string)$id)));
+            $this->db->where("LOWER(TRIM(REGEXP_REPLACE(company_name, '[[:space:]]+', ' '))) = " . $this->db->escape($normalized_name), NULL, FALSE);
+        } else {
+            $this->db->where($fieldname, $id);
+        }
         if ($fieldname2 != null && $id2 != null) {
             $this->db->where($fieldname2 . "!=", $id2);
         }
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
-        $res = $this->db->get($this->$tablename)->row();
+        // Check if this is one of the defined properties
+        if (property_exists($this, $tablename)) {
+            // Use the property value for backward compatibility
+            $res = $this->db->get($this->$tablename)->row();
+        } else {
+            // Use the tablename directly for dynamic tables
+            $res = $this->db->get($table)->row();
+        }
+        //$res = $this->db->get($this->$tablename)->row();
         return $res;
     }
 
@@ -639,7 +736,11 @@ class SiteFunction extends CI_Model
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->where("company_id", $company_id);
         $this->db->where("site_id", $site_id);
-        $res = $this->db->get($this->$tablename)->row();
+        if (property_exists($this, $tablename)) {
+            $res = $this->db->get($this->$tablename)->row();
+        } else {
+            $res = $this->db->get($table)->row();
+        }
         return $res;
     }
 
@@ -685,6 +786,23 @@ class SiteFunction extends CI_Model
         return $result;
     }
 
+    //@kiran@22082026#passwordHashMigration
+    public function hashPassword($plainPassword)
+    {
+        return password_hash($plainPassword, PASSWORD_BCRYPT);
+    }
+
+    public function verifyPassword($plainPassword, $hash)
+    {
+        return password_verify($plainPassword, $hash);
+    }
+
+    public function isBcryptHash($value)
+    {
+        return is_string($value) && preg_match('/^\$2[aby]\$/', $value) === 1;
+    }
+    //@kiran@22082026#passwordHashMigration
+
     public function getRoleList()
     {
         $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
@@ -711,9 +829,14 @@ class SiteFunction extends CI_Model
     public function validateHeaderToken($token, $user_id, $screenName = null)
     {
         //@kiran@08052025 - Pass login type in all every 1 : social login , 0 : normal login #socialloginenable
-        $headers = $this->input->request_headers();
-        $login_method = $headers['login_method'] ? $headers['login_method'] : 0;
+        //$headers = $this->input->request_headers();
+        //$login_method = isset($headers['login_method']) && $headers['login_method'] ? $headers['login_method'] : 0;
         //end@kiran
+
+        //@kiran@29012026#headernamechangephpfpm
+        $login_method = getHeaderDataByName("login_method"); 
+        $login_method = $login_method ? $login_method : 0; 
+        //@end@kiran@29012026#headernamechangephpfpm
 
         //@kiran@01102024 - Logout user from app in case of delete or disable user from admin
         $this->db->where("user_status", 0);
@@ -735,6 +858,29 @@ class SiteFunction extends CI_Model
         } else {
             return false;
         }
+    }
+
+    /**
+     * Keep open-url and social login as login method 1.
+     * A follow-up API call has no browser session, so reuse the login method already on this request.
+     */
+    private function resolveOutboundLoginMethod($url)
+    {
+        $isSocialLogin = $this->session->userdata('is_sociallogin');
+        //@kiran@03082026#is_open_url - Check if the URL contains is_open_url=1 and set the is_sociallogin to 1 to bypass is_new_password related checkw thewholetruth client
+        if (strpos((string) $url, 'is_open_url=1') !== false) {
+            $isSocialLogin = 1;
+        }
+        if ($isSocialLogin) {
+            return '1';
+        }
+
+        $incomingLoginMethod = getHeaderDataByName('login_method');
+        if ($incomingLoginMethod !== null && $incomingLoginMethod !== '') {
+            return (string) $incomingLoginMethod;
+        }
+
+        return '0';
     }
 
     //added
@@ -903,15 +1049,22 @@ class SiteFunction extends CI_Model
         $initialPath = '/';
         foreach ($splitPath as $paths) {
             $initialPath = $initialPath . $paths . '/';
-            if (!file_exists(FCPATH . $initialPath)) {
-
-                mkdir(FCPATH . $initialPath, 0777);
-                chmod(FCPATH . $initialPath, 0777); //Set Permission
+            $fullPath = FCPATH . $initialPath;
+            if (!file_exists($fullPath)) {
+                if (!@mkdir($fullPath, 0777, true) && !is_dir($fullPath)) {
+                    log_message('error', 'createDirectoryMultiple failed to create directory: ' . $fullPath);
+                    return false;
+                }
+                @chmod($fullPath, 0777); //Set Permission
 
                 $content = "<!DOCTYPE html><html><head>
                     <title>403 Forbidden</title></head>
                 <body><p>Directory access is forbidden.</p></body></html>";
-                $fp = fopen(FCPATH . $initialPath . "/index.html", "wb");
+                $fp = @fopen($fullPath . "index.html", "wb");
+                if ($fp === false) {
+                    log_message('error', 'createDirectoryMultiple failed to create index.html in: ' . $fullPath);
+                    return false;
+                }
                 fwrite($fp, $content);
                 fclose($fp);
             }
@@ -924,7 +1077,11 @@ class SiteFunction extends CI_Model
         if ($fields) {
             $this->db->select($fields);
         }
-        $result = $this->db->get_where($this->$tablename, $data);
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get_where($this->$tablename, $data);
+        }else{
+            $result = $this->db->get_where($table, $data);
+        }
         //echo $this->db->last_query();die();
         return $result->result();
     }
@@ -938,8 +1095,12 @@ class SiteFunction extends CI_Model
         if ($orderByKey && $orderByValue) {
             $this->db->order_by($orderByKey, $orderByValue);
         }
-
-        $result = $this->db->get_where($this->$tablename, $data);
+        
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get_where($this->$tablename, $data);
+        }else{
+            $result = $this->db->get_where($table, $data);
+        }
         // echo $this->db->last_query();die();
         return $result->result();
     }
@@ -967,7 +1128,11 @@ class SiteFunction extends CI_Model
     public function getTableRowCount($table, $where)
     {
         $tablename = 'table_' . $table;
-        $result = $this->db->get_where($this->$tablename, $where);
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get_where($this->$tablename, $where);
+        }else{
+            $result = $this->db->get_where($table, $where);
+        }
         return $result->num_rows();
     }
 
@@ -981,7 +1146,11 @@ class SiteFunction extends CI_Model
             $this->db->or_where("FIND_IN_SET('$recordId',$findInSetColumn) > 0");
         }
         $this->db->group_end();
-        $result = $this->db->get_where($this->$tablename, $where);
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get_where($this->$tablename, $where);
+        }else{
+            $result = $this->db->get_where($table, $where);
+        }
         return $result->num_rows();
     }
 
@@ -995,7 +1164,11 @@ class SiteFunction extends CI_Model
             $this->db->select($fields);
         }
         $this->db->where_in($data['field'], $data['value']);
-        $result = $this->db->get($this->$tablename);
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get($this->$tablename);
+        }else{
+            $result = $this->db->get($table);
+        }
         return $result->result();
     }
 
@@ -1010,7 +1183,11 @@ class SiteFunction extends CI_Model
             $findInSetColumn = $findInSet['column'];
             $this->db->where("FIND_IN_SET('$findInSetID',$findInSetColumn) > 0");
         }
-        $result = $this->db->get_where($this->$tablename, $data);
+        if(property_exists($this, $tablename)){
+            $result = $this->db->get_where($this->$tablename, $data);
+        }else{
+            $result = $this->db->get_where($table, $data);
+        }
         if ($result->num_rows() > 0) {
             return $result->row();
         } else {
@@ -1063,18 +1240,23 @@ class SiteFunction extends CI_Model
     {
         $curl = curl_init();
 
-        $is_sociallogin = $this->session->userdata('is_sociallogin');//@kiran@08052025
+        $loginMethod = $this->resolveOutboundLoginMethod($url);
 
+        //@kiran@29012026#headernamechangephpfpm
         $curlHeader = [
             'Authorization: ' . $token,
             'Content-Type: multipart/form-data',
-            'platform_type: 1',  // 1 indicates web platform
-            'api_version: 7',    // Required for external API validation
-            'login_method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
+            'X-Platform-Type: 1',  // 1 indicates web platform
+            'X-Api-Version: 7',    // Required for external API validation
+            'X-Login-Method: ' . $loginMethod  // 1 for social login, 0 for regular #socialloginenable
         ];
 
         if ($header && isset($header['filter_json'])) {
-            $curlHeader[] = 'filter_json: ' . $header['filter_json'];
+            $curlHeader[] = 'X-Filter-Json: ' . $header['filter_json'];
+        }
+        //@mitesh@20072026#TTM_Search - Pass listing quick search to API via X-General-Search header (independent of filter_json)
+        if ($header && isset($header['general_search']) && $header['general_search'] !== '') {
+            $curlHeader[] = 'X-General-Search: ' . $header['general_search'];
         }
 
         switch ($method) {
@@ -1099,16 +1281,36 @@ class SiteFunction extends CI_Model
         curl_setopt($curl, CURLOPT_HTTPHEADER, $curlHeader);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
 
         // EXECUTE:
         $result = curl_exec($curl);
+
+        //@kiran@18022026#handleapierror
+        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
         if ($url == 'https://apache.dfos.co/app2/api/v3/formviaform/audit-detail-nc/86464?user_id=8841&module_id=1793&fvf_main_ans_id=1342532&screen_name=nc_closure') {
             // print_r($result);
             // die();
         }
         curl_close($curl);
+
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 504) {
+            return array(
+                'status'  => 'error',
+                'message' => '504 Gateway timeout error',
+                'Root'    => []
+            );
+        }
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 500) {
+            return array(
+                'status'  => 'error',
+                'message' => '500 Internal Server Error',
+                'Root'    => []
+            );
+        }
 
         if ($result) {
             $result_data = json_decode($result);
@@ -1164,22 +1366,25 @@ class SiteFunction extends CI_Model
 
         $is_sociallogin = $this->session->userdata('is_sociallogin');//@kiran@08052025
 
-        #socialloginenable
+        #socialloginenable //@kiran@29012026#headernamechangephpfpm
         $curlHeader = [
             'Authorization: ' . $token,
             'Content-Type: multipart/form-data',
-            'platform_type: 1',  // 1 indicates web platform
-            'api_version: 7',    // Required for external API validation
-            'login_method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
+            'X-Platform-Type: 1',  // 1 indicates web platform
+            'X-Api-Version: 7',    // Required for external API validation
+            'X-Login-Method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
         ];
 
         curl_setopt($curl, CURLOPT_HTTPHEADER, $curlHeader);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
 
         // EXECUTE:
         $result = curl_exec($curl);
+
+        //@kiran@18022026#handleapierror
+        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
         //print_r($result);die();
 
@@ -1187,6 +1392,23 @@ class SiteFunction extends CI_Model
             print_r($result);
         }
         curl_close($curl);
+
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 504) {
+            return array(
+                'status'  => 'error',
+                'message' => '504 Gateway timeout error',
+                'Root'    => []
+            );
+        }
+        //@kiran@18022026#handleapierror
+        if ($httpCode == 500) {
+            return array(
+                'status'  => 'error',
+                'message' => '500 Internal Server Error',
+                'Root'    => []
+            );
+        }
 
         if ($result) {
             $result_data = json_decode($result);
@@ -1430,7 +1652,7 @@ class SiteFunction extends CI_Model
         $this->db->join('ank_tags', 'ank_analog.tag_id = ank_tags.tag_id', 'INNER JOIN');
         $this->db->where("ank_analog.deleted_at", "0000-00-00 00:00:00");
         $this->db->where("ank_analog.company_id", $company_id);
-        $this->db->where("ank_analog.user_id", $user_id);
+        // $this->db->where("ank_analog.user_id", $user_id); //@Nilesh@190525##show all triger list to all to users
         $this->db->where("ank_analog.alarm_id", $alarm_id);
         $this->db->where("ank_tags.tag_id", $list_id);
         $this->db->where("ank_analog.alarm_type", 'counter');
@@ -1450,7 +1672,7 @@ class SiteFunction extends CI_Model
         $this->db->join('ank_tags', 'ank_analog.tag_id = ank_tags.tag_id', 'INNER JOIN');
         $this->db->where("ank_analog.deleted_at", "0000-00-00 00:00:00");
         $this->db->where("ank_analog.company_id", $company_id);
-        $this->db->where("ank_analog.user_id", $user_id);
+        // $this->db->where("ank_analog.user_id", $user_id); //@Nilesh@190525##show all triger list to all to users
         $this->db->where("ank_tags.tag_id", $list_id);
         $this->db->where("ank_analog.alarm_id", $alarm_id);
         $this->db->where("ank_analog.alarm_type", 'analog');
@@ -1620,7 +1842,11 @@ class SiteFunction extends CI_Model
     {
         $tablename = 'table_' . $table;
         $this->db->select('*');
-        $res_login = $this->db->get($this->$tablename);
+        if(property_exists($this, $tablename)){
+            $res_login = $this->db->get($this->$tablename);
+        }else{
+            $res_login = $this->db->get($table);
+        }
         if ($res_login->num_rows() > 0) {
             return $res_login->result();
         } else {
@@ -1631,7 +1857,11 @@ class SiteFunction extends CI_Model
     {
         $tablename = 'table_' . $table_name;
         $this->db->select($data);
-        $this->db->from($this->$tablename);
+        if(property_exists($this, $tablename)){
+            $this->db->from($this->$tablename);
+        }else{
+            $this->db->from($table_name);
+        }
         $this->db->where($column_name, $column_value);
         // $this->db->where("deleted_at","0000-00-00 00:00:00");
         if (!empty($condition_array)) {
@@ -1662,8 +1892,11 @@ class SiteFunction extends CI_Model
             $this->db->where($where);
             $this->db->limit(10);
         }
-        $res_login = $this->db->get($this->$tablename);
-
+        if(property_exists($this, $tablename)){
+            $res_login = $this->db->get($this->$tablename);
+        }else{
+            $res_login = $this->db->get($table);
+        }
         if ($res_login->num_rows() > 0) {
             return $res_login->result();
         } else {
@@ -1735,7 +1968,7 @@ class SiteFunction extends CI_Model
     public function logoUrlsDynamic($array_arg)
     {
         $data = array();
-        if ($array_arg['name_logo']) {
+        if (isset($array_arg['name_logo']) && $array_arg['name_logo']) {
             $company_logo = site_url() . "assets/image_used/logo_name.png";
             $company_logo_session = $this->session->userdata("company_data")['company_logo'];
             if ($company_logo_session):
@@ -1747,7 +1980,7 @@ class SiteFunction extends CI_Model
             $data['name_logo'] = $company_logo;
         }
         if ($array_arg['login_logo'] && isset($array_arg['login_logo']) && $array_arg['login_logo']) {
-            $login_logo = site_url() . "assets/image_used/logo_login.png";
+            $login_logo = getPageLogo();
             $serverhost = $_SERVER['HTTP_HOST'];
             if (strpos($serverhost, 'stl') !== false):
                 $login_logo = site_url() . "assets/image_used/company_logos/stl_logo.png";
@@ -1817,7 +2050,7 @@ class SiteFunction extends CI_Model
     public function getIOTReportListNew($module_id = 0, $report_type = "audit", $notIn = array())
     {
 
-        $this->db->select("lb.id,lb.module_id,lb.report_name,st.report_name as static_name,st.report_url,st.report_type,st.report_version");
+        $this->db->select("lb.id,lb.module_id,lb.report_name,lb.user_ids,st.report_name as static_name,st.report_url,st.report_type,st.report_version");
         $this->db->from("tbl_iot_report_label as lb");
         $this->db->join("tbl_iot_report_list as st", "st.id = lb.report_id");
         if (!empty($notIn)) {
@@ -1958,15 +2191,33 @@ class SiteFunction extends CI_Model
     public function uploadFileExtensionValidity($fileName, $fileType)
     {
         //excel,csv,ppt,word,txt,
-        $arr_val['image'] = array("png", "jpg", "jpeg");
+        $arr_val['image'] = array("png", "jpg", "jpeg","webp");
         // $arr_val['pdf'] = array("pdf");
         $arr_val['pdf'] = array("pdf", "PDF");
-        $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf");
-        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf");
+        $arr_val['excel'] = array("xlsx", "xls","XLSX","XLS"); //@mitesh@27012026#question_excel
+        $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v");
+        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v","PNG","webp");
         $file_extension = pathinfo($fileName, PATHINFO_EXTENSION);
-        if (in_array($file_extension, $arr_val[$fileType])) {
+
+        //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack) // 1️⃣ Block double extension
+        $dangerousExtensions = ['php','php3','php4','php5','phtml','exe','js','sh','bat'];
+        $nameParts = explode('.', strtolower($fileName));
+        if (count($nameParts) > 2) {
+            foreach ($nameParts as $part) {
+                if (in_array($part, $dangerousExtensions, true)) {
+                    echo "Invalid file extension: .$file_extension for type $fileType";
+                    die();
+                    return false;
+                }
+            }
+        }
+
+        if (in_array(strtolower($file_extension), $arr_val[$fileType])) {
             return true;
         } else {
+            // print_r($file_extension);
+            echo "Invalid file extension: .$file_extension for type $fileType";
+            die();
             return false;
         }
     }
@@ -2104,7 +2355,7 @@ class SiteFunction extends CI_Model
         $labelKey = $arg['labelKey'];
         $module_id = $arg['module_id'] ?? 0;
         $company_id = $arg['company_id'];
-        $this->db->select('IFNULL(dldm.web_name, dld.label_name) as label_name,IFNULL(dldm.is_column_display, 1) as is_display')->from('new_dynamic_label dld');
+        $this->db->select('IFNULL(dldm.web_name, dld.label_name) as label_name,IFNULL(dldm.is_column_display, 1) as is_display,dldm.is_column_display')->from('new_dynamic_label dld');
         if ($module_id):
             $this->db->join('new_dynamic_label_modulwise dldm', '(dld.id = dldm.dynamic_label_id AND dldm.module_id = ' . $module_id . ')', 'LEFT');
             $this->db->where('dld.label_type', 2);
@@ -2183,8 +2434,16 @@ class SiteFunction extends CI_Model
                 "submitted_by_details" => "Submitted By",
                 "submission_duration_details" => "Submission Duration",
                 "app_question" => "Question",
-                "app_answer" => "Answer"
+                "app_answer" => "Answer",
+                "main_form_answer" => "Main Form Answer"
             );
+        } elseif (is_object($labelData) && empty($labelData->main_form_answer) && $module_id) {
+            $mainFormAnswerLabel = $this->dynamicLabelWithDisplay([
+                'labelKey' => 'main_form_answer',
+                'module_id' => $module_id,
+                'company_id' => $this->session->userdata('company_data')['company_id'] ?? 0
+            ]);
+            $labelData->main_form_answer = !empty($mainFormAnswerLabel->label_name) ? $mainFormAnswerLabel->label_name : 'Main Form Answer';
         }
         return $labelData;
     }
@@ -2298,4 +2557,361 @@ class SiteFunction extends CI_Model
         $this->db->update($tablename, $data);
         return true;
     }
+
+    public function getAirflowUrl($type = null)
+    {
+        $slugName = ($type == "qa" ? 'airflow_qa_url' : 'airflow_prod_url');
+        $this->db->select("value");
+        $this->db->from('dfos_credentials');
+        $this->db->where('slug',$slugName);
+        $this->db->where('cred_type','airflow');
+        $data = $this->db->get();
+        $data = $data->row();
+        return $data->value;
+    }
+
+    public function processJob($jobId)
+    {        
+        // PHP CLI path
+        $phpPath = trim(shell_exec('which php'));
+
+        $currentWorkingDirectory = getcwd();
+        // Path to your CI index.php
+        $indexPath = $currentWorkingDirectory.'/index.php';
+
+        // Worker command with specific jobId
+        $command = "$phpPath $indexPath Worker run $jobId";
+
+        // Execute in background (non-blocking)
+        if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+            // Windows
+            // PHP CLI path
+            $phpPath = trim(shell_exec('where php'));
+            $indexPath = realpath(FCPATH . 'index.php');
+            $command = "\"{$phpPath}\" \"{$indexPath}\" Worker run {$jobId}";
+            exec($command);
+        } else {
+            // Linux / Unix
+            exec("$command > /dev/null 2>&1 &");
+        }
+
+        log_message('info',"Job ID {$jobId} triggered successfully!\nCommand = ".$command);
+    }
+
+    //@mitesh@09122025#ProcessQueueForFvfCombined
+    public function addQueueForFvfCombined($auditId,$call_from = '')
+    {
+        if(isWorkspaceUrl())
+        {
+            //@mitesh@19112025#ProcessJob
+            
+            //For TESTING sending 20 emails
+            // $insertJob = [
+            //     'job_type' => 'send_email',
+            //     'payload'  => json_encode([
+            //         'email'=>'mitesh.panchal@dfos.ai',
+            //         'subject'=>'Dynamic Queue Testing '.date("Y-m-d H:i:s"),
+            //         'message'=>'Testing from Mitesh Panchal',
+            //     ]),
+            // ];
+
+            $insertJob = [
+                'job_type' => 'manage_fvf_combined',
+                'created_at' => date('Y-m-d H:i:s'),
+                'payload'  => json_encode([
+                    'call_from'=>$call_from,
+                    'audit_id'=>$auditId,
+                    'api_url'=>site_url() . "api/v3/queue-job-worker/".$auditId //passing api url to be call as there is issue in creating dynamic api url in cli 
+                ]),
+            ];
+
+            //Insert the Job
+            $this->db->insert('jobs', $insertJob);
+            $jobId = $this->db->insert_id();
+            
+            //Process the Job
+            if(!isPhpFpmRequest()) //It will process the job in cli if it is not a php fpm request
+            {
+                $this->Sitefunction->processJob($jobId);
+            }
+            //end@mitesh@19112025
+        }
+    }
+
+    public function addQueueForDeleteCompany($id,$field)
+    {
+        if(isWorkspaceUrl())
+        {
+            // $fvfCombinedTable = "fvf_combined_product";
+            $fvfCombinedTable = "fvf_combined";
+            $this->db->where($field, $id)->update($fvfCombinedTable, [
+                'deleted_at' => date("Y-m-d H:i:s"),
+            ]);
+        }
+    }
+
+    public function getAuditId($answerId)
+    {
+        $where = ['fvf_main_ans_id'=>$answerId];
+        $auditId = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_audit_answers',$where,'fvf_main_audit_id');
+
+        if($auditId)
+        {
+            return $auditId->fvf_main_audit_id;
+        }
+        return false;
+    }
+
+    public function getAuditIdFromLinkedAuditId($id)
+    {
+        $where = ['linked_mainaudit_id'=>$id];
+        $auditId = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_audit_answers',$where,'fvf_main_audit_id');
+
+        if($auditId)
+        {
+            return $auditId->fvf_main_audit_id;
+        }
+        return false;
+    }
+
+    //@mitesh@22012026#ScheduleJobWorker
+    public function addQueueForFvfScheduleCombined($fvfScheduleId,$call_from = '')
+    {
+        if(isWorkspaceUrl())
+        {
+            $insertJob = [
+                'job_type' => 'manage_fvf_schedule_combined',
+                'created_at' => date('Y-m-d H:i:s'),
+                'payload'  => json_encode([
+                    'call_from'=>$call_from,
+                    'schedule_id'=>$fvfScheduleId,
+                    'api_url'=>site_url() . "api/v3/schedule-job-worker/".$fvfScheduleId //passing api url to be call as there is issue in creating dynamic api url in cli 
+                ]),
+            ];
+
+            //Insert the Job
+            $this->db->insert('jobs', $insertJob);
+            $jobId = $this->db->insert_id();
+            
+            //Process the Job
+            $this->Sitefunction->processJob($jobId);
+        }
+    }
+
+    //@mitesh@22012026#ScheduleJobWorker
+    public function addQueueForDeleteSchedule($id,$field)
+    {
+        $fvfScheduleCombinedTable = "fvf_schedule_combined";
+        $this->db->where($field, $id)->delete($fvfScheduleCombinedTable);
+    }
+
+    public function getScheduleIdFromAuditId($auditId)
+    {
+        $where = ['audit_id'=>$auditId];
+        $scheduleId = $this->Sitefunction->fetchDataSingleRow('form_via_form_schedule_intervals',$where,'fvf_schedule_id');
+
+        if($scheduleId)
+        {
+            return $scheduleId->fvf_schedule_id;
+        }
+        return false;
+    }
+
+    public function getScheduleIdFromIntervalId($intervalId)
+    {
+        $where = ['id'=>$intervalId];
+        $scheduleId = $this->Sitefunction->fetchDataSingleRow('form_via_form_schedule_intervals',$where,'fvf_schedule_id');
+
+        if($scheduleId)
+        {
+            return $scheduleId->fvf_schedule_id;
+        }
+        return false;
+    }
+
+    //@kiran@11022026#tableviewuisession - Store one parameter in session to check if user is coming from card view or table view
+    function handleViewTypeTableUISession($session_key, $default_switch_value = 'card_view') {
+        $CI =& get_instance();
+        
+        $is_uiSwitch = $CI->input->get("is_uiSwitch");
+        $current_view_type = $CI->session->userdata($session_key);
+
+        // If already in table view, redirect
+        if ($current_view_type && $current_view_type == 'table_view' && $default_switch_value == 'card_view' && !$is_uiSwitch) {
+            $table_view_url = "";
+            if($session_key == 'secondary_form_view_type'){
+                $table_view_url = "admin/web/formviaform/tasktome/secondary-form-list-table-view";
+            }
+            if($session_key == 'nc_audit_view_type'){
+                $table_view_url = "admin/web/formviaform/tasktome/nc-audit-list-table-view";
+            }
+            if($session_key == 'audit_approval_view_type'){
+                $table_view_url = "admin/web/formviaform/tasktome/approval/audit-list-table-view";
+            }
+            if($session_key == 'activity_view_type'){
+                $table_view_url = "admin/web/formviaform/main/auditedforms-table-view";
+            }
+            redirect(site_url($table_view_url));
+            exit;
+        }
+
+        // If UI switch triggered, update session
+        if ($is_uiSwitch) {
+            $CI->session->set_userdata([
+                $session_key => $default_switch_value
+            ]);
+        }
+    }
+    //end@kiran@11022026#tableviewuisession
+
+    //@bhavesh-26022026#user_password_history
+    //@kiran@22082026#passwordHashMigration - $data['password'] is now plaintext, compared via password_verify against stored hashes (bcrypt hashes are salted, never string-equal for the same plaintext); $data['oldPassword'] is already a hash (users.password), inserted as-is
+    public function verifyPasswordHistory($data)
+    {
+        $user = $this->db->get_where('users', ['user_id' => $data['user_id']])->row();
+        $password = $data['password'];
+
+        //Verifying against password history
+        $this->db->select('*');
+        $this->db->from('user_password_history');
+        $this->db->where('user_id', $data['user_id']);
+        $this->db->order_by('id', 'desc');
+        $this->db->limit(5);
+        $query = $this->db->get();
+        $history = $query->result();
+
+        if(!empty($history))
+        {
+            foreach($history as $key => $value)
+            {
+                if($this->verifyPassword($password, $value->password))
+                {
+                    return false;
+                }
+            }
+        } else {
+            // If already user register than store thas previous password in history
+            $insertData = [
+                'user_id' => $data['user_id'],
+                'password' => $data['oldPassword'],
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ];
+            $this->db->insert('user_password_history', $insertData);
+        }
+
+        //Store current password into password history table
+        $insertData = [
+            'user_id' => $data['user_id'],
+            'password' => $this->hashPassword($password),
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ];
+        $this->db->insert('user_password_history', $insertData);
+
+        //Keep only last 5 password history
+        $this->db->select('*');
+        $this->db->from('user_password_history');
+        $this->db->where('user_id', $data['user_id']);
+        $this->db->order_by('id', 'desc');
+        //$this->db->limit(5);
+        $query = $this->db->get();
+        $history = $query->result();
+
+        if(!empty($history))
+        {
+            foreach($history as $key => $value)
+            {
+                if($key >= 5)
+                {
+                    $this->db->where('id', $value->id)->delete('user_password_history');
+                }
+            }
+        }
+
+        return true;
+    }
+    //@bhavesh-26022026#user_password_history
+
+    // @Nilesh@02042026##static secrete api key
+    function getSecretApiKey(){
+        return "N1D2PK1aJ25QBsTqk7kmEFREyUzhkuPgC48cbwO";
+    }
+
+    //@mitesh@10042026#preview-all-sections
+    function get_total_sections($fvf_main_form_id)
+    {
+        $this->db->select('COUNT(fvf_section_id) as total_sections');
+        $this->db->from('form_via_form_main_fields');
+        $this->db->where('fvf_main_form_id', $fvf_main_form_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->group_by('fvf_section_id');
+        $query = $this->db->get();
+        $result = $query->result();
+        return count($result);
+    }
+
+    //@mitesh@10042026#preview-all-sections
+    function get_total_audited_sections($fvf_main_audit_id)
+    {
+        $this->db->select('COUNT(fvf_section_id) as total_audited_sections');
+        $this->db->from('form_via_form_main_audit_answers');
+        $this->db->where('fvf_main_audit_id', $fvf_main_audit_id);
+        $this->db->where('is_draft_answer', 0);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->group_by('fvf_section_id');
+        $query = $this->db->get();
+        $result = $query->result();
+        return count($result);
+    }
+
+    // @Nilesh@24092026#getLicenseKey build a unique 20 character license key from module id
+    public function getLicenseKey($module_id)
+    {
+        $moduleId = trim((string) $module_id);
+        if ($moduleId === '' || ctype_digit($moduleId) !== true) {
+            return '';
+        }
+        $idBytes = pack('J', (int) $moduleId);
+       
+        $checksum = pack('n', crc32($idBytes) & 0xFFFF);
+      
+        $licenseKey = strtoupper(bin2hex($this->applyLicenseKeyMask($idBytes . $checksum)));
+        return implode('-', str_split($licenseKey, 4));
+    }
+    // @Nilesh@24092026#decryptLicenseKey return the original module id from a license key
+    public function decryptLicenseKey($licenseKey)
+    {
+        $licenseKey = strtoupper(str_replace('-', '', trim((string) $licenseKey)));
+        if (strlen($licenseKey) !== 20 || ctype_xdigit($licenseKey) !== true) {
+            return '';
+        }
+        $bytes = $this->applyLicenseKeyMask(hex2bin($licenseKey));
+        if (strlen($bytes) !== 10) {
+            return '';
+        }
+        $idBytes = substr($bytes, 0, 8);
+        $checksum = substr($bytes, 8, 2);
+        if ($checksum !== pack('n', crc32($idBytes) & 0xFFFF)) {
+            return '';
+        }
+        $unpacked = unpack('Jid', $idBytes);
+        if (!isset($unpacked['id'])) {
+            return '';
+        }
+        return (string) $unpacked['id'];
+    }
+    
+    // @Nilesh@24092026#applyLicenseKeyMask mask and unmask license key bytes
+    private function applyLicenseKeyMask($bytes)
+    {
+        $mask = 'DFOSLICKEY2026';
+        $length = strlen($bytes);
+        $masked = '';
+        for ($i = 0; $i < $length; $i++) {
+            $masked .= chr(ord($bytes[$i]) ^ ord($mask[$i % strlen($mask)]));
+        }
+        return $masked;
+    }
+    // end @Nilesh@24092026#license-key
 }

@@ -130,7 +130,7 @@
                     <?php  } ?>
                </tr> 
                <?php if($datacount < $total_plan ) : ?>
-                <tr style="background: rgb(17,28,49) !important;border: 0;color: white;">
+                <tr style="background: rgb(30,62,158) !important;border: 0;color: white;">
                     <th>SKU</th>
                     <th>Details</th>
                     <?php for ( $i = $startTime; $i <= $endTime; $i = $i + 86400 ) { ?>

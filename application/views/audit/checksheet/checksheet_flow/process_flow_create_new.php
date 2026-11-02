@@ -129,7 +129,7 @@ $this->load->view("layout/header_flow"); ?>
             ?>
             <!-- <form id="createFlow" action="<?= isset($alarm_id) ? site_url().'admin/alarm/flow/store' : site_url().'admin/checksheet/flow/store'?>" method="post" /> -->
             <form id="createFlow" action="<?= $formURL;?>" method="post" />
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="workflow_thumb" id="workflow_thumb" value="">
                 <input type="hidden" name="flowdata" id="flowdata" value="">
                 <input type="hidden" name="flow_new" id="" value="1">

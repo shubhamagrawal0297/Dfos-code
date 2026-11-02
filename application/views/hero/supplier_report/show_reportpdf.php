@@ -70,7 +70,7 @@ ob_start();*/
     			background-color: #cfeaef !important;
 		    }
             #general_table2 > thead tr{
-                background-color:rgb(17,28,49) !important;
+                background-color:rgb(30,62,158) !important;
                 color:#FFFFFF !important;
             }
             #sample_4 tbody td{
@@ -259,8 +259,8 @@ ob_start();*/
                                 <div class="col-md-6 table-responsive">
                                     <table class="table table-bordered table-hover" id="general_table" style="width:100%" >
                                         <thead>
-                                            <tr style="background-color:rgb(17,28,49) !important;color:#FFFFFF;">
-                                                <th style="background-color:rgb(17,28,49) !important;color:#FFFFFF !important;" class="questiontd" colspan="2">General Information 1</th>
+                                            <tr style="background-color:rgb(30,62,158) !important;color:#FFFFFF;">
+                                                <th style="background-color:rgb(30,62,158) !important;color:#FFFFFF !important;" class="questiontd" colspan="2">General Information 1</th>
                                             </tr>
                                             <tr>
                                                 <th style="background-color:rgb(0,128,0) !important;color:#FFFFFF !important;" class="questiontd">Vendor Details</th>
@@ -282,8 +282,8 @@ ob_start();*/
                                 <div class="col-md-6 table-responsive">
                                     <table class="table table-bordered table-hover" id="general_table1" style="width:100%" >
                                         <thead>
-                                            <tr style="background-color:rgb(17,28,49) !important;color:#FFFFFF;">
-                                                <th style="background-color:rgb(17,28,49) !important;color:#FFFFFF !important;" class="questiontd" colspan="2">General Information 2</th>
+                                            <tr style="background-color:rgb(30,62,158) !important;color:#FFFFFF;">
+                                                <th style="background-color:rgb(30,62,158) !important;color:#FFFFFF !important;" class="questiontd" colspan="2">General Information 2</th>
                                             </tr>
                                             <tr>
                                             	<th style="background-color:rgb(0,128,0) !important;color:#FFFFFF !important;" class="questiontd" colspan="2">Current Performance(Last Month)</th>
@@ -849,7 +849,14 @@ ob_start();*/
                                                 }
                                                 $ac_data = $value_q->answer ?? 0;
                                                 $mx_data = $main_question->scoring_max_range ?? 0;
-                                                $percentage_dt = round(($ac_data / $mx_data) * 100 ,2);
+                                                //$percentage_dt = round(($ac_data / $mx_data) * 100 ,2);
+                                                if ($mx_data != 0) {
+                                                    $ac_data_numeric = (float)$ac_data;
+                                                    $mx_data_numeric = (float)$mx_data;
+                                                    $percentage_dt = round(($ac_data_numeric / $mx_data_numeric) * 100 ,2);
+                                                } else {
+                                                    $percentage_dt = 0; // or any default value
+                                                }
                                                 $background = "#000000";
                                                 /*$remark = "";$bc_color = "";
                                                 if($percentage_dt >= 90){

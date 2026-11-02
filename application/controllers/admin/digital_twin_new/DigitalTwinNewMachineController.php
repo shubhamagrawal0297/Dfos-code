@@ -25,6 +25,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $this->site_id = $this->session->userdata("is_user_logged_in")['SITE_ID'];
+        $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->load->model('LocationModel');
         $this->load->model('DigitalTwinModel');
         $this->load->model('ImageUpload');
@@ -41,6 +42,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         $data['active_twin'] = 'machine';
         $data['user_role'] = $this->user_role;
         $data['user_id'] = $this->user_id;
+        $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id)); 
         $data['dylabels'] = $this->Sitefunction->getDynamicLables();
 
 
@@ -59,11 +61,12 @@ class DigitalTwinNewMachineController extends CI_Controller
         $columnIndex = $postData['order'][0]['column']; // Column index
         $columnName = $postData['columns'][$columnIndex]['data']; // Column name
         $searchValue = $postData['search']['value']; // Search value
+        $module = $postData['module'] ?? '';    //search module
 
-        $arg_total = array("company_id" => $this->company_id, "site_id" => $this->site_id, "user_role" => $this->user_role, "user_id" => $this->user_id, "is_total" => 1);
+        $arg_total = array("company_id" => $this->company_id, "site_id" => $this->site_id, "user_role" => $this->user_role, "user_id" => $this->user_id, "is_total" => 1,"module" => $module);
         $totalRecords = $this->LocationModel->machinesListDigitalTwinNew($arg_total);
 
-        $arg = array("company_id" => $this->company_id, "user_id" => $this->user_id, "site_id" => $this->site_id, "searchValue" => $searchValue, "is_limit" => 1, "rowperpage" => $rowperpage, "start" => $start, "user_role" => $this->user_role);  //@preamshankar@13062024 - To add user_id in arg
+        $arg = array("company_id" => $this->company_id, "user_id" => $this->user_id, "site_id" => $this->site_id, "searchValue" => $searchValue, "is_limit" => 1, "rowperpage" => $rowperpage, "start" => $start, "user_role" => $this->user_role,"module" => $module);  //@preamshankar@13062024 - To add user_id in arg
         // echo '<pre>';print_r($arg);exit;
         $records = $this->LocationModel->machinesListDigitalTwinNew($arg);
 
@@ -445,7 +448,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
 
         if (!$id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/lines');
         }
         $deleteUp = array("deleted_at" => CURRENT_DATETIME);
         $this->Sitefunction->updateData("lines", "line_id", $id, $deleteUp);
@@ -476,7 +479,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         );
 
         $this->session->set_flashdata('success', 'Deleted Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/digital-twin-new/lines');
     }
     /* Get list of lines in digital twin 
      *  Created By: Vipin    
@@ -587,7 +590,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
 
         if (!$id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/areas');
         }
         $deleteUp = array("deleted_at" => CURRENT_DATETIME);
         $this->Sitefunction->updateData("departments", "department_id", $id, $deleteUp);
@@ -619,7 +622,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         );
 
         $this->session->set_flashdata('success', 'Deleted Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/digital-twin-new/areas');
     }
     public function tableActivationSetting()
     {
@@ -667,7 +670,9 @@ class DigitalTwinNewMachineController extends CI_Controller
 
         // @Nilesh@04022025##-partition added
         // Get the current date
-        $currentDate = CURRENT_DATETIME;
+        // $currentDate = CURRENT_DATETIME;
+        $currentDate = date('Y-m-01');
+
 
         // Start building the SQL statement
         $sql = "CREATE TABLE `".$table_name."` (
@@ -678,19 +683,17 @@ class DigitalTwinNewMachineController extends CI_Controller
 
         // Generate partitions for the next 12 months
         for ($i = 1; $i <= 12; $i++) {
-            $nextMonth = $currentDate;
-            $nextMonth = date("Y-m-01", strtotime("+".$i." month", strtotime($nextMonth)));
-
+            $nextMonth = date("Y-m-01", strtotime("+".$i." month", strtotime($currentDate)));
             $lastMonth = date("Y-m-01", strtotime("+".($i - 1)." month", strtotime($currentDate)));
 
             $partitionName = "p" . date('Ym',strtotime($lastMonth));
             $nextMonthStart = $nextMonth." 00:00:00";
-
             $sql .= "PARTITION $partitionName VALUES LESS THAN ('$nextMonthStart'), ";
+
         }
+
         // Add a final partition for MAXVALUE (future-proofing)
         $sql .= "PARTITION pMax VALUES LESS THAN (MAXVALUE) );";
-
         $result = $this->db->query($sql);
 
         if ($result == 1) {
@@ -728,9 +731,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         // echo "<pre>";print_r($columns);exit();
 
 
-        $tagList = $this->SitefunctionIot->get_data_by_id("ank_tags", "resource_id", $location_id, "CONCAT('tag',tag_id) AS tag_id,tag_type", array("deleted_at" => "0000-00-00 00:00:00"), "tag_id", "ASC");
-        // echo "<pre>";print_r($tagList);exit();
-        // echo $this->db->last_query();exit();
+        $tagList = $this->SitefunctionIot->get_data_by_id("ank_tags", "resource_id", $location_id, "CONCAT('tag',tag_id) AS tag_id,tag_type", array("deleted_at" => "0000-00-00 00:00:00"), "CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN tag_id ELSE order_sequence END", "ASC");
 
         $object = new Spreadsheet();
         $object->setActiveSheetIndex(0);
@@ -771,7 +772,9 @@ class DigitalTwinNewMachineController extends CI_Controller
             "resource_id",
             $location_id,
             "*",
-            ["deleted_at" => "0000-00-00 00:00:00"]
+            ["deleted_at" => "0000-00-00 00:00:00"],
+            "CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN tag_id ELSE order_sequence END",
+            "ASC"
         );
 
         $object = new Spreadsheet();
@@ -910,7 +913,8 @@ class DigitalTwinNewMachineController extends CI_Controller
         //@maulik@16102024 ##Batch Compatibility Excel
         $this->load->model("v3/BotModel");
         $btnlocationID = 16;
-        $findBot = $this->Sitefunction->fetchData("modules_url", ["company_id" => $this->company_id, "button_url_type" => '3', "is_button_location" => $btnlocationID])[0] ?? false;
+        // @nilesh@01072025## module base conditon added - "module_id" => $this->module_id
+        $findBot = $this->Sitefunction->fetchData("modules_url", ["company_id" => $this->company_id, "button_url_type" => '3', "module_id" => $this->module_id, "is_button_location" => $btnlocationID])[0] ?? false;
         if ($findBot):
             $argb = array("param_id" => $resource_id, "audit_date" => CURRENT_DATETIME, "id" => $findBot->modules_url_id);
             $this->BotModel->dynamicButtonBotApi($argb);
@@ -1103,7 +1107,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         } else {
             $this->session->set_flashdata('error', 'fields must be required!');
         }
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        redirect_back('admin/digital-twin-new/machines', 'refresh');
     }
     public function deleteUserRole()
     {
@@ -1138,7 +1142,7 @@ class DigitalTwinNewMachineController extends CI_Controller
                 $this->session->set_flashdata('success', 'Updated Successfully.');
             }
         }
-        redirect($_SERVER['HTTP_REFERER'], 'refresh');
+        redirect_back('admin/digital-twin-new/machines', 'refresh');
     }
     public function machine_log_list()
     {
@@ -1243,4 +1247,16 @@ class DigitalTwinNewMachineController extends CI_Controller
         echo json_encode($response);
         exit();
     }
+    // end
+
+    // @Nilesh@28102025#machine qrcodes downloads as pdf 
+    public function machineQRCodePDF(){
+        $machine_ids = $this->input->get("machine_ids");
+        $off_set = $this->input->get("offset");
+        $limit = $this->input->get("limit");
+        $this->data['machine_list'] = $this->LocationModel->get_machine_qr_data($this->company_id,$this->user_role,$this->user_id,$limit,$off_set,$machine_ids);
+        $this->load->view("digital_twin_new/machines/machine_qr_code_pdf",$this->data);
+    }
+    /*end*/
+    // end
 }

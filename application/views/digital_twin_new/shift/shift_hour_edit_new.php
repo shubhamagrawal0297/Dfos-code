@@ -19,163 +19,241 @@
     }
     #sample_21 > thead{
         border: 0;
-        background: rgb(17,28,49) !important;
+        /* background: rgb(30,62,158) !important; */
+        background: rgb(255, 255, 255) !important;
         color: white;
         vertical-align: middle;
     }
+    #sample_21 th:nth-child(1), #sample_21 td:nth-child(1),#sample_21 th:nth-child(9), #sample_21 td:nth-child(9) { min-width: 70px !important; }
+    #sample_21 th:nth-child(4), #sample_21 td:nth-child(4) { min-width: 150px !important;}
+
+    .btn-style{
+        text-align: right;
+        margin-top: 15px;
+    }
+    .add-new-btn {
+        background-color: #f5f5f5;
+        width: 110px;
+        height: 37px;
+        border-radius: 6px;
+        padding: 10px;
+        cursor: pointer;
+        float: left;
+        margin-top: 3px;
+    }
+    .position-relative {
+    	position: relative;
+	}
+
+	.time-input-icon {
+		position: absolute;
+		right: 12px;
+		top: 50%;
+		transform: translateY(-50%);
+		pointer-events: none;
+	}
+    .margin-0 {
+        margin-bottom: 0rem !important;
+    }
+    /* select.form-control:not([size]):not([multiple]) {
+        height: calc(2.55rem + 3px) !important;
+    } */
+    .form-control[readonly] {
+        border-color: #E1E2E9 !important;
+        background-color: #F8FAFC !important;
+    }
+    #sample_21_wrapper {
+        margin-top: 0px !important;
+    }
+    /* #submit_map .table.dataTable.no-footer{
+        border-bottom: 0px solid #111 !important;
+    } */
+
+    .addNewRow { margin-top: 16px; margin-bottom: 13px;}
+    .resourceTbl.no-footer {
+        border-bottom: 1px solid #E1E2E9 !important;
+        border-top: 1px solid #E1E2E9 !important;
+    }
 </style>
 <form action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/shiftTimeManagement');?>" method="post" id="submit_map">
-    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" name="shift_id" value="<?=$shift_id;?>">
-    <label>
-        <strong>Shift Name :</strong> <?=$shift_name;?>
-        <strong> | Start Time :</strong> <?=$mintime;?>
-        <strong> | End Time :</strong> <?=$maxtime;?>
-    </label>
-    <div class="row">
-        <div class="col-md-12 table-responsive">
-            <table class="table table-bordered display nowrap" style="width:100%" id="sample_21">
-                <thead>
-                    <tr>
-                        <th>Shift Hour</th>
-                        <th>StartTime</th>
-                        <th>EndTime</th>
-                        <th>Remark</th>
-                        <th>NPA Starttime</th>
-                        <th>NPA Endtime</th>
-                        <th>NPA Time (in Min)</th>
-                        <th>Total Planned Time (in Min)</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if(!empty($dataList)) { ?>
-                    <?php foreach ($dataList as $key => $row) { ?>
-                        <tr>
-                            <td>
-                                <input type="hidden" name="id[]" value="<?=$row->id;?>">
-                                <div class="form-group">
-                                    <select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required >
-                                      <?php for ($i=1; $i <= 24; $i++) : ?>
-                                        <option value="<?=$i;?>" <?=$row->shift_hours == $i ? 'selected' : '';?> ><?=$i;?></option>
-                                      <?php endfor; ?>
-                                     
-                                    </select>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-group">
-                                    <input class="form-control m-input startTime_<?=$key;?> start_timeNew" id="hour_start_time" onchange="functionClear(<?=$key;?>,'time_start')" type="text" style="border-radius: 0;" value="<?=!empty($row->hour_start_time) && $row->hour_start_time != '00:00:00' ? $row->hour_start_time : '00:00:00';?>" name="hour_start_time[]" required="" placeholder="00:00:00" >
-                                    <!-- readonly -->
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-group"  >
-                                    <!-- <span><?=$row->hour_end_time;?></span> -->
-                                    <input class="form-control m-input endTime_<?=$key;?> end_timeNew" id="hour_end_time" onchange="functionClear(<?=$key;?>,'time_end')"   type="text" style="border-radius: 0;" value="<?=!empty($row->hour_end_time) && $row->hour_end_time != '00:00:00' ? $row->hour_end_time : '00:00:00';?>" name="hour_end_time[]" required="" placeholder="00:00:00"  >
-                                    <!-- readonly -->
-                                </div>
-                            </td>
 
-                            <td>
-                                <div class="form-group"  >
-                                    <select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" >
-                                        <option value="">Select remark</option>
-                                        <option value="tea_break" <?=$row->remark == 'tea_break' ? 'selected' : '';?> >Tea Break</option>
-                                        <option value="lunch_break" <?=$row->remark == 'lunch_break' ? 'selected' : '';?> >Lunch Break</option>
-                                        <option value="other_npa" <?=$row->remark == 'other_npa' ? 'selected' : '';?> >Other NPA</option>
-                                    </select>
-                                    <!-- <input type="text" style="border-radius: 0;" class="form-control m-input" name="hour_remark[]" value="<?=!empty($row->remark) && $row->remark != '' ? $row->remark : '';?>" > -->
-                                </div>
-                            </td>
-                            
-                            <td>
-                                <div class="form-group">
-                                    <!-- onblur onclick="function_starttime(this,'<?=$key;?>')" -->
-                                    <input class="form-control m-input npa_starttime"  id="npa_start_Time_<?=$key;?>" rel="<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_start_Time) && $row->npa_start_Time != '00:00:00' ? $row->npa_start_Time : '00:00:00';?>" name="npa_start_Time[]" placeholder="00:00:00" >
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-group"  >
-                                    <!-- onclick="function_endtime(this,'<?=$key;?>')"  -->
-                                    <input class="form-control m-input npa_endtime"  id="npa_end_time_<?=$key;?>" rel="<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_end_time) && $row->npa_end_time != '00:00:00' ? $row->npa_end_time : '00:00:00';?>" name="npa_end_time[]" placeholder="00:00:00"  >
-                                </div>
-                            </td>
-                            <td style="background-color: #f1f1f1 !important;">
-                                <input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_<?=$key;?>" name="npa_time[]" value="<?=!empty($row->npa_time) ? $row->npa_time : 0;?>" readonly >
-                               <!--  <a href="javascript:void(0)" onclick="functionPlannedTime('<?=$key;?>')" class=" ml-1 mt-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;" ></i></a> -->
-                            </td>
-                            <td style="background-color: #f1f1f1 !important;">
-                                <input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_<?=$key;?>" name="planned_time[]" value="<?=!empty($row->planned_time) ? $row->planned_time : 0;?>" readonly >
-                            </td>
-
-                            <td>
-                                <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i>
-                            </td>
-                        </tr>
-                    <?php } ?>
-                    <?php }else { ?>
-                    <tr>
-                        <td>
-                            <input type="hidden" name="id[]" value="">
-                            <div class="form-group">
-                                <select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required >
-                                  <?php for ($i=0; $i <= 23; $i++) : ?>
-                                    <option value="<?=$i;?>"><?=$i;?></option>
-                                  <?php endfor; ?>
-                                </select>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="form-group">
-                                <input class="form-control m-input startTime_0 startTime_177" id="hour_start_time" onchange="functionClear('0','time_start')" type="text" style="border-radius: 0;" value="" name="hour_start_time[]" required="" placeholder="00:00:00"  >
-                            </div>
-                        </td>
-                        <td>
-                            <div class="form-group"  >
-                                <input class="form-control m-input endTime_0 " id="hour_end_time" onchange="functionClear('0','time_end')"   type="text" style="border-radius: 0;" value="" name="hour_end_time[]" required="" placeholder="00:00:00"  >
-                            </div>
-                        </td>
-                        <td>
-                            <div class="form-group"  >
-                                <select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" >
-                                    <option value="">Select remark</option>
-                                    <option value="tea_break">Tea Break</option>
-                                    <option value="lunch_break">Lunch Break</option>
-                                    <option value="other_npa">Other NPA</option>
-                                </select>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="form-group">
-                                <!-- onclick="function_starttime(this,'0')"  -->
-                                <input class="form-control m-input npa_starttime"  id="npa_start_Time_0" rel="0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]"  placeholder="00:00:00" >
-                            </div>
-                        </td>
-                        <td>
-                            <div class="form-group">
-                                <!-- onclick="function_endtime(this,'0')" -->
-                                <input class="form-control m-input npa_endtime"  id="npa_end_time_0" rel="0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  >
-                            </div>
-                        </td>
-                        <td style="background-color: #f1f1f1 !important;">
-                            <input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_0" name="npa_time[]" value="0" readonly >
-                            <!-- <a href="javascript:void(0)" onclick="functionPlannedTime('0')" class=" ml-1 mt-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;" ></i></a> -->
-                        </td>
-                        <td style="background-color: #f1f1f1 !important;">
-                            <input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_0" name="planned_time[]" value="0" readonly >
-                        </td>
-                        <td>
-                            <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i>
-                        </td>
-                    </tr>
-                    <?php } ?>
-                </tbody>
-            </table>
+    <div class="m-portlet__body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="example-email-input" class="form-label">
+                        <strong>Shift Name :</strong> <?=$shift_name;?>
+                        <strong> | Start Time :</strong> <?=$mintime;?>
+                        <strong> | End Time :</strong> <?=$maxtime;?>
+                    </label>
+                </div>
+            </div>
         </div>
-        <div class="col-md-12  group-btn" style="text-align: right;margin-top: 15px;">
-            <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong>
-            <button type="Submit" class="btn btn-success">Submit</button>
+        
+        <table class="table table-bordered display nowrap table-responsive resourceTbl" style="width:100%" id="sample_21">
+            <thead>
+                <tr>
+                    <th>Shift Hour</th>
+                    <th>StartTime</th>
+                    <th>EndTime</th>
+                    <th>Remark</th>
+                    <th>NPA Starttime</th>
+                    <th>NPA Endtime</th>
+                    <th>NPA Time (in Min)</th>
+                    <th>Total Planned Time (in Min)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if(!empty($dataList)) { ?>
+                <?php foreach ($dataList as $key => $row) { ?>
+                    <tr>
+                        <td>
+                            <input type="hidden" name="id[]" value="<?=$row->id;?>">
+                            <div class="form-group margin-0">
+                                <select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required >
+                                <?php for ($i=1; $i <= 24; $i++) : ?>
+                                    <option value="<?=$i;?>" <?=$row->shift_hours == $i ? 'selected' : '';?> ><?=$i;?></option>
+                                <?php endfor; ?>
+                                
+                                </select>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-group margin-0">
+                                <!-- <input class="form-control m-input startTime_<?=$key;?> start_timeNew" id="hour_start_time" onchange="functionClear(<?=$key;?>,'time_start')" type="text" style="border-radius: 0;" value="<?=!empty($row->hour_start_time) && $row->hour_start_time != '00:00:00' ? $row->hour_start_time : '00:00:00';?>" name="hour_start_time[]" required="" placeholder="00:00:00" > -->
+                                <div class="position-relative"><input class="form-control m-input startTime_<?=$key;?> start_timeNew" id="hour_start_time" onchange="functionClear(<?=$key;?>,'time_start')" type="text" style="border-radius: 0;" value="<?=!empty($row->hour_start_time) && $row->hour_start_time != '00:00:00' ? $row->hour_start_time : '00:00:00';?>" name="hour_start_time[]" required="" placeholder="00:00:00" ><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px"></div>
+                                <!-- readonly -->
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-group margin-0">
+                                <!-- <span><?=$row->hour_end_time;?></span> -->
+                                <!-- <input class="form-control m-input endTime_<?=$key;?> end_timeNew" id="hour_end_time" onchange="functionClear(<?=$key;?>,'time_end')"   type="text" style="border-radius: 0;" value="<?=!empty($row->hour_end_time) && $row->hour_end_time != '00:00:00' ? $row->hour_end_time : '00:00:00';?>" name="hour_end_time[]" required="" placeholder="00:00:00"  > -->
+                                <div class="position-relative"><input class="form-control m-input endTime_<?=$key;?> end_timeNew" id="hour_end_time" onchange="functionClear(<?=$key;?>,'time_end')"   type="text" style="border-radius: 0;" value="<?=!empty($row->hour_end_time) && $row->hour_end_time != '00:00:00' ? $row->hour_end_time : '00:00:00';?>" name="hour_end_time[]" required="" placeholder="00:00:00"  ><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px"></div>
+                                <!-- readonly -->
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="form-group margin-0">
+                                <select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" data-placeholder="Select remark" >
+                                    <option value="">Select remark</option>
+                                    <option value="tea_break" <?=$row->remark == 'tea_break' ? 'selected' : '';?> >Tea Break</option>
+                                    <option value="lunch_break" <?=$row->remark == 'lunch_break' ? 'selected' : '';?> >Lunch Break</option>
+                                    <option value="other_npa" <?=$row->remark == 'other_npa' ? 'selected' : '';?> >Other NPA</option>
+                                </select>
+                                <!-- <input type="text" style="border-radius: 0;" class="form-control m-input" name="hour_remark[]" value="<?=!empty($row->remark) && $row->remark != '' ? $row->remark : '';?>" > -->
+                            </div>
+                        </td>
+                        
+                        <td>
+                            <div class="form-group margin-0">
+                                <!-- onblur onclick="function_starttime(this,'<?=$key;?>')" -->
+                                <!-- <input class="form-control m-input npa_starttime"  id="npa_start_Time_<?=$key;?>" rel="<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_start_Time) && $row->npa_start_Time != '00:00:00' ? $row->npa_start_Time : '00:00:00';?>" name="npa_start_Time[]" placeholder="00:00:00" > -->
+                                <div class="position-relative"><input class="form-control m-input npa_starttime"  id="npa_start_Time_<?=$key;?>" rel="<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_start_Time) && $row->npa_start_Time != '00:00:00' ? $row->npa_start_Time : '00:00:00';?>" name="npa_start_Time[]" placeholder="00:00:00" ><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-group margin-0">
+                                <!-- onclick="function_endtime(this,'<?=$key;?>')"  -->
+                                <!-- <input class="form-control m-input npa_endtime"  id="npa_end_time_<?=$key;?>" rel="<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_end_time) && $row->npa_end_time != '00:00:00' ? $row->npa_end_time : '00:00:00';?>" name="npa_end_time[]" placeholder="00:00:00"  > -->
+                                <div class="position-relative"><input class="form-control m-input npa_endtime"  id="npa_end_time_<?=$key;?>" rel="<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_end_time) && $row->npa_end_time != '00:00:00' ? $row->npa_end_time : '00:00:00';?>" name="npa_end_time[]" placeholder="00:00:00"  ><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px"></div>
+                            </div>
+                        </td>
+                        <td class="margin-0">
+                            <input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_<?=$key;?>" name="npa_time[]" value="<?=!empty($row->npa_time) ? $row->npa_time : 0;?>" readonly >
+                        <!--  <a href="javascript:void(0)" onclick="functionPlannedTime('<?=$key;?>')" class=" ml-1 mt-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;" ></i></a> -->
+                        </td>
+                        <td class="margin-0">
+                            <input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_<?=$key;?>" name="planned_time[]" value="<?=!empty($row->planned_time) ? $row->planned_time : 0;?>" readonly >
+                        </td>
+
+                        <td>
+                            <!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i> -->
+                            <i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
+                        </td>
+                    </tr>
+                <?php } ?>
+                <?php }else { ?>
+                <tr>
+                    <td>
+                        <input type="hidden" name="id[]" value="">
+                        <div class="form-group">
+                            <select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required >
+                            <?php for ($i=0; $i <= 23; $i++) : ?>
+                                <option value="<?=$i;?>"><?=$i;?></option>
+                            <?php endfor; ?>
+                            </select>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-group">
+                            <!-- <input class="form-control m-input startTime_0 startTime_177" id="hour_start_time" onchange="functionClear('0','time_start')" type="text" style="border-radius: 0;" value="" name="hour_start_time[]" required="" placeholder="00:00:00"  > -->
+                            <div class="position-relative"><input class="form-control m-input startTime_0 startTime_177" id="hour_start_time" onchange="functionClear('0','time_start')" type="text" style="border-radius: 0;" value="" name="hour_start_time[]" required="" placeholder="00:00:00"  ><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-group"  >
+                            <!-- <input class="form-control m-input endTime_0 " id="hour_end_time" onchange="functionClear('0','time_end')"   type="text" style="border-radius: 0;" value="" name="hour_end_time[]" required="" placeholder="00:00:00"  > -->
+                            <div class="position-relative"><input class="form-control m-input endTime_0 " id="hour_end_time" onchange="functionClear('0','time_end')"   type="text" style="border-radius: 0;" value="" name="hour_end_time[]" required="" placeholder="00:00:00"  ><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-group"  >
+                            <select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" data-placeholder="Select remark" >
+                                <option value="">Select remark</option>
+                                <option value="tea_break">Tea Break</option>
+                                <option value="lunch_break">Lunch Break</option>
+                                <option value="other_npa">Other NPA</option>
+                            </select>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-group">
+                            <!-- onclick="function_starttime(this,'0')"  -->
+                            <!-- <input class="form-control m-input npa_starttime"  id="npa_start_Time_0" rel="0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]"  placeholder="00:00:00" > -->
+                            <div class="position-relative"><input class="form-control m-input npa_starttime"  id="npa_start_Time_0" rel="0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]"  placeholder="00:00:00" ><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-group">
+                            <!-- onclick="function_endtime(this,'0')" -->
+                            <!-- <input class="form-control m-input npa_endtime"  id="npa_end_time_0" rel="0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  > -->
+                            <div class="position-relative"><input class="form-control m-input npa_endtime"  id="npa_end_time_0" rel="0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  ><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_0" name="npa_time[]" value="0" readonly >
+                        <!-- <a href="javascript:void(0)" onclick="functionPlannedTime('0')" class=" ml-1 mt-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;" ></i></a> -->
+                    </td>
+                    <td>
+                        <input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_0" name="planned_time[]" value="0" readonly >
+                    </td>
+                    <td>
+                        <!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i> -->
+                        <i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
+                    </td>
+                </tr>
+                <?php } ?>
+            </tbody>
+        </table>
+        <div class="row m-top-6">
+            <div class="col-md-12">
+                <button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
+            </div>
+        </div>
+    </div>
+    <div class="m-portlet__foot m-portlet__foot--fit">
+        <div class="m-form__actions">
+            <div class="row">
+                <div class="col-md-12">
+                    <button type="Submit" class="btn btn-success">Submit</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                </div>
+            </div>
         </div>
     </div>
 </form>
@@ -227,9 +305,17 @@
         // onclick="function_starttime(this,'+q_countar+')"
         // onclick="function_endtime(this,'+q_countar+')"
         
-        var row_html = '<tr><td><input type="hidden" name="id[]" value=""><div class="form-group"><select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required ><?php for ($i=0; $i <= 23; $i++) : ?><option value="<?=$i;?>"><?=$i;?></option><?php endfor; ?><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input startTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_start+')" style="border-radius: 0;" id="hour_start_time" type="text" value="" name="hour_start_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><input class="form-control m-input endTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_end+')" style="border-radius: 0;" id="hour_end_time" type="text" value="" name="hour_end_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" ><option value="">Select remark</option><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input npa_starttime" id="npa_start_Time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]" placeholder="00:00:00" ></div></td><td><div class="form-group"><input class="form-control m-input npa_endtime" id="npa_end_time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  ></div></td><td style="background-color: #f1f1f1 !important;" ><input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_'+q_countar+'" name="npa_time[]" value="0" readonly ></td><td style="background-color: #f1f1f1 !important;"><input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_'+q_countar+'" name="planned_time[]" value="0" readonly ></td><td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+        // var row_html = '<tr><td><input type="hidden" name="id[]" value=""><div class="form-group"><select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required ><?php for ($i=0; $i <= 23; $i++) : ?><option value="<?=$i;?>"><?=$i;?></option><?php endfor; ?><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input startTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_start+')" style="border-radius: 0;" id="hour_start_time" type="text" value="" name="hour_start_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><input class="form-control m-input endTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_end+')" style="border-radius: 0;" id="hour_end_time" type="text" value="" name="hour_end_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" ><option value="">Select remark</option><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input npa_starttime" id="npa_start_Time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]" placeholder="00:00:00" ></div></td><td><div class="form-group"><input class="form-control m-input npa_endtime" id="npa_end_time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  ></div></td><td style="background-color: #f1f1f1 !important;" ><input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_'+q_countar+'" name="npa_time[]" value="0" readonly ></td><td style="background-color: #f1f1f1 !important;"><input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_'+q_countar+'" name="planned_time[]" value="0" readonly ></td><td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+        var row_html = '<tr><td><input type="hidden" name="id[]" value=""><div class="form-group"><select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required ><?php for ($i=0; $i <= 23; $i++) : ?><option value="<?=$i;?>"><?=$i;?></option><?php endfor; ?><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input startTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_start+')" style="border-radius: 0;" id="hour_start_time" type="text" value="" name="hour_start_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><input class="form-control m-input endTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_end+')" style="border-radius: 0;" id="hour_end_time" type="text" value="" name="hour_end_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" ><option value="">Select remark</option><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input npa_starttime" id="npa_start_Time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]" placeholder="00:00:00" ></div></td><td><div class="form-group"><input class="form-control m-input npa_endtime" id="npa_end_time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  ></div></td><td><input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_'+q_countar+'" name="npa_time[]" value="0" readonly ></td><td><input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_'+q_countar+'" name="planned_time[]" value="0" readonly ></td><td id="status"><i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i></td></tr>';
         //  <a href="javascript:void(0)" onclick="functionPlannedTime('+q_countar+')" class=" ml-1 mt-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;" ></i></a>
-        $("#sample_21").append(row_html);
+        var newRow = $(row_html).appendTo("#sample_21");
+        newRow.find('select[name="shift_hours[]"]').select2({
+            dropdownParent: $(this).closest('.modal-content'),
+        });
+        newRow.find('select[name="hour_remark[]"]').select2({
+            placeholder: "Select remark",
+            dropdownParent: $(this).closest('.modal-content'),
+        });
         $('.startTime_'+q_countar).timepicker({defaultTime:'<?=$mintime;?>',minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
         $('.endTime_'+q_countar).timepicker({defaultTime:'<?=$maxtime;?>',minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
 
@@ -286,13 +372,14 @@
     $("#sample_21").on('click','.remove_kpi',function(){
         var id = $(this).attr("data-id");
         if(typeof id !='undefined' && id != ''){
-            var confirm_action = confirm("Are you sure to delete!");
-            if (confirm_action == true) {
-                $(this).parent().parent().remove();
+            var $row = $(this);
+            showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+                if (!result.isConfirmed) {
+                    return;
+                }
+                $row.parent().parent().remove();
                 delete_hour(id);
-            }else{
-                return false;
-            }
+            });
         }else{
             $(this).parent().parent().remove();
         }
@@ -543,5 +630,12 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
         });
     }
 
+    $('select[name="hour_remark[]"]').select2({
+        placeholder: "Select remark",
+        dropdownParent: $("#shiftHourEditView"),
+        width: '150px'
+    });
 </script>
  <!-- end -->
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

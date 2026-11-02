@@ -241,7 +241,9 @@ if ($is_open_url) {
             </div>
 
             <?php $domain_name = parse_url(base_url(), PHP_URL_HOST);
-            if ($domain_name != 'dfos.azurewebsites.net') { ?>
+            // if ($domain_name != 'dfos.azurewebsites.net') { 
+            if ($domain_name != HERO_URL) { 
+            ?>
                 <div class="mb-3">
                     <?php
                     $percentage = $other_data->count_questions_audited ? (($other_data->count_questions_audited / $other_data->count_questions_total) * 100) : 0;
@@ -278,7 +280,7 @@ if ($is_open_url) {
 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm" action="<?= site_url(); ?>admin/web/formviaform/main/formaudit/store">
 
-                    <input type="hidden" id="csrf_token_id" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" id="csrf_token_id" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="redirect_url" value="<?= $redirect_url; ?>">
                     <input type="hidden" name="redirect" value="<?= $redirect; ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $other_data->fvf_main_form_id; ?>">

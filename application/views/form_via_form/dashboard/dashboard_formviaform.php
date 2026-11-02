@@ -313,7 +313,7 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                                         <div class="col-md-6" style="text-align:right;">
                                                             <form style="display: inline-flex;" method="get">
                                                                 <input type="hidden" name="module_id" value="<?= $module_id; ?>">
-
+                                                                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                                 <select class="form-control m-input" name="year" style="width:44%;background-color: #D3D3D3;color: #000;">
                                                                     <option value="">Select Year</option>
                                                                     <?php
@@ -1365,8 +1365,19 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                 //@gunjan@08082024 - add query for getting first dashboard url in ascending order
                                 $res_s = $this->db->query("SELECT url FROM modules_url where module_id = $this->module_id and url_status!=1 and is_button_location is null  order by modules_url_id limit 1 ");
                                 $url = $res_s->result();
+                                // Parse the URL to get its components
+                                $parsed_url = parse_url($url[0]->url ?? '');
+                                
+                                // Check if a query string already exists
+                                if (isset($parsed_url['query'])) {
+                                    // If it exists, append using '&'
+                                    $dasUrl = $url[0]->url . '&token=' . urlencode($this->Authorization ?? '');
+                                } else {
+                                    // If it doesn't exist, append using '?'
+                                    $dasUrl = $url[0]->url . '?token=' . urlencode($this->Authorization ?? '');
+                                }
                                 ?>
-                                <input type="hidden" id="iframeURL" value="<?php echo $url[0]->url; ?>">
+                                <input type="hidden" id="iframeURL" value="<?php echo $dasUrl; ?>">
                                 <!--@end-->
 
                             </div>

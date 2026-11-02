@@ -35,6 +35,8 @@ class FormViaFormMainSectionWiseFormOpenUrlControllerApi extends REST_Controller
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -460,6 +462,8 @@ class FormViaFormMainSectionWiseFormOpenUrlControllerApi extends REST_Controller
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -746,6 +750,10 @@ class FormViaFormMainSectionWiseFormOpenUrlControllerApi extends REST_Controller
             );
             $this->Sitefunction->insertData("alarm_closure",$trigger_closure);
         }
+
+        //@mitesh@16122025#ProcessQueueForFvfCombined
+        $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/api/v2/FormViaFormMainSectionWiseFormOpenUrlControllerApi.php > mainformInsertSectionWise_post');
+        //end@mitesh@16122025#ProcessQueueForFvfCombined
         
         $status = "success";
         $message = "Audited successfully.";
@@ -800,6 +808,8 @@ class FormViaFormMainSectionWiseFormOpenUrlControllerApi extends REST_Controller
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1193,8 +1203,18 @@ class FormViaFormMainSectionWiseFormOpenUrlControllerApi extends REST_Controller
                 "task_completion_at"=>CURRENT_DATETIME
             );
             $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$nc_id,$update_nc);
+
+            $auditIdQueue = $this->Sitefunction->getAuditId($nc_id);
+            if($auditIdQueue)
+            {
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($auditIdQueue, 'application/controllers/api/v2/FormViaFormMainSectionWiseFormOpenUrlControllerApi.php > mainformInsertRepeatSection_post > For NC ID');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
+            }
         endif;
         // end
+
+        $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id, 'application/controllers/api/v2/FormViaFormMainSectionWiseFormOpenUrlControllerApi.php > mainformInsertRepeatSection_post > For main audit');
 
         $status = "success";
         $message = "Audited successfully.";
@@ -1259,6 +1279,8 @@ class FormViaFormMainSectionWiseFormOpenUrlControllerApi extends REST_Controller
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1413,6 +1435,8 @@ class FormViaFormMainSectionWiseFormOpenUrlControllerApi extends REST_Controller
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1473,6 +1497,8 @@ class FormViaFormMainSectionWiseFormOpenUrlControllerApi extends REST_Controller
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';

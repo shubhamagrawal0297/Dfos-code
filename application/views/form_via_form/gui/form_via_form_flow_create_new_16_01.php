@@ -204,7 +204,7 @@
             <?php $this->load->view("layout/flash_messages"); ?>
             <form id="createFlow" action="<?= site_url()?>admin/form_via_form/FormViaFormGuiController/formViaFormMainStoreNew" method="post" />
 
-              <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+              <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
               
                 <input type="hidden" name="workflow_thumb" id="workflow_thumb" value="">
                 <input type="hidden" name="flowdata" id="flowdata" value="">
@@ -852,7 +852,7 @@
                            <p id="apicode" style="color:red;display:none;">Please enter api name</p>
                     </span>
                     <input type="button" name="btn" value="Add SAP" class="btn btn-primary addSap" style="margin-top: 15px;" />
-                    <a href="<?=site_url('admin/sap/list')?>" target="_blank" class="btn btn-primary" style="margin-top: 15px;">SAP List</a>
+                    <a href="<?=site_url('admin/sap/list')?>" target="_blank" rel="noopener" class="btn btn-primary" style="margin-top: 15px;">SAP List</a>
                 </div>
             </div>
         </div>
@@ -869,7 +869,7 @@
                            <p id="datacodenew" style="color:red;display:none;">Please enter bot name</p>
                     </span>
                     <input type="button" name="btn" value="Add Bot" class="btn btn-primary addBot" style="margin-top: 15px;" />
-                    <a href="<?=site_url('admin/bot/list')?>" target="_blank" class="btn btn-primary" style="margin-top: 15px;">BOT List</a>
+                    <a href="<?=site_url('admin/bot/list')?>" target="_blank" rel="noopener" class="btn btn-primary" style="margin-top: 15px;">BOT List</a>
                 </div>
             </div>
         </div>

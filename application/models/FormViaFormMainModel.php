@@ -182,7 +182,7 @@ Class FormViaFormMainModel extends CI_Model
         //add fv.is_enable_deep_link,fv.android_package,fv.ios_package,fv.web_package,fv.android_package on #vipin@24Apr2023
         //add fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show on #vipin@01may2023
         //,fv.window_enddate for bug of window checksheet functionality not working #vipin@17Oct2023
-        $query = "SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.window_submission_count,fv.window_startdate,fv.window_enddate,fv.is_enable_deep_link,fv.android_package,fv.android_screen_package,fv.ios_package,fv.web_package,fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show,fv.is_section_shift_timecheck,fv.module_id,fv.fvf_main_form_style, fv.fvf_main_form_status FROM $this->table_form_via_form_main_forms fv WHERE company_id = '".$array_arg['company_id']."' AND module_id = '".$array_arg['module_id']."' AND deleted_at = '0000-00-00 00:00:00' AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users)) AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0) AND is_fvfmain_only_access_qrcode = 0 AND is_secondary = 0 AND fv.is_closure_form = 0 AND fv.fvf_main_form_status=0";
+        $query = "SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.window_submission_count,fv.window_startdate,fv.window_enddate,fv.is_enable_deep_link,fv.android_package,fv.android_screen_package,fv.ios_package,fv.web_package,fv.is_section_show,fv.is_section_shift_audit,fv.is_lastsubmitdate_show,fv.is_section_shift_timecheck,fv.module_id,fv.fvf_main_form_style, fv.fvf_main_form_status,is_checksheet_offline,fv.workflow_approve_status,fv.created_at,'Awaiting UAT' AS uat_status_text FROM $this->table_form_via_form_main_forms fv WHERE company_id = '".$array_arg['company_id']."' AND module_id = '".$array_arg['module_id']."' AND deleted_at = '0000-00-00 00:00:00' AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users)) AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0) AND is_secondary = 0 AND fv.is_closure_form = 0 AND fv.fvf_main_form_status=0";
         //if location id available, then form mapped location id will shown #vipin@28mar2023 
         if(!empty($array_arg['location_qrcode_id'])){
             $form_list = $this->db->select('GROUP_CONCAT(form_id) as forms_id')->get_where('resource_assigned_modules',array('resource_id' => $array_arg['location_qrcode_id'],'module_id' =>$array_arg['module_id'] ))->row();
@@ -195,6 +195,11 @@ Class FormViaFormMainModel extends CI_Model
 
         //@kiran@24-01-2024-Remove empty form-name forms
         $query .= " AND fv.fvf_main_form_name !=''";
+
+        //@kiran@12102026 - Suzuki - Form form unique number is not empty then allow only access qrcode enabled forms to audit
+        if(empty($array_arg['form_unique_number'])){
+            $query .= " AND fv.is_fvfmain_only_access_qrcode = 0";
+        }
 
         //@Kiran@18-4-23 form unique number scan multiple form
         if(!empty($array_arg['form_unique_number'])) {
@@ -211,10 +216,12 @@ Class FormViaFormMainModel extends CI_Model
         }
 
         //@kiran@19062024 - Feature: Show only approved checksheets for performing an audit in the app
-        $query .= " AND workflow_approve_status = 1 ";
+        //@nilesh - Also show UAT (status 15) forms in My Forms list
+        // @Nilesh@01102026#UATStatus - My Forms list includes Accepted (1) and UAT (15)
+        $query .= " AND workflow_approve_status IN (1, 15) ";
         //End
 
-        $query .=" ORDER BY fv.created_at DESC";
+        $query .= $this->mainFormListOrderBy(isset($array_arg['sort']) ? $array_arg['sort'] : '');
         //Vipin@23Mar2024
         if ($array_arg['offset'] !== NULL && $array_arg['offset'] !== '') {
             $query .=" LIMIT {$array_arg['pagelimit']} OFFSET {$array_arg['offset']}";
@@ -283,11 +290,104 @@ Class FormViaFormMainModel extends CI_Model
                 endif;
             }
 
+            // @Nilesh@01102026#UATStatus - keep workflow_approve_status so web and API can show the UAT badge
+
             $data[] = $value;
             
         endforeach;
         return $data;
     }
+
+    //@mitesh@31072026#MyFormsNewUI - sort options for the web My Forms listing
+    private function mainFormListOrderBy($sort)
+    {
+        switch ($sort) {
+            case 'name_asc':
+                return " ORDER BY fv.fvf_main_form_name ASC";
+            case 'name_desc':
+                return " ORDER BY fv.fvf_main_form_name DESC";
+            case 'created_asc':
+                return " ORDER BY fv.created_at ASC";
+            default:
+                return " ORDER BY fv.created_at DESC";
+        }
+    }
+
+    /**
+     * @mitesh@31072026#MyFormsNewUI
+     * Counts for My Forms summary cards (Total / Live / Under UAT).
+     * Uses the same visibility filters as getMainFormListApi.
+     */
+    public function getMainFormListCountsApi($array_arg)
+    {
+        $query = "SELECT
+            SUM(CASE WHEN workflow_approve_status = 1 THEN 1 ELSE 0 END) AS live_count,
+            SUM(CASE WHEN workflow_approve_status = 15 THEN 1 ELSE 0 END) AS uat_count,
+            COUNT(*) AS total_count
+            FROM $this->table_form_via_form_main_forms fv
+            WHERE company_id = '".$array_arg['company_id']."'
+            AND module_id = '".$array_arg['module_id']."'
+            AND deleted_at = '0000-00-00 00:00:00'
+            AND (fv.assigned_users IS NULL OR fv.assigned_users = '' OR FIND_IN_SET('".$array_arg['user_id']. "', fv.assigned_users))
+            AND (is_schedule_audit_form IS NULL OR is_schedule_audit_form = 0)
+            AND is_secondary = 0
+            AND fv.is_closure_form = 0
+            AND fv.fvf_main_form_status = 0
+            AND fv.fvf_main_form_name != ''
+            AND workflow_approve_status IN (1, 15)";
+
+        if (!empty($array_arg['location_qrcode_id'])) {
+            $form_list = $this->db->select('GROUP_CONCAT(form_id) as forms_id')->get_where('resource_assigned_modules', array('resource_id' => $array_arg['location_qrcode_id'], 'module_id' => $array_arg['module_id']))->row();
+            if (!empty($form_list->forms_id)) {
+                $query .= " AND fv.fvf_main_form_id IN (".$form_list->forms_id.")";
+            }
+        }
+
+        if ($array_arg['filter_search'] !== NULL && $array_arg['filter_search'] !== '') {
+            $query .= " AND fv.fvf_main_form_name like '%$array_arg[filter_search]%' ";
+        }
+
+        //@kiran@12102026 - Suzuki - Form form unique number is not empty then allow only access qrcode enabled forms to audit
+        if(empty($array_arg['form_unique_number'])){
+            $query .= " AND fv.is_fvfmain_only_access_qrcode = 0";
+        }
+
+        if (!empty($array_arg['form_unique_number'])) {
+            $barconditions = $this->Sitefunction->fetchData("form_barcode_conditions", array("module_id" => $array_arg['module_id']));
+            if (!$barconditions) {
+                return $this->mainFormListCountsPayload(0, 0, 0);
+            }
+            $final_unique_number = "";
+            foreach ($barconditions as $ctn) {
+                $sub_res = substr($array_arg['form_unique_number'], $ctn->start, $ctn->end);
+                $final_unique_number .= $sub_res;
+            }
+            $query .= " AND fv.form_unique_number LIKE '".$final_unique_number."'";
+        }
+
+        $row = $this->db->query($query)->row();
+        return $this->mainFormListCountsPayload(
+            $row->live_count ?? 0,
+            $row->uat_count ?? 0,
+            $row->total_count ?? 0
+        );
+    }
+
+    /**
+     * @mitesh@01102026#MyFormsFooterText
+     * Footer copy is returned with the counts so web and app can change it without an app release.
+     */
+    private function mainFormListCountsPayload($liveCount, $uatCount, $totalCount)
+    {
+        return (object) array(
+            'live_count' => (int) $liveCount,
+            'uat_count' => (int) $uatCount,
+            'total_count' => (int) $totalCount,
+            'footer_title' => 'Awaiting UAT forms are being reviewed.',
+            'footer_subtitle' => 'Your feedback and experience help improve the forms before final approval.',
+        );
+    }
+
      /*
     *   Description: To get list of secondary form mapped with main form  
     *   secondary_audit_status (1 => pending, 2 => completed, 3 =>disable)
@@ -355,7 +455,7 @@ Class FormViaFormMainModel extends CI_Model
     }
     
     public function getMainFieldOptionsApi($fvf_main_field_id){
-        $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,fvf_main_field_option_value,fvfmain_optionworkflow_users,is_notok_flag,fvf_main_field_option_image,is_option_remark_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination");
+        $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,fvf_main_field_option_value,fvfmain_optionworkflow_users,is_notok_flag,fvf_main_field_option_image,is_option_remark_required,IFNULL(is_option_attachment_required,0) as is_option_attachment_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination"); //@mitesh@11082026#AttachmentAtOptionLevel - include option attachment flag for API/mobile consumers
         $this->db->where("fvf_main_field_id",$fvf_main_field_id);
         $this->db->where("deleted_at", '0000-00-00 00:00:00');//@kiran@02052025
         $res = $this->db->get($this->table_form_via_form_main_field_options);
@@ -1176,11 +1276,30 @@ Class FormViaFormMainModel extends CI_Model
             return array();
         }   
     }
+
+    // @mitesh@02072025#HiddenQuestionDrillDown 
+    public function getOptionDrilldownQuestionList($question_id)
+    {
+        $this->db->select('qa.*,op.ans_opt_question_name as option_name');
+        $this->db->from("form_via_form_main_fields_opt_questions qa");
+        $this->db->join("form_via_form_main_fields_opt_question_options op","op.ans_opt_question_id = qa.rel_option_id");
+        $this->db->where("qa.rel_opt_question_id", $question_id);
+        $this->db->where("qa.deleted_at","0000-00-00 00:00:00");
+        $this->db->group_by("qa.opt_question_id");
+        $res = $this->db->get();
+        if ($res->num_rows() > 0){
+            return $res->result();
+        }else{
+            return array();
+        }  
+    }
+
     public function getOptQuesOptions($question_id,$type)
     {
         $this->db->select('*');
         $this->db->where("opt_question_id", $question_id);
         $this->db->where("answer_type",$type);
+        $this->db->where("deleted_at",'0000-00-00 00:00:00');//@mitesh@14072025#BugDeleteHiddenOptions - To removed deleted options
         $res_login = $this->db->get("form_via_form_main_fields_opt_question_options");
         if ($res_login->num_rows() > 0)
         {
@@ -1219,6 +1338,7 @@ Class FormViaFormMainModel extends CI_Model
     }
     public function getFvfOptionQuestionOptionsApi($question_id){
         $this->db->where("opt_question_id", $question_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");//@mitesh@14072025#BugDeleteHiddenOptions - To removed deleted options
         $res = $this->db->get("form_via_form_main_fields_opt_question_options");
         if ($res->num_rows() > 0){
             return $res->result();
@@ -1269,7 +1389,7 @@ Class FormViaFormMainModel extends CI_Model
     public function mainformSections($fvf_main_form_id,$fvf_section_id=null){
         //add is_repeat_label #vipin@15Apr2023
         //add fvf_section_users #vipin@27Apr2023
-        $this->db->select("fvf_section_id,fvf_section_id as section_id,fvf_section_name,fvf_section_name as section_name,is_repeat_section,is_repeat_label,is_hide_section,order_sequence,fvf_main_form_id,openurl_qr_code,open_url_status,nc_form_open_url,fvf_section_users");
+        $this->db->select("fvf_section_id,fvf_section_id as section_id,fvf_section_name,fvf_section_name as section_name,is_repeat_section,is_repeat_label,is_hide_section,order_sequence,fvf_main_form_id,openurl_qr_code,open_url_status,nc_form_open_url,fvf_section_users,universal_tag_id");
         $this->db->where("fvf_main_form_id",$fvf_main_form_id);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if($fvf_section_id){
@@ -1285,17 +1405,114 @@ Class FormViaFormMainModel extends CI_Model
         }
     }
 
+    //@mitesh@24072026#sub_sectionExcelExport - Same section set as mainformSections, but include hierarchy fields and keep main → child order when sub-sections exist
+    public function mainformSectionsForExcelExport($fvf_main_form_id)
+    {
+        $this->db->select("fvf_section_id,fvf_section_id as section_id,fvf_section_name,fvf_section_name as section_name,is_repeat_section,is_repeat_label,is_hide_section,order_sequence,fvf_main_form_id,openurl_qr_code,open_url_status,nc_form_open_url,fvf_section_users,universal_tag_id,parent_section_id,is_sub_section");
+        $this->db->where("fvf_main_form_id", (int) $fvf_main_form_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->order_by("fvf_section_id", "asc");
+        $res = $this->db->get("form_via_form_main_sections");
+        $sections = $res->num_rows() > 0 ? $res->result() : array();
+        if (empty($sections)) {
+            return array();
+        }
+
+        $hasSubSection = false;
+        foreach ($sections as $section) {
+            if (!empty($section->parent_section_id) || !empty($section->is_sub_section)) {
+                $hasSubSection = true;
+                break;
+            }
+        }
+        //@mitesh@24072026#sub_sectionExcelExport - Main-only forms keep original fvf_section_id order (unchanged export behaviour)
+        if (!$hasSubSection) {
+            return $sections;
+        }
+
+        $sectionNameById = array();
+        $mainSections = array();
+        $childrenByParent = array();
+        foreach ($sections as $section) {
+            $sectionNameById[(int) $section->fvf_section_id] = $section->fvf_section_name;
+            $parentId = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+            if ($parentId > 0 || !empty($section->is_sub_section)) {
+                $childrenByParent[$parentId][] = $section;
+            } else {
+                $mainSections[] = $section;
+            }
+        }
+
+        usort($mainSections, function ($a, $b) {
+            $orderA = (!empty($a->order_sequence) && (int) $a->order_sequence > 0) ? (int) $a->order_sequence : (int) $a->fvf_section_id;
+            $orderB = (!empty($b->order_sequence) && (int) $b->order_sequence > 0) ? (int) $b->order_sequence : (int) $b->fvf_section_id;
+            return $orderA <=> $orderB;
+        });
+
+        $ordered = array();
+        $nestedChildIds = array();
+        foreach ($mainSections as $mainSection) {
+            $mainSection->parent_section_name = '';
+            $ordered[] = $mainSection;
+            $mainId = (int) $mainSection->fvf_section_id;
+            if (empty($childrenByParent[$mainId])) {
+                continue;
+            }
+            $children = $childrenByParent[$mainId];
+            usort($children, function ($a, $b) {
+                $orderA = (!empty($a->order_sequence) && (int) $a->order_sequence > 0) ? (int) $a->order_sequence : (int) $a->fvf_section_id;
+                $orderB = (!empty($b->order_sequence) && (int) $b->order_sequence > 0) ? (int) $b->order_sequence : (int) $b->fvf_section_id;
+                return $orderA <=> $orderB;
+            });
+            foreach ($children as $child) {
+                $child->parent_section_name = $sectionNameById[$mainId] ?? '';
+                $ordered[] = $child;
+                $nestedChildIds[(int) $child->fvf_section_id] = true;
+            }
+        }
+
+        //@mitesh@24072026#sub_sectionExcelExport - Orphan sub-sections (missing parent in result) still export after mains
+        foreach ($sections as $section) {
+            $sectionId = (int) $section->fvf_section_id;
+            $parentId = !empty($section->parent_section_id) ? (int) $section->parent_section_id : 0;
+            if (($parentId > 0 || !empty($section->is_sub_section)) && empty($nestedChildIds[$sectionId])) {
+                $section->parent_section_name = $parentId > 0 ? ($sectionNameById[$parentId] ?? '') : '';
+                $ordered[] = $section;
+            }
+        }
+
+        return $ordered;
+    }
+
     //@gunjan@10072024 - function created for Adding setting option at section secreen 
-    public function mainformSections1($fvf_main_form_id){
+    //@mitesh@06072026#sub_section - Extended with optional parent filter, sub-section count, and main-section-only list when feature enabled
+    public function mainformSections1($fvf_main_form_id, $parent_section_id = null, $include_sub_section_count = false, $exclude_sub_sections = false){
         //add is_repeat_label #vipin@15Apr2023
         //add fvf_section_users #vipin@27Apr2023
         $this->db->select("s.fvf_section_id,s.fvf_section_id as section_id,s.fvf_section_name,s.fvf_section_name as section_name,s.is_repeat_section,s.is_repeat_label,s.is_hide_section,s.order_sequence,s.fvf_main_form_id,s.openurl_qr_code,s.open_url_status,s.nc_form_open_url,s.fvf_section_users,s.section_image");// @mitesh@23042025#SaveSectionImageNew - section_image added in select
+        //@mitesh@06072026#sub_section - Count child sub-sections per main section for row navigation (only when enable_sub_section=1 on main list)
+        if ($include_sub_section_count) {
+            $this->db->select("(SELECT COUNT(*) FROM form_via_form_main_sections ss WHERE ss.parent_section_id = s.fvf_section_id AND ss.deleted_at = '0000-00-00 00:00:00') AS sub_section_count", false);
+            //@mitesh@06072026#sub_section - Question count per main section for first sub-section move confirmation on Add Sub Section
+            $this->db->select("(SELECT COUNT(*) FROM form_via_form_main_fields fq WHERE fq.fvf_section_id = s.fvf_section_id AND fq.fvf_main_form_id = s.fvf_main_form_id AND fq.deleted_at = '0000-00-00 00:00:00') AS question_count", false);
+        }
         $this->db->from('form_via_form_main_sections as s');
         $this->db->join('form_via_form_main_sections as s2','s.fvf_section_id = s2.fvf_section_id');
         $this->db->where("s.fvf_main_form_id",$fvf_main_form_id);
         $this->db->where("s.deleted_at","0000-00-00 00:00:00");
+        //@mitesh@06072026#sub_section - Sub-section context: list children of parent; main list with feature on: exclude sub-section rows
+        if ($parent_section_id !== null && $parent_section_id !== '') {
+            $this->db->where('s.parent_section_id', (int) $parent_section_id);
+        } elseif ($exclude_sub_sections) {
+            $this->db->group_start();
+            $this->db->where('s.parent_section_id IS NULL', null, false);
+            $this->db->or_where('s.parent_section_id', 0);
+            $this->db->group_end();
+        }
         
-        $this->db->order_by("s.fvf_section_id","asc");
+        //$this->db->order_by("s.fvf_section_id","asc");//@kiran@07072025 - line commented
+        $this->db->order_by("CASE WHEN (s.order_sequence = 0 OR s.order_sequence IS NULL) THEN s.fvf_section_id ELSE s.order_sequence END", "ASC");//@kiran@07072025 - 389826 - Improvement - Same question preview to be displayed in question creation as selected in change preview
+
         $res = $this->db->get();
         if ($res->num_rows() > 0){
             return $res->result();
@@ -1305,11 +1522,29 @@ Class FormViaFormMainModel extends CI_Model
     }
     //@end
 
+    //@mitesh@06072026#sub_section - Count helpers for first sub-section question-move confirmation and store validation
+    public function countSubSectionsByParent($fvf_main_form_id, $parent_section_id)
+    {
+        $this->db->where('fvf_main_form_id', (int) $fvf_main_form_id);
+        $this->db->where('parent_section_id', (int) $parent_section_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        return (int) $this->db->count_all_results('form_via_form_main_sections');
+    }
+
+    public function countQuestionsBySection($fvf_main_form_id, $fvf_section_id)
+    {
+        $this->db->where('fvf_main_form_id', (int) $fvf_main_form_id);
+        $this->db->where('fvf_section_id', (int) $fvf_section_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        return (int) $this->db->count_all_results($this->table_form_via_form_main_fields);
+    }
+
     public function fvfQuestionListSectionWise($fvf_main_form_id,$section_id){
-        $this->db->select("*,fvf_section_id as section_id,fvf_main_field_id as question_id,fvf_main_field_name as question_name,fvf_main_field_type as answer_type,is_targetdate_required,is_na,is_countermeasure_required,is_option_shuffle,is_submit_onselect,is_nc_hold,is_improvement,is_rnc,is_task_completion_image_required,is_dynamic_completion_date,is_nc_label_first,is_nc_label_second,is_nc_label_third,is_nc_label_fourth,is_energy_difference_report,radio_viewtype");
+        $this->db->select("*,fvf_section_id as section_id,fvf_main_field_id as question_id,fvf_main_field_name as question_name,fvf_main_field_type as answer_type,is_targetdate_required,is_na,is_countermeasure_required,is_option_shuffle,is_submit_onselect,is_nc_hold,is_improvement,is_rnc,is_task_completion_image_required,is_dynamic_completion_date,is_nc_label_first,is_nc_label_second,is_nc_label_third,is_nc_label_fourth,is_energy_difference_report,radio_viewtype,is_not_audited");//@mitesh@02032026#NotAuditedButton
         $this->db->where("fvf_main_form_id",$fvf_main_form_id);
         $this->db->where("fvf_section_id",$section_id);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
+        $this->db->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC");//@kiran@07072025 - 389826 - Improvement - Same question preview to be displayed in question creation as selected in change preview
         $res = $this->db->get($this->table_form_via_form_main_fields);
         if ($res->num_rows() > 0){
             return $res->result();
@@ -1401,7 +1636,7 @@ Class FormViaFormMainModel extends CI_Model
         }   
     }
     
-    public function checkAuditedSections($array_arg){
+    public function checkAuditedSections_22012026($array_arg){
         //@kiran@24072024 - is_hide_question = 0 added to resolve Bug :- If all the questions of the particular section is hide, in that case audit submission not working it remains draft everytime.
         $res = $this->db->query("SELECT count(DISTINCT fvf_section_id) as total_audited_section FROM $this->table_form_via_form_main_audit_answers WHERE fvf_main_audit_id = '".$array_arg['fvf_main_audit_id']."' UNION ALL SELECT count(DISTINCT fvf_section_id) as total_section FROM form_via_form_main_sections WHERE fvf_main_form_id = '".$array_arg['fvf_main_form_id']."' AND is_hide_section = 0 AND deleted_at = '0000-00-00 00:00:00' AND fvf_section_id IN (SELECT fvf_section_id FROM form_via_form_main_fields WHERE fvf_main_form_id = '".$array_arg['fvf_main_form_id']."' AND deleted_at = '0000-00-00 00:00:00' AND  (is_hide_question = 0 || is_hide_question IS NULL) ) ");
         if ($res->num_rows() > 0){
@@ -1416,8 +1651,145 @@ Class FormViaFormMainModel extends CI_Model
         }
     }
 
+    //@kiran@22012026#conditionalsectionopen - Check total sections and audited sections
+    public function checkAuditedSections($array_arg) 
+    {
+        // Validate input
+        $audit_id = $array_arg['fvf_main_audit_id'] ?? null;
+        $form_id = $array_arg['fvf_main_form_id'] ?? null;
+        
+        if (!$audit_id || !$form_id) {
+            return 1;
+        }
+
+        //@kiran@22012026#conditionalsectionopen - Check if all required sections are submitted
+        if($array_arg['enable_conditional_sections'] == 1){
+            
+            // Get required section IDs
+            //@mitesh@05082026#IgnoreDeletedSectionForDraft - Required sections must still exist on the form (deleted sections are not counted)
+            //@mitesh@11082026#AuditableSectionsForDraftFinalize - Also ignore orphan sub-sections under deleted parents
+            $required_result = $this->db->query("
+                SELECT GROUP_CONCAT(rs.section_id) as required_sectionids 
+                FROM form_via_form_audit_required_sections rs
+                INNER JOIN form_via_form_main_sections s ON s.fvf_section_id = rs.section_id
+                WHERE rs.audit_id = '{$audit_id}'
+                AND rs.deleted_at IS NULL
+                AND s.deleted_at = '0000-00-00 00:00:00'
+                AND (
+                    s.parent_section_id IS NULL
+                    OR s.parent_section_id = 0
+                    OR EXISTS (
+                        SELECT 1
+                        FROM form_via_form_main_sections p
+                        WHERE p.fvf_section_id = s.parent_section_id
+                        AND p.fvf_main_form_id = s.fvf_main_form_id
+                        AND p.deleted_at = '0000-00-00 00:00:00'
+                    )
+                )
+            ")->row();
+            $required_sections = $required_result->required_sectionids ?? '';
+            if(empty($required_sections)){
+                return 0; //There is no required section
+            }
+            
+            // Get audited section IDs (only from required sections)
+            //@mitesh@05082026#IgnoreDeletedSectionForDraft - Exclude answers in deleted sections from draft completion check
+            $audited_result = $this->db->query("
+                SELECT GROUP_CONCAT(DISTINCT a.fvf_section_id) as audited_sectionids
+                FROM form_via_form_main_audit_answers a
+                INNER JOIN form_via_form_main_sections s ON s.fvf_section_id = a.fvf_section_id
+                WHERE a.fvf_main_audit_id = '{$audit_id}' 
+                AND a.deleted_at = '0000-00-00 00:00:00' 
+                AND a.is_draft_answer = 0
+                AND s.deleted_at = '0000-00-00 00:00:00'
+                AND a.fvf_section_id IN ({$required_sections})
+            ")->row();
+            $audited_sections = $audited_result->audited_sectionids ?? '';
+            if(!$audited_sections){
+                return 1; //Not audited
+            }
+            
+            // Convert to arrays
+            $required_array = explode(',', $required_sections);
+            $audited_array = !empty($audited_sections) ? explode(',', $audited_sections) : [];
+            
+            // Check if all required sections are in audited sections
+            $missing_sections = array_diff($required_array, $audited_array);
+            
+            if(empty($missing_sections)){
+                return 0;
+            } else {
+                return 1;
+            }
+        }
+        //end@kiran@22012026#conditionalsectionopen
+        
+        //@mitesh@05082026#IgnoreDeletedSectionForDraft - Count only answers belonging to active (non-deleted) form sections
+        //@mitesh@11082026#AuditableSectionsForDraftFinalize - Match questions/section-list rules: ignore orphan subs under deleted parents, and main shells that have active sub-sections (questions live on child ids). Keeps draft finalize aligned with green/completed UI without changing submit/draft rules.
+        $auditableSectionSql = "
+            AND (
+                s.parent_section_id IS NULL
+                OR s.parent_section_id = 0
+                OR EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_sections p
+                    WHERE p.fvf_section_id = s.parent_section_id
+                    AND p.fvf_main_form_id = s.fvf_main_form_id
+                    AND p.deleted_at = '0000-00-00 00:00:00'
+                )
+            )
+            AND NOT EXISTS (
+                SELECT 1
+                FROM form_via_form_main_sections ss
+                WHERE ss.parent_section_id = s.fvf_section_id
+                AND ss.fvf_main_form_id = s.fvf_main_form_id
+                AND ss.deleted_at = '0000-00-00 00:00:00'
+            )
+        ";
+        $query = "
+            SELECT count(DISTINCT a.fvf_section_id) as total_audited_section 
+            FROM {$this->table_form_via_form_main_audit_answers} a
+            INNER JOIN form_via_form_main_sections s ON s.fvf_section_id = a.fvf_section_id
+            WHERE a.fvf_main_audit_id = '{$audit_id}' 
+            AND a.deleted_at = '0000-00-00 00:00:00'
+            AND s.fvf_main_form_id = '{$form_id}'
+            AND s.is_hide_section = 0 
+            AND s.deleted_at = '0000-00-00 00:00:00'
+            {$auditableSectionSql}
+            
+            UNION ALL 
+            
+            SELECT count(DISTINCT s.fvf_section_id) as total_section 
+            FROM form_via_form_main_sections s
+            WHERE s.fvf_main_form_id = '{$form_id}' 
+            AND s.is_hide_section = 0 
+            AND s.deleted_at = '0000-00-00 00:00:00' 
+            AND s.fvf_section_id IN (
+                SELECT fvf_section_id 
+                FROM form_via_form_main_fields 
+                WHERE fvf_main_form_id = '{$form_id}' 
+                AND deleted_at = '0000-00-00 00:00:00' 
+                AND (is_hide_question = 0 || is_hide_question IS NULL)
+            )
+            {$auditableSectionSql}
+        ";
+        
+        $result = $this->db->query($query);
+
+        if ($result->num_rows() == 2) {
+            $data = $result->result();
+            $audited = (int)$data[0]->total_audited_section;
+            $total = (int)$data[1]->total_audited_section;
+            
+            return ($audited == $total) ? 0 : 1;
+        }
+        
+        return 1;
+    }
+    //end@kiran@22012026
+
     //@mitesh@22072024
-    public function checkIfAuditHasAnyDraftAnswer($array_arg){
+    public function checkIfAuditHasAnyDraftAnswer_12052025_kiran($array_arg){
         $query = "SELECT COUNT('is_draft_answer') AS total_drafted_answer FROM $this->table_form_via_form_main_audit_answers WHERE fvf_main_audit_id=".$array_arg['fvf_main_audit_id']." AND is_draft_answer=1 AND deleted_at = '0000-00-00 00:00:00'";
         if(isset($array_arg['fvf_section_id']) && $array_arg['fvf_section_id'])
         {
@@ -1433,6 +1805,35 @@ Class FormViaFormMainModel extends CI_Model
                 return 0;
             }
         }else{
+            return 0;
+        }
+    }
+
+    //@kiran@12052025 - Bug: Audit status remains as "Draft" even after all sections are completed.
+    public function checkIfAuditHasAnyDraftAnswer($array_arg) {
+        $this->db->select('COUNT(a.is_draft_answer) AS total_drafted_answer');
+        $this->db->from($this->table_form_via_form_main_audit_answers . ' a');
+        $this->db->join('form_via_form_main_fields f', 'f.fvf_main_field_id = a.fvf_main_field_id');
+        //@mitesh@05082026#IgnoreDeletedSectionForDraft - Draft answers in deleted sections must not keep audit in draft
+        $this->db->join('form_via_form_main_sections s', 's.fvf_section_id = a.fvf_section_id');
+        
+        $this->db->where('a.fvf_main_audit_id', $array_arg['fvf_main_audit_id']);
+        $this->db->where('a.is_draft_answer', 1);
+        $this->db->where('a.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('f.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('s.deleted_at', '0000-00-00 00:00:00');
+        
+        // Optional: Filter by section ID if provided
+        if (isset($array_arg['fvf_section_id']) && $array_arg['fvf_section_id']) {
+            $this->db->where('a.fvf_section_id', $array_arg['fvf_section_id']);
+        }
+        
+        $query = $this->db->get();
+        
+        if ($query->num_rows() > 0) {
+            $row = $query->row();
+            return ($row->total_drafted_answer) ? $row->total_drafted_answer : 0;
+        } else {
             return 0;
         }
     }
@@ -1476,6 +1877,17 @@ Class FormViaFormMainModel extends CI_Model
             //$api_url = $api_url.'?company_id='.$company_id;
         }
 
+        //@kiran@14102026#apiHeader - Add login method and platform type to api header (SJOT - 420466 - I have created APIs in the LIMS module for the Whole Truth company)
+        $loginMethod = getHeaderDataByName('login_method');
+        $platformType = getHeaderDataByName('platform_type');
+        if ($loginMethod === null || $loginMethod === '') {
+            $loginMethod = $this->session->userdata('is_sociallogin') ? 1 : 0;
+        }
+        if ($platformType === null || $platformType === '') {
+            $platformType = 1;
+        }
+        //End@kiran@14102026#apiHeader
+
         $curl = curl_init();
         curl_setopt_array($curl, array(
           CURLOPT_URL => $api_url,
@@ -1486,9 +1898,11 @@ Class FormViaFormMainModel extends CI_Model
           CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
           CURLOPT_CUSTOMREQUEST => "GET",
           CURLOPT_POSTFIELDS => "",
-          CURLOPT_SSL_VERIFYPEER => "false", //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+          CURLOPT_SSL_VERIFYPEER => dfos_curl_ssl_verify_peer(),
           CURLOPT_HTTPHEADER => array(
             "Content-Type: application/json",
+            "X-Login-Method: " . $loginMethod,
+            "X-Platform-Type: " . $platformType,
           ),
         ));
         $response = curl_exec($curl);
@@ -1831,13 +2245,19 @@ Class FormViaFormMainModel extends CI_Model
 
     public function getAnswerDataEditView($arg){
         /*$this->db->select("fvf_main_ans_id,answer,fvf_main_field_type,fvf_main_field_name,fvf_main_field_id,is_value as answer_material_value,is_nc_marked,task_responsibility_id,task_target_date,task_status");*/
-        $this->db->select("ans.*,ans.is_value as answer_material_value,ans.is_na as is_na_ans,fa.form_unique_number,fa.module_id,fd.past_days,fd.future_days,fd.type_settings,fd.multi_imageupload_limit,attachment_upload_limit,fd.enable_attachment");
+        #@mitesh@30052025#EditAuditNcButton - Added fd.fvf_main_field_nc_name to get NC label dynamic
+        #@Nilesh@23032026#answer type rnc pass ans.is_rnc as is_rnc_ans
+
+        $this->db->select("ans.*,ans.is_value as answer_material_value,ans.is_na as is_na_ans,ans.is_rnc AS is_rnc_ans,fd.is_rnc,fa.form_unique_number,fa.module_id,fd.past_days,fd.future_days,fd.type_settings,fd.multi_imageupload_limit,attachment_upload_limit,fd.enable_attachment,fd.fvf_main_field_nc_name, fd.is_future_time,fd.fvf_main_field_na_name,COALESCE(NULLIF(fd.fvf_main_field_rnc_name, ''), 'RNC') as fvf_main_field_rnc_name,,fd.fvf_main_field_not_audited_name,ans.is_not_audited as is_not_audited_ans"); //@mitesh@24022026#NotAuditedButton - fd.fvf_main_field_not_audited_name,ans.is_not_audited as is_not_audited_ans these two column added in selection
         $this->db->from("form_via_form_main_audit_answers ans");
         $this->db->join("form_via_form_main_audits fa","fa.fvf_main_audit_id = ans.fvf_main_audit_id");
         $this->db->join("form_via_form_main_fields fd","fd.fvf_main_field_id = ans.fvf_main_field_id");
         $this->db->where("ans.fvf_main_ans_id",$arg['fvf_main_ans_id']);
+        
         $this->db->limit(1);
         $res = $this->db->get();
+
+        // echo $this->db->last_query();exit;
         
         if(!$res->num_rows() > 0){
             return false;
@@ -1853,6 +2273,7 @@ Class FormViaFormMainModel extends CI_Model
         $data->show_external_view_flag = $question_data->show_external_view_flag;
         $data->image_attachment = $question_data->image_attachment;
         $data->is_na = $question_data->is_na ?? "0";
+        $data->is_not_audited = $question_data->is_not_audited ?? "0";
         $data->scoring_min_range = $question_data->scoring_min_range;
         $data->scoring_max_range = $question_data->scoring_max_range;
         $data->scoring_step_range = $question_data->scoring_step_range;
@@ -1867,7 +2288,7 @@ Class FormViaFormMainModel extends CI_Model
         //#vipin@14Feb2024
         $data->radio_viewtype = $question_data->radio_viewtype;
         //end
-
+        $data->is_voice_record = $question_data->is_voice_record ?? 0; //@Nilesh@03072026#VoiceRecording File url passed
         //@kiran@19022025#attachmentmultiselect - Attachment Type Multiselection
         $data->is_multiimage_mandatory_required = $question_data->is_multiimage_mandatory_required;
         $data->is_attachment_mandatory_required = $question_data->is_attachment_mandatory_required;
@@ -1887,6 +2308,15 @@ Class FormViaFormMainModel extends CI_Model
         $data->is_number_value = $question_data->is_number_value;
         $data->number_value_label = $question_data->number_value_label;
 
+        //@kiran@03072025#feature_answer_remark_label
+        $data->answer_remark_label = $question_data->answer_remark_label;
+
+        //@Nilesh@31072026#DynamicRenamingAttachmentLabel
+        $data->attachment_label = $question_data->attachment_label ?? '';
+
+        //@kiran@12122025 - is_camera_only added
+        $data->is_camera_only = $question_data->is_camera_only;
+
         //@kiran@06052025 - Bluetooth range issue
         if($data->number_max_range <= 0){
             $data->number_min_range = '0';
@@ -1896,8 +2326,14 @@ Class FormViaFormMainModel extends CI_Model
         
         $data->planned_value = $this->FormViaFormMainModel->getQuestionPlannedValueApi($data->fvf_main_field_id);
         //@kiran@12072023 - Watermark
-        $form_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$data->fvf_main_form_id),"is_watermark")[0] ?? "";
+        $form_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$data->fvf_main_form_id),"is_watermark,is_watermark_datetime,is_watermark_location")[0] ?? "";
         $data->is_watermark = $form_data->is_watermark ? $form_data->is_watermark : "0";
+
+        //@kiran@26102026 - Watermark showing even flag is disabled in hero
+        $data->is_watermark_datetime = $form_data->is_watermark_datetime ? $form_data->is_watermark_datetime : '0';
+        $data->is_watermark_location = $form_data->is_watermark_location ? $form_data->is_watermark_location : '0';
+        //end@kiran@26102026
+
         //To show image in options#vipin@14Feb2024
         $data->is_option_image = 0;
         $field_options_data = $this->FormViaFormMainModel->getMainFieldOptionsApi($question_data->fvf_main_field_id);
@@ -1974,6 +2410,7 @@ Class FormViaFormMainModel extends CI_Model
         
         //@kiran@17072023
         $answer_data->is_na = $answer_data->is_na ? "1" : "0";
+        $answer_data->is_not_audited = $answer_data->is_not_audited ? "1" : "0";
 
         $answer_data->answer_attachment_url = "";
         if($answer_data->fvf_main_field_type == "Attachment"){
@@ -2406,6 +2843,11 @@ Class FormViaFormMainModel extends CI_Model
         if(isset($arg['fvf_main_audit_id']) && $arg['fvf_main_audit_id']):
             $this->db->where("fvf_section_id NOT IN (SELECT fvf_section_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = '".$arg['fvf_main_audit_id']."' AND deleted_at = '0000-00-00 00:00:00')");
         endif;
+        //@kiran@22012026#conditionalsectionopen - List only required sections
+        if(isset($arg['enable_conditional_sections']) && $arg['enable_conditional_sections'] == 1):
+            $this->db->where("fvf_section_id IN (SELECT section_id FROM form_via_form_audit_required_sections WHERE audit_id = '".$arg['fvf_main_audit_id']."' AND deleted_at IS NULL)");
+        endif;
+        //end@kiran
         $this->db->order_by("order_sequence","asc");
         $this->db->limit(1,0);
         $res = $this->db->get("form_via_form_main_sections");
@@ -2413,6 +2855,51 @@ Class FormViaFormMainModel extends CI_Model
         if (!$res->num_rows() > 0){
             return array();
         }
+        return $res->row();
+    }
+
+    //@mitesh@19062026#AuditEditChanges - Added for audit edit: returns next visible section after current fvf_section_id (by order_sequence). Unlike nextSectionIdApi(), does not skip sections that already have answers, because on edit all sections may be completed but user still needs to move to the next section
+    public function nextSectionIdAfterCurrentApi($arg){
+        if(empty($arg['fvf_main_form_id']) || empty($arg['user_id']) || empty($arg['fvf_section_id'])){
+            return false;
+        }
+
+        $currentSection = $this->db->select('fvf_section_id, order_sequence')
+            ->from('form_via_form_main_sections')
+            ->where('fvf_section_id', $arg['fvf_section_id'])
+            ->where('fvf_main_form_id', $arg['fvf_main_form_id'])
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if(!$currentSection){
+            return false;
+        }
+
+        $currentSort = ($currentSection->order_sequence == 0 || $currentSection->order_sequence === NULL)
+            ? (int) $currentSection->fvf_section_id
+            : (int) $currentSection->order_sequence;
+
+        $this->db->select('fvf_section_id,fvf_section_name,fvf_section_users');
+        $this->db->where('fvf_main_form_id', $arg['fvf_main_form_id']);
+        $this->db->where('is_hide_section', 0);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where("(fvf_section_users IS NULL OR fvf_section_users = '' OR find_in_set('".$arg['user_id']."',fvf_section_users))");
+        $this->db->where('(CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_section_id ELSE order_sequence END) > '.$currentSort, NULL, FALSE);
+
+        if(isset($arg['enable_conditional_sections']) && $arg['enable_conditional_sections'] == 1 && !empty($arg['fvf_main_audit_id'])){
+            $this->db->where("fvf_section_id IN (SELECT section_id FROM form_via_form_audit_required_sections WHERE audit_id = '".$arg['fvf_main_audit_id']."' AND deleted_at IS NULL)");
+        }
+
+        $this->db->order_by('CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_section_id ELSE order_sequence END', 'ASC');
+        $this->db->limit(1, 0);
+        $res = $this->db->get('form_via_form_main_sections');
+
+        if(!$res->num_rows()){
+            return false;
+        }
+
         return $res->row();
     }
 
@@ -2630,19 +3117,30 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->where("flowdata !=", "");
         $this->db->where("fvf_main_form_name !=", "");
         $this->db->where("is_secondary", 0);
+
+        //@mitesh@12022026#For-HeroHMCLUser
+        if(isset($array_arg['department']) && $array_arg['department'] == "HMCL"){
+            $this->db->where_not_in("workflow_approve_status ", [2,3]); //2=Draft,3=Reject
+        }
+
+        if($this->user_role == 3 || $this->user_role == 5){ #3=Normal User, 5=Normal Admin
+            $this->db->where("workflow_approve_status !=", 12);#12 = Clonned from library
+        }
         
         // Use a direct condition for the clone reference ID
         $this->db->where("clone_reference_id", $reference_form_id);
 
         // Filter by user role, restrict if not company admin
         //@kiran@22112024-Hidden workflow display for IT admin
+        //@mitesh@29052026#WorkflowHoldStatus - Hold (14) works like Hidden (8) in workflow listing
         if ($array_arg['user_role'] != 2 && $array_arg['user_role'] !=7) {
-            $this->db->where("workflow_approve_status !=", 8);
+            $this->db->where_not_in("workflow_approve_status", [8, 14]); // 8=Hidden, 14=Hold
         }
 
         // Apply sorting based on 'created_at' if sort order is specified
         if ($sort_order) {
-            $this->db->order_by('created_at', $sort_order);
+            // $this->db->order_by('created_at', $sort_order);
+            $this->db->order_by('fvf_main_form_id', $sort_order);
         }
         
         // Apply search filter if search value is provided
@@ -2678,6 +3176,29 @@ Class FormViaFormMainModel extends CI_Model
         return $res->result(); // Use result_array() for better performance over result()
     }
 
+    //@kiran@24022026#newvapt2026 - Check workflow access
+    public function checkWorkflowAccess($workflow_id, $array_arg, $reference_form_id = 0){
+        $this->db->select('fvf_main_form_id');
+        $this->db->where("fvf_main_form_id", (int)$workflow_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("company_id", $array_arg['company_id']);
+        $this->db->where("module_id", $array_arg['module_id']);
+        $this->db->where("flowdata !=", "");
+        $this->db->where("fvf_main_form_name !=", "");
+        $this->db->where("is_secondary", 0);
+        //@kiran@21102026 - SJOT - 421147 - In HRI while editing workflows in versions. Add questions to a Secondary Form shows a 404
+        if($reference_form_id != 0){
+            $this->db->where("clone_reference_id", $reference_form_id);
+        }
+        //end@kiran
+        if ($array_arg['user_role'] != 2 && $array_arg['user_role'] != 7) {
+            $this->db->where("workflow_approve_status !=", 8);
+        }
+        return $this->db
+            ->limit(1)
+            ->get($this->table_form_via_form_main_forms)
+            ->row();
+    }
 
     // public function formViaFormNewMainGuiTypeListNew($array_arg, $sort_order, $reference_form_id = 0)
     // {
@@ -2739,7 +3260,7 @@ Class FormViaFormMainModel extends CI_Model
     public function formViaFormNewGetMainGuiType($array_arg){
         //add edit_disable_option#vipin@19Dec2023
         // @maulik@27012025 ## is_allow_share_report
-        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report');
+        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report,is_secondary,show_preview_button,show_save_as_draft_button,show_clear_button,show_cancel_button,submit_button_label,save_as_draft_button_label,is_audit_question_flag_count');//@mitesh@08052026#AuditScreenSettings - show_preview_button,show_save_as_draft_button,show_clear_button,show_cancel_button,submit_button_label,save_as_draft_button_label columns added
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->where("company_id", $array_arg['company_id']);
         $this->db->where("module_id", $array_arg['module_id']);
@@ -2749,6 +3270,22 @@ Class FormViaFormMainModel extends CI_Model
 
         $this->db->order_by('created_at', 'DESC');
 
+        $res = $this->db->get($this->table_form_via_form_main_forms);
+        if ($res->num_rows() > 0) {
+            return $res->result();
+        } else {
+            return array();
+        }
+    }
+
+    public function formViaFormNewGetSecondaryFormDetails($array_arg){
+        //@mitesh@06012026#SecondaryFormCheckSheetStyle
+        $this->db->select('fvf_main_form_id, fvf_main_form_name, fvf_main_qrcode, fvf_main_type, is_fvfmain_only_access_qrcode, is_schedule_audit_form, cronjob_status, fvf_main_form_status, form_unique_number, cronjob_ncremainder_time, open_url_status, openurl_qr_code, nc_form_open_url,fvf_main_form_style,edit_option_disable,workflow_approve_status,is_redirection_url,nc_form_redirect_url,is_allow_share_report, is_secondary,show_preview_button,show_save_as_draft_button,show_clear_button,show_cancel_button,submit_button_label,save_as_draft_button_label,is_audit_question_flag_count');//@mitesh@08052026#AuditScreenSettings - show_preview_button,show_save_as_draft_button,show_clear_button,show_cancel_button,submit_button_label,save_as_draft_button_label columns added
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("company_id", $array_arg['company_id']);
+        $this->db->where("module_id", $array_arg['module_id']);
+        $this->db->where("fvf_main_form_id", $array_arg['fvf_main_form_id']);
+        $this->db->order_by('created_at', 'DESC');
         $res = $this->db->get($this->table_form_via_form_main_forms);
         if ($res->num_rows() > 0) {
             return $res->result();
@@ -2774,7 +3311,7 @@ Class FormViaFormMainModel extends CI_Model
         return  $this->db->affected_rows();
     }
     
-    function getShiftTimeAudit($module_id,$lastAuditTime){
+    function getShiftTimeAudit_29052025_kiran($module_id,$lastAuditTime){
         $auditShift = $this->db->query("SELECT * FROM tbl_shift WHERE module_id = {$module_id} AND deleted_at = '0000-00-00 00:00:00' ORDER BY end_day DESC")->result();
         if(!empty($auditShift)):
             $newShifts = array();
@@ -2804,6 +3341,38 @@ Class FormViaFormMainModel extends CI_Model
         return false;
     }
 
+    //@kiran@29052025 - 386213 - Shift Section Audit was working on Resource QR only, it is to be implemnte on checkhseet QR as well. Module based shift creation was static, it is to be made dynamic.
+    function getShiftTimeAudit($module_id, $lastAuditTimestamp) {
+        $auditShift = $this->db->query("SELECT * FROM tbl_shift WHERE module_id = {$module_id} AND deleted_at = '0000-00-00 00:00:00' ORDER BY end_day DESC")->result();
+        if (!empty($auditShift)) {
+            $newShifts = array();
+            foreach ($auditShift as $shift) {
+                $auditDate = date('Y-m-d', $lastAuditTimestamp);
+                if ($shift->end_day == 1) {
+                    // Overnight shift: start today, end next day
+                    $firstShift = clone $shift;
+                    $firstShift->shift_start_datetime = $auditDate . ' ' . $shift->start_time;
+                    $firstShift->shift_end_datetime = date('Y-m-d', strtotime($auditDate . ' +1 day')) . ' ' . $shift->end_time;
+                    $newShifts[] = $firstShift;
+                } else {
+                    // Normal shift: start and end same day
+                    $firstShift = clone $shift;
+                    $firstShift->shift_start_datetime = $auditDate . ' ' . $shift->start_time;
+                    $firstShift->shift_end_datetime = $auditDate . ' ' . $shift->end_time;
+                    $newShifts[] = $firstShift;
+                }
+            }
+            // Find the shift window that contains the last audit timestamp
+            $matchedShift = array_filter($newShifts, function($shift) use ($lastAuditTimestamp) {
+                $start = strtotime($shift->shift_start_datetime);
+                $end = strtotime($shift->shift_end_datetime);
+                return $lastAuditTimestamp >= $start && $lastAuditTimestamp <= $end;
+            });
+            return !empty($matchedShift) ? array_values($matchedShift)[0] : false;
+        }
+        return false;
+    }
+
     public function updateformnamevalue($fieldname,$form_name_id,$data,$formtable){
         $this->db->where($fieldname, $form_name_id);
         $this->db->update($formtable, $data);
@@ -2828,7 +3397,7 @@ Class FormViaFormMainModel extends CI_Model
 
 
     //@kiran@07112024 - Feature - On scanning the Checksheet QR code, open the existing draft audit if the is_shift_wise_audit check is enabled. - API
-    public function getShiftLastAuditID($form_data){
+    public function getShiftLastAuditID_29052025_kiran($form_data){
         //please check if the last audit of the form is a draft or not. If it is a draft audit, then pass the audit ID of the last audit. At the application end, the section list will always open with remaining sections marked as yellow and completed sections marked as green.
         $lastauditq = $this->db->query("SELECT created_at,fvf_main_audit_id,is_draft_save FROM form_via_form_main_audits WHERE fvf_main_form_id = ".$form_data->fvf_main_form_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY created_at DESC LIMIT 0,1");
         if(!$lastauditq->num_rows() > 0){
@@ -2844,6 +3413,33 @@ Class FormViaFormMainModel extends CI_Model
                 if($auditShift && ($currentTime >= $auditShift->start_time && $currentTime <= $auditShift->end_time)){
                     // Set the audit ID of the last audit , in app existing draft audit will be open on click of Checksheet
                     return $lastaudit_data->fvf_main_audit_id ?? '';
+                }
+            }else{
+                return $lastaudit_data->fvf_main_audit_id ?? '';
+            }
+        }
+        return "";
+    }
+
+    //@kiran@29052025 - 386213 - Shift Section Audit was working on Resource QR only, it is to be implemnte on checkhseet QR as well. Module based shift creation was static, it is to be made dynamic.
+    public function getShiftLastAuditID($form_data){
+        $lastauditq = $this->db->query("SELECT created_at,fvf_main_audit_id,is_draft_save FROM form_via_form_main_audits WHERE fvf_main_form_id = ".$form_data->fvf_main_form_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY created_at DESC LIMIT 0,1");
+        if(!$lastauditq->num_rows() > 0){
+            return "";
+        }
+        $lastaudit_data = $lastauditq->row();
+        if($lastaudit_data->is_draft_save == 1){
+            if($form_data->is_section_shift_timecheck == 1){
+                $currentTimestamp = time();
+                $lastAuditTimestamp = strtotime($lastaudit_data->created_at);
+                $auditShift = $this->getShiftTimeAudit($form_data->module_id, $lastAuditTimestamp);
+                // Check if the current datetime is within the shift window of the last audit
+                if($auditShift) {
+                    $shiftStart = strtotime($auditShift->shift_start_datetime);
+                    $shiftEnd = strtotime($auditShift->shift_end_datetime);
+                    if($currentTimestamp >= $shiftStart && $currentTimestamp <= $shiftEnd){
+                        return $lastaudit_data->fvf_main_audit_id ?? '';
+                    }
                 }
             }else{
                 return $lastaudit_data->fvf_main_audit_id ?? '';
@@ -2872,5 +3468,449 @@ Class FormViaFormMainModel extends CI_Model
     }
     //End@kiran
 
+    // @Nilesh @27102025 get mainform qr_code data 
+    public function get_mainform_qr_data($company_id,$module_id,$sort,$limit,$offset,$fvf_main_form_ids = ""){
+        $this->db->select("fvf_main_form_id,fvf_main_form_name,fvf_main_qrcode");
+        $this->db->where("company_id", $company_id);
+        $this->db->where("module_id", $module_id);
+        $this->db->where("flowdata !=", "");
+        $this->db->where("fvf_main_form_name !=", "");
+        $this->db->where("is_secondary", 0);
+        $this->db->where("deleted_at",'0000-00-00 00:00:00');
+
+        if(!empty($fvf_main_form_ids)){
+            $array_fvf_main_form_ids = explode(",",$fvf_main_form_ids);
+            $this->db->where_in('fvf_main_form_id', array_filter($array_fvf_main_form_ids)); // List of machine_ids to update
+        }
+        if($limit > 0 && $offset >= 0){
+            $this->db->limit($limit, $offset);
+        }
+        // Apply sorting based on 'created_at' if sort order is specified
+        if ($sort) {
+            $this->db->order_by('created_at', $sort);
+        }
+        $this->db->order_by("fvf_main_form_id","ASC");
+        $res = $this->db->get($this->table_form_via_form_main_forms);
+        $result =  $res->num_rows() > 0 ? $res->result() : array();
+        $response_array = array();
+        foreach ($result as $value) {
+            if($value->fvf_main_qrcode != ""){
+                $qrImage = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/qrcodes/" . $value->fvf_main_qrcode;
+                $value->fvf_main_qrcode = file_exists($qrImage) ? site_url().$qrImage : '';
+            }else{
+                $value->fvf_main_qrcode = "";
+            }
+            $response_array[] = $value;
+        }
+        return $response_array;
+    }
+
+    //@kiran@22012026#conditionalsectionopen - Feature: Implement Conditional Section Open for Submission Logic Based on Selected Question Answers
+    public function findNextConditionalSection($arg){
+        
+        $form_id = $arg['fvf_main_form_id'];
+        $user_id = $arg['user_id'];
+        $audit_id = $arg['fvf_main_audit_id'];
+        $section_id = $arg['fvf_section_id'];
+
+        if(!$form_id || !$user_id || !$audit_id){
+            return false;
+        }
+
+        // Check for conditional question
+        $conditionalQuestion = $this->getConditionalQuestion([
+            "form_id" => $form_id,
+            "section_id" => $section_id
+        ]);
+        if(!$conditionalQuestion){
+            // There are no conditional questions in this section then find next section which does not have any conditional questions
+            $nextSectionData = $this->getLinearNextSection([
+                "form_id" => $form_id,
+                "section_id" => $section_id,
+                "audit_id" => $audit_id
+            ]);
+            if(!$nextSectionData){
+                return false;
+            }
+            $requiredSection = [
+                "form_id" => $form_id,
+                "audit_id" => $audit_id,
+                "section_id" => $nextSectionData->fvf_section_id
+            ];
+            $this->insertRequiredSection($requiredSection);
+            
+            return (object)["next_section_id" => $nextSectionData->fvf_section_id];
+        }
+        
+        //Find selected next_section_id based on answer 
+        $selectedAnswerData = $this->getAuditedAnswer([
+            "audit_id" => $audit_id,
+            "field_id" => $conditionalQuestion->fvf_main_field_id
+        ]);
+        if(!$selectedAnswerData){
+            return false;
+        }
+        
+        //Find next_section_id
+        $conditionalOptions = $this->getConditionalOptions([
+            "fvf_main_field_option_id" => $selectedAnswerData->fvf_main_field_option_id
+        ]);
+        if(!$conditionalOptions){
+            $nextSectionData = $this->getLinearNextSection([
+                "form_id" => $form_id,
+                "section_id" => $section_id,
+                "audit_id" => $audit_id
+            ]);
+            if(!$nextSectionData){
+                return false;
+            }
+            $requiredSection = [
+                "form_id" => $form_id,
+                "audit_id" => $audit_id,
+                "section_id" => $nextSectionData->fvf_section_id
+            ];
+            $this->insertRequiredSection($requiredSection);
+            return $nextSectionData->fvf_section_id;
+        }
+        
+        //Store selected next_section_id
+        $next_active_section_id = $conditionalOptions->next_section_id;
+        $requiredSection = [
+            "form_id" => $form_id,
+            "audit_id" => $audit_id,
+            "section_id" => $next_active_section_id
+        ];
+        $this->insertRequiredSection($requiredSection);
+
+        //return next_section_id
+        return (object)["next_section_id" => $next_active_section_id];
+    }
+    function insertRequiredSection($arg){
+        $data = [
+            "form_id" => $arg['form_id'],
+            "audit_id" => $arg['audit_id'],
+            "section_id" => $arg['section_id'],
+            "created_at" => CURRENT_DATETIME
+        ];
+        //Check is already exists then skip
+        $checkSection = $this->db->select('id')
+            ->from('form_via_form_audit_required_sections')
+            ->where('form_id',$arg['form_id'])
+            ->where('audit_id',$arg['audit_id'])
+            ->where('section_id',$arg['section_id'])
+            ->where('deleted_at',null)
+            ->limit(1)
+            ->get()
+            ->row();
+        if($checkSection){
+            return false;
+        }
+        $this->Sitefunction->insertData('form_via_form_audit_required_sections',$data);
+    }
+    function getConditionalQuestion($arg){
+        $conditionalQuestion = $this->db->select('fvf_main_field_id')
+            ->from('form_via_form_main_fields')
+            ->where('is_conditional_section_qn',1)
+            ->where('fvf_main_form_id',$arg['form_id'])
+            ->where('fvf_section_id', $arg['section_id'])
+            ->where('deleted_at',0)
+            ->limit(1)
+            ->get()
+            ->row();
+        if(!$conditionalQuestion){
+            return false;
+        }
+        return $conditionalQuestion;
+    }
+    function getAuditedAnswer($arg){
+        $auditedAnswer = $this->db->select('fvf_main_field_option_id,answer')
+            ->from('form_via_form_main_audit_answers')
+            ->where('fvf_main_audit_id',$arg['audit_id'])
+            ->where('fvf_main_field_id',$arg['field_id'])
+            ->where('deleted_at',0)
+            ->limit(1)
+            ->get()
+            ->row();
+        if(!$auditedAnswer){
+            return false;
+        }
+        return $auditedAnswer;
+    }
+    function getConditionalOptions($arg){
+        $conditionalOptions = $this->db->select('fvf_main_field_option_id,next_section_id')
+            ->from('form_via_form_main_field_options')
+            ->where('next_section_id !=0')
+            ->where('fvf_main_field_option_id', $arg['fvf_main_field_option_id'])
+            ->where('deleted_at',0)
+            ->get()
+            ->row();
+        if(!$conditionalOptions){
+            return false;
+        }
+        return $conditionalOptions;
+    }
+    function getLinearNextSection_09022026($arg){
+        $nextSection = $this->db->select('s.fvf_section_id')
+            ->from('form_via_form_main_sections s')
+            ->join('form_via_form_main_fields q','s.fvf_section_id = q.fvf_section_id')
+            ->where('s.fvf_main_form_id',$arg['form_id'])
+            ->where('q.is_conditional_section_qn',0)
+            
+            //Exclude sections which are already audited
+            ->where('s.fvf_section_id NOT IN (SELECT fvf_section_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = '.$arg['audit_id'].' AND deleted_at = 0 AND is_draft_answer = 0)')
+            
+            //-- If s.fvf_section_id is in field_options.next_section_id, then check if the FIELD's section is in required_sections
+            ->where("(
+                CASE 
+                    WHEN EXISTS (
+                        SELECT 1 
+                        FROM form_via_form_main_field_options fo
+                        WHERE fo.next_section_id = s.fvf_section_id
+                        AND fo.deleted_at = 0 
+                        AND fo.next_section_id != 0
+                        AND fo.next_section_id IS NOT NULL
+                    )
+                    THEN EXISTS (
+                        SELECT 1 
+                        FROM form_via_form_main_field_options fo
+                        INNER JOIN form_via_form_main_fields f ON fo.fvf_main_field_id = f.fvf_main_field_id
+                        INNER JOIN form_via_form_audit_required_sections rs ON f.fvf_section_id = rs.section_id
+                        WHERE fo.next_section_id = s.fvf_section_id
+                        AND fo.deleted_at = 0 
+                        AND fo.next_section_id != 0
+                        AND fo.next_section_id IS NOT NULL
+                        AND rs.audit_id = '{$arg['audit_id']}'
+                        AND rs.deleted_at IS NULL
+                    )
+                    ELSE 1 
+                END
+            ) = 1", null, false)
+
+            //@kiran@03022026#conditionalsectionopen - Validate current_section id should not present in next_section_id of any options of this form
+            ->where('s.fvf_section_id NOT IN (SELECT next_section_id FROM form_via_form_main_field_options WHERE next_section_id = s.fvf_section_id AND deleted_at = 0 AND next_section_id != 0 AND next_section_id IS NOT NULL)')
+            
+            ->where('s.deleted_at',0)
+            ->where('q.deleted_at',0)
+            ->order_by('s.order_sequence','ASC')
+            ->limit(1)
+            ->get()
+            ->row();
+        if(!$nextSection){
+            return false;
+        }
+        return $nextSection;
+    }
+    function getLinearNextSection($arg)
+    {
+        $this->db->select('s.fvf_section_id')
+            ->from('form_via_form_main_sections s')
+
+            // Ensure section has at least one non-conditional field
+            ->join(
+                'form_via_form_main_fields q',
+                'q.fvf_section_id = s.fvf_section_id 
+                AND q.is_conditional_section_qn = 0 
+                AND q.deleted_at = 0',
+                'INNER'
+            )
+
+            ->where('s.fvf_main_form_id', $arg['form_id'])
+            ->where('s.deleted_at', 0)
+
+            // Exclude already audited sections
+            ->where("
+                NOT EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_audit_answers aa
+                    WHERE aa.fvf_section_id = s.fvf_section_id
+                    AND aa.fvf_main_audit_id = {$arg['audit_id']}
+                    AND aa.deleted_at = 0
+                    AND aa.is_draft_answer = 0
+                )
+            ", null, false)
+
+            // Conditional next_section logic
+            ->where("
+                (
+                    NOT EXISTS (
+                        SELECT 1
+                        FROM form_via_form_main_field_options fo
+                        WHERE fo.next_section_id = s.fvf_section_id
+                        AND fo.deleted_at = 0
+                        AND fo.next_section_id IS NOT NULL
+                        AND fo.next_section_id != 0
+                    )
+                    OR EXISTS (
+                        SELECT 1
+                        FROM form_via_form_main_field_options fo
+                        JOIN form_via_form_main_fields f 
+                            ON f.fvf_main_field_id = fo.fvf_main_field_id
+                        JOIN form_via_form_audit_required_sections rs
+                            ON rs.section_id = f.fvf_section_id
+                        WHERE fo.next_section_id = s.fvf_section_id
+                        AND fo.deleted_at = 0
+                        AND fo.next_section_id IS NOT NULL
+                        AND fo.next_section_id != 0
+                        AND rs.audit_id = {$arg['audit_id']}
+                        AND rs.deleted_at IS NULL
+                    )
+                )
+            ", null, false)
+
+            // Exclude sections referenced as next_section_id anywhere
+            ->where("
+                NOT EXISTS (
+                    SELECT 1
+                    FROM form_via_form_main_field_options fo2
+                    WHERE fo2.next_section_id = s.fvf_section_id
+                    AND fo2.deleted_at = 0
+                    AND fo2.next_section_id IS NOT NULL
+                    AND fo2.next_section_id != 0
+                )
+            ", null, false)
+
+            ->order_by('s.order_sequence', 'ASC')
+            ->limit(1);
+
+        $result = $this->db->get()->row();
+        // echo $this->db->last_query(); die();
+
+        return $result ?: false;
+    }
+    //end@kiran@22012026#conditionalsectionopen
+
+    //@kiran@05022026 - Improvement - Button URL : question_answer_id to be passed as a new parameter using question mark - Sample url https://web.dfos.co/hri/admin/data/model/data/edit/1?question_id=3433&&audit_id={audit_id}&question_answer_id={question_answer_id}
+    public function getButtonURLquestionAnswerID($audit_dynamic_button){
+        $url_audit_id = $audit_dynamic_button->linked_mainaudit_id ?? ($audit_dynamic_button->fvf_main_audit_id ?: 0);
+        $url_contains_placeholders = strpos($audit_dynamic_button->url, "{audit_id}") !== false 
+            && strpos($audit_dynamic_button->url, "question_id") !== false 
+            && strpos($audit_dynamic_button->url, "{question_answer_id}") !== false;
+        if ($url_contains_placeholders && $url_audit_id > 0) 
+        {
+            // Extract question_id from URL first
+            $question_id = 0;
+            if (preg_match('/[?&]question_id=(\d+)/', $audit_dynamic_button->url, $matches)) {
+                $question_id = (int)$matches[1];
+            }
+
+            // Get question answer ID from database
+            $buttonAnsData = $this->db->select("fvf_main_ans_id,answer")
+                ->from("form_via_form_main_audit_answers")
+                ->where("fvf_main_audit_id", $url_audit_id)
+                ->where("fvf_main_field_id", $question_id)
+                ->get()
+                ->row();
+            $question_answer_id = $buttonAnsData->answer ?? 0;
+            
+            if($question_answer_id !== ''){
+                // Replace placeholders
+                $audit_dynamic_button->url = str_replace(
+                    ["{audit_id}", "{question_id}", "{question_answer_id}"],
+                    [$url_audit_id, $question_id, $question_answer_id],
+                    $audit_dynamic_button->url
+                );
+            }
+        }
+        return $audit_dynamic_button->url;
+    }
+    //end@kiran@05022026
+
+    //@mitesh@29092026#acceptedAuditGate - My Forms lists only Accepted (workflow_approve_status = 1). Direct section/question URLs use the same rule.
+    public function isDirectMyFormAuditAllowed($form, $isOpenUrl = false)
+    {
+        if (empty($form) || $isOpenUrl) {
+            return true;
+        }
+        if ($this->isAuditTypeOutsideMyFormsList($form)) {
+            return true;
+        }
+        //@mitesh@30092026#acceptedAuditGateHidden - Hidden (8) is allowed the same way as Accepted (1); other statuses stay blocked
+        //@Nilesh@01102026#UATStatus - UAT (15) is listed in My Forms and can be opened the same way as Accepted (1)
+        //@mitesh@01102026#uatAuditAllowed - Under UAT (15) is listed on My Forms and can be audited the same way as Accepted (1)
+        $approveStatus = (int) ($form->workflow_approve_status ?? 0);
+        return $approveStatus === 1 || $approveStatus === 8 || $approveStatus === 15;
+    }
+
+    //@mitesh@29092026#acceptedAuditGate - These forms are audited from their own flows and are excluded from My Forms on purpose
+    private function isAuditTypeOutsideMyFormsList($form)
+    {
+        if (!empty($form->is_secondary)) {
+            return true;
+        }
+        if (!empty($form->is_closure_form)) {
+            return true;
+        }
+        if (!empty($form->is_schedule_audit_form)) {
+            return true;
+        }
+        if (!empty($form->is_informationform)) {
+            return true;
+        }
+        return false;
+    }
+
+    //@mitesh@09022026#WorflowVersioning
+    public function isPreviousVesrionRejected($form_id)
+    {
+        $this->db->select('workflow_approve_status');
+        $this->db->from($this->table_form_via_form_main_forms);
+        $this->db->where('clone_reference_id', $form_id);
+        $this->db->order_by('fvf_main_form_id', 'DESC');
+        $this->db->limit(1);
+        $query = $this->db->get();
+        $data = $query->row();
+
+        if($data && $data->workflow_approve_status == 2){
+            return 1;
+        }else{
+            return 0;
+        }
+    }
+    //@kiran@07042026#ncformoptionwise - Get all sections of a form
+    public function get_nc_forms($array_arg)
+    {
+        return $this->db->select('fvf_main_form_id,fvf_main_form_name')
+            ->from('form_via_form_main_forms')
+            ->where('company_id', $array_arg['company_id'])
+            ->where('module_id', $array_arg['module_id'])
+            ->where('deleted_at', 0)
+            ->where('(linked_main_form IS NULL OR linked_main_form = 0)')
+            ->where('fvf_main_form_status', 0)
+            ->where('is_closure_form', 1)
+            ->get()
+            ->result();
+    }
+    //end@kiran@07042026
+
+    //@mitesh@16092026#MismatchPqcsViewReport - shared PQCS bold report URLs (same as MainQuestionController)
+    public function pqcsStaticReports($arg)
+    {
+        $auditId = $arg['auditId'];
+        $fvf_main_form_id = $arg['fvf_main_form_id'];
+        $heroUrl = HERO_URL;
+        $boldReportSite1URL = "https://xreport.dfos.co/reporting/site/site1";
+        $heroUrl .= strpos($_SERVER['REQUEST_URI'], 'hero_qa') ? '/hero_qa' : '/dfos';
+
+        if ($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com') {
+            $boldReportSite1URL = "https://dfosreport.heromotocorp.com/reporting/site/site1";
+
+            return [
+                "npd_pqcs1" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/84cc1323-11f3-4560-95e2-85b08b545508/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
+                "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/f363e469-ae77-4bfb-b4d5-a0fd19d8db21/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
+                "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/052d12fb-52e5-4b9f-9344-447f0984e069/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
+                "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/e9724f89-7d43-4b18-bb0f-5b5307542b37/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
+                "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/142581cb-683a-44ba-b785-ca700e486618/Hero_moto_corp/pqcs_combined_live?detail={$fvf_main_form_id}"
+            ];
+        }
+
+        return [
+            "npd_pqcs1" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/02ec7754-c15a-4863-8302-1eb4be96fc02/Hero_moto_corp/NPD%20PQCS%201%20Live?audit_id_pcqs_1={$auditId}",
+            "npd_pqcs2" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/45edff10-e12c-455b-9363-c840b1ee1ae9/Hero_moto_corp/NPD%20PQCS%202%20Live?detail={$fvf_main_form_id}",
+            "hero_pqcs1_sample" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1={$auditId}",
+            "PQCS_2_Satyam_Auto" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail={$fvf_main_form_id}",
+            "pqcs_combined_report" => "https://{$heroUrl}/admin/bold-report/view?reporturl={$boldReportSite1URL}/reports/142581cb-683a-44ba-b785-ca700e486618/Hero_moto_corp/pqcs_combined_live?detail={$fvf_main_form_id}"
+        ];
+    }
+    //end@mitesh@16092026
 }
 ?> 

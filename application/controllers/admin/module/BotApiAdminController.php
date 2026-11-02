@@ -45,7 +45,7 @@ class BotApiAdminController extends CI_Controller
             "14"=>"Model Creation (BOT)", //@maulik@01102024 - ##ModelCreation add option for model creation
             "15"=>"Model Status Change (BOT)", //@maulik@01102024 - ##ModelStatusChange add option for model status change
             "16"=>"Batch Compatibility Excel (BOT)", //@maulik@16102024 - ##Batch Compatibility Excel,
-            "18" => "Find Next-FormID (Audit Submit)" //@kiran@20032025#findnextformidbot - In airflow config, Next form id needs to be sent
+            //"18" => "Find Next-FormID (Audit Submit)" //@kiran@20032025#findnextformidbot - In airflow config, Next form id needs to be sent
         );
 
         
@@ -92,7 +92,7 @@ class BotApiAdminController extends CI_Controller
             "15" => "Model Status Change (BOT)", //@maulik@01102024 - ##ModelStatusChange add option for model status change
             "16" => "Batch Compatibility Excel (BOT)", //@maulik@16102024 - ##Batch Compatibility Excel
             "17" => "Audit Submission", //@mitesh@08022025#BotAPI
-            "18" => "Find Next-FormID (Audit Submit)" //@kiran@20032025#findnextformidbot - In airflow config, Next form id needs to be sent
+            //"18" => "Find Next-FormID (Audit Submit)" //@kiran@20032025#findnextformidbot - In airflow config, Next form id needs to be sent
         );
 
         $data['btnAddLocationArray'] = $botLocationArray;
@@ -126,14 +126,9 @@ class BotApiAdminController extends CI_Controller
         $buttonTitle = $this->input->post("button_title");
         $reportURL = $this->input->post("report_url");
         $ttmLocation = $this->input->post("tasktome_location");
-        $botCredentials = $this->BotModel->botCredentials(); // @maulik@31012025 ## bot_credentials
-        $disp_new_tab = 2;
+        $disp_new_tab = '2';
         $bot_conf = $this->input->post("bot_conf");
         $bot_note = $this->input->post("bot_note");
-        // $bot_user = $this->input->post("bot_user");
-        // $bot_pass = $this->input->post("bot_pass");
-        $bot_user = $botCredentials['username']; // @maulik@31012025 ## bot_credentials
-        $bot_pass = $botCredentials['password']; // @maulik@31012025 ## bot_credentials
 
         // Convert tasktome_location array to a string
         $ttmLocationStr = !empty($ttmLocation) ? implode(',', $ttmLocation) : '';
@@ -145,7 +140,7 @@ class BotApiAdminController extends CI_Controller
             "url" => $reportURL,
             "disp_new_tab" => $disp_new_tab,
             "is_button_location" => $ttmLocationStr,
-            "button_url_type" => 3,
+            "button_url_type" => '3',
             "company_id" => $this->company_id
         );
 
@@ -158,35 +153,16 @@ class BotApiAdminController extends CI_Controller
             $this->Sitefunction->updateData("modules_url", "modules_url_id", $modules_url_id, $insert_data);
             $this->session->set_flashdata('success', 'Updated Successfully');
             $url_redirect = 'admin/bot-api/add';
-            redirect($url_redirect);
+            //redirect($url_redirect);//@kiran@10062025 - Update issue on bot_configurations resolved by commenting this line
         } else {
-            // Check for uniqueness based on module_id and company_id
-            if ($moduleId != '0') {
-                // When module_id is not 0, check uniqueness based on module_id and company_id
-                $existingRecord = $this->Sitefunction->fetchData("modules_url", [
-                    "is_button_location" => $ttmLocationStr,
-                    // "company_id" => $this->company_id,
-                    "module_id" => $moduleId // Ensure we check for both module_id and company_id
-                ]);
-                if ($existingRecord) {
-                    // If a record exists, show a specific error message for module_id not being 0
-                    $this->session->set_flashdata('error', 'A record with the same bot location and module already exists. Please edit or add a new value.');
-                    redirect($_SERVER['HTTP_REFERER']);
-                }
-            } else {
-                // When module_id is 0, check uniqueness based only on company_id
-                $existingRecord = $this->Sitefunction->fetchData("modules_url", [
-                    "is_button_location" => $ttmLocationStr,
-                    "company_id" => $this->company_id,
-                    "module_id" => NULL // Check for no module_id in this case
-                ]);
-                if ($existingRecord) {
-                    // If a record exists, show a specific error message for module_id being 0
-                    $this->session->set_flashdata('error', 'A record with the same bot location and company already exists. Please edit or add a new value.');
-                    redirect($_SERVER['HTTP_REFERER']);
-                }
+            // Unique per BOT API location + module (or company when No Module). Ignore TTM dynamic buttons.
+            if ($this->botApiDuplicateExists($ttmLocationStr, $moduleId)) {
+                $errorMessage = $this->isBotApiNoModule($moduleId)
+                    ? 'A record with the same bot location and company already exists. Please edit or add a new value.'
+                    : 'A record with the same bot location and module already exists. Please edit or add a new value.';
+                $this->session->set_flashdata('error', $errorMessage);
+                redirect($_SERVER['HTTP_REFERER']);
             }
-            // end
             
             $insert_data['created_at'] = CURRENT_DATETIME;
             $modules_url_id = $this->Sitefunction->insertData("modules_url", $insert_data);
@@ -200,8 +176,6 @@ class BotApiAdminController extends CI_Controller
             'bot_url' => $reportURL,
             'bot_conf' => $bot_conf,
             'bot_note' => $bot_note,
-            'bot_user' => $bot_user,
-            'bot_pass' => $bot_pass,
             'form_id' => null,
             'modules_url_id' => $modules_url_id,
             'updated_at' => CURRENT_DATETIME
@@ -234,8 +208,6 @@ class BotApiAdminController extends CI_Controller
         $disp_new_tab = 2;
         $bot_conf = $this->input->post("bot_conf");
         $bot_note = $this->input->post("bot_note");
-        $bot_user = $this->input->post("bot_user");
-        $bot_pass = $this->input->post("bot_pass");
 
         // tasktome_location array to a string
         $ttmLocationStr = !empty($ttmLocation) ? implode(',', $ttmLocation) : '';
@@ -281,8 +253,6 @@ class BotApiAdminController extends CI_Controller
         $botData['bot_url'] = $reportURL;
         $botData['bot_conf'] = $bot_conf;
         $botData['bot_note'] = $bot_note;
-        $botData['bot_user'] = $bot_user;
-        $botData['bot_pass'] = $bot_pass;
         $botData['form_id'] = null;
         $botData['modules_url_id'] = $modules_url_id ? $modules_url_id : null;
         $botData["updated_at"] = CURRENT_DATETIME;
@@ -305,5 +275,26 @@ class BotApiAdminController extends CI_Controller
             $this->session->set_flashdata('success', 'Deleted Successfully');
             redirect($_SERVER['HTTP_REFERER']);
         }
+    }
+
+    private function isBotApiNoModule($moduleId)
+    {
+        return $moduleId === null || $moduleId === '' || $moduleId === '0' || $moduleId === 0;
+    }
+
+    private function botApiDuplicateExists($ttmLocationStr, $moduleId)
+    {
+        $where = array(
+            'is_button_location' => $ttmLocationStr,
+            'button_url_type' => '3',
+            'company_id' => $this->company_id,
+        );
+        if ($this->isBotApiNoModule($moduleId)) {
+            $where['module_id'] = null;
+        } else {
+            $where['module_id'] = $moduleId;
+        }
+        $existingRecord = $this->Sitefunction->fetchData('modules_url', $where);
+        return !empty($existingRecord);
     }
 }

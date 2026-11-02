@@ -118,6 +118,11 @@ class ScheduleUpdateYearWiseController extends CI_Controller
 
         if ($new_schedule_id) {
             $insertData['fvf_schedule_id'] = $new_schedule_id;
+
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfScheduleCombined($new_schedule_id,'application/controllers/admin/form_via_form/ScheduleUpdateYearWiseController.php > insertSchedulesForYear');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+
             return (object) $insertData;
         }
 

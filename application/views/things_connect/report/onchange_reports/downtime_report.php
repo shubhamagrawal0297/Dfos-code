@@ -1,4 +1,20 @@
-<?php $this->load->view("layout/header");?>
+<?php 
+	$this->load->view("layout/header");
+    $cl_date = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"date");
+    $cl_shift = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"shift");
+    $cl_hour = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"hour");
+    $cl_machine_name = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"machine_name");
+    $cl_uptime = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"uptime");
+    $cl_available_min = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"available_min");
+    $cl_npa = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"npa");
+	$cl_model = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"model");
+	$cl_total_downtime_mins = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"total_downtime_mins");
+	$cl_planned_downtime_mins = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"planned_downtime_mins");
+	$cl_downtime_reason = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"downtime_reason");
+	$cl_station_master = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"station_master");
+	$cl_remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"remark");
+	$cl_unplanned_downtime_mins = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"unplanned_downtime_mins");
+?>
 
 <style type="text/css">
     .buttons-excel {
@@ -58,6 +74,13 @@
 	.rowCheckbox {
 		transform: scale(1.5); /* Increase size */
 		margin: 5px; /* Add some spacing */
+	}
+
+	div.modal-lg{
+		max-width: 1150px !important;
+	}
+	.modal-content, .modal-content-preview{
+		margin-left: auto !important;
 	}
 
 </style>
@@ -121,36 +144,89 @@
 						<thead>
 							<tr>
 								<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Action</th>
-								<th id="mxwidcol">Date</th>
-								<th id="mxwidcol">Hour</th>
-								<th id="mxwidcol">Machine Name</th>
-								<th align="right">Uptime</th>
-								<th align="right">Available Minutes</th>
-								<th align="right">NPA</th>
-								<!-- <th>Stop Time</th> -->
-								<th>Downtime (mins.)</th>
-								<th>Planned Downtime (mins.)</th>
-								<th>Downtime Reason</th>
-								<th>Station Master</th>
-								<th>Remark</th>
-								<!-- <th>Mark As No Plan</th> -->
+								<?php if($cl_date->is_display): ?>
+									<th id="mxwidcol"><?=$cl_date->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_hour->is_display): ?>
+									<th id="mxwidcol"><?=$cl_hour->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_machine_name->is_display): ?>
+									<th id="mxwidcol"><?=$cl_machine_name->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_model->is_display): ?>
+									<th id="mxwidcol"><?=$cl_model->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_uptime->is_display): ?>
+									<th align="right"><?=$cl_uptime->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_available_min->is_display): ?>
+									<th align="right"><?=$cl_available_min->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_npa->is_display): ?>
+									<th align="right"><?=$cl_npa->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_total_downtime_mins->is_display): ?>
+									<th><?=$cl_total_downtime_mins->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_planned_downtime_mins->is_display): ?>
+									<th><?=$cl_planned_downtime_mins->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_unplanned_downtime_mins->is_display): ?>
+									<th><?=$cl_unplanned_downtime_mins->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_downtime_reason->is_display): ?>
+									<th><?=$cl_downtime_reason->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_station_master->is_display): ?>
+									<th><?=$cl_station_master->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_remark->is_display): ?>
+									<th><?=$cl_remark->columnName;?></th>
+								<?php endif;?>
 							</tr>
 						</thead>
 						<tfoot>
 							<tr>
-								<th>Total</th> <!-- Empty for the action column -->
-								<th></th>
-								<th></th> <!-- Total will be inserted here for 'hours' -->
-								<th></th>
-								<th></th> <!-- Total will be inserted here for 'uptime' -->
-								<!-- <th></th> -->
-								<th></th>
-								<th></th>
-								<th></th> <!-- Total will be inserted here for 'downtime' -->
-								<th></th>
-								<th></th>
-								<th></th>
-								<th></th>
+								<th>Total</th>
+								<?php if($cl_date->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_hour->is_display): ?>
+									<th></th> 
+								<?php endif;?>
+								<?php if($cl_machine_name->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_model->is_display): ?>
+									<th></th> <!--	model/sku -->
+								<?php endif;?>
+								<?php if($cl_uptime->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_available_min->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_npa->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_total_downtime_mins->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_planned_downtime_mins->is_display): ?>
+									<th></th> 
+								<?php endif;?>
+								<?php if($cl_unplanned_downtime_mins->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_downtime_reason->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_station_master->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_remark->is_display): ?>
+									<th></th>
+								<?php endif;?>
 							</tr>
 						</tfoot>
 					</table>
@@ -203,9 +279,11 @@
                 </button>
             </div>
 			<form action="<?=site_url('admin/things_connect/ThingsConnectReportController/multidowntimeStore');?>" method="post">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             	<div class="modal-body">
 					<label><strong>Total Downtime : <span id="downtimeCount"></span></strong></label>
 					<input type="hidden" name="machine_id[]" id="machine_id_new" value="">
+					<input type="hidden" name="modelId[]" id="modelIdNew" value="" >
 					<input type="hidden" name="shift_date[]" id="shift_date_new" value="">
 					<input type="hidden" name="downtime[]" id="downtime_new" value="">
 					<input type="hidden" name="hours[]" id="hours_new" value="">
@@ -341,6 +419,45 @@
             buttons: [
                 'excel',
 				{
+                    text: 'Custom Excel', // <-- NEW BUTTON TEXT
+                    className: 'btn-custom-2', // <-- NEW CUSTOM CLASS
+                    id: 'newCustomButtonExcel', // <-- NEW ID
+                    action: function (e, dt, node, config) {
+                        // --- Custom Excel Download Logic ---
+						var downloadUrl = site_url + 'admin/things_connect/ThingsConnectReportController/onchangeDowntimeExcel'; 
+
+						var fromdate = $('input[name=fromdate').val();
+						var todate = $('input[name=todate').val();
+						var resource_id = $("#resource_id").val();
+						var shift = $("#shift").find("option:selected").val();
+						// 2. Construct the parameters object
+						var params = {
+							fromdate: fromdate,
+							todate: todate,
+							resource_id: resource_id,
+							shift: shift
+						};
+						
+						// Convert the parameters object to a URL-encoded string (using jQuery.param)
+						var queryString = $.param(params);
+
+						// 3. Trigger the file download by creating a temporary link
+						var link = document.createElement('a');
+						link.href = downloadUrl + '?' + queryString;
+						link.target = '_blank'; // Optional: opens download in a new tab
+
+						// Append and click the link to force download
+						document.body.appendChild(link);
+						link.click();
+						
+						// Clean up
+						document.body.removeChild(link);
+
+						// Optional feedback
+						// alert('Custom Excel download initiated. Check your downloads folder.');
+                    }
+                },
+				{
 					text: 'Bulk Downtime Update', // Text for the custom button
 					className: 'btn-custom', // Add a custom class for styling
 					id: 'updateButton',
@@ -355,6 +472,7 @@
 							downtime: cb.dataset.id,       // `data-id` attribute
 							hours: cb.dataset.id2,         // `data-id2` attribute
 							shift_date: cb.dataset.id3,    // `data-id3` attribute
+							model_id: cb.dataset.id4,    // `data-id3` attribute
 							machine_id: cb.getAttribute('rel') // `rel` attribute
 						}));
 
@@ -377,8 +495,10 @@
 						var hours = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.dataset.id2));
 						var shift_date = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.dataset.id3));
 						var machine_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+						var model_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.dataset.id4));
 						if (downtime.length > 0) {
 							$("#machine_id_new").val(machine_id);
+							$("#modelIdNew").val(model_id);
 							$("#downtime_new").val(downtime);
 							$("#hours_new").val(hours);
 							$("#shift_date_new").val(shift_date);
@@ -404,7 +524,7 @@
             ],
 			pageLength: 50,
 			paging: true,     // Enable pagination
-            "lengthMenu": [50, 100, 200, 500, 1000, 1500],
+            "lengthMenu": [50, 100, 200, 500, 1000, 1500, 2000, 3000],
             "bSort": false,
             'processing': true,
             'serverSide': true,
@@ -421,37 +541,36 @@
             },
             'columns': [
 				{
-                    data: '',
+                    data: null,
+					orderable: false,
+					searchable: false,
                     render: function(data, type, detail, meta) {
                         var html_action = '';
                         if (detail.machine_id && detail.machine_id) {
 
 							if(detail.downtime > 0){
-								if(detail.planned_downtime <= 0){
-									html_action += `<input type="checkbox" class="rowCheckbox" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" />`;
+								if(detail.planned_downtime <= 0 && detail.unplanned_downtime <= 0){
+									html_action += `<input type="checkbox" class="rowCheckbox" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" data-id4="${detail.model_id}" rel="${detail.machine_id}" />`;
 								}
-								html_action += `<a class="btn action_btn editModal" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" href="javascript:void(0)" title="Edit" ><i class="flaticon-edit-1"></i></a>`;
+								html_action += `<a class="btn action_btn editModal" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" data-id4="${detail.model_id}" rel="${detail.machine_id}" href="javascript:void(0)" title="Edit" ><i class="flaticon-edit-1"></i></a>`;
 							}
-                            // html_action += `<a href="${detail.machine_id}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.machine_id}" width="30"></a>`;
                         }
                         return html_action;
                     },
                 },
-                {data: 'shift_date'},
-                {data: 'hours'},
-				{data: 'machine_name'},
-				{data: 'uptime',className: 'text-right'},
-				{data: 'available_minutes',className: 'text-right'},
-				{data: 'npa',className: 'text-right'},
-			//	{data: 'stoptime',className: 'text-right'},
-				{data: 'downtime',className: 'text-right'},
-				{data: 'planned_downtime',className: 'text-right'},
-				{data: 'reasons_list'},
-				{data: 'station_master'},
-				{data: 'remark'}
-				// {data: 'mark_as_no_plan'},
-				// {data: 'machine_id'},
-                
+                <?php if($cl_date->is_display): ?>{ data: 'shift_date' },<?php endif;?>
+                <?php if($cl_hour->is_display): ?>{ data: 'hours' },<?php endif;?>
+				<?php if($cl_machine_name->is_display): ?>{ data: 'machine_name' },<?php endif;?>
+				<?php if($cl_model->is_display): ?> { data: 'model_name' }, <?php endif;?>
+				<?php if($cl_uptime->is_display): ?>{ data: 'uptime', className:'text-right' },<?php endif;?>
+				<?php if($cl_available_min->is_display): ?>{ data: 'available_minutes', className:'text-right' },<?php endif;?>
+				<?php if($cl_npa->is_display): ?>{ data: 'npa', className:'text-right' },<?php endif;?>
+				<?php if($cl_total_downtime_mins->is_display): ?>{ data: 'downtime', className:'text-right' },<?php endif;?>
+				<?php if($cl_planned_downtime_mins->is_display): ?> { data: 'planned_downtime', className:'text-right' }, <?php endif;?>
+				<?php if($cl_unplanned_downtime_mins->is_display): ?>{ data: 'unplanned_downtime', className:'text-right' },<?php endif;?>
+				<?php if($cl_downtime_reason->is_display): ?>{ data: 'reasons_list' },<?php endif;?>
+				<?php if($cl_station_master->is_display): ?>{ data: 'station_master' },<?php endif;?>
+				<?php if($cl_remark->is_display): ?>{ data: 'remark' },<?php endif;?>
             ],
 			"footerCallback": function(row, data, start, end, display) {
 				var api = this.api();
@@ -463,19 +582,6 @@
 						typeof i === 'number' ?
 						i : 0;
 				};
-
-				// avg function 
-				var avgVal = function(columnIndex) {
-					var total = api
-						.column(columnIndex)
-						.data()
-						.reduce(function(a, b) {
-							return intVal(a) + intVal(b);
-						}, 0);
-
-					return total / api.column(columnIndex).data().length;
-				};
-				// end
 
 				// sum function
 				var samVal = function(columnIndex) {
@@ -491,12 +597,23 @@
 				// end
 
 				// Update the footer with the total values
-				$(api.column(4).footer()).html(samVal(4).toFixed(2));
-				$(api.column(5).footer()).html(samVal(5).toFixed(2));
-				$(api.column(6).footer()).html(samVal(6).toFixed(2));
-				$(api.column(7).footer()).html(samVal(7).toFixed(2));
-				$(api.column(8).footer()).html(samVal(8).toFixed(2));
-				// $(api.column(9).footer()).html(samVal(9).toFixed(2));
+				api.columns().every(function(index) {
+					var data = api.column(index).data().toArray(); // convert to JS array
+
+					var isNumeric = data.every(function(val) {
+						return val !== null && val !== "" && !isNaN(intVal(val));
+					});
+
+					if(index == 0){
+						$(api.column(index).footer()).html('Total');
+					}else{
+						if (isNumeric) {
+							$(api.column(index).footer()).html(samVal(index).toFixed(2));
+						} else {
+							$(api.column(index).footer()).html('');
+						}
+					}
+				});
 			}
         });
     }
@@ -508,6 +625,7 @@
 		var hours = $(this).attr("data-id2");
 		var resource_id = $(this).attr("rel");
 		var fromdate = $(this).attr("data-id3");
+		var model_id = $(this).attr("data-id4");
 
 		var filterFrom = $('input[name=fromdate').val();
 		var filterTo = $('input[name=todate').val();
@@ -516,7 +634,7 @@
 		$.ajax({
 			type: 'get',
 			url: site_url+'admin/things_connect/ThingsConnectReportController/downtimeAdd',
-			data:{resource_id:resource_id,fromdate:fromdate,total_downtime:total_downtime,hours:hours,machine_ids:machine_ids,filterFrom:filterFrom,filterTo:filterTo,report_type:"onchange"},   
+			data:{resource_id:resource_id,fromdate:fromdate,total_downtime:total_downtime,hours:hours,machine_ids:machine_ids,filterFrom:filterFrom,filterTo:filterTo,report_type:"onchange",model_id:model_id},   
 			success:function(data){
 			$(".rejection_div").html(data);
 				$('#downtimeReasonModel').modal('toggle');

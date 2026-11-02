@@ -7,28 +7,14 @@
     </button>
 </div>
 <div class="modal-body">
-	<div class="row">
-	    <div class="col-md-12">
-	        <?php $this->load->view("layout/flash_messages"); ?>
-			<form class="m-login__form m-form" action="<?=site_url('admin/digital_twin_new/DigitalTwinNewMachineController/updatedBatchData');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-				<input type="hidden" name="machine_id" value="<?=$machine_id;?>">
+	<div class="m-portlet__body">
+		<?php $this->load->view("layout/flash_messages"); ?>
+		<form class="m-login__form m-form" action="<?=site_url('admin/digital_twin_new/DigitalTwinNewMachineController/updatedBatchData');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+			<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+			<input type="hidden" name="machine_id" value="<?=$machine_id;?>">
+			<div class="m-portlet__body">
 				<div class="row">
-					<div class="col-md-3">
-						<div class="m-form__group form-group">
-							<label for="">
-								<br />
-							</label>
-							<div class="m-checkbox-inline">
-								<label class="m-checkbox">
-									<input type="checkbox" name="batch_status" <?=(!empty($batch_machine_data) && $batch_machine_data->batch_status == '1' ? 'checked' : '');?> value="1" >
-									Enable Batch Form
-									<span></span>
-								</label>
-							</div>
-						</div>
-					</div>
-					<div class="col-md-6">
+					<div class="col-md-12">
 						<div class="form-group ">
 							<label for="batch_resource_id">IOT Compatible Resource</label>
 							<select class="form-control m-input" id="batch_resource_id" name="batch_resource_id">
@@ -43,9 +29,21 @@
 					</div>
 				</div>
 				<div class="row">
-					<div class="col-md-12">
-						<hr>
-						<div class="m-form__group form-group">
+					<div class="col-md-3">
+						<div class="form-group">
+							<div class="m-checkbox-inline">
+								<label class="m-checkbox">
+									<input type="checkbox" name="batch_status" <?=(!empty($batch_machine_data) && $batch_machine_data->batch_status == '1' ? 'checked' : '');?> value="1" >
+									Enable Batch Form
+									<span></span>
+								</label>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-md-4">
+						<div class="form-group">
 							<div class="m-radio-inline">
 								<label for="">
 									Display Machine On Dashboard : 
@@ -63,9 +61,8 @@
 							</div>
 						</div>
 					</div>
-					<div class="col-md-12">
-						<hr>
-						<div class="m-form__group form-group">
+					<div class="col-md-3">
+						<div class="form-group">
 							<div class="m-radio-inline">
 								<label for="">
 									Display Machine On Report : 
@@ -84,15 +81,25 @@
 						</div>
 					</div>
 				</div>
-				<div class="row">
-	                <div class="col-12 text-right">
-	                	<hr>
-	                    <button type="Submit" class="btn btn-success">
-	                        Submit
-	                    </button>
-	                </div>
-	            </div>
-			</form>
+			</div>
+			<div class="m-portlet__foot m-portlet__foot--fit">
+				<div class="m-form__actions">
+					<div class="row">
+						<div class="col-12">
+							<button type="Submit" class="btn btn-success">
+								Submit
+							</button>
+							<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+	<div class="row">
+	    <div class="col-md-12">
+	        <?php $this->load->view("layout/flash_messages"); ?>
+			
 	    </div>
 	</div>
 </div>

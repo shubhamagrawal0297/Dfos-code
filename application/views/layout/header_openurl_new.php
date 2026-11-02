@@ -72,7 +72,7 @@
 			#m_header_nav{
 				/*background-color: #1CBFDD;*/
 				/*background-color: rgb(31,115,188);*/
-				background-color: rgb(17,28,49);
+				background-color: rgb(30,62,158);
 			}
 		</style>
 
@@ -332,7 +332,7 @@
 																</li>
 																	
 
-																<li class="m-nav__item">
+																<!-- <li class="m-nav__item">
 																	<a href="https://dev.dfos.co/app/admin/dashboard?clear=1" class="m-nav__link">
 																		<i class="m-nav__link-icon flaticon-profile-1"></i>
 																		<span class="m-nav__link-title">
@@ -343,7 +343,7 @@
 																			</span>
 																		</span>
 																	</a>
-																</li>
+																</li> -->
 
 																<li class="m-nav__separator m-nav__separator--fit"></li>
 																<li class="m-nav__item">
@@ -988,8 +988,7 @@ data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout
 			<div class="m-portlet m-portlet--tab">
 
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm" action="https://dev.dfos.co/app/admin/web/formviaform/main/formaudit/store">
-
-					<input type="hidden" id="csrf_token_id" name="csrf_token" value="" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 					
 					<input type="hidden" name="fvf_main_form_id" value="1547">
 					<input type="hidden" name="fvf_section_id_audit" value="">

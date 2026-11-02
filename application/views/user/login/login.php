@@ -15,7 +15,7 @@ $login_logo = $logo_data['login_logo'];
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<meta http-equiv="Cache-Control" content="no-cache" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-		<meta name="description" content="Fully Featured Audit based Web Application.">
+		<meta name="description" content="<?=getWebDescription();?>">
 		<!--begin::Web font -->
 		<script src="<?=site_url();?>assets/externaljscss/jquery/webfont.js"></script>
 		<script>
@@ -70,7 +70,7 @@ $login_logo = $logo_data['login_logo'];
 									<?php $this->load->view("layout/flash_messages"); ?>
 									<form class="m-login__form m-form" action="<?=site_url();?>admin/loginAction" method="post" id="loginForm" novalidate>
 
-										<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 
 										<div class="form-group"><!-- m-form__group -->
 											<!-- <input class="form-control m-input" type="text" placeholder="Email" name="email" value="" autocomplete="off" required=""> -->
@@ -128,7 +128,7 @@ $login_logo = $logo_data['login_logo'];
 										</div>
 									</div>
 									<form class="m-login__form m-form" method="post" action="<?=site_url();?>admin/forgetPassword" id="forgotpassForm">
-										<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+										<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 										<div class="form-group">
 											<input class="form-control m-input" type="text" placeholder="Email" name="email" id="m_email" autocomplete="off" required="">
 										</div>

@@ -15,6 +15,11 @@
                 <?= $audit_dynamic_button->title ?> </a>
         <?php
         else:
+            //@kiran@29122025 - Improvement - Button URL : question_answer_id to be passed as a new parameter using question mark
+            $audit_dynamic_button->linked_mainaudit_id = $linked_mainaudit_id;
+            $audit_dynamic_button->fvf_main_audit_id = $fvf_main_audit_id;
+            $audit_dynamic_button->url = $this->FormViaFormMainModel->getButtonURLquestionAnswerID($audit_dynamic_button);
+            //end@kiran@29122025
         ?>
             <a href='<?= $audit_dynamic_button->url ?>' style="margin-top: -5px;"
                 class="btn btn-dark float-right mb-2 mr-3" <?= $audit_dynamic_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>> <?= $audit_dynamic_button->title ?> </a>

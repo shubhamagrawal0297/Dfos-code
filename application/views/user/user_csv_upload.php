@@ -24,264 +24,137 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 	</div>
 </div> -->
 <div class="m-content">
-	<div class="row">
-		<div class="col-md-12">
-			<div style="display: block;text-align: right;">
-				<!-- <a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-primary" style="margin-bottom: 10px;text-align: right;">User Bulk Upload</a> -->
-			</div>
-			<div class="m-portlet m-portlet--tab">
-				<div class="m-portlet__head">
-					<div class="m-portlet__head-caption">
-						<div class="m-portlet__head-title">
-							<span class="m-portlet__head-icon m--hide">
-								<i class="la la-gear"></i>
-							</span>
-							<h3 class="m-portlet__head-text">
-								Bulk User Upload
-							</h3>
-						</div>
-						<div class="action-switch">
-							<a href="<?= site_url(); ?>admin/digital-twin-new/users" class="btn btn-secondary">Back</a>
-						</div>
-					</div>
-				</div>
-				<?php $this->load->view("layout/flash_messages"); ?>
-				<!--begin::Form-->
-				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/user/insert/csv" id="userInsert" novalidate enctype="multipart/form-data">
+	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
+	<?php $this->load->view("layout/flash_messages"); ?>
 
-					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-
-					<div class="m-portlet__body">
-
-						<div class="row col-md-12">
-							<div class="col-md-4">
-								<div class="form-group">
-									<label>Name</label>
-									<input type="file" name="user_csv" class="form-control" required="" value="" accept=".csv" />
-
-									<a href="<?= site_url(); ?>sample_csv/user_add_csv_techfiles.csv" download>Download sample file</a>
-
-								</div>
-							</div>
-
-							<div class="col-md-6" style="margin-top: 0.4rem;">
-								<div class="form-group">
-									<label>Modules</label>
-									<select class="form-control m-select2" placeholder="Modules" id="assign_modules" name="assign_modules[]" style="width:100%;" multiple>
-										<?php foreach ($module_list as $key => $value) {
-
-										?>
-											<option value="<?= $value->module_id; ?>" data-id="<?= $value->module_type; ?>"><?= $value->module_name; ?></option>
-										<?php
-										}
-										?>
-									</select>
-
-								</div>
-							</div>
-
-
-							<div class="col-md-2" style="margin-top: 2.3rem;">
-								<div class="form-group">
-									<button type="Submit" class="btn btn-success">Upload</button>
-								</div>
+	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">Bulk User Upload</h3>
+                </div>
+                <!-- <div style="float: right; margin-top: -50px;">
+                    <a href="<?= site_url(); ?>admin/digital-twin-new/users" class="btn btn-secondary">Back</a>
+                </div> -->
+            </div>
+        </div>
+        <div class="m-portlet__body">
+            <!--begin::Form-->
+            <form class="m-form m-form--fit m-form--label-align-right" id="userInsert" method="post" action="<?= site_url(); ?>admin/user/insert/csv" enctype="multipart/form-data">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-0">
+                                <p class="mb-0 text-muted">
+                                    <small>
+                                        Date of joining: use <strong>dd/mm/yyyy</strong> or <strong>dd-mm-yyyy</strong>.
+                                        Resources: enter location IDs (same as Map → Resources), multiple values separated by <strong>##</strong> in the <strong>resource_id</strong> column.
+                                        <?php if (!empty($show_employee_salary_sample)) { ?>
+                                            Employee salary: use the <strong>employee_salary</strong> column in the sample file (Company Admin / IT Admin only, when Employee Salary is enabled for your company).
+                                        <?php } ?>
+                                    </small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+						<div class="col-md-6">
+							<div class="form-group">
+								<label>Upload File</label>
+								<input type="file" name="user_csv" class="form-control" required="" value="" accept=".csv" />
+								<!-- <a href="<?= site_url(); ?>sample_csv/user_add_csv_techfiles.csv" download>Download sample file</a> -->
 							</div>
 						</div>
-
-						<?php /*?>
-					<div class="m-portlet__body">
-						<div class="row col-md-12" style="margin-top: 20px;">
-							<?php if($user_role == 2 || $user_role == 1) { ?>
-							<div class="col-md-6">
-								<div class="form-group m-form__group row">
-									<label for="example-text-input" class="form-label">
-										Site <span id="alert">*</span>
-									</label>
-									<select class="form-control m-select2" id="siteList_user" name="site_id" required>
-										<option value="">---Select Site---</option>
-										<?php
-										$site_list = $this->Sitefunction->getIdWiseDataAllData("sites","company_id",$company_id);
-										foreach ($site_list as $key => $value) {
-										?>
-										
-										<option value="<?=$value->site_id;?>"  <?=isset($edit_data) && $edit_data->site_id == $value->site_id ? 'selected' : '';?>><?=$value->site_name;?></option>
-										<?php
-										}
-										?>
-									</select>
-								</div>
-							</div>
-							<?php }else{ ?>
-								<input type="hidden" name="site_id" value="<?=$SITE_ID;?>">
-							<?php } ?>
-
-							<?php if($user_role == 2 || $user_role == 1 || $user_role == 4) { ?>
-							<div class="col-md-6">
-								<div class="form-group m-form__group row" id="plantListDiv">
-									<label for="example-text-input" class="form-label">
-										Plant <span id="alert">*</span>
-									</label>
-									<select class="form-control m-select2" id="plantList_user" name="plant_id" required>
-										
-									</select>
-								</div>
-							</div>
-							<?php }else{ ?>
-								<input type="hidden" name="plant_id" value="<?=$PLANT_ID;?>">
-							<?php } ?>
-
-						</div>
-
-						<div class="row col-md-12" id="DepartmentLocationDiv" style="margin-top: 20px;">
-							<div class="col-md-6">
-								<div class="form-group m-form__group row">
-									<label for="example-text-input" class="form-label">
-										<?=$dylabels->area_label;?> <span id="alert">*</span>
-									</label>
-									<select class="form-control m-select2" id="departmentListSelect2" name="department_id[]" multiple required>
-									</select>
-								</div>
-							</div>
-							<div class="col-md-6">
-								<div class="form-group m-form__group row">
-									<label for="example-text-input" class="form-label">
-										<?=$dylabels->resource_label;?> <span id="alert">*</span>
-									</label>
-									<select class="form-control m-select2" id="locationListSelect2" name="location_id[]" multiple required>
-									</select>
-								</div>
-							</div>
-							<div class="col-md-6 mt-3">
-								<div class="form-group m-form__group row">
-									<label class="form-label">Sub Resource</label>
-									<select class="form-control m-select2" id="subResourceList" name="subresource_id[]" multiple>
-										<option value="">---Select Sub Resource---</option>
-										<?php
-										if(isset($user_id) && $edit_data->subresource_list){
-											foreach ($edit_data->subresource_list as $key => $value) {
-												if(in_array($value->subresource_id, explode(',',$edit_data->subresource_id) )) {
-													$selected = "selected";
-												}else{
-													$selected = "";
-												}
-										?>
-												<option value="<?=$value->subresource_id;?>" <?=$selected;?>><?=$value->subresource_name;?></option>
-										<?php
-											}
-										}
-										?>
-									</select>
-								</div>
-							</div>
-							<div class="col-md-6 mt-3">
-								<div class="form-group m-form__group row">
-									<label for="example-text-input" class="form-label">
-										Shift <span id="alert">*</span>
-									</label>
-									<select class="form-control" id="asset_shift_id" name="user_shift" required>
-										<option value="no_shift" <?= (isset($user_id) && $edit_data->user_shift == 'no_shift') ? 'selected' : ''?>>No Shift</option>
-			                            <option value="shift1" <?= (isset($user_id) && ($edit_data->user_shift == 'shift1' || $edit_data->user_shift == 'Shift1')) ? 'selected' : ''?>>Shift 1</option>
-			                            <option value="shift2" <?= (isset($user_id) && ($edit_data->user_shift == 'shift2' || $edit_data->user_shift == 'Shift2')) ? 'selected' : ''?>>Shift 2</option>
-			                            <option value="shift3" <?= (isset($user_id) && ($edit_data->user_shift == 'shift3' || $edit_data->user_shift == 'Shift3')) ? 'selected' : ''?>>Shift 3</option>
-			                            <option value="general_shift" <?= (isset($user_id) && $edit_data->user_shift == 'general_shift') ? 'selected' : ''?>>General Shift</option>
-			                        </select>	
-			                    </div>
-							</div>
-						</div>
-						<div class="row col-md-12" id="ModuleDiv" style="margin-top: 20px;" >
-							<div class="col-md-6">
-								<div class="form-group m-form__group row">
-									<label for="example-text-input" class="form-label">
-										Module Groups
-									</label>
-									<select class="form-control m-select2" id="module_groups" name="module_group_id[]" multiple="">
-										<option value="">Select Group</option>
-										<?php foreach ($module_groups as $key => $value) { 
-											$selected_groups = isset($edit_data) && $edit_data->module_group_id ? explode(',',$edit_data->module_group_id) : array();
-										?>
-										<option value="<?=$value->module_group_id;?>" <?=in_array($value->module_group_id, $selected_groups) ? "selected" : "";?>><?=$value->module_group_name;?></option>
-										<?php
-										}
-										?>
-									</select>
-								</div>
-							</div>
-							<div class="col-md-6">
-								<div class="form-group m-form__group row">
-									<label for="example-text-input" class="form-label">
-										Modules
-									</label>
-									<select class="form-control m-select2" id="user_modules" name="user_modules[]" multiple>
-									</select>
-								</div>
-							</div>
-						</div>
-						<div class="row col-md-12" style="margin-top: 20px;">
-							<div class="col-md-6">
-								<div class="form-group m-form__group row">
-									<label for="example-text-input" class="form-label">
-										Department
-									</label>
-									<select class="form-control m-select2" id="companyDepartmentList" name="company_department_id">
-										<option></option>
-									<?php
-										if(isset($company_department_list) && $company_department_list !=''){
-											foreach ($company_department_list as $dkey => $dvalue) {?>
-												<option value="<?=$dvalue->department_id?>" <?=isset($edit_data) && $dvalue->department_id == $edit_data->company_department_id ? 'selected' : '';?>><?=$dvalue->department_name?></option>
-												<?php
-											}
-										}
-									?>
-									</select>
-								</div>
-							</div>
-						</div>
-						<div class="row col-md-12" style="margin-top: 20px;">
-                            <div class="col-md-6">
-							   <div class="form-group m-form__group row">
-        	                      <label class="form-label" style="text-align: left; width: calc(90vw);">
-								  File <span id="alert">*</span>
-							      </label>
-                                  <input class="form-control m-input" type="file" value="" name="user_csv" placeholder="Upload Question" required="" accept=".csv">
-                               </div>
+						<div class="col-md-6">
+							<div class="form-group">
+								<label>Modules</label><small> (New modules will be added to the user's existing modules.)</small>
+								<select class="form-control m-select2" placeholder="Modules" id="assign_modules" name="assign_modules[]" style="width:100%;" multiple>
+									<?php foreach ($module_list as $key => $value) { ?>
+										<option value="<?= $value->module_id; ?>" data-id="<?= $value->module_type; ?>"><?= $value->module_name; ?></option>
+									<?php } ?>
+								</select>
 							</div>
 						</div>
 					</div>
-					<?php */ ?>
+                    <div class="row">
+                        <div class="ml-3 mb-3">
+                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/<?= $bulk_user_insert_sample; ?>'" download="" class="btn btn-secondary downloadBtn"><img src="<?=site_url();?>assets/image_used/import.svg">Download sample file</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="Submit" class="btn btn-success"> Submit </button>
+                                <button type="button" onclick="window.location.href='<?= site_url(); ?>admin/digital-twin-new/users'" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 
-						<!-- <div class="m-portlet__body">
-						<div class="row col-md-12" style="margin-top: 20px;">
-                            <div class="col-md-6">
-							   <div class="form-group m-form__group row">
-        	                      <label class="form-label" style="text-align: left; width: calc(90vw);">
-								  File <span id="alert">*</span>
-							      </label>
-                                  <input class="form-control m-input" type="file" value="" name="user_csv" placeholder="Upload User CSV file" required="">
-                               </div>
-							</div>
-						</div>
-					</div>
-					<div class="m-portlet__foot m-portlet__foot--fit">
-						<div class="m-form__actions">
-							<div class="row">
-								<div class="col-2"></div>
-								<div class="col-10">
-									<button type="Submit" class="btn btn-success">
-										Submit
-									</button>
-									<a href="<?= site_url(); ?>sample_csv/user_add_csv_techfiles.csv" class="btn btn-secondary" download>
-                                    Sample CSV
-                                </a>
-
-								</div>
-							</div>
-						</div>
-					</div> -->
-					</div>
-				</form>
-			</div>
-		</div>
-	</div>
+	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">Bulk User Mapping / Update</h3>
+                </div>
+            </div>
+        </div>
+        <div class="m-portlet__body">
+            <form class="m-form m-form--fit m-form--label-align-right" id="userMappingUpdate" method="post" action="<?= site_url(); ?>admin/user/mapping/csv" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group mb-0">
+                                <p class="mb-0">
+                                    Update existing users by <strong>email</strong> or <strong>employee ID</strong>.
+                                    Site, plant, area, line, modules, and resources are merged with existing mappings.
+                                    Get Site / Plant / Area / Line IDs from
+                                    <a href="<?= site_url(); ?>admin/infra/view/new" target="_blank">Setup Infra</a>.
+                                    Use <strong>##</strong>-separated IDs for multiple site, plant, area, line, module, or resource values (primary <strong>site_id</strong> on the user is the first site in the list).
+                                    Date of joining: <strong>dd/mm/yyyy</strong> or <strong>dd-mm-yyyy</strong>.
+                                    Role type: same values as Edit (e.g. On Role, Contractual).
+                                    Resources (<strong>mapped_resources</strong>): location IDs from Map → Resources.
+                                    <?php if (!empty($show_employee_salary_sample)) { ?>
+                                        Employee salary: use the <strong>employee_salary</strong> column in the sample file (Company Admin / IT Admin only, when Employee Salary is enabled for your company).
+                                    <?php } ?>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Upload File</label>
+                                <input type="file" name="user_mapping_csv" class="form-control" required="" value="" accept=".csv" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="ml-3 mb-3">
+                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/<?= $bulk_user_mapping_sample; ?>'" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download sample file</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success">Submit</button>
+                                <button type="button" onclick="window.location.href='<?= site_url(); ?>admin/digital-twin-new/users'" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 
@@ -296,6 +169,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 <?php } ?>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php //this->load->view("layout/kendoui/KendoDatatableJsCss");
 ?>
 <?php //$this->load->view("layout/kendoui/KendoDatatableIntialize");

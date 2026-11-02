@@ -18,95 +18,161 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 	#sample_1 tbody td {
 	    max-width: 400px;
 	    white-space: nowrap;
+		border: 1px solid grey;
 	}
 	#sample_new_1 > thead{
-        background: rgb(17,28,49) !important;
+        /* background: rgb(30,62,158) !important;rgb(255 255 255) */
+        background: rgb(255 255 255) !important;
         color: white;
         vertical-align: middle;
         border: 0;
+		border: 1px solid grey;
     }
+	.hidden {
+        visibility: hidden;
+    }
+	.tbl-padding {
+		padding-right: 15px;
+    	padding-left: 15px;
+	}
+	.txt-box {
+		width: 100%;
+	}
+	.position-relative {
+    	position: relative;
+	}
+	.time-input-icon {
+		position: absolute;
+		right: 12px;
+		top: 50%;
+		transform: translateY(-50%);
+		pointer-events: none;
+	}
+	.add-new-btn {
+        background-color: #f5f5f5;
+        width: 110px;
+        height: 37px;
+        border-radius: 6px;
+        padding: 10px;
+        cursor: pointer;
+        float: left;
+        margin-top: 3px;
+		margin-left: 30px;
+    }
+	.m-top {
+		margin-top: 20px !important;
+	}
+	#userInsert1 .m-portlet__foot {
+		border-top: 1px solid #E1E2E9 !important;
+		padding: 24px !important;
+	}
+	#sample_new_1 {
+		border-bottom: 1px solid #E1E2E9 !important;
+		border-top: 1px solid #E1E2E9 !important;
+	}
+	.addNewRow { margin-top: 16px; margin-bottom: 13px;}
 </style>
 <div class="m-content">
-	<div class="row">
-		<div class="col-md-12">
-			<div class="m-portlet m-portlet--tab">
-				<div class="m-portlet__head">
-					<div class="m-portlet__head-caption">
-						<div class="m-portlet__head-title" style="width:100%;">
-							<span class="m-portlet__head-icon m--hide">
-								<i class="la la-gear"></i>
-							</span>
-							<h3 class="m-portlet__head-text">
-								Holidays Add
-							</h3>
-							<a href="<?=site_url("admin/digital-twin-new/shift");?>" class="btn btn-blueButton mt-3" style="float: right;" >Back</a>
+	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
+	<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/store_holidays');?>" id="userInsert1"> 
+		<div class="m-portlet m-portlet--mobile bg-white rounded-12 m-top">
+			<div class="m-portlet__head">
+				<div class="m-portlet__head-caption">
+					<div class="m-portlet__head-title" style="width:100%;">
+						<span class="m-portlet__head-icon m--hide">
+							<i class="la la-gear"></i>
+						</span>
+						<h3 class="m-portlet__head-text">
+							Holidays Add
+						</h3>
+						<!-- <a href="<?=site_url("admin/digital-twin-new/shift");?>" class="btn btn-white hidden mt-3" style="float: right; width:75px !important;" >Back</a> -->
+					</div>
+				</div>
+			</div>
+			<div class="m-portlet__body">
+				<?php $this->load->view("layout/flash_messages"); ?>
+				<!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/store_holidays');?>" id="userInsert1">  -->
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+					<input type="hidden" name="company_id" value="<?=$company_id?>">
+					<div class="tbl-padding">
+						<table id="sample_new_1" class="table table-bordered display resourceTbl dataTable hidden" style="width:100%;">
+							<thead>
+								<tr>
+									<!-- <th>Year</th> -->
+									<th>Date</th>
+									<th>Remark</th>
+									<th>Action</th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php if(!empty($holiday_list)) {
+									foreach ($holiday_list as $key => $row) { ?>
+									<tr>
+									<!--   <td>
+											
+											<input type="text" class="form-control m-input" value="<?=!empty($row->holiday_year) ? $row->holiday_year : '';?>" name="holiday_year[]" placeholder="year" >
+										</td> -->
+										<td>
+											<input type="hidden" name="id[]" value="<?=$row->id;?>" >
+											<div class="position-relative"><input type="text" name="holiday_date[]" class="form-control m-input datepicker txt-box " value="<?=!empty($row->holiday_date) ? date('m/d/Y',strtotime($row->holiday_date)) : '';?>" onkeydown="event.preventDefault()" required  ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" width="20px"></div>
+										</td>
+										<td>
+											<input type="text" name="holiday_remark[]" class="form-control m-input"  value="<?=!empty($row->holiday_remark) ? $row->holiday_remark : '';?>" placeholder="remark">
+										</td>
+										<td>
+										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i> -->
+										<i style="float: left;cursor: pointer;" class="ml-3 removebooleantag" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
+										</td>
+									</tr>
+									<?php } }else{ ?>
+									<tr>
+									<!--   <td>
+											<input type="text" class="form-control m-input" name="holiday_year[]" placeholder="year" >
+										</td> -->
+										<td>
+											<div class="position-relative"><input type="text" name="holiday_date[]" onkeydown="event.preventDefault()" required class="form-control m-input datepicker txt-box "><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" width="20px"></div>
+										</td>
+										<td>
+											<input type="text" name="holiday_remark[]" class="form-control m-input" value="" placeholder="remark">
+										</td>
+										<td>
+										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"></i> -->
+										<i style="float: left;cursor: pointer;" class="ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
+										</td>
+									</tr>
+								<?php }?>
+							</tbody>
+						</table>
+						<div class="row">
+							<div class="col-md-12">
+									<button type="button" class="btn btn-add addcloneTableRow addNewRow hidden" id="btnAddUser" data-rel="checkboxOptionTable" fdprocessedid="3y4wwt"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add New</button>
+									<!-- <button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button> -->
+							</div>
+						</div>
+					</div>
+					
+				<!-- </form> -->
+			</div>
+			<div class="m-portlet__foot m-portlet__foot--fit">
+				<div class="m-form__actions">
+					<div class="row">
+						<div class="col-12">
+							<!-- <strong style="text-decoration: underline;cursor: pointer;margin-right: 20px;" class="addcloneTableRow hidden" data-rel="checkboxOptionTable" >Add New Value</strong> -->
+							<!-- <a class="addcloneTableRow btn add-new-btn hidden" data-rel="checkboxOptionTable" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add New</a> -->
+							<!-- <button type="button" class="btn btn-add addcloneTableRow addNewRow hidden" id="btnAddUser" data-rel="checkboxOptionTable" fdprocessedid="3y4wwt"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add New</button> -->
+							<button type="Submit" class="btn btn-success hidden">
+								Submit
+							</button>
+							<a href="<?=site_url("admin/digital-twin-new/shift");?>" class="btn btn-secondary hidden" style="margin-right: 20px;">Cancel</a>
+							<!-- <input class="btn btn-primary m-btn hidden" style="margin-right: 30px;" type="submit" name="submit" value="Submit"> -->
 						</div>
 					</div>
 				</div>
-				<div class="m-portlet__body">
-					<?php $this->load->view("layout/flash_messages"); ?>
-					<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/store_holidays');?>" id="userInsert1"> 
-						<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-						<input type="hidden" name="company_id" value="<?=$company_id?>">
-						<div class="row col-md-12">
-							<div class="table-responsive">
-				                <table id="sample_new_1" class="table-bordered display nowrap" style="width:100%;">
-				                    <thead>
-				                        <tr>
-				                            <!-- <th>Year</th> -->
-				                            <th>Date</th>
-				                            <th>Remark</th>
-				                            <th>Action</th>
-				                        </tr>
-				                    </thead>
-				                    <tbody>
-				                    	<?php if(!empty($holiday_list)) {
-				                    		foreach ($holiday_list as $key => $row) { ?>
-				                    		<tr>
-					                          <!--   <td>
-					                            	
-					                                <input type="text" class="form-control m-input" value="<?=!empty($row->holiday_year) ? $row->holiday_year : '';?>" name="holiday_year[]" placeholder="year" >
-					                            </td> -->
-					                            <td>
-					                            	<input type="hidden" name="id[]" value="<?=$row->id;?>" >
-					                                <input type="text" name="holiday_date[]" class="form-control m-input datepicker" value="<?=!empty($row->holiday_date) ? date('m/d/Y',strtotime($row->holiday_date)) : '';?>" onkeydown="event.preventDefault()" required  >
-					                            </td>
-					                            <td>
-					                                <input type="text" name="holiday_remark[]" class="form-control m-input"  value="<?=!empty($row->holiday_remark) ? $row->holiday_remark : '';?>" placeholder="remark">
-					                            </td>
-					                            <td>
-					                               <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i>
-					                            </td>
-					                        </tr>
-				                    		<?php } }else{ ?>
-					                        <tr>
-					                          <!--   <td>
-					                                <input type="text" class="form-control m-input" name="holiday_year[]" placeholder="year" >
-					                            </td> -->
-					                            <td>
-					                                <input type="text" name="holiday_date[]" onkeydown="event.preventDefault()" required class="form-control m-input datepicker" >
-					                            </td>
-					                            <td>
-					                                <input type="text" name="holiday_remark[]" class="form-control m-input" value="" placeholder="remark">
-					                            </td>
-					                            <td>
-					                               <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"></i>
-					                            </td>
-					                        </tr>
-				                        <?php }?>
-				                    </tbody>
-				                </table>
-				            </div>
-			                <div class="group-btn" style="text-align: right;margin-top: 15px;width: 100%;">
-			                    <strong style="text-decoration: underline;cursor: pointer;" class="addcloneTableRow" data-rel="checkboxOptionTable" >Add New Value</strong>
-			                    <input class="btn btn-success m-btn" type="submit" name="submit" value="Submit">
-			                </div>
-			            </div>
-					</form>
-			    </div>
+
 			</div>
 		</div>
-	</div>
+	</form>
+
 	<!-- <div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
 			<div class="form-group">
@@ -164,6 +230,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <script type="text/javascript">
 	$( ".datepicker" ).datepicker();
 	$('#sample_new_1').dataTable({
@@ -176,7 +243,8 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 <script type="text/javascript">
 	$(".addcloneTableRow").click(function(){
 		/*<td><input type="year" class="form-control m-input" name="holiday_year[]" placeholder="year" ></td>*/
-        var row_html = '<tr><td><input type="text" name="holiday_date[]" class="form-control datepicker m-input" onkeydown="event.preventDefault()" required ></td><td><input type="text" name="holiday_remark[]" class="form-control m-input" value="" placeholder="remark"></td><td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+        // var row_html = '<tr><td><input type="text" name="holiday_date[]" class="form-control datepicker m-input" onkeydown="event.preventDefault()" required ></td><td><input type="text" name="holiday_remark[]" class="form-control m-input" value="" placeholder="remark"></td><td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+        var row_html = '<tr><td><div class="position-relative"><input type="text" name="holiday_date[]" class="form-control datepicker m-input txt-box" onkeydown="event.preventDefault()" placeholder="Select Date" required ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" width="20px"></div></td><td><input type="text" name="holiday_remark[]" class="form-control m-input" value="" placeholder="remark"></td><td><i style="float: left;cursor: pointer;" class="ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i></td></tr>';
         $("#sample_new_1").append(row_html);
         $( ".datepicker" ).datepicker();
         
@@ -184,13 +252,15 @@ $dylabels = $this->Sitefunction->getDynamicLables();
     $("#sample_new_1").on('click','.removebooleantag',function(){
         var id = $(this).attr("data-id");
         if(typeof id !='undefined' && id != ''){
-            var confirm_action = confirm("Are you sure to delete!");
-            if (confirm_action == true) {
-                $(this).parent().parent().remove();
+            var dtConfirmTarget = $(this);
+//@Nilesh@16102026##-Delete confirm uses the shared Digital Twin popup
+showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+    if (result.isConfirmed) {
+                dtConfirmTarget.parent().parent().remove();
                 delete_holidays(id);
-            }else{
-                return false;
-            }
+            
+    }
+});
         }else{
             $(this).parent().parent().remove();
         }
@@ -205,4 +275,9 @@ $dylabels = $this->Sitefunction->getDynamicLables();
             }
         });
     }
+	$(document).ready(function(){
+		$('.hidden').css('visibility', 'visible');
+	});
 </script>
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

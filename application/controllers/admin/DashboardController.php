@@ -40,6 +40,8 @@ class DashboardController extends CI_Controller
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         // echo $this->Authorization;exit();
+        // For Theme Selection
+        $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
     }
     // Nilesh 06/04/2023
     public function dashboardOption()
@@ -501,9 +503,21 @@ class DashboardController extends CI_Controller
         $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
 
         if ($isFilterCall) {
-            $this->load->view("dashboard/dashboard_moduleselection_filter", $data);
+            if($this->selected_theme == 2) {
+                $data['design_option'] = true;
+                $this->load->view("dashboard/new/dashboard_moduleselection_filter", $data);
+            } else {
+                $data['design_option'] = false;
+                $this->load->view("dashboard/dashboard_moduleselection_filter", $data);
+            }
         } else {
-            $this->load->view("dashboard/dashboard_moduleselection", $data);
+            if($this->selected_theme == 2) {
+                $data['design_option'] = true;
+                $this->load->view("dashboard/new/dashboard_moduleselection", $data);
+            } else {
+                $data['design_option'] = false;
+                $this->load->view("dashboard/dashboard_moduleselection", $data);
+            }
         }
     }
 
@@ -589,7 +603,7 @@ class DashboardController extends CI_Controller
         return $modulegroups_data;
     }
 
-    public function dashboardModuleAdd()
+    public function dashboardModuleAdd_old()
     {
         // error_reporting(-1);
         // ini_set('display_errors', 1);
@@ -625,146 +639,445 @@ class DashboardController extends CI_Controller
             die();
         }
 
-        $insertData['created_at'] = CURRENT_DATETIME;
-        
-        // @maulik@01012025 ## copy uploaded image to new directory
-        $uploaded_module_image = $insertData['module_image'];
-        $oldImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id .  '/module_logos/';
-        $newImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+        try{
 
-        // Construct the full paths for the source and destination
-        $oldImagePath = $oldImageDir . $uploaded_module_image;
-        $newImagePath = $newImageDir . $uploaded_module_image;
-
-        // Check if the source file exists before copying
-        if (file_exists($oldImagePath)) 
-        {
-            if($uploaded_module_image)
+            $this->db->trans_start(); //@kiran@04082025
+    
+            $insertData['created_at'] = CURRENT_DATETIME;
+            
+            // @maulik@01012025 ## copy uploaded image to new directory
+            $uploaded_module_image = $insertData['module_image'];
+            $oldImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id .  '/module_logos/';
+            $newImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+    
+            // Construct the full paths for the source and destination
+            $oldImagePath = $oldImageDir . $uploaded_module_image;
+            $newImagePath = $newImageDir . $uploaded_module_image;
+    
+            //@kiran@15072025 - 391176 - Improvement - Default module image to be shown in select image while module creation
+            // $default_images = array(
+            //     "assets/image_used/module_icons/static_icon_checklist.png",
+            //     "assets/image_used/module_icons/static_icon_file.png"
+            // );
+            //@kiran@08122025 - Import new icons in static icons directory
+            $static_icons = $this->ModuleModel->getModuleStaticIcons();
+            if (in_array($uploaded_module_image, $static_icons)) {
+                $oldImagePath = FCPATH . $uploaded_module_image;
+            }
+            //end
+    
+            // Check if the source file exists before copying
+            if (file_exists($oldImagePath)) 
             {
-                // Ensure the destination directory exists, or create it
-                if (!is_dir($newImageDir)) {
-                    if (!mkdir($newImageDir, 0777, true)) {
-                        error_log("Failed to create directory: $newImageDir");
-                        die("Error: Unable to create destination directory.");
+                if($uploaded_module_image)
+                {
+                    // Ensure the destination directory exists, or create it
+                    if (!is_dir($newImageDir)) {
+                        if (!mkdir($newImageDir, 0777, true)) {
+                            error_log("Failed to create directory: $newImageDir");
+                            die("Error: Unable to create destination directory.");
+                        }
+                        $this->createIndexHtml($newImageDir);
                     }
-                    $this->createIndexHtml($newImageDir);
+                    copy($oldImagePath, $newImagePath);
                 }
-                copy($oldImagePath, $newImagePath);
             }
-        }
-        // end @maulik@01012025
-
-        //@gunjan@11062024-Module image uploading code
-        // if (isset($_FILES['module_image']) && $_FILES['module_image'] != '' && $_FILES['module_image']['name'] != '') {
-        //     $date = date('Y-m-d', strtotime(CURRENT_DATETIME));
-        //     $year = date('Y', strtotime($date));
-        //     $month = date('m', strtotime($date));
-        //     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
-        //     $argFile = (object)array("fileName" => 'module_image', "upload_path" => $upload_path, "is_date" => 0); //is_date=>1
-        //     $audit_temp_image = $this->ImageUpload->imageUploadNew($argFile);
-        //     if ($audit_temp_image) {
-        //         $insertData['module_image'] = $audit_temp_image;
-        //     }
-        // }
-        //@end
-
-        $data_insert_id = $this->CommonConnectionModel->insertData("modules", $insertData);
-        // @maulik@21012025 ## map module_id in admin purpose when it admin creates  
-        if ($this->user_role == 7) {
-            // Fetch the existing user_admin_modules value
-            $userAdminModules = $this->Sitefunction->fetchData(
-                "users",
-                array('user_id' => $this->user_id),
-                "user_admin_modules"
-            )[0] ?? null; // Fetch the first result or default to null
-
-            // Check and append the new module ID
-            if (!empty($userAdminModules->user_admin_modules)) {
-                // Convert to array and ensure no duplicates
-                $modulesArray = explode(',', $userAdminModules->user_admin_modules);
-
-                if (!in_array($data_insert_id, $modulesArray)) {
-                    $modulesArray[] = $data_insert_id;
+            // end @maulik@01012025
+    
+            //@gunjan@11062024-Module image uploading code
+            // if (isset($_FILES['module_image']) && $_FILES['module_image'] != '' && $_FILES['module_image']['name'] != '') {
+            //     $date = date('Y-m-d', strtotime(CURRENT_DATETIME));
+            //     $year = date('Y', strtotime($date));
+            //     $month = date('m', strtotime($date));
+            //     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+            //     $argFile = (object)array("fileName" => 'module_image', "upload_path" => $upload_path, "is_date" => 0); //is_date=>1
+            //     $audit_temp_image = $this->ImageUpload->imageUploadNew($argFile);
+            //     if ($audit_temp_image) {
+            //         $insertData['module_image'] = $audit_temp_image;
+            //     }
+            // }
+            //@end
+    
+            $data_insert_id = $this->CommonConnectionModel->insertData("modules", $insertData);
+    
+            //@kiran@04082025
+            if(!$data_insert_id) {
+                $error = $this->db->error();
+                $this->db->trans_rollback();
+                $this->session->set_flashdata('error', "Something went wrong while creating module. Please try again later.");
+                redirect($url);
+            }
+            //end@kiran
+    
+            // @maulik@21012025 ## map module_id in admin purpose when it admin creates  
+            /*
+            //code commented by //@kiran@04082025 - Improvement - IT admin creating new Modules are adding in Admin Purpose this needs to be deprecated
+            if ($this->user_role == 7) {
+                // Fetch the existing user_admin_modules value
+                $userAdminModules = $this->Sitefunction->fetchData(
+                    "users",
+                    array('user_id' => $this->user_id),
+                    "user_admin_modules"
+                )[0] ?? null; // Fetch the first result or default to null
+    
+                // Check and append the new module ID
+                if (!empty($userAdminModules->user_admin_modules)) {
+                    // Convert to array and ensure no duplicates
+                    $modulesArray = explode(',', $userAdminModules->user_admin_modules);
+    
+                    if (!in_array($data_insert_id, $modulesArray)) {
+                        $modulesArray[] = $data_insert_id;
+                    }
+                    $updatedModules = implode(',', $modulesArray);
+                } else {
+                    // If empty, set the new module ID as the only value
+                    $updatedModules = (string)$data_insert_id;
                 }
-                $updatedModules = implode(',', $modulesArray);
-            } else {
-                // If empty, set the new module ID as the only value
-                $updatedModules = (string)$data_insert_id;
-            }
-
-            // Update the database
-            $this->Sitefunction->updateData(
-                "users",
-                "user_id",
-                $this->user_id,
-                array("user_admin_modules" => $updatedModules)
-            );
-        }
-        // end@maulik
-        //@maulik@mixpanel-11/11/2024
-        $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $data_insert_id), "module_name")[0] ?? "";
-
-        $this->MixPanelModal->trackActivity(
-            $this->user_id,
-            'Admin - Module Created',
-            array(
-                // "Module ID" => $this->module_id,
-                "Company ID" =>  $this->company_id,
-                'Module Id' => $data_insert_id,
-                'Module Name' => $moduleData->module_name
-            )
-        );
-
-        if (!empty($data_insert_id) && $data_insert_id > 0 && $insertData['module_type'] == 'audit') {
-            $iot_url = site_url('admin/iot/dashboard/view') . '?module_id=' . $data_insert_id;
-            $dataArray = array(
-                "module_id" => $data_insert_id,
-                "title" => "iOT",
-                "url" => $iot_url,
-                "height" => 1200,
-                "url_status" => "0",
-                "created_at" => CURRENT_DATETIME
-            );
-            $this->Sitefunction->insertData("modules_url", $dataArray);
-        }
-        // @Maulik@11-04-2024 inserting create date and expiry date to module_subscription table when module is created
-        else if (!empty($data_insert_id) && $data_insert_id > 0) {
-            $current_date = date('Y-m-d'); // Get the current date
-            $expiry_date = date('Y-m-d', strtotime($current_date . ' +1 year'));
-            // @Maulik@11-04-2024 updating expiry_date in modules table when new module is created
-            if ($data_insert_id) {
-                $update_module_data = array(
-                    "expiry_date" => date('Y-m-d', strtotime($expiry_date)),
-                    "updated_at" => CURRENT_DATETIME
-                );
-                $this->Sitefunction->updateData("modules", "module_id", $data_insert_id, $update_module_data);
-                //@maulik@mixpanel-11/11/2024
-
-                $this->MixPanelModal->trackActivity(
+    
+                // Update the database
+                $this->Sitefunction->updateData(
+                    "users",
+                    "user_id",
                     $this->user_id,
-                    'Admin - Module Updated',
-                    array(
-                        // "Module ID" => $this->module_id,
-                        "Company ID" =>  $this->company_id,
-                        'Module Id' => $data_insert_id,
-                        'Module Name' => $moduleData->module_name
-                    )
+                    array("user_admin_modules" => $updatedModules)
                 );
             }
-            $module_subs_Array = array(
-                "module_id" => $data_insert_id,
-                "subscription_date" => $current_date,
-                "expiry_date" => $expiry_date,
-                "created_at" => CURRENT_DATETIME,
-                "updated_at" => CURRENT_DATETIME
-
+            // end@maulik
+            */
+    
+            //@kiran@04082025 - Improvement - IT admin creating new Modules are adding in Admin Purpose this needs to be deprecated
+            if($this->user_role == 7) {
+                // Fetch the existing user_admin_modules value
+                $userModuleData = $this->Sitefunction->fetchData(
+                    "users",
+                    array('user_id' => $this->user_id),
+                    "user_modules"
+                )[0] ?? null;
+                if(!empty($userModuleData->user_modules)) {
+                    $existingModules = explode(',', $userModuleData->user_modules);
+                    if (!in_array($data_insert_id, $existingModules)) {
+                        $existingModules[] = $data_insert_id;
+                    }
+                    $this->Sitefunction->updateData(
+                        "users",
+                        "user_id",
+                        $this->user_id,
+                        array("user_modules" => implode(',', array_filter($existingModules)))
+                    );
+                }
+            }
+            //end@kiran@04082025
+    
+            //@maulik@mixpanel-11/11/2024
+            $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $data_insert_id), "module_name")[0] ?? "";
+    
+            $this->MixPanelModal->trackActivity(
+                $this->user_id,
+                'Admin - Module Created',
+                array(
+                    // "Module ID" => $this->module_id,
+                    "Company ID" =>  $this->company_id,
+                    'Module Id' => $data_insert_id,
+                    'Module Name' => $moduleData->module_name
+                )
             );
-            $this->Sitefunction->insertData("module_subscriptions", $module_subs_Array);
-        }
-        $this->session->set_flashdata('success', 'Inserted Successfully.');
-        redirect($url);
-    }
+    
+            if (!empty($data_insert_id) && $data_insert_id > 0 && $insertData['module_type'] == 'audit') {
+                $iot_url = site_url('admin/iot/dashboard/view') . '?module_id=' . $data_insert_id;
+                $dataArray = array(
+                    "module_id" => $data_insert_id,
+                    "title" => "iOT",
+                    "url" => $iot_url,
+                    "height" => 1200,
+                    "url_status" => "0",
+                    "created_at" => CURRENT_DATETIME
+                );
+                $this->Sitefunction->insertData("modules_url", $dataArray);
+            }
+            // @Maulik@11-04-2024 inserting create date and expiry date to module_subscription table when module is created
+            else if (!empty($data_insert_id) && $data_insert_id > 0) {
+                $current_date = date('Y-m-d'); // Get the current date
+                $expiry_date = date('Y-m-d', strtotime($current_date . ' +1 year'));
+                // @Maulik@11-04-2024 updating expiry_date in modules table when new module is created
+                if ($data_insert_id) {
+                    $update_module_data = array(
+                        "expiry_date" => date('Y-m-d', strtotime($expiry_date)),
+                        "updated_at" => CURRENT_DATETIME
+                    );
+                    $this->Sitefunction->updateData("modules", "module_id", $data_insert_id, $update_module_data);
+                    //@maulik@mixpanel-11/11/2024
+    
+                    $this->MixPanelModal->trackActivity(
+                        $this->user_id,
+                        'Admin - Module Updated',
+                        array(
+                            // "Module ID" => $this->module_id,
+                            "Company ID" =>  $this->company_id,
+                            'Module Id' => $data_insert_id,
+                            'Module Name' => $moduleData->module_name
+                        )
+                    );
+                }
+                $module_subs_Array = array(
+                    "module_id" => $data_insert_id,
+                    "subscription_date" => $current_date,
+                    "expiry_date" => $expiry_date,
+                    "created_at" => CURRENT_DATETIME,
+                    "updated_at" => CURRENT_DATETIME
+    
+                );
+                $this->Sitefunction->insertData("module_subscriptions", $module_subs_Array);
+            }
+            
+            $this->db->trans_commit(); //@kiran@04082025
 
+            $this->session->set_flashdata('success', 'Inserted Successfully.');
+            redirect($url);
+
+        } catch (Exception $e) {
+            $error = $this->db->error();
+            $this->db->trans_rollback();
+            $this->session->set_flashdata('error', "Something went wrong while creating module. Please try again later.");
+            redirect($url);
+        }
+    }
+    
+    public function dashboardModuleAdd()
+    {
+        if (!$this->input->is_ajax_request()) {
+            show_error("No direct script access allowed");
+            return;
+        }
+
+        $response = ['status' => false, 'message' => 'Something went wrong'];
+
+        $module_name = trim($this->input->post("module_name"));
+        $module_image = trim($this->input->post("module_image"));
+        $module_type  = trim($this->input->post("module_type"));
+        $module_department = trim($this->input->post("module_department"));
+
+        /** ========== SERVER SIDE VALIDATION ========== **/
+        if ($module_name == "") {
+            echo json_encode(['status' => false, 'message' => 'Module Name is required']); exit;
+        }
+        if ($module_type == "") {
+            echo json_encode(['status' => false, 'message' => 'Please select Module Type']); exit;
+        }
+        if ($module_department == "") {
+            $module_department = 0;
+            //echo json_encode(['status' => false, 'message' => 'Please select Module Department']); exit;
+        }
+        if ($module_image == "") {
+            echo json_encode(['status' => false, 'message' => 'Module Image is required']); exit;
+        }
+
+        /** ==== CHECK NAME ALREADY EXISTS ==== **/
+        // @Nilesh@13102026 - reject the same name regardless of letter case
+        if ($this->moduleNameAlreadyExists($module_name)) {
+            echo json_encode(['status' => false, 'message' => 'A module with this name already exists.']); exit;
+        }
+
+        try {
+
+            $this->db->trans_start();
+
+            $insertData = $this->input->post();
+            $insertData['module_name'] = $module_name;
+            $insertData['created_at'] = CURRENT_DATETIME;
+            
+            // @maulik@01012025 ## copy uploaded image to new directory
+            $uploaded_module_image = $insertData['module_image'];
+            $oldImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id .  '/module_logos/';
+            $newImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+    
+            // Construct the full paths for the source and destination
+            $oldImagePath = $oldImageDir . $uploaded_module_image;
+            $newImagePath = $newImageDir . $uploaded_module_image;
+    
+            //@kiran@15072025 - 391176 - Improvement - Default module image to be shown in select image while module creation
+            $default_images = array(
+                "assets/image_used/module_icons/static_icon_checklist.png",
+                "assets/image_used/module_icons/static_icon_file.png"
+            );
+            if (in_array($uploaded_module_image, $default_images)) {
+                $oldImagePath = FCPATH . $uploaded_module_image;
+            }
+            //end
+    
+            // Check if the source file exists before copying
+            if (file_exists($oldImagePath)) 
+            {
+                if($uploaded_module_image)
+                {
+                    // Ensure the destination directory exists, or create it
+                    if (!is_dir($newImageDir)) {
+                        if (!mkdir($newImageDir, 0777, true)) {
+                            error_log("Failed to create directory: $newImageDir");
+                            die("Error: Unable to create destination directory.");
+                        }
+                        $this->createIndexHtml($newImageDir);
+                    }
+                    copy($oldImagePath, $newImagePath);
+                }
+            }
+            // end @maulik@01012025
+            $data_insert_id = $this->CommonConnectionModel->insertData("modules", $insertData);
+
+            if (!$data_insert_id) {
+                $this->db->trans_rollback();
+                echo json_encode(['status' => false,'message' => 'Failed to insert, Try again']); exit;
+            }
+
+            // @Nilesh@24092026#license-key-generation module based license key generation
+            $licenseKey = $this->Sitefunction->getLicenseKey($data_insert_id);
+            if($licenseKey != ''){
+                $updateData['license_key'] = $licenseKey;
+                $this->CommonConnectionModel->updateData("modules", "module_id", $data_insert_id, $updateData);
+            }
+            // end @Nilesh@24092026#license-key-generation module based license key generation
+
+            if($this->user_role == 7) {
+                // Fetch the existing user_admin_modules value
+                $userModuleData = $this->Sitefunction->fetchData(
+                    "users",
+                    array('user_id' => $this->user_id),
+                    "user_modules"
+                )[0] ?? null;
+                if(!empty($userModuleData->user_modules)) {
+                    $existingModules = explode(',', $userModuleData->user_modules);
+                    if (!in_array($data_insert_id, $existingModules)) {
+                        $existingModules[] = $data_insert_id;
+                    }
+                    $this->Sitefunction->updateData(
+                        "users",
+                        "user_id",
+                        $this->user_id,
+                        array("user_modules" => implode(',', array_filter($existingModules)))
+                    );
+                }
+            }
+            //end@kiran@04082025
+    
+            //@maulik@mixpanel-11/11/2024
+            $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $data_insert_id), "module_name")[0] ?? "";
+    
+            $this->MixPanelModal->trackActivity(
+                $this->user_id,
+                'Admin - Module Created',
+                array(
+                    // "Module ID" => $this->module_id,
+                    "Company ID" =>  $this->company_id,
+                    'Module Id' => $data_insert_id,
+                    'Module Name' => $moduleData->module_name
+                )
+            );
+    
+            if (!empty($data_insert_id) && $data_insert_id > 0 && $insertData['module_type'] == 'audit') {
+                $iot_url = site_url('admin/iot/dashboard/view') . '?module_id=' . $data_insert_id;
+                $dataArray = array(
+                    "module_id" => $data_insert_id,
+                    "title" => "iOT",
+                    "url" => $iot_url,
+                    "height" => 1200,
+                    "url_status" => "0",
+                    "created_at" => CURRENT_DATETIME
+                );
+                $this->Sitefunction->insertData("modules_url", $dataArray);
+            }
+            // @Maulik@11-04-2024 inserting create date and expiry date to module_subscription table when module is created
+            else if (!empty($data_insert_id) && $data_insert_id > 0) {
+                $current_date = date('Y-m-d'); // Get the current date
+                $expiry_date = date('Y-m-d', strtotime($current_date . ' +1 year'));
+                // @Maulik@11-04-2024 updating expiry_date in modules table when new module is created
+                if ($data_insert_id) {
+                    $update_module_data = array(
+                        "expiry_date" => date('Y-m-d', strtotime($expiry_date)),
+                        "updated_at" => CURRENT_DATETIME
+                    );
+                    $this->Sitefunction->updateData("modules", "module_id", $data_insert_id, $update_module_data);
+                    //@maulik@mixpanel-11/11/2024
+    
+                    $this->MixPanelModal->trackActivity(
+                        $this->user_id,
+                        'Admin - Module Updated',
+                        array(
+                            // "Module ID" => $this->module_id,
+                            "Company ID" =>  $this->company_id,
+                            'Module Id' => $data_insert_id,
+                            'Module Name' => $moduleData->module_name
+                        )
+                    );
+                }
+                $module_subs_Array = array(
+                    "module_id" => $data_insert_id,
+                    "subscription_date" => $current_date,
+                    "expiry_date" => $expiry_date,
+                    "created_at" => CURRENT_DATETIME,
+                    "updated_at" => CURRENT_DATETIME
+    
+                );
+                $this->Sitefunction->insertData("module_subscriptions", $module_subs_Array);
+            }
+
+            // @Nilesh@30012026#defualt label disable inserted for process module only
+            if (!empty($data_insert_id) && $data_insert_id > 0 && $insertData['module_type'] == 'form_via_form') {
+
+                // Define the slugs you want to fetch
+                $slugs = [
+                    "tab_nc", 
+                    "tab_subform", 
+                    "tab_nc_approval", 
+                    "tab_audit_approval", 
+                    "tab_nc_audit_approval", 
+                    "tab_nc_assign",
+                    "show_nextsecondary_ttmcard",
+                    "audit_qr_list",
+                    "audit_qr_details",
+                    "proxy_date_list"
+                ];
+
+                $insert_label_default_array = [];
+
+                foreach ($slugs as $slug) {
+                    $label_data = $this->SitefunctionIot->get_data_by_id("new_dynamic_label", "label_slug", $slug, "id,label_name")[0] ?? null;
+
+                    $label_name = $slug != 'show_nextsecondary_ttmcard' ? $label_data->label_name : 'Next Form';
+
+                    if (!empty($label_data)) {
+                        $insert_label_default_array[] = [
+                            'dynamic_label_id'  => $label_data->id,
+                            'module_id'         => $data_insert_id,
+                            'company_id'        => $this->company_id,
+                            'web_name'          => $label_name,
+                            'app_name'          => $label_name,
+                            'is_column_display' => 0,
+                            'created_at'        => CURRENT_DATETIME,
+                            'updated_at'        => CURRENT_DATETIME
+                        ];
+                    }
+                }
+
+                // Perform a single batch insert if data exists
+                if (!empty($insert_label_default_array)) {
+                    // Use insertBatch if your framework supports it, otherwise loop the array here
+                    $this->db->insert_batch('new_dynamic_label_modulwise', $insert_label_default_array);
+                }
+
+            }
+            // end
+
+            $this->db->trans_commit();
+
+            echo json_encode([
+                'status' => true,
+                'message' => 'Module Created Successfully'
+            ]);
+            exit;
+
+        } catch (Exception $e) {
+            echo json_encode(['status' => false, 'message' => 'Something went wrong!']); exit;
+        }
+    }
 
 
     /* New code*/
@@ -6274,18 +6587,35 @@ class DashboardController extends CI_Controller
     //@mitesh@15112024#notificationCountViaAjax
     public function getNotificationCount()
     {
-        $count_url  = site_url() . "api/v3/formviaform/task-count?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&count_type=task_count";
-        $count_data = $this->Sitefunction->callAPI("GET", $count_url, "", $this->Authorization);
-
         $count = 0;
-        if ($count_data) {
-            if ($count_data->pending_task > 99) {
-                $count =  "99+";
-            } else {
-                $count = $count_data->pending_task;
+        if (!empty($this->module_id)) {
+            $this->load->model('v3/Form_task_model');
+            $pending_task = $this->Form_task_model->resolveSidebarPendingTaskCount($this->user_id, $this->module_id);
+            if ($pending_task > 99) {
+                $count = "99+";
+            } elseif ($pending_task > 0) {
+                $count = $pending_task;
             }
         }
         echo $count;
+    }
+
+    // @Nilesh@13102026 - case-insensitive module name check for add module
+    private function moduleNameAlreadyExists($moduleName)
+    {
+        $normalizedName = strtolower(trim(preg_replace('/\s+/', ' ', (string) $moduleName)));
+        if ($normalizedName === '') {
+            return false;
+        }
+        $this->db->from('modules');
+        $this->db->where('company_id', $this->company_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where(
+            "LOWER(TRIM(REGEXP_REPLACE(module_name, '[[:space:]]+', ' '))) = " . $this->db->escape($normalizedName),
+            null,
+            false
+        );
+        return $this->db->get()->row() ? true : false;
     }
 
     function createIndexHtml($path)
@@ -6300,5 +6630,416 @@ class DashboardController extends CI_Controller
                 write_file($indexPath, $indexContent);
             }
         }
+    }
+
+    //@mitesh@19062025#MixPanelForImageClick
+    public function triggerMixPanelForImagePreview()
+    {
+        $eventFrom = $this->input->post('eventFrom');
+        $this->MixPanelModal->trackActivity(
+            $this->user_id,
+            'Image Preview',
+            array(
+                "Module ID" => $this->module_id,
+                "Company ID" =>  $this->company_id,
+                "Screen" =>  $eventFrom
+            )
+        );
+
+        echo 'Image Preview From '.$eventFrom;
+    }
+
+    //@bhavesh@08072025 - New Module Listing Design for Dashboard Module
+    public function dashboardModuleNewDesign_bhavesh() //@mitesh@01082024 - New function for dashboard module listing for all user - This is called on load time 
+    { 
+        $clear = $this->input->get("clear");
+        $search_data = trim(urlencode($this->input->post('search_data')));
+        $isFilterCall = $this->input->post('filter');
+
+        $clear = 1; //@kiran@24042025 - Remove Module session in module listing screen
+
+        if ($clear) {
+            $module_session = $this->session->userdata("is_user_logged_in");
+            $module_session['selected_module'] = "";
+             // Check if 'module_id' exists //@mitesh@26112024 #brokenaccesscontrol
+             if (isset($module_session['module_id'])) {
+                unset($module_session['module_id']); // Remove the 'module_id' key
+            }
+            $this->User->setSessionModuleId($this->user_id, null);
+            $this->session->set_userdata('is_user_logged_in', $module_session);
+        }
+        else
+        {
+            //$this->UrlAccessModel->canAcessDashboard();//@mitesh@26112024#brokenaccesscontrol
+        }
+
+        // Check if module list is already came in post request or not @mitesh@23092024 #localsearch
+        $module_list = json_decode($this->input->post('module_list_api_result'));
+
+        if (!$module_list || $clear) { // Call API only if data is not in session or if clear is set @mitesh@23092024 #localsearch
+            $url  = site_url() . "api/v1/module/list?user_id=" . $this->user_id . "&search_data=" . $search_data;
+            $module_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+            $data['module_list_api_result'] = $module_list;
+            //echo "<pre>";print_r($module_list);die;
+        } else if ($isFilterCall && $search_data != '') { //When search ajax call execute @mitesh@23092024 #localsearch
+            // Use array_filter to filter the array
+            $filteredModules = array_filter(is_array($module_list)?$module_list:[], function ($module) use ($search_data) {
+                return stripos($module->module_name, $search_data) !== false; // Case-insensitive match
+            });
+
+            $module_list = array_values($filteredModules);
+        }
+        
+        // Sort the array by module_category_id in descending order
+        usort($module_list, function ($a, $b) {
+            return strcmp($b->module_category_id, $a->module_category_id);
+        });
+
+        // Group the sorted array by module_category_id
+        $grouped = [];
+
+        // List of module came from query
+        $moduleTypes = [];
+        
+        foreach ($module_list as $item) {
+            $grouped[$item->module_category_id][] = $item;
+            if (isset($item->module_type) && !in_array($item->module_type, $moduleTypes)) {
+                $moduleTypes[] = $item->module_type;
+            }
+        }
+
+        $this->load->model("ModuleModel");
+        $data['moduletype_list'] = $this->ModuleModel->getmoduleStatic();
+        if ($this->user_role == 2 && !$search_data) //Bind module which are not came through API response / not have any module added in it
+        {
+            //get module_name and display_module_name in comma seperated list
+            $staticModules = $this->ModuleModel->getModuleListCommaSeperated();
+
+            //extract module name
+            $allModules = explode(",", $staticModules->modules);
+
+            //extract display module name
+            $allModulesName = explode(",", $staticModules->display_module_name);
+
+            //Combine both of above array in key values 
+            $combinedArray = array_combine($allModules, $allModulesName);
+
+            //find the key which is in queried module but not in static module
+            $difference1 = array_diff($moduleTypes, $allModules);
+
+            //find the key which is in static module but not in queried module 
+            $difference2 = array_diff($allModules, $moduleTypes);
+
+            // Combine differences
+            $difference = array_merge($difference1, $difference2);
+
+            //loop of differece to add them in grouped module list
+            $loopIndex = 0;
+            foreach ($difference as $diff) {
+                if ($diff) {
+                    $grouped[$diff . $loopIndex][] = (object) [
+                        'module_id' => -$loopIndex, //Unique module id in minus values so prevent duplication
+                        'module_type' => $diff,
+                        'module_category' => $combinedArray[$diff]
+                    ];
+                }
+                $loopIndex++;
+            }
+        }
+
+        $url  = site_url()."api/v3/dashboard/data/api?company_id=".$this->company_id;
+        $data['dashboard_data'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
+        // echo "<pre>";print_r($data['dashboard_data']);exit;
+
+        $data['module_list'] = $grouped;
+        $data['search_option'] = false;
+        $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
+        $data['moduleList'] = $module_list; // @bhavesh@11072025 - pass module list to view 
+
+        if ($isFilterCall) {
+            if($this->selected_theme == 2) {
+                $data['design_option'] = true;
+                $this->load->view("dashboard/new/dashboard_moduleselection_filter", $data);
+            } else {
+                $data['design_option'] = false;
+                $data['search_option'] = true;
+                $this->load->view("dashboard/dashboard_moduleselection_filter", $data);
+            }
+        } else {
+            if($this->selected_theme == 2) {
+                $data['design_option'] = true;
+                $this->load->view("dashboard/new/dashboard_moduleselection", $data);
+            } else {
+                $data['design_option'] = false;
+                $data['search_option'] = true;
+                $this->load->view("dashboard/dashboard_moduleselection", $data);
+            }
+        }
+    }
+
+    // @mitesh@01122025#DepartmentSorting
+    public function dashboardModuleNewDesign() //@mitesh@01082024 - New function for dashboard module listing for all user - This is called on load time 
+    {
+        // @Nilesh@22062026 - If user is super admin then redirect to company list
+        if($this->user_role &&  $this->user_role == 1){
+            // @Nilesh@13102026 - same company-list destination; show loader instead of a blank refresh page
+            $this->renderSuperAdminHomeLoader();
+            return;
+        }
+        //end@Nilesh@22062026
+
+        //@kiran@23022026 - IF logged in user have theme type 1(OLD) then change it to 2(NEW) for dashboard module listing screen
+        //@mitesh@19092026#ForceThemeType2 - include Hero; persist theme_type=2 on users
+        if ($this->selected_theme != 2) {
+            $this->Sitefunction->updateData("users", "user_id", $this->user_id, array("theme_type" => 2));
+            $sessionData = $this->session->userdata("is_user_logged_in");
+            if (is_array($sessionData)) {
+                $sessionData['selected_theme'] = 2;
+                $this->session->set_userdata('is_user_logged_in', $sessionData);
+            }
+            $this->selected_theme = 2;
+        }
+        //end@kiran@23022026
+        
+        if($this->selected_theme == 2)
+        {
+            #@mitesh@11122025#DashboardHighlights
+            $data['highlights'] = $this->Sitefunction->fetchData("dashboard_highlights", array("company_id"=> $this->company_id ,"deleted_at" => '0000-00-00 00:00:00',"status"=>1)) ?? "";
+            
+            $clear = $this->input->get("clear");
+            $search_data = trim(urlencode($this->input->post('search_data')));
+            $isFilterCall = $this->input->post('filter');
+
+            $clear = 1; //@kiran@24042025 - Remove Module session in module listing screen
+
+            if ($clear) {
+                $module_session = $this->session->userdata("is_user_logged_in");
+                $module_session['selected_module'] = "";
+                // Check if 'module_id' exists //@mitesh@26112024 #brokenaccesscontrol
+                if (isset($module_session['module_id'])) {
+                    unset($module_session['module_id']); // Remove the 'module_id' key
+                }
+                $this->User->setSessionModuleId($this->user_id, null);
+                $this->session->set_userdata('is_user_logged_in', $module_session);
+            }
+
+            $url  = site_url() . "api/v4/module-list?user_id=" . $this->user_id . "&module_id=" . $search_data;
+            $module_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+            $data['module_list_api_result'] = $module_list;
+
+            //@mitesh@01122025#DepartmentSorting
+            $data['all_data'] = $module_list; // @bhavesh@11072025 - pass module list to view
+            //@Nilesh@20082026 - Get dashboard insight status
+            $data['dashboard_insight_status'] = $this->SitefunctionIot->get_data_by_id("companies", "company_id", $this->company_id, "dashboard_insight_status")[0]->dashboard_insight_status ?? 0;
+
+            if($data['dashboard_insight_status'] == 1){
+                $url  = site_url()."api/v3/dashboard/data/api?company_id=".$this->company_id;
+                $data['dashboard_data'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
+            }
+            //end@Nilesh@20082026
+
+            $data['search_option'] = false;
+            $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
+            $data['moduletype_list'] = $this->CommonConnectionModel->getTableData("module_static");
+
+            //@kiran@08122025 - Import new icons in static icons directory
+            $data['static_icons'] = $this->ModuleModel->getModuleStaticIcons();
+           
+            //@mitesh@08122025#AddModule-ShowModuleDepartmentInPopup
+            $data['departments'] = $this->SitefunctionIot->get_data_by_id("tbl_department_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),'order_sequence','asc');
+            
+            if ($isFilterCall) {
+                $data['design_option'] = true;
+                $this->load->view("dashboard/2025/dashboard_moduleselection_filter", $data);
+            } else {
+                $data['design_option'] = true;
+                $this->load->view("dashboard/2025/dashboard_moduleselection", $data);
+            }
+        }
+        else
+        {
+            $clear = $this->input->get("clear");
+            $search_data = trim(urlencode($this->input->post('search_data')));
+            $isFilterCall = $this->input->post('filter');
+
+            
+
+            $clear = 1; //@kiran@24042025 - Remove Module session in module listing screen
+
+            if ($clear) {
+                $module_session = $this->session->userdata("is_user_logged_in");
+                $module_session['selected_module'] = "";
+                // Check if 'module_id' exists //@mitesh@26112024 #brokenaccesscontrol
+                if (isset($module_session['module_id'])) {
+                    unset($module_session['module_id']); // Remove the 'module_id' key
+                }
+                $this->User->setSessionModuleId($this->user_id, null);
+                $this->session->set_userdata('is_user_logged_in', $module_session);
+            }
+            else
+            {
+                //$this->UrlAccessModel->canAcessDashboard();//@mitesh@26112024#brokenaccesscontrol
+            }
+
+            // Check if module list is already came in post request or not @mitesh@23092024 #localsearch
+            $module_list = json_decode($this->input->post('module_list_api_result'));
+
+           
+
+            if (!$module_list || $clear) { // Call API only if data is not in session or if clear is set @mitesh@23092024 #localsearch
+                $url  = site_url() . "api/v1/module/list?user_id=" . $this->user_id . "&search_data=" . $search_data;
+                $module_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+                // echo $this->db->last_query();
+                //  echo "<pre>";print_r($module_list);die;
+                $data['module_list_api_result'] = $module_list;
+                //echo "<pre>";print_r($module_list);die;
+            } else if ($isFilterCall && $search_data != '') { //When search ajax call execute @mitesh@23092024 #localsearch
+                // Use array_filter to filter the array
+                $filteredModules = array_filter(is_array($module_list)?$module_list:[], function ($module) use ($search_data) {
+                    return stripos($module->module_name, $search_data) !== false; // Case-insensitive match
+                });
+
+                $module_list = array_values($filteredModules);
+            }
+   
+            // Sort the array by module_category_id in descending order
+            usort($module_list, function ($a, $b) {
+                return strcmp($b->module_category_id, $a->module_category_id);
+            });
+
+            // Group the sorted array by module_category_id
+            $grouped = [];
+
+            // List of module came from query
+            $moduleTypes = [];
+            
+            foreach ($module_list as $item) {
+                $grouped[$item->module_category_id][] = $item;
+                if (isset($item->module_type) && !in_array($item->module_type, $moduleTypes)) {
+                    $moduleTypes[] = $item->module_type;
+                }
+            }
+
+            $this->load->model("ModuleModel");
+            $data['moduletype_list'] = $this->ModuleModel->getmoduleStatic();
+            if ($this->user_role == 2 && !$search_data) //Bind module which are not came through API response / not have any module added in it
+            {
+                //get module_name and display_module_name in comma seperated list
+                $staticModules = $this->ModuleModel->getModuleListCommaSeperated();
+
+                //extract module name
+                $allModules = explode(",", $staticModules->modules);
+
+                //extract display module name
+                $allModulesName = explode(",", $staticModules->display_module_name);
+
+                //Combine both of above array in key values 
+                $combinedArray = array_combine($allModules, $allModulesName);
+
+                //find the key which is in queried module but not in static module
+                $difference1 = array_diff($moduleTypes, $allModules);
+
+                //find the key which is in static module but not in queried module 
+                $difference2 = array_diff($allModules, $moduleTypes);
+
+                // Combine differences
+                $difference = array_merge($difference1, $difference2);
+
+                //loop of differece to add them in grouped module list
+                $loopIndex = 0;
+                foreach ($difference as $diff) {
+                    if ($diff) {
+                        $grouped[$diff . $loopIndex][] = (object) [
+                            'module_id' => -$loopIndex, //Unique module id in minus values so prevent duplication
+                            'module_type' => $diff,
+                            'module_category' => $combinedArray[$diff]
+                        ];
+                    }
+                    $loopIndex++;
+                }
+            }
+
+            $url  = site_url()."api/v3/dashboard/data/api?company_id=".$this->company_id;
+            $data['dashboard_data'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
+
+            $data['module_list'] = $grouped;
+            $data['search_option'] = false;
+            $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
+            $data['moduleList'] = $module_list; // @bhavesh@11072025 - pass module list to view 
+            // 
+            if ($isFilterCall) {
+                $data['design_option'] = false;
+                $data['search_option'] = true;
+                $this->load->view("dashboard/dashboard_moduleselection_filter", $data);
+            } else {
+                $data['design_option'] = false;
+                $data['search_option'] = true;
+                $this->load->view("dashboard/dashboard_moduleselection", $data);
+            }
+        }
+    }
+
+    //@bhavesh@15072025 - New function to set theme for user
+    public function setTheme()
+    {
+        //@mitesh@19092026#ForceThemeType2 - theme_type must always be 2 (new UI); ignore posted old-UI value
+        $theme = 2;
+        if ($theme) {
+            //echo $this->user_id;die;
+            $this->Sitefunction->updateData("users","user_id",$this->user_id,array("theme_type" => $theme, 'created_at' => CURRENT_DATETIME));
+            
+            // @bhavesh@015072025 - Update session data with selected theme
+            $sessionData = $this->session->userdata("is_user_logged_in");
+            $sessionData['selected_theme'] = $theme;
+
+            //mixpanel track activity for theme change
+            $this->MixPanelModal->trackActivity(
+                $this->user_id,
+                $theme == 1 ? 'Old UI' : ($theme == 2 ? 'New UI' : ''),
+                array(
+                    "User Name" => $this->session->userdata("is_user_logged_in")['USER_NAME'],
+                    "User Email" => $this->session->userdata("is_user_logged_in")['USER_EMAIL'],
+                    "Company ID" =>  $this->company_id
+                )
+            );
+            
+            $this->session->set_userdata('is_user_logged_in', $sessionData);
+        }
+    }
+
+    // @Nilesh@11082025##-machine status dashboard style 3 auto refresh 
+    public function machineStatusDashboardFilter(){
+        $module_id = $this->input->get('module_id');
+
+        $user_data = $this->Sitefunction->getIdWiseData("users", "user_id", $this->user_id);
+        $user_resources = !empty($user_data) && $user_data->user_resources != '' ? explode(",", $user_data->user_resources) : [];
+        // get user wise resources 
+        $module_resources = $this->ModuleModel->getResourceListModuleWise($module_id);
+        $selectedIds = array();
+        if (!empty($user_resources)) {
+            foreach ($module_resources as $key => $value) {
+                if (in_array($value->location_id, $user_resources)) {
+                    $selectedIds[] = $value->location_id;
+                }
+            }
+        }
+        // get module wise location list 
+        $data['location_list'] = $this->SitefunctionIot->getModuleResourceList($this->module_id, $selectedIds, true);
+        $data['module_id'] = $this->module_id;
+
+        $this->load->view('dashboard/new/iot_dashboard_style3_filter', $data);
+    }
+    // end
+
+    // @Nilesh@13102026 - loading screen while super admin home icon continues to company list
+    private function renderSuperAdminHomeLoader()
+    {
+        $this->output->set_header('Cache-Control: no-store, no-cache, must-revalidate');
+        $this->output->set_header('Pragma: no-cache');
+        $data = array(
+            'redirect_url' => site_url('admin/company/list'),
+            'loader_image' => site_url('assets/css/loading.svg'),
+        );
+        $this->load->view('layout/home_redirect_loader', $data);
     }
 }

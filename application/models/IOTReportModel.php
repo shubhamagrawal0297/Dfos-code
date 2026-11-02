@@ -21,8 +21,16 @@ class IOTReportModel extends CI_Model
 	}
 	public function row_query($post){
 		if($this->db->table_exists($post['table'])){
+			$dbColumns = array();
 			if(!empty($post['columns_list'])){
-			$this->db->select(implode(",", $post['columns_list']));
+				foreach ($post['columns_list'] as $column) {
+					if ($this->db->field_exists($column, $post['table'])) {
+						$dbColumns[] = $column;
+					}
+				}
+			}
+			if(!empty($dbColumns)){
+				$this->db->select(implode(",", $dbColumns));
 			}
 	    	if(!empty($post['fromdate'])){
 	    		$this->db->where('DATE(created_at)  >=',date('Y-m-d',strtotime($post['fromdate'])));
@@ -33,8 +41,8 @@ class IOTReportModel extends CI_Model
 			$this->db->from($post['table']);
 	        $i = 0;
 	        // loop searchable columns 
-	        if(!empty($post['columns_list'])){
-	        	foreach($post['columns_list'] as $item){
+	        if(!empty($dbColumns)){
+	        	foreach($dbColumns as $item){
 		            if($post['search']['value']){
 		                // first loop
 		                if($i===0){
@@ -45,7 +53,7 @@ class IOTReportModel extends CI_Model
 		                    $this->db->or_like($item, $post['search']['value']);
 		                }
 		                // last loop
-		                if(count($post['columns_list']) - 1 == $i){
+		                if(count($dbColumns) - 1 == $i){
 		                    // close bracket
 		                    $this->db->group_end();
 		                }
@@ -53,8 +61,15 @@ class IOTReportModel extends CI_Model
 		            $i++;
 		        }
 	        }
-	        if(isset($post['order'])){
-	            $this->db->order_by($post['columns_list'][$post['order']['0']['column']], $post['order']['0']['dir']);
+	        if(isset($post['order']) && !empty($dbColumns)){
+				$orderColumnIndex = $post['order']['0']['column'];
+				$orderColumn = $post['columns_list'][$orderColumnIndex] ?? '';
+				if ($orderColumn !== '' && in_array($orderColumn, $dbColumns, true)) {
+	            	$this->db->order_by($orderColumn, $post['order']['0']['dir']);
+				} else if(isset($this->order)){
+		            $order = $this->order;
+		            $this->db->order_by(key($order), $order[key($order)]);
+		        }
 	        }else if(isset($this->order)){
 	            $order = $this->order;
 	            $this->db->order_by(key($order), $order[key($order)]);
@@ -66,11 +81,11 @@ class IOTReportModel extends CI_Model
 	}
 	public function row_count($array_arg){
 		if($this->db->table_exists($array_arg['table'])){
-			if(!empty($post['fromdate'])){
-	    		$this->db->where('DATE(created_at)  >=',date('Y-m-d',strtotime($post['fromdate'])));
+			if(!empty($array_arg['fromdate'])){
+	    		$this->db->where('DATE(created_at)  >=',date('Y-m-d',strtotime($array_arg['fromdate'])));
 	    	}
-	    	if(!empty($post['todate'])){
-	    		$this->db->where('DATE(created_at)  <= ',date('Y-m-d',strtotime($post['todate'])));
+	    	if(!empty($array_arg['todate'])){
+	    		$this->db->where('DATE(created_at)  <= ',date('Y-m-d',strtotime($array_arg['todate'])));
 	    	}
         	$this->db->from($array_arg['table']);
         	return $this->db->count_all_results();

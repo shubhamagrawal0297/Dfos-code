@@ -79,7 +79,7 @@
                           <label for="control-limit-3" class="form-label">
                             Upload Image
                           </label>
-                          <a href="<?= site_url(); ?>uploads/alarmClosure/<?= $chkClosure->image ?>" target="_blank">
+                          <a href="<?= site_url(); ?>uploads/alarmClosure/<?= $chkClosure->image ?>" target="_blank" rel="noopener">
                             <img src="<?=site_url();?>uploads/alarmClosure/<?= $chkClosure->image?>" alt="" style="object-fit: contain; width: 150px; margin-top: 10px;" />
                           </a>
                         </div>
@@ -126,7 +126,7 @@
             <div class="modal-content">
               <form method="post" action="<?=site_url();?>admin/alarms/alarm/AlarmController/alarmClosure" enctype="multipart/form-data" >
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 
                 <div class="modal-header">
                   <h5 class="modal-title">

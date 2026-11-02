@@ -180,7 +180,7 @@ $this->load->view("layout/vendor_header");
             </div>
             <form action="<?=site_url();?>admin/mom/email/report/<?=$mom_data->mom_id;?>" method="post">
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                 <div class="modal-body">
                     <div class="form-group m-form__group row">
@@ -236,7 +236,7 @@ $this->load->view("layout/vendor_header");
             </div>
             <form action="<?=site_url();?>admin/mom/public/url/<?=$mom_data->mom_id;?>" method="post">
 
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 
                 <div class="modal-body">
                     <div class="form-group m-form__group row">

@@ -38,7 +38,8 @@ class CompanySelectionControllerApi extends REST_Controller
             endif;
 
             $headers = $this->input->request_headers();
-            $platform_type = $headers['platform_type'];
+            //$platform_type = $headers['platform_type'];
+            $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
 
             $this->db->from('companies c')
                 ->select('u.user_id,CONCAT(u.firstname," ",u.lastname) as username,c.company_id,c.company_name,u.user_role,c.company_logo,u.email,u.Authorization')
@@ -129,7 +130,7 @@ class CompanySelectionControllerApi extends REST_Controller
                 $this->response($response, 403);
             endif;
 
-            $login_type = $input['login_type']; //@kiran@07042025 - Values : (email, apple, google, outlook)
+            $login_type = strtolower(trim((string) ($input['login_type'] ?? 'email'))); //@kiran@07042025 - Values : (email, apple, google, outlook)
 
             $userData = $this->db->from('users u')
                 ->select('u.*,c.company_id,c.company_name,u.user_role,c.company_logo,c.super_dashboard_status,c.theme_color,c.font_color')
@@ -168,33 +169,83 @@ class CompanySelectionControllerApi extends REST_Controller
             endif;
 
             //Generate Auth Token
+            //@kiran@21082026#mfaChallenge - When this selection will be gated by an OTP (the same
+            //condition used below to send it), the JWT is minted but not written to
+            //users.Authorization yet, so it stays inert until api/v4/verify_otp succeeds.
+            $mfa_pending_token = null;
             if (!$userData->Authorization):
                 $tokenArg = array(
-                    "user_id" => $userData->user_id, 
-                    "email" => $userData->email, 
-                    "timestamp" => now(), 
+                    "user_id" => $userData->user_id,
+                    "email" => $userData->email,
+                    "timestamp" => now(),
                     "company_id" => $userData->company_id
                 );
-                $token = $this->User->saveGenerateJwtToken($tokenArg);
+                if ($login_type && $login_type == 'email' && $userData->enable_mfa == 1) {
+                    $token = AUTHORIZATION::generateToken($tokenArg);
+                    $mfa_pending_token = $token;
+                } else {
+                    $token = $this->User->saveGenerateJwtToken($tokenArg);
+                }
                 $userData->Authorization = $token;
             endif;
             
             //Return Selected Module Data
-            $userData->selected_module_detail = strtolower($userData->device_type) == 'iphone' ? (object)array() : null; //@mitesh@08022025
+            $userData->selected_module_detail = isset($userData->device_type) && strtolower($userData->device_type) == 'iphone' ? (object)array() : null; //@mitesh@08022025
             if ($userData->selected_module_id) {
                 $userData->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $userData->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id,is_plant_asset,is_aggregator,weld_insight_status")[0] ?? (strtolower($userData->device_type) == 'iphone' ? (object)array() : null); //@mitesh@08022025
             }
             
-            //@kiran@07042025 - Reset Password and MFA related functionality disable for social login
-            if($login_type && $login_type !='email'){
-                $userData->is_new_password = '0';
-                $userData->enable_mfa = '0';
-                $userData->enable_password = '0';
+            //@kiran@07042025 - SSO: no MFA / password gates after company select (web + app)
+            $userData->login_type = $login_type;
+            $userData = $this->User->applySocialLoginApiFlags($userData, $login_type);
+
+            //@kiran@08052025 - Send OTP to mobile if MFA enabled #socialloginenable
+            if ($login_type === 'email' && $userData->enable_mfa == 1) {
+                if (!$this->sendOTP($userData, $mfa_pending_token)) {
+                    $message = !empty($userData->mfa_otp_error)
+                        ? $userData->mfa_otp_error
+                        : 'Unable to send OTP. Please contact your IT Admin.';
+                    $this->response([
+                        'status' => 'error',
+                        'message' => $message,
+                        'Root' => null,
+                    ], 200);
+                    return;
+                }
             }
 
-            //@kiran@08052025 - Send OTP to email if MFA enabled #socialloginenable
-            if($login_type && $login_type == 'email' && $userData->enable_mfa == 1){
-                $this->sendOTP($userData);
+            // @kiran@17102025 - Update device tokens for push notifications
+            if (!empty($input['device_token']) && !empty($input['device_type'])) 
+            {
+                $deviceType = strtolower(trim($input['device_type']));
+                $deviceToken = trim($input['device_token']);
+                $updateData = [
+                    "last_logged_in" => CURRENT_DATETIME,
+                    "device_android" => "",
+                    "device_iphone" => ""
+                ];
+                // Set token only for the specified device type
+                if ($deviceType === 'android') {
+                    $updateData['device_android'] = $deviceToken;
+                } elseif ($deviceType === 'iphone') {
+                    $updateData['device_iphone'] = $deviceToken;
+                }
+                $this->Sitefunction->updateData("users", "user_id", $input['user_id'], $updateData);
+            }else{
+                $updateData = [
+                    "last_logged_in" => CURRENT_DATETIME,
+                ];
+                $this->Sitefunction->updateData("users", "user_id", $input['user_id'], $updateData);
+            }
+            // end device token update
+
+            //@kiran@25082026#forcedPasswordReset - Native app after company select when MFA was not triggered
+            $deviceType = strtolower(trim((string) ($input['device_type'] ?? '')));
+            if ($this->User->isNativeAppClient($deviceType)
+                && !$this->User->isSocialLoginType($login_type)
+                && empty($userData->dataValue)
+                && empty($userData->email_encrypted)) {
+                $userData = $this->User->applyNativePasswordResetFlags($userData);
             }
 
             $response = [
@@ -213,19 +264,31 @@ class CompanySelectionControllerApi extends REST_Controller
         }
     }
     
-    //@kiran@08052025 - send OTP to user for selected company #socialloginenable
-    private function sendOTP($userData){
+    //@kiran@25082026#mobileMfaOtp - SMS MFA via mobile_otp_sessions; same otp_session_token contract.
+    private function sendOTP($userData, $pending_token = null){
         try{
-            $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-            $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-            $emailToEncrypt = $userData->email;
-            $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-            $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
-            $userData->email_encrypted = $encryptedEmailPayload;
-            $params = array("user_id" => $userData->user_id, 'email' => $encryptedEmailPayload);
-            $url  = site_url() . "api/v4/send_otp";
-            $api_response = $this->Sitefunction->callAPI("POST", $url, $userData, $userData->Authorization, 'response');
+            $this->load->model('OtpServiceModel');
+
+            $otpResult = $this->OtpServiceModel->sendMfaOtp($userData->user_id, $pending_token, [
+                'ip_address'  => $this->input->ip_address(),
+                'user_agent'  => $this->input->user_agent(),
+                'device_type' => $this->input->post('device_type'),
+            ]);
+
+            if (($otpResult['body']['status'] ?? '') === 'success'
+                && !empty($otpResult['body']['Root']['otp_session_token'])) {
+                $sessionToken = $otpResult['body']['Root']['otp_session_token'];
+                $userData->email_encrypted = $sessionToken;
+                $userData->dataValue       = $sessionToken;
+                $userData->masked_mobile   = $otpResult['body']['Root']['masked_mobile'] ?? null;
+                return true;
+            }
+
+            $userData->mfa_otp_error = $otpResult['body']['message'] ?? 'Unable to send OTP. Please contact your IT Admin.';
+            return false;
+
         }catch(Exception $e){
+            $userData->mfa_otp_error = 'Unable to send OTP. Please contact your IT Admin.';
             return false;
         }
     }

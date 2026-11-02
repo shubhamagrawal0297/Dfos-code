@@ -16,6 +16,14 @@ $logo_data = $this->Sitefunction->logoUrlsDynamic($array_logo);
 $name_logo = $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
 
+//@kiran@14082025 - Apply global header theme changes in flowy header
+$user_data = $this->session->userdata("is_user_logged_in");
+$selected_module = isset($user_data['selected_module']) ? $user_data['selected_module'] : "";
+$selected_theme = 2;
+$theme_color = "#fff";
+$font_color = "#45464E";
+//end
+
 ?>
 <!DOCTYPE html>
 <html lang="en" >
@@ -47,6 +55,11 @@ $login_logo = $logo_data['login_logo'];
 		<!-- <link rel="shortcut icon" href="<?=site_url();?>assets/image_used/favicon.png" /> -->
 		<link rel="shortcut icon" href="<?=$login_logo;?>" />
 		<link href="<?=site_url();?>assets/css/custom.css?<?=time();?>" rel="stylesheet" type="text/css" />
+
+		<!-- //@kiran@12082025#sidebardesign -->
+		<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/sidebar_new.css">
+		<!-- end -->
+		
 		<style type="text/css">
 			.search_txt{
 				padding: 11px 20px;
@@ -82,26 +95,493 @@ $login_logo = $logo_data['login_logo'];
 			}
 			#m_header_nav{
 				/*background-color: #1CBFDD;*/
-				/* background-color: rgb(17,28,49); */
+				/* background-color: rgb(30,62,158); */
 				background-color: <?php if($theme_color!=''){ echo $theme_color; } else { echo 'rgb(17, 28, 49)';}?>;
 			}
 		</style>
 		<style type="text/css">
 			.img-h {
-					height: 50px;
+					height: 40px;
 				}
 			.raise_ticket {
-				top: 8px; 
+				width: 40px !important;
+				height: 40px !important;
+				max-width: 40px !important;
+				max-height: 40px !important;
+				display: block;
 				position: relative;
-				/* height: 32px; */
-				width: 43px !important;
+				top: 0;
+				margin: 0;
+				padding: 0;
+				vertical-align: middle;
 			}
-			@media (max-width: 992px){
+			.raise-ticket-btn__wrap,
+			.header-home-btn__wrap {
+				display: inline-flex !important;
+				align-items: center;
+				justify-content: center;
+				width: 40px !important;
+				height: 40px !important;
+				min-width: 40px !important;
+				min-height: 40px !important;
+				max-width: 40px !important;
+				max-height: 40px !important;
+				border-radius: 50% !important;
+				background: #EEF0FF;
+				border: 1px solid #D8DCF8;
+				box-shadow: 0 2px 8px rgba(124, 92, 252, 0.14);
+				box-sizing: border-box;
+				overflow: hidden;
+				line-height: 0;
+				padding: 0;
+				margin: 0;
+				flex-shrink: 0;
+			}
+			.header-home-btn__wrap {
+				border: none !important;
+			}
+			/* Same Need Help headset icon — SVG already has circular bg */
+			.raise-ticket-btn__wrap {
+				background: transparent !important;
+				box-shadow: none !important;
+				border: none !important;
+				border-radius: 50% !important;
+				overflow: visible;
+			}
+			.header-home-btn__wrap .la-home,
+			.header-home-btn__wrap .la-bullhorn {
+				font-size: 22px !important;
+				color: #6366F1 !important;
+				line-height: 1 !important;
+				margin: 0 !important;
+				padding: 0 !important;
+			}
+			/* @Nilesh@22072026 - desktop: keep icons on right; vertically center */
+			@media (min-width: 993px) {
+				#pageHeader > .m-container,
+				#pageHeader > .m-container > .m-stack {
+					height: 100% !important;
+				}
+				#m_header_nav.m-header-head {
+					display: flex !important;
+					align-items: center !important;
+					height: 100% !important;
+				}
+				#m_header_menu {
+					flex: 1 1 auto;
+					min-width: 0;
+				}
+				#m_header_topbar.m-topbar {
+					float: none !important;
+					margin-left: auto !important;
+					margin-right: 0 !important;
+					height: auto !important;
+					display: flex !important;
+					align-items: center !important;
+					align-self: center !important;
+					padding: 0 !important;
+				}
+				#m_header_topbar .m-topbar__nav-wrapper {
+					display: flex !important;
+					align-items: center !important;
+					height: auto !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav {
+					display: flex !important;
+					align-items: center !important;
+					margin: 0 12px 0 0 !important;
+					height: auto !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav > .m-nav__item {
+					display: flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					height: auto !important;
+					padding: 0 8px !important;
+					float: none !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav > .m-nav__item > .m-nav__link {
+					display: flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					height: auto !important;
+					min-height: 0 !important;
+					padding: 0 !important;
+					line-height: normal !important;
+				}
+				#m_header_topbar .m-topbar__userpic {
+					display: inline-flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					margin: 0 !important;
+					padding: 0 !important;
+				}
+				#m_header_topbar .m-topbar__userpic img {
+					width: 40px !important;
+					height: 40px !important;
+					max-width: 40px !important;
+					max-height: 40px !important;
+					border-radius: 50%;
+					margin: 0 !important;
+					display: block;
+					object-fit: cover;
+				}
+			}
+			/* @Nilesh@22072026 - mobile: always show home/support/profile in header */
+			@media (max-width: 992px) {
 				.img-h {
-					height: 27px;
+					height: 32px;
+				}
+				#pageHeader > .m-container > .m-stack {
+					display: flex !important;
+					align-items: center !important;
+					width: 100% !important;
+					height: 100% !important;
+				}
+				#pageHeader .m-brand {
+					flex: 1 1 auto;
+					min-width: 0;
+					width: auto !important;
+				}
+				#m_header_nav.m-header-head {
+					display: flex !important;
+					align-items: center !important;
+					justify-content: flex-end !important;
+					height: 100% !important;
+					width: auto !important;
+					flex: 0 0 auto !important;
+					overflow: visible !important;
+					padding: 0 !important;
+				}
+				#m_header_menu {
+					display: none !important;
+				}
+				#m_header_topbar.m-topbar {
+					display: flex !important;
+					float: none !important;
+					width: auto !important;
+					max-width: none !important;
+					height: auto !important;
+					min-height: 0 !important;
+					margin: 0 4px 0 0 !important;
+					padding: 0 !important;
+					position: relative !important;
+					top: 0 !important;
+					left: auto !important;
+					right: auto !important;
+					background: transparent !important;
+					box-shadow: none !important;
+					align-items: center !important;
+					align-self: center !important;
+					z-index: 5;
+				}
+				body.m-header--fixed-mobile #m_header_topbar.m-topbar,
+				body.m-header--fixed-mobile.m-topbar--on #m_header_topbar.m-topbar {
+					top: 0 !important;
+					margin-top: 0 !important;
+					display: flex !important;
+				}
+				#m_header_topbar .m-topbar__nav-wrapper {
+					display: flex !important;
+					align-items: center !important;
+					height: auto !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav {
+					display: flex !important;
+					align-items: center !important;
+					flex-wrap: nowrap !important;
+					margin: 0 !important;
+					height: auto !important;
+					float: none !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav > .m-nav__item {
+					display: flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					height: auto !important;
+					padding: 0 3px !important;
+					float: none !important;
+				}
+				#m_header_topbar .m-topbar__nav.m-nav > .m-nav__item > .m-nav__link {
+					display: flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					height: auto !important;
+					min-height: 0 !important;
+					padding: 0 !important;
+				}
+				.raise-ticket-btn__wrap,
+				.header-home-btn__wrap {
+					width: 40px !important;
+					height: 40px !important;
+					min-width: 40px !important;
+					min-height: 40px !important;
+					max-width: 40px !important;
+					max-height: 40px !important;
+					border-radius: 50% !important;
+				}
+				.header-home-btn__wrap .la-home,
+				.header-home-btn__wrap .la-bullhorn {
+					font-size: 22px !important;
+				}
+				.raise_ticket {
+					width: 40px !important;
+					height: 40px !important;
+					max-width: 40px !important;
+					max-height: 40px !important;
+				}
+				#m_header_topbar .m-topbar__userpic {
+					display: inline-flex !important;
+					align-items: center !important;
+					justify-content: center !important;
+					margin: 0 !important;
+					padding: 0 !important;
+				}
+				#m_header_topbar .m-topbar__userpic img {
+					width: 40px !important;
+					height: 40px !important;
+					max-width: 40px !important;
+					max-height: 40px !important;
+					border-radius: 50%;
+					margin: 0 !important;
+					display: block;
+					object-fit: cover;
+				}
+				#m_aside_header_topbar_mobile_toggle,
+				#m_aside_header_menu_mobile_toggle {
+					display: none !important;
+				}
+				#m_aside_left_minimize_toggle {
+					display: none !important;
+				}
+				#m_aside_left_offcanvas_toggle {
+					display: inline-block !important;
+				}
+				/* @Nilesh@22072026 - center profile popup on mobile */
+				.m-topbar__user-profile.m-dropdown > .m-dropdown__wrapper,
+				.m-topbar__user-profile .m-dropdown__wrapper {
+					position: fixed !important;
+					left: 50% !important;
+					right: auto !important;
+					transform: translateX(-50%) !important;
+					-webkit-transform: translateX(-50%) !important;
+					width: calc(100vw - 32px) !important;
+					max-width: 330px !important;
+					margin: 0 !important;
+					top: 64px !important;
+					z-index: 99999 !important;
+				}
+				.m-topbar__user-profile .m-dropdown__inner {
+					width: 100% !important;
+					max-width: 100% !important;
 				}
 			}
 
+		/* Redesigned User Profile Dropdown Styling */
+		.m-header {
+			z-index: 9999 !important;
+		}
+
+		.m-topbar__user-profile .m-dropdown__inner {
+			border-radius: 16px !important;
+			overflow: hidden !important;
+			border: none !important;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+			background: #ffffff !important;
+		}
+
+		.m-topbar__user-profile .m-dropdown__wrapper {
+			width: 330px !important;
+			z-index: 99999 !important;
+		}
+
+		.m-topbar__user-profile .m-dropdown__arrow {
+			display: none !important;
+		}
+
+		.custom-profile-header {
+			/* background-color: #002d84 !important; */
+			background-color: #0046cd !important;
+			padding: 24px 20px 20px 20px;
+			text-align: center;
+			border-top-left-radius: 16px;
+			border-top-right-radius: 16px;
+		}
+
+		.profile-avatar-container {
+			position: relative;
+			width: 68px;
+			height: 68px;
+			margin: 0 auto 12px auto;
+			border-radius: 50%;
+			border: 1.5px solid rgba(255, 255, 255, 0.4);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: rgba(255, 255, 255, 0.08);
+		}
+
+		.profile-avatar-initials {
+			font-size: 20px;
+			font-weight: 600;
+			color: #ffffff;
+			letter-spacing: 0.5px;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.profile-avatar-img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			border-radius: 50%;
+		}
+
+		.profile-status-dot {
+			position: absolute;
+			bottom: 2px;
+			right: 2px;
+			width: 11px;
+			height: 11px;
+			border-radius: 50%;
+			background-color: #fd9672;
+			border: 2px solid #002d84;
+		}
+
+		.custom-profile-name {
+			font-size: 18px;
+			font-weight: 600;
+			color: #ffffff;
+			margin: 0 0 4px 0;
+			line-height: 1.2;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.custom-profile-email {
+			font-size: 13px;
+			font-weight: 400;
+			color: rgba(255, 255, 255, 0.7);
+			margin: 0 0 12px 0;
+			display: block;
+			word-break: break-all;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.custom-profile-role {
+			display: inline-block;
+			background-color: rgba(255, 255, 255, 0.15);
+			color: #ffffff;
+			font-size: 12px;
+			font-weight: 500;
+			padding: 4px 14px;
+			border-radius: 20px;
+			line-height: 1;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.custom-profile-body {
+			background-color: #ffffff;
+			padding: 16px;
+			border-bottom-left-radius: 16px;
+			border-bottom-right-radius: 16px;
+		}
+
+		.custom-profile-list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+		}
+
+		.custom-profile-item {
+			display: flex;
+			align-items: center;
+			padding: 11px 16px;
+			border-radius: 10px;
+			text-decoration: none !important;
+			transition: all 0.2s ease;
+			margin-bottom: 8px;
+		}
+
+		.custom-profile-item.active {
+			background-color: #eff1f6;
+		}
+
+		.custom-profile-item.active .custom-profile-text {
+			color: #002d84;
+			font-weight: 600;
+		}
+
+		.custom-profile-item.active .profile-icon {
+			color: #002d84;
+		}
+
+		.custom-profile-item:not(.active) {
+			background-color: transparent;
+		}
+
+		.custom-profile-item:not(.active) .custom-profile-text {
+			color: #5f728a;
+			font-weight: 500;
+		}
+
+		.custom-profile-item:not(.active) .profile-icon {
+			color: #5f728a;
+		}
+
+		.custom-profile-item:hover {
+			background-color: #f5f6f9;
+		}
+
+		.custom-profile-item.active:hover {
+			background-color: #e5e8ef;
+		}
+
+		.profile-icon {
+			width: 18px;
+			height: 18px;
+			margin-right: 12px;
+			flex-shrink: 0;
+		}
+
+		.custom-profile-text {
+			font-size: 14px;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.custom-profile-divider {
+			height: 1px;
+			background-color: #eef1f5;
+			margin: 12px 0;
+		}
+
+		.custom-logout-btn {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 100%;
+			height: 42px;
+			border: 1.5px solid #5f728a;
+			border-radius: 10px;
+			background-color: transparent;
+			/* color: #5f728a; */
+			color : #ed0101;
+			font-weight: 500;
+			text-decoration: none !important;
+			transition: all 0.2s ease;
+			cursor: pointer;
+			font-size: 14px;
+			font-family: 'Roboto', 'Montserrat', sans-serif;
+		}
+
+		.custom-logout-btn:hover {
+			background-color: #f5f6f9;
+			color : #ed0101 !important;
+		}
+
+		.custom-logout-btn .profile-icon {
+			margin-right: 8px;
+			/* color: #5f728a; */
+			color: #ed0101;
+		}
 </style>
 	</head>
 	<!-- end::Head -->
@@ -147,16 +627,17 @@ $login_logo = $logo_data['login_logo'];
 														<!-- BEGIN: Topbar -->
 							<div id="m_header_menu" class="m-header-menu m-aside-header-menu-mobile m-aside-header-menu-mobile--offcanvas  m-header-menu--skin-light m-header-menu--submenu-skin-light m-aside-header-menu-mobile--skin-dark m-aside-header-menu-mobile--submenu-skin-dark "  >
 								<ul class="m-menu__nav  m-menu__nav--submenu-arrow ">
-									<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel"  data-menu-submenu-toggle="click" aria-haspopup="true">
-										<a  class="m-menu__link m-menu__toggle">
-											<span class="m-menu__link-text" style="font-weight:  bold;font-size: 19px;color:<?=$font_color;?> !important;">
-											<?=$company_name;?> <?=$selected_module !='' ? "- ".$module_name : "";?>
+									<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel" data-menu-submenu-toggle="click" aria-haspopup="true">
+										<a class=""> <!--@kiran@12082025#sidebardesign - class changed to empty (old : m-menu__link m-menu__toggle) and form span removed : m-menu__link-text -->
+											<span class="" style="font-weight:  bold;font-size: 15px;color:<?=$font_color;?> !important;">
+												Welcome <?= $company_name; ?> <span id="module_name_text"><?= $selected_module != '' ? "- " . $module_name : ""; ?></span>
 											</span>
 										</a>
 									</li>
 									<?php if(isset($search_option) && $search_option == true) : ?>
 									<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel" data-menu-submenu-toggle="click" data-redirect="true" aria-haspopup="true">
 										<form action="javascript:void(0);">
+											<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 											<button type="submit" class="sub_btn"><i class="fa fa-search"></i></button>
 									      <input type="text" class="search_txt" placeholder="Search.." name="search">
 									      
@@ -169,19 +650,32 @@ $login_logo = $logo_data['login_logo'];
 								<div class="m-stack__item m-topbar__nav-wrapper">
 									<ul class="m-topbar__nav m-nav m-nav--inline">
 
+										<!-- @Nilesh@22072026 - home icon style match support icon -->
 										<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
-											<a href="<?=site_url();?>admin/dashboard?clear=1" class="m-nav__link">
-												<span class="m-nav__link-badge m-badge m-badge--dot m-badge--info m--hide"></span>
-												<span class="m-nav__link-icon">
-													<i class="la la-home" style="font-size: 30px;"></i>
+											<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-nav__link header-home-btn" title="Home">
+												<span class="header-home-btn__wrap">
+													<i class="la la-home"></i>
 												</span>
 											</a>
 										</li>
 										
 										<!-- @maulik@15102024 - ## add raise ticket code -->
+										<!-- @Nilesh@22072026 - support ticket icon (no count badge) -->
+										<!-- @Nilesh@24072026 - Hide support ticket icon for Super Admin (role 1) -->
+										<?php if ($user_role != 1) : ?>
 										<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
-											<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link">
-												<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/raise_ticket.gif" alt="No image" title="Raise Ticket"/>
+											<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link raise-ticket-btn" title="Raise Ticket">
+												<span class="raise-ticket-btn__wrap">
+													<img class="raise_ticket" src="<?= site_url(); ?>assets/image_used/menu/new/support-help.svg?v=5" alt="Raise Ticket" title="Raise Ticket"/>
+												</span>
+											</a>
+										</li>
+										<?php endif; ?>
+										<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" id="annHeaderItem">
+											<a href="javascript:void(0)" class="m-nav__link header-ann-btn" id="annHeaderToggle" title="Announcements">
+												<span class="header-home-btn__wrap">
+													<i class="la la-bullhorn"></i>
+												</span>
 											</a>
 										</li>
 										<!-- end -->
@@ -323,7 +817,6 @@ $login_logo = $logo_data['login_logo'];
 
 
 										<li class="m-nav__item m-topbar__user-profile m-topbar__user-profile--img m-dropdown m-dropdown--medium m-dropdown--arrow m-dropdown--header-bg-fill m-dropdown--align-right m-dropdown--mobile-full-width m-dropdown--skin-light" data-dropdown-toggle="click">
-											<!-- // @maulik@17102024 - change image from session also when uploading new image -->
 											<a href="#" class="m-nav__link m-dropdown__toggle">
 												<?php
 													$user_avatar = isset($this->session->userdata("is_user_logged_in")['user_avatar']) ? $this->session->userdata("is_user_logged_in")['user_avatar'] : '';
@@ -340,99 +833,108 @@ $login_logo = $logo_data['login_logo'];
 														}
 													}
 													$user_avatar = $profile_pic;
+													
+													// Extract user initials
+													$words = array_values(array_filter(explode(" ", trim($user_name))));
+													$initials = "";
+													if (count($words) > 0) {
+														$initials .= isset($words[0][0]) ? strtoupper($words[0][0]) : '';
+														if (count($words) > 1) {
+															$last_word = $words[count($words) - 1];
+															$initials .= isset($last_word[0]) ? strtoupper($last_word[0]) : '';
+														}
+													}
+													if (!$initials) {
+														$initials = "U";
+													}
 												?>
 												<span class="m-topbar__userpic">
 													<img src="<?= $user_avatar; ?>" alt="" / class='img-h'>
 												</span>
 											</a>
-											<!-- end -->
 											<div class="m-dropdown__wrapper">
-												<span class="m-dropdown__arrow m-dropdown__arrow--right m-dropdown__arrow--adjust"></span>
 												<div class="m-dropdown__inner">
-													<div class="m-dropdown__header m--align-center theme_gradiant_bg">
-														<div class="m-card-user m-card-user--skin-dark">
-															<div class="m-card-user__pic">
-																<img src="<?=$user_avatar;?>" alt=""/>
-															</div>
-															<div class="m-card-user__details">
-																<span class="m-card-user__name m--font-weight-500">
-																	<?=$user_name;?>
-																</span>
-																<a href="" class="m-card-user__email m--font-weight-300 m-link" style="color: white">
-																	<?=$email;?>
-																</a>
-																<a href="" class="m-card-user__email m--font-weight-300 m-link" style="color: white;display: block;">
-																	<?php if($user_role == 1){ echo "Super Admin";}?>
-																	<?php if($user_role == 2){ echo "Company Admin";}?>
-																	<?php if($user_role == 3){ echo "User";}?>
-																	<?php if($user_role == 4){ echo "Site Admin";}?>
-																	<?php if($user_role == 5){ echo "Normal Admin";}?>
-																	<?php if($user_role == 6){ echo "Department Admin";}?>
-																</a>
-															</div>
+													<div class="custom-profile-header">
+														<div class="profile-avatar-container">
+															<?php if (strpos($user_avatar, 'default_user.png') === false) { ?>
+																<img src="<?= $user_avatar; ?>" alt="" class="profile-avatar-img">
+															<?php } else { ?>
+																<span class="profile-avatar-initials"><?= $initials; ?></span>
+															<?php } ?>
+															<span class="profile-status-dot"></span>
 														</div>
+														<h3 class="custom-profile-name"><?= $user_name; ?></h3>
+														<span class="custom-profile-email"><?= $email; ?></span>
+														<span class="custom-profile-role">
+															<?php
+															switch ($user_role) {
+																case 1:
+																	echo "Super Admin";
+																	break;
+																case 2:
+																	echo "Company Admin";
+																	break;
+																case 3:
+																	echo "User";
+																	break;
+																case 4:
+																	echo "Site Admin";
+																	break;
+																case 5:
+																	echo "Normal Admin";
+																	break;
+																case 6:
+																	echo "Department Admin";
+																	break;
+																case 7:
+																	echo "IT Admin";
+																	break;
+																case 8:
+																	echo "Machine Manager";
+																	break;
+																default:
+																	echo "Unknown Role";
+																	break;
+															}
+															?>
+														</span>
 													</div>
-													<div class="m-dropdown__body">
-														<div class="m-dropdown__content">
-															<ul class="m-nav m-nav--skin-light">
-																<li class="m-nav__section m--hide">
-																	<span class="m-nav__section-text">
-																		Section
-																	</span>
-																</li>
-																<li class="m-nav__item">
-																	<a href="<?=site_url();?>admin/user/profile" class="m-nav__link">
-																		<i class="m-nav__link-icon flaticon-profile-1"></i>
-																		<span class="m-nav__link-title">
-																			<span class="m-nav__link-wrap">
-																				<span class="m-nav__link-text">
-																					My Profile
-																				</span>
-																				<span class="m-nav__link-badge">
-																					<span class="m-badge m-badge--success">
-																						<!-- 2 -->
-																					</span>
-																				</span>
-																			</span>
-																		</span>
+													<div class="custom-profile-body">
+														<ul class="custom-profile-list">
+															<li>
+																<a href="<?= site_url(); ?>admin/user/profile" class="custom-profile-item active">
+																	<svg class="profile-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+																		<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+																	</svg>
+																	<span class="custom-profile-text">My Profile</span>
+																</a>
+															</li>
+															<?php if ($user_role == 1) { ?>
+																<!-- <li>
+																	<a href="<?= site_url(); ?>admin/company/select/list" class="custom-profile-item">
+																		<svg class="profile-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+																			<path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+																		</svg>
+																		<span class="custom-profile-text">Change Company</span>
 																	</a>
-																</li>
-																<?php if($user_role == 1) { ?>
-																<li class="m-nav__item">
-																	<a href="<?=site_url();?>admin/company/select/list" class="m-nav__link">
-																		<i class="m-nav__link-icon flaticon-profile-1"></i>
-																		<span class="m-nav__link-title">
-																			<span class="m-nav__link-wrap">
-																				<span class="m-nav__link-text">
-																					Change Company
-																				</span>
-																			</span>
-																		</span>
-																	</a>
-																</li>
-																<?php } ?>	
-
-																<li class="m-nav__item">
-																	<a href="<?=site_url();?>admin/dashboard?clear=1" class="m-nav__link">
-																		<i class="m-nav__link-icon flaticon-profile-1"></i>
-																		<span class="m-nav__link-title">
-																			<span class="m-nav__link-wrap">
-																				<span class="m-nav__link-text">
-																					Change Module
-																				</span>
-																			</span>
-																		</span>
-																	</a>
-																</li>
-
-																<li class="m-nav__separator m-nav__separator--fit"></li>
-																<li class="m-nav__item">
-																	<a href="<?=site_url();?>logout" class="btn m-btn--pill    btn-secondary m-btn m-btn--custom m-btn--label-brand m-btn--bolder">
-																		Logout
-																	</a>
-																</li>
-															</ul>
-														</div>
+																</li> -->
+															<?php } ?>
+															<!-- <li>
+																<a href="<?= site_url(); ?>admin/dashboard<?= ($selected_theme == 2) ? '/new' : ''?>?clear=1" class="custom-profile-item">
+																	<svg class="profile-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+																		<path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+																	</svg>
+																	<span class="custom-profile-text">Change Module</span>
+																</a>
+															</li> -->
+														</ul>
+														<div class="custom-profile-divider"></div>
+														<a href="<?= site_url(); ?>logout" class="custom-logout-btn">
+															<svg class="profile-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+																<path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+															</svg>
+															<span>Logout</span>
+														</a>
 													</div>
 												</div>
 											</div>

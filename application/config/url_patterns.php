@@ -1,0 +1,115 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+/**
+ * URL Patterns Configuration
+ *
+ * This file contains the URL patterns used in the application.
+ * It is used to define the routes for various modules and functionalities.
+ * You can add or modify the patterns as per your requirements.
+ * This file should be loaded in the application configuration.
+ * This url_patterns.php file is used to manage the URL patterns for the application.
+ * It allows for easy modification and management of the URL structure.
+ * The patterns are defined in an associative array where the keys are the URL paths
+ * and the values are the corresponding module or functionality identifiers.
+ * The patterns can include dynamic segments, which are indicated by curly braces.
+ * The patterns can be used to generate URLs for various modules, such as user management, digital twin features, material management, and more.
+ * The patterns can also include query parameters, which are indicated by the '?' character.
+ * This url are use to manage the view for header.
+ */
+$config['url_patterns'] = [
+    'admin/digital-twin-new/users',
+    'admin/digital-twin-new/show-log/{id}',
+    'admin/user/csv_upload',
+    'admin/digital-twin-new/machines',
+    'admin/location/additionalinfo/add',
+    'admin/location/additionalinfo/add?location_id={id}',
+    'admin/vendor/info?location_id={id}',
+    'admin/xkonnect/info?location_id={id}',
+    'admin/subresource/list/{id}',
+    'admin/resource_allocation/lists/{id}',
+    'admin/resource/allocation/view/{id}',
+    'admin/tagsEdits/{id}',
+    'admin/mould/add/{id}',
+    'admin/production/quantity/add/{id}',
+    'admin/location/csv/add',
+    'admin/digital-twin-new/materials',
+    'admin/material/csv/add',
+    'admin/material/edit?material_id={id}',
+    'admin/material/type',
+    'admin/material/type?materialtype_id={id}',
+    'admin/material/subsku',
+    'admin/material/subsku?materialsubsku_id={id}',
+    'admin/material/type/tag',
+    'admin/material/type/tag?materialtag_id={id}',
+    'admin/digital-twin-new/areas',
+    'admin/digital-twin-new/lines',
+    'admin/digital-twin-new/shift',
+    'admin/shift/holidys/add',
+    'admin/digital-twin-new/sap',
+    'admin/digital-twin-new/bot',
+    'admin/infra/view/new',
+    'admin/user-persona/manage-controls',
+    'admin/user-persona/manage-groups',
+    'admin/dynamiclabel/new',
+    'admin/dynamiclabelnew?labeltype={id}',
+    'admin/dynamiclabelnew?labeltype={id}&module_id={id}',
+    'admin/dynamiclabel/ui',
+    'admin/module/module-flag/{id}',
+    'admin/global/question/tag/list',
+    'admin/global/question/tag/list?global_tag_id={id}',
+    'admin/iot_data_upload_list',
+    'admin/external/report/add',
+    'admin/external/report/add?report_id={id}',
+    'admin/external/report/add?module_id={id}',
+    'admin/module/url',
+    'admin/module/url?module_id={id}',
+    'admin/module/formviaform/ttm-dynamic-button?button_url_type={id}',
+    'admin/module/formviaform/ttm-dynamic-button?module_id={id}&button_url_type={id}',
+    'admin/module/formviaform/qrlabel-redirection',
+    'admin/bot-api/add',
+    'admin/bot-api/add?modules_url_id={id}',
+    'admin/raise/ticket',
+    'admin/reason/master',
+    'admin/reason/master?reason_id={id}',
+    'admin/reason/master/csv_upload',
+    'admin/reason/master/downtime/reason/add',
+    'admin/reason/master/downtime/reason/add?reason_id={id}',
+    'admin/reason/master/downtime-sub-reason/add/{id}',
+    'admin/reason/master/downtime-sub-reason/add/{id}?id={id}',
+    'admin/station/master/add',
+    'admin/station/master/add?master_id={id}',
+    'admin/model/add',
+    'admin/model/add?mould_id={id}',
+    'admin/model/bulk/upload-new',
+    'admin/model/interlock-mapping',
+    'admin/model/interlock-mapping?id={id}',
+    'admin/department/master/add',
+    'admin/department/master/add?master_id={id}',
+    'admin/module/list/new',
+    'admin/module/edit/{id}',
+    'admin/module/list/controls/{id}',
+    'admin/module/info/{id}',
+    'admin/module/info/{id}?id={id}',
+    'admin/module/edit/{id}',
+    'admin/module/details/{id}',
+    'admin/module/details/{id}?module_details_id={id}',
+    'admin/module/info/data/view',
+    'admin/module/shift/{id}',
+    'admin/formviaform/notification/template/{id}',
+    'admin/formviaform/notification/template/manage-template/{id}',
+    'admin/formviaform/notification/template/create-new-template/{id}',
+    'admin/formviaform/notification/template/edit-new-template/{id}',
+    'admin/formviaform/notification/template/add-new-rule/{id}/create',
+    'admin/settings/reportcolumndynamic/{id}',
+    'admin/settings/reportcolumndynamic/{id}?reportid={id}',
+    'admin/settings/dynamiclabel/{id}',
+    'admin/module/barcode-conditions/add/{id}',
+    'admin/module/module-subscription/{id}',
+    'admin/module/module-subscription/payment/{id}',
+    'admin/module/module-subscription/renew/{id}',
+    'admin/module/cr/view/{id}',
+    'admin/module/cr/view/{id}?id={id}',
+    'admin/module/cr/points/add/{id}/{id}',
+    'admin/module/cr/points/add/{id}/{id}?id={id}'
+];

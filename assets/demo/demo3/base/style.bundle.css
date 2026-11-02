@@ -2056,7 +2056,7 @@ tbody.collapse.show {
   position: absolute;
   top: 100%;
   left: 0;
-  z-index: 1000;
+  z-index: 100;
   display: none;
   float: left;
   min-width: 10rem;
@@ -6380,9 +6380,9 @@ a.text-dark:focus, a.text-dark:hover {
 
 .btn-primary {
   color: #fff;
-  background-color: #1f73bc;
+  background-color: #1e3f9d;
   /*background-color: #5867dd;*/
-  border-color: #1f73bc;
+  border-color: #1e3f9d;
   /*border-color: #5867dd;*/
    }
   .btn-primary:hover {
@@ -22021,7 +22021,7 @@ body.m-portlet--fullscreen {
   .m-switch input:empty ~ span {
     line-height: 30px;
     margin: 2px 0;
-    height: 30px;
+    height: 20px;
     width: 57px;
     -webkit-border-radius: 15px;
     -moz-border-radius: 15px;
@@ -22030,15 +22030,15 @@ body.m-portlet--fullscreen {
     border-radius: 15px; }
   .m-switch input:empty ~ span:before,
   .m-switch input:empty ~ span:after {
-    width: 54px;
+    width: 40px;
     -webkit-border-radius: 15px;
     -moz-border-radius: 15px;
     -ms-border-radius: 15px;
     -o-border-radius: 15px;
     border-radius: 15px; }
   .m-switch input:empty ~ span:after {
-    height: 24px;
-    width: 24px;
+    height: 16px;
+    width: 16px;
     line-height: 26px;
     top: 3px;
     bottom: 3px;
@@ -22417,10 +22417,10 @@ body.m-portlet--fullscreen {
   color: #111111; }
 
 .m-switch.m-switch--outline.m-switch--warning input:checked ~ span:before {
-  background-color: #111111; }
+  background-color: rgba(85, 112, 241, 0.4); }
 
 .m-switch.m-switch--outline.m-switch--warning input:checked ~ span:after {
-  background-color: #ffb822;
+  background-color: rgba(85, 112, 241, 1);
   opacity: 1 ;
   filter: alpha(opacity=100) ; }
 
@@ -25867,9 +25867,9 @@ body.swal2-shown:not(.swal2-no-backdrop):not(.swal2-toast-shown) {
     background: #fff; }
   .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-brand,
   .bootstrap-switch .bootstrap-switch-handle-off.bootstrap-switch-brand {
-    background-color: #1f73bc;
+    background-color: #1e3f9d;
     /*background-color: #716aca;*/
-    border-color: #1f73bc;
+    border-color: #1e3f9d;
     /*border-color: #716aca;*/
     color: #ffffff; }
   .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-metal,
@@ -33932,4 +33932,8 @@ body {
 
 .error{
   color:#FF0000;
+}
+
+.modal-content{
+  margin-top: 5% !important;
 }

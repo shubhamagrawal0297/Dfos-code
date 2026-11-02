@@ -11,29 +11,37 @@
 </style>
 <form id="submit_map"  action="<?=site_url();?>admin/digital_twin_new/DigitalTwinNewMachineController/updateLineOperator" method="post">
 
-	<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+	<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	
 	<input type="hidden" name="line_id" value="<?=$line_id;?>">
+	<div class="m-portlet__body">
 		<p class="mb-3 pl-0" style="text-align: left;">Name : &nbsp;<?=$line_data->line_name;?></p>
-		<div class="col-md-12">
-			<div class="form-group m-form__group row">
-				<label class="form-label">Assign Operator</label>
-				<select class="form-control m-select2" placeholder="Operator" id="operator_assigned" name="operator_assigned[]" style="width:100%;" multiple>
-					<?php 
-					$selected_modules = !empty($line_data->operator_assigned) ? explode(',',$line_data->operator_assigned) : array();
-					foreach ($users_list as $key => $value) { 
-					?>
-					<option value="<?=$value->user_id;?>" <?=in_array($value->user_id, $selected_modules) ? "selected" : "";?>><?=$value->firstname;?> <?=$value->lastname;?></option>
-					<?php
-					}
-					?>
-				</select>
+		<div class="row">
+			<div class="col-md-12">
+				<div class="form-group">
+					<label class="form-label">Assign Operator</label>
+					<select class="form-control m-select2" placeholder="Operator" id="operator_assigned" name="operator_assigned[]" style="width:100%;" multiple>
+						<?php 
+						$selected_modules = !empty($line_data->operator_assigned) ? explode(',',$line_data->operator_assigned) : array();
+						foreach ($users_list as $key => $value) { 
+						?>
+						<option value="<?=$value->user_id;?>" <?=in_array($value->user_id, $selected_modules) ? "selected" : "";?>><?=$value->firstname;?> <?=$value->lastname;?></option>
+						<?php
+						}
+						?>
+					</select>
+				</div>
 			</div>
-			<div class="m-form__actions">
-				<div class="row">
+		</div>
+	</div>
+	<div class="m-portlet__foot m-portlet__foot--fit">
+        <div class="m-form__actions">
+            <div class="row">
+                <div class="col-md-12">
 					<button type="Submit" class="btn btn-success">
 						Submit
 					</button>
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
 				</div>
 			</div>
 		</div>

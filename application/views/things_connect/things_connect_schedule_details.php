@@ -1,6 +1,6 @@
 <?php $this->load->view("layout/header");?>
 <style type="text/css">
-    th { border: 1px solid #ccc; background-color: rgb(17,28,49); color: #fff; }
+    th { border: 1px solid #ccc; background-color: rgb(30,62,158); color: #fff; }
     th, td { text-align: center; min-width: 70px; padding: 10px 5px; }
     tr { border: 1px solid #efefef; }
     td.borderPart { border: 0.1px solid #ccc; }

@@ -26,7 +26,7 @@
 		<p>Pls find the Planned Expiry Details Below,</p>
 		<div style='overflow-x:auto;'>
 			<table>
-				<thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'>
+				<thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'>
 					<tr>
 						<th>SR.NO</th>
 						<th>Machine Name</th>

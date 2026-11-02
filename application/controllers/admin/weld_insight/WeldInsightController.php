@@ -159,6 +159,7 @@ class WeldInsightController extends CI_Controller {
         // echo "<pre>";print_r($this->data['edit_list']);exit();
         $this->data['module_data'] = $this->Sitefunction->getIdWiseData("modules","module_id",$module_id);
         $this->data['module_id'] = $module_id;
+      $this->data['active_module'] = 'module_controls';
         $this->load->view('audit/weld_insight/graph_list',$this->data);
     }
     public function addGraphData(){

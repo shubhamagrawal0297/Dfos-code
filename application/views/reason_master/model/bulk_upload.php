@@ -16,51 +16,52 @@ $this->load->view("layout/header");
 }
 </style>
 <div class="m-content">
-	<div class="row">
-		<div class="col-md-12">
-			<div class="m-portlet m-portlet--tab">
-				<div class="m-portlet__head">
-					<div class="m-portlet__head-caption">
-						<div class="m-portlet__head-title">
-							<span class="m-portlet__head-icon m--hide">
-								<i class="la la-gear"></i>
-							</span>
-							<h3 class="m-portlet__head-text">
-								Bulk Model Upload
-							</h3>
+	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
+
+	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">Bulk Model Upload</h3>
+                </div>
+                <!-- <div style="float: right; margin-top: -50px;">
+                    <a href="<?=$burl;?>" class="btn btn-secondary">Back</a>
+                </div> -->
+            </div>
+        </div>
+		<?php $this->load->view("layout/flash_messages"); ?>
+		<div class="m-portlet__body">
+			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/model/insert/csv" id="userInsert" novalidate enctype="multipart/form-data">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+				<div class="m-portlet__body">
+					<div class="row">
+						<div class="col-md-12">
+							<div class="form-group">
+								<label>SELECT CSV FILE</label>
+								<input type="file" name="model_csv" class="form-control" required="" value="" accept=".csv" />
+							</div>
 						</div>
-						<div class="action-switch">
-                              <a href="<?=$burl;?>" class="btn btn-secondary">Back</a>
+					</div>
+					<div class="row">
+                        <div class="ml-3 mb-3">
+                            <button type="button" onclick="window.location.href='<?=site_url();?>sample_csv/model_add_csv_techfiles.csv'" download="" class="btn btn-secondary downloadBtn"><img src="<?=site_url();?>assets/image_used/import.svg">Download sample file</button>
                         </div>
-					</div>
+                    </div>
 				</div>
-				<?php $this->load->view("layout/flash_messages"); ?>
-				<!--begin::Form-->
-				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/model/insert/csv" id="userInsert" novalidate enctype="multipart/form-data">
-
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-					
-					<div class="m-portlet__body">
-						<div class="row col-md-12">
-	                        <div class="col-md-12">
-	                            <div class="form-group">
-	                                <label>SELECT CSV FILE</label>
-	                                <input type="file" name="model_csv" class="form-control" required="" value="" accept=".csv" />
-
-	                                <a  href="<?=site_url();?>sample_csv/model_add_csv_techfiles.csv" download>Download sample file</a>
-
-	                            </div>
-	                        </div>
-	                        <div class="col-md-2 mt-4">
-	                            <div class="form-group">
-	                            	<button type="Submit" class="btn btn-success">Upload</button>
-	                            </div>
-	                        </div>
-	                    </div>
-					</div>
-				</form>
-			</div>
+				<div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="Submit" class="btn btn-success"> Submit </button>
+                                <button type="button" onclick="window.location.href='<?=$burl;?>'" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+			</form>
 		</div>
 	</div>
 </div>
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
+<?php $this->load->view("layout/newDesignJsCss");?>

@@ -1,66 +1,7 @@
 <?php
-if ($secondary_form_list) {
-    foreach ($secondary_form_list as $data) {
-?>
-        <div class="col-md-6 mt-2">
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/secondary-form-detail?audit_id=<?= $data->fvf_main_audit_id ?>&form_id=<?= $data->fvf_main_form_id ?>&filter_status=<?= $filter_status ?>" class="card-link">
-                <div class="card">
-                    <div class="card-body <?= (isset($filter_status) && $filter_status && $filter_status == 2) ? 'completed' : (($data->process_cate_auditcolor == '' ? 'pending' : '')) ?>" style='<?= ($data->process_cate_auditcolor != "" ? "background-color:$data->process_cate_auditcolor;" : "") ?>'>
-                        <h4 class="card-title"><?= $data->fvf_main_form_name ?></h4>
-                        <p class="card-text">
-                            <?php if ($data->resource_name) { ?>
-                                <strong><?= $data->resource_label ?></strong> <?= $data->resource_name ?><br>
-                            <?php } ?>
-
-                            <?php if ($data->sku_name) { ?>
-                                <strong><?= $data->sku_label ?></strong> <?= $data->sku_name ?><br>
-                            <?php } ?>
-
-                            <?php if (isset($dynamic_labels->proxy_date_list) && $data->proxyDate) { #@mitesh@04092024 
-                            ?>
-                                <strong><?= $dynamic_labels->proxy_date_list ?></strong> <?= $data->proxyDate ?><br>
-                            <?php } ?>
-
-                            <!-- @mitesh@31032025 DisplayPrefixInBold-->
-                            <?php if($data->answer_json ){
-                                ?>
-                                <p>
-                                    <?php 
-                                    foreach($data->answer_json as $ans)
-                                    {
-                                        ?>
-                                        <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
-                                        <?php
-                                    }
-                                ?>
-                                </p>
-                                <?php
-                                ?>
-                            <?php } ?>
-
-                            <?php if (isset($dynamic_labels->ticket_no_list)) { ?>
-                                <strong><?= $dynamic_labels->ticket_no_list ?></strong> <?= $data->fvf_main_audit_id ?> <br>
-                            <?php } ?>
-
-                            <?php if (isset($dynamic_labels->submitted_by_list)) { ?>
-                                <strong><?= $dynamic_labels->submitted_by_list ?></strong> <?= $data->audited_by ?> <br>
-                            <?php } ?>
-
-                            <?php if (isset($dynamic_labels->audit_date_list)) { ?>
-                                <strong><?= $dynamic_labels->audit_date_list ?></strong> <?= (new DateTime($data->created_at))->format('d F Y \a\t h:i a') ?>
-                            <?php } ?>
-
-                        </p>
-                    </div>
-                </div>
-            </a>
-        </div>
-    <?php
-    }
-} else { ?>
-    <div class="col-md-12">
-        <p>
-        <h4>No record found</h4>
-        </p>
-    </div>
-<?php } ?>
+$this->load->view('form_via_form/webaudit/tasktome/task_to_me_submission_cards', [
+    'ttm_items' => $secondary_form_list ?? [],
+    'ttm_card_mode' => 'secondary',
+    'dynamic_labels' => $dynamic_labels,
+    'filter_status' => isset($filter_status) ? $filter_status : null,
+]);

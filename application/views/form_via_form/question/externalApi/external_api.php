@@ -64,7 +64,7 @@ $this->load->view("layout/header");
 	<!-- Question start -->
 	<div class="row">
 		<div class="col-md-12 mb-3" style="text-align: right;">
-			<a class="btn btn-primary" href="<?=site_url();?>admin/formviaform/main/field/sections-questions/<?=$form_id;?>/<?=$section_id?>">Back to Question</a>
+			<a class="btn btn-primary" href="<?=site_url();?>admin/formviaform/main/field/section-details/<?=$form_id;?>/<?=$section_id?>">Back to Question</a>
 		</div>
 		<div class="col-md-12">
 			<div class="m-portlet m-portlet--tab">
@@ -85,7 +85,7 @@ $this->load->view("layout/header");
 
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" id="questionForm" action="<?=site_url();?>admin/formviaform/question/external/api/store" enctype="multipart/form-data" novalidate>
 
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
 					<?php if(isset($opt_question_id)) { ?>
 						<input type="hidden" name="opt_question_id" value="<?=$opt_question_id;?>">
@@ -295,6 +295,18 @@ $this->load->view("layout/header");
                             	
                             </div>
                             <!-- </div> -->
+
+							<!-- @kiran@20052025#externalapijson - 385470 - Feature - Implement Dcode in dfos for external api validation - API-->
+							<div class="form-group mt-3">
+								<label class="form-label" style="width: 100%;"><b>External API JSON </b><small>(Validation JSON)</small></label>
+								<textarea class="form-control" style="margin-left:0px;" name="external_json_data" rows="5"><?= 
+									isset($extapiData['external_json_data'][0]['parameter_value']) ? 
+									htmlspecialchars(json_encode(json_decode($extapiData['external_json_data'][0]['parameter_value']), JSON_PRETTY_PRINT)) : 
+									'' 
+								?></textarea>
+							</div>
+							<!-- end@kiran -->
+							 
 						</div>
 					</div>
 					<div class="m-portlet__foot m-portlet__foot--fit">
@@ -305,7 +317,7 @@ $this->load->view("layout/header");
 									<button type="Submit" class="btn btn-success">
 										Submit
 									</button>
-									<a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>" class="btn btn-secondary">
+									<a href="<?=site_url('admin/formviaform/main/field/section-details/'.$form_id.'/'.$section_id);?>" class="btn btn-secondary">
 										Cancel
 									</a>
 								</div>

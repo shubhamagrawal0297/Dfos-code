@@ -7,25 +7,37 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
 ));
 ?><!-- @maulik@04102024 - end##editoption -->
 <style type="text/css">
-    #sub_form tbody td,
-    #secondary_form tbody td {
-        max-width: 750px !important;
+    #sub_form tbody td {
+        max-width: 550px !important;
         min-width: 250px !important;
         white-space: normal;
     }
 
-    #sub_form thead tr th,
-    #secondary_form thead tr th {
-        max-width: 750px !important;
+    #sub_form thead tr th {
+        max-width: 550px !important;
         min-width: 250px !important;
         white-space: normal;
         border: 1px solid #ddd;
     }
 
-    #sub_form tbody td,
-    #secondary_form tbody td {
-        max-width: 150px !important;
-        min-width: 150px !important;
+    #secondary_form tbody td#idAction, #secondary_form thead tr th#idAction{
+        max-width: 20px !important;
+        min-width: 20px !important;
+        white-space: normal;
+        border: 1px solid #ddd;
+    }
+
+    #secondary_form tbody td#nameCol, #secondary_form thead tr th#nameCol{
+        max-width: 100px !important;
+        min-width: 100px !important;
+        white-space: normal;
+        border: 1px solid #ddd;
+    }
+
+
+    #sub_form tbody td {
+        max-width: 100px !important;
+        min-width: 100px !important;
         white-space: normal;
         border: 1px solid #ddd;
     }
@@ -63,8 +75,19 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
         font-weight: 900;
         font-size: 13px;
     } 
+    div#secondary_form_filter{
+        float: right !important;
+    }
+    div#secondary_form_filter label > input{
+        border: 1px solid #aaa !important;
+        border-radius: 3px !important;
+        padding: 5px !important;
+        background-color: transparent !important;
+        margin-left: 3px !important;
+    }
 </style>
 <form action="<?= site_url('admin/form_via_form/FormViaFormGuiController/subformStatusAction'); ?>" method="post">
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <!-- SUB FORM POPUP -->
     <?php
     if ($flag == 'sub_form') {
@@ -100,8 +123,9 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
         <table class="table" id="secondary_form">
             <thead>
                 <tr>
-                    <th>Name</th>
-                    <th>Action</th>
+                    <th id="idAction">Id</th>
+                    <th id="nameCol">Name</th>
+                    <th id="idAction">Action</th>
                     <!-- <th>Add User</th> @maulik@21102024 - ##workflowassignusers -->
                 </tr>
             </thead>
@@ -111,16 +135,29 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
                 foreach ($secondary_forms as $key => $value_sec) {
                 ?>
                     <tr>
-                        <td>
+                        <td id="idAction">
+                            <?= $value_sec->fvf_main_form_id; ?>
+                        </td>
+                        <td id="nameCol">
                             <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $value_sec->fvf_main_form_id; ?>" class="mb-2 sec_form_name<?=  $value_sec->fvf_main_form_id; ?>"><?= $value_sec->fvf_main_form_name; ?></a>
                             <span class="sub_form_name_input<?= $value_sec->fvf_main_form_id; ?>"></span> 
                             <?php if($isEditIconAvailable) : ?><!-- @maulik@04102024 - ##editoption -->
-                                <i class="fa sub_form_name_edit seceditIconval<?= $value_sec->fvf_main_form_id; ?>" data-id="<?= $value_sec->fvf_main_form_id; ?>" data-name="<?= $value_sec->fvf_main_form_name; ?>">&#xf044;</i></div><br/>
+                                <img class="sub_form_name_edit seceditIconval<?= $value_sec->fvf_main_form_id; ?>" data-id="<?= $value_sec->fvf_main_form_id; ?>" data-name="<?= $value_sec->fvf_main_form_name; ?>" src="<?=site_url();?>assets/image_used/model-edit.svg" alt="Edit">
+                                <!-- <i class="fa sub_form_name_edit seceditIconval<?= $value_sec->fvf_main_form_id; ?>" data-id="<?= $value_sec->fvf_main_form_id; ?>" data-name="<?= $value_sec->fvf_main_form_name; ?>">&#xf044;</i> -->
+                            </div><br/>
                             <?php endif; ?><!-- @maulik@04102024 - end##editoption -->
                             <span class="secaddbuttons<?= $value_sec->fvf_main_form_id; ?>" style="float:right;"></span>
                         </td>
-                        <td>
-                            <input class="secondary_form_enabledisable make-switch" name="status[]" rel="<?= $value_sec->fvf_main_form_id; ?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if ($value_sec->fvf_main_form_status == 0) { ?> checked="checked" <?php } ?> data-on-color="brand">
+                        <td id="idAction">
+                            <!-- <input class="secondary_form_enabledisable make-switch" name="status[]" rel="<?= $value_sec->fvf_main_form_id; ?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if ($value_sec->fvf_main_form_status == 0) { ?> checked="checked" <?php } ?> data-on-color="brand"> -->
+
+                            <span class="m-switch m-switch--outline m-switch--warning">
+                                <label>
+                                    <input type="checkbox" class="user_notification_email" name="status[]" rel="<?= $value_sec->fvf_main_form_id; ?>" <?=($value_sec->fvf_main_form_status == 0 ? 'checked' : '');?> >
+                                    <span></span>
+                                </label>
+                            </span>
+
                         </td>
                         <!-- @maulik@21102024 - ##workflowassignusers -->
                         <!-- <td>
@@ -188,14 +225,31 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
         var status = e.target.checked;
         var fvf_sub_form_id = $(this).attr("rel");
         status = status == true ? 'Enable' : 'Disable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/subformStatusAction',
             data: {
                 status: status,
-                id: fvf_sub_form_id,
-                'csrf_token': csrf_token
+                id: fvf_sub_form_id
+            },
+            success: function(data) {
+                // location.reload();
+            }
+        });
+    });
+
+    $(document).on('change', '.user_notification_email', function(e) {
+        e.preventDefault(); // Prevent immediate toggle
+        var $this = $(this);
+        var fvf_main_form_id = $this.attr("rel");
+        var status = e.target.checked;
+        status = status == true ? 'Enable' : 'Disable';
+        $.ajax({
+            type: 'POST',
+            url: site_url + 'admin/form_via_form/FormViaFormGuiController/secondaryformStatusAction',
+            data: {
+                status: status,
+                id: fvf_main_form_id
             },
             success: function(data) {
                 // location.reload();
@@ -207,14 +261,12 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
         var status = e.target.checked;
         var fvf_main_form_id = $(this).attr("rel");
         status = status == true ? 'Enable' : 'Disable';
-        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/secondaryformStatusAction',
             data: {
                 status: status,
-                id: fvf_main_form_id,
-                'csrf_token': csrf_token
+                id: fvf_main_form_id
             },
             success: function(data) {
                 // location.reload();
@@ -227,13 +279,28 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
         "bDestroy": true
     });
     
-    $("#secondary_form").dataTable({
+    // $("#secondary_form").dataTable({
+    //     pageLength: 10,
+    //     "bDestroy": true,
+    //     "drawCallback": function(settings) {
+    //         // $(".secondary_form_enabledisable").bootstrapSwitch();
+    //     },
+    // });
+
+    var table = $('#secondary_form').DataTable({
         pageLength: 10,
         "bDestroy": true,
-        "drawCallback": function(settings) {
-            $(".secondary_form_enabledisable").bootstrapSwitch();
-        },
+        dom: '<"top"f>t<"bottom d-flex justify-content-between"lip><"clear">'
     });
+
+    // Hide the label but keep the input
+    $('#secondary_form_filter label').contents().filter(function() {
+        return this.nodeType === 3; // Text node
+    }).remove();
+
+    // Set placeholder
+    $('#secondary_form_filter input[type="search"]').attr('placeholder', 'Search...');
+
 </script>
 
 <!-- @maulik@21102024 - ##workflowassignusers -->

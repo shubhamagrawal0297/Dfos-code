@@ -61,11 +61,21 @@ class IOTReportControllerNew extends CI_Controller
 
         if(!empty($selTag)){
     		foreach ($selTag as $key => $tid) {
-                if ($this->db->field_exists($tid, $table_name)) {
-                    $rowReportColArray[] = $tid;
+                if ($tid === 'machine_name') {
+                    $rowReportColArray[] = 'machine_name';
+                } else {
+                    if ($this->db->field_exists($tid, $table_name)) {
+                        $rowReportColArray[] = $tid;
+                    }
                 }
     		}
     	}
+
+        $machine_name = "";
+        if(in_array('machine_name',$rowReportColArray)){
+            $location_data = $this->SitefunctionIot->get_data_by_id("locations","location_id",$resource_id,"location_name",array(),"","","","row");
+            $machine_name = !empty($location_data) ? ($location_data->location_name ?? '') : '';
+        }
 
         if(!empty($today) && $today == 'checked'){
             $fromdate = date('Y-m-d');
@@ -105,6 +115,11 @@ class IOTReportControllerNew extends CI_Controller
 
         $_POST["columns_list"] = $array_header;
         $result = $this->IOTReportModel->get_row_data($_POST);
+        if ($machine_name !== '' && in_array('machine_name', $rowReportColArray)) {
+            foreach ($result as $row) {
+                $row->machine_name = $machine_name;
+            }
+        }
         $i = $_POST['start'];
         $result_array = array();
         foreach($result as $row){
@@ -158,23 +173,17 @@ class IOTReportControllerNew extends CI_Controller
         // $quarter_table = $this->input->get("quarter_table");
         $resource_id = $this->input->get("resource_id");
         $table_name = "plc_floattable_".$resource_id;
-        // $table_name = "";
-        // if(!empty($quarter_table) && $quarter_table != 'current_q'){
-        //     $table_name = $quarter_table;
-        //     if(!$this->db->table_exists($table_name)){
-        //         $table_name = "plc_floattable_".$resource_id;
-        //     }
-        // }else{
-        // 	$table_name = "plc_floattable_".$resource_id;
-        // }
+        $response = array();
     	if(!empty($tag_id)){
     		foreach ($tag_id as $key => $id) {
-                if ($this->db->field_exists($id, $table_name)) {
+                if ($id === 'machine_name') {
+                    $response[] = (object) array('tag_id' => 'machine_name', 'tag_type' => 'Machine Name');
+                } elseif ($this->db->field_exists($id, $table_name)) {
                     $res_id = substr($id, 3);
                     $tag_data = $this->Sitefunction->getIdWiseData("ank_tags","tag_id",$res_id);
                     $response[] = $tag_data;
                 }
-    		}
+            }
     	}
     	echo json_encode($response);
     }

@@ -8,7 +8,7 @@
 button.dt-button, div.dt-button, a.dt-button{
     /*background: #10ABD7;*/
     /*background: #1f73bc;*/
-    background: rgb(17,28,49) !important; 
+    background: rgb(30,62,158) !important; 
     padding: 5px 19px;
     color: white;
     font-size: 15px;
@@ -26,7 +26,7 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     border: 0;
     /*background: #10ABD7 !important;*/
     /*background: #1f73bc !important;*/
-    background: rgb(17,28,49) !important; 
+    background: rgb(30,62,158); 
     color: white;
     vertical-align: middle;
 }
@@ -38,7 +38,7 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     border: 0;
     /*background: #10ABD7 !important;*/
     /*background: #1f73bc !important;*/
-    background: rgb(17,28,49) !important; 
+    background: rgb(30,62,158); 
     color: white;
     vertical-align: middle;
 }
@@ -50,7 +50,7 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     border: 0;
     /*background: #10ABD7 !important;*/
     /*background: #1f73bc !important;*/
-    background: rgb(17,28,49) !important; 
+    background: rgb(30,62,158) !important; 
     color: white;
     vertical-align: middle;
 }
@@ -62,7 +62,7 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     border: 0;
     /*background: #10ABD7 !important;*/
     /*background: #1f73bc !important;*/
-    background: rgb(17,28,49) !important; 
+    background: rgb(30,62,158) !important; 
     color: white;
     vertical-align: middle;
 }
@@ -74,7 +74,7 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     border: 0;
     /*background: #10ABD7 !important;*/
     /*background: #1f73bc !important;*/
-    background: rgb(17,28,49) !important; 
+    background: rgb(30,62,158) !important; 
     color: white;
     vertical-align: middle;
 }

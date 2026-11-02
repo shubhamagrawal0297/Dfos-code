@@ -16,6 +16,7 @@ class ModuleImageController extends CI_Controller {
 
     public function addModuleImage()
     {
+        $this->UrlAccessModel->allowAccessForSuperAdmin([1]);//@mitesh@07082025
         // @maulik@08012024 - ## pass company id
         $company_id = $this->input->get("company_id");
         $data['company_id'] = $company_id;
@@ -27,6 +28,7 @@ class ModuleImageController extends CI_Controller {
     // @maulik@01012025 - ## new changes add images into selected company's folder
     public function storeModuleImage()
     {
+        $this->UrlAccessModel->allowAccessForSuperAdmin([1]);//@mitesh@07082025
         $companyId = $this->input->post("company_id");
         if (isset($_FILES['module_images']) && is_array($_FILES['module_images']['tmp_name'])) {
             $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $companyId . "/module_logos/";
@@ -134,7 +136,7 @@ class ModuleImageController extends CI_Controller {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $company_id = isset($_POST['company_id']) ? $_POST['company_id'] : $this->input->get("company_id");
             $company_data = $this->Sitefunction->fetchData("companies", array('company_id' => $company_id, 'deleted_at' => '0000-00-00 00:00:00'), "company_id,company_name")[0] ?? '';
-            $base_upload_path = IMAGES_UPLOAD_DISPLAY_PATH . '/' . $company_id . '/module_logos/';
+            $base_upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $company_id . '/module_logos/';
 
             if (is_dir($base_upload_path)) {
                 $image_files = glob($base_upload_path . "*.{jpg,jpeg,png,gif}", GLOB_BRACE);
@@ -154,9 +156,16 @@ class ModuleImageController extends CI_Controller {
                                 <td><img src='{$file_url}' alt='{$filename}' style='width:100px; height:auto;'></td>
                                 <td>{$filename}</td>
                                 <td>{$company_data->company_name}</td>
-                                <td>
-                                    <a class='btn btn-primary' href='{$file_url}' target='_blank'>View</a>
-                                    <button class='btn btn-danger delete-image' data-filename='{$filename}' data-company-id='{$company_id}'>Delete</button>
+                                <td class='text-center'>
+                                    <div class='dropdown'>
+                                        <a href='#' class='btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill' data-toggle='custom-dropdown'>
+                                            <img src='" . site_url() . "assets/image_used/Frame 26086365.svg' style='margin-top: 4px'>
+                                        </a>
+                                        <div class='dropdown-menu dropdown-menu-right'>
+                                            <a class='dropdown-item' href='{$file_url}' target='_blank'><img src='" . site_url() . "assets/image_used/Metrix.svg' alt='View'> View </a>
+                                            <a class='dropdown-item delete-image' href='javascript:void(0)' data-filename='{$filename}' data-company-id='{$company_id}'><img src='" . site_url() . "assets/image_used/Delete.svg' alt='Delete'> Delete </a>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>";
                         $id++;

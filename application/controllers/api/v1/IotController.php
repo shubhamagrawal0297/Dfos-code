@@ -166,7 +166,8 @@ class IotController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $company_id)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -264,7 +265,7 @@ class IotController extends REST_Controller {
 	}
 
 	//Kiran : 05-05-2022
-	public function triggerListV2_get(){
+	public function triggerListV2_get_old(){
 
 		$user_id = $this->input->get("user_id");
         $alarm_id = $this->input->get("alarm_id");
@@ -283,6 +284,8 @@ class IotController extends REST_Controller {
         $to_date = !empty($todate) ? date('Y-m-d',strtotime($todate)) : date('Y-m-d');
 
         $headers = $this->input->request_headers();
+		//09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -390,6 +393,139 @@ class IotController extends REST_Controller {
 		}
 		return $data_array;
 	}
+
+	// @Nilesh@23022026#alaram trigger list api new function 
+	public function triggerListV2_get(){
+		$user_id = $this->input->get("user_id");
+        $alarm_id = $this->input->get("alarm_id");
+        $fromdate = $this->input->get("fromdate");
+        $todate = $this->input->get("todate");
+        $offset = $this->input->get("offset");
+        
+        if(!$user_id || !$alarm_id){
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        $from_date = !empty($fromdate) ? date('Y-m-d',strtotime($fromdate)) : date('Y-m-d',strtotime(" -7 day"));
+        $to_date = !empty($todate) ? date('Y-m-d',strtotime($todate)) : date('Y-m-d');
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+        
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+		// $off_limit = ($offset !== '' && $offset !== null) ? " LIMIT 10 OFFSET " . (int)$offset : "";
+
+		// 1. IMPROVED QUERY: Joined alarm_closure and alarms to avoid queries in loop
+		$sql = "SELECT 
+					tg.*, 
+					ang.tag_ids, ang.counter_type, ang.trigger_condition, ang.alarm_type,
+					ac.id AS closure_id,ac.remark as closure_remark, ac.date as closure_date, ac.image as closure_image,
+					a.closure_module_id, a.closure_form_id
+				FROM ank_trigger_push_notification AS tg 
+				LEFT JOIN ank_analog AS ang ON ang.alarm_id = tg.alarm_id 
+				LEFT JOIN alarm_closure AS ac ON ac.alarm_trigger_id = tg.id
+				LEFT JOIN alarms AS a ON a.alarm_id = tg.alarm_id
+				WHERE tg.alarm_id = ? 
+				AND FIND_IN_SET(?, tg.user_id)
+				AND DATE(tg.created_at) BETWEEN ? AND ? 
+				GROUP BY tg.id 
+				ORDER BY tg.created_at DESC";
+
+				// @Nilesh@02042026##remove offset   . $off_limit
+
+		$res = $this->db->query($sql, [$alarm_id, $user_id, $from_date, $to_date]);
+		$alarm_notifications = $res->result();
+
+		// echo $this->db->last_query();exit;
+
+		if(!$alarm_notifications){
+            $status = "error";
+            $message = "No record found";
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+		// 2. BATCH FETCH AUDITS: Get all audit IDs in one go
+		$trigger_ids = array_column($alarm_notifications, 'id');
+		$audits = $this->db->select('alarm_notification_id, fvf_main_audit_id')
+						->where_in('alarm_notification_id', $trigger_ids)
+						->where('alarm_type', 'alarm_audit')
+						->get('form_via_form_main_audits')
+						->result_array();
+		
+		// Map audits by trigger_id for O(1) lookup speed
+		$audit_map = array_column($audits, 'fvf_main_audit_id', 'alarm_notification_id');
+
+		$final_data = [];
+		$current_time_str = CURRENT_DATETIME;
+		$current_time_unix = strtotime($current_time_str);
+
+		foreach($alarm_notifications as $row){
+
+			// Boolean status check
+			$row->trigger_date_type_status = ($row->counter_type == 1 && $row->trigger_condition == 'On change' && $row->alarm_type == 'boolean') ? 1 : 0;
+			
+			// Cleanup unneeded fields
+			unset($row->counter_type, $row->trigger_condition, $row->alarm_type);
+
+			// Closure Data (from JOIN)
+			$row->alarm_closure = $row->closure_id ? true : false;
+			$row->Remark = $row->closure_remark ?? '';
+			$row->date = $row->closure_date ?? '';
+			$row->alarmClosureImage = ($row->closure_image) ? site_url().'uploads/alarmClosure/'.$row->closure_image : '';
+			
+			// Audit Data (from Map)
+			$row->fvf_main_audit_id = $audit_map[$row->id] ?? "";
+
+			$row->alarm_notification_id = $row->id;
+			$row->alarm_type = "alarm_audit";
+			
+			// Note: get_tag_data is still a bottleneck if it runs a query. 
+			// Ideally, this should also be batched or cached.
+			$row->parameter_data = $this->get_tag_data($row->row_id, $row->tag_ids);
+
+
+			// Calculate time difference
+			if($row->end_at == '0000-00-00 00:00:00' || empty($row->end_at)){
+				$row->end_at = $current_time_str;
+				$start_time = strtotime($row->created_at);
+				$row->time_difference = (string) round(abs($current_time_unix - $start_time) / 60);
+			}
+			unset($row->closure_id, $row->closure_remark, $row->closure_date, $row->closure_image);
+
+			$final_data[] = $row;
+		}
+
+		// @Nilesh@02042026##remove offset
+		// if($offset !== ''){
+		// 	$offset = count($final_data) + (int)$offset;
+		// }
+
+		// 'offset'=>$offset,
+		
+        $status = "success";
+        $message = "Alarm trigger listed.";
+        $techfiles = $final_data;
+        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+	}
+	// end
 }
 
 ?>

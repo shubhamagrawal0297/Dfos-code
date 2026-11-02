@@ -13,177 +13,738 @@ $login_logo = $logo_data['login_logo'];
 		<?= APP_TITLE; ?> | Forgot Password
 	</title>
 	<?php $this->load->view('login/ui_head.php', ['login_logo' => $login_logo]) ?>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 	<style>
-		.error {
-			color: red;
+		<?php $this->load->view('login/partials/login_shared_styles'); ?>
+		<?php $this->load->view('login/partials/login_form_styles'); ?>
+		<?php $this->load->view('login/partials/login_mobile_otp_styles'); ?>
+
+		.forgot-mobile-wrap {
+			display: none;
+		}
+
+		.forgot-email-wrap {
+			display: block;
+		}
+
+		.forgot-otp-step {
+			display: none;
+		}
+
+		#forgot-otp-step .otp-input-container {
+			display: flex;
+			justify-content: center;
+			gap: 10px;
+			margin-top: 0.25rem;
+		}
+
+		#forgot-otp-step .otp-input-container .otp {
+			width: 13%;
+			height: 40px;
+			font-size: 20px;
+			text-align: center;
+			font-family: inherit;
+			color: var(--login-text);
+			background: var(--login-input-bg);
+			border: 1px solid var(--login-border);
+			border-radius: var(--login-radius);
+			box-sizing: border-box;
+			padding: 0;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		#forgot-otp-step .otp-input-container .otp:focus {
+			outline: none;
+			border-color: var(--login-accent);
+			box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+		}
+
+		@media (min-width: 768px) {
+			#forgot-otp-step .otp-input-container .otp {
+				width: 50px;
+				height: 50px;
+			}
+		}
+
+		@media (min-width: 1024px) {
+			#forgot-otp-step .otp-input-container .otp {
+				width: 100%;
+				height: 55px;
+			}
+		}
+
+		#forgot-otp-step .otp-actions-row {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1rem;
+			margin-top: 1.25rem;
 			width: 100%;
-			text-align: left;
 		}
 
-		.alert-success {
-			color: #03c503;
+		#forgot-otp-step .otp-actions-row .login-submit-btn,
+		#forgot-otp-step .otp-actions-row .login-outline-btn {
+			margin: 0;
+			width: 50%;
+			text-transform: uppercase;
 		}
 
-		.alert-danger {
-			color: #f59595;
+		#forgot-otp-step .error-msg {
+			min-height: 1.25rem;
+			margin-top: 0.5rem;
+			font-size: 0.875rem;
+			color: #dc2626;
+			text-align: center;
+		}
+
+		#forgot-otp-step .login-flash-wrap .sf-flash-banner,
+		#forgotOtpResponseDiv.sf-flash-banner {
+			margin: 0 0 1.25rem;
+		}
+
+		#forgotOtpResponseDiv {
+			display: none;
+		}
+
+		#forgot-otp-step .sf-flash-banner {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			padding: 12px 16px 12px 18px;
+			border-radius: 14px;
+			border: 1px solid transparent;
+			box-sizing: border-box;
+			width: 100%;
+		}
+
+		#forgot-otp-step .sf-flash-banner__body {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			flex: 1;
+			min-width: 0;
+		}
+
+		#forgot-otp-step .sf-flash-banner__icon {
+			flex-shrink: 0;
+			width: 36px;
+			height: 36px;
+			border-radius: 50%;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		#forgot-otp-step .sf-flash-banner__icon svg {
+			width: 16px;
+			height: 16px;
+			display: block;
+		}
+
+		#forgot-otp-step .sf-flash-banner__message {
+			margin: 0;
+			font-size: 14px;
+			font-weight: 600;
+			line-height: 1.4;
+			word-break: break-word;
+		}
+
+		#forgot-otp-step .sf-flash-banner__close {
+			flex-shrink: 0;
+			width: 28px;
+			height: 28px;
+			border: none;
+			border-radius: 8px;
+			background: transparent;
+			font-size: 20px;
+			line-height: 1;
+			cursor: pointer;
+			opacity: 0.55;
+		}
+
+		#forgot-otp-step .sf-flash-banner--success {
+			background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+			border-color: #a7f3d0;
+		}
+
+		#forgot-otp-step .sf-flash-banner--success .sf-flash-banner__icon {
+			background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+			color: #047857;
+		}
+
+		#forgot-otp-step .sf-flash-banner--success .sf-flash-banner__message {
+			color: #047857;
+		}
+
+		#forgot-otp-step .sf-flash-banner--error {
+			background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+			border-color: #fecaca;
+		}
+
+		#forgot-otp-step .sf-flash-banner--error .sf-flash-banner__icon {
+			background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+			color: #b91c1c;
+		}
+
+		#forgot-otp-step .sf-flash-banner--error .sf-flash-banner__message {
+			color: #b91c1c;
+		}
+
+		#forgot-otp-step .otp-back-row {
+			margin-top: 1.25rem;
+			text-align: center;
+		}
+
+		#forgot-otp-step .otp-back-link {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.875rem;
+			color: var(--login-link);
+			text-decoration: none;
+			font-weight: 500;
+			background: none;
+			border: none;
+			padding: 0;
+			cursor: pointer;
+			font-family: inherit;
+		}
+
+		#forgot-otp-step .otp-back-link:hover {
+			color: #1d4ed8;
+			text-decoration: underline;
+		}
+
+		#forgot-otp-step .otp-back-link svg {
+			width: 1rem;
+			height: 1rem;
+			flex-shrink: 0;
+		}
+
+		#forgotResponseDiv {
+			display: none;
 		}
 	</style>
 </head>
 <!-- end::Head -->
 
-<body class="font-poppins md:overflow-hidden bg-[#002147] md:bg-white">
-	<div class="block md:grid md:grid-cols-2 gap-4">
-		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
-			<div class="flex justify-center">
-				<img src="<?= getPageLogo(); ?>" alt="" class="w-[60%]" />
-			</div>
-			<div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#002147] font-medium mt-[31px]">
-				<p class="w-[100%] text-center">
-					<?= LOGIN_PAGE_TEXT ?>
-				</p>
-			</div>
-			<div class="mt-[20px] flex justify-center">
-				<img
-					src="<?= site_url(); ?>assets/login/media/ForgotImg.svg"
-					alt=""
-					class="w-[75%]" />
-			</div>
-		</div>
-		<div class="bg-[#002147] min-h-screen flex items-center justify-center">
-			<div class="w-full md:w-full max-w-[500px] mx-auto">
-				<div class="flex justify-center md:hidden pt-[20px]">
-					<img
-						src="<?= getPageLogo(); ?>"
-						alt=""
-						class="h-[70px]" />
-				</div>
-				<div class="text-white text-center pt-[0px] md:pt-[30px]">
-					<p
-						class="font-ubuntu text-[30px] lg:text-[40px] 2xl:text-[50px] font-medium">
-						Forgot password?
-					</p>
-					<p class="font-medium text-[14px] mt-[10px] md:mt-[20px] lg:text-[18px] 2xl:text-[24px]">
-						Enter your email to reset the password
-					</p>
-					<?php $this->load->view("layout/flash_messages"); ?>
+<body class="login-page-body">
+	<div class="login-page-grid">
+		<?php $this->load->view('login/partials/brand_panel'); ?>
+
+		<div class="login-form-panel">
+			<div class="login-form-inner">
+				<div id="forgot-request-step">
+					<h2 class="login-welcome-title">Forgot password?</h2>
+					<p class="login-welcome-subtitle" id="forgotSubtitle">Enter your email to reset the password</p>
+
+					<div class="login-flash-wrap">
+						<?php $this->load->view("layout/flash_messages"); ?>
+						<div id="forgotResponseDiv"></div>
+					</div>
+
+					<form class="m-login__form m-form" action="<?= site_url(); ?>admin/forgetPassword" id="forgotpassForm" method="post">
+						<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+
+						<div class="forgot-radio-group">
+							<label class="forgot-radio-wrap">
+								<input type="radio" name="recovery_method" value="email" checked />
+								<span>Email</span>
+							</label>
+							<label class="forgot-radio-wrap">
+								<input type="radio" name="recovery_method" value="mobile" />
+								<span>Mobile number</span>
+							</label>
+						</div>
+
+						<div class="forgot-email-wrap" id="forgotEmailWrap">
+							<div class="login-field-group">
+								<label class="login-field-label" for="m_email" id="forgotFieldLabel">Email</label>
+								<div class="login-input-wrap">
+									<input
+										type="email"
+										name="email"
+										id="m_email"
+										placeholder="Enter your email"
+										autocomplete="email" />
+									<?php $this->load->view('login/partials/login_icons', ['login_icon_only' => 'user']); ?>
+								</div>
+								<div id="email-error-container"></div>
+							</div>
+						</div>
+
+						<div class="forgot-mobile-wrap" id="forgotMobileWrap">
+							<div class="login-field-group">
+								<label class="login-field-label" for="forgot-mobile-number">Mobile number</label>
+								<div class="login-mobile-input-row">
+									<div class="country-code-picker" id="forgot-country-picker">
+										<input type="hidden" name="country_code" id="forgot-country-code" value="" />
+										<button type="button" class="country-code-trigger" aria-label="Country code" aria-haspopup="listbox" aria-expanded="false" disabled>
+											<img
+												class="country-flag-img"
+												id="forgot-country-flag"
+												alt=""
+												width="22"
+												height="16"
+												style="visibility:hidden" />
+											<span class="country-code-text"></span>
+											<span class="country-code-chevron" aria-hidden="true"></span>
+										</button>
+										<ul class="country-code-menu" role="listbox" hidden></ul>
+									</div>
+									<input
+										type="tel"
+										name="mobile_number"
+										id="forgot-mobile-number"
+										placeholder="10-digit mobile number"
+										inputmode="numeric"
+										autocomplete="tel-national"
+										maxlength="15" />
+								</div>
+								<div id="mobile-error-container"></div>
+							</div>
+						</div>
+
+						<div class="forgot-actions-row">
+							<button type="submit" class="login-submit-btn" id="forgotRequestBtn">Request</button>
+							<a href="<?= site_url() ?>login" class="login-outline-btn">Cancel</a>
+						</div>
+					</form>
 				</div>
 
-				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/forgetPassword" id="forgotpassForm" method="post">
-					<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
-					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[40px]">
-						<div class="relative mx-auto">
-							<input
-								type="text"
-								name="email"
-								id="m_email"
-								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"
-								placeholder="Enter your email"
-								required />
-							<!-- <p class="text-[16px] text-red-500 text-left">Error</p> -->
-							<img
-								src="<?= site_url(); ?>assets/login/media/email.svg"
-								alt="Email Icon"
-								class="absolute top-1/2 transform -translate-y-1/2 left-[10px] lg:left-[15px] w-[20px] h-[20px] md:w-[26px] md:h-[26px]" />
+				<div id="forgot-otp-step" class="forgot-otp-step">
+					<h2 class="login-welcome-title">Enter the One-Time Password (OTP)</h2>
+					<p class="login-welcome-subtitle">
+						We have sent an OTP to your registered mobile number
+						<strong id="forgotMaskedMobile"></strong>.
+					</p>
+
+					<div class="login-flash-wrap">
+						<div id="forgotOtpResponseDiv" style="display: none;"></div>
+					</div>
+
+					<form class="m-login__form m-form" action="#" method="post" id="forgot-otp-form" novalidate>
+						<input type="hidden" id="forgotOtpSessionToken" value="" />
+
+						<div class="otp-input-container">
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-1" name="digit-1" data-next="forgot-digit-2" maxlength="1" autocomplete="off" />
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-2" name="digit-2" data-next="forgot-digit-3" data-previous="forgot-digit-1" maxlength="1" autocomplete="off" />
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-3" name="digit-3" data-next="forgot-digit-4" data-previous="forgot-digit-2" maxlength="1" autocomplete="off" />
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-4" name="digit-4" data-next="forgot-digit-5" data-previous="forgot-digit-3" maxlength="1" autocomplete="off" />
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-5" name="digit-5" data-next="forgot-digit-6" data-previous="forgot-digit-4" maxlength="1" autocomplete="off" />
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-6" name="digit-6" data-previous="forgot-digit-5" maxlength="1" autocomplete="off" />
 						</div>
-						<div id="email-error-container"></div>
-					</div>
-					<!-- //@mitesh@170320255#ResetPasswordChanges -->
-					<div class="flex items-center mt-8 text-white w-full mx-auto px-4 md:px-5">
-						<label class="flex items-center">
-							<input type="radio" name="type" value="send_reset_link" checked class="w-6 h-6 border-2 border-[#0459BE] rounded-full text-[#0459BE] focus:ring-0">
-							<span class="ml-2">Send Reset Link</span>
-						</label>
-						<label class="flex items-center ml-5">
-							<input type="radio" name="type" value="contact_admin" class="w-6 h-6 border-2 border-[#0459BE] rounded-full text-[#0459BE] focus:ring-0">
-							<span class="ml-2">Contact Admin</span>
-						</label>
-					</div>
-					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[26px] desc-div" style="display: none;">
-						<div class="relative mx-auto">
-							<input
-								disabled
-								type="text"
-								name="description"
-								id="m_description"
-								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[20px] focus:outline-none"
-								placeholder="Enter description"
-								required />
+
+						<div class="error-msg"></div>
+
+						<div class="otp-actions-row">
+							<button type="submit" class="login-submit-btn">VERIFY OTP</button>
+							<button type="button" class="login-outline-btn" id="forgotResendOtp">RESEND OTP</button>
 						</div>
-						<div id="description-error-container"></div>
-					</div>
-					<!-- End//@mitesh@170320255#ResetPasswordChanges -->
-					<div
-						class="flex justify-between items-center mt-[30px] text-white w-full  mx-auto md:px-[20px] px-[10px]">
-						<button
-							type="submit"
-							class="btn btn-light w-[50%] h-[40px] font-semibold !text-[#0459BE] text-[14px] lg:text-[16px] 2xl:text-[18px] uppercase tracking-wide">
-							Request
+					</form>
+
+					<div class="otp-back-row">
+						<button type="button" class="otp-back-link" id="forgotOtpBackBtn">
+							<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+								<path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+							</svg>
+							Back
 						</button>
-						<a
-							href="<?= site_url() ?>login"
-							class="btn w-[50%] h-[40px] border-[3px] border-solid border-white font-semibold !text-white text-[14px] lg:text-[16px] 2xl:text-[18px] uppercase ml-[40px] tracking-wide">
-							Cancel
-						</a>
 					</div>
-				</form>
-				<p class="text-center text-[#E0E0E0] my-[20px]">Don’t have an account yet ? <a href="<?= site_url(); ?>user/signup"><span class="font-semibold ml-[10px] cursor-pointer">Sign Up</span></a></p>
+				</div>
+
+				<?php
+					$host = isset($_SERVER['HTTP_HOST']) ? strtolower($_SERVER['HTTP_HOST']) : '';
+					$isHeroHost = (strpos($host, HERO_URL) !== false);
+				?>
+				<?php if (!$isHeroHost): ?>
+					<!-- <p class="login-footer-signup" id="forgotSignupFooter">
+						Don&rsquo;t have an account yet?
+						<a href="<?= site_url(); ?>user/signup">Sign up</a>
+					</p> -->
+				<?php endif; ?>
 			</div>
 		</div>
 	</div>
+
 	<script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
-	<script src="<?= site_url(); ?>assets/js/validator/jquery.validate.js" type="text/javascript"></script>
-	<script src="<?= site_url(); ?>assets/js/validator/validation.js" type="text/javascript"></script>
 </body>
 <!-- end::Body -->
 
 </html>
-<!-- @kiran@22082024 - Feature: Prevent DFOS from running on the Internet Explorer browser. -->
 <script type="text/javascript">
 	var site_url = '<?= site_url(); ?>';
 </script>
+<?php $this->load->view('login/partials/country_code_picker_script'); ?>
 <script type="text/javascript">
 	function checkIEbrowser() {
 		const ua = window.navigator.userAgent;
 		const msie = ua.indexOf('MSIE ');
 		const trident = ua.indexOf('Trident/');
 		if (msie > 0 || trident > 0) {
-			//Internet - Explorer
 			return true;
 		} else if (ua.indexOf('Edge/') > 0) {
-			//Edge
 			return false;
 		} else {
-			//Crome
 			return false;
 		}
 	}
 	let isIE = checkIEbrowser();
 	if (isIE) {
 		alert("Sorry, this website does not support Internet Explorer. Please use a modern browser like Google Chrome, Mozilla Firefox, or Microsoft Edge.");
-		window.location.href = "https://www.google.com/chrome/"; // redirect to Chrome download page
+		window.location.href = "https://www.google.com/chrome/";
 	}
 </script>
-<!-- End -->
-
-<!-- @kiran@23092024#usersessionlogout -->
 <script type="text/javascript">
 	$('.alert-success').delay(5000).fadeOut(500);
 	$('.alert-danger').delay(5000).fadeOut(500);
 
-	$(document).ready(function() { //@mitesh@170320255#ResetPasswordChanges
-		// When the radio button selection changes
-		$('input[name="type"]').change(function() {
-			if ($(this).val() === 'contact_admin') {
-				// Show .desc-div and enable the input
-				$('.desc-div').show();
-				$('input[name="description"]').prop('disabled', false);
-			} else {
-				// Hide .desc-div and disable the input
-				$('.desc-div').hide();
-				$('input[name="description"]').prop('disabled', true);
+	(function () {
+		var RESEND_COOLDOWN_SECONDS = 60;
+		var resendTimer = null;
+		var $resendBtn = $('#forgotResendOtp');
+		var resendLabel = $resendBtn.text();
+
+		function getRecoveryMethod() {
+			return $('input[name="recovery_method"]:checked').val() || 'email';
+		}
+
+		function updateRecoveryMethodUi() {
+			var method = getRecoveryMethod();
+			var isEmail = method === 'email';
+
+			$('#forgotEmailWrap').toggle(isEmail);
+			$('#forgotMobileWrap').toggle(!isEmail);
+			$('#forgotSubtitle').text(
+				isEmail
+					? 'Enter your email to reset the password'
+					: 'Enter your mobile number to reset the password'
+			);
+			$('#m_email').prop('required', isEmail);
+			$('#forgot-mobile-number').prop('required', !isEmail);
+
+			if (isEmail) {
+				$('#m_email').attr('type', 'email').attr('placeholder', 'Enter your email');
+				$('#forgotFieldLabel').text('Email');
+			}
+		}
+
+		function parseAjaxMessage(xhr) {
+			if (xhr.responseJSON && xhr.responseJSON.message) {
+				return xhr.responseJSON.message;
+			}
+
+			try {
+				var parsed = JSON.parse(xhr.responseText || '{}');
+				return parsed.message || '';
+			} catch (e) {
+				return '';
+			}
+		}
+
+		function showVerifyError(message) {
+			var msg = message || 'An error occurred while verifying the OTP. Please try again.';
+			$('#forgot-otp-step .error-msg').text('');
+			showOtpBanner('error', msg);
+		}
+
+		function showOtpBanner(type, message) {
+			var isSuccess = type === 'success';
+			var typeClass = isSuccess ? 'sf-flash-banner--success alert-success' : 'sf-flash-banner--error alert-danger';
+			var iconSvg = isSuccess
+				? '<path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+				: '<path d="M8 5.5V8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11" r="0.75" fill="currentColor"/><path d="M8 1.5L14.5 13.5H1.5L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>';
+
+			var $banner = $('#forgotOtpResponseDiv');
+			$banner
+				.attr('class', 'sf-flash-banner ' + typeClass)
+				.attr('role', 'alert')
+				.html(
+					'<div class="sf-flash-banner__body">' +
+						'<span class="sf-flash-banner__icon" aria-hidden="true">' +
+							'<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' + iconSvg + '</svg>' +
+						'</span>' +
+						'<p class="sf-flash-banner__message"></p>' +
+					'</div>' +
+					'<button type="button" class="sf-flash-banner__close" aria-label="Dismiss">&times;</button>'
+				);
+			$banner.find('.sf-flash-banner__message').text(message);
+			$banner.css({ display: 'flex', opacity: '', transform: '' });
+		}
+
+		function clearOtpInputs() {
+			$('#forgot-otp-step .otp-input-container .otp').val('');
+		}
+
+		function showOtpStep(sessionToken, maskedMobile) {
+			$('#forgotOtpSessionToken').val(sessionToken);
+			$('#forgotMaskedMobile').text(maskedMobile ? (' ' + maskedMobile) : '');
+			$('#forgot-request-step').hide();
+			$('#forgotSignupFooter').hide();
+			$('#forgot-otp-step').show();
+			clearOtpInputs();
+			$('#forgot-otp-step .error-msg').text('');
+			$('#forgotOtpResponseDiv').hide();
+			startResendCooldown(RESEND_COOLDOWN_SECONDS);
+			$('#forgot-digit-1').focus();
+		}
+
+		function showRequestStep() {
+			$('#forgot-otp-step').hide();
+			$('#forgot-request-step').show();
+			$('#forgotSignupFooter').show();
+			$('#forgotOtpSessionToken').val('');
+			$('#forgot-otp-step .error-msg').text('');
+			$('#forgotOtpResponseDiv').hide();
+			if (resendTimer) {
+				clearInterval(resendTimer);
+				resendTimer = null;
+			}
+			$resendBtn.prop('disabled', false).css('opacity', '').text(resendLabel);
+		}
+
+		function showForgotError(message) {
+			$('#forgotResponseDiv')
+				.attr('class', 'alert alert-danger')
+				.text(message)
+				.show();
+		}
+
+		function startResendCooldown(seconds) {
+			var remaining = parseInt(seconds, 10);
+			if (isNaN(remaining) || remaining <= 0) {
+				remaining = RESEND_COOLDOWN_SECONDS;
+			}
+
+			if (resendTimer) {
+				clearInterval(resendTimer);
+			}
+
+			$resendBtn.prop('disabled', true).css('opacity', 0.6);
+
+			function tick() {
+				if (remaining <= 0) {
+					clearInterval(resendTimer);
+					resendTimer = null;
+					$resendBtn.prop('disabled', false).css('opacity', '').text(resendLabel);
+					return;
+				}
+				$resendBtn.text(resendLabel + ' (' + remaining + 's)');
+				remaining--;
+			}
+
+			tick();
+			resendTimer = setInterval(tick, 1000);
+		}
+
+		function getOtpValue() {
+			var otp = '';
+			$('#forgot-otp-step .otp-input-container .otp').each(function () {
+				otp += ($(this).val() || '').trim();
+			});
+			return otp;
+		}
+
+		function bindOtpInputs() {
+			var inputs = document.querySelectorAll('#forgot-otp-step .otp-input-container .otp');
+
+			inputs.forEach(function (input) {
+				input.addEventListener('keyup', function () {
+					if (!/^\d*$/.test(input.value)) {
+						input.value = '';
+					}
+
+					var nextInput = input.getAttribute('data-next');
+					if (nextInput && input.value.length === 1) {
+						document.getElementById(nextInput).focus();
+					}
+				});
+
+				input.addEventListener('keydown', function (e) {
+					if (e.key === 'Backspace' && input.value.length === 0) {
+						var prevInput = input.getAttribute('data-previous');
+						if (prevInput) {
+							document.getElementById(prevInput).focus();
+						}
+					}
+				});
+			});
+		}
+
+		function sendMobileOtp() {
+			var countryCode = $('#forgot-country-code').val();
+			var mobileNumber = $('#forgot-mobile-number').val().replace(/\D/g, '');
+
+			if (!countryCode || !mobileNumber) {
+				showForgotError('Please enter your mobile number.');
+				return;
+			}
+
+			$('#forgotRequestBtn').prop('disabled', true);
+
+			$.ajax({
+				type: 'POST',
+				url: site_url + 'api/v1/auth/otp/send',
+				dataType: 'json',
+				data: {
+					country_code: countryCode,
+					mobile_number: mobileNumber,
+					purpose: 'password_reset',
+					device_type: 'web'
+				},
+				success: function (response) {
+					if (response.status === 'success' && response.Root && response.Root.otp_session_token) {
+						showOtpStep(response.Root.otp_session_token, response.Root.masked_mobile || '');
+						return;
+					}
+					showForgotError(response.message || 'Unable to send OTP. Please try again.');
+				},
+				error: function (xhr) {
+					var response = xhr.responseJSON || {};
+					showForgotError(response.message || 'Unable to send OTP. Please try again.');
+				},
+				complete: function () {
+					$('#forgotRequestBtn').prop('disabled', false);
+				}
+			});
+		}
+
+		function verifyMobileOtp() {
+			var otp = getOtpValue();
+			var sessionToken = $('#forgotOtpSessionToken').val();
+
+			if (!otp || !sessionToken) {
+				$('#forgot-otp-step .error-msg').text('Please enter OTP');
+				setTimeout(function () {
+					$('#forgot-otp-step .error-msg').text('');
+				}, 3000);
+				return;
+			}
+
+			$.ajax({
+				type: 'POST',
+				url: site_url + 'api/v1/auth/otp/verify',
+				dataType: 'json',
+				data: {
+					otp_session_token: sessionToken,
+					otp: otp,
+					device_type: 'web'
+				},
+				success: function (response) {
+					var redirectUrl = (response.Root && response.Root.redirect_url) || response.redirect_url;
+
+					if (response.status === 'error') {
+						showVerifyError(response.message);
+						clearOtpInputs();
+						return;
+					}
+					if (redirectUrl) {
+						window.location.href = redirectUrl;
+						return;
+					}
+					showVerifyError('Unable to continue. Please try again.');
+				},
+				error: function (xhr) {
+					showVerifyError(parseAjaxMessage(xhr) || 'An error occurred while verifying the OTP. Please try again.');
+					clearOtpInputs();
+				}
+			});
+		}
+
+		function resendMobileOtp() {
+			if ($resendBtn.prop('disabled')) {
+				return;
+			}
+
+			var sessionToken = $('#forgotOtpSessionToken').val();
+			if (!sessionToken) {
+				return;
+			}
+
+			$.ajax({
+				type: 'POST',
+				url: site_url + 'api/v1/auth/otp/resend',
+				dataType: 'json',
+				data: {
+					otp_session_token: sessionToken,
+					device_type: 'web'
+				},
+				success: function (response) {
+					if (response.status === 'error') {
+						showOtpBanner('error', response.message);
+						var retryAfter = (response.Root && response.Root.retry_after) || response.retry_after;
+						if (retryAfter) {
+							startResendCooldown(retryAfter);
+						}
+						return;
+					}
+
+					clearOtpInputs();
+					showOtpBanner('success', response.message);
+					startResendCooldown(RESEND_COOLDOWN_SECONDS);
+				},
+				error: function (xhr) {
+					var response = xhr.responseJSON || {};
+					showOtpBanner('error', response.message || 'An error occurred while resending the OTP. Please try again.');
+				}
+			});
+		}
+
+		$(document).ready(function () {
+			updateRecoveryMethodUi();
+
+			$('input[name="recovery_method"]').on('change', function () {
+				updateRecoveryMethodUi();
+				$('#forgotResponseDiv').hide().text('');
+			});
+
+			$('#forgotpassForm').on('submit', function (e) {
+				if (getRecoveryMethod() === 'mobile') {
+					e.preventDefault();
+					sendMobileOtp();
+				}
+			});
+
+			$('#forgot-otp-form').on('submit', function (e) {
+				e.preventDefault();
+				verifyMobileOtp();
+			});
+
+			$('#forgotResendOtp').on('click', resendMobileOtp);
+			$('#forgotOtpBackBtn').on('click', showRequestStep);
+
+			$(document).on('click', '#forgotOtpResponseDiv .sf-flash-banner__close', function () {
+				$('#forgotOtpResponseDiv').hide();
+			});
+
+			bindOtpInputs();
+
+			var mobileInput = document.getElementById('forgot-mobile-number');
+			if (mobileInput) {
+				mobileInput.addEventListener('input', function () {
+					mobileInput.value = mobileInput.value.replace(/\D/g, '');
+				});
+			}
+
+			if (window.DfosCountryCodePicker) {
+				window.DfosCountryCodePicker.init({
+					root: '#forgot-country-picker',
+					apiUrl: site_url + 'api/v1/auth/otp/country-codes',
+					onChange: function (code) {
+						if (!mobileInput) {
+							return;
+						}
+						mobileInput.maxLength = (code === '+91') ? 10 : 15;
+						mobileInput.placeholder = (code === '+91')
+							? '10-digit mobile number'
+							: 'Mobile number';
+					}
+				});
 			}
 		});
-	});
+	})();
 </script>
-<!-- end -->

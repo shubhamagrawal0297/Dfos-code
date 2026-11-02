@@ -26,12 +26,20 @@ $audit_detail = $activity_details->audit_detail;
 				<?php if(isset($dynamic_labels->ticket_no_list)){ ?>
 					<strong><?=$dynamic_labels->ticket_no_list?></strong> <?=$multiple_form->fvf_main_audit_id?><br>
 				<?php } ?>
-				<?php if(isset($dynamic_labels->submitted_by_details)){ ?>
-					<strong><?=$dynamic_labels->submitted_by_details?></strong> <?=$multiple_form->audited_by?><br>
-				<?php } ?>
-				<?php if(isset($dynamic_labels->audit_date_details)){ ?>
-					<strong><?=$dynamic_labels->audit_date_details?></strong> <?=(new DateTime($multiple_form->created_at))->format('d F, Y | h:i a')?> <br>
-				<?php } ?>
+				<?php if(isset($dynamic_labels->submitted_by_details)){
+					$this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+						'icon' => 'user',
+						'label' => $dynamic_labels->submitted_by_details,
+						'value' => $multiple_form->audited_by,
+					]);
+				} ?>
+				<?php if(isset($dynamic_labels->audit_date_details)){
+					$this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+						'icon' => 'calendar',
+						'label' => $dynamic_labels->audit_date_details,
+						'value' => (new DateTime($multiple_form->created_at))->format('d F, Y | h:i a'),
+					]);
+				} ?>
 			</span>
 			<span class="m-accordion__item-mode">
 				<i class="la la-plus" style="color:#575962"></i>
@@ -44,8 +52,8 @@ $audit_detail = $activity_details->audit_detail;
 </div>	
 
 
-<div class="modal fade" id="auditEditModel" tabindex="-1" role="dialog" aria-hidden="true">
-	<div class="modal-dialog" role="document">
+<div class="modal fade submission-edit-modal activity-page-modal" id="auditEditModel" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-lg modal-dialog-centered submission-edit-modal__dialog" role="document">
 		<div class="modal-content">
 			<div class="modal-header" style="padding:10px;">
 				<h5 class="modal-title">
@@ -65,8 +73,8 @@ $audit_detail = $activity_details->audit_detail;
 	</div>
 </div>
 
-<div class="modal fade" id="ncDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
-	<div class="modal-dialog" role="document">
+<div class="modal fade activity-page-modal nc-detail-modal" id="ncDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered nc-detail-modal__dialog" role="document">
 		<div class="modal-content">
 			<div class="modal-header" style="padding:10px;">
 				<h5 class="modal-title">
@@ -86,8 +94,8 @@ $audit_detail = $activity_details->audit_detail;
 	</div>
 </div>
 
-<div class="modal fade" id="auditHideEditModel" tabindex="-1" role="dialog" aria-hidden="true">
-	<div class="modal-dialog" role="document">
+<div class="modal fade submission-edit-modal activity-page-modal" id="auditHideEditModel" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-lg modal-dialog-centered submission-edit-modal__dialog" role="document">
 		<div class="modal-content">
 			<div class="modal-header" style="padding:10px;">
 				<h5 class="modal-title">

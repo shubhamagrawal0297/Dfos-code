@@ -1,154 +1,540 @@
 <?php
-//@kiran@25062024#ncapprovalweb 
-$this->load->view("layout/header");
+//@kiran@25062024#ncapprovalweb
+$this->load->view('layout/header');
+$this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
+$this->load->view('form_via_form/webaudit/activity/activity_detail_portlet_styles');
+$this->load->view('form_via_form/webaudit/tasktome/ttm_nc_detail_field_helpers');
+?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
+<?php
+
+$dynamic_labels = $dynamicLabel;
+
+$backUrl = get_ttm_previous_url_cookie();
+if (!$backUrl) {
+    $backUrl = site_url() . 'admin/web/formviaform/tasktome/nc-approval-list';
+}
+
+$auditMeta = $this->Sitefunction->fetchData(
+    'form_via_form_main_audits',
+    ['fvf_main_audit_id' => $audit_id],
+    'linked_mainaudit_id,fvf_main_audit_id,user_id,created_at'
+)[0] ?? null;
+
+$linked_mainaudit_id = ($auditMeta && !empty($auditMeta->linked_mainaudit_id)) ? $auditMeta->linked_mainaudit_id : $audit_id;
+$viewDetailsUrl = site_url() . 'admin/web/formviaform/main/auditedform/list/detail/' . $linked_mainaudit_id . '?is_screen=audit_approval';
+
+$auditorMeta = $auditMeta
+    ? ($this->Sitefunction->fetchData(
+        'users',
+        ['user_id' => $auditMeta->user_id, 'deleted_at' => '0000-00-00 00:00:00'],
+        "CONCAT(firstname,' ',lastname) as audited_by"
+    )[0] ?? null)
+    : null;
+
+$submittedByLabel = $dynamic_labels->submitted_by_details ?? ($dynamic_labels->submitted_by_list ?? 'Submitted By');
+$auditDateLabel = $dynamic_labels->audit_date_details ?? ($dynamic_labels->audit_date_list ?? 'Audit Date');
+$auditDateValue = $auditMeta && !empty($auditMeta->created_at)
+    ? (new DateTime($auditMeta->created_at))->format('d F, Y | h:i a')
+    : '';
+$submittedByValue = $auditorMeta->audited_by ?? '';
+
+$hasTaskFields = (
+    !empty($nc_detail->task_status_name)
+    || !empty($nc_detail->task_responsibility_name)
+    || !empty($nc_detail->task_assigned_by)
+    || ($nc_detail->task_status == 2 && !empty($nc_detail->task_completion_date))
+);
+$hasNcFields = (
+    !empty($nc_detail->nc_approve_data)
+    && (
+        !empty($nc_detail->nc_approve_data->nc_approve_status_name)
+        || !empty($nc_detail->nc_approve_data->nc_approver_remark)
+        || !empty($nc_detail->nc_approve_data->nc_approved_by)
+    )
+);
 ?>
 <style>
-    .view-detailbtn {
-        background-color: black;
-        color: white;
+    .m-body .m-content.ttm-nc-approval-detail-page {
+        padding: 24px 24px 20px;
+        background: #F8FAFC;
     }
-
-    .dynamic-buttons>a {
-        margin-right: 10px;
+    .ttm-nc-approval-detail-page .activity-detail-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+    .ttm-nc-approval-detail-page .activity-detail-header__title {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1E293B;
+        line-height: 1.25;
+    }
+    .ttm-nc-approval-detail-page .activity-detail-header__id {
+        display: inline-block;
+        margin-top: 4px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #1E293B;
+    }
+    .ttm-nc-approval-detail-page .activity-detail-header__actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        margin-left: auto;
+    }
+    .ttm-nc-approval-detail-page .activity-detail-header__actions .activity-detail-view-btn__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        line-height: 0;
+    }
+    .ttm-nc-approval-detail-page .activity-detail-header__actions .activity-detail-view-btn__icon svg {
+        width: 14px;
+        height: 14px;
+        display: block;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-main-card {
+        margin-top: 0;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-main-card > .m-accordion__item-head {
+        cursor: default;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-main-card > .m-accordion__item-body {
+        display: block !important;
+        height: auto !important;
+        visibility: visible !important;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-detail-panel {
+        margin-top: 0;
+        padding-top: 0;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-detail-panel .detailblock.activity-detail-infra-panel {
+        margin: 0 !important;
+        flex-direction: column;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 0;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-detail-panel .detailblock.activity-detail-infra-panel > .activity-detail-infra-grid {
+        width: 100%;
+        max-width: 100%;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-detail-panel .activity-detail-infra-grid--qa-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-detail-section-divider {
+        width: 100%;
+        margin: 16px 0;
+        border: 0;
+        border-top: 1px solid #E9EAEC;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-detail-panel .meta-value--status-pill {
+        padding-left: 18px;
+        font-weight: 400;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-status-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 26px;
+        padding: 4px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+        border: 1px solid transparent;
+        white-space: nowrap;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-status-pill--approved {
+        background: #D1FAE5;
+        color: #065F46;
+        border-color: #A7F3D0;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-status-pill--rejected {
+        background: #FEE2E2;
+        color: #991B1B;
+        border-color: #FECACA;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-status-pill--return {
+        background: #FFEDD5;
+        color: #9A3412;
+        border-color: #FED7AA;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-status-pill--pending {
+        background: #FEF3C7;
+        color: #92400E;
+        border-color: #FDE68A;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-detail-panel .activity-detail-infra-grid .activity-detail-infra-item .card-label-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-detail-panel .activity-detail-infra-grid .card-field-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 12px;
+        height: 12px;
+        flex-shrink: 0;
+        color: #059669;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-detail-panel .activity-detail-infra-grid .card-field-icon--question {
+        width: 14px;
+        height: 14px;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-detail-panel .activity-detail-infra-grid .card-field-icon svg {
+        width: 12px;
+        height: 12px;
+        display: block;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-detail-panel .activity-detail-infra-grid .card-field-icon--question svg {
+        width: 14px;
+        height: 14px;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-panel {
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px solid #E9EAEC;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-panel .form-control {
+        border-radius: 8px;
+        border: 1px solid #E9EAEC;
+        font-size: 13px;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1.5px solid transparent;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.2;
+        box-shadow: none;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn__icon svg {
+        width: 16px;
+        height: 16px;
+        display: block;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn--approve {
+        background: #ECFDF5 !important;
+        border-color: #A7F3D0 !important;
+        color: #047857 !important;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn--approve:hover,
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn--approve:focus {
+        background: #D1FAE5 !important;
+        border-color: #6EE7B7 !important;
+        color: #065F46 !important;
+        box-shadow: 0 2px 6px rgba(16, 185, 129, 0.16);
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn--reject {
+        background: #FEF2F2 !important;
+        border-color: #FECACA !important;
+        color: #B91C1C !important;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn--reject:hover,
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn--reject:focus {
+        background: #FEE2E2 !important;
+        border-color: #FCA5A5 !important;
+        color: #991B1B !important;
+        box-shadow: 0 2px 6px rgba(239, 68, 68, 0.14);
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn--return {
+        background: #FFF7ED !important;
+        border-color: #FED7AA !important;
+        color: #C2410C !important;
+    }
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn--return:hover,
+    .ttm-nc-approval-detail-page .ttm-nc-approval-btn--return:focus {
+        background: #FFEDD5 !important;
+        border-color: #FDBA74 !important;
+        color: #9A3412 !important;
+        box-shadow: 0 2px 6px rgba(245, 158, 11, 0.16);
+    }
+    @media (max-width: 767px) {
+        .m-body .m-content.ttm-nc-approval-detail-page {
+            padding: 16px 12px;
+        }
+        .ttm-nc-approval-detail-page .ttm-nc-detail-panel .activity-detail-infra-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        .ttm-nc-approval-detail-page .ttm-nc-approval-actions {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
-<div class="m-content">
-    <div class="m-portlet m-portlet--mobile">
-        <div class="m-portlet__head">
+<script>document.body.classList.add('activity-page-ui', 'ttm-nc-approval-detail-page');</script>
+<div class="m-content activity-detail-page-content ttm-nc-approval-detail-page">
+    <div class="m-portlet m-portlet--mobile activity-detail-portlet">
+        <div class="m-portlet__head activity-detail-head">
             <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title" style="width: 100%;">
-                    <?php
-                    //@mitesh-14062024-Tasktome filter and and on click of card redirect it to applied filter when click on back button
-                    // Get the previous URL from the cookie
-                    $backUrl = get_ttm_previous_url_cookie();
-                    // Check if the cookie exists and set a default value if it doesn't
-                    if (!$backUrl && !empty($approval_data)) {
-                        $backUrl = site_url() . "admin/web/formviaform/tasktome/nc-approval-list?activebtn={$approval_data->activebtn}";
-                    }
-                    ?>
-                    <h3 class="m-portlet__head-text">
-                        NC Approve/Reject
-                        <a href="<?= $backUrl; ?>" class="btn btn-secondary" style="background: #ccc;float:right;">BACK</a>
-                    </h3>
+                <div class="activity-detail-header">
+                    <div class="activity-detail-header__text">
+                        <h1 class="activity-detail-header__title">NC Approve/Reject</h1>
+                        <span class="activity-detail-header__id">#<?= (int) $audit_id ?></span>
+                    </div>
+                    <div class="activity-detail-header__actions">
+                        <a href="<?= $viewDetailsUrl ?>" class="activity-detail-back-btn">
+                            <span class="activity-detail-view-btn__icon" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                    <polyline points="15 3 21 3 21 9"/>
+                                    <line x1="10" y1="14" x2="21" y2="3"/>
+                                </svg>
+                            </span>
+                            View Details
+                        </a>
+                        <a href="<?= $backUrl ?>" class="activity-detail-back-btn">
+                            <span class="activity-detail-back-btn__chev" aria-hidden="true">&lt;</span>
+                            Back
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="m-portlet__body">
-            <div class="col-md-12">
-                <form action="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-approval-store" method="Post">
-                    <input type="hidden" name="fvf_main_audit_id" value="<?= $audit_id; ?>">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div style="text-align: right;">
-                                <?php
-                                //@kiran@04062024 - detail screen as activity
-                                $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $audit_id), "linked_mainaudit_id,fvf_main_audit_id")[0] ?? "";
-                                $linked_mainaudit_id = $auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $audit_id;
-                                ?>
-                                <a href="<?= site_url() ?>admin/web/formviaform/main/auditedform/list/detail/<?= $linked_mainaudit_id; ?>?is_screen=audit_approval" class="btn btn-dark float-right">View-details</a>
-                            </div>
-                            <div class="detailblock">
-                                <p><strong>Section Name : </strong><?= $nc_detail ? $nc_detail->fvf_section_name : ''; ?></p>
-                                <p><strong><?= $dynamicLabel->app_question ?> : </strong><?= $nc_detail ? $nc_detail->fvf_main_field_name : ''; ?></p>
-                                <p><strong><?= $dynamicLabel->app_answer ?> : </strong><?= $nc_detail ? $nc_detail->answer : ''; ?></p>
-                                <?php if (!empty($nc_detail->answer_remark)) : ?>
-                                    <p><strong>Remark : </strong><?= $nc_detail ? $nc_detail->answer_remark : ''; ?></p>
-                                <?php endif; ?>
-                                <?php if (!empty($nc_detail->task_remark)) : ?>
-                                    <p><strong>Task Remark : </strong><?=  $nc_detai ? $nc_detail->task_remark : ''; ?></p>
-                                <?php endif; ?>
-                                <?php if (!empty($nc_detail->task_status_name)) : ?>
-                                    <p><strong>Task Status : </strong><?=  $nc_detail ? $nc_detail->task_status_name : ''; ?></p>
-                                <?php endif; ?>
-
-                                <?php if (!empty($nc_detail->task_responsibility_name)) : ?>
-                                    <p><strong>Task Responsibility : </strong><?= $nc_detail ?  $nc_detail->task_responsibility_name : ''; ?></p>
-                                <?php endif; ?>
-
-                                <?php if (!empty($nc_detail->task_assigned_by)) : ?>
-                                    <p><strong>Task Assigned By : </strong><?=  $nc_detail ? $nc_detail->task_assigned_by : ''; ?></p>
-                                <?php endif; ?>
-
-                                <?php if (!empty($nc_detail->task_target_date)) : ?>
-                                    <p><strong>Task Target Date : </strong><?= $nc_detail ?  $nc_detail->task_target_date : ''; ?></p>
-                                <?php endif; ?>
-                                <?php
-                                //@kiran@13062024 answer image show issue 
-                                if ($nc_detail->answer_image_url) :
-                                ?>
-                                    <p>
-                                        <strong>Answer Image : </strong><br>
-                                        <?php
-                                        $multi_ans = explode(',', $nc_detail->answer_image_url);
-                                        foreach ($multi_ans as $img_url) :
-                                        ?>
-                                            <img style="cursor: pointer;" title="Click here to preview" onclick="showDetails('<?= $img_url; ?>')" src="<?= $img_url; ?>" width="100">
-                                        <?php
-                                        endforeach;
-                                        ?>
-                                    </p>
-                                <?php endif; ?>
-
-                                <?php if ($nc_detail->task_status == 2) : ?>
-                                    <p><strong>Task Completion Date : </strong><?= $nc_detail->task_completion_date; ?></p>
-                                    <?php if ($nc_detail->task_completion_image) : ?>
-                                        <img title="Click here to preview" onclick="showDetails('<?= $nc_detail->task_completion_image; ?>')" style="border: 1px solid black; cursor: pointer;" src="<?= $nc_detail->task_completion_image; ?>" width="100" height="100">
-                                    <?php endif; ?>
-                                <?php endif; ?>
-
-                                <?php if (!empty(get_object_vars($nc_detail->nc_approve_data))) : ?>
+        <div class="m-portlet__body activity-detail-body">
+            <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5" role="tablist">
+                <div class="m-accordion__item main_form_accordian ttm-nc-approval-main-card">
+                    <div class="m-accordion__item-head" role="tab" aria-expanded="true">
+                        <span class="m-accordion__item-title detail-success">
+                            <h4><?= htmlspecialchars($nc_detail->fvf_main_form_name ?? '', ENT_QUOTES, 'UTF-8') ?></h4>
+                            <?php if ($submittedByValue !== '') {
+                                $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                    'icon' => 'user',
+                                    'label' => $submittedByLabel,
+                                    'value' => htmlspecialchars($submittedByValue, ENT_QUOTES, 'UTF-8'),
+                                ]);
+                            } ?>
+                            <?php if ($auditDateValue !== '') {
+                                $this->load->view('form_via_form/webaudit/activity/activity_detail_meta_row', [
+                                    'icon' => 'calendar',
+                                    'label' => $auditDateLabel,
+                                    'value' => $auditDateValue,
+                                ]);
+                            } ?>
+                        </span>
+                    </div>
+                    <div class="m-accordion__item-body collapse show" role="tabpanel">
+                        <div class="ttm-nc-detail-panel">
+                                <div class="detailblock activity-detail-infra-panel">
+                                    <div class="activity-detail-infra-grid activity-detail-infra-grid--qa-row">
                                     <?php
-                                    if ($nc_detail->nc_approve_data->nc_approve_status_name) {
+                                    ttm_nc_detail_render_field('Section Name', $nc_detail->fvf_section_name ?? '', ['icon' => 'section', 'allow_empty' => true]);
+                                    ttm_nc_detail_render_field($dynamicLabel->app_question ?? 'Question', $nc_detail->fvf_main_field_name ?? '', ['icon' => 'question', 'allow_empty' => true]);
+                                    ttm_nc_detail_render_field($dynamicLabel->app_answer ?? 'Answer', $nc_detail->answer ?? '', ['icon' => 'answer', 'allow_empty' => true]);
                                     ?>
-                                        <p class="mt-2"><strong>NC approve status : </strong><?= $nc_detail->nc_approve_data->nc_approve_status_name; ?></p>
+                                    </div>
+
+                                    <?php if ($hasTaskFields) { ?>
+                                    <hr class="ttm-nc-detail-section-divider">
+                                    <div class="activity-detail-infra-grid">
                                     <?php
+                                    if (!empty($nc_detail->task_status_name)) {
+                                        ttm_nc_detail_render_field('Task Status', $nc_detail->task_status_name, ['icon' => 'status']);
                                     }
-                                    if ($nc_detail->nc_approve_data->nc_approver_remark) {
-                                    ?>
-                                        <p><strong>NC approval remark : </strong><?= $nc_detail->nc_approve_data->nc_approver_remark; ?></p>
-                                    <?php
+                                    if (!empty($nc_detail->task_responsibility_name)) {
+                                        ttm_nc_detail_render_field('Task Responsibility', $nc_detail->task_responsibility_name, ['icon' => 'user']);
+                                    }
+                                    if (!empty($nc_detail->task_assigned_by)) {
+                                        ttm_nc_detail_render_field('Task Assigned By', $nc_detail->task_assigned_by, ['icon' => 'user']);
+                                    }
+                                    if ($nc_detail->task_status == 2 && !empty($nc_detail->task_completion_date)) {
+                                        ttm_nc_detail_render_field('Task Completion Date', $nc_detail->task_completion_date, ['icon' => 'calendar']);
                                     }
                                     ?>
+                                    </div>
+                                    <?php } ?>
+
+                                    <?php if ($hasNcFields) { ?>
+                                    <hr class="ttm-nc-detail-section-divider">
+                                    <div class="activity-detail-infra-grid">
                                     <?php
-                                    if ($nc_detail->nc_approve_data->nc_approved_by) {
-                                    ?>
-                                        <p><strong>NC approved by : </strong><?= $nc_detail->nc_approve_data->nc_approved_by; ?></p>
-                                    <?php
+                                    if (!empty($nc_detail->nc_approve_data) && !empty($nc_detail->nc_approve_data->nc_approve_status_name)) {
+                                        ttm_nc_detail_render_field('NC approve status', $nc_detail->nc_approve_data->nc_approve_status_name, [
+                                            'icon' => 'status',
+                                            'status_pill' => true,
+                                            'status_code' => $nc_detail->nc_approve_data->nc_approve_status ?? null,
+                                        ]);
+                                    }
+                                    if (!empty($nc_detail->nc_approve_data) && !empty($nc_detail->nc_approve_data->nc_approver_remark)) {
+                                        ttm_nc_detail_render_field('NC approval remark', $nc_detail->nc_approve_data->nc_approver_remark, ['icon' => 'remark', 'full_width' => true]);
+                                    }
+                                    if (!empty($nc_detail->nc_approve_data) && !empty($nc_detail->nc_approve_data->nc_approved_by)) {
+                                        ttm_nc_detail_render_field('NC approved by', $nc_detail->nc_approve_data->nc_approved_by, ['icon' => 'user']);
                                     }
                                     ?>
-                                <?php endif; ?>
+                                    </div>
+                                    <?php } ?>
+                                </div>
 
                                 <?php if ($nc_detail->is_nc_apr_btn) : ?>
-                                    <hr>
-                                    <form method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/nc-approve">
+                                <div class="ttm-nc-approval-panel">
+                                    <form id="nc-approval-store-form" method="post" action="<?= site_url(); ?>admin/web/formviaform/main/task/nc-approve">
                                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                                         <input type="hidden" name="fvf_main_ans_id" value="<?= $nc_detail->fvf_main_ans_id; ?>">
                                         <div class="row">
                                             <div class="col-md-12">
-                                                <label>NC Approval Remark</label>
+                                                <?php ttm_nc_detail_render_form_label('NC Approval Remark', 'remark'); ?>
                                                 <textarea class="form-control" name="nc_approver_remark"></textarea>
                                             </div>
-                                            <div class="col-md-4 mb-4 mt-4">
-                                                <button type="Submit" name="nc_approve_status" class="btn btn-success" style="width:100%;" value="1">NC Approve</button>
-                                            </div>
-                                            <div class="col-md-4 mb-4 mt-4">
-                                                <button type="Submit" name="nc_approve_status" class="btn btn-danger" style="width:100%;" value="2">NC Reject</button>
-                                            </div>
-                                            <div class="col-md-4 mb-4 mt-4">
-                                                <button type="Submit" name="nc_approve_status" class="btn btn-warning" style="width:100%;" value="3">NC Return</button>
+                                            <div class="col-md-12 ttm-nc-approval-actions">
+                                                <button type="button" data-nc-approve-status="1" class="btn ttm-nc-approval-btn ttm-nc-approval-btn--approve">
+                                                    <span class="ttm-nc-approval-btn__icon" aria-hidden="true">
+                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                                    </span>
+                                                    NC Approve
+                                                </button>
+                                                <button type="button" data-nc-approve-status="2" class="btn ttm-nc-approval-btn ttm-nc-approval-btn--reject">
+                                                    <span class="ttm-nc-approval-btn__icon" aria-hidden="true">
+                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                                    </span>
+                                                    NC Reject
+                                                </button>
+                                                <button type="button" data-nc-approve-status="3" class="btn ttm-nc-approval-btn ttm-nc-approval-btn--return">
+                                                    <span class="ttm-nc-approval-btn__icon" aria-hidden="true">
+                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                                                    </span>
+                                                    NC Return
+                                                </button>
                                             </div>
                                         </div>
                                     </form>
+                                </div>
                                 <?php endif; ?>
-                            </div>
                         </div>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
     </div>
 </div>
-<?php $this->load->view("layout/footer"); ?>
-<?php
-$this->load->view("layout/image_preview");
-?>
+<?php $this->load->view('layout/footer'); ?>
+<?php $this->load->view('layout/image_preview'); ?>
+<?php if (!empty($nc_detail->is_nc_apr_btn)) : ?>
+<script>
+    function showNcApprovalConfirmSwal(config) {
+        var popupHtml = ''
+            + '<div class="sf-status-popup">'
+            + '  <div class="sf-status-popup__icon ' + config.iconClass + '">'
+            + config.iconHtml
+            + '  </div>'
+            + '  <span class="sf-status-popup__badge ' + config.iconClass + '">' + config.badgeLabel + '</span>'
+            + '  <h3 class="sf-status-popup__title">Are you sure?</h3>'
+            + '  <p class="sf-status-popup__text">' + config.message + '</p>'
+            + '</div>';
+
+        return Swal.fire({
+            html: popupHtml,
+            showCancelButton: true,
+            confirmButtonText: config.confirmButtonText,
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: config.confirmButtonColor,
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: {
+                popup: 'sf-status-swal sf-status-swal-confirm'
+            }
+        });
+    }
+
+    function getNcApprovalConfirmConfig(statusValue) {
+        if (statusValue === '1') {
+            return {
+                iconClass: 'is-enable',
+                iconHtml: '&#10003;',
+                badgeLabel: 'NC Approve',
+                message: 'You are about to <strong>approve</strong> this NC. Do you want to continue?',
+                confirmButtonText: 'Yes, Approve',
+                confirmButtonColor: '#10b981'
+            };
+        }
+        if (statusValue === '2') {
+            return {
+                iconClass: 'is-disable',
+                iconHtml: '&#9888;',
+                badgeLabel: 'NC Reject',
+                message: 'You are about to <strong>reject</strong> this NC. Do you want to continue?',
+                confirmButtonText: 'Yes, Reject',
+                confirmButtonColor: '#ef4444'
+            };
+        }
+        return {
+            iconClass: 'is-disable',
+            iconHtml: '&#9888;',
+            badgeLabel: 'NC Return',
+            message: 'You are about to <strong>return</strong> this NC. Do you want to continue?',
+            confirmButtonText: 'Yes, Return',
+            confirmButtonColor: '#f59e0b'
+        };
+    }
+
+    $(function() {
+        $(document).on('click', '.ttm-nc-approval-detail-page .ttm-nc-approval-btn[data-nc-approve-status]', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var $btn = $(this);
+            if ($btn.prop('disabled')) {
+                return;
+            }
+
+            var approveStatus = String($btn.attr('data-nc-approve-status') || '');
+            var $form = $btn.closest('form#nc-approval-store-form');
+            if (!$form.length) {
+                return;
+            }
+
+            var confirmConfig = getNcApprovalConfirmConfig(approveStatus);
+
+            showNcApprovalConfirmSwal(confirmConfig).then(function(result) {
+                if (!result.isConfirmed) {
+                    return;
+                }
+
+                $form.find('input[name="nc_approve_status"]').remove();
+                $('<input>', {
+                    type: 'hidden',
+                    name: 'nc_approve_status',
+                    value: approveStatus
+                }).appendTo($form);
+
+                $form.find('.ttm-nc-approval-btn[data-nc-approve-status]').prop('disabled', true);
+                $form[0].submit();
+            });
+        });
+    });
+</script>
+<?php endif; ?>

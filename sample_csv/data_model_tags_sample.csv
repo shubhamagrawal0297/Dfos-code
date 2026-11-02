@@ -1,0 +1,4 @@
+Parameter Name,Column Name (special characters are not allowed in column names),"DataType(int,float,varchar,text)",data_length
+Production ,counter,int,5
+Machine Status,boolean,float,10
+KWH,analog,varchar,255

@@ -197,8 +197,18 @@ function &DB($params = '', $query_builder_override = NULL)
 	file_exists($driver_file) OR show_error('Invalid DB driver');
 	require_once($driver_file);
 
-	// Instantiate the DB adapter
+	// Instantiate the DB adapter. An application driver can extend it (activity workflow queue).
 	$driver = 'CI_DB_'.$params['dbdriver'].'_driver';
+	$app_driver_file = APPPATH.'database/drivers/'.$params['dbdriver'].'/'.$params['dbdriver'].'_driver.php';
+	if (file_exists($app_driver_file))
+	{
+		require_once($app_driver_file);
+		$app_driver = 'MY_DB_'.$params['dbdriver'].'_driver';
+		if (class_exists($app_driver, FALSE))
+		{
+			$driver = $app_driver;
+		}
+	}
 	$DB = new $driver($params);
 
 	// Check for a subdriver

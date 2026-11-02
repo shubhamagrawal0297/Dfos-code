@@ -129,6 +129,14 @@ class FormViaFormScheduleControllerApi extends REST_Controller {
 
         $res = $this->Sitefunction->updateData("form_via_form_schedule_intervals","id",$interval_id,$updateArray);
 
+        $scheduleIdData = $this->Sitefunction->getScheduleIdFromIntervalId($interval_id);
+        if($scheduleIdData)
+        {
+            //@mitesh@16122025#ProcessQueueForFvfCombined
+            $this->Sitefunction->addQueueForFvfScheduleCombined($scheduleIdData,'application/controllers/api/v2/FormViaFormScheduleControllerApi.php > scheduleMarkedNotPlanned_post');
+            //end@mitesh@16122025#ProcessQueueForFvfCombined
+        }
+
         $data_updated = $this->Sitefunction->getIdWiseData("form_via_form_schedule_intervals","id",$interval_id);
 
         if(!$res || !$data_updated){
@@ -239,6 +247,18 @@ class FormViaFormScheduleControllerApi extends REST_Controller {
             "created_at"=>CURRENT_DATETIME,
             "updated_at"=>CURRENT_DATETIME
         );
+
+        if ($this->db->field_exists('created_on', 'schedule_user_remarks')) {
+            $created_on = $this->input->post('created_on');
+            if ($created_on) {
+                $created_on_timestamp = strtotime($created_on);
+                $task_insert['created_on'] = ($created_on_timestamp !== false)
+                    ? date('Y-m-d', $created_on_timestamp) . ' 00:00:00'
+                    : CURRENT_DATETIME;
+            } else {
+                $task_insert['created_on'] = CURRENT_DATETIME;
+            }
+        }
 
         $in_res = $this->Sitefunction->insertData("schedule_user_remarks",$task_insert);
 

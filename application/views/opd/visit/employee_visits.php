@@ -19,12 +19,12 @@ $this->load->view("layout/header");
 	}
 	table#html_table > thead{
 		border: 0;
-	    background: rgb(17,28,49) !important;
+	    background: rgb(30,62,158) !important;
 	    color: white;
 	    vertical-align: middle;
 	}
 	button.dt-button, div.dt-button, a.dt-button {
-	    background: rgb(17,28,49) !important;
+	    background: rgb(30,62,158) !important;
 	    padding: 5px 19px;
 	    color: white !important;
 	    font-size: 15px;
@@ -37,7 +37,7 @@ $this->load->view("layout/header");
 	  	<div class="m-portlet__body">
 			<!--begin: Search Form -->
 			<?php $this->load->view("layout/flash_messages"); ?>
-			<a href="<?=site_url();?>admin/opd/OPDDashboardController/printVisit?employee_id=<?=$employee->emp_id;?>" target="_blank" ><button class="btn btn-primary pull-right m--margin-bottom-10">Print Details</button></a>
+			<a href="<?=site_url();?>admin/opd/OPDDashboardController/printVisit?employee_id=<?=$employee->emp_id;?>" target="_blank" rel="noopener" ><button class="btn btn-primary pull-right m--margin-bottom-10">Print Details</button></a>
 			<div class="m-form m-form--label-align-right m--margin-top-20 m--margin-bottom-30">
         		<table width="100%" border="1" style="border: 1px solid #ddd;" align="center" cellpadding="10" cellspacing="0">
 				  	<tr>
@@ -91,7 +91,7 @@ $this->load->view("layout/header");
 	      			</tr>
 			  	</table>
 		 		<form name="myForm" onsubmit="return validateForm();" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/opd/OPDDashboardController/patientVisit');?>" id="userInsert" novalidate="novalidate">
-		 			<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+		 			<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
           			<div class="row col-md-12" style="margin-top: 20px;">
             			<input class="form-control m-input" type="hidden" value="<?=$employee->emp_id;?>" name="employee_id" required="required" />
         				<div class="col-md-4">

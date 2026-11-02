@@ -20,6 +20,9 @@ $info_3 = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 $answer = $this->ReportColumnDynamicModel->findReportColumnName($report_columns, "answer");
 $answer_number = $this->ReportColumnDynamicModel->findReportColumnName($report_columns, "answer_number");
 $answer_image = $this->ReportColumnDynamicModel->findReportColumnName($report_columns, "answer_image");
+//@kiran@20082025 - Improvement - Show answer attachment in audit detail report
+$answer_attachment = $this->ReportColumnDynamicModel->findReportColumnName($report_columns, "answer_attachment");
+//end@kiran
 $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns, "remark_detail");
 ?>
 
@@ -59,6 +62,12 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 		text-overflow: ellipsis;
 		display: inline-block;
 		max-width: 100%;
+	}
+
+	#sample_1 > thead{
+		color: #2C2D33 !important;
+		border-bottom: 1px solid #E1E2E9 !important;
+		background-color: #fff !important;
 	}
 </style>
 
@@ -105,8 +114,13 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 										<th class="borderremove"></th>
 									<?php endif; ?>
 									<?php if ($answer_image->is_display == 1) : ?>
-										<th><?= $main_audit->audited_by; ?></th>
+										<th>Audited By : <?= $main_audit->audited_by; ?></th>
 									<?php endif; ?>
+									<!-- //@kiran@20082025 - Improvement - Show answer attachment in audit detail report -->
+									<?php if ($answer_number->is_display == 1) : ?>
+										<th class="borderremove"></th>
+									<?php endif; ?>
+									<!-- end@kiran -->
 									<?php if ($remark->is_display == 1) : ?>
 										<th><?= date("d/m/Y h:i A", strtotime($main_audit->created_at)); ?></th>
 									<?php endif; ?>
@@ -135,6 +149,11 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 									<?php if ($answer_image->is_display == 1) : ?>
 										<th class="questiontd"><?= $answer_image->columnName; ?></th>
 									<?php endif; ?>
+									<!-- //@kiran@20082025 - Improvement - Show answer attachment in audit detail report -->
+									<?php if ($answer_attachment->is_display == 1) : ?>
+										<th class="questiontd"><?= $answer_attachment->columnName; ?></th>
+									<?php endif; ?>
+									<!-- end@kiran -->
 									<?php if ($remark->is_display == 1) : ?>
 										<th class="questiontd"><?= $remark->columnName; ?></th>
 									<?php endif; ?>
@@ -164,6 +183,11 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 										<?php if ($answer_image->is_display == 1) : ?>
 											<td class="borderremove"></td>
 										<?php endif; ?>
+										<!-- //@kiran@20082025 - Improvement - Show answer attachment in audit detail report -->
+										<?php if ($answer_attachment->is_display == 1) : ?>
+											<td class="borderremove"></td>
+										<?php endif; ?>
+										<!-- end@kiran -->
 										<?php if ($remark->is_display == 1) : ?>
 											<td class="borderremove"></td>
 										<?php endif; ?>
@@ -202,6 +226,19 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 												}
 											}
 										endif;
+
+										//@kiran@20082025 - Improvement - Show answer attachment in audit detail report
+										$answer_attachmentar = array();
+										if ($value_q->answer_attachment) :
+											$images_ans_attch = $value_q->answer_attachment && is_string($value_q->answer_attachment) ? explode(',', $value_q->answer_attachment) : [];
+											foreach ($images_ans_attch as $valueans_attch) {
+												$a_url = $this->ImageUpload->getAnswerImageUrl($valueans_attch, $main_audit->created_at);
+												if (!empty($a_url)) {
+													$answer_attachmentar[] = $a_url;
+												}
+											}
+										endif;
+										//end@kiran
 									?>
 										<tr>
 											<?php if ($question->is_display == 1) : ?>
@@ -277,6 +314,18 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 													endif; ?>
 												</td>
 											<?php endif; ?>
+											<!-- //@kiran@20082025 - Improvement - Show answer attachment in audit detail report -->
+											<?php if ($answer_attachment->is_display == 1) : ?>
+												<td>
+													<?php if (!empty($answer_attachmentar)) :
+														foreach ($answer_attachmentar as $ansattch) :
+													?>
+															<a href="<?= $ansattch; ?>" target="_blank" class="single-line-link"><?= $ansattch; ?></a>
+													<?php endforeach;
+													endif; ?>
+												</td>
+											<?php endif; ?>
+											<!-- end@kiran -->
 											<?php if ($remark->is_display == 1) : ?>
 												<td><?= $value_q->answer_remark; ?></td>
 											<?php endif; ?>
@@ -312,6 +361,9 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 										<?php if ($answer_image->is_display == 1) : ?>
 											<th class="borderremove"></th>
 										<?php endif; ?>
+										<?php if ($answer_attachment->is_display == 1) : ?>
+											<th class="borderremove"></th>
+										<?php endif; ?>
 										<?php if ($remark->is_display == 1) : ?>
 											<th><?= date("d/m/Y h:i A", strtotime($value->created_at)); ?></th>
 										<?php endif; ?>
@@ -338,6 +390,9 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 										<?php endif; ?>
 										<?php if ($answer_image->is_display == 1) : ?>
 											<th class="questiontd"><?= $answer_image->columnName; ?></th>
+										<?php endif; ?>
+										<?php if ($answer_attachment->is_display == 1) : ?>
+											<th class="questiontd"></th>
 										<?php endif; ?>
 										<?php if ($remark->is_display == 1) : ?>
 											<th class="questiontd"><?= $remark->columnName; ?></th>
@@ -381,6 +436,9 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 													<?php } ?>
 												</td>
 											<?php endif; ?>
+											<?php if ($answer_attachment->is_display == 1) : ?>
+												<td></td>
+											<?php endif; ?>
 											<?php if ($remark->is_display == 1) : ?>
 												<td><?= $value_q->answer_remark; ?></td>
 											<?php endif; ?>
@@ -409,9 +467,12 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 											<th class="borderremove"></th>
 										<?php endif; ?>
 										<?php if ($answer_number->is_display == 1) : ?>
-											<th><?= $value_a->audited_by; ?></th>
+											<th>Audited By : <?= $value_a->audited_by; ?></th>
 										<?php endif; ?>
 										<?php if ($answer_image->is_display == 1) : ?>
+											<th class="borderremove"></th>
+										<?php endif; ?>
+										<?php if ($answer_attachment->is_display == 1) : ?>
 											<th class="borderremove"></th>
 										<?php endif; ?>
 										<?php if ($remark->is_display == 1) : ?>
@@ -442,6 +503,9 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 												<td class="borderremove"></td>
 											<?php endif; ?>
 											<?php if ($answer_image->is_display == 1) : ?>
+												<td class="borderremove"></td>
+											<?php endif; ?>
+											<?php if ($answer_attachment->is_display == 1) : ?>
 												<td class="borderremove"></td>
 											<?php endif; ?>
 											<?php if ($remark->is_display == 1) : ?>
@@ -478,6 +542,19 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 													}
 												}
 											endif;
+
+											//@kiran@20082025 - Improvement - Show answer attachment in audit detail report
+											$answer_attachmentar = array();
+											if ($value_q->answer_attachment) :
+												$images_ans_attch = $value_q->answer_attachment && is_string($value_q->answer_attachment) ? explode(',', $value_q->answer_attachment) : [];
+												foreach ($images_ans_attch as $valueans_attch) {
+													$a_url = $this->ImageUpload->getAnswerImageUrl($valueans_attch, $main_audit->created_at);
+													if (!empty($a_url)) {
+														$answer_attachmentar[] = $a_url;
+													}
+												}
+											endif;
+											//end@kiran
 										?>
 											<tr>
 												<?php if ($question->is_display == 1) : ?>
@@ -511,7 +588,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 															// endforeach;
 														?>
 														<?php else : ?>
-															<td><?= $value_q->answer; ?></td>
+															<?= $value_q->answer; ?>
 														<?php endif; ?>
 													</td>
 												<?php endif; ?>
@@ -532,6 +609,18 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 														endif; ?>
 													</td>
 												<?php endif; ?>
+												<!-- //@kiran@20082025 - Improvement - Show answer attachment in audit detail report -->
+												<?php if ($answer_attachment->is_display == 1) : ?>
+													<td>
+														<?php if (!empty($answer_attachmentar)) :
+															foreach ($answer_attachmentar as $ansattch) :
+														?>
+																<a href="<?= $ansattch; ?>" target="_blank" class="single-line-link"><?= $ansattch; ?></a>
+														<?php endforeach;
+														endif; ?>
+													</td>
+												<?php endif; ?>
+												<!-- end@kiran -->
 												<?php if ($remark->is_display == 1) : ?>
 													<td><?= $value_q->answer_remark; ?></td>
 												<?php endif; ?>

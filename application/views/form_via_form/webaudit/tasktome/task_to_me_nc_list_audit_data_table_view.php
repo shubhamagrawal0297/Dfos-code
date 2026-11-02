@@ -1,0 +1,32 @@
+<!-- #@kiran@30102025#ncauditstableview -->
+<?php if (!empty($nc_list)): ?>
+    <div class="table-container">
+        <table class="table activity-table">
+            <thead>
+                <tr>
+                    <th>Form Name</th>
+                    <th><?=isset($dynamic_labels->ticket_no_list)?$dynamic_labels->ticket_no_list:'Ticket No'?></th>
+                    <th><?=isset($dynamic_labels->audit_date_list)?$dynamic_labels->audit_date_list:'Audit Date'?></th>
+                    <th>Audit Details</th>
+                    <th><?=isset($dynamic_labels->submitted_by_list)?$dynamic_labels->submitted_by_list:'Submitted By'?></th>
+                    <th>Answer</th>
+                </tr>
+            </thead>
+            <tbody class="activity_list_data">
+                <?php
+                $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_table_view_tbody', [
+                    'nc_list' => $nc_list,
+                    'dynamic_labels' => $dynamic_labels
+                ]);
+                ?>
+            </tbody>
+        </table>
+        <div id="scrollSentinel"></div>
+    </div>
+<?php else: ?>
+    <div class="col-md-12">
+        <div class="no-record-div">
+            <img src="<?=site_url();?>assets/image_used/No_record_found.jpg" />
+        </div> 
+    </div>
+<?php endif; ?>

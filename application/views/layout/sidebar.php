@@ -3,6 +3,12 @@
 $user_data = $this->session->userdata("is_user_logged_in");
 $company_data = $this->session->userdata("company_data");
 $selected_module = isset($user_data['selected_module']) ? strtolower($user_data['selected_module']) : "";
+$selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1; // @bhavesh@15072025 - Default to old theme if not set
+
+$selected_theme = 1;
+if (is_url_in_patterns()){
+	$selected_theme = 2; // @bhavesh@15072025 - If URL matches pattern, set to new theme
+}
 
 if (!$selected_module || $selected_module == "form_via_form") {
 	//@mitesh@13112024
@@ -26,7 +32,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 	$isModuleAdmin = $this->User->checkModuleAdmin();
 	//End
 
-	// @Maulik-14-03-2024 add DIY Reports Dynamic label
+	// @Maulik-14-03-2024 add Reports Dynamic label
 	$DIYReportsDynamicName = $this->Sitefunction->dynamicLabelAdmin(
 		array(
 			'labelKey' => 'diy_report_menu',
@@ -35,7 +41,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 		)
 	);
 
-	$DIYReportsDynamicName = $DIYReportsDynamicName ? $DIYReportsDynamicName : "DIY Reports";
+	$DIYReportsDynamicName = $DIYReportsDynamicName ? $DIYReportsDynamicName : "Reports";
 
 	$digitalTwinDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 		array(
@@ -83,8 +89,28 @@ if (!$selected_module || $selected_module == "form_via_form") {
 		)
 	);
 
+	// @Nilesh@06102025## fetch dynamic label for data model 
+	if($module_id){
+		$data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(
+			array(
+				'labelKey' => 'data_model',
+				'module_id' => $module_id
+			)
+		);
+
+		$my_form_label_data = $this->Sitefunction->dynamicLabelWithDisplay(
+			array(
+				'labelKey' => 'my_forms',
+				'module_id' => $module_id,
+				'company_id' => $company_id,
+			)
+		);
+	}
+	// end
+
 	//$external_report = $this->Sitefunction->getIdWiseDataAllData("tbl_external_reports","company_id",$this->company_id);
 	$query_string_status = false;
+	$this->db->where("deleted_at", "0000-00-00 00:00:00"); //@mitesh@01092026#HideSoftDeletedExternalReports
 	if (empty($module_id)) {
 		$query_string_status = true;
 		$this->db->where("company_id", $company_id);
@@ -123,7 +149,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 	}
 	// @Nilesh@28012025##-check manpower planning visible in sidebar
 	$is_manpower_planning = false;
-	if(in_array($user_role, array(8))){
+	if(in_array($user_role, array(5, 7, 8))){
 		$is_manpower_planning = $this->SitefunctionIot->get_data_by_id('users','user_id',$user_id,"is_man_power_planning")[0]->is_man_power_planning ?? 0;
 	}
 	// end
@@ -194,11 +220,31 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 		.m-menu__subnav {
 			width: 600px;
-			min-height: 150px;
-			height: 150px;
+			min-height: 190px;
+			height: 190px;
 			overflow-y: auto;
 			display: inline-block;
 		}
+
+
+		.polygonImg { position: absolute; margin-top: 20px;}
+		.setting-menu .fvfreport_subm {
+			border: 1px solid #E2E6EB;
+			padding: 10px !important;
+			border-left: none;
+		}
+		.setting-menu .fvfreport_subm span.m-menu__link-text {
+			padding-left: 12px !important;
+			color: #53545C !important;
+			font-size: 15px !important;
+		}
+		.setting-menu .fvfreport_subm a{ padding: 0px !important; }
+		.setting-menu .fvfreport_subm img{ width: 24px;;}
+		.setting-menu .fvfreport_subm:nth-child(2n + 1) {
+			border-right: none;
+			padding-left: 10px !important;
+		}
+		
 	</style>
 
 	<div id="m_ver_menu" class="m-aside-menu  m-aside-menu--skin-dark m-aside-menu--submenu-skin-dark m-aside-menu--dropdown " data-menu-vertical="true" data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout="500">
@@ -207,7 +253,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 			<?php if (!$selected_module) : ?>
 				<?php if (in_array($user_role, array(2))) : ?>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
-						<a href="<?= site_url(); ?>admin/dashboard" class="m-menu__link ">
+						<a href="<?= site_url(); ?>admin/dashboard<?= $selected_theme == 2 ? '/new' : ''?>?clear=1" class="m-menu__link ">
 							<i class="m-menu__link-icon la la-home"></i>
 							<span class="m-menu__link-text">
 								dFOS
@@ -545,7 +591,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 						<a href="<?= site_url(); ?>admin/company/list" class="m-menu__link ">
 							<i class="m-menu__link-icon flaticon-user-settings"></i>
 							<span class="m-menu__link-text">
-								Manage Companies
+								Companies
+								<!-- Manage Companies -->
 							</span>
 						</a>
 					</li>
@@ -606,6 +653,16 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							</span>
 						</a>
 					</li>
+					<!-- @Nilesh@11092026## - user acknowledgement, super admin sidebar only -->
+					<?php $isAckMenuActive = strpos((string) uri_string(), 'admin/user/acknowledgement') !== false; ?>
+					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
+						<a href="<?= site_url('admin/user/acknowledgement/list'); ?>" class="m-menu__link<?= $isAckMenuActive ? ' m-menu__item--active' : ''; ?>">
+							<i class="m-menu__link-icon flaticon-file-2"></i>
+							<span class="m-menu__link-text">
+							User Consent
+							</span>
+						</a>
+					</li>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 						<a href="<?= site_url(); ?>admin/company/list/in-active" class="m-menu__link ">
 							<i class="m-menu__link-icon flaticon-delete"></i>
@@ -619,6 +676,14 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<i class="m-menu__link-icon flaticon-delete"></i>
 							<span class="m-menu__link-text">
 								Industry
+							</span>
+						</a>
+					</li>
+					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
+						<a href="<?= site_url('admin/grafana/clients'); ?>" class="m-menu__link ">
+							<i class="m-menu__link-icon flaticon-user-settings"></i>
+							<span class="m-menu__link-text">
+								Grafana Clients
 							</span>
 						</a>
 					</li>
@@ -744,7 +809,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
 								<a href="#" class="m-menu__link m-menu__toggle">
 									<span class="m-menu__item-here"></span>
-									<i class="m-menu__link-icon flaticon-line-graph"></i>
+									<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 									<span class="m-menu__link-text">
 										Dashboard
 									</span>
@@ -775,7 +840,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 						<?php } else { ?>
 							<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 								<a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-									<i class="m-menu__link-icon flaticon-line-graph"></i>
+									<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 									<span class="m-menu__link-text">
 										Dashboard
 									</span>
@@ -785,7 +850,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php } else { ?>
 						<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 							<a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-								<i class="m-menu__link-icon flaticon-line-graph"></i>
+								<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 								<span class="m-menu__link-text">
 									Dashboard
 								</span>
@@ -797,7 +862,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php if (empty($view_type) && $view_type != 'dashboard' && !in_array($user_role, array(3))) : ?>
 						<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 							<a href="<?= site_url(); ?>admin/process/flow/view" class="m-menu__link ">
-								<i class="m-menu__link-icon fa fa-file-text-o"></i>
+								<img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg?v=4" alt="Workflow" class="m-menu__link-icon m-menu__link-icon-img">
 								<span class="m-menu__link-text">
 									<?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>
 								</span>
@@ -806,7 +871,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 						<?php if (!in_array($user_role, array(3))) : ?>
 							<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 								<a href="<?= site_url(); ?>admin/audit/myaudit/list" class="m-menu__link ">
-									<i class="m-menu__link-icon fa fa-file-text-o"></i>
+									<img src="<?= site_url(); ?>assets/image_used/menu/new/activity.svg?v=4" alt="Activity" class="m-menu__link-icon m-menu__link-icon-img">
 									<span class="m-menu__link-text">
 										Activity
 									</span>
@@ -815,7 +880,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 							<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 								<a href="<?= site_url(); ?>admin/alarm/list" class="m-menu__link ">
-									<i class="m-menu__link-icon fa fa-file-text-o"></i>
+									<!-- @Nilesh@17072026 - IOT Alarms icon (new → new_white on hover/active) -->
+									<img src="<?= site_url(); ?>assets/image_used/menu/new/iot-alarms.svg?v=5" alt="IOT Alarms" class="m-menu__link-icon m-menu__link-icon-img">
 									<span class="m-menu__link-text">
 										IOT Alarms
 									</span>
@@ -830,19 +896,30 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
 								<a href="#" class="m-menu__link m-menu__toggle">
 									<span class="m-menu__item-here"></span>
-									<i class="m-menu__link-icon flaticon-folder-2"></i>
+									<img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="reports" class="m-menu__link-icon m-menu__link-icon-img">
 									<span class="m-menu__link-text">
 										HPI
 									</span>
 									<i class="m-menu__ver-arrow la la-angle-right"></i>
 								</a>
-								<div class="m-menu__submenu m-menu__submenu--up">
-									<span class="m-menu__arrow"></span>
-									<ul class="m-menu__subnav" style="height: auto;">
+								<div class="m-menu__submenu m-menu__submenu--up setting-menu">
+                                    <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
+                                    <ul class="m-menu__subnav fvfreport_subm" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">
+										<li class="m-menu__item  m-menu__item--parent" aria-haspopup="true">
+											<span class="m-menu__link">
+												<span class="m-menu__item-here"></span>
+												<span class="m-menu__link-text ">
+													HPI
+												</span>
+											</span>
+										</li>
 										<?php foreach ($hpi_report as $hrkey => $hrvalue) : ?>
-											<li class="m-menu__item" aria-haspopup="true" data-redirect="true">
+											<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 												<a href="<?= site_url(); ?><?= $hrvalue->report_url; ?>?rid=<?= $hrvalue->id; ?>" class="m-menu__link ">
-													<i class="m-menu__link-icon fa fa-file-text-o"></i>
+													<i class="m-menu__link-bullet">
+														<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+														<span></span>
+													</i>
 													<span class="m-menu__link-text">
 														<?= $hrvalue->report_name; ?>
 													</span>
@@ -860,15 +937,15 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
 								<a href="#" class="m-menu__link m-menu__toggle">
 									<span class="m-menu__item-here"></span>
-									<i class="m-menu__link-icon flaticon-list-3"></i>
+									<img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg?v=4" alt="<?= $DIYReportsDynamicName ?>" class="m-menu__link-icon m-menu__link-icon-img">
 									<span class="m-menu__link-text">
 										<?= $DIYReportsDynamicName ?>
 									</span>
 									<i class="m-menu__ver-arrow la la-angle-right"></i>
 								</a>
-								<div class="m-menu__submenu m-menu__submenu--up">
-									<span class="m-menu__arrow"></span>
-									<ul class="m-menu__subnav" style="width: 530px;display: table;">
+								<div class="m-menu__submenu m-menu__submenu--up setting-menu">
+									<img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
+									<ul class="m-menu__subnav" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">
 										<li class="m-menu__item  m-menu__item--parent" aria-haspopup="true">
 											<span class="m-menu__link">
 												<span class="m-menu__item-here"></span>
@@ -893,7 +970,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 												?>
 												<a href="<?= $boldReportViewURL; ?>" <?= $target ?> class="m-menu__link ">
-													<i class="m-menu__link-bullet fa fa-folder-open-o">
+													<i class="m-menu__link-bullet">
+														<img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="External Reports">
 														<span></span>
 													</i>
 													<span class="m-menu__link-text">
@@ -946,7 +1024,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<li class="m-menu__item " aria-haspopup="true">
 						<a href="<?= site_url(); ?>admin/audit/tasktome/list" class="m-menu__link ">
 							<span class="m-menu__item-here"></span>
-							<i class="m-menu__link-icon flaticon-list"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/tasktome.svg" alt="Task to me" class="m-menu__link-icon m-menu__link-icon-img">
 							<?php if (!empty($count_data)) { ?>
 								<div class="notification-badge">
 									<!-- Your notification content -->
@@ -963,7 +1041,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<li class="m-menu__item " aria-haspopup="true">
 						<a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-list" class="m-menu__link ">
 							<span class="m-menu__item-here"></span>
-							<i class="m-menu__link-icon flaticon-list"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/tasktome.svg" alt="Task to me" class="m-menu__link-icon m-menu__link-icon-img">
 							<?php if (!empty($count_data)) { ?>
 								<div class="notification-badge">
 									<!-- Your notification content -->
@@ -980,7 +1058,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<li class="m-menu__item" aria-haspopup="true">
 						<a href="<?= site_url(); ?>admin/audit/approver/list" class="m-menu__link">
 							<span class="m-menu__item-here"></span>
-							<i class="m-menu__link-icon flaticon-user-ok"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/tasktome.svg" alt="Approvals" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Approvals
 							</span>
@@ -996,21 +1074,24 @@ if (!$selected_module || $selected_module == "form_via_form") {
 						<li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
 							<a href="#" class="m-menu__link m-menu__toggle">
 								<span class="m-menu__item-here"></span>
-								<i class="m-menu__link-icon flaticon-list-3"></i>
+								<img src="<?= site_url(); ?>assets/image_used/menu/new/reports-chart.svg?v=4" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
 								<span class="m-menu__link-text">
 									<?= isset($reportDynamicName->label_name) ? $reportDynamicName->label_name : 'Reports' ?>
 								</span>
 								<i class="m-menu__ver-arrow la la-angle-right"></i>
 							</a>
-							<div class="m-menu__submenu m-menu__submenu--up">
-								<span class="m-menu__arrow"></span>
-								<ul class="m-menu__subnav" style="width: 600px;display: table;">
+							<div class="m-menu__submenu m-menu__submenu--up setting-menu">
+								<img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
+								<ul class="m-menu__subnav" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">
 									<?php if (!empty($audit_reports) && $audit_reports != false) { //&& $user_role != 2 
 									?>
 										<?php foreach ($audit_reports as $ikey => $ival) : ?>
 											<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 												<a href="<?= site_url(); ?><?= $ival->report_url; ?>?rid=<?= $ival->id; ?>" class="m-menu__link ">
-													<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+													<i class="m-menu__link-bullet">
+														<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+														<span></span>
+													</i>
 													<span class="m-menu__link-text">
 														<?= $ival->report_name; ?>
 													</span>
@@ -1026,7 +1107,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										?>
 											<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 												<a href="<?= $report_urlN; ?>" class="m-menu__link ">
-													<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+													<i class="m-menu__link-bullet">
+														<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+														<span></span>
+													</i>
 													<span class="m-menu__link-text">
 														<?= $ival->report_name; ?>
 													</span>
@@ -1040,7 +1124,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										<?php foreach ($static_report as $skey => $sval) : ?>
 											<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 												<a href="<?= site_url(); ?><?= $sval->report_url; ?>" class="m-menu__link ">
-													<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+													<i class="m-menu__link-bullet">
+														<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+														<span></span>
+													</i>
 													<span class="m-menu__link-text">
 														<?= $sval->report_name; ?>
 													</span>
@@ -1053,7 +1140,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										<?php foreach ($report_list as $r_key => $r_row) : ?>
 											<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 												<a href="<?= site_url('admin/iot/audit/custom/report'); ?>/<?= $r_row->id ?>" class="m-menu__link ">
-													<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+													<i class="m-menu__link-bullet">
+														<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+														<span></span>
+													</i>
 													<span class="m-menu__link-text">
 														<?= (ucfirst($r_row->report_name)); ?>
 													</span>
@@ -1064,7 +1154,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 									<?php if ($this->company_id == 103) { ?>
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 											<a href="<?= site_url('admin/iot/hourly/running/report'); ?>" class="m-menu__link ">
-												<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+												<i class="m-menu__link-bullet">
+													<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+													<span></span>
+												</i>
 												<span class="m-menu__link-text">
 													Hourly Running Time
 												</span>
@@ -1074,7 +1167,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 									<?php if ($this->company_id == 97) { ?>
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 											<a href="<?= site_url('admin/iot/hourly/cycle/report'); ?>" class="m-menu__link ">
-												<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+												<i class="m-menu__link-bullet">
+													<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+													<span></span>
+												</i>
 												<span class="m-menu__link-text">
 													Hourly Press Cycle
 												</span>
@@ -1084,7 +1180,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 									<?php if ($this->company_id == 103 && $this->module_id == 649) : ?>
 										<li class="m-menu__item fvfreport_subm " aria-haspopup="true" data-redirect="true">
 											<a href="<?= site_url('admin/formviaform/production/report'); ?>?shift=10" class="m-menu__link ">
-												<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+												<i class="m-menu__link-bullet">
+													<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+													<span></span>
+												</i>
 												<span class="m-menu__link-text">
 													Production Report Shift-A
 												</span>
@@ -1092,7 +1191,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										</li>
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 											<a href="<?= site_url('admin/formviaform/production/report'); ?>?shift=11" class="m-menu__link ">
-												<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+												<i class="m-menu__link-bullet">
+													<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+													<span></span>
+												</i>
 												<span class="m-menu__link-text">
 													Production Report Shift-B
 												</span>
@@ -1100,7 +1202,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										</li>
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 											<a href="<?= site_url('admin/formviaform/production/report'); ?>" class="m-menu__link ">
-												<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+												<i class="m-menu__link-bullet">
+													<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+													<span></span>
+												</i>
 												<span class="m-menu__link-text">
 													Total Production Report
 												</span>
@@ -1110,7 +1215,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 									<?php if ($this->module_id == 508) { ?>
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 											<a href="<?= site_url('admin/iot/batch/audit/report'); ?>" class="m-menu__link ">
-												<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+												<i class="m-menu__link-bullet">
+													<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+													<span></span>
+												</i>
 												<span class="m-menu__link-text">
 													Btach Report
 												</span>
@@ -1120,7 +1228,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 									<?php if ($this->module_id == 735) { ?>
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 											<a href="<?= site_url('admin/iot/consumption/audit/report'); ?>" class="m-menu__link ">
-												<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+												<i class="m-menu__link-bullet">
+													<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+													<span></span>
+												</i>
 												<span class="m-menu__link-text">
 													Consumption Report
 												</span>
@@ -1131,7 +1242,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 									if (!empty($performance_report) && $performance_report != false) : ?>
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 											<a href="<?= site_url('admin/audit/iot/performance/report'); ?>" class="m-menu__link ">
-												<i class="m-menu__link-icon flaticon-multimedia-1"></i>
+												<i class="m-menu__link-bullet">
+													<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+													<span></span>
+												</i>
 												<span class="m-menu__link-text">
 													<?= $performance_report->report_title; ?>
 												</span>
@@ -1146,7 +1260,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<li style="display:none;" class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
 						<a href="#" class="m-menu__link m-menu__toggle">
 							<span class="m-menu__item-here"></span>
-							<i class="m-menu__link-icon flaticon-list-3"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/reports-chart.svg?v=4" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Report
 							</span>
@@ -1280,7 +1394,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				<?php if ($this->module_id == 421) : ?>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 						<a href="<?= site_url(); ?>admin/water/balancing/dashboard" class="m-menu__link ">
-							<i class="m-menu__link-icon flaticon-line-graph"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Water Balancing Dashboard
 							</span>
@@ -1319,7 +1433,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php $url_dash = "admin/dashboard/" . $module_type . "?module_id=" . $module_id; ?>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 						<a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-							<i class="m-menu__link-icon flaticon-line-graph"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Dashboard
 							</span>
@@ -1465,7 +1579,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php
 					//@kiran@05092024 - Feature : Default Dashboard Icon to be hidden if the dashboard URL is not Entered in config//@kiran@17092024 - Hero condition added
 					$isHero = parse_url(base_url(), PHP_URL_HOST);
-					if ($isHero == 'dfos.azurewebsites.net'):
+					// if ($isHero == 'dfos.azurewebsites.net'):
+					if ($isHero == HERO_URL):
 						$checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0') AND url_status = '1' AND module_id = {$module_id}");
 					else:
 						$checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0' || button_url_type = '1') AND url_status = '1' AND module_id = {$module_id}");
@@ -1474,7 +1589,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					?>
 						<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 							<a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-								<i class="m-menu__link-icon flaticon-line-graph"></i>
+								<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 								<span class="m-menu__link-text">
 									Dashboard
 								</span>
@@ -1504,7 +1619,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<span class="m-menu__item-here"></span>
 							<i class="m-menu__link-icon flaticon-list-1"></i>
 							<span class="m-menu__link-text">
-								My Forms
+								<?=$my_form_label_data->label_name;?>
 							</span>
 						</a>
 					</li>
@@ -1666,7 +1781,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 											<?php endforeach; ?>
 											<?php $domain_name = parse_url(base_url(), PHP_URL_HOST);
 
-											if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : ?>
+											// if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : 
+											if ($this->company_id == 1 && $domain_name == HERO_URL) : 
+											
+											?>
 												<!-- @maulik@03102024 - commented as this static reports are added in form report in module controls -->
 												<!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 												<a href="<?= site_url('admin/formviaform/supplier/audit/list'); ?>?type=parameter" class="m-menu__link ">
@@ -2145,7 +2263,9 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										<?php endif; ?>
 										<?php
 										$domain_name = parse_url(base_url(), PHP_URL_HOST);
-										if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : ?>
+										// if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : 
+										if ($this->company_id == 1 && $domain_name == HERO_URL) : 
+										?>
 											<!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 										<a href="<?= site_url('admin/formviaform/supplier/audit/list'); ?>?type=parameter" class="m-menu__link ">
 											<i class="m-menu__link-icon fa fa-file-text-o"></i>
@@ -2231,7 +2351,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php $url_dash = "admin/dashboard/" . $module_type . "?module_id=" . $module_id; ?>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 						<a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-							<i class="m-menu__link-icon flaticon-line-graph"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Dashboard
 							</span>
@@ -2374,7 +2494,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
 						<a href="#" class="m-menu__link m-menu__toggle">
 							<span class="m-menu__item-here"></span>
-							<i class="m-menu__link-icon flaticon-list-3"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/reports-chart.svg?v=4" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Report
 							</span>
@@ -2439,7 +2559,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php $url_dash = "admin/dashboard/" . $module_type . "?module_id=" . $module_id; ?>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 						<a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-							<i class="m-menu__link-icon flaticon-line-graph"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Dashboard
 							</span>
@@ -2578,6 +2698,11 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 			<?php elseif ($selected_module == "things_connect_performance") : ?>
 				<?php
+
+				//@Nilesh@27022026#userAdminModule
+				$isModuleAdmin = $this->User->checkModuleAdmin(); #used for things_connect_performance
+				//End
+
 				$module_data_url = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $module_id, "modules_url_id,url,height,title,url_status", array("url_status" => "1"));
 				$external_url = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $module_id, "modules_url_id,url,height,title,url_status", array("url_status" => "1"))[0] ?? "";
 				if (!empty($external_url)) {
@@ -2589,7 +2714,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				?>
 				<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 					<a href="<?= site_url() . $thing_connect_url; ?>" class="m-menu__link ">
-						<i class="m-menu__link-icon flaticon-line-graph"></i>
+						<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 						<span class="m-menu__link-text">
 							Dashboard
 						</span>
@@ -2634,9 +2759,17 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				</a>
 			</li> -->
 				<?php if (in_array($user_role, array(8))) : ?>
-					<li class="m-menu__item" aria-haspopup="true" data-redirect="true">
+					<!-- <li class="m-menu__item" aria-haspopup="true" data-redirect="true">
 						<a href="<?= site_url(); ?>admin/things/connect/production-planning" class="m-menu__link ">
 							<i class="m-menu__link-icon fa fa-calendar"></i>
+							<span class="m-menu__link-text">
+								Production Planning
+							</span>
+						</a>
+					</li> -->
+					<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
+						<a href="<?= site_url(); ?>admin/things/connect/production-planning" class="m-menu__link ">
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/production-planning.svg?v=1" alt="Production Planning" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Production Planning
 							</span>
@@ -2644,10 +2777,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					</li>
 				<?php endif; ?>
 
-				<?php if (in_array($user_role, array(8)) && $is_manpower_planning == 1) : ?>
-					<li class="m-menu__item" aria-haspopup="true" data-redirect="true">
+				<?php if (in_array($user_role, array(5, 7, 8)) && $is_manpower_planning == 1) : ?>
+					<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 						<a href="<?= site_url(); ?>admin/things/connect/manpower-planning" class="m-menu__link ">
-							<i class="m-menu__link-icon fa fa-users"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/manpower-planning.svg?v=1" alt="Manpower Planning" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Manpower Planning
 							</span>
@@ -2657,10 +2790,11 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 				
 
-				<?php if (empty($view_type) && $view_type != 'dashboard' && !in_array($user_role, array(3, 8))) : ?>
+				<?php // if (empty($view_type) && $view_type != 'dashboard' && !in_array($user_role, array(3, 8))) : ?>
+				<?php if($isModuleAdmin) : ?>
 					<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 						<a href="<?= site_url(); ?>admin/process/flow/view" class="m-menu__link ">
-							<i class="m-menu__link-icon fa fa-file-text-o"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg?v=4" alt="Workflow" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								<?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>
 							</span>
@@ -2674,7 +2808,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php if (!in_array($user_role, array(3))) : ?>
 						<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 							<a href="<?= site_url(); ?>admin/audit/myaudit/list" class="m-menu__link ">
-								<i class="m-menu__link-icon fa fa-file-text-o"></i>
+								<img src="<?= site_url(); ?>assets/image_used/menu/new/activity.svg?v=4" alt="Activity" class="m-menu__link-icon m-menu__link-icon-img">
 								<span class="m-menu__link-text">
 									Activity
 								</span>
@@ -2683,7 +2817,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php endif; ?>
 					<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 						<a href="<?= site_url(); ?>admin/alarm/list" class="m-menu__link ">
-							<i class="m-menu__link-icon fa fa-file-text-o"></i>
+							<!-- @Nilesh@17072026 - IOT Alarms icon (new → new_white on hover/active) -->
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/iot-alarms.svg?v=5" alt="IOT Alarms" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								IOT Alarms
 							</span>
@@ -2696,15 +2831,15 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
 						<a href="#" class="m-menu__link m-menu__toggle">
 							<span class="m-menu__item-here"></span>
-							<i class="m-menu__link-icon flaticon-list-3"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg?v=4" alt="<?= $DIYReportsDynamicName ?>" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								<?= $DIYReportsDynamicName ?>
 							</span>
 							<i class="m-menu__ver-arrow la la-angle-right"></i>
 						</a>
-						<div class="m-menu__submenu m-menu__submenu--up">
-							<span class="m-menu__arrow"></span>
-							<ul class="m-menu__subnav" style="width: 530px;display: table;">
+						<div class="m-menu__submenu m-menu__submenu--up setting-menu">
+                            <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
+                            <ul class="m-menu__subnav" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">
 								<li class="m-menu__item  m-menu__item--parent" aria-haspopup="true">
 									<span class="m-menu__link">
 										<span class="m-menu__item-here"></span>
@@ -2729,9 +2864,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 										?>
 										<a href="<?= $boldReportViewURL; ?>" <?= $target ?> class="m-menu__link ">
-											<i class="m-menu__link-bullet fa fa-folder-open-o">
-												<span></span>
-											</i>
+											<i class="m-menu__link-bullet">
+                                                <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="External Reports">
+                                                <span></span>
+                                            </i>
 											<span class="m-menu__link-text">
 												<?= $e_row->report_title; ?>
 											</span>
@@ -2751,7 +2887,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 						<li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
 							<a href="#" class="m-menu__link m-menu__toggle">
 								<span class="m-menu__item-here"></span>
-								<i class="m-menu__link-icon flaticon-folder-2"></i>
+								<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
 								<span class="m-menu__link-text">
 									HPI
 								</span>
@@ -2787,18 +2923,18 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				</li> -->
 						<!-- @Maulik@17062024 add condition for display report section if value is 1 -->
 						<?php if ($reportDynamicName->is_display) : ?>
-							<li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
+							<li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
 								<a href="#" class="m-menu__link m-menu__toggle">
 									<span class="m-menu__item-here"></span>
-									<i class="m-menu__link-icon flaticon-list-3"></i>
+									<img src="<?= site_url(); ?>assets/image_used/menu/new/reports-chart.svg?v=4" alt="<?= isset($reportDynamicName->label_name) ? $reportDynamicName->label_name : 'Reports' ?>" class="m-menu__link-icon m-menu__link-icon-img">
 									<span class="m-menu__link-text">
 										<?= isset($reportDynamicName->label_name) ? $reportDynamicName->label_name : 'Reports' ?>
 									</span>
 									<i class="m-menu__ver-arrow la la-angle-right"></i>
 								</a>
-								<div class="m-menu__submenu m-menu__submenu--up">
-									<span class="m-menu__arrow"></span>
-									<ul class="m-menu__subnav" style="height: auto;">
+								<div class="m-menu__submenu m-menu__submenu--up setting-menu">
+									<img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
+									<ul class="m-menu__subnav" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">
 										<?php foreach ($thing_report as $irkey => $irvalue) : ?>
 											<?php
 											if ($irvalue->report_version == 1) {
@@ -2809,11 +2945,14 @@ if (!$selected_module || $selected_module == "form_via_form") {
 												$tcp_rp = site_url() . $irvalue->report_url . '?rid=' . $irvalue->id;
 											}
 											?>
-											<li class="m-menu__item" aria-haspopup="true" data-redirect="true">
+											<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 												<a href="<?= $tcp_rp; ?>" class="m-menu__link ">
-													<i class="m-menu__link-icon fa fa-file-text-o"></i>
+													<i class="m-menu__link-bullet">
+														<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+														<span></span>
+													</i>
 													<span class="m-menu__link-text">
-														<?= $irvalue->report_name; ?>
+														&nbsp;&nbsp;<?= $irvalue->report_name; ?>
 													</span>
 												</a>
 											</li>
@@ -2821,9 +2960,12 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										<?php if ($this->company_id == 103 && $this->module_id == 1020) : ?>
 											<li class="m-menu__item" aria-haspopup="true" data-redirect="true">
 												<a href="<?= site_url('admin/performance/shift/wise-report') ?>" class="m-menu__link ">
-													<i class="m-menu__link-icon fa fa-file-text-o"></i>
+													<i class="m-menu__link-bullet">
+														<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+														<span></span>
+													</i>
 													<span class="m-menu__link-text">
-														Multi Resource shift Wise Report
+														&nbsp;&nbsp;Multi Resource shift Wise Report
 													</span>
 												</a>
 											</li>
@@ -2847,7 +2989,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 			<?php elseif ($selected_module == "ttat") : ?>
 				<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 					<a href="<?= site_url(); ?>admin/ttat/dashboard?module_id=<?= $module_id; ?>" class="m-menu__link ">
-						<i class="m-menu__link-icon flaticon-line-graph"></i>
+						<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 						<span class="m-menu__link-text">
 							Dashboard
 						</span>
@@ -2952,7 +3094,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				<?php if (!in_array($user_role, array(8))) : ?>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 						<a href="<?= site_url(); ?>admin/dashboard/mom" class="m-menu__link ">
-							<i class="m-menu__link-icon flaticon-line-graph"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Dashboard
 							</span>
@@ -3096,7 +3238,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 			?>
 				<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 					<a href="<?= site_url('admin/weld/insight/dashobard'); ?>" class="m-menu__link ">
-						<i class="m-menu__link-icon flaticon-line-graph"></i>
+						<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 						<span class="m-menu__link-text">
 							Dashboard
 						</span>
@@ -3140,7 +3282,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				?>
 				<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 					<a href="<?= $dash_url; ?>" class="m-menu__link" <?= $dashurl_data ? 'target="_blank"' : ''; ?>>
-						<i class="m-menu__link-icon flaticon-line-graph"></i>
+						<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 						<span class="m-menu__link-text">
 							Dashboard
 						</span>
@@ -3298,7 +3440,19 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				</span>
 			</a>
 		</li>-->
-
+		<!-- @Nilesh@06102025#- show data model if enable -->
+		<?php if(isset($data_model_label_data) && $data_model_label_data->is_column_display == 1) : ?>
+			<li class="m-menu__item dashboardMenu" aria-haspopup="true"  >
+				<a href="<?= site_url('admin/data/model/view'); ?>" class="m-menu__link " title="<?=$data_model_label_data->label_name;?>" >
+					<!-- @Nilesh@17072026 - Data Model icon (new → new_white on hover/active) -->
+					<img src="<?= site_url(); ?>assets/image_used/menu/new/data-model.svg?v=2" class="m-menu__link-icon m-menu__link-icon-img" alt="Data Model">
+					<span class="m-menu__link-text">
+						<?=$data_model_label_data->label_name;?>
+					</span>
+				</a>
+			</li>
+		<?php endif; ?>
+		<!-- end -->
 		</ul>
 	</div>
 	<!-- END: Aside Menu -->

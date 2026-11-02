@@ -68,357 +68,663 @@ $this->load->view("layout/header");
     .select2-container--default .select2-dropdown {
         z-index: 10000 !important;
     }
-</style>
-<style type="text/css">
     .controls_btn a i,
     .controls_btn a img {
         /* scale: 1.3; */
-        height: 30px;
-        width: 30px;
+        height: 40px;
+        width: 40px;
         color: #74777b !important;
     }
-
     .controls_btn {
         background-color: white;
         border: 2px solid #f3efef;
         padding: 12px;
         text-align: center !important;
     }
-
     .controls_btn a {
         color: black !important;
     }
-
     .controls_btn h5,
     .controls_btn a h5 {
         font-size: 13px;
         margin-top: 5px;
+        margin-bottom: 0px;
     }
-
     .controls_btn a.btn-primary {
         color: white !important;
         margin-top: 20px;
     }
-
     .controls_btn input {
         margin-top: 10px;
     }
-
     #loading_ajax {
         display: block;
     }
     /* @maulik@14112024 */
-        .swal2-icon.swal2-warning {
+    .swal2-icon.swal2-warning {
         font-size: 14px !important;
+    }
+    .controls_btn .btn {
+        padding: 16px 0px 0px;
+    }
+    .license-key-tile .license-key-icon {
+        display: inline-block;
+        padding-top: 16px;
+        line-height: 0;
+    }
+    .license-key-tile .license-key-icon svg {
+        width: 40px;
+        height: 40px;
+        display: inline-block;
+    }
+    .license-key-tile .license-key-mask {
+        margin: 6px 0 0;
+        color: #74777b;
+        font-size: 11px;
+        line-height: 1.3;
+        letter-spacing: 0.2px;
+        word-break: break-all;
+    }
+    .license-key-tile .license-key-view-more,
+    .license-key-tile .license-key-view-more:hover,
+    .license-key-tile .license-key-view-more:focus,
+    .license-key-tile .license-key-view-more:active {
+        appearance: none;
+        -webkit-appearance: none;
+        background: transparent !important;
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+        padding: 4px 0 0;
+        margin-top: 2px;
+        color: #5867dd !important;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    .license-key-tile .license-key-view-more:hover {
+        text-decoration: underline;
+    }
+    #licenseKeyViewModal .modal-dialog {
+        max-width: 460px;
+        width: calc(100% - 32px);
+        margin: 1.75rem auto;
+    }
+    #licenseKeyViewModal .modal-content {
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+    }
+    #licenseKeyViewModal .modal-header {
+        align-items: center;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 16px 20px;
+    }
+    #licenseKeyViewModal .modal-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #2f3036;
+    }
+    #licenseKeyViewModal .modal-body {
+        padding: 20px;
+    }
+    #licenseKeyViewModal .license-key-copy-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    #licenseKeyViewModal .license-key-full {
+        flex: 1;
+        margin: 0;
+        padding: 14px 16px;
+        background: #f6f7fb;
+        border: 1px solid #e6e8f0;
+        border-radius: 8px;
+        color: #2f3036;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        text-align: center;
+        word-break: break-all;
+    }
+    #licenseKeyViewModal .license-key-copy-btn {
+        flex: 0 0 auto;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border: 1px solid #e6e8f0;
+        border-radius: 8px;
+        background: #fff;
+        color: #5867dd;
+        cursor: pointer;
+        line-height: 0;
+    }
+    #licenseKeyViewModal .license-key-copy-btn:hover {
+        background: #f6f7fb;
+    }
+    #licenseKeyViewModal .license-key-copy-btn.is-copied {
+        color: #0abb87;
+        border-color: #b7ebc6;
+        background: #f3fbf6;
+    }
+    .controls_btn span.m-switch {
+        padding-top: 20px;
+    }
+    .controls_btn span.m-switch span { margin-right: 10px}
+    .m-switch input:checked ~ span:before { box-shadow: none;}
+
+    .modal-dialog {
+        max-width: 95%;
+        margin: 0;
     }
 </style>
 <div class="m-content">
-    <div class="m-content">
-        <a href="<?= site_url(); ?>admin/module/list/new" class="btn btn-secondary mb-3 ml-0">Back</a>
-        <?php $this->load->view("layout/flash_messages"); ?>
-        <div style="padding-top: 10px;">
-            <h4>Controls : <?= $module_data->module_name ?></h4>
-        </div>
+    <?php $this->load->view('module/module_new/module_header'); ?>
+    <?php $this->load->view('module/module_new/module_sub_header'); ?>
+    <div class="m-content pl-0 pr-0 pt-0">
+        <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 
-        <div class="container-fluid module_controls">
-            <div class="row">
-                <!-- checkbox -->
-                <?php if ($user_role != 5) : ?>
-                    <!-- module status -->
-                    <div class="col-2 controls_btn">
-                        <input type="checkbox" value="<?= $module_data->module_status ?>" <?= isset($module_data->module_status) && $module_data->module_status == 0 ? 'checked="checked"' : '' ?> onclick="moduleassign_status_change(this);" id="moduleassign_status_change" style="width:18px;height:18px;" rel="<?= $module_id ?>" name="moduleassign_status_change">
-                        <span style="vertical-align:super;"><?= isset($module_data->module_status) && $module_data->module_status == 0 ? '(Active)' : '(Disabled)' ?></span>
-                        <h5>Module Status</h5>
-                    </div>
-                    <!-- module dashboard status -->
-                    <div class="col-2 controls_btn">
-                        <input type="checkbox" value="<?= $module_data->module_dashboard_status ?>" <?= isset($module_data->module_dashboard_status) && $module_data->module_dashboard_status == 0 ? 'checked="checked"' : '' ?> onclick="moduledashboard_status_change(this);" id="moduledashboard_status_change" style="width:18px;height:18px;" rel="<?= $module_id ?>" name="moduledashboard_status_change">
 
-                        <span style="vertical-align:super;"><?= isset($module_data->module_dashboard_status) && $module_data->module_dashboard_status == 0 ? '(Active)' : '(Disabled)' ?></span>
+            <?php $this->load->view("layout/flash_messages"); ?>
+            <div style="padding: 19px 0px 19px 19px; border-bottom: 1px solid #ccc;">
+                <h4 style="margin: 0; white-space: normal; word-break: break-word; width:80%"><b>Module Controls</b> : <?= $module_data->module_name ?></h4>
+            </div>
+            <div class="m-content" style="min-height: auto !important;">
+                <div class="m-portlet m-portlet--mobile bg-white mb-0 ">
+                    <!-- /  <a href="<?= site_url(); ?>admin/module/list/new" class="btn btn-secondary mb-3 ml-0">Back</a> -->
 
-                        <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'form_via_form') : ?>
-                            &nbsp;<a href="<?= $base_url ?>admin/module/edit/dashboard/label/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration"><i class="flaticon-settings-1"></i></a>
-                        <?php endif; ?>
 
-                        <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'audit') : ?>
-                            &nbsp;<a href="<?= $base_url ?>admin/module/dashboard/label/edit/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration"><i class="flaticon-settings-1"></i></a>
-                            <?php if ($module_data->weld_insight_status == "1") : ?>
-                                &nbsp;<a href="<?= $base_url ?>admin/weld/dashboard/label/config/<?= $module_id ?>" id="linkedit" title="Weld Insight Dashboard Settings"><i class="fa fa-wpforms" style="font-size: 16px;"></i></a>
+                    <div class="container-fluid module_controls">
+                        <div class="row">
+                            <!-- checkbox -->
+                            <?php if ($user_role != 5) : ?>
+                                <!-- module status -->
+                                <div class="col-md-2 controls_btn">
+                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                        <label>
+                                            <input
+                                                type="checkbox"
+                                                class="moduleassign_status_change"
+                                                name="moduleassign_status_change"
+                                                id="moduleassign_status_change"
+                                                rel="<?= $module_id ?>"
+                                                onclick="moduleassign_status_change(this);"
+                                                <?= isset($module_data->module_status) && $module_data->module_status == 0 ? 'checked' : '' ?>>
+                                            <span></span>
+                                             &nbsp;
+                                           
+                                            <?= isset($module_data->module_status) && $module_data->module_status == 0 ? 'Active' : 'Disabled' ?>
+
+                                        </label>
+                                    </span>
+                                    <span style="vertical-align:super;">
+                                    </span>
+                                    <h5 class="pt-3">Module Status</h5>
+
+                                </div>
+
+
+                                <!-- module dashboard status -->
+                                <div class="col-md-2 controls_btn">
+                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                        <label>
+                                            <input
+                                                type="checkbox"
+                                                class="moduledashboard_status_change"
+                                                name="moduledashboard_status_change"
+                                                id="moduledashboard_status_change"
+                                                rel="<?= $module_id ?>"
+                                                onclick="moduledashboard_status_change(this);"
+                                                <?= isset($module_data->module_dashboard_status) && $module_data->module_dashboard_status == 0 ? 'checked' : '' ?>>
+                                            <span></span>
+                                              &nbsp;
+                                           
+                                            <?= isset($module_data->module_dashboard_status) && $module_data->module_dashboard_status == 0 ? 'Active' : 'Disabled' ?>
+
+                                        </label>
+                                    </span>
+
+                                    <span style="vertical-align: super;">
+                                    </span>
+
+                                    <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'form_via_form') : ?>
+                                        &nbsp;<a href="<?= $base_url ?>admin/module/edit/dashboard/label/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration">
+                                            <i class="flaticon-settings-1"></i>
+                                        </a>
+                                    <?php endif; ?>
+
+                                    <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'audit') : ?>
+                                        &nbsp;<a href="<?= $base_url ?>admin/module/dashboard/label/edit/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration">
+                                            <i class="flaticon-settings-1"></i>
+                                        </a>
+                                        <?php if ($module_data->weld_insight_status == "1") : ?>
+                                            &nbsp;<a href="<?= $base_url ?>admin/weld/dashboard/label/config/<?= $module_id ?>" id="linkedit" title="Weld Insight Dashboard Settings">
+                                                <i class="fa fa-wpforms" style="font-size: 16px;"></i>
+                                            </a>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+
+                                    <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'things_connect_performance') : ?>
+                                        &nbsp;<a href="<?= $base_url ?>admin/module/dashboard/label/resource/wise/add/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration">
+                                            <i class="flaticon-settings-1"></i>
+                                        </a>
+                                    <?php endif; ?>
+
+                                    <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'mom') : ?>
+                                        &nbsp;<a href="<?= $base_url ?>admin/module/dashboard/mom/setting/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration">
+                                            <i class="flaticon-settings-1"></i>
+                                        </a>
+                                    <?php endif; ?>
+
+                                    <h5 class="pt-3">Module Dashboard Status</h5>
+
+                                </div>
                             <?php endif; ?>
-                        <?php endif; ?>
+                            <!-- module email notification -->
+                            <div class="col-md-2 controls_btn">
+                                <span class="m-switch m-switch--outline m-switch--warning">
+                                    <label >
+                                        <input
+                                            type="checkbox"
+                                            class="notification_switch"
+                                            name="notification_switch"
+                                            id="notification_switch"
+                                            rel="<?= $module_id ?>"
+                                            onchange="notification_switch(this);"
+                                            <?= isset($module_data->notification_status) && $module_data->notification_status == 1 ? 'checked' : '' ?>>
+                                        <span ></span>
+                                          &nbsp;
+                                           
+                                        <?= isset($module_data->notification_status) && $module_data->notification_status == 1 ? 'Active' : 'Disabled' ?>
 
-                        <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'things_connect_performance') : ?>
-                            &nbsp;<a href="<?= $base_url ?>admin/module/dashboard/label/resource/wise/add/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration"><i class="flaticon-settings-1"></i></a>
-                        <?php endif; ?>
+                                    </label>
+                                </span>
 
-                        <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'mom') : ?>
-                            &nbsp;<a href="<?= $base_url ?>admin/module/dashboard/mom/setting/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration"><i class="flaticon-settings-1"></i></a>
-                        <?php endif; ?>
-                        <h5>Module Dashboard Status</h5>
+                                <!-- <span style="vertical-align: super;">
+                                    <?= isset($module_data->notification_status) && $module_data->notification_status == 1 ? 'Active' : 'Disabled' ?>
+                                </span> -->
+
+                                <h5 class="pt-3">Email Notification</h5>
+
+                            </div>
+                            <!-- module department -->
+                            <?php if (isset($module_department_name)) : ?>
+                                <div class="col-md-2 controls_btn">
+
+                                    <h5 class="mt-4">Department Name -<?= $module_department_name ?></h5>
+                                </div>
+                            <?php endif; ?>
+                            <!-- is iot tab -->
+                            <?php if ($user_role != 5) : ?>
+                                <?php if ($module_data->is_iot_tab == 1 && $user_role != 5) : ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <h3><?= $module_data->is_iot_tab == 1 ? "Yes" : "" ?></h3>
+                                        <h5>IOT Tab</h5>
+                                    </div>
+                                <?php endif; ?>
+                                <div class="col-md-2 controls_btn">
+                                    <!-- 'delete' -->
+                                    <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" class="delete-form">
+                                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                        <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
+                                        <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">
+                                            <img src="<?= $base_url ?>assets/image_used/module_control/trash.png" style="height: 40px; width: 40px;" alt="Delete Icon" />
+                                            <h5 class="pt-3">Delete</h5>
+                                        </button>
+                                    </form>
+                                </div>
+                                <!-- External Dashboard -->
+                                <div class="col-md-2 controls_btn">
+                                    <a class="btn" href="<?= $base_url ?>admin/module/url?module_id=<?= $module_id ?>" title="Link External Dashboards"><img src="<?= $base_url ?>assets/image_used/link_external_dashboard.svg" alt="no img" />
+                                        <h5 class="pt-3">External Dashboard</h5>
+                                    </a>
+                                </div>
+                                <!-- Module Users -->
+                                <div class="col-md-2 controls_btn">
+                                    <a class="btn moduleusersshow" rel="<?= $module_id ?>" title="Module Users"><img src="<?= $base_url ?>assets/image_used/module_control/frame.png"  style="height: 40px; width: 40px;"alt="no img" />
+                                        <h5 class="pt-2">Module Users</h5>
+                                    </a>
+                                </div>
+                                <!-- Module Labels -->
+                                <!-- @maulik@24-12-2024 ## commented -->
+                                <!-- <div class="col-2 controls_btn">
+                                    <a class="btn" title="Module Labels" href="<?= $base_url ?>admin/setting/module/label/column/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/module_labels.svg" alt="no img" />
+                                        <h5>Module Labels</h5>
+                                    </a>
+                                </div> -->
+                                <!-- 'form_via_form' -->
+                                <?php if ($module_data->module_type === 'form_via_form') : ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn form_via_form_dashboard_setting" rel="<?= $module_id ?>" title="Module Settings"><img src="<?= $base_url ?>assets/image_used/module_control/element-2.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Module Settings</h5>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn formviaformdashboardstylebtn" rel="<?= $module_id ?>" title="Dashboard Style"><img src="<?= $base_url ?>assets/image_used/module_control/graph.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Dashboard Style</h5>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn form_reports" rel="<?= $module_id ?>" title="Form Reports"><img src="<?= $base_url ?>assets/image_used/module_control/note.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Form Report</h5>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn" href="<?= $base_url ?>admin/module/shift/<?= $module_id ?>" title="Module Shift"><img src="<?= $base_url ?>assets/image_used/module_control/video-time.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Module Shift</h5>
+                                        </a>
+                                    </div>
+
+                                    <?php
+                                    $controlNotificationEngines = [
+                                        "name" => "Notification Engines",
+                                        "icon" => $base_url . "assets/image_used/module_control/notification-bing.png",
+                                        "url" => $base_url . "admin/formviaform/notification/template/$module_id",
+                                        "target" => "_self",
+                                        "class" => "controls_btn"
+                                    ];
+                                    ?>
+                                    <div class="col-md-2 <?= $controlNotificationEngines['class']; ?>">
+                                        <a class="btn" title="<?= $controlNotificationEngines['name']; ?>" href="<?= $controlNotificationEngines['url']; ?>" target="<?= $controlNotificationEngines['target']; ?>">
+                                            <img src="<?= $controlNotificationEngines['icon']; ?>" alt="<?= $controlNotificationEngines['name']; ?>" style="height: 40px; width: 40px;" />
+                                            <h5 class="pt-2"><?= $controlNotificationEngines['name']; ?></h5>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+
+                                <!-- 'things_connect_performance' OR 'audit' -->
+                                <?php if ($module_data->module_type === 'things_connect_performance' || $module_data->module_type === 'audit') : ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn dashboard_config" title="Dashboard Configuration" rel="<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/dashboard_configuration.svg" alt="no img" />
+                                            <h5 class="pt-2">Dashboard Configuration</h5>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn things_report" rel="<?= $module_id ?>" title="Things connect IOT Reports"><img src="<?= $base_url ?>assets/image_used/module_control/note.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">IOT Reports</h5>
+                                        </a>
+                                    </div>
+
+                                    <?php if ($module_data->module_type !== 'things_connect_performance') : ?>
+                                        <div class="col-md-2 controls_btn">
+                                            <a class="btn" href="<?= $base_url ?>admin/module/things_connect/mail/report/send/setting/<?= $module_id ?>" title="Auto Mailer Setting"><img src="<?= $base_url ?>assets/image_used/auto_mailer_report.svg" alt="no img" />
+                                                <h5 class="pt-2">Auto Mailer Setting</h5>
+                                            </a>
+                                        </div>
+                                    <?php endif; ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn iotdashboardstylebtn" rel="<?= $module_id ?>" title="Dashboard Style"><img src="<?= $base_url ?>assets/image_used/dashboard_style.svg" alt="no img" />
+                                            <h5 class="pt-2">Dashboard Style</h5>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+
+                                <!-- audit -->
+                                <?php if ($module_data->module_type === 'audit') : ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn consumption_btn" rel="<?= $module_id ?>" title="Consumption Report Setting"><img src="<?= $base_url ?>assets/image_used/custom_report_setting.svg" alt="no img" />
+                                            <h5 class="pt-2">Consumption Report</h5>
+                                        </a>
+                                    </div>
+
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn" href="<?= $base_url ?>admin/module/custom/report/add/<?= $module_id ?>" title="Custom Report"><img src="<?= $base_url ?>assets/image_used/custom_report.svg" alt="no img" />
+                                            <h5 class="pt-2">Custom Report</h5>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn" href="<?= $base_url ?>admin/module/performance/report/setting/<?= $module_id ?>" title="Performance Report Setting"><img src="<?= $base_url ?>assets/image_used/perf_report_setting.svg" alt="no img" />
+                                            <h5 class="pt-2">Performance Report</h5>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+
+                                <!-- material_management -->
+                                <?php if ($module_data->module_type === 'material_management') : ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn material_report" rel="<?= $module_id ?>" title="Material Reports"><img src="<?= $base_url ?>assets/image_used/form_report.svg" alt="no img" />
+                                            <h5 class="pt-2">Material Reports</h5>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn dashboard_config" title="Dashboard Configuration" rel="<?= $module_id ?>" title="Dashboard Settings"><img src="<?= $base_url ?>assets/image_used/setting_icon.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Dashboard Configuration</h5>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+
+                                <!-- not form_via_form -->
+                                <?php if ($module_data->module_type !== 'form_via_form') : ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <!-- class "modulelocationbtn" @Nilesh@13032026 hidden popup model -->
+                                        <a class="btn " href="<?=site_url();?>admin/module/resource/order/preview/<?= $module_id ?>" rel="<?= $module_id ?>" title="Resource Settings"><img src="<?= $base_url ?>assets/image_used/module_control/setting.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Resource Order Preview</h5>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+
+                                <!-- not audit -->
+                                <?php if ($module_data->module_type !== 'audit') : ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn" href="<?= $base_url ?>admin/settings/reportcolumndynamic/<?= $module_id ?>" title="Column Rename"><img src="<?= $base_url ?>assets/image_used/module_control/element-2.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Column Rename</h5>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if ($module_data->module_type !== 'things_connect_performance') : ?>
+                                    <!-- Dynamic label -->
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn" title="Dynamic Labels" href="<?= $base_url ?>admin/settings/dynamiclabel/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/dynamic_label.svg" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Dynamic Label</h5>
+                                        </a>
+                                    </div>
+
+                                    <!-- Download Setting -->
+                                    <!-- @maulik@24-12-2024 ## commented -->
+                                    <!-- <div class="col-2 controls_btn">
+                                            <a class="btn" title="Download Setting" href="<?= $base_url ?>admin/module/moduleController/moduleSettingDownload/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/download_setting.svg" alt="no img" />
+                                                <h5>Download Setting</h5>
+                                            </a>
+                                        </div> -->
+                                    <!-- Barcode condition -->
+
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn" href="<?= $base_url ?>admin/module/barcode-conditions/add/<?= $module_id ?>" title="Barcode Conditions"><img src="<?= $base_url ?>assets/image_used/module_control/scan-barcode.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Barcode Conditions</h5>
+                                        </a>
+
+                                        <!-- <img src="<?= $base_url ?>assets/image_used/module_controlscan-barcode.png" alt="no img" />
+                                        <a class="btn btn-primary mb-2 btn-md" href="<?= $base_url ?>admin/module/barcode-conditions/add/<?= $module_id ?>">Barcode Conditions</a> -->
+                                    </div>
+                                <?php endif; ?>
+                                <!-- Module Subscription added by @maulik@11-03-2024 -->
+                                <div class="col-md-2 controls_btn">
+                                    <a class="btn module_subscription" href="<?= site_url(); ?>admin/module/module-subscription/<?= $module_id ?>" rel=" <?= $fvf_main_form_id; ?>" title="Module Subscription"><img src="<?= $base_url ?>assets/image_used/card-add.svg" style="height: 40px; width: 40px;" alt="no img" />
+                                        <h5 class="pt-2">Module Subscription</h5>
+                                    </a>
+                                </div>
+                                <?php if ($module_data->module_type !== 'things_connect_performance' && false) : ?>
+                                    <!-- Module Flag added by @maulik@13-03-2024 for dynamic labeling-->
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn module_subscription" href="<?= site_url(); ?>admin/module/module-flag/<?= $module_id ?>" rel=" <?= $fvf_main_form_id; ?>" title="Module Subscription"><img src="<?= site_url() . MAIN_UPLOAD_PATH; ?>assets/image_used/module_flag.svg" alt="no img" />
+                                            <h5 class="pt-2">Module Flag</h5>
+                                        </a>
+                                    </div>
+                                    <!-- End -->
+                                <?php endif; ?>
+                                <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'audit') : ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn" href="<?= $base_url ?>admin/settings/group/add/<?= $module_id ?>" title="Add Module Group"><img src="<?= $base_url ?>assets/image_used/module_group.svg" alt="no img" />
+                                            <h5 class="pt-2">Add Module Group</h5>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn" href="<?= $base_url ?>admin/module/auto/mailer/report/send/<?= $module_id ?>" title="Auto Mailer Report"><img src="<?= $base_url ?>assets/image_used/auto_mailer_report_send.svg" alt="no img" />
+                                            <h5 class="pt-2">Auto Mailer Report</h5>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn show_modal" href="<?= $base_url ?>admin/module/weld/insight/graph/list/<?= $module_id ?>" title="Weld Insight"><img src="<?= $base_url ?>assets/image_used/weld_insights.svg" alt="no img" />
+                                            <h5 class="pt-2">Weld Insight</h5>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if ($module_data->module_type === 'things_connect_performance') : ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <a class="btn" href="<?= $base_url ?>admin/module/shift/<?= $module_id ?>" title="Module Shift"><img src="<?= $base_url ?>assets/image_used/module_shift.svg" alt="no img" />
+                                            <h5 class="pt-2">Module Shift</h5>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 controls_btn">
+                                        <a href="<?= site_url('admin/module/offline/machine/alert/') ?><?= $module_id ?>" class="btn " rel="<?= $module_id ?>" title="Offline Machine Alert"><img src="<?= $base_url ?>assets/image_used/module_control/monitor.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Offline Machine Alert</h5>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 controls_btn">
+                                        <a href="<?= site_url('admin/module/plan/expiry/alert/') ?><?= $module_id ?>" class="btn " rel="<?= $module_id ?>" title="Plan Expiry Alert"><img src="<?= $base_url ?>assets/image_used/module_control/notification-status.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Plan Expiry Alert</h5>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2 controls_btn">
+                                        <a href="javascript:void(0)" class="btn linkExternalFrom" rel="<?= $module_id ?>" title="Link IOT External Forms"><img src="<?= $base_url ?>assets/image_used/module_control/link.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Link IOT External Forms</h5>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+                                <?php if ($module_data->module_type === 'things_connect_performance'): ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <a href="<?= site_url('admin/module/data/download/') ?><?= $module_id ?>" class="btn" title="Download Configuration Sheet"><img src="<?= $base_url ?>assets/image_used/module_control/document-download.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Download Configuration</h5>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+
+                                <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'form_via_form') : ?>
+                                    <div class="col-md-2 controls_btn">
+                                        <a href="<?= $base_url ?>admin/module/edit/dashboard/label/<?= $module_id ?>" class="btn" title="Download Configuration Sheet"><img src="<?= $base_url ?>assets/image_used/module_control/chart-2.png" style="height: 40px; width: 40px;" alt="no img" />
+                                            <h5 class="pt-2">Dashboard Config</h5>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
+                                
+                                <!-- @bhavesh@15122025 Module Machine mapping -->
+                                <div class="col-md-2 controls_btn">
+                                    <a class="btn moduleuMachineMap" rel="<?= $module_id ?>" title="Module Machine"><img src="<?= $base_url ?>assets/image_used/cpu.svg"  style="height: 40px; width: 40px;"alt="no img" />
+                                        <h5 class="pt-2">Module Machine</h5>
+                                    </a>
+                                </div>
+                                <!-- @bhavesh@15122025 Module Machine mapping -->
+                            <?php
+                            endif; ?>
+                            <div class="col-md-2 controls_btn">
+                                <a href="<?= site_url('admin/module/cr/view/') ?><?= $module_id ?>" class="btn" title="Module CR"><img src="<?= $base_url ?>assets/image_used/plane-tickets.png" style="height: 40px; width: 40px;" alt="no img" />
+                                    <h5 class="pt-2">Module CR</h5>
+                                </a>
+                            </div>
+
+                            <?php if($user_role == 2) : //@kiran@27112025 - Show this two flag only for company admin ?>
+                            <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
+                            <div class="col-md-2 controls_btn">
+                                <span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input
+                                            type="checkbox"
+                                            class="expiring_soon"
+                                            name="expiring_soon"
+                                            id="expiring_soon"
+                                            rel="<?= $module_id ?>"
+                                            onclick="expiring_soon_change(this);"
+                                            <?= isset($module_data->expiring_soon) && $module_data->expiring_soon == 1 ? 'checked' : '' ?>>
+                                            <span></span>
+                                            &nbsp;
+                                            <?= isset($module_data->expiring_soon) && $module_data->expiring_soon == 1 ? 'Active' : 'Disabled' ?>
+                                    </label>
+                                </span>
+                                <span style="vertical-align:super;">
+                                </span>
+                                <?php 
+                                    // @Nilesh@01042025##-external reports dyanmic laber fetch
+                                    $expirySoonDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+                                        array(
+                                            'labelKey' => 'module_expiring_soon',
+                                            'company_id' => $company_id
+                                        )
+                                    );
+                                ?>
+                                <h5 class="pt-3"><?= isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon';  ?></h5>
+                            </div>
+                            <!-- end@kiran -->
+                            <!-- @kiran@27112025#showExpireOnModuleclick - Show dynamic label for show expiry alert on module click -->
+                            <div class="col-md-2 controls_btn">
+                                <span class="m-switch m-switch--outline m-switch--warning">
+                                    <label >
+                                        <input
+                                            type="checkbox"
+                                            class="module_show_expire_alert_switch"
+                                            name="module_show_expire_alert_switch"
+                                            id="module_show_expire_alert_switch"
+                                            rel="<?= $module_id ?>"
+                                            onchange="module_show_expire_alert_switch(this);"
+                                            <?= isset($module_data->show_expiry_alert_on_click) && $module_data->show_expiry_alert_on_click == 1 ? 'checked' : '' ?>>
+                                        <span ></span>
+                                          &nbsp;
+                                    </label>
+                                </span>
+                                <?= isset($module_data->show_expiry_alert_on_click) && $module_data->show_expiry_alert_on_click == 1 ? 'Active' : 'Disabled' ?>
+                                <h5 class="pt-3">Show Expiry Alert On Module click</h5>
+                            </div>
+                            <!-- @kiran@27112025#showExpireOnModuleclick -->
+                            <?php endif; ?>
+                            
+                            <?php if ($module_data->module_type == 'facility_reservations' && $user_role == 2) : ?>
+                                <div class="col-md-2 controls_btn">
+                                    <a class="btn calender_tab" rel="<?= $module_id ?>" title="Calender Settings"><img src="<?= $base_url ?>assets/image_used/setting_icon.png" style="height: 40px; width: 40px;" alt="no img" />
+                                        <h5 class="pt-2">Settings</h5>
+                                    </a>
+                                </div>
+                            <?php endif; ?>
+                             <div class="col-md-2 controls_btn">
+                                <a class="btn module_status_type" rel="<?= $module_id ?>" title="Module Status Type Settings"><img src="<?= $base_url ?>assets/image_used/story.svg" style="height: 40px; width: 40px;" alt="no img" />
+                                    <h5 class="pt-2">App State(<?= isset($module_data->module_status_type) ? $module_data->module_status_type : '' ?>)</h5>
+                                </a>
+                            </div>
+                            <?php
+                            $LKey = $module_data->license_key ?? '';
+                            if($LKey != ''){
+                                $LKeyParts = explode('-', (string) $LKey);
+                                
+                                $LKeyLastPart = array_pop($LKeyParts);
+                                $LKeyMaskedParts = array();
+                                foreach ($LKeyParts as $LKeyPart) {
+                                    $LKeyMaskedParts[] = '****';
+                                }
+                                if ($LKeyLastPart !== null && $LKeyLastPart !== '') {
+                                    $LKeyMaskedParts[] = $LKeyLastPart;
+                                }
+                                $LKeyMasked = implode('-', $LKeyMaskedParts);
+                            }else{
+                                $LKeyMasked = 'No License Key Found';
+                            }
+                            ?>
+                            <div class="col-md-2 controls_btn license-key-tile">
+                                <span class="license-key-icon" title="License Key">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z" stroke="#45464E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </span>
+                                <h5 class="pt-2"> License Key</h5>
+                                <p class="license-key-mask"><?= htmlspecialchars($LKeyMasked, ENT_QUOTES, 'UTF-8') ?></p>
+                                <?php if ($LKey !== '') : ?>
+                                    <button type="button" class="license-key-view-more" data-toggle="modal" data-target="#licenseKeyViewModal">View More</button>
+                                <?php endif; ?>
+                            </div>
+                        </div>
                     </div>
-                <?php endif; ?>
-                <!-- module email notification -->
-                <div class="col-2 controls_btn">
-                    <input type="checkbox" value="<?= $module_data->notification_status ?>" <?= isset($module_data->notification_status) && $module_data->notification_status == 1 ? 'checked="checked"' : 'false' ?> onchange="notification_switch(this);" id="notification_switch" style="width:18px;height:18px;" rel="<?= $module_id ?>" name="notification_switch">
-                    <span style="vertical-align:super;"><?= isset($module_data->notification_status) && $module_data->notification_status == 1 ? '(Active)' : '(Disabled)' ?></span>
-                    <h5>Email Notification</h5>
                 </div>
-                <!-- module department -->
-                <?php if (isset($module_department_name)) : ?>
-                    <div class="col-2 controls_btn">
-                        <h2><?= $module_department_name ?></h2>
-                        <h5>Department Name</h5>
-                    </div>
-                <?php endif; ?>
-                <!-- is iot tab -->
-                <?php if ($user_role != 5) : ?>
-                    <?php if ($module_data->is_iot_tab == 1 && $user_role != 5) : ?>
-                        <div class="col-2 controls_btn">
-                            <h3><?= $module_data->is_iot_tab == 1 ? "Yes" : "" ?></h3>
-                            <h5>IOT Tab</h5>
-                        </div>
-                    <?php endif; ?>
-                    <div class="col-2 controls_btn">
-                        <!-- 'delete' -->
-                        <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete?');">
-                            <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
-                            <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
-                            <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">
-                                <img src="<?= $base_url ?>assets/image_used/delete.svg" alt="Delete Icon" />
-                                <h5>Delete</h5>
-                            </button>
-                        </form>
-                    </div>
-                    <!-- External Dashboard -->
-                    <div class="col-2 controls_btn">
-                        <a class="btn" href="<?= $base_url ?>admin/module/url?module_id=<?= $module_id ?>" title="Link External Dashboards"><img src="<?= $base_url ?>assets/image_used/link_external_dashboard.svg" alt="no img" />
-                            <h5>External Dashboard</h5>
-                        </a>
-                    </div>
-                    <!-- Module Users -->
-                    <div class="col-2 controls_btn">
-                        <a class="btn moduleusersshow" rel="<?= $module_id ?>" title="Module Users"><img src="<?= $base_url ?>assets/image_used/multi_users.svg" alt="no img" />
-                            <h5>Module Users</h5>
-                        </a>
-                    </div>
-                    <!-- Module Labels -->
-                    <!-- @maulik@24-12-2024 ## commented -->
-                    <!-- <div class="col-2 controls_btn">
-                        <a class="btn" title="Module Labels" href="<?= $base_url ?>admin/setting/module/label/column/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/module_labels.svg" alt="no img" />
-                            <h5>Module Labels</h5>
-                        </a>
-                    </div> -->
-                    <!-- 'form_via_form' -->
-                    <?php if ($module_data->module_type === 'form_via_form') : ?>
-                        <div class="col-2 controls_btn">
-                            <a class="btn form_via_form_dashboard_setting" rel="<?= $module_id ?>" title="Module Settings"><img src="<?= $base_url ?>assets/image_used/resource_setting.svg" alt="no img" />
-                                <h5>Module Settings</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a class="btn formviaformdashboardstylebtn" rel="<?= $module_id ?>" title="Dashboard Style"><img src="<?= $base_url ?>assets/image_used/dashboard_style.svg" alt="no img" />
-                                <h5>Dashboard Style</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a class="btn form_reports" rel="<?= $module_id ?>" title="Form Reports"><img src="<?= $base_url ?>assets/image_used/form_report.svg" alt="no img" />
-                                <h5>Form Report</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a class="btn" href="<?= $base_url ?>admin/module/shift/<?= $module_id ?>" title="Module Shift"><img src="<?= $base_url ?>assets/image_used/module_shift.svg" alt="no img" />
-                                <h5>Module Shift</h5>
-                            </a>
-                        </div>
-                        
-                        <?php
-                        $controlNotificationEngines = [
-                            "name"=> "Notification Engines",
-                            "icon"=> $base_url. "assets/image_used/notification_engines.svg",
-                            "url"=> $base_url. "admin/formviaform/notification/template/$module_id",
-                            "target"=> "_self",
-                            "class"=> "controls_btn"
-                        ];
-                        ?>
-                        <div class="col-2 <?=$controlNotificationEngines['class'];?>">
-                            <a class="btn" title="<?=$controlNotificationEngines['name'];?>" href="<?=$controlNotificationEngines['url'];?>" target="<?=$controlNotificationEngines['target'];?>">
-                                <img src="<?=$controlNotificationEngines['icon'];?>" alt="<?=$controlNotificationEngines['name'];?>" />
-                                <h5><?=$controlNotificationEngines['name'];?></h5>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-
-                    <!-- 'things_connect_performance' OR 'audit' -->
-                    <?php if ($module_data->module_type === 'things_connect_performance' || $module_data->module_type === 'audit') : ?>
-                        <div class="col-2 controls_btn">
-                            <a class="btn dashboard_config" title="Dashboard Configuration" rel="<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/dashboard_configuration.svg" alt="no img" />
-                                <h5>Dashboard Configuration</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a class="btn things_report" rel="<?= $module_id ?>" title="Things connect IOT Reports"><img src="<?= $base_url ?>assets/image_used/iot_reports.svg" alt="no img" />
-                                <h5>IOT Reports</h5>
-                            </a>
-                        </div>
-
-                        <?php if($module_data->module_type !== 'things_connect_performance') : ?>
-                        <div class="col-2 controls_btn">
-                            <a class="btn" href="<?= $base_url ?>admin/module/things_connect/mail/report/send/setting/<?= $module_id ?>" title="Auto Mailer Setting"><img src="<?= $base_url ?>assets/image_used/auto_mailer_report.svg" alt="no img" />
-                                <h5>Auto Mailer Setting</h5>
-                            </a>
-                        </div>
-                        <?php endif; ?>
-                        <div class="col-2 controls_btn">
-                            <a class="btn iotdashboardstylebtn" rel="<?= $module_id ?>" title="Dashboard Style"><img src="<?= $base_url ?>assets/image_used/dashboard_style.svg" alt="no img" />
-                                <h5>Dashboard Style</h5>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-
-                    <!-- audit -->
-                    <?php if ($module_data->module_type === 'audit') : ?>
-                        <div class="col-2 controls_btn">
-                            <a class="btn consumption_btn" rel="<?= $module_id ?>" title="Consumption Report Setting"><img src="<?= $base_url ?>assets/image_used/custom_report_setting.svg" alt="no img" />
-                                <h5>Consumption Report</h5>
-                            </a>
-                        </div>
-                        
-                        <div class="col-2 controls_btn">
-                            <a class="btn" href="<?= $base_url ?>admin/module/custom/report/add/<?= $module_id ?>" title="Custom Report"><img src="<?= $base_url ?>assets/image_used/custom_report.svg" alt="no img" />
-                                <h5>Custom Report</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a class="btn" href="<?= $base_url ?>admin/module/performance/report/setting/<?= $module_id ?>" title="Performance Report Setting"><img src="<?= $base_url ?>assets/image_used/perf_report_setting.svg" alt="no img" />
-                                <h5>Performance Report</h5>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-
-                    <!-- material_management -->
-                    <?php if ($module_data->module_type === 'material_management') : ?>
-                        <div class="col-2 controls_btn">
-                            <a class="btn material_report" rel="<?= $module_id ?>" title="Material Reports"><img src="<?= $base_url ?>assets/image_used/form_report.svg" alt="no img" />
-                                <h5>Material Reports</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a class="btn dashboard_config" title="Dashboard Configuration" rel="<?= $module_id ?>" title="Dashboard Settings"><img src="<?= $base_url ?>assets/image_used/setting_icon.png" alt="no img" />
-                                <h5>Dashboard Configuration</h5>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-
-                    <!-- not form_via_form -->
-                    <?php if ($module_data->module_type !== 'form_via_form') : ?>
-                        <div class="col-2 controls_btn">
-                            <a class="btn modulelocationbtn" rel="<?= $module_id ?>" title="Resource Settings"><img src="<?= $base_url ?>assets/image_used/resource_setting.svg" alt="no img" />
-                                <h5>Resource Setting</h5>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-
-                    <!-- not audit -->
-                    <?php if ($module_data->module_type !== 'audit') : ?>
-                        <div class="col-2 controls_btn">
-                            <a class="btn" href="<?= $base_url ?>admin/settings/reportcolumndynamic/<?= $module_id ?>" title="Column Rename"><img src="<?= $base_url ?>assets/image_used/column_rename.svg" alt="no img" />
-                                <h5>Column Rename</h5>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-
-                    <?php if($module_data->module_type !== 'things_connect_performance') : ?>
-                        <!-- Dynamic label -->
-                        <div class="col-2 controls_btn">
-                            <a class="btn" title="Dynamic Labels" href="<?= $base_url ?>admin/settings/dynamiclabel/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/dynamic_label.svg" alt="no img" />
-                                <h5>Dynamic Label</h5>
-                            </a>
-                        </div>
-                    
-                        <!-- Download Setting -->
-                        <!-- @maulik@24-12-2024 ## commented -->
-                        <!-- <div class="col-2 controls_btn">
-                            <a class="btn" title="Download Setting" href="<?= $base_url ?>admin/module/moduleController/moduleSettingDownload/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/download_setting.svg" alt="no img" />
-                                <h5>Download Setting</h5>
-                            </a>
-                        </div> -->
-                        <!-- Barcode condition -->
-                   
-                        <div class="col-2 controls_btn">
-                            <a class="btn btn-primary mb-2 btn-md" href="<?= $base_url ?>admin/module/barcode-conditions/add/<?= $module_id ?>">Barcode Conditions</a>
-                        </div>
-                    <?php endif; ?>
-                    <!-- Module Subscription added by @maulik@11-03-2024 -->
-                    <div class="col-2 controls_btn">
-                        <a class="btn module_subscription" href="<?= site_url(); ?>admin/module/module-subscription/<?= $module_id ?>" rel=" <?= $fvf_main_form_id; ?>" title="Module Subscription"><img src="<?= site_url() . MAIN_UPLOAD_PATH; ?>assets/image_used/module_subscription.svg" alt="no img" />
-                            <h5>Module Subscription</h5>
-                        </a>
-                    </div>
-                    <?php if($module_data->module_type !== 'things_connect_performance') : ?>
-                        <!-- Module Flag added by @maulik@13-03-2024 for dynamic labeling-->
-                        <div class="col-2 controls_btn">
-                            <a class="btn module_subscription" href="<?= site_url(); ?>admin/module/module-flag/<?= $module_id ?>" rel=" <?= $fvf_main_form_id; ?>" title="Module Subscription"><img src="<?= site_url() . MAIN_UPLOAD_PATH; ?>assets/image_used/module_flag.svg" alt="no img" />
-                                <h5>Module Flag</h5>
-                            </a>
-                        </div>
-                        <!-- End -->
-                    <?php endif; ?>
-                    <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'audit') : ?>
-                        <div class="col-2 controls_btn">
-                            <a class="btn" href="<?= $base_url ?>admin/settings/group/add/<?= $module_id ?>" title="Add Module Group"><img src="<?= $base_url ?>assets/image_used/module_group.svg" alt="no img" />
-                                <h5>Add Module Group</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a class="btn" href="<?= $base_url ?>admin/module/auto/mailer/report/send/<?= $module_id ?>" title="Auto Mailer Report"><img src="<?= $base_url ?>assets/image_used/auto_mailer_report_send.svg" alt="no img" />
-                                <h5>Auto Mailer Report</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a class="btn show_modal" href="<?= $base_url ?>admin/module/weld/insight/graph/list/<?= $module_id ?>" title="Weld Insight"><img src="<?= $base_url ?>assets/image_used/weld_insights.svg" alt="no img" />
-                                <h5>Weld Insight</h5>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-
-                    <?php if ($module_data->module_type === 'things_connect_performance') : ?>
-                        <div class="col-2 controls_btn">
-                            <a class="btn" href="<?= $base_url ?>admin/module/shift/<?= $module_id ?>" title="Module Shift"><img src="<?= $base_url ?>assets/image_used/module_shift.svg" alt="no img" />
-                                <h5>Module Shift</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a href="<?=site_url('admin/module/offline/machine/alert/')?><?= $module_id ?>" class="btn " rel="<?= $module_id ?>" title="Offline Machine Alert"><img src="<?= $base_url ?>assets/image_used/auto_mailer_report.svg" alt="no img" />
-                                <h5>Offline Machine Alert</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a href="<?=site_url('admin/module/plan/expiry/alert/')?><?= $module_id ?>" class="btn " rel="<?= $module_id ?>" title="Plan Expiry Alert"><img src="<?= $base_url ?>assets/image_used/auto_mailer_report.svg" alt="no img" />
-                                <h5>Plan Expiry Alert</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a href="javascript:void(0)" class="btn linkExternalFrom" rel="<?= $module_id ?>" title="Link IOT External Forms"><img src="<?= $base_url ?>assets/image_used/link_external_dashboard.svg" alt="no img" />
-                                <h5>Link IOT External Forms</h5>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-                    <?php if ($module_data->module_type === 'things_connect_performance' ):?>
-                        <div class="col-2 controls_btn">
-                            <a href="<?=site_url('admin/module/data/download/')?><?= $module_id ?>" class="btn" title="Download Configuration Sheet"><img src="<?= $base_url ?>assets/image_used/dashboard_configuration.svg" alt="no img" />
-                                <h5>Download Configuration</h5>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-                <?php
-                endif; ?>
-                <?php if ($module_data->module_type == 'facility_reservations' && $user_role == 2) : ?>
-                    <div class="col-2 controls_btn">
-                        <a class="btn calender_tab" rel="<?= $module_id ?>" title="Calender Settings"><img src="<?= $base_url ?>assets/image_used/setting_icon.png" alt="no img" />
-                            <h5>Settings</h5>
-                        </a>
-                    </div>
-                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -442,11 +748,9 @@ $this->load->view("layout/header");
 
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    Close
-                </button>
-            </div>
+            <!-- <div class="modal-footer">
+                
+            </div> -->
         </div>
     </div>
 </div>
@@ -469,9 +773,7 @@ $this->load->view("layout/header");
                 <div class="moduleuser_div"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    Close
-                </button>
+
             </div>
         </div>
     </div>
@@ -496,11 +798,11 @@ $this->load->view("layout/header");
 
                 </div>
             </div>
-            <div class="modal-footer">
+            <!-- <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">
                     Close
                 </button>
-            </div>
+            </div> -->
         </div>
     </div>
 </div>
@@ -564,7 +866,7 @@ $this->load->view("layout/header");
 <!-- end  -->
 <!-- Iot Dashboard style  -->
 <div class="modal fade" id="iotdashboardstyle" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog" role="document" style="max-width:550px;">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -579,11 +881,11 @@ $this->load->view("layout/header");
             <div class="modal-body">
                 <div class="iotdashboardstyle_div"></div>
             </div>
-            <div class="modal-footer">
+            <!-- <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">
                     Close
                 </button>
-            </div>
+            </div> -->
         </div>
     </div>
 </div>
@@ -608,11 +910,9 @@ $this->load->view("layout/header");
 
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    Close
-                </button>
-            </div>
+            <!-- <div class="modal-footer">
+                
+            </div> -->
         </div>
     </div>
 </div>
@@ -635,11 +935,11 @@ $this->load->view("layout/header");
             <div class="modal-body">
                 <div class="formviaformdashbaordstyle_div"></div>
             </div>
-            <div class="modal-footer">
+            <!-- <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">
                     Close
                 </button>
-            </div>
+            </div> -->
         </div>
     </div>
 </div>
@@ -763,21 +1063,133 @@ $this->load->view("layout/header");
                 <div class="rejectionFormDiv">
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    Close
-                </button>
-            </div>
+            <!-- <div class="modal-footer">
+                
+            </div> -->
         </div>
     </div>
 </div>
 <!-- end -->
+<!-- Machine assign module  -->
+<div class="modal fade" id="moduleuMachineMap" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">
+                    Machine Mapping
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="moduleMachine_div"></div>
+            </div>
+            <div class="modal-footer">
+
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end  -->
+<!-- Machine assign module  -->
+<div class="modal fade" id="modulestatustypeModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document" style="max-width: 33% !important;" >
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">
+                    Module Status Type
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="moduleStatusType_div"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end  -->
+<div class="modal fade" id="licenseKeyViewModal" tabindex="-1" role="dialog" aria-labelledby="licenseKeyViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="licenseKeyViewModalLabel">License Key</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="license-key-copy-row">
+                    <p class="license-key-full" id="licenseKeyFullText"><?= htmlspecialchars(isset($LKey) ? $LKey : '', ENT_QUOTES, 'UTF-8') ?></p>
+                    <button type="button" class="license-key-copy-btn" id="licenseKeyCopyBtn" title="Copy license key">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M16 12.9V17.1C16 20.6 14.6 22 11.1 22H6.9C3.4 22 2 20.6 2 17.1V12.9C2 9.4 3.4 8 6.9 8H11.1C14.6 8 16 9.4 16 12.9Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M22 6.9V11.1C22 14.6 20.6 16 17.1 16H16V12.9C16 9.4 14.6 8 11.1 8H8V6.9C8 3.4 9.4 2 12.9 2H17.1C20.6 2 22 3.4 22 6.9Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/newDesignJsCss"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script type="text/javascript">
+    function copyLicenseKeyToClipboard(licenseKey) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(licenseKey);
+        }
+        return new Promise(function(resolve, reject) {
+            var helper = document.createElement('textarea');
+            helper.value = licenseKey;
+            helper.setAttribute('readonly', 'readonly');
+            helper.style.position = 'fixed';
+            helper.style.left = '-9999px';
+            document.body.appendChild(helper);
+            helper.select();
+            var copied = document.execCommand('copy');
+            document.body.removeChild(helper);
+            if (copied) {
+                resolve();
+                return;
+            }
+            reject();
+        });
+    }
+
+    function markLicenseKeyCopied(button) {
+        button.addClass('is-copied').attr('title', 'Copied');
+        window.setTimeout(function() {
+            button.removeClass('is-copied').attr('title', 'Copy license key');
+        }, 1500);
+    }
+
+    $('#licenseKeyCopyBtn').on('click', function() {
+        var button = $(this);
+        var licenseKey = $.trim($('#licenseKeyFullText').text());
+        if (licenseKey === '') {
+            return;
+        }
+        copyLicenseKeyToClipboard(licenseKey).then(function() {
+            markLicenseKeyCopied(button);
+        }).catch(function() {
+            button.attr('title', 'Copy failed');
+        });
+    });
+
+    $('#licenseKeyViewModal').on('hidden.bs.modal', function() {
+        $('#licenseKeyCopyBtn').removeClass('is-copied').attr('title', 'Copy license key');
+    });
 
     // @Nilesh@09072024##Linked rejection form model 
     $(".module_controls").on("click", ".linkExternalFrom", function() {
@@ -869,7 +1281,7 @@ $this->load->view("layout/header");
                 }
             });
         }
-    }); 
+    });
     //offline machine alert model show/hide
     $(".module_controls").on("click", ".offline_machine_alert", function() {
         var module_id = $(this).attr("rel");
@@ -953,7 +1365,19 @@ $this->load->view("layout/header");
                 },
                 success: function(response) {
                     $(".fvf-report-div").html(response);
+                    //@mitesh@05082025
+                    // $(".fvf-report-div select").select2({
+                    //     placeholder: "Select Report",
+                    //     allowClear: true,
+                    //     width: '100%',
+                    //     dropdownParent: $('#fvf_report-model')
+                    // });
                     $('#fvf_report-model').modal('toggle');
+                    $('.user_ids').select2({
+                        placeholder: "Select Users",
+                        width: '100%', // Forces it to take the full cell width
+                        dropdownParent: $('#fvf_report-model') // Fixes the z-index/visibility issue
+                    });
                 }
             });
         }
@@ -1025,7 +1449,7 @@ $this->load->view("layout/header");
                         module_id: module_id,
                         'csrf_token': csrf_token
                     },
-                    success:function(data){
+                    success: function(data) {
                         Swal.fire(
                             'Success!',
                             'Module status has been updated.',
@@ -1075,32 +1499,32 @@ $this->load->view("layout/header");
         }).then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
-                type: 'POST',
-                url: site_url + 'admin/module/ModuleController/moduleDashboardStatusChange',
-                data: {
-                    status: dashboard_status,
-                    module_id: module_id,
-                    'csrf_token': csrf_token
-                },
-                success: function(data) {
-                    Swal.fire(
-                        'Success!',
-                        'module dashboard status has been updated.',
-                        'success'
-                    ).then(() => {
-                        location.reload();
-                    });
-                },
-                error: function(xhr, status, error) {
-                    // Revert the checkbox to its original state if the request fails
-                    $this.prop("checked", !$this.is(":checked"));
-                    Swal.fire(
-                        'Error!',
-                        'An error occurred while updating the push notification status.',
-                        'error'
-                    );
-                }
-            });
+                    type: 'POST',
+                    url: site_url + 'admin/module/ModuleController/moduleDashboardStatusChange',
+                    data: {
+                        status: dashboard_status,
+                        module_id: module_id,
+                        'csrf_token': csrf_token
+                    },
+                    success: function(data) {
+                        Swal.fire(
+                            'Success!',
+                            'module dashboard status has been updated.',
+                            'success'
+                        ).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function(xhr, status, error) {
+                        // Revert the checkbox to its original state if the request fails
+                        $this.prop("checked", !$this.is(":checked"));
+                        Swal.fire(
+                            'Error!',
+                            'An error occurred while updating the push notification status.',
+                            'error'
+                        );
+                    }
+                });
             } else {
                 $this.prop("checked", !$this.is(":checked"));
             }
@@ -1118,7 +1542,7 @@ $this->load->view("layout/header");
         }
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        
+
         // @maulik@14112024 ## add confirmation popup
         Swal.fire({
             title: 'Are you sure?',
@@ -1132,32 +1556,32 @@ $this->load->view("layout/header");
         }).then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
-                type: 'POST',
-                url: site_url + 'admin/module/ModuleController/moduleNotificationStatus',
-                data: {
-                    status: status,
-                    module_id: module_id,
-                    'csrf_token': csrf_token
-                },
-                success: function(data) {
-                    Swal.fire(
-                        'Success!',
-                        'Email notification status has been updated.',
-                        'success'
-                    ).then(() => {
-                        location.reload();
-                    });
-                },
-                error: function(xhr, status, error) {
-                    // Revert the checkbox to its original state if the request fails
-                    $this.prop("checked", !$this.is(":checked"));
-                    Swal.fire(
-                        'Error!',
-                        'An error occurred while updating the push notification status.',
-                        'error'
-                    );
-                }
-            });
+                    type: 'POST',
+                    url: site_url + 'admin/module/ModuleController/moduleNotificationStatus',
+                    data: {
+                        status: status,
+                        module_id: module_id,
+                        'csrf_token': csrf_token
+                    },
+                    success: function(data) {
+                        Swal.fire(
+                            'Success!',
+                            'Email notification status has been updated.',
+                            'success'
+                        ).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function(xhr, status, error) {
+                        // Revert the checkbox to its original state if the request fails
+                        $this.prop("checked", !$this.is(":checked"));
+                        Swal.fire(
+                            'Error!',
+                            'An error occurred while updating the push notification status.',
+                            'error'
+                        );
+                    }
+                });
             }
         });
     }
@@ -1184,4 +1608,149 @@ $this->load->view("layout/header");
         var loader = $('#loading_ajax');
         loader.hide();
     });
+
+    //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
+    function expiring_soon_change(thisStatus) {
+        var $this = $(thisStatus);
+        var status;
+        if ($this.is(":checked")) {
+            status = 'Enable';
+        } else {
+            status = 'Disable';
+        }
+        var module_id = $(thisStatus).attr("rel");
+        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you really want to change the expiring soon status?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            cancelButtonText: 'Cancel',
+            confirmButtonText: 'Yes',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: 'POST',
+                    url: site_url + 'admin/module/ModuleController/moduleExpiringSoonStatus',
+                    data: {
+                        status: status,
+                        module_id: module_id,
+                        'csrf_token': csrf_token
+                    },
+                    success: function(data) {
+                        Swal.fire(
+                            'Success!',
+                            'Expiring soon status has been updated.',
+                            'success'
+                        ).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function(xhr, status, error) {
+                        // Revert the checkbox to its original state if the request fails
+                        $this.prop("checked", !$this.is(":checked"));
+                        Swal.fire(
+                            'Error!',
+                            'An error occurred while updating the push notification status.',
+                            'error'
+                        );
+                    }
+                });
+            }
+        });
+    }
+    //end@kiran
+
+    //@kiran@27112025#showExpireOnModuleclick
+    function module_show_expire_alert_switch(thisStatus){
+        var $this = $(thisStatus);
+        var status;
+        if ($this.is(":checked")) {
+            status = 'Enable';
+        } else {
+            status = 'Disable';
+        }
+        var module_id = $(thisStatus).attr("rel");
+        var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you really want to change the show expire alert on click status?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            cancelButtonText: 'Cancel',
+            confirmButtonText: 'Yes',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: 'POST',
+                    url: site_url + 'admin/module/ModuleController/moduleShowExpireyAlertOnClickStatus',
+                    data: {
+                        status: status,
+                        module_id: module_id,
+                        'csrf_token': csrf_token
+                    },
+                    success: function(data) {
+                        Swal.fire(
+                            'Success!',
+                            'Show module expire alert on click status has been updated.',
+                            'success'
+                        ).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function(xhr, status, error) {
+                        // Revert the checkbox to its original state if the request fails
+                        $this.prop("checked", !$this.is(":checked"));
+                        Swal.fire(
+                            'Error!',
+                            'An error occurred while updating the push notification status.',
+                            'error'
+                        );
+                    }
+                });
+            }
+        });
+    }
+    //end@kiran
+
+    /*module user model view */
+    $(".module_controls").on("click", ".moduleuMachineMap", function() {
+        var module_id = $(this).attr("rel");
+        if (module_id) {
+            $.ajax({
+                type: 'get',
+                url: site_url + 'admin/module/ModuleController/moduleMachineModel',
+                data: {
+                    module_id: module_id
+                },
+                success: function(response) {
+                    $(".moduleMachine_div").html(response);
+                    $('#moduleuMachineMap').modal('toggle');
+                }
+            });
+        }
+    });
+
+     /*module user model view */
+    $(".module_controls").on("click", ".module_status_type", function() {
+        var module_id = $(this).attr("rel");
+        if (module_id) {
+            $.ajax({
+                type: 'get',
+                url: site_url + 'admin/module/ModuleController/moduleStatusTypeModel',
+                data: {
+                    module_id: module_id
+                },
+                success: function(response) {
+                    $(".moduleStatusType_div").html(response);
+                    $('#modulestatustypeModel').modal('toggle');
+                }
+            });
+        }
+    });
+
 </script>

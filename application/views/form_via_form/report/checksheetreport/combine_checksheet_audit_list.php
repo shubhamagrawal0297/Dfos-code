@@ -5,6 +5,7 @@
 	$report_columns = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$module_id,"report_type"=>"combine_checksheetaudit_report"));
 	$id = array_search('resource', array_column($report_columns, 'report_column_type'));
     $value1 = $report_columns[$id];
+	$resource_clm = new stdClass();
     $resource_clm->columnName = $value1->report_column_name;
     $resource_clm->is_display = $value1->is_display;
 	$id_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"id");
@@ -61,7 +62,7 @@
 	table.dataTable thead th, table.dataTable thead td {
 	    padding: 10px 18px;
 	    border-bottom: 1px solid #111;
-	    background: #000;
+	    background: #1e3e9e;
 	    color: #fff;
 	}
 	/* end*/
@@ -84,6 +85,7 @@
 				</div>
 			</div>
 			<div id="filter_div">
+				<?php $this->load->view('layout/flash_messages.php'); ?>
 				<table class="table-bordered display nowrap" id="sample_1" style="width:100%;">
 					<thead>
 						<tr>
@@ -143,7 +145,7 @@ function ajaxTableLoad(is_filter=null){
         'ajax': {
             'url':site_url+'admin/form_via_form/FormViaFormReportController/combineChecksheetAuditListFilter',
             'data': function(data){
-            	var fromdate = $('input[name=fromdate').val();
+            	var fromdate = $('input[name=fromdate]').val();
 				var todate = $('input[name=todate]').val();
 				data.fromdate = fromdate;
 	            data.todate = todate;
@@ -178,11 +180,12 @@ function ajaxTableLoad(is_filter=null){
             {
             	data:"",
                 render: function (data, type, full, meta) {
-                	if(full.form_unique_number){
-                		return `<a class="btn btn-primary" href="${site_url}admin/formviaform/report/checksheet-combined/img-zip-download?audit_id=${full.fvf_main_audit_id}">Export-Images</a>`;
-                	}else{
-                		return "";
-                	}
+                	//if(full.form_unique_number){
+					//@kiran@22072025 - form_unique_number condition removed as it is not mandatory
+                	return `<a class="btn btn-primary" href="${site_url}admin/formviaform/report/checksheet-combined/img-zip-download?audit_id=${full.fvf_main_audit_id}">Export-Images</a>`;
+                	// }else{
+                	// 	return "";
+                	// }
                 }
             }
         ]
@@ -253,7 +256,7 @@ function ajaxTableLoad(is_filter=null){
 <script type="text/javascript">
 	$('.applydatefilter').on('click',function(e){
 		e.preventDefault();
-		var fromdate = $('input[name=fromdate').val();
+		var fromdate = $('input[name=fromdate]').val();
 		var todate = $('input[name=todate]').val();
 		if(!fromdate || !todate){
 			alert("Please Select Date");

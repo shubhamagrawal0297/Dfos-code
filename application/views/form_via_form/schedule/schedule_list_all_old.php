@@ -1,0 +1,380 @@
+<?php
+$this->load->view("layout/header");
+?>
+<style type="text/css">
+    #sample_1 th:nth-child(2) { min-width: 100px; }
+    .buttons-excel{ margin-left: 10px; }
+    th{text-transform: uppercase;}
+    .control_icons{ cursor: pointer; }
+    /* @maulik@24122024 ## word overlapping */
+    .user-ids {
+        word-break: break-all !important;
+    }
+    /* @maulik@28012025 ## frequency_filter */
+    .frequency {
+        /* width: 42% !important;
+        position: relative;
+        top: 35px !important;
+        left: 13rem !important; */
+        width: 16%;
+        top: 36px;
+        position: relative;
+        left: 40%;
+    }
+
+    .btn-skip-schedule:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        pointer-events: none; /* Optional: prevents any interaction */
+        transition: opacity 0.2s ease;
+    }
+    /* //@mitesh@17042025#MultipleSkipSchedule */
+    .datepicker {
+        z-index: 1060 !important;
+    }
+</style>
+<div class="m-content">
+    <!-- //@mitesh@17042025#MultipleSkipSchedule -->
+    <?php $this->load->view("layout/flash_messages"); ?>
+    <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-secondary mb-2 ml-0">BACK</a>
+    <div class="m-portlet m-portlet--mobile">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">
+                        Form via form Schedules
+                    </h3>
+                </div>
+            </div>
+            <div style="margin-top: -3rem !important;">
+                <!-- @maulik@28012025 ## frequency_filter -->
+                    <label style="position: relative;top:70px !important; left:4rem;">Schedule Frequency : &nbsp;&nbsp;</label>
+                    <select class="form-control frequency" id="frequency" name="frequency">
+                        <option value="">All</option>
+                        <option value="1">Daily</option>
+                        <option value="2">Weekly</option>
+                        <option value="3">Monthly</option>
+                        <option value="4">Custom</option>
+                    </select>
+                <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
+                <!-- //@mitesh@29102025#ScheduleReorder -->
+                <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn" style="float: right;margin-left: 2%;"><b><img src="<?=site_url();?>assets/image_used/chart.svg" width="20px"> Re-Order</b></a>
+            </div>
+        </div>
+        <div class="m-portlet__body">
+            <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Action</th>
+                        <th>Form Name</th>
+                        <th>Form-ID</th>
+                        <th>Users</th>
+                        <th>User-IDs</th>
+                        <th>Area</th>
+                        <th>Area-ID</th>
+                        <th>Resource</th>
+                        <th>Resource-ID</th>
+                        <th>Sub Resource</th>
+                        <th>Subresource-ID</th>
+                        <th>Frequency</th>
+                        <th>Start date</th>
+                        <th>End date</th>
+                        <th>Frequency Days</th>
+                        <th>Frequency Daily</th>
+                        <th>Shift-ID</th>
+                        <th>Allow Once</th>
+                        <th>Allow Not-planned</th>
+                        <th>Type</th>
+                        <th>Schedule Order No</th>
+                        <th>Active Days</th> <!--@kiran@10112025#scheduledayselection-->
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Models View -->
+<div class="modal fade" id="schedule-editmodel" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Schedule Edit
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body pt-0">
+                <div class="edit-schedulediv"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end  -->
+<div class="modal fade" id="schedule-skip" tabindex="-1"
+    role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Skip Schedule
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body pt-0">
+                <form method="post" action="<?= site_url(); ?>admin/schedule/skip-schedule/multiple">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="fvf_schedule_id" value="">
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <div class="form-group m-form__group">
+                                <label>From-Date</label>
+                                <input type="text" readonly autocomplete="off" class="form-control" name="skip_fromdate" value="" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group m-form__group">
+                                <label>To-Date</label>
+                                <input type="text" readonly autocomplete="off" class="form-control" name="skip_todate" value="" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 modal-footer pb-0">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-success">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/DatatableJsCss");?>
+
+<script type="text/javascript">
+    var user_role = '<?=$user_role;?>';
+
+    $(document).ready(function(){
+        ajaxTableLoad();
+
+        //start@mitesh@17042025#MultipleSkipSchedule
+        $('.btn-skip-schedule').prop('disabled', true);
+
+        const fromInput = $('input[name="skip_fromdate"]');
+        const toInput = $('input[name="skip_todate"]');
+
+        fromInput.datepicker({
+            format: 'yyyy-mm-dd',
+            autoclose: true
+        }).on('changeDate', function (e) {
+            const selectedDate = e.date;
+
+            // Set minimum selectable date
+            toInput.datepicker('setStartDate', selectedDate);
+
+            // Set default view to same month/year as selected in from date
+            toInput.datepicker('destroy').datepicker({
+                format: 'yyyy-mm-dd',
+                autoclose: true,
+                startDate: selectedDate,
+                defaultViewDate: {
+                    year: selectedDate.getFullYear(),
+                    month: selectedDate.getMonth(),
+                    day: selectedDate.getDate()
+                }
+            });
+
+            toInput.val(''); //clear to-date
+        });
+
+        // Initialize toInput with basic settings on page load
+        toInput.datepicker({
+            format: 'yyyy-mm-dd',
+            autoclose: true
+        });
+
+        $('#schedule-skip').on('hidden.bs.modal', function () {
+            const modal = $(this);
+            const titleEl = modal.find('.modal-title');
+            titleEl.html("Skip Schedule"); // Revert to original title
+            modal.find("input[name=fvf_schedule_id]").val("");
+        });
+        //end@mitesh@17042025#MultipleSkipSchedule
+    });
+
+    // Listen for checkbox changes //@mitesh@17042025#MultipleSkipSchedule
+    $(document).on('change', 'input[name="select_schedule"]', function () {
+        let anyChecked = $('input[name="select_schedule"]:checked').length > 0;
+        $('.btn-skip-schedule').prop('disabled', !anyChecked);
+    });
+
+    function ajaxTableLoad(is_filter=null){
+        var frequency = $('#frequency').find("option:selected").val(); // @maulik@28012025 ## frequency_filter
+        $('#sample_1').DataTable().destroy();
+        $('#sample_1').dataTable({
+            order: [],
+            dom: 'lBfrtip',
+            scrollX: true,
+            buttons: [
+                {
+                    extend: 'excelHtml5',
+                    text: 'Excel',
+                    titleAttr: 'Excel',
+                    filename: 'Schedule_Report_<?= date("Ymd_His"); ?>',
+                    exportOptions: {
+                        //@mitesh@29102025#ScheduleReorder
+                        columns: ':not(:nth-child(2))', // Export all columns except the last one (Action column)
+                        format: {
+                            body: function (data, row, column, node) {
+                                // Handle checkbox column (first column)
+                                // if (column === 0) {
+                                //     // Extract only the schedule_id from the rendered HTML
+                                //     const match = data.match(/value='(\d+)'/); // regex to extract numeric ID
+                                //     return match ? match[1] : '';
+                                // }
+                                // Default: return as is
+                                return data;
+                            }
+                        }
+                    }
+                },
+                {
+                    text: 'Skip Schedule', //@mitesh@17042025#MultipleSkipSchedule
+                    className: 'btn-skip-schedule',
+                    action: function (e, dt, node, config) {
+                        let selectedIds = [];
+
+                        $('input[name="select_schedule"]:checked').each(function () {
+                            selectedIds.push($(this).val());
+                        });
+
+                        if (selectedIds.length === 0) {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'No Schedule Selected',
+                                text: 'Please select at least one schedule to skip.',
+                                confirmButtonText: 'OK'
+                            });
+                        } else {
+                            skipSchedules(selectedIds);
+                        }
+                    }
+                }
+            ],
+            pageLength: 20,
+            "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
+            "bSort":false,
+            'processing': true,
+            'serverSide': true,
+            "ordering": false,
+            'serverMethod': 'post',
+            'ajax': {
+                'url':site_url+'admin/formviaform/schedules-all-filter',
+                'data': function(data){
+                    data.frequency = frequency // @maulik@28012025 ## frequency_filter
+                }
+            },
+            'columns': [
+            { data: 'fvf_schedule_id'},
+                {
+                    data:'',
+                    render: function (data, type, detail, meta) {
+                        var html_action = '';
+                        html_action+=`<input class='mr-3' type='checkbox' name='select_schedule' value='${detail.fvf_schedule_id}'>`; //@mitesh@17042025#MultipleSkipSchedule
+                        html_action +=  `<i rel="${detail.fvf_schedule_id}" class="flaticon-edit-1 editSchedule control_icons"></i>`;
+                        if(user_role != 5){
+                            var deletemsg = "'Are you sure want to delete?'";
+                            html_action +=  `<i class="fa fa-trash-o deleteIcon control_icons" onclick="deleteSchedule(${detail.fvf_schedule_id})"></i>`;
+                        }
+                        
+                        return html_action;
+                    },
+                },
+                { data: 'fvf_main_form_name' },
+                { data: 'fvf_main_form_id' },
+                { data: 'fvf_schedule_users_name' },
+                { 
+                    data: 'fvf_schedule_users_ids',
+                    className: 'user-ids' // @maulik@24122024 ## word overlapping
+                },
+                { data: 'area_name' },
+                { data: 'area_id' },
+                { data: 'resource_name' },
+                { data: 'resource_id' },
+                { data: 'subresource_name' },
+                { data: 'subresource_id' },
+                { data: 'fvf_schedule_frequency_name' },
+                { data: 'fvf_schedule_startdate' },
+                { data: 'fvf_schedule_enddate' },
+                { data: 'fvf_schedule_frequency_days'},
+                { data: 'fvf_schedule_frequency_daily'},
+                { data: 'shift_id'},
+                { data: 'is_allow_once_name' },
+                { data: 'is_not_planned'},
+                { data: 'fvf_schedule_type_name' },
+                { data: 'schedule_order_no' },
+                { data: 'active_days' }, //@kiran@10112025#scheduledayselection
+            ]
+        });
+    }
+
+    //@mitesh@17042025#MultipleSkipSchedule
+    function skipSchedules(scheduleIds)
+    {
+        const modal =  $("#schedule-skip").modal({
+            backdrop: false,
+            keyboard: false // optional: allow ESC to close
+        });
+
+        const titleEl = modal.find('.modal-title');
+        modal.find("input[name=fvf_schedule_id]").val(scheduleIds.join(","));
+        titleEl.html("Skip Schedule"+"<br><h6>(Selected Schedule ID = "+scheduleIds.join(", ")+")</h6>"); // Change modal title
+    }
+
+    $("#sample_1").on("click", ".editSchedule", function(e){
+        e.preventDefault();
+        var fvf_schedule_id = $(this).attr("rel");
+        addEditSchedule(fvf_schedule_id);
+    });
+    function addEditSchedule(fvf_schedule_id=null){
+        $.ajax({
+            type: 'get',
+            url: site_url+'admin/formviaform/schedules-edit-view',
+            data:{fvf_schedule_id},
+            success:function(data){
+                $(".edit-schedulediv").html(data);
+                $('#schedule-editmodel').modal('toggle');
+            }
+        });
+    }
+
+    function deleteSchedule(fvf_schedule_id){
+        var is_confirm = confirm('Are you sure want to delete?');
+        if(!is_confirm){
+            return;
+        }
+        $.ajax({
+            type: 'get',
+            url: site_url+'admin/formviaform/schedule/delete/'+fvf_schedule_id,
+            success:function(data){
+                $('#sample_1').DataTable().ajax.reload(null, false);
+            }
+        });
+    }
+
+    // @maulik@28012025 ## frequency_filter
+    $('#frequency').on('change',function(e){
+        e.preventDefault();
+		ajaxTableLoad();
+    });
+    // end
+</script>

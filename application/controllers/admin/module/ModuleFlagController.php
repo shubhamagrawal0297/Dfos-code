@@ -31,6 +31,18 @@ class ModuleFlagController extends CI_Controller
         $array_arg = array("label_type" => 2, 'module_id' => $module_id, "is_flag" => 1);
         $this->data['dynamic_labels'] = $this->getDynamicLabels($array_arg);
         // echo '<pre>';print_r($this->data); echo '</pre>';exit;
+        //@bhavesh@26062025 - module list as a dropdown
+        $user_admin_modules = '';
+        if ($this->user_role == 5 || $this->user_role == 7) { // @maulik@18072024 - add condition for it admin to get only admin purpose modules list for edit
+            $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $this->user_id);
+            $user_admin_modules = $user_data->user_admin_modules ? $user_data->user_admin_modules : '';
+        }
+
+        $arg = array("company_id" => $this->company_id, 'user_modules' => $user_admin_modules);
+        $this->data['module_list'] = $this->ModuleModel->module_list($arg);
+        $this->data['active_label'] = 'ui';
+        //end @bhavesh
+
         $this->load->view("module/module_new/module_flag_dynamic", $this->data);
     }
     
@@ -115,5 +127,30 @@ class ModuleFlagController extends CI_Controller
             $this->session->set_flashdata('success', 'Renamed Successfully.');
             redirect("admin/module/module-flag/" . $module_id);
         }
+    }
+
+    public function dynamicUILabels()
+    {
+        $user_admin_modules = '';
+        if ($this->user_role == 5 || $this->user_role == 7) { // @maulik@18072024 - add condition for it admin to get only admin purpose modules list for edit
+            $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $this->user_id);
+            $user_admin_modules = $user_data->user_admin_modules ? $user_data->user_admin_modules : '';
+        }
+
+        $arg = array("company_id" => $this->company_id, 'user_modules' => $user_admin_modules);
+        $module_list = $this->ModuleModel->module_list($arg);
+
+        $module_id = !empty($module_list) ? $module_list[0]->module_id : '';
+
+        //@kiran@24022026#newvapt2026
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
+        $data['module_id'] = $module_id;
+        $data['module_list'] = $module_list;
+        $array_arg = array("label_type" => 2, 'module_id' => $module_id, "is_flag" => 1);
+        $data['dynamic_labels'] = $this->getDynamicLabels($array_arg);
+        $data['active_label'] = 'ui';
+        
+        $this->load->view("module/module_new/module_flag_dynamic", $data);
     }
 }

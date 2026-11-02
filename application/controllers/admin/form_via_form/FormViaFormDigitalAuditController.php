@@ -19,7 +19,18 @@ class FormViaFormDigitalAuditController extends CI_Controller {
     
     public function digitalAudit($fvf_main_form_id){
         $data['fvf_main_form_id'] = $fvf_main_form_id;
-        $this->load->view('form_via_form/digitalaudit/digitalaudit_add',$data);
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+        if(isset($selected_theme) && $selected_theme == 2){
+
+            $this->load->view('form_via_form/digitalaudit/digitalaudit_add',$data);
+        
+        }else{
+        
+            $this->load->view('form_via_form/digitalaudit/digitalaudit_add_old_ui',$data);
+ 
+        }
+
     }
     public function digitalAuditStore(){
         
@@ -141,6 +152,10 @@ class FormViaFormDigitalAuditController extends CI_Controller {
                     $insert_ar['created_at'] = $date_ar[$key];
                     $audited_id = $this->Sitefunction->insertData("form_via_form_main_audit_answers",$insert_ar);
                 }
+
+                //@mitesh@16122025#ProcessQueueForFvfCombined
+                $this->Sitefunction->addQueueForFvfCombined($fvf_main_audit_id,'application/controllers/admin/form_via_form/FormViaFormDigitalAuditController.php > digitalAuditStore');
+                //end@mitesh@16122025#ProcessQueueForFvfCombined
             }
         }
 

@@ -42,6 +42,8 @@ class GoogleLoginNewController extends CI_Controller {
                 $this->session->set_flashdata('error', 'No record found.');
                 redirect('login');
             }
+
+            $this->session->set_userdata('is_sociallogin', 'google');//@kiran@16052025
                 
             $tokenData = json_decode($accessToken);//@kiran@04042025
             $post_data = array("gmail_id"=>$tokenData->access_token ?? '',"email"=>$email);
@@ -75,18 +77,24 @@ class GoogleLoginNewController extends CI_Controller {
                 "last_password_update" => $login_data->password_updated_at,
                 'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
                 'ipaddress' => $_SERVER['REMOTE_ADDR'],
-                'useragent' => $_SERVER['HTTP_USER_AGENT']
+                'useragent' => $_SERVER['HTTP_USER_AGENT'],
+                'selected_theme' => $this->User->ensureThemeTypeIsNewUi($login_data), //@bhavesh@15072025 //@mitesh@19092026#ForceThemeType2
             );
             //@kiran@25112024 - VAPT Session fixation issue resolved
             $this->session->sess_regenerate(TRUE);
             $this->session->set_userdata('is_user_logged_in', $session_data);
+            $this->session->set_userdata('is_sociallogin', 'google');
             //@kiran@23042025-Improvement - Welcome text color set option for either white or black
             $company_data = $this->CommonConnectionModel->getIdWiseData("companies","company_id",$login_data->company_id);
             $company_session = array("company_id"=>$login_data->company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color,"font_color"=>$company_data->font_color);
             $this->session->set_userdata('company_data' ,$company_session);
+            enable_announcement_popup();
             $this->session->set_flashdata('success', 'Login Successfully.'); 
-
-            redirect("admin/dashboard");
+            if($login_data->theme_type == 2) {
+                redirect("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+            } else {
+                redirect("admin/dashboard");
+            }
 
         }else{
             $url = $gClient->createAuthUrl();

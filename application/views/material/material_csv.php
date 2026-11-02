@@ -6,124 +6,113 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 ?>
 <?php $this->load->view("layout/header"); ?>
 <div class="m-content">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="m-portlet m-portlet--tab">
-                <div class="m-portlet__head">
-                    <div class="m-portlet__head-caption">
-                        <div class="m-portlet__head-title">
-                            <span class="m-portlet__head-icon m--hide">
-                                <i class="la la-gear"></i>
-                            </span>
-                            <h3 class="m-portlet__head-text">
-                                Bulk <?= $dylabels->resource_label; ?> Upload
-                            </h3>
+    <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
+
+    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">Bulk <?= $dylabels->resource_label; ?> Upload</h3>
+                </div>
+                <!-- <div style="float: right; margin-top: -50px;">
+                    <a href="<?= site_url(); ?>admin/digital-twin-new/materials" class="btn btn-secondary">Back</a>
+                </div> -->
+            </div>
+        </div>
+        <?php if ($this->session->flashdata('success_csv')) { ?>
+            <div class="alert-success" style="margin-top: 15px; padding: 5px;text-align:center;">
+                <?php echo $this->session->flashdata('success_csv'); ?>
+            </div>
+        <?php  } ?>
+
+        <?php if ($this->session->flashdata('error_csv')) {  ?>
+            <div class="alert-danger" style="margin-top: 15px; padding: 5px;text-align:center;">
+                <?php echo $this->session->flashdata('error_csv'); ?>
+            </div>
+        <?php } ?>
+
+        <div class="m-portlet__body">
+            <!--begin::Form-->
+            <form class="m-form m-form--fit m-form--label-align-right" id="location_csv_form" method="post" action="<?= site_url(); ?>admin/material/csv/store" enctype="multipart/form-data">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">SKU <span class="required-star">*</span></label>
+                                <select class="form-control m-select2" name="material_type_id" id="material_type_id" required="">
+                                    <option value="">---Select Material Type----</option>
+                                    <?php foreach ($material_type_list as $key => $value) { ?>
+                                        <option value="<?= $value->materialtype_id; ?>"><?= $value->material_type; ?></option>
+                                    <?php } ?>
+                                </select>
+                            </div>
                         </div>
-                        <div style="float: right; margin-top: -50px;">
-                            <a href="<?= site_url(); ?>admin/digital-twin-new/materials" class="btn btn-secondary">Back</a>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Material Unit</label>
+                                <select class="form-control m-select2" name="material_unit" id="material_unit">
+                                    <?php foreach ($material_units as $key => $value) { ?>
+                                        <option value="<?= $value->name; ?>" <?= isset($material_id) && $value->name == $edit_data->unit ? "selected" : ""; ?>><?= $value->name; ?></option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="example-email-input" class="form-label">
+                                    Module Map <span class="required-star">*</span>
+                                </label>
+                                <select class="form-control m-select2" placeholder="Modules" id="modules" name="modules[]" multiple>
+                                    <?php foreach ($module_list as $key => $value) {
+                                        $selected_modules = isset($user_data) && $user_data->user_modules ? explode(',', $user_data->user_modules) : array();
+                                    ?>
+                                        <option value="<?= $value->module_id; ?>" <?= in_array($value->module_id, $selected_modules) ? "selected" : ""; ?>><?= $value->module_name; ?></option>
+                                    <?php
+                                    }
+                                    ?>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="example-email-input" class="form-label"> Upload File </label>
+                                <input class="form-control m-input" type="file" accept=".csv" value="" name="material_csv_file" required="" style="margin-bottom:10px;">
+
+
+                                <!-- <a href="<?= site_url(); ?>sample_csv/material_sample.csv" download>Download sample file</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <a href="<?= site_url(); ?>sample_csv/material_tag_sample.csv" download>Download Tag Reference</a> -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="ml-3 mb-3">
+                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/material_sample.csv'" download="" class="btn btn-secondary downloadBtn"><img src="<?=site_url();?>assets/image_used/import.svg">Download sample file</button>
+                        </div>
+                        <div class="ml-3 mb-3">
+                            <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/material_tag_sample.csv'" download="" class="btn btn-secondary downloadBtn"><img src="<?=site_url();?>assets/image_used/import.svg">Download Tag Reference</button>
                         </div>
                     </div>
                 </div>
-
-                <?php if ($this->session->flashdata('success_csv')) { ?>
-                    <div class="alert-success" style="margin-top: 15px; padding: 5px;text-align:center;">
-                        <?php echo $this->session->flashdata('success_csv'); ?>
-                    </div>
-                <?php  } ?>
-
-                <?php if ($this->session->flashdata('error_csv')) {  ?>
-                    <div class="alert-danger" style="margin-top: 15px; padding: 5px;text-align:center;">
-                        <?php echo $this->session->flashdata('error_csv'); ?>
-                    </div>
-                <?php } ?>
-
-                <form class="m-form m-form--fit m-form--label-align-right" id="location_csv_form" method="post" action="<?= site_url(); ?>admin/material/csv/store" enctype="multipart/form-data">
-
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-
-                    <div class="m-portlet__body">
-                        <div class="row col-md-12" style="margin-top: 15px; margin-bottom:30px;">
-                            <div class="col-md-3">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-email-input" class="form-label">
-                                        SKU <span class="required-star">*</span>
-                                    </label>
-                                    <select class="form-control m-select2" name="material_type_id" id="material_type_id" required="">
-                                        <option value="">---Select Material Type----</option>
-                                        <?php
-
-                                        foreach ($material_type_list as $key => $value) {
-                                        ?>
-                                            <option value="<?= $value->materialtype_id; ?>"><?= $value->material_type; ?></option>
-                                        <?php
-                                        }
-                                        ?>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="col-md-3">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-email-input" class="form-label">
-                                        Material Unit
-                                    </label>
-                                    <select class="form-control m-select2" name="material_unit" id="material_unit">
-                                        <?php
-                                        foreach ($material_units as $key => $value) {
-                                        ?>
-                                            <option value="<?= $value->name; ?>" <?= isset($material_id) && $value->name == $edit_data->unit ? "selected" : ""; ?>><?= $value->name; ?></option>
-                                        <?php
-                                        }
-                                        ?>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-email-input" class="form-label">
-                                        Module Map <span class="required-star">*</span>
-                                    </label>
-                                    <select class="form-control m-select2" placeholder="Modules" id="modules" name="modules[]" multiple>
-                                        <?php foreach ($module_list as $key => $value) {
-                                            $selected_modules = isset($user_data) && $user_data->user_modules ? explode(',', $user_data->user_modules) : array();
-                                        ?>
-                                            <option value="<?= $value->module_id; ?>" <?= in_array($value->module_id, $selected_modules) ? "selected" : ""; ?>><?= $value->module_name; ?></option>
-                                        <?php
-                                        }
-                                        ?>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row col-md-12">
-                            <div class="col-md-6">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-email-input" class="form-label">
-                                        Upload File
-                                    </label>
-                                    <input class="form-control m-input" type="file" accept=".csv" value="" name="material_csv_file" required="" style="margin-bottom:10px;">
-
-
-                                    <a href="<?= site_url(); ?>sample_csv/material_sample.csv" download>Download sample file</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                    <a href="<?= site_url(); ?>sample_csv/material_tag_sample.csv" download>Download Tag Reference</a>
-                                </div>
-                            </div>
-                            <div class="col-2" style="margin-top: 25px;">
-                                <button type="Submit" class="btn btn-success">
-                                    Upload
-                                </button>
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="Submit" class="btn btn-success"> Submit </button>
+                                <button type="button" onclick="window.location.href='<?= site_url(); ?>admin/digital-twin-new/materials'" class="btn btn-secondary">Cancel</button>
                             </div>
                         </div>
                     </div>
-                </form>
-            </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
-
+<?php $this->load->view("layout/newDesignJsCss");?>
 
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 

@@ -243,17 +243,17 @@ $this->load->view("layout/header");
     border: 0;
     /* background: #10ABD7 !important; */
     /* background: #1f73bc !important; */
-    background: rgb(17,28,49) !important;
+    background: rgb(30,62,158) !important;
     color: white;
     vertical-align: middle;
   }
   table.dynmicTable > thead{
-    background: rgb(17,28,49) !important;
+    background: rgb(30,62,158) !important;
     color: white;
     vertical-align: middle;
   }
   table.dynmicTable  thead > tr{
-    background: rgb(17,28,49) !important;
+    background: rgb(30,62,158) !important;
     color: white;
     vertical-align: middle;
   }
@@ -351,7 +351,7 @@ $this->load->view("layout/header");
                   <!--begin::Form-->
                   <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/user/insert" id="userInsert" novalidate>
 
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <?php if(isset($user_id)) { ?>
                       <input type="hidden" name="user_id" id="user_id_id" value="<?=$user_id;?>">
@@ -695,7 +695,7 @@ $this->load->view("layout/header");
                             <?php $this->load->view("layout/flash_messages"); ?>
                             <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url();?>admin/location/insert">
 
-                              <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                              <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                                 <?php if(isset($location_id)) { ?>
                                     <input type="hidden" name="location_id" value="<?=$location_id;?>">
@@ -954,7 +954,7 @@ $this->load->view("layout/header");
                                                   </div>
                                                   <div class="modal-body">
                                                     <form action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/shiftDashboardSettingAdd');?>" method="post" >
-                                                       <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                                       <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                                                        <input type="hidden" name="id" value="<?=(!empty($shift_data) ? $shift_data->id : '');?>">
                                                       <input type="hidden" name="resource_id" value="<?=$value->location_id;?>">
                                                       <div class="form-group">
@@ -1091,7 +1091,7 @@ $this->load->view("layout/header");
                             <?php $this->load->view("layout/flash_messages"); ?>
                             <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url('admin/material/insert');?>">
 
-                              <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                              <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                                 <div class="m-portlet__body">
                                     <div class="row col-md-12 ml-3">
@@ -1327,7 +1327,7 @@ $this->load->view("layout/header");
                                           </div>
                                           <form method="post" action="<?=site_url();?>admin/digitaltwin/areamapping/store" enctype="multipart/form-data">
 
-                                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                                             <input type="hidden" name="area_id" value="<?=$value->department_id;?>">
                                             <div class="modal-body">
@@ -1401,7 +1401,7 @@ $this->load->view("layout/header");
                             <?php $this->load->view("layout/flash_messages"); ?>
                             <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url('admin/alarms/sap/SAPController/addSAP');?>">
 
-                              <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                              <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                                 <?php if(isset($sap_id)) { ?>
                                     <input type="hidden" name="sap_id" value="<?=$sap_id;?>">
@@ -1496,7 +1496,7 @@ $this->load->view("layout/header");
                             <?php $this->load->view("layout/flash_messages"); ?>
                              <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url('admin/alarms/bot/BOTController/addBOT');?>">
 
-                              <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                              <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                                 <?php if(isset($bot_id)) { ?>
                                     <input type="hidden" name="bot_id" value="<?=$bot_id;?>">
@@ -1591,7 +1591,7 @@ $this->load->view("layout/header");
                           <?php $this->load->view("layout/flash_messages"); ?>
                            <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/addShift');?>">
 
-                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                               <?php if(isset($shift_id)) { ?>
                                   <input type="hidden" name="shift_id" value="<?=$shift_id;?>">

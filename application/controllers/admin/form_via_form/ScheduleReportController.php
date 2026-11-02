@@ -19,6 +19,15 @@ class ScheduleReportController extends CI_Controller {
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
     }
     public function pmComplianceReport(){
+        // @Nilesh@06032026##-report access base on user id Or user role
+        $arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_id"=>$this->user_id,"user_role"=>$this->user_role,"module_type"=>"form_via_form","report_type"=>"pm_report");
+        $report_data = $this->SitefunctionIot->get_system_report($arg);
+        if(!$report_data){
+            $this->session->set_flashdata('error', 'You do not have permission to access this Form report.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            exit;
+        }
+        // end
         $fromdate = date("Y-m-d", strtotime("-1 month"));
         $todate = date("Y-m-d");
         $this->data['plants'] = $this->FormViaFormReportModel->pmSchedulePlantList(array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id));
@@ -166,7 +175,9 @@ class ScheduleReportController extends CI_Controller {
             $value->area_id = $value->area_id ? $value->area_id : "";
             $value->plant_id = $value->plant_id ? $value->plant_id : "";
 
-            $value->fvf_schedule_frequency = $value->fvf_schedule_frequency == 'Custom' ? $value->fvf_schedule_frequency." ( ".$value->fvf_schedule_frequency_days." Days)" : $value->fvf_schedule_frequency;
+            $frequencyDaysLabel = htmlspecialchars((string)$value->fvf_schedule_frequency_days, ENT_QUOTES, 'UTF-8');
+            $value->fvf_schedule_frequency_days = $frequencyDaysLabel;
+            $value->fvf_schedule_frequency = $value->fvf_schedule_frequency == 'Custom' ? $value->fvf_schedule_frequency." ( ".$frequencyDaysLabel." Days)" : $value->fvf_schedule_frequency;
 
             $data[] = $value;
         }

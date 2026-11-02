@@ -530,7 +530,8 @@ class IOTDataTransferController extends CI_Controller {
             return false;
         }
         // call audit data api 
-        $login_url = "https://dfos.azurewebsites.net/hero-gurgaon/getAPI.php?aid=".$fvf_main_audit_id;
+        // $login_url = "https://dfos.azurewebsites.net/hero-gurgaon/getAPI.php?aid=".$fvf_main_audit_id;
+        $login_url = "https://".HERO_URL."/hero-gurgaon/getAPI.php?aid=".$fvf_main_audit_id;
         $audit_data = $this->callCurlApi($login_url,"");
 
         // check audit data not null
@@ -647,11 +648,13 @@ class IOTDataTransferController extends CI_Controller {
           
             $json_data = json_encode($data);
 
+            $airflowQaURL = $this->Sitefunction->getAirflowUrl("qa"); //@kiran@18112025#heronewurlchanges
+
             // echo $json_data;exit;
 
             // production url 
             // $url = "https://airflow.dfos.co:8080/api/v1/dags/mysql_dag/dagRuns"; 
-            $url = "https://airflow.dfos.co:8080/api/v1/dags/HMCL_Supply_SendSAP/dagRuns";      
+            $url = $airflowQaURL."/api/v1/dags/HMCL_Supply_SendSAP/dagRuns";      
 
             // Your credentials
             $username = "admin";
@@ -673,7 +676,7 @@ class IOTDataTransferController extends CI_Controller {
                 'Authorization: Basic YWRtaW46YWRtaW5AMTIz',
                 'Content-Type: application/json',
             ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
 
             // Execute the cURL session
             $response = curl_exec($ch);

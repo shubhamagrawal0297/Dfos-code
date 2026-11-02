@@ -22,7 +22,7 @@ $this->load->view("layout/header");
                 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/mom/project/store" enctype="multipart/form-data">
                     
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
                     <input type="hidden" name="id" value="<?= $editdata ? $editdata->id : ''; ?>">
 
@@ -50,7 +50,7 @@ $this->load->view("layout/header");
                                     <label>Project Document</label>
                                     <input type="file" name="project_document" class="form-control" accept=".pdf">
                                     <?php if($editdata && $editdata->project_document): ?>
-                                        <a href="<?=site_url();?>uploads/mom/project_documents/<?=$editdata->project_document;?>" target="_blank">View file</a>
+                                        <a href="<?=site_url();?>uploads/mom/project_documents/<?=$editdata->project_document;?>" target="_blank" rel="noopener">View file</a>
                                     <?php endif;?>
                                 </div>
                             </div>

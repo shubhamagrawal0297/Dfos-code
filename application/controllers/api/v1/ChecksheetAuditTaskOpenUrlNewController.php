@@ -31,7 +31,8 @@ class ChecksheetAuditTaskOpenUrlNewController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $audit_unique_id !='')
         {
             $headers = $this->input->request_headers();
-
+           //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -163,7 +164,8 @@ class ChecksheetAuditTaskOpenUrlNewController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $module_id)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -241,7 +243,8 @@ class ChecksheetAuditTaskOpenUrlNewController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $module_id)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -345,7 +348,8 @@ class ChecksheetAuditTaskOpenUrlNewController extends REST_Controller {
         if(isset($user_id) && $user_id !='')
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -403,7 +407,8 @@ class ChecksheetAuditTaskOpenUrlNewController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $audit_id !='' && $task_responsibility_id !='')
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -481,7 +486,8 @@ class ChecksheetAuditTaskOpenUrlNewController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $audit_id !='' && $task_remark !='')
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -563,7 +569,8 @@ class ChecksheetAuditTaskOpenUrlNewController extends REST_Controller {
         if($user_id && $audit_id && $nc_approve_status)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -630,6 +637,8 @@ class ChecksheetAuditTaskOpenUrlNewController extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+        //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';

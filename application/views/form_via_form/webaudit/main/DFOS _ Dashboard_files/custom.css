@@ -37,7 +37,7 @@ html, body {
   background: -moz-linear-gradient(30deg, rgb(40, 65, 157) 0%, rgb(35, 118, 183) 40%, rgb(26, 201, 227) 80%, rgb(22, 247, 251) 100%);
   background: linear-gradient(60deg, rgb(40, 65, 157) 0%, rgb(35, 118, 183) 40%, rgb(26, 201, 227) 80%, rgb(22, 247, 251) 100%);*/
 
-  background-color: rgb(17,28,49);
+  background-color: rgb(30,62,158);
 }
 .m-login.m-login--1 .m-login__aside{
   width: 67%;
@@ -84,7 +84,7 @@ html, body {
   background: -ms-linear-gradient(30deg, rgb(40, 65, 157) 0%, rgb(35, 118, 183) 40%, rgb(26, 201, 227) 80%, rgb(22, 247, 251) 100%);
   background: -moz-linear-gradient(30deg, rgb(40, 65, 157) 0%, rgb(35, 118, 183) 40%, rgb(26, 201, 227) 80%, rgb(22, 247, 251) 100%);
   background: linear-gradient(60deg, rgb(40, 65, 157) 0%, rgb(35, 118, 183) 40%, rgb(26, 201, 227) 80%, rgb(22, 247, 251) 100%);*/
-  background-color: rgb(17,28,49) !important; 
+  background-color: rgb(30,62,158) !important; 
 }
 div#m_login{
   height: 100%;
@@ -135,7 +135,7 @@ div#m_login{
   /*background: -moz-linear-gradient(30deg, rgb(40, 65, 157) 0%, rgb(35, 118, 183) 0%, rgb(26, 201, 227) 100%, rgb(22, 247, 251) 100%);*/
   /*background: linear-gradient(60deg, rgb(40, 65, 157) 0%, rgb(35, 118, 183) 0%, rgb(26, 201, 227) 100%, rgb(22, 247, 251) 100%);*/
   /*background-color: rgb(31,115,188);*/
-  background-color: rgb(17,28,49);
+  background-color: rgb(30,62,158);
 }
 .m-stack.m-stack--desktop.m-stack--ver > .m-stack__item.m-stack__item--fluid{
   /*background: -webkit-linear-gradient(30deg, rgb(40, 65, 157) 0%, rgb(35, 118, 183) 0%, rgb(26, 201, 227) 100%, rgb(22, 247, 251) 100%);
@@ -156,12 +156,12 @@ div#m_login{
 .m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item > .m-menu__heading .m-menu__link-text, .m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item > .m-menu__link .m-menu__link-text{
   /*color: #fff  !important;*/
   /*color: #2484C5 !important;*/
-  color: rgb(17,28,49) !important;
+  color: rgb(30,62,158) !important;
 }
 .m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item > .m-menu__heading .m-menu__link-icon, .m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item > .m-menu__link .m-menu__link-icon{
   /*color: #fff !important;*/
   /*color: #2484C5 !important;*/
-  color: rgb(17,28,49) !important;
+  color: rgb(30,62,158) !important;
 }
 .m-header-menu.m-header-menu--skin-light .m-menu__nav > .m-menu__item > .m-menu__link .m-menu__link-text{
   /*color: #fff !important;*/
@@ -190,7 +190,7 @@ div#m_login{
 }
 .m-menu__subnav .m-menu__link-text{
   /*color: #2484C5 !important;*/
-  color: rgb(17,28,49) !important;
+  color: rgb(30,62,158) !important;
   font-size: 14px !important;
 }
 /* END */
@@ -305,13 +305,13 @@ select.form-control.error {
     color: #868e96!important;
 }
 button.dt-button:active:not(.disabled):hover:not(.disabled), button.dt-button.active:not(.disabled):hover:not(.disabled), div.dt-button:active:not(.disabled):hover:not(.disabled), div.dt-button.active:not(.disabled):hover:not(.disabled), a.dt-button:active:not(.disabled):hover:not(.disabled), a.dt-button.active:not(.disabled):hover:not(.disabled), input.dt-button:active:not(.disabled):hover:not(.disabled), input.dt-button.active:not(.disabled):hover:not(.disabled){
-    background-color: rgb(17,28,49) !important; 
+    background-color: rgb(30,62,158) !important; 
 }
 .btn-blueButton{
   /*background-color: #1f73bc;*/
-  background-color: rgb(17,28,49) !important; 
+  background-color: rgb(30,62,158) !important; 
   /*background-color: #10ABD7;*/
-  border-color: rgb(17,28,49) !important; 
+  border-color: rgb(30,62,158) !important; 
   /*border-color: #1f73bc;*/
   /*border-color: #10ABD7;*/
   color: #FFF;

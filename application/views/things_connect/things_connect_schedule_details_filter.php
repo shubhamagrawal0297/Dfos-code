@@ -43,7 +43,7 @@
                     }
                 }
                 echo '<tr>';
-                echo '<td style="border-right: 1px solid #ccc; background-color: rgb(17,28,49); color: #fff;">'.$value->tag_type.'</td>';
+                echo '<td style="border-right: 1px solid #ccc; background-color: rgb(30,62,158); color: #fff;">'.$value->tag_type.'</td>';
                 echo '<td>'.$slabs.'</td>';
                 echo '</tr>';
             }

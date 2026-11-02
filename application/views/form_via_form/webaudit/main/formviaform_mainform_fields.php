@@ -310,7 +310,9 @@ if ($is_open_url) {
             if(false) //@mitesh@02072024 -- count_questions_total and count_questions_audited key not exist in new api
             {
                 $domain_name = parse_url(base_url(), PHP_URL_HOST);
-                if ($domain_name != 'dfos.azurewebsites.net') { ?>
+                // if ($domain_name != 'dfos.azurewebsites.net') { 
+                if ($domain_name != HERO_URL) { 
+                ?>
                     <div class="mb-3 form_data">
                         <?php
                         $percentage = $other_data->count_questions_audited ? (($other_data->count_questions_audited / $other_data->count_questions_total) * 100) : 0;
@@ -336,6 +338,7 @@ if ($is_open_url) {
                 if ($ncDetailsFirstObject && $ncDetailsFirstObject->task_status == 2 && $approvalData->is_remark_checked == 0) {
                     ?>
                     <form action="<?= site_url('admin/web/formviaform/auditApprove'); ?>" method="post">
+                        <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="approveAudit[]" id="approveAudit"
                             value="<?php echo $ncDetailsFirstObject->fvf_main_ans_id; ?>">
                         <input type="submit" value="Send for approval" id="approvalButton" class="btn btn-primary text-white">
@@ -375,7 +378,7 @@ if ($is_open_url) {
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm" action="<?= site_url(); ?>admin/web/formviaform/main/formaudit/store">
 
                     <input type="hidden" name="is_draft">
-                    <input type="hidden" id="csrf_token_id" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" id="csrf_token_id" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="redirect_url" value="<?= $redirect_url; ?>">
                     <input type="hidden" name="redirect" value="<?= $redirect; ?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?= $other_data->fvf_main_form_id; ?>">
@@ -687,7 +690,8 @@ if ($is_open_url) {
 
                                 $uniqueSectionId = $value_sec->fvf_section_id;
 
-                                if($is_draft_audit && $fvf_section_id_audit!=$value_sec->fvf_section_id) //if this is draft audit then dont show other section details other than selected one from dtaft screen
+                                //@mitesh@06072026#sub_section - Draft filter only for section-wise audit; main section with sub-sections loads child fvf_section_id rows (URL keeps parent id)
+                                if($is_draft_audit && $is_section_wise_audit && $fvf_section_id_audit!=$value_sec->fvf_section_id) //if this is draft audit then dont show other section details other than selected one from dtaft screen
                                 {
                                     continue;
                                 }
@@ -1586,8 +1590,11 @@ if ($is_open_url) {
                                                                     </div>
 
                                                                     <!-- @maulik@21062024 -->
+                                                                    <?php //@Nilesh@31072026#DynamicRenamingAttachmentLabel
+                                                                    $attachmentLabel = !empty($value->attachment_label) ? $value->attachment_label : 'Attachment';
+                                                                    ?>
                                                                     <div id="AnswerAttachmentDiv<?= $value->fvf_main_field_id; ?>" class="mt-3 ml-3" style="display: <?= $value->enable_attachment ? 'block' : 'none'; ?>;">
-                                                                        <label class="form-label">Attachment <?php
+                                                                        <label class="form-label"><?= $attachmentLabel ?> <?php
                                                                         if($answerAttachmentFileUrl)
                                                                         {
                                                                             ?>

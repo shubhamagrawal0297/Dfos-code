@@ -85,7 +85,7 @@ $this->load->view("layout/header");
                         </td>
                             <td><?=$row['name']?></td>
                         <td>
-                            <a href="<?=site_url();?>admin/dashboard/resource/images/delete/<?=$row['img_id'];?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                            <a href="<?=site_url();?>admin/dashboard/resource/images/delete/<?=$row['img_id'];?>" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><i class="fa fa-trash-o deleteIcon"></i></a>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -152,22 +152,25 @@ $this->load->view("layout/header");
         });
         if (searchIDs.length > 0) {
             var ids = searchIDs.join();
-            if(confirm("Are you sure you want to delete selected records?")){
-                    $.ajax({
-                        url : site_url+"admin/settings/infra/infraSettings/ResourceManagementController/deletedMultipleAjax",
-                        type: 'POST',
-                        data: {action: 'delete_all', ids: ids},
-                        success: function (r) {
-                            var data = JSON.parse(r);
-                            if(data.status == 200){
-                                Swal.fire("Success!", "Records deleted Successfully.", "success");
-                                location.reload();
-                            }
-                        },
-                    });
-                }else {
-                     $(".delete_all_link").removeAttr("disabled");
+            //@Nilesh@16102026##-Selected image delete uses the shared Digital Twin confirm popup
+            showDtConfirmSwal('Delete', 'Are you sure you want to delete selected records?', 'Yes, Delete').then(function(result) {
+                if (!result.isConfirmed) {
+                    $(".delete_all_link").removeAttr("disabled");
+                    return;
                 }
+                $.ajax({
+                    url : site_url+"admin/settings/infra/infraSettings/ResourceManagementController/deletedMultipleAjax",
+                    type: 'POST',
+                    data: {action: 'delete_all', ids: ids},
+                    success: function (r) {
+                        var data = JSON.parse(r);
+                        if(data.status == 200){
+                            Swal.fire("Success!", "Records deleted Successfully.", "success");
+                            location.reload();
+                        }
+                    },
+                });
+            });
                
         } else {
             Swal.fire("","Please select the checkboxes to delete records!","error");
@@ -200,4 +203,5 @@ $this->load->view("layout/header");
     });
 });
 </script>
-
+<?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

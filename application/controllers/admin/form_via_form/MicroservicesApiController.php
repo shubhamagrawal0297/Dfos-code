@@ -17,8 +17,10 @@ class MicroservicesApiController extends CI_Controller {
 
     public function scheduleStore()
     {   
+       $airflowQaURL = $this->Sitefunction->getAirflowUrl("qa");
+
        //print_r($this->request->getPost());
-       $url = 'https://airflow.dfos.co:8080/api/v1/dags/HMCL_Scheduling_API/dagRuns'; // Replace with your Python API endpoint
+       $url = $airflowQaURL.'/api/v1/dags/HMCL_Scheduling_API/dagRuns'; // Replace with your Python API endpoint
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
@@ -47,7 +49,9 @@ class MicroservicesApiController extends CI_Controller {
         print_r( $data);
         echo "hello";die;
 
-        $url = 'https://airflow.dfos.co:8080/api/v1/dags/HMCL_Scheduling_API/dagRuns'; // Replace with your Python API endpoint
+        $airflowQaURL = $this->Sitefunction->getAirflowUrl("qa"); //@kiran@18112025#heronewurlchanges
+
+        $url = $airflowQaURL.'/api/v1/dags/HMCL_Scheduling_API/dagRuns'; // Replace with your Python API endpoint
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);

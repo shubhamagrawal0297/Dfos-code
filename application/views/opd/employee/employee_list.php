@@ -23,7 +23,7 @@
                 </div>
                 <?php $this->load->view("layout/flash_messages"); ?>
                 <form class="m-form m-form--fit m-form--label-align-right" id="location_form" method="post" action="<?=site_url('admin/opd/OPDDashboardController/addEmployee')?>" enctype="multipart/form-data" >  
-                  <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                  <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                   <input type="hidden" name="module_id" value="<?=$module_id;?>">       
                   <input type="hidden" name="emp_id" value="<?=(!empty($emp_edit) ? $emp_edit->emp_id : '');?>">           
                     <div class="m-portlet__body">

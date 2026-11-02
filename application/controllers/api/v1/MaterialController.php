@@ -23,7 +23,8 @@ class MaterialController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $module_id)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -81,7 +82,8 @@ class MaterialController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $location_id !="" && $module_id)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -151,7 +153,8 @@ class MaterialController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $location_id !='' && $available_stock_json !='')
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -328,7 +331,8 @@ class MaterialController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $material_id !='' && $plant_id !='')
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -404,7 +408,8 @@ class MaterialController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $module_id)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -461,7 +466,8 @@ class MaterialController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $module_id)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -517,7 +523,8 @@ class MaterialController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $module_id)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -635,7 +642,8 @@ class MaterialController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $module_id)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -693,7 +701,8 @@ class MaterialController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $module_id !='' && $material_type !='')
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -755,7 +764,8 @@ class MaterialController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $material_data_json !='')
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);

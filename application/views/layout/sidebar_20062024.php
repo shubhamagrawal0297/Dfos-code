@@ -1652,7 +1652,10 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 									<?php endforeach; ?>
 									<?php $domain_name = parse_url(base_url(), PHP_URL_HOST);
 
-									if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : ?>
+									// if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : 
+									if ($this->company_id == 1 && $domain_name == HERO_URL) : 
+									
+									?>
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 											<a href="<?= site_url('admin/formviaform/supplier/audit/list'); ?>?type=parameter" class="m-menu__link ">
 												<i class="m-menu__link-icon fa fa-file-text-o"></i>
@@ -2118,7 +2121,9 @@ if (!in_array($user_role, array(2, 4)) && !$is_aggregator && !empty($module_id) 
 								<?php endif; ?>
 								<?php
 								$domain_name = parse_url(base_url(), PHP_URL_HOST);
-								if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : ?>
+								// if ($this->company_id == 1 && $domain_name == 'dfos.azurewebsites.net') : 
+								if ($this->company_id == 1 && $domain_name == HERO_URL) : 
+								?>
 									<!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 										<a href="<?= site_url('admin/formviaform/supplier/audit/list'); ?>?type=parameter" class="m-menu__link ">
 											<i class="m-menu__link-icon fa fa-file-text-o"></i>

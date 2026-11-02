@@ -132,7 +132,24 @@ Class ModuleModel extends CI_Model
         {
             $result = $res->result();
             $data = array();
+            
+            //@kiran@16072024 - Display Module mapped user count in new module list //them_type=1 as old theme
+            $userCountsArray = [];
+            if($array_arg['theme_type'] && $array_arg['theme_type'] != 1){
+                $userCountsArray = $this->getModuleUsersCount($array_arg['company_id'], $array_arg['user_modules']);
+            }
+            //end
+            
             foreach ($result as $key => $value) {
+
+                //@kiran@16072024 - Display Module mapped user count in new module list
+                $value->user_count = "0"; //Initialize user count
+                if(!empty($userCountsArray) && is_array($userCountsArray)){
+                    $value->user_count = array_reduce($userCountsArray, function($carry, $item) use ($value) {
+                        return $item->module_id == $value->module_id ? $item->user_count : $carry;
+                    }, 0);
+                }
+                //end@kiran@16072025
 
                 //@mitesh@31072024 - Assign module category name when not assigned from admin.
                 if ($value->is_module_category == "0") {
@@ -158,7 +175,15 @@ Class ModuleModel extends CI_Model
                     //@gunjan@11062024-Module image upload path updation for dashboard module images
                     $path = IMAGES_UPLOAD_DISPLAY_PATH . $array_arg['company_id'] . '/module-images/'.$exp_img[1];//die;
                     if (!file_exists($path)) {
-                       $value->module_image = site_url()."assets/image_used/module_icons/".$exp_img[1];
+                        //$value->module_image = site_url()."assets/image_used/module_icons/".$exp_img[1];//@kiran@16072025 - line commented
+                        //@kiran@16072025 - File exists error issue resolved
+                        $iconPath = FCPATH . "assets/image_used/module_icons/" . $exp_img[1];
+                        if (file_exists($iconPath)) {
+                            $value->module_image = site_url() . "assets/image_used/module_icons/" . $exp_img[1];
+                        } else {
+                            $value->module_image = site_url() . "assets/thumbnails/module_thumbnail.png";
+                        }
+                        //end@kiran
                     }
                     else{
                         $value->module_image = site_url().IMAGES_UPLOAD_DISPLAY_PATH . $array_arg['company_id']. '/module-images/'.$exp_img[1];
@@ -239,6 +264,19 @@ Class ModuleModel extends CI_Model
                 endif;
                 //#end
 
+                //@kiran@27112025#showExpireOnModuleclick - Show dynamic label for show expiry alert on module click
+                $value->show_expiry_alert_on_click_message = "";
+                if($value->show_expiry_alert_on_click == 1){
+                    $expirySoonDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+                        array(
+                            'labelKey' => 'module_expiring_soon',
+                            'company_id' => $value->company_id
+                        )
+                    );
+                    $value->show_expiry_alert_on_click_message = $expirySoonDynamicName->label_name ? $expirySoonDynamicName->label_name : "Expiring Soon";
+                }
+                //end@kiran
+
                 if(isset($array_arg['is_observation']) && $array_arg['is_observation']){
 
                     $is_observation = $array_arg['is_observation'];
@@ -265,6 +303,24 @@ Class ModuleModel extends CI_Model
         {
             return array();
         }
+    }
+
+    //@kiran@16072024 - Display Module mapped user count in new module list
+    public function getModuleUsersCount($company_id,$modules){
+        $this->db->select('m.module_id, COUNT(u.user_id) AS user_count');
+        $this->db->from('modules m');
+        $this->db->join('users u', 'FIND_IN_SET(m.module_id, u.user_modules) > 0');
+        $this->db->where('u.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('m.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('m.module_status', 0);
+        $this->db->where('u.user_status', 0);
+        if($modules){
+            $this->db->where('m.module_id IN ('.$modules.')');
+        }
+        $this->db->group_by('m.module_id');
+        $this->db->order_by('m.module_id');
+        $query = $this->db->get();
+        return $query->result();
     }
 
     // backup @maulik@05022025
@@ -1308,7 +1364,7 @@ Class ModuleModel extends CI_Model
         if($selectedID != ''){
             $sql = "AND la.location_id IN(".$selectedID.")";
         }
-        $res = $this->db->query("SELECT la.location_id,la.location_name, m.module_id FROM machine_maps m left join locations as la on m.location_id = la.location_id where m.module_id = ".$module_id." ".$sql." and la.location_status = '1' and la.report_status = '1' and (la.compatibility_status = '1' || la.batch_compatible = '1') and m.deleted_at = '0000-00-00 00:00:00' and la.deleted_at = '0000-00-00 00:00:00' order by la.created_at asc ");
+        $res = $this->db->query("SELECT la.location_id,la.location_name, m.module_id FROM machine_maps m left join locations as la on m.location_id = la.location_id where m.module_id = ".$module_id." ".$sql." and la.location_status = '1' and la.report_status = '1' and (la.compatibility_status = '1' || la.batch_compatible = '1') and m.deleted_at = '0000-00-00 00:00:00' and la.deleted_at = '0000-00-00 00:00:00' GROUP BY la.location_id order by la.created_at asc ");
         if ($res->num_rows() > 0)
         {
             return $res->result();
@@ -1646,7 +1702,8 @@ Class ModuleModel extends CI_Model
     public function checkSelectedTabPage($module_data){
 
         $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
-        
+        $userDepartment = $this->session->userdata("is_user_logged_in")['department'];
+
         if($module_data->selected_tabweb_id == 1){//Activity
             $url = site_url().'admin/web/formviaform/main/auditedforms';
         }else if($module_data->selected_tabweb_id == 2){//Insights
@@ -1673,6 +1730,29 @@ Class ModuleModel extends CI_Model
                 $url = site_url()."admin/facilities/web/reservations/calendar-view";
             endif;
         }
+
+        //@mitesh@13032026
+        if($_SERVER['HTTP_HOST'] == HERO_URL)
+        {
+            if($userDepartment == "HMCL")
+            {
+                $url = site_url().'admin/dashboard/form_via_form?module_id='.$module_data->module_id;
+            }
+            else if($userDepartment == "SCP")
+            {
+                //@mitesh@06062026#WorkflowURL - Workflow URL for SCP department - Code commented on 06062026
+                // $isModuleAdmin = $this->UrlAccessModel->isModuleAssigned(["module_id" => $module_data->module_id]);
+                // if ($isModuleAdmin) {
+                //     $url = site_url() . "admin/formviaform/gui/flow";
+                // } else {
+                //     $url = site_url() . "admin/web/formviaform/main/formlist";
+                // }
+
+                //@mitesh@06062026#WorkflowURL - Workflow URL for SCP department
+                $url = site_url().'admin/dashboard/form_via_form?module_id='.$module_data->module_id;
+            }
+        }
+
         return $url;
     }
     public function counter_analog_list($location_id){
@@ -1734,13 +1814,13 @@ Class ModuleModel extends CI_Model
         }
 
         // limit 
-        if($array_arg['is_limit']){
+        if(isset($array_arg['is_limit']) && $array_arg['is_limit']){
             $this->db->limit($array_arg['rowperpage'], $array_arg['start']);
         }
         $this->db->order_by("created_at","desc");
         $res = $this->db->get();
 
-        if($array_arg['is_total']){
+        if(isset($array_arg['is_total']) && $array_arg['is_total']){
             return $res->num_rows();
         }
 
@@ -1769,6 +1849,7 @@ Class ModuleModel extends CI_Model
                 } 
                 
                 $result[$key]->image_url = '<img src="'.$image_url.'" width="50" height="50">';
+                $result[$key]->image_main_url = $image_url; //@mitesh@10072025#ModuleThumbImage
                 $module_type_name = $this->SitefunctionIot->get_data_by_id("module_static","module_name",$value->module_type,"display_module_name",array("deleted_at"=>"0000-00-00 00:00:00"),"ms_id","DESC")[0]->display_module_name ?? "";
                 $result[$key]->md_type = ucfirst($value->module_type). ($module_type_name != '' ? '('.$module_type_name.')' : "");
                 $module_department_name = '';
@@ -1863,6 +1944,109 @@ Class ModuleModel extends CI_Model
         }else{
             return "";
         }
+    }
+
+    public function get_module_list($company_id){
+        return $this->db->query("SELECT md.module_id,md.module_name FROM modules AS md JOIN module_info AS mf ON mf.module_id = md.module_id WHERE md.company_id = ".$company_id." AND md.deleted_at = '0000-00-00 00:00:00' AND mf.deleted_at = '0000-00-00 00:00:00' AND md.module_status = 0 GROUP BY md.module_id ORDER BY md.module_id DESC")->result() ?? array();
+    }
+
+    // @Nilesh@25062025#module info list filter query function 
+    public function module_info_filter($array_arg)
+    {
+        $this->db->select("mf.id,md.module_id,md.module_name,mf.info_title,mf.info_description,mf.info_attachment,mf.info_attachment_file_path");
+        $this->db->from("modules AS md");
+        $this->db->join("module_info AS mf","mf.module_id = md.module_id");
+        $this->db->where("md.company_id",$array_arg['company_id']);
+        $this->db->where("md.deleted_at","0000-00-00 00:00:00");
+        $this->db->where("mf.deleted_at","0000-00-00 00:00:00");
+        $this->db->where("md.module_status",0);
+        if($array_arg['module_id']){
+            $this->db->where("md.module_id", $array_arg['module_id']);
+        }
+        
+        // module serche 
+        if(!empty($array_arg['searchValue'])){
+            $this->db->group_start();
+            $this->db->like('md.module_name',$array_arg['searchValue'] );
+            $this->db->or_like('md.module_id', $array_arg['searchValue']); 
+            $this->db->or_like('mf.info_title', $array_arg['searchValue']);
+            $this->db->or_like("mf.info_description", $array_arg['searchValue']);
+            $this->db->group_end();
+        }
+
+        // limit 
+        if($array_arg['is_limit']){
+            $this->db->limit($array_arg['rowperpage'], $array_arg['start']);
+        }
+        $this->db->order_by("mf.id","desc");
+        $res = $this->db->get();
+
+        if($array_arg['is_total']){
+            return $res->num_rows();
+        }
+
+        if ($res->num_rows() > 0){
+            $result = $res->result();
+            foreach ($result as $key => $value) {
+                $result[$key]->image_url = "";
+                if($value->info_attachment){
+                    
+                    // $image_url = site_url()."uploads/module_image/".$value->info_attachment_file_path;
+
+                    $result[$key]->image_url = '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$value->info_attachment_file_path.'" target="_blank">View File</a>';
+                }
+            }
+            return $result;
+
+        }else{
+            return array();
+        }
+    }
+    // end
+
+    //@kiran@08122025 - Import new icons in static icons directory
+    public function getModuleStaticIcons($isOnlyFilePath=null){
+        $directory = "assets/image_used/module_icons/";
+        
+        // Check if directory exists
+        if (!is_dir($directory)) {
+            log_message('error', 'Module icons directory not found: ' . $directory);
+            return $images; // Return empty array if directory doesn't exist
+        }
+
+        // Get all files from the directory
+        $files = scandir($directory);
+        $data_images = [];
+
+        //Exclude some old files
+        $exlcude_files = array('asset-management-1.png','asset-management.png','audit-2.png','audit-3.png','big-data.png','checklist-2.png','checklist-3.png','meeting-2.png','meeting-3.png','meeting-room-1.png','meeting1.png','price-tag.png','result.png','super-power.png','tag-1.png','tag-2.png','static_icon_checklist.png','static_icon_file.png');
+
+        foreach ($files as $file) {
+            // Skip directories and hidden files
+            if ($file === '.' || $file === '..' || is_dir($directory . $file)) {
+                continue;
+            }
+
+            //Exclude old files
+            if(in_array($file,$exlcude_files)){
+                continue; //Skip
+            }
+
+            // Only include image files
+            $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+            if (in_array($ext, array('png'))) {
+                if($isOnlyFilePath){
+                    $data_images[] = $directory . $file;
+                } else {
+                    $data_images[] = array(
+                        'path' => $directory . $file,
+                        'filename' => $file
+                    );
+                }
+            }
+        }
+        
+        return $data_images;
     }
 }
 

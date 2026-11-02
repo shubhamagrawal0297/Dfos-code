@@ -50,14 +50,11 @@ $this->load->view("layout/header");
 				</div>
 				<?php $this->load->view("layout/flash_messages"); ?>
 				<!--begin::Form-->
-				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/user/change-password-store" id="changePasswordForm" novalidate enctype="multipart/form-data">
-
-					<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
-
-					<?php if(isset($user_id)) { ?>
-						<input type="hidden" name="user_id" id="user_id_id" value="<?=$user_id;?>">
+				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/user-new/change-password-store" id="changePasswordForm" novalidate enctype="multipart/form-data">
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
+					<?php if(isset($user_id_new)) { ?>
+						<input type="hidden" name="user_id" id="user_id_id" value="<?=$user_id_new;?>">
 					<?php } ?>
-
 					<div class="m-portlet__body">
 						<div class="row col-md-12" style="margin-top: 20px;">
 							<div class="col-md-4">

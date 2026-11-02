@@ -26,6 +26,14 @@ class FormAuditControllerNewApi extends REST_Controller
             $fvf_main_form_id = $this->input->get("fvf_main_form_id");
             $screen_name = $this->input->get("screen_name"); //@mitesh@24062024-Possible value = question_list (To remove pending forms from list)
 
+            //@kiran@21012026 - Improvement: Audit Approval Detail Screen - If the approval is for a secondary form, only display the main form and the current secondary form's submission data.
+            $secondary_form_id = $this->input->get("secondary_form_id");
+            //end@kiran
+
+            //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+            $is_open_url = $this->input->get("is_open_url");
+            $is_open_url = $is_open_url ? $is_open_url : 0;
+
             $param_req = ['user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
             if ($param_error) :
@@ -60,6 +68,20 @@ class FormAuditControllerNewApi extends REST_Controller
                 "fvf_main_audit_id" => $fvf_main_audit_id,
                 "linked_mainaudit_id" => ""
             );
+
+            //@mitesh17032026#PQCSLinkage - Get PQCS Linked form details
+            if($_SERVER['HTTP_HOST'] == HERO_URL)
+            {
+                $selectedPqcsId = $this->db->query("SELECT a.fvf_main_field_option_id FROM form_via_form_main_audit_answers a WHERE a.fvf_main_audit_id={$fvf_main_audit_id} AND a.fvf_main_field_name='PQCS'")->row();
+                if($selectedPqcsId)
+                {
+                    $linkedPQCSForms = $this->db->query("SELECT GROUP_CONCAT(f.fvf_main_form_name SEPARATOR ', ') AS linked_pqcs_forms FROM form_via_form_main_forms f WHERE f.pqcs_linked_with={$selectedPqcsId->fvf_main_field_option_id}")->row();
+                    if($linkedPQCSForms && $linkedPQCSForms->linked_pqcs_forms)
+                    {
+                        $mainAuditDetail->linked_pqcs_forms = $linkedPQCSForms->linked_pqcs_forms;
+                    }
+                }
+            }
 
             //@gunjan@09102024 - get color against question
             $this->load->model('v3/Form_audit_model');
@@ -98,14 +120,36 @@ class FormAuditControllerNewApi extends REST_Controller
                 "fvf_main_form_id" => $fvf_main_form_id,
                 "fvf_main_audit_id" => $fvf_main_audit_id,
                 "fvf_main_form_name" => $auditData->fvf_main_form_name,
+                "checksheet_ui_number" => $auditData->checksheet_ui_number ?? '', //@mitesh@21092026#ShowUiNumberInActivity
+                "show_ui_number_in_activity" => $auditData->show_ui_number_in_activity ?? 0, //@mitesh@21092026#ShowUiNumberInActivity
                 "is_detail_view" => "1",
                 "activity_tabstatus_code" => $getQuestionColor->color_code ?? '',
                 "lastAuditData" => $mainAuditDetail
             );
 
-            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_main_form_id" => $fvf_main_form_id, 'user_role' => $decodedToken->user_role);
+            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_main_form_id" => $fvf_main_form_id, 'user_role' => $decodedToken->user_role,"secondary_form_id"=>$secondary_form_id);
             //$secondforms = $this->Form_audit_model->getAuditedSecondaryForms($arg);
             $secondforms = $this->getAuditedSecondaryForms($arg);
+
+            //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+            $repeat_section = $this->input->get('repeat_section');
+            if(!$secondforms && $repeat_section == 1)
+            {
+                $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_main_form_id" => $fvf_main_form_id, 'user_role' => $decodedToken->user_role,"secondary_form_id"=>$secondary_form_id,"show_draft"=>1);
+                $secondforms = $this->getAuditedSecondaryForms($arg);
+            }
+            //end@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection
+
+
+            //@mitesh@28042026#OpenUrlSecondaryFormShowMainFormDetails
+            if($is_open_url==0) //In case of open url, don't show secondary forms
+            {
+                $secondforms = $this->getAuditedSecondaryForms($arg);
+            }
+            else
+            {
+                $secondforms = [];
+            }
             $secondary_list = []; 
             
             /*@kiran@090124-show pending forms*/
@@ -208,7 +252,7 @@ class FormAuditControllerNewApi extends REST_Controller
     //@kiran@29-11-2023
     public function getAuditData($fvf_main_audit_id)
     { 
-        $this->db->select('a.*, f.fvf_main_form_name,f.fvf_main_form_id, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,a.module_id,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,'); // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking
+        $this->db->select('a.*, f.fvf_main_form_name,f.fvf_main_form_id, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,a.module_id,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,CASE WHEN IFNULL(TRIM(a.form_unique_number), \'\') <> \'\' THEN a.form_unique_number ELSE \'\' END as checksheet_ui_number,f.show_ui_number_in_activity,', false); // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking //@mitesh@28092026#ShowUiNumberInActivity - UI number only when this audit has form_unique_number
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id', 'left');
         $this->db->join('users u', 'a.user_id = u.user_id', 'left');
@@ -222,14 +266,27 @@ class FormAuditControllerNewApi extends REST_Controller
 
     public function getAuditedSecondaryForms($arg)
     {
-        $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,a.user_id as auditor_id,1 as total_audit,a.created_at as audit_date');
+        $showDraftAudit = isset($arg->show_draft) ? $arg->show_draft : 0;
+        //@mitesh@29122025#ShowPlusIcon - f.is_allow_multiple_audit added to below select list
+        $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,a.user_id as auditor_id,1 as total_audit,a.created_at as audit_date,f.is_allow_multiple_audit');
         //$this->db->select('*');
         $this->db->from('form_via_form_main_forms f');
         $this->db->join('form_via_form_main_audits a', 'a.fvf_main_form_id = f.fvf_main_form_id');
         //$this->db->where('f.linked_main_form', $arg->fvf_main_form_id);
+        $this->db->where('a.is_draft_save', '0');//@mitesh@07052026#As we allow save as draft in secondary form, but partially filled secondary form also came on audit screen top side. so added this flag to prevnt drafted form came in list
         $this->db->where('f.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('a.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('a.linked_mainaudit_id', $arg->fvf_main_audit_id);
+        
+        //@kiran@21012026 - Improvement: Audit Approval Detail Screen - If the approval is for a secondary form, only display the main form and the current secondary form's submission data.
+        if($arg->secondary_form_id){
+            $this->db->where('f.fvf_main_form_id', $arg->secondary_form_id);
+        }
+        //end@kiran
+
+        //$this->db->where('a.is_draft_save',0); //@kiran@19012026#sectionwiseusersecondaryform 
+        //@mitesh@28042026#SecondaryFormRepeatSection#getSecondaryFromDetailInRepeatSection -- Added $showDraftAudit dynamic variable
+        $this->db->where('a.is_draft_save', $showDraftAudit); //@kiran@19012026#sectionwiseusersecondaryform
         //$this->db->group_by('f.fvf_main_form_id');
         $this->db->order_by('a.created_at', 'asc');
         $res = $this->db->get();

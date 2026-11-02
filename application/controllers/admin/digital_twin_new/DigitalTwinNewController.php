@@ -16,6 +16,7 @@ class DigitalTwinNewController extends CI_Controller {
     public function digitalTwinMaterials(){
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $data['active_twin'] = 'material';
+        $data['active_material'] = 'material';
         $this->load->view("digital_twin_new/materials/digital_twin_materials",$data);
     }
     public function materialFilter(){
@@ -56,7 +57,7 @@ class DigitalTwinNewController extends CI_Controller {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
 
         if(!$id){
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/materials');
         }
         $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
         $this->Sitefunction->updateData("materials_description","material_id",$id,$deleteUp);
@@ -93,7 +94,7 @@ class DigitalTwinNewController extends CI_Controller {
         }
 
         $this->session->set_flashdata('success', 'Deleted Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/digital-twin-new/materials');
     }
     public function materialMapView(){
 
@@ -236,13 +237,13 @@ class DigitalTwinNewController extends CI_Controller {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         if(!$id){
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/sap');
         }
         $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
         $this->Sitefunction->updateData("sap","sap_id",$id,$deleteUp);
         $this->session->set_flashdata('success', 'Deleted Successfully.');
         $_GET['machine'] = 4;
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/digital-twin-new/sap');
     }
     public function sapAddView(){
         $sap_id = $this->input->get('sap_id');
@@ -330,12 +331,12 @@ class DigitalTwinNewController extends CI_Controller {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         if(!$id){
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect_back('admin/digital-twin-new/bot');
         }
         $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
         $this->Sitefunction->updateData("bot","bot_id",$id,$deleteUp);
         $this->session->set_flashdata('success', 'Deleted Successfully.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect_back('admin/digital-twin-new/bot');
     }
     public function botAddView(){
         $bot_id = $this->input->get('bot_id');

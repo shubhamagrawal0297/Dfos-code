@@ -206,6 +206,7 @@
                 </button>
             </div>
 			<form action="<?=site_url('admin/things_connect/ThingsConnectReportController/multidowntimeStore');?>" method="post">
+				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
             	<div class="modal-body">
 					<label><strong>Total Downtime : <span id="downtimeCount"></span></strong></label>
 					<input type="hidden" name="machine_id[]" id="machine_id_new" value="">
@@ -217,6 +218,7 @@
 					<input type="hidden" name="muchine_ids" id="muchine_ids" value="">
 					<input type="hidden" name="filterFrom" id="filterFrom" value="">
 					<input type="hidden" name="filterTo" id="filterTo" value="">
+					<input type="hidden" name="report_type" id="report_type" value="fin_press">
 					<div class="form-group">
 						<label for="rejection_id">Downtime Reason</label>
 						<select class="form-control m-input" name="rejection_id" required >
@@ -407,7 +409,7 @@
             // paging: false,
 			pageLength: 50,  // Set default to 50 rows per page
     		paging: true,     // Enable pagination
-            "lengthMenu": [50, 100, 200],
+            "lengthMenu": [50, 100, 200, 500, 1000, 1500, 2000, 3000],
             "bSort": false,
             'processing': true,
             'serverSide': true,
@@ -436,9 +438,9 @@
 
 							if(detail.downtime > 0){
 								if(detail.planned_downtime <= 0){
-									html_action += `<input type="checkbox" class="rowCheckbox" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" />`;
+									html_action += `<input type="checkbox" class="rowCheckbox" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" data-id4="${detail.model_id}" rel="${detail.machine_id}" />`;
 								}
-								html_action += `<a class="btn action_btn editModal" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" data-id4="${detail.balance_production}" rel="${detail.machine_id}" href="javascript:void(0)" title="Edit" ><i class="flaticon-edit-1"></i></a>`;
+								html_action += `<a class="btn action_btn editModal" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}"  data-id4="${detail.balance_production}" data-id5="${detail.model_id}" rel="${detail.machine_id}" href="javascript:void(0)" title="Edit" ><i class="flaticon-edit-1"></i></a>`;
 							}
                             // html_action += `<a href="${detail.machine_id}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.machine_id}" width="30"></a>`;
                         }

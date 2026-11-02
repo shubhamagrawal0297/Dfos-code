@@ -239,7 +239,7 @@ Class AlarmModel extends CI_Model
 		}
 		
 	}
-	public function listAlarmNew($array_arg)
+	public function listAlarmNew_old($array_arg)
     {
         $query = $this->db->select("a.alarm_id,a.company_id,a.module_id,a.resource_id,a.parameter_id,a.alarm_name,a.alarm_users,a.approver_users,a.created_at,l.location_name,ant.tag_type,ant.parameter_name,(SELECT count(atpn.id) AS total_trigger FROM ank_trigger_push_notification as atpn WHERE atpn.alarm_id = a.alarm_id) AS total_trigger,(SELECT COUNT(id) AS closure_trigger FROM alarm_closure WHERE alarm_trigger_id IN(SELECT atpn.id FROM ank_trigger_push_notification as atpn WHERE atpn.alarm_id = a.alarm_id)) AS closure_trigger");
         $this->db->join('locations as l', 'l.location_id = a.resource_id', 'JOIN');
@@ -288,6 +288,80 @@ Class AlarmModel extends CI_Model
         }
         
     }
+
+    // @Nilesh@24022026#optimize alaram list query 
+    public function listAlarmNew($array_arg)
+    {
+        // 1. notification counts subquery
+        $this->db->select("alarm_id, COUNT(id) as total_trigger");
+        $this->db->from("ank_trigger_push_notification");
+        $this->db->group_by("alarm_id");
+        $sub_notifications = $this->db->get_compiled_select();
+
+        // 2. closure counts subquery 
+        // (Joining notifications to closures to get count per alarm_id)
+        $this->db->select("atpn.alarm_id, COUNT(ac.id) as closure_trigger");
+        $this->db->from("alarm_closure ac");
+        $this->db->join("ank_trigger_push_notification atpn", "atpn.id = ac.alarm_trigger_id");
+        $this->db->group_by("atpn.alarm_id");
+        $sub_closures = $this->db->get_compiled_select();
+
+        // Main Query
+        $this->db->select("
+            a.alarm_id, a.company_id, a.module_id, a.resource_id, a.parameter_id, 
+            a.alarm_name, a.alarm_users, a.approver_users, a.created_at,
+            l.location_name, ant.tag_type, ant.parameter_name,
+            COALESCE(notif.total_trigger, 0) as total_trigger,
+            COALESCE(clos.closure_trigger, 0) as closure_trigger
+        ", FALSE);
+        
+        $this->db->from("alarms as a");
+        $this->db->join('locations as l', 'l.location_id = a.resource_id', 'LEFT');
+        $this->db->join('ank_tags as ant', 'ant.tag_id = a.parameter_id', 'LEFT');
+        
+        // Join our count subqueries
+        $this->db->join("($sub_notifications) notif", "notif.alarm_id = a.alarm_id", "LEFT");
+        $this->db->join("($sub_closures) clos", "clos.alarm_id = a.alarm_id", "LEFT");
+
+        $this->db->where([
+            "a.module_id"   => $array_arg['module_id'],
+            "a.company_id"  => $array_arg['company_id'],
+            "a.deleted_at"  => '0000-00-00 00:00:00',
+            "a.alarm_status" => '0'
+        ]);
+
+        if (!empty($array_arg['resource_id']) && $array_arg['resource_id'] > 0) {
+            $this->db->where("l.location_id", $array_arg['resource_id']);
+        }
+
+        if(isset($array_arg) && $array_arg['fromdate'] != '' && $array_arg['todate'] != '') {
+            // $this->db->where('date(a.created_at) >=', $array_arg['fromdate']);
+            // $this->db->where('date(a.created_at) <=', $array_arg['todate']);
+        }else{
+            $this->db->limit(10);
+        }
+
+        $this->db->order_by("a.alarm_id", "desc");
+
+        $query = $this->db->get();
+        $result = $query->result();
+
+        if (empty($result)) return false;
+
+        // Post-processing
+        foreach ($result as &$row) {
+            // Simplified boolean logic
+            $row->alarm_closure = ($row->total_trigger > 0 && $row->total_trigger == $row->closure_trigger);
+            
+            // Handling Usernames - Note: Still ideally should be one batch query outside loop
+            $row->user_name = !empty($row->alarm_users) ? $this->User->getUsernamesFromIds($row->alarm_users) : "";
+            $row->approve_user = !empty($row->approver_users) ? $this->User->getUsernamesFromIds($row->approver_users) : "";
+        }
+
+        return $result;
+    }
+    // end
+
 	public function alarmListFilterNew($module_id,$company_id,$resource_id = 0)
 	{
 		$query = $this->db->select("a.alarm_id,a.company_id,a.module_id,a.resource_id,a.parameter_id,a.alarm_name,a.alarm_users,a.approver_users,l.location_name,ant.tag_type,ant.parameter_name");
@@ -360,7 +434,7 @@ Class AlarmModel extends CI_Model
 		
 	}
 
-	public function triggerListMailDataFilter($module_id,$company_id,$alarm_id,$post = array())
+	public function triggerListMailDataFilter_old($module_id,$company_id,$alarm_id,$post = array())
 	{
 		$query = $this->db->select("atpn.id,atpn.user_id,atpn.alarm_id,atpn.module_id,atpn.title,atpn.description,atpn.created_at,atpn.tag_value,a.module_id,a.module_id,a.alarm_name,a.parameter_id,a.resource_id,l.location_name,ant.tag_type,ant.parameter_name,a.closure_module_id,a.closure_form_id");
 	
@@ -377,12 +451,6 @@ Class AlarmModel extends CI_Model
 		$this->db->where("a.alarm_id",$alarm_id);
 		$this->db->order_by("atpn.id", "desc");
 		$query = $this->db->get("`ank_trigger_push_notification` as atpn");
-		// echo $this->db->last_query(); exit;
-        // if($_SERVER['REMOTE_ADDR'] == '124.123.16.138'){
-        //     echo $this->db->last_query();
-        //     print_r($query->result());
-        //     exit;
-        // }
 		if ($query->num_rows() > 0)
         {
 			$result = $query->result();
@@ -403,6 +471,114 @@ Class AlarmModel extends CI_Model
 		}
 		
 	}
+
+    // @Nilesh@23022026##improvement alaram trigger list filter function 
+    public function triggerListMailDataFilter($module_id, $company_id, $alarm_id, $post = array())
+    {
+        $this->db->select("atpn.id, atpn.user_id, atpn.alarm_id, atpn.module_id, atpn.title, atpn.description, atpn.created_at, atpn.tag_value, a.alarm_name, a.parameter_id, a.resource_id, l.location_name, ant.tag_type, ant.parameter_name, a.closure_module_id, a.closure_form_id,(SELECT GROUP_CONCAT(CONCAT(firstname, ' ', lastname) SEPARATOR ', ') FROM users WHERE FIND_IN_SET(users.user_id, atpn.user_id) AND deleted_at = '0000-00-00 00:00:00') as user_name", FALSE);
+        $this->db->from("ank_trigger_push_notification as atpn");
+        $this->db->join('alarms as a', 'a.alarm_id = atpn.alarm_id', 'INNER');
+        $this->db->join('locations as l', 'l.location_id = a.resource_id', 'INNER');
+        $this->db->join('ank_tags as ant', 'ant.tag_id = a.parameter_id', 'INNER');
+        
+        $this->db->where("a.module_id", $module_id);
+        $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
+        $this->db->where("a.company_id", $company_id);
+        $this->db->where("a.alarm_id", $alarm_id);
+        // Optimization: Avoid DATE() function to keep index usage
+        if (!empty($post['fromdate']) && !empty($post['todate'])) {
+            $this->db->where("atpn.created_at >=", $post['fromdate'] . " 00:00:00");
+            $this->db->where("atpn.created_at <=", $post['todate'] . " 23:59:59");
+        }
+
+        $this->db->order_by("atpn.id", "desc");
+        $query = $this->db->get();
+
+        // echo $this->db->last_query();exit;
+        return ($query->num_rows() > 0) ? $query->result() : false;
+
+    }
+    // end
+
+    // @Nilesh@24022026#optimize query & report for alaram trigger list 
+    public function alaramTriggerListFilterData($arg)
+    {
+        $this->db->select("atpn.id, atpn.user_id, atpn.alarm_id, atpn.module_id, atpn.title, atpn.description, atpn.created_at, atpn.tag_value, a.alarm_name, a.parameter_id, a.resource_id, l.location_name, ant.tag_type, ant.parameter_name, a.closure_module_id, a.closure_form_id,ac.id AS closure_id,ac.remark as closure_remark, ac.date as closure_date,ac.closure_by, ac.image as closure_image,(SELECT GROUP_CONCAT(CONCAT(firstname, ' ', lastname) SEPARATOR ', ') FROM users WHERE FIND_IN_SET(users.user_id, atpn.user_id) AND deleted_at = '0000-00-00 00:00:00') as user_name", FALSE);
+        $this->db->from("ank_trigger_push_notification as atpn");
+        $this->db->join('alarms as a', 'a.alarm_id = atpn.alarm_id', 'INNER');
+        $this->db->join('locations as l', 'l.location_id = a.resource_id', 'INNER');
+        $this->db->join('ank_tags as ant', 'ant.tag_id = a.parameter_id', 'INNER');
+        $this->db->join('alarm_closure AS ac',"ac.alarm_trigger_id = atpn.id", "LEFT");
+        
+        $this->db->where("a.module_id", $arg['module_id']);
+        $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
+        $this->db->where("a.company_id", $arg['company_id']);
+        $this->db->where("a.alarm_id", $arg['alarm_id']);
+        // Optimization: Avoid DATE() function to keep index usage
+        if (!empty($arg['fromdate']) && !empty($arg['todate'])) {
+            $this->db->where("atpn.created_at >=", $arg['fromdate'] . " 00:00:00");
+            $this->db->where("atpn.created_at <=", $arg['todate'] . " 23:59:59");
+        }
+
+        // --- 3. SEARCH LOGIC (FIX) ---
+        if (!empty($arg['searchValue'])) {
+            $searchVal = $arg['searchValue'];
+            $this->db->group_start(); // Important to wrap search in brackets
+            $this->db->like('a.alarm_name', $searchVal);
+            $this->db->or_like('atpn.description', $searchVal);
+            $this->db->or_like('ant.parameter_name', $searchVal);
+            $this->db->group_end();
+        }
+
+        // --- 4. DYNAMIC ORDERING (FIX) ---
+        // If DataTables sends an order request, use it. Otherwise, default to DESC.
+        if (isset($arg['columnName']) && !empty($arg['columnName'])) {
+            // Prevent sorting on 'null' data columns (like actions)
+            $this->db->order_by($arg['columnName'], $arg['order_type']);
+        } else {
+            $this->db->order_by("atpn.id", "desc");
+        }
+
+        // Add this in your Model before $res = $this->db->get();
+        if(isset($arg['is_limit']) && $arg['is_limit'] == 1){
+            $this->db->limit($arg['rowperpage'], $arg['start']);
+        }
+        $res = $this->db->get();
+
+        // echo $this->db->last_query();exit;
+
+        if (!$res->num_rows() > 0){
+            return $arg['is_total'] ? 0 : array();
+        }
+        $result = $res->result();
+    
+        if($arg['is_total']){
+            return count($result);
+        }
+
+        // 2. BATCH FETCH AUDITS: Get all audit IDs in one go
+		$trigger_ids = array_column($result, 'id');
+		$audits = $this->db->select('alarm_notification_id, fvf_main_audit_id')
+						->where_in('alarm_notification_id', $trigger_ids)
+						->where('alarm_type', 'alarm_audit')
+						->get('form_via_form_main_audits')
+						->result_array();
+		
+		// Map audits by trigger_id for O(1) lookup speed
+		$audit_map = array_column($audits, 'fvf_main_audit_id', 'alarm_notification_id');
+        $final_data = [];
+        foreach($result as $row){
+            $row->alarmClosureImage = ($row->closure_image) ? site_url().'uploads/alarmClosure/'.$row->closure_image : '';
+            // Audit Data (from Map)
+			$row->fvf_main_audit_id = $audit_map[$row->id] ?? "";
+
+            $final_data[] = $row;
+        }
+
+        return $final_data;
+
+    }
+    // end 
 
     public function alarmUploadDetails($location_id,$row_id)
     {

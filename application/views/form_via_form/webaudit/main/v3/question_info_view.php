@@ -83,7 +83,18 @@ if ($web_view) {
         <?php
         $questionJSON  = $informationData->is_question_json; // to get checkbox flag and color of question specification
         $jsonData = json_decode($questionJSON); // get json parameters in php
-
+        
+        //@kiran@09122025 - Initialize if null or false
+        if (!$jsonData) {
+            $jsonData = (object)[
+                'info1' => (object)['flag' => '1', 'color' => 'red'],
+                'info2' => (object)['flag' => '1', 'color' => 'red'],
+                'info3' => (object)['flag' => '1', 'color' => 'red'],
+                'info4' => (object)['flag' => '1', 'color' => 'red'],
+                'info5' => (object)['flag' => '1', 'color' => 'red']
+            ];
+        }
+        
         if (!$questionJSON) {
             $jsonData->info1->flag = '1';
             $jsonData->info2->flag = '1';

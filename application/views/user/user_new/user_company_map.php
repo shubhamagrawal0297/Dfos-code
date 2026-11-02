@@ -23,30 +23,42 @@
 <!-- Form for Mapping Company -->
 <form action="<?= site_url('admin/company/CompanyController/mapCompanyStore'); ?>" 
       method="POST" id="mapCompanyForm">
-    
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" name="id" value="<?=$id;?>" id="user_id_id">
-
-    <div class="form-group">
-        <label for="company_id_model">Select Company</label>
-        <select class="form-control m-input" name="company_ids[]" id="company_id_model" 
-                style="width:100%" multiple>
-            
-            <?php if (!empty($companies)) : ?>
-                <?php 
-                    foreach ($companies as $value) : 
-                        if(in_array($value->company_id, $selected_companies)):
-                            continue;
-                        endif;
-                ?>
-                    <option value="<?= $value->company_id; ?>">
-                        <?= $value->company_id; ?> - <?= $value->company_name; ?>
-                    </option>
-                <?php endforeach; ?>
-            <?php endif; ?>
-        </select>
+    <div class="m-portlet__body">
+        <div class="row">
+            <div class="col-md-12">
+                <label for="company_id_model">Select Company</label>
+                <select class="form-control m-input" name="company_ids[]" id="company_id_model" 
+                        style="width:100%" multiple>
+                    <?php if (!empty($companies)) : ?>
+                        <?php 
+                            foreach ($companies as $value) : 
+                                if(in_array($value->company_id, $selected_companies)):
+                                    continue;
+                                endif;
+                        ?>
+                            <option value="<?= $value->company_id; ?>">
+                                <?= $value->company_id; ?> - <?= $value->company_name; ?>
+                            </option>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </select>
+            </div>
+        </div>
     </div>
-
-    <button type="submit" class="btn btn-primary">Submit</button>
+    <div class="m-portlet__foot m-portlet__foot--fit">
+        <div class="m-form__actions">
+            <div class="row">
+                <div class="col-12">
+                    <button type="Submit" class="btn btn-success">
+                        Submit
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </form>
 
 <script>

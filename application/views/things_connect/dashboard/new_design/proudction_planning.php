@@ -78,27 +78,50 @@ $this->load->view("layout/header");
         margin-bottom: 10px;
       }
     }
-    .m-checkbox > input ~ span{
-        margin-top: 10px;
-        margin-left: 2px;
+    a.planning-add-btn{
+        background-color: #fff !important;
+        border-color : #E4E9F2 !important;
+        color: #6C7D91 !important;
+        font-weight: 400;
+        text-align: center;
+        margin-bottom: 0;
+        border-radius: 8px;
+        padding: 4px 14px;
+        font-size: 12px;
+        width: 108px;
+    }
+    .active-color {
+        color: #519C66 !important;
+        background-color: #32936F29 !important;
+        cursor: pointer;
+    }
+    .m-badge.m-badge--wide{
+        width: 88px !important;
     }
 </style>
 <div class="m-content">
-    <div class="row mb-3">
-        <div class="col-md-12 btn-twin-header">
-            <div class="btn-div">
-                <a href="<?=site_url();?>admin/things/connect/production-planning" class="btn btn-twins <?=$active_twin == 'production_planning' ? 'btn-success': 'btn-default';?> ">Production Planning</a>
-            </div>
-        </div>
-    </div>
     <div class="m-portlet m-portlet--mobile">
-        <div class="datefilter row pt-4 mr-0 ml-0">
+        <div class="datefilter row mr-0 ml-0">
             <div class="col-md-12">
                 <?php $this->load->view("layout/flash_messages"); ?>
             </div>
-            <div class="col-md-10"></div>
-            <div class="col-md-2">
-                <div class="form-group">
+            <!-- <div class="col-md-12 pl-0 pr-0 d-flex justify-content-end">
+                <div class="form-group mb-0" style="width: 25%;">
+                   <select class="form-control m-input" id="status" name="status" >
+                        <option value="" selected >All</option>
+                        <option value="1">Active</option>
+                        <option value="2">Expired</option>
+                        <option value="3">Stopped</option>
+                        <option value="4">No Plan</option>
+                        <option value="5">Future Plan</option>
+                    </select>
+                </div>
+            </div> -->
+        </div>
+        <div class="m-portlet__body ">
+             <!-- @Nilesh@30042026 - planning status filter design updated..  -->
+            <div class="col-md-3 pl-0 hidden md-filter pt-2" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+                <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <select class="form-control m-input" id="status" name="status" >
                         <option value="" selected >All</option>
                         <option value="1">Active</option>
@@ -109,13 +132,11 @@ $this->load->view("layout/header");
                     </select>
                 </div>
             </div>
-        </div>
-        <div class="m-portlet__body pt-0">
+            <!-- @nilesh@end -->
             <div class="table-responsive">
                 <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                     <thead>
                         <tr>
-
                             <th>Action</th>
                             <th>Sr No.</th>
                             <th>Machine</th>
@@ -162,15 +183,31 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body">
 				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
 					<input type="hidden" id="status_input" name="status" value="" >
-					<div class="form-group">
-						<label for="remark">Add a remark:</label>
-						<input class="form-control m-input" type="text" name="remark" id="remark" required />		
-					</div>
-					<div class="form-group text-right">
-                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
-                	</div>
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="remark">Add a remark:</label>
+                                    <input class="form-control m-input" type="text" name="remark" id="remark" required />		
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success" name="Update" value="Update" >
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 				</form>				
             </div>
         </div>
@@ -179,8 +216,30 @@ $this->load->view("layout/header");
 <!-- end -->
 
 
-<?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/DatatableJsCss"); ?>
+<?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
+<?php $this->load->view("layout/DatatableJsCss");?>
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+        
+    }
+    button.dt-button{
+        margin-right : 0 !important;
+    }
+    div.header-div{
+        display:none;
+    }
+    .dataTables_wrapper {
+        margin-top: 10px !important;
+    }
+    .m-checkbox.m-checkbox--brand.m-checkbox--solid > input:checked ~ span {
+        background: #5670f1 !important;
+        width: 24px !important;
+        height: 24px !important;
+    }
+    
+</style>
 <script type="text/javascript">
 
     $('#datefilter').datepicker({
@@ -223,33 +282,36 @@ $this->load->view("layout/header");
         var fromdate = $('input[name=formdate').val();
         var status = $('#status').find("option:selected").val();
         $('#sample_1').DataTable().destroy();
+
         $('#sample_1').dataTable({
-            scrollY: '500px', /* Adjust as needed */
-            scrollX: true,
-            scrollCollapse: true,
             order: [],
-            dom: 'lBfrtip',
+            dom: 'fBrtlip',
             scrollX: true,
             buttons: [
-                'excel'
+                {
+                    extend: 'excelHtml5',
+                    text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                    titleAttr: 'Excel'
+                },
             ],
-            // pageLength: 50,
-            pageLength: -1,
-            paging: false,
-            "drawCallback": function(settings) {
-                /* $(".resource_status").bootstrapSwitch();
-                 $(".batch_status").bootstrapSwitch();
-                 $(".location_compatibility").bootstrapSwitch();*/
+            "language": {
+                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "searchPlaceholder": "Search",
+                "lengthMenu": '_MENU_ items per page',
+                "info": '_START_ - _END_ of _TOTAL_ items',
             },
-            "lengthMenu": [10, 50, 100, 200, 500],
-            "bSort": false,
+            pageLength: 50,
+            "drawCallback": function( settings ) {
+                //
+            },
+            "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
+            "bSort":false,
             'processing': true,
             'serverSide': true,
             "ordering": false,
             'serverMethod': 'post',
             'ajax': {
-                // 'url': site_url + 'admin/digital-twin-new/machines-filter',
-                'url': site_url + 'admin/things/connect/production-planning/filter',
+                'url':site_url+'admin/things/connect/production-planning/filter',
                 'data': function(data) {
                     data.fromdate = fromdate,
                     data.status = status
@@ -260,7 +322,7 @@ $this->load->view("layout/header");
                     data: '',
                     render: function(data, type, detail, meta) {
                         var html_action = '';
-                        html_action += `<a href="${plan_url}${detail.location_id}?type=p-role" class="btn btn-blueButton ml-2 mb-2" title="Add Plan" >Add Plan</a>`;
+                        html_action += `<a href="${plan_url}${detail.location_id}?type=p-role" class="btn btn-blueButton planning-add-btn" title="Add Plan" ><img src="<?=site_url();?>assets/image_used/matrix.svg?&gt;" alt="Add Plant" width="20px" > Add Plan</a>`;
                         return html_action;
                     },
                 },
@@ -281,7 +343,7 @@ $this->load->view("layout/header");
                     render: function(data, type, detail, meta) {
                         var html_action = '';
                         if(detail.model_name == 'No Plan'){
-                            html_action += `<span style="color:red;">${detail.model_name}</span>`;
+                            html_action += `<button type="button" id="" rel="" class="btn btn-status stopped-color">${detail.model_name}</button>`;
                         }else{
                             html_action += `<span>${detail.model_name}</span>`;
                         }
@@ -294,18 +356,50 @@ $this->load->view("layout/header");
                     data: '',
                     render: function(data, type, detail, meta) {
                         var html_action = '';
+                        var html_action = '<div class="d-flex align-items-center">';
                         if(detail.plan_status == 'Active'){
 
-                            html_action += `<span class="m-checkbox" title="Stop" style="color: #FFFFFF !important;background-color : green;padding : 10px;padding-left: 20px;"  ><input type="checkbox" class="status_btn" checked rel="${detail.id}" />Active<span></span></span>`;
+                            // html_action += `<span class="m-checkbox" title="Stop" style="color: #FFFFFF !important;background-color : green;padding : 10px;padding-left: 20px;"  ><input type="checkbox" class="status_btn" checked rel="${detail.id}" />Active<span></span></span>`;
+
+                            // Metronic Styled Checkbox
+                            // Metronic Styled Checkbox
+                            html_action += `
+                                <span class="m-badge m-badge--success m-badge--wide active-color"> ACTIVE</span>
+                                <label class="m-checkbox m-checkbox--single m-checkbox--solid m-checkbox--brand mb-0 ml-3" title="Stop">
+                                    <input type="checkbox" class="status_btn" checked rel="${detail.id}">
+                                    <span></span>
+                                </label>
+                                `;
                             
                         }else{
                             html_action += detail.plan_status;
-                            if(detail.is_delete == true){
+                            // if(detail.is_delete == true){
 
-                                var deletemsg = "'Are you sure want to delete?'";
-                                html_action += `<a href="${site_url}admin/things-connect/machine/plan/delete/${detail.id}?location_id=${detail.location_id}" title="Delete" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons"></i></a>`;
+                            //     var deletemsg = "'Are you sure want to delete?'";
+                            //     html_action += `<a href="${site_url}admin/things-connect/machine/plan/delete/${detail.id}?location_id=${detail.location_id}" title="Delete" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons"></i></a>`;
+                            // }
+
+                            // Logic for different status colors
+                            // var badgeClass = 'm-badge--metal'; // Default
+                            // if (detail.plan_status == 'Expired') badgeClass = 'm-badge--danger';
+                            // if (detail.plan_status == 'Stopped') badgeClass = 'm-badge--warning';
+                            // if (detail.plan_status == 'No Plan') badgeClass = 'm-badge--info';
+
+                            // html_action += `<span class="m-badge ${badgeClass} m-badge--wide">${detail.plan_status.toUpperCase()}</span>`;
+
+                            // // Improved Delete Button Design
+                            if (detail.is_delete == true) {
+                                var deletemsg = "'Are you sure you want to delete?'";
+                                html_action += `
+                                    <a href="${site_url}admin/things-connect/machine/plan/delete/${detail.id}?location_id=${detail.location_id}" 
+                                    class="btn btn-outline-danger m-btn m-btn--icon m-btn--icon-only  btn-sm ml-3" 
+                                    title="Delete" 
+                                    onclick="return confirm(${deletemsg})">
+                                        <i class="la la-trash"></i>
+                                    </a>`;
                             }
                         }
+                        html_action += '</div>';
                         return html_action;
                     },
                 },
@@ -315,7 +409,21 @@ $this->load->view("layout/header");
                     render: function(data, type, detail, meta) {
                         var html_action = "";
                         if(detail.plan_production != '-' && detail.plan_production > 0){
-                            html_action += `<span>${detail.plan_production}<i class="fa fa-info-circle plan_info" rel="${detail.location_id}" data-id="${detail.start_datetime}" data-id1="${detail.end_datetime}" data-id2="${detail.active_multiplier}" data-id3="${detail.plan_production}" title="Plan Quantity Info" style="cursor: pointer; font-size: 24px;margin-left:4px;"></i></span>`;
+                            // html_action += `<span>${detail.plan_production}<i class="fa fa-info-circle plan_info" rel="${detail.location_id}" data-id="${detail.start_datetime}" data-id1="${detail.end_datetime}" data-id2="${detail.active_multiplier}" data-id3="${detail.plan_production}" title="Plan Quantity Info" style="cursor: pointer; font-size: 24px;margin-left:4px;"></i></span>`;
+                            html_action += `
+                                <div class="d-flex align-items-center ">
+                                    <span class="m--font-boldest m--font-brand mr-2">${detail.plan_production}</span>
+                                    <button type="button" 
+                                            class="btn btn-outline-info m-btn m-btn--icon m-btn--icon-only m-btn--pill btn-sm plan_info" 
+                                            rel="${detail.location_id}" 
+                                            data-id="${detail.start_datetime}" 
+                                            data-id1="${detail.end_datetime}" 
+                                            data-id2="${detail.active_multiplier}" 
+                                            data-id3="${detail.plan_production}" 
+                                            title="View Plan Details">
+                                        <i class="la la-info"></i>
+                                    </button>
+                                </div>`;
                         }else{
                             html_action += '-';
                         }

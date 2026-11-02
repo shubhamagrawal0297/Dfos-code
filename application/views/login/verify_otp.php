@@ -13,40 +13,43 @@ $login_logo = $logo_data['login_logo'];
 		<?= APP_TITLE; ?> | Verify OTP
 	</title>
 	<?php $this->load->view('login/ui_head.php', ['login_logo' => $login_logo]) ?>
-	<style type="text/css">
-		.m-login.m-login--1 .m-login__wrapper {
-			/*padding: 5% 10rem 2rem 2rem;*/
-			padding: 10%;
-		}
-
-		.m-login.m-login--1 .m-login__aside {
-			width: 40%;
-		}
-
-		.m-login.m-login--1 .m-login__aside {
-			padding: 0;
-		}
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+	<style>
+		<?php $this->load->view('login/partials/login_shared_styles'); ?>
+		<?php $this->load->view('login/partials/login_form_styles'); ?>
 
 		.otp-input-container {
 			display: flex;
 			justify-content: center;
 			gap: 10px;
-			/* Adjust spacing between inputs */
-			/* flex-wrap: wrap; */
-			/* Allows inputs to wrap on smaller screens */
 		}
 
 		.otp-input-container .otp {
 			width: 13%;
-			/* Default width for the input fields */
 			height: 40px;
 			font-size: 20px;
+			text-align: center;
+			font-family: inherit;
+			color: var(--login-text);
+			background: var(--login-input-bg);
+			border: 1px solid var(--login-border);
+			border-radius: var(--login-radius);
+			box-sizing: border-box;
+			padding: 0;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease;
+		}
+
+		.otp-input-container .otp:focus {
+			outline: none;
+			border-color: var(--login-accent);
+			box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
 		}
 
 		@media (min-width: 768px) {
 			.otp-input-container .otp {
 				width: 50px;
-				/* Slightly increase width on larger screens */
 				height: 50px;
 			}
 		}
@@ -54,87 +57,128 @@ $login_logo = $logo_data['login_logo'];
 		@media (min-width: 1024px) {
 			.otp-input-container .otp {
 				width: 100%;
-				/* Adjust for larger screens */
 				height: 55px;
 			}
+		}
+
+		.otp-actions-row {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1rem;
+			margin-top: 1.25rem;
+			width: 100%;
+		}
+
+		.otp-actions-row .login-submit-btn,
+		.otp-actions-row .login-outline-btn {
+			margin: 0;
+			width: 50%;
+			text-transform: uppercase;
+		}
+
+		.error-msg {
+			min-height: 1.25rem;
+			margin-top: 0.5rem;
+			font-size: 0.875rem;
+			color: #dc2626;
+			text-align: center;
+		}
+
+		.login-flash-wrap .sf-flash-banner,
+		#responseDiv.sf-flash-banner {
+			margin: 0 0 1.25rem;
+		}
+
+		#responseDiv {
+			display: none;
+		}
+
+		.otp-input-container {
+			margin-top: 0.25rem;
+		}
+
+		.otp-back-row {
+			margin-top: 1.25rem;
+			text-align: center;
+		}
+
+		.otp-back-link {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.875rem;
+			color: var(--login-link);
+			text-decoration: none;
+			font-weight: 500;
+		}
+
+		.otp-back-link:hover {
+			color: #1d4ed8;
+			text-decoration: underline;
+		}
+
+		.otp-back-link svg {
+			width: 1rem;
+			height: 1rem;
+			flex-shrink: 0;
 		}
 	</style>
 </head>
 <!-- end::Head -->
 
-<body class="font-poppins md:overflow-hidden bg-[#002147] md:bg-white">
-	<div class="block md:grid md:grid-cols-2 gap-4">
-		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
-			<div class="flex justify-center">
-				<img src="<?= getPageLogo(); ?>" alt="" class="w-[60%]" />
-			</div>
-			<div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#002147] font-medium mt-[31px]">
-				<p class="w-[100%] text-center">
-					<?= LOGIN_PAGE_TEXT ?>
+<body class="login-page-body">
+	<div class="login-page-grid">
+		<?php $this->load->view('login/partials/brand_panel'); ?>
+
+		<div class="login-form-panel">
+			<div class="login-form-inner">
+				<h2 class="login-welcome-title">Enter the One-Time Password (OTP)</h2>
+				<p class="login-welcome-subtitle">
+					We have sent an OTP to your registered mobile number
+					<?php if (!empty($otp_masked_mobile)): ?>
+						<strong><?= htmlspecialchars($otp_masked_mobile); ?></strong>
+					<?php endif; ?>.
 				</p>
-			</div>
-			<div class="mt-[40px] flex justify-center">
-				<img
-					src="<?= site_url(); ?>assets/login/media/side_image.svg"
-					alt=""
-					class="w-[75%]" />
-			</div>
-		</div>
-		<div class="bg-[#002147] min-h-screen flex items-center justify-center">
-			<div class="w-full md:w-full max-w-[500px] mx-auto">
-				<div class="flex justify-center md:hidden pt-[20px]">
-					<img
-						src="<?= getPageLogo(); ?>"
-						alt=""
-						class="h-[70px]" />
-				</div>
-				<div class="text-white text-center pt-[0px] md:pt-[30px]">
-					<p class="font-ubuntu text-[30px] lg:text-[40px] 2xl:text-[50px] font-medium">
-						Enter the One-Time Password (OTP)
-					</p>
-					<p class="font-medium text-[14px] mt-[10px] md:mt-[20px] lg:text-[18px] 2xl:text-[24px]">
-						We have sent an OTP to your register email address.
-					</p>
+
+				<div class="login-flash-wrap">
 					<?php $this->load->view("layout/flash_messages"); ?>
+					<div id="responseDiv" style="display: none;"></div>
 				</div>
 
-				<div class="" id="responseDiv" style="margin-top: 15px; padding: 5px; text-align: center; font-size: 16px; display: none;"></div>
-
-				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="otp-form" novalidate>
+				<form class="m-login__form m-form" action="#" method="post" id="otp-form" novalidate>
 					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-					<input type="hidden" name="email" id="userEmail" value="<?= $otp_userEmail ?>" />
-					<!-- <input type="text" name="email" id="userEmail" value="<?= htmlspecialchars($otp_userEmail); ?>" /> -->
-					<input type="hidden" name="dataValue" id="dataValue" value="<?= !empty($otp_userData) ? htmlspecialchars($otp_userData) : ''; ?>" />
-					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[40px]">
-						<div class="relative md:w-4/5 mx-auto">
-							<div class="pt-[20px] md:pt-[40px]">
-								<div class="relative mx-auto">
-									<div class="otp-input-container">
-										<input class="text-center form-control otp m-input" type="text" id="digit-1" name="digit-1" data-next="digit-2" maxlength="1" autocomplete="off" />
-										<input class="text-center form-control otp m-input" type="text" id="digit-2" name="digit-2" data-next="digit-3" data-previous="digit-1" maxlength="1" autocomplete="off" />
-										<input class="text-center form-control otp m-input" type="text" id="digit-3" name="digit-3" data-next="digit-4" data-previous="digit-2" maxlength="1" autocomplete="off" />
-										<input class="text-center form-control otp m-input" type="text" id="digit-4" name="digit-4" data-next="digit-5" data-previous="digit-3" maxlength="1" autocomplete="off" />
-										<input class="text-center form-control otp m-input" type="text" id="digit-5" name="digit-5" data-next="digit-6" data-previous="digit-4" maxlength="1" autocomplete="off" />
-										<input class="text-center form-control otp m-input" type="text" id="digit-6" name="digit-6" data-previous="digit-5" maxlength="1" />
-									</div>
-								</div>
-							</div>
-						</div>
+					<input type="hidden" name="otp_session_token" id="otpSessionToken" value="<?= !empty($otp_session_token) ? htmlspecialchars($otp_session_token) : ''; ?>" />
+
+					<div class="otp-input-container">
+						<input class="text-center form-control otp m-input" type="text" id="digit-1" name="digit-1" data-next="digit-2" maxlength="1" autocomplete="off" />
+						<input class="text-center form-control otp m-input" type="text" id="digit-2" name="digit-2" data-next="digit-3" data-previous="digit-1" maxlength="1" autocomplete="off" />
+						<input class="text-center form-control otp m-input" type="text" id="digit-3" name="digit-3" data-next="digit-4" data-previous="digit-2" maxlength="1" autocomplete="off" />
+						<input class="text-center form-control otp m-input" type="text" id="digit-4" name="digit-4" data-next="digit-5" data-previous="digit-3" maxlength="1" autocomplete="off" />
+						<input class="text-center form-control otp m-input" type="text" id="digit-5" name="digit-5" data-next="digit-6" data-previous="digit-4" maxlength="1" autocomplete="off" />
+						<input class="text-center form-control otp m-input" type="text" id="digit-6" name="digit-6" data-previous="digit-5" maxlength="1" />
 					</div>
-					<div class="flex justify-between items-center text-center text-white w-full md:w-4/5 mx-auto px-8 lg:px-16 gap-x-4 mt-2 text-[14px] error-msg"></div>
-					<div
-						class="flex justify-between items-center text-white w-full mx-auto px-8 lg:px-16 gap-x-4">
-						<button type="submit" class="btn btn-light w-1/2 h-10 font-semibold text-[#0459BE] text-sm lg:text-base 2xl:text-lg uppercase mt-5">
-							Verify OTP
-						</button>
-						<button type="button" class="btn btn-light w-1/2 h-10 font-semibold text-[#0459BE] text-sm lg:text-base 2xl:text-lg uppercase mt-5" id="resendOtp">
-							Resend OTP
-						</button>
+
+					<div class="error-msg"></div>
+
+					<div class="otp-actions-row">
+						<button type="submit" class="login-submit-btn">VERIFY OTP</button>
+						<button type="button" class="login-outline-btn" id="resendOtp">RESEND OTP</button>
 					</div>
 				</form>
+
+				<div class="otp-back-row">
+					<a href="<?= site_url('user/cancelOtp'); ?>" class="otp-back-link">
+						<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+						Back to sign in
+					</a>
+				</div>
 			</div>
 		</div>
 	</div>
+
 	<script src="<?= site_url(); ?>assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
 	<script src="<?= site_url(); ?>assets/js/validator/jquery.validate.js" type="text/javascript"></script>
@@ -231,96 +275,161 @@ $login_logo = $logo_data['login_logo'];
 			return otp;
 		}
 
+		function parseAjaxMessage(xhr) {
+			if (xhr.responseJSON && xhr.responseJSON.message) {
+				return xhr.responseJSON.message;
+			}
+
+			try {
+				var parsed = JSON.parse(xhr.responseText || '{}');
+				return parsed.message || '';
+			} catch (e) {
+				return '';
+			}
+		}
+
+		function showVerifyError(message) {
+			var msg = message || 'An error occurred while verifying the OTP. Please try again.';
+			$('.error-msg').text('');
+			showOtpBanner('error', msg);
+		}
+
+		function showOtpBanner(type, message) {
+			var isSuccess = type === 'success';
+			var typeClass = isSuccess ? 'sf-flash-banner--success alert-success' : 'sf-flash-banner--error alert-danger';
+			var iconSvg = isSuccess
+				? '<path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+				: '<path d="M8 5.5V8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11" r="0.75" fill="currentColor"/><path d="M8 1.5L14.5 13.5H1.5L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>';
+
+			var $banner = $('#responseDiv');
+			$banner
+				.attr('class', 'sf-flash-banner ' + typeClass)
+				.attr('role', 'alert')
+				.html(
+					'<div class="sf-flash-banner__body">' +
+						'<span class="sf-flash-banner__icon" aria-hidden="true">' +
+							'<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' + iconSvg + '</svg>' +
+						'</span>' +
+						'<p class="sf-flash-banner__message"></p>' +
+					'</div>' +
+					'<button type="button" class="sf-flash-banner__close" aria-label="Dismiss">&times;</button>'
+				);
+			$banner.find('.sf-flash-banner__message').text(message);
+			$banner.css({ display: 'flex', opacity: '', transform: '' });
+		}
+
 		// Submit OTP on form submit
 		document.getElementById('otp-form').addEventListener('submit', function(e) {
-			e.preventDefault(); // Prevent default form submission
+			e.preventDefault();
 			const otp = getOtp();
-			console.log('OTP entered:', otp);
+			var otpSessionToken = $('#otpSessionToken').val();
 
-			// Now send the OTP value via an AJAX request or proceed with form submission
-			var userEmail = $('#userEmail').val();
-			var dataValue = document.getElementById('dataValue').value;
-			//var dataValue = JSON.parse(dataValue);
-			//var dataValue = 1;
-
-			if (!otp || !userEmail) {
+			if (!otp || !otpSessionToken) {
 				$(".error-msg").text('Please enter OTP');
-
 				setTimeout(function() {
-					$(".error-msg").text(''); // Clear the message after 3 seconds
+					$(".error-msg").text('');
 				}, 3000);
 				return;
 			}
-			//alert(otp);
+
 			$.ajax({
 				type: 'POST',
-				url: '<?= site_url(); ?>api/v4/verify_otp',
+				url: '<?= site_url(); ?>api/v1/auth/otp/verify',
+				dataType: 'json',
 				data: {
+					otp_session_token: otpSessionToken,
 					otp: otp,
-					userEmail: userEmail,
-					dataValue: dataValue,
+					device_type: 'web',
 					csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
 				},
 				success: function(response) {
+					var redirectUrl = (response.Root && response.Root.redirect_url) || response.redirect_url;
 
 					if (response.status == 'error') {
-						$("#responseDiv").show();
-						$("#responseDiv").html(response.message);
-						$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
+						showVerifyError(response.message);
 						$('.otp-input-container .otp').val('');
-					} else { //console.log('Response:', response.redirect_url);
-						//window.location.href = '<?= site_url(); ?>admin/dashboard'; // Redirect on success
-						window.location.href = response.redirect_url;
+					} else if (redirectUrl) {
+						window.location.href = redirectUrl;
+					} else {
+						window.location.href = '<?= site_url(); ?>admin/dashboard';
 					}
 				},
-				error: function(xhr, status, error) {
-					//console.log('AJAX Error:', status, error);
-					$("#responseDiv").show();
-					$("#responseDiv").html("An error occurred while verifying the OTP. Please try again.");
-					$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
+				error: function(xhr) {
+					showVerifyError(parseAjaxMessage(xhr) || 'An error occurred while verifying the OTP. Please try again.');
 					$('.otp-input-container .otp').val('');
 				}
 			});
 		});
 
+		//@kiran@25082026#mobileMfaOtp - Cooldown enforced server-side in api/v1/auth/otp/resend.
+		var RESEND_COOLDOWN_SECONDS = 60;
+		var $resendBtn = $('#resendOtp');
+		var resendLabel = $resendBtn.text();
+		var resendTimer = null;
+
+		function startResendCooldown(seconds) {
+			var remaining = parseInt(seconds, 10);
+			if (isNaN(remaining) || remaining <= 0) {
+				remaining = RESEND_COOLDOWN_SECONDS;
+			}
+
+			if (resendTimer) {
+				clearInterval(resendTimer);
+			}
+
+			$resendBtn.prop('disabled', true).css('opacity', 0.6);
+
+			function tick() {
+				if (remaining <= 0) {
+					clearInterval(resendTimer);
+					resendTimer = null;
+					$resendBtn.prop('disabled', false).css('opacity', '').text(resendLabel);
+					return;
+				}
+				$resendBtn.text(resendLabel + ' (' + remaining + 's)');
+				remaining--;
+			}
+
+			tick();
+			resendTimer = setInterval(tick, 1000);
+		}
+
+		// An OTP was just sent to get here, so the cooldown is already running.
+		startResendCooldown(RESEND_COOLDOWN_SECONDS);
+
 		// Resend OTP logic
 		document.getElementById('resendOtp').addEventListener('click', function() {
-			var userEmail = $('#userEmail').val(); // Get user email
-			//var encryptedEmail = $('#userEmail').val(); // Get encrypted email
-			// if (!userEmail) {
-			//     alert('Email is missing.');
-			//     return;
-			// }
+			if ($resendBtn.prop('disabled')) {
+				return;
+			}
+
+			var otpSessionToken = $('#otpSessionToken').val();
 
 			$.ajax({
 				type: 'POST',
-				url: '<?= site_url(); ?>api/v4/send_otp',
+				url: '<?= site_url(); ?>api/v1/auth/otp/resend',
+				dataType: 'json',
 				data: {
-					email_encrypted: userEmail,
+					otp_session_token: otpSessionToken,
+					device_type: 'web',
 					csrf_token: '<?= $this->security->get_csrf_hash(); ?>'
 				},
 				success: function(response) {
-					console.log('Response:', response);
-
 					if (response.status === 'error') {
-						//alert(response.message); // Show error message
-						$("#responseDiv").show();
-						$("#responseDiv").html(response.message);
-						$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
+						showOtpBanner('error', response.message);
+						var retryAfter = (response.Root && response.Root.retry_after) || response.retry_after;
+						if (retryAfter) {
+							startResendCooldown(retryAfter);
+						}
 					} else {
-						$(".otp-input-container .otp").val(""); //@mitesh@29102024
-						$("#responseDiv").show();
-						$("#responseDiv").html(response.message);
-						$("#responseDiv").removeClass('alert-danger').addClass('alert-success');
-						//alert(response.message); // Show success message
+						$(".otp-input-container .otp").val("");
+						showOtpBanner('success', response.message);
+						startResendCooldown(RESEND_COOLDOWN_SECONDS);
 					}
 				},
-				error: function(xhr, status, error) {
-					$("#responseDiv").show();
-					$("#responseDiv").html("An error occurred while verifying the OTP. Please try again.");
-					$("#responseDiv").removeClass('alert-success').addClass('alert-danger');
-					//console.log('AJAX Error:', status, error);
-					//alert('An error occurred while resending the OTP. Please try again.');
+				error: function(xhr) {
+					var response = xhr.responseJSON || {};
+					showOtpBanner('error', response.message || "An error occurred while resending the OTP. Please try again.");
 				}
 			});
 		});

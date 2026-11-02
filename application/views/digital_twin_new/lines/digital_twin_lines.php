@@ -8,21 +8,24 @@ $this->load->view("layout/header");
     .resourceOperatorBtn {
         font-size: 20px;
     }
+    #sample_1 td:nth-child(7),#sample_1 td:nth-child(8) { max-width: 100px !important; }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
-            <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
-                        <th>Line ID</th>
+                        <th>ID</th>
                         <th>Action</th>
-                        <th>Name</th>
+                        <th>Line Name</th>
+                        <th>Add Metrix</th>
                         <th>Area</th>
-                        <th>Plant ID</th>
                         <th>Plant</th>
+                        <th>Operator</th>
+                        <th>Resource</th>
                     </tr>
                 </thead>
             </table>
@@ -89,22 +92,98 @@ $this->load->view("layout/header");
 <!-- end -->
 
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    button.dt-button{
+        margin-right : 0 !important;
+    }
+</style>
+<!-- @Nilesh@22012026# mobile responsive css  -->
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    @media (max-width: 767px) {
+        /* Make the DataTable Search bar full width on mobile */
+        .dataTables_filter {
+            text-align: left !important;
+            width: 100%;
+        }
+        .dataTables_filter label {
+            width: 100%;
+            display: flex !important;
+            align-items: center;
+        }
+        .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 10px !important;
+        }
+        /* Ensure the table doesn't break the container */
+        .dataTables_wrapper {
+            overflow-x: auto;
+        }
 
+        #sample_1_wrapper{
+            margin-top: 0px;
+        }
+        button.dt-button.buttons-excel{
+            margin-left: 0;
+            margin-bottom: 0.5rem !important;
+        }
+        div.dt-buttons{
+            float: left !important;
+            text-align: left !important;
+        }
+        #sample_1_filter img, #sample_2_filter img{
+            margin-top:0px !important;
+        }
+    }
+</style>
+<!-- #end -->
 <script type="text/javascript">
 var user_role = '<?=$user_role;?>';
 $(document).ready(function(){
+    $('.hidden').css('visibility', 'visible');
     ajaxTableLoad();
 });
 function ajaxTableLoad(is_filter=null){
     $('#sample_1').DataTable().destroy();
     $('#sample_1').dataTable({
         order: [],
-        dom: 'lBfrtip',
+        dom: 'fBrtlip',
         scrollX: true,
         buttons: [
-            'excel'
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel',
+                exportOptions: {
+                    columns: [0, 2, 4, 5, 6, 7], // Export only specific columns (ID, Line Name, Area, Plant, Operator, Resource)
+                    //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                    format: {
+                        body: function(data, row, column, node) {
+                            if (column === 4 || column === 5) {
+                                // If the column is Operator or Resource, format it as an Excel formula to force text
+                                // This is useful if the data might be interpreted as a number or date
+                                return '="' + data + '"';  // Excel formula to force text
+                            }
+                            return data;
+                        }
+                    }
+                }
+            },
         ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
         pageLength: 50,
         "drawCallback": function( settings ) {
             //
@@ -118,41 +197,65 @@ function ajaxTableLoad(is_filter=null){
         'ajax': {
             'url':site_url+'admin/digital-twin-new/lines-filter',
             'data': function(data){
+                if (typeof window.getCsrfHash === 'function') {
+                    data.csrf_token = window.getCsrfHash();
+                }
             }
         },
         'columns': [
-            { data: 'line_id'},
+            { data: 'line_id', width: '10%' },
             {
                 data:'',
+                width: '20px',
+                class:'text-center',
                 render: function (data, type, detail, meta) {
                     
                     var html_action = '';
 
                     if(user_role != 5){
-                        var deletemsg = "'Are you sure want to delete?'";
-                        html_action +=  `<a href="${site_url}admin/digital-twin-new/line-delete/${detail.line_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
+                        html_action += `<a class="dropdown-item resourceOperatorBtn" rel="${detail.line_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Operator" style="width: 17px; height: 17px;"> Map Operator </a>`;
+
+                        html_action += `<a class="dropdown-item mapLine" rel="${detail.line_id}" dep_id="${detail.department_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Map" style="width: 17px; height: 17px;"> Map Line </a>`;
                     }
 
-                    // html_action += `<i class="fa fa-sitemap mapLine control_icons ml-2" rel="${detail.line_id}" dep_id="${detail.department_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
                     if(user_role != 5){
-                        html_action += `<i class="fa fa-sitemap mapLine control_icons ml-2" rel="${detail.line_id}" dep_id="${detail.department_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
-                        html_action += `<i class="fa fa-users resourceOperatorBtn control_icons ml-2" rel="${detail.line_id}" title="Operator" ></i>`;
+                        html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/line-delete/${detail.line_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
                     }
+                    return '\
+						<div class="dropdown">\
+							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                            </a>\
+						  	<div class="dropdown-menu dropdown-menu-right">\
+						    	'+html_action+'\
+						  	</div>\
+						</div>\
+                    ';
+                },
+            },
+            { data: 'line_name' },
+            {
+                data:'',
+                class:'text-center',
+                render: function (data, type, detail, meta) {
+                    var html_action = '';
                     if(detail.machine_status == 1){
-                        html_action += `<a href="${site_url}admin/line/model/plan/${detail.line_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
+                        // html_action += `<a href="${site_url}admin/line/model/plan/${detail.line_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
+
+                        html_action += `<a class="" href="${site_url}admin/line/model/plan/${detail.line_id}" title="Add Matrix" ><img src="<?= site_url(); ?>assets/image_used/Vector.svg?>" alt="Add Matrix" class="deleteIcon ml-0" style="width: 17px; height: 17px;"></a>`;
                     }
                     return html_action;
                 },
             },
-            { data: 'line_name' },
             { data: 'area_name' },
-            { data: 'plant_id' },
-            { data: 'plant_name' }
+            { data: 'plant_name' },
+            { data: 'operator_assigned'},
+            { data: 'resource'},
         ]
     });
 }
 
-$("#sample_1").on("click", ".mapLine", function(){
+$(document).on("click", ".mapLine", function(){
     var line_id = $(this).attr("rel");
     var area_id = $(this).attr("dep_id");
     $.ajax({
@@ -165,7 +268,7 @@ $("#sample_1").on("click", ".mapLine", function(){
         }
     });
 });
-$("#sample_1").on("click", ".resourceOperatorBtn", function() {
+$(document).on("click", ".resourceOperatorBtn", function() {
         var line_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -181,3 +284,5 @@ $("#sample_1").on("click", ".resourceOperatorBtn", function() {
     });
 
 </script>
+
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

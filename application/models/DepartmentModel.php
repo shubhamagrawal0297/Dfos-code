@@ -162,7 +162,7 @@ Class DepartmentModel extends CI_Model
 
     public function areasListDigitalTwinNew($arg){
 
-        $this->db->select("dt.*,dt.department_id as area_id,dt.department_name as area_name,pt.plant_name");
+        $this->db->select("dt.*,dt.department_id as area_id,dt.department_name as area_name,pt.plant_name,(SELECT GROUP_CONCAT(ls.location_id) FROM locations AS ls WHERE ls.department_id = dt.department_id AND deleted_at = '0000-00-00 00:00:00' AND location_status = 1) AS resource_id ");
         $this->db->from("departments dt");
         $this->db->join("plants pt","dt.plant_id = pt.plant_id");
         $this->db->where("pt.site_id IN (SELECT site_id FROM sites WHERE company_id = '".$arg['company_id']."')");
@@ -172,7 +172,7 @@ Class DepartmentModel extends CI_Model
             $this->db->where("pt.site_id",$arg['site_id']);
         }
         if($arg['searchValue']){
-            $this->db->having("(dt.department_name LIKE '%".$arg['searchValue']."%' OR dt.department_id LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(dt.department_name LIKE '%".$arg['searchValue']."%' OR dt.department_id LIKE '%".$arg['searchValue']."%' OR dt.area_modules LIKE '%".$arg['searchValue']."%' OR resource_id LIKE '%".$arg['searchValue']."%')");
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);

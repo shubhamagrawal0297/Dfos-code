@@ -89,7 +89,8 @@ $autoload['drivers'] = array();
 |
 |	$autoload['helper'] = array('url', 'file');
 */
-$autoload['helper'] = array('url', 'form' ,'file','jwt', 'authorization', 'date','custom','throttle_helper');
+// @bhavesh@24072025 - Add 'url_match' to the array
+$autoload['helper'] = array('url', 'form' ,'file','jwt', 'authorization', 'date','custom','throttle_helper','url_match');
 
 /*
 | -------------------------------------------------------------------

@@ -10,39 +10,43 @@
 <form action="<?=site_url();?>admin/audit/ChecksheetController/mapClosureFormStore" method="post" id="editAnsForm">
     
     <input type="hidden" name="alarm_id" id="alarm_id" value="<?=$alarm_data->alarm_id;?>">
-
-    <input type="hidden" name="csrf_token" id="csrf_token_id" value="<?=$this->security->get_csrf_hash();?>" />
-    
-    <div class="row">
-        <div class="col-md-12">
-            <?php if($alarm_data->closure_form_id):?>
-                <div style="text-align:right;">
-                    <a href="<?=site_url();?>admin/audit/ChecksheetController/deleteClosureForm?alarm_id=<?=$alarm_data->alarm_id;?>" class="btn btn-danger">Remove Form</a>
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
+    <div class="m-portlet__body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group m-form__group">
+                    <label class="form-label">Modules</label>
+                    <select class="form-control module_select" name="closure_module_id" style="width:100%;" multiple >
+                        <option value=""></option>
+                        <?php foreach($modules as $module) :?>
+                            <option value="<?=$module->module_id;?>" <?=$alarm_data->closure_module_id == $module->module_id ? 'selected' : '';?>><?=$module->module_name;?></option>
+                        <?php endforeach;?>
+                    </select>
                 </div>
-            <?php endif;?>
+                <div class="form-group m-form__group">
+                    <label class="form-label">Form</label>
+                    <select class="form-control form_select " name="closure_form_id" style="width:100%;">
+                        
+                    </select>
+                </div>
+            </div>
 
-            <div class="form-group m-form__group">
-                <label class="form-label">Modules</label>
-                <select class="form-control module_select" name="closure_module_id" style="width:100%;" multiple >
-                    <option value=""></option>
-                    <?php foreach($modules as $module) :?>
-                        <option value="<?=$module->module_id;?>" <?=$alarm_data->closure_module_id == $module->module_id ? 'selected' : '';?>><?=$module->module_name;?></option>
-                    <?php endforeach;?>
-                </select>
-            </div>
-            <div class="form-group m-form__group">
-                <label class="form-label">Form</label>
-                <select class="form-control form_select " name="closure_form_id" style="width:100%;">
-                    
-                </select>
-            </div>
         </div>
-
     </div>
-
-    <div class="row">
-        <div class="col-12">
-            <button type="Submit" class="btn btn-success">Update</button>
+    <div class="m-portlet__foot m-portlet__foot--fit">
+        <div class="m-form__actions">
+            <div class="row">
+                
+                <div class="col-12">
+                <?php if($alarm_data->closure_form_id):?>
+                    <a href="<?=site_url();?>admin/audit/ChecksheetController/deleteClosureForm?alarm_id=<?=$alarm_data->alarm_id;?>" class="btn btn-danger stopped-color" style="color:#E72B2B !important; border-color: #FDEAE9 !important;" >Remove Form</a>
+                <?php endif;?>
+                    <button type="Submit" class="btn btn-success remarkSubmissionbtn">
+                        Update
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
         </div>
     </div>
 </form>

@@ -223,22 +223,12 @@ class UserController extends REST_Controller
                     //@end
 
                     //@14112024encrypt email :
-                    $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-                    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-                    $emailToEncrypt = $res->email;
-                    $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-                    $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
+                    $encryptedEmailPayload = $this->User->encryptEmailsendOtp($res->email);
                     $res->email_encrypted = $encryptedEmailPayload;
 
                     // Convert $otp_userData to JSON format
                     $dataToEncrypt = json_encode($res);
-                    //print_r($api_response->Root->email_encrypted);die;
-                    // Encrypt the data
-                    $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-
-                    // Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-                    $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-
+                    $encryptedPayload = $this->User->encryptData($dataToEncrypt);
                     $res->dataValue = $encryptedPayload;
 
                     // Send OTP to user's email and redirect to OTP verification page
@@ -338,12 +328,13 @@ class UserController extends REST_Controller
     public function login_post()
     {
         header("Access-Control-Allow-Origin: *");
-        $email = trim($this->input->post('email'));
-        $password = trim($this->input->post('password'));
-        $is_admin = trim($this->input->post('is_admin'));
-        $device_type = trim($this->input->post('device_type'));
-        $device_token = trim($this->input->post('device_token'));
-        $ip_address = trim($this->input->post('ip_address'));
+        // Use NULL coalescing operator to provide empty string as default
+        $email = trim($this->input->post('email') ?? '');
+        $password = trim($this->input->post('password') ?? '');
+        $is_admin = trim($this->input->post('is_admin') ?? '');
+        $device_type = trim($this->input->post('device_type') ?? '');
+        $device_token = trim($this->input->post('device_token') ?? '');
+        $ip_address = trim($this->input->post('ip_address') ?? '');
         if ($ip_address == '') {
             $ip_address = getIpAddress();
         }
@@ -354,8 +345,8 @@ class UserController extends REST_Controller
         //$ip_address = $_SERVER['REMOTE_ADDR'];//die;
 
         if (isset($email) && $email != '' && $password != '') {
-            $password_en = $this->Sitefunction->encrypt($password);
-            $res = $this->User->login_app($email, $password_en, $is_admin);
+            //@kiran@22082026#passwordHashMigration - login_app() now verifies the plaintext password against the stored bcrypt hash itself
+            $res = $this->User->login_app($email, $password, $is_admin);
 
             if ($res) {
                 $res->company_base_url = "";
@@ -363,7 +354,7 @@ class UserController extends REST_Controller
                 //@kiran@25032025#ssoMultiEmail
                 //if (in_array($res->user_role, [2, 7]) && (($res->user_role == 7 && $res->enable_sso == 1) || $res->user_role == 2)) {
                 //@kiran@28042025-Improvement - Allow normal user SSO option : Admin
-                if (($res->user_role == 2) || ($res->user_role != 1 && $res->enable_sso == 1)) {
+                if (in_array((int) $res->user_role, [1, 2], true) || ($res->user_role != 1 && $res->enable_sso == 1)) {
                     $message = "Sign in securely using your Outlook account.";
                     $status = "invalid";
                     $techfiles = (object)$email;
@@ -446,11 +437,23 @@ class UserController extends REST_Controller
                 // Save Token
                 //@kiran@21-6-2023 User must not log out from the app if they log in to the web
                 $is_updatetoken = ($is_admin == 1 && $res->Authorization) ? false : true;
+                //@kiran@21082026#mfaChallenge - For MFA users the JWT is minted here but deliberately NOT
+                //written to users.Authorization yet. validateHeaderToken() matches against the stored
+                //value, so this token stays inert until the OTP verifies. It is still returned in the
+                //response body, so existing Android/iOS builds keep working unchanged.
+                $mfa_pending_token = null;
                 if ($is_updatetoken):
+                    $this->User->clearItAdminSessionsBeforeLogin($res);
                     $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
-                    $token = $this->User->saveGenerateJwtToken($tokenArg);
+                    if ($res->enable_mfa == 1) {
+                        $token = AUTHORIZATION::generateToken($tokenArg);
+                        $mfa_pending_token = $token;
+                    } else {
+                        $token = $this->User->saveGenerateJwtToken($tokenArg);
+                    }
                     $res->Authorization = $token;
                 endif;
+                //end@kiran
 
                 $this->save_device_token($res->user_id, $device_type, $device_token);
 
@@ -485,59 +488,38 @@ class UserController extends REST_Controller
                 //if ($res->enable_mfa == 1 && !$device_type) {
                 if ($res->enable_mfa == 1 && !$res->is_companyselect_screen) { #socialloginenable
 
-                    //@gunjan@29102024 - check 90 Days Password Update
-                    if ($res->enable_password == 1) {
-                        //@gunjan@26092024 - 90 days password Validation
-                        $encrypt_user_id = $this->User->checkPasswordChange($res); //die;
-                        if ($encrypt_user_id) { //echo "hello";die;
-                            $res->is_new_password = "1";
-                            $res->is_new_password_Msg = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
-                        }
-                    }
-                    //@end
+                    //@kiran@25082026#mobileMfaOtp - SMS MFA via mobile_otp_sessions (purpose=mfa).
+                    //dataValue / email_encrypted still carry the opaque otp_session_token so existing
+                    //app builds can echo it back to api/v1/auth/otp/verify and resend.
+                    $this->load->model('OtpServiceModel');
+                    $otpResult = $this->OtpServiceModel->sendMfaOtp($res->user_id, $mfa_pending_token, [
+                        'ip_address'  => $ip_address,
+                        'user_agent'  => $this->input->user_agent(),
+                        'device_type' => $device_type,
+                    ]);
 
-                    //@14112024encrypt email :
-                    $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-                    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-                    $emailToEncrypt = $res->email;
-                    $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-                    $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
-                    $res->email_encrypted = $encryptedEmailPayload;
+                    $status = $otpResult['body']['status'];
+                    $message = $otpResult['body']['message'];
+                    $newstatus = null;
 
-                    // Convert $otp_userData to JSON format
-                    $dataToEncrypt = json_encode($res);
-                    //print_r($api_response->Root->email_encrypted);die;
-                    // Encrypt the data
-                    $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-
-                    // Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-                    $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-
-                    $res->dataValue = $encryptedPayload;
-
-                    // Send OTP to user's email and redirect to OTP verification page
-                    $params = array("user_id" => $res->user_id, 'email' => $encryptedEmailPayload);
-                    //$params = array("user_id" => $res->user_id, 'email' => $res->email, 'password' => $password, 'is_admin' => $is_admin, 'device_type' => $device_type, 'device_token' => $device_token);
-                    $url  = site_url() . "api/v4/send_otp";
-                    //@mitesh@23122024 Convert object into string as it creating issue in call api curl function 
-                    $postData = clone $res;
-                    $postData->selected_module_detail = '';
-                    $postData = (array)$postData;
-
-                    //@mitesh@23122024 Convert object into string as it creating issue in call api curl function 
-                    $postData = $res;
-                    unset($postData->selected_module_detail);
-                    $postData = (array)$postData;
-
-                    $api_response = $this->Sitefunction->callAPI("POST", $url, $postData, $this->Authorization, 'response'); //print_r($res);die;
-
-                    $status = $api_response->status;
-                    $message = $api_response->message;
-                    if ($status == 'success') {
+                    if ($status === 'success' && !empty($otpResult['body']['Root']['otp_session_token'])) {
+                        $sessionToken = $otpResult['body']['Root']['otp_session_token'];
+                        $res->email_encrypted = $sessionToken;
+                        $res->dataValue       = $sessionToken;
+                        $res->masked_mobile   = $otpResult['body']['Root']['masked_mobile'] ?? null;
                         $newstatus = 'otp_success';
+                    } elseif ($status !== 'success') {
+                        // Do not expose whether MFA was triggered if SMS dispatch fails badly;
+                        // surface the actionable message (missing mobile, rate limit, etc.).
+                        $this->response(array('status' => 'error', 'message' => $message, 'Root' => null), 200);
+                        return;
                     }
+
                     $this->response(array('status' => $status, 'newstatus' => $newstatus, 'message' => $message, 'Root' => $res), 200);
-                    //$this->response(array('status'=>$status,'message'=>$message,'Root'=>$api_response->Root), 200);
+                } elseif ($mfa_pending_token) {
+                    //@kiran@21082026#mfaChallenge - MFA branch skipped (company-select flow): the deferred
+                    //token has to be activated here or the user would hold an inert one.
+                    $this->User->activatePendingToken($res->user_id, $mfa_pending_token);
                 }
                 //@end
 
@@ -555,6 +537,11 @@ class UserController extends REST_Controller
                 $status = "success";
                 $message = "Login Successfully.";
                 $techfiles = $res;
+
+                //@kiran@25082026#forcedPasswordReset - Native: flag only after successful login (non-MFA / no company-select)
+                if ($this->User->isNativeAppClient($device_type)) {
+                    $techfiles = $this->User->applyNativePasswordResetFlags($techfiles);
+                }
             } else {
                 $res = $this->Sitefunction->getIdWiseData("users", "email", $email);
 
@@ -842,11 +829,6 @@ class UserController extends REST_Controller
                     $arg_lg = array("company_id" => $user_data->company_id, "module_id" => null, "email_id" => $user_data->email, "type" => "forgot_password", "success_flag" => 1);
                     $this->EmailModel->storeEmailLog($arg_lg);
 
-                    // @gunjan@10092024 - #vaptreport - update is_reset_password to 0 when forgot link is sent - Reset Password link can be used multiple times
-                    $updateResetPasswordStatus = array("is_reset_password" => 0);
-                    $this->Sitefunction->updateData("users", "user_id", $user_data->user_id, $updateResetPasswordStatus);
-                    //@end
-
                     $status = "success";
                     //$message = "Please check your email to reset your passwordss.";
                     $message = "If your email address is registered with us, you will receive the password request link."; // @gunjan@30102024 - #vaptreport - Username Enumeration on Forgot Password
@@ -951,9 +933,11 @@ class UserController extends REST_Controller
 
                 //@kiran@15042025 - User must not log out from the app if they log in to the web
                 $headers = $this->input->request_headers();
-                $platform_type = $headers['platform_type'];//1 as web
+                //$platform_type = $headers['platform_type'];//1 as web
+                $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
                 $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
                 if ($is_updatetoken):
+                    $this->User->clearItAdminSessionsBeforeLogin($res);
                     $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
                     $token = $this->User->saveGenerateJwtToken($tokenArg);
                     $res->Authorization = $token;
@@ -978,6 +962,10 @@ class UserController extends REST_Controller
 
                 //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
                 $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
+
+                //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
+                $res = $this->User->applySocialLoginApiFlags($res, 'google');
+                //end
 
                 $status = "success";
                 $message = "Login Successfully.";
@@ -1038,7 +1026,8 @@ class UserController extends REST_Controller
 
         if (isset($user_id) && $user_id != '') {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if ((array_key_exists('Authorization', $headers) && !empty($headers['Authorization']))  || (array_key_exists('authorization', $headers) && !empty($headers['authorization']))) {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
 
@@ -1092,6 +1081,10 @@ class UserController extends REST_Controller
         $lastname = trim($this->input->post("lastname"));
         $user_avatar = trim($this->input->post("user_avatar"));
         $selected_module_id = trim($this->input->post("selected_module_id"));
+        //@kiran@24072026#mobileOtpLogin - Optional mobile + country code on edit profile
+        $mobile_number = trim((string) $this->input->post('mobile_number'));
+        $country_code = trim((string) $this->input->post('country_code'));
+        $mobile_number = $mobile_number !== '' ? preg_replace('/\D/', '', $mobile_number) : '';
 
         if (isset($user_id) && $user_id != '') {
             $headers = $this->input->request_headers();
@@ -1108,13 +1101,55 @@ class UserController extends REST_Controller
                     }
 
                     if ($firstname != '') {
-                        $update_data['firstname'] = $firstname;
+                        $update_data['firstname'] = $firstname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
                     }
                     if ($lastname != '') {
-                        $update_data['lastname'] = $lastname;
+                        $update_data['lastname'] = $lastname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
                     }
 
                     $update_data['selected_module_id'] = $selected_module_id;
+
+                    //@kiran@24072026#mobileOtpLogin - Update mobile/country only when both are sent; uniqueness then
+                    if ($mobile_number !== '' && $country_code !== '') {
+                        $mobileValidation = validate_mobile_number($country_code, $mobile_number, [
+                            'require_country_code' => true,
+                        ]);
+                        if ($mobileValidation !== true) {
+                            $this->response([
+                                'status'  => 'error',
+                                'message' => $mobileValidation,
+                                'Root'    => (object) $user_id,
+                            ], 200);
+                        }
+
+                        //@kiran@28072026#mobileOtpLogin - IT admin (role 7): mobile uniqueness scoped to company_id
+                        $currentUser = $this->db->select('user_role, company_id')
+                            ->from('users')
+                            ->where('user_id', $user_id)
+                            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+                            ->limit(1)
+                            ->get()
+                            ->row();
+
+                        if ($this->User->isMobileNumberAlreadyInUse(
+                            $mobile_number,
+                            $user_id,
+                            $currentUser ? $currentUser->user_role : null,
+                            $currentUser ? $currentUser->company_id : null
+                        )) {
+                            $this->response([
+                                'status'  => 'error',
+                                'message' => 'This mobile number is already in use.',
+                                'Root'    => (object) $user_id,
+                            ], 200);
+                        }
+
+                        $update_data['mobile_number'] = $mobile_number;
+                        $update_data['country_code']  = $country_code;
+                    }else{
+                        $update_data['mobile_number'] = '';
+                        $update_data['country_code']  = '';
+                    }
 
                     $up_res = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_data);
 
@@ -1157,7 +1192,7 @@ class UserController extends REST_Controller
         $user_id = trim($this->input->post("user_id"));
         $oldpassword = trim($this->input->post('oldpassword'));
         $password = trim($this->input->post('password'));
-        $password = $this->Sitefunction->encrypt($password);
+        //@kiran@22082026#passwordHashMigration - keep $password plaintext for the reuse-history check; hash only what gets stored
 
         if (isset($user_id) && $user_id != '' && $oldpassword != '' && $password != '') {
             $headers = $this->input->request_headers();
@@ -1165,16 +1200,50 @@ class UserController extends REST_Controller
             if (!empty($headers['Authorization'])) {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id, '1');
 
-                if ($decodedToken != false) {
-                    $oldpassword = $this->Sitefunction->encrypt($oldpassword);
+                //@kiran@10022026 - ##Super Admin can't change password
+                if(isset($decodedToken->user_role) && $decodedToken->user_role == 1){
+                    $status = "error";
+                    $message = "Super Admin can't change password.";
+                    $techfiles = (object)$user_id;
+                    $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+                }
+                //end@kiran
 
+                if ($decodedToken != false) {
+                    //@kiran@22082026#passwordHashMigration - oldpasswordcheck() now takes plaintext and verifies against the stored hash itself
                     $oldpasswordcheck = $this->CommonConnectionModel->oldpasswordcheck($user_id, $oldpassword);
 
                     if (isset($oldpasswordcheck) && $oldpasswordcheck != '') {
+                        //@bhavesh - 26022026 - password history check
+                        //@kiran@22082026#passwordHashMigration - 'password' is plaintext (verified against history hashes), 'oldPassword' is already a hash (current users.password)
+                        $passwordData = [
+                            'user_id' => $user_id,
+                            'password' => $password,
+                            'oldPassword' => $oldpasswordcheck->password
+                        ];
+                        $isPasswordUsed = $this->Sitefunction->verifyPasswordHistory($passwordData);
+                        if($isPasswordUsed == false){
+                            $status = "error";
+                            $message = 'You cannot use your previous 5 passwords. Please try a different one.';
+                            $techfiles = (object)$user_id;
+                            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+                        }
+                        //@bhavesh - 26022026 - password history check end
+                        $passwordHash = $this->Sitefunction->hashPassword($password);
                         //$update_data = array("updated_at"=>CURRENT_DATETIME,"password"=>$password,'is_new_password'=>0); //add is_new_password for mandatory password change #vipin@24Apr2024
-                        $update_data = array("updated_at" => CURRENT_DATETIME, "password" => $password, 'is_new_password' => 0, 'failed_attempts' => 0); //add is_new_password for mandatory password change #vipin@24Apr2024
+                        $update_data = array(
+                            "updated_at"          => CURRENT_DATETIME,
+                            "password"            => $passwordHash,
+                            'is_new_password'     => 0,
+                            'is_reset_password'   => 0,
+                            'failed_attempts'     => 0,
+                            'reset_token'         => NULL,
+                            'reset_token_expiry'  => NULL,
+                        );
                         $update_data['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
-                        $up_res = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_data);
+                        $update_data['Authorization'] = NULL; // force re-login on this and any other device
+                        //@kiran@22082026 - change password to all the email ids of this user
+                        $up_res = $this->CommonConnectionModel->updateData("users", "email", $decodedToken->email, $update_data);
 
                         if ($up_res) {
 
@@ -1227,6 +1296,8 @@ class UserController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
+        //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1263,7 +1334,8 @@ class UserController extends REST_Controller
         //@kiran@01022024
         $logoutclear = array(
             "device_android" => "",
-            "device_iphone" => ""
+            "device_iphone" => "",
+            "Authorization" => ""
         );
         $up_res = $this->Sitefunction->updateData("users", "user_id", $user_id, $logoutclear);
 
@@ -1289,6 +1361,8 @@ class UserController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
+        //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1377,9 +1451,11 @@ class UserController extends REST_Controller
 
         //@kiran@15042025 - User must not log out from the app if they log in to the web
         $headers = $this->input->request_headers();
-        $platform_type = $headers['platform_type'];//1 as web
+        //$platform_type = $headers['platform_type'];//1 as web
+        $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
         $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
         if ($is_updatetoken):
+            $this->User->clearItAdminSessionsBeforeLogin($res);
             $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
             $token = $this->User->saveGenerateJwtToken($tokenArg);
             $res->Authorization = $token;
@@ -1402,6 +1478,10 @@ class UserController extends REST_Controller
 
         //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
         $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
+
+        //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
+        $res = $this->User->applySocialLoginApiFlags($res, 'apple');
+        //end
 
         $status = "success";
         $message = "Login Successfully.";
@@ -1442,6 +1522,8 @@ class UserController extends REST_Controller
 
         // Delete code here
 
+        /*
+        //@kiran@24092025 - Remove hard delete functionality on delete account
         $this->Sitefunction->deleteData("form_via_form_sub_opt_quest_audits", "user_id", $user_id);
         $this->Sitefunction->deleteData("form_via_form_main_opt_quest_audits", "user_id", $user_id);
         $this->Sitefunction->deleteData("form_via_form_sub_audit_answers", "user_id", $user_id);
@@ -1452,15 +1534,35 @@ class UserController extends REST_Controller
         $this->Sitefunction->deleteData("user_areas", "user_id", $user_id);
         $this->Sitefunction->deleteData("users_latitude_longitude", "user_id", $user_id);
         $this->Sitefunction->deleteData("user_attendance", "user_id", $user_id);
-        $this->Sitefunction->deleteData("users", "user_id", $user_id);
+        $this->Sitefunction->deleteData("users", "user_id", $user_id);*/
+
 
         //$this->db->query("UPDATE form_via_form_main_forms SET assigned_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(assigned_users, '(,(\s)?)?$user_id', ''))");
         //$this->db->query("UPDATE form_via_form_sub_forms SET assigned_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(assigned_users, '(,(\s)?)?$user_id', ''))");
         //$this->db->query("UPDATE form_via_form_schedules SET fvf_schedule_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(fvf_schedule_users, '(,(\s)?)?$user_id', ''))");
 
+        /*
+        //@kiran@24092025 - Remove hard delete functionality on delete account
         $this->db->query("UPDATE form_via_form_main_forms SET `assigned_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`assigned_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `assigned_users`)");
         $this->db->query("UPDATE form_via_form_sub_forms SET `assigned_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`assigned_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `assigned_users`)");
-        $this->db->query("UPDATE form_via_form_schedules SET `fvf_schedule_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`fvf_schedule_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `fvf_schedule_users`)");
+        $this->db->query("UPDATE form_via_form_schedules SET `fvf_schedule_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`fvf_schedule_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `fvf_schedule_users`)");*/
+
+        //@kiran@24092025 - Remove hard delete functionality on delete account
+        $updateDelete = array("deleted_at"=>CURRENT_DATETIME);
+        $this->Sitefunction->updateData("users", "user_id", $user_id,$updateDelete);
+        //end@kiran
+
+        //@kiran@19112025 - #ActivityLog-start
+        $logData = [
+            "action" => "delete",
+            "table_name" => "users",
+            "table_id" => $user_id,
+            "log_type" => 'user_delete',
+            "additional_data" => "users_id = $user_id",
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        #ActivityLog-end
 
         $status = "success";
         $message = "Account deleted permanently.";
@@ -1503,9 +1605,11 @@ class UserController extends REST_Controller
 
                 //@kiran@15042025 - User must not log out from the app if they log in to the web
                 $headers = $this->input->request_headers();
-                $platform_type = $headers['platform_type']; // 1 as web
+                //$platform_type = $headers['platform_type']; // 1 as web
+                $platform_type = getHeaderDataByName("platform_type"); //@kiran@29012026#headernamechangephpfpm
                 $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
                 if ($is_updatetoken):
+                    $this->User->clearItAdminSessionsBeforeLogin($res);
                     $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
                     $token = $this->User->saveGenerateJwtToken($tokenArg);
                     $res->Authorization = $token;
@@ -1536,6 +1640,10 @@ class UserController extends REST_Controller
 
                 //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
                 $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
+
+                //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
+                $res = $this->User->applySocialLoginApiFlags($res, 'outlook');
+                //end
 
                 $status = "success";
                 $message = "Login Successfully.";
@@ -1576,6 +1684,8 @@ class UserController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
+           //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1629,6 +1739,8 @@ class UserController extends REST_Controller
         }
 
         $headers = $this->input->request_headers();
+        //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         // print_r($headers);
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
@@ -1661,7 +1773,7 @@ class UserController extends REST_Controller
     }
 
     //@kiran@17032025 - Feature - Forgot password add contact admin & send reset link option - API
-    public function forgotpasswordNew_post() {
+    public function forgotpasswordNew_post_10022026() {
         try {
             $email = trim($this->input->post("email"));
             $type = $this->input->post("type");
@@ -1768,9 +1880,6 @@ class UserController extends REST_Controller
                 ];
                 $this->EmailModel->storeEmailLog($email_log);
 
-                // Update is_reset_password to 0 when the forgot password link is sent
-                $this->Sitefunction->updateData("users", "user_id", $user_data->user_id, ["is_reset_password" => 0]);
-
                 return $this->response([
                     'status' => 'success',
                     'message' => 'If your email address is registered with us, you will receive the password reset link.'
@@ -1784,5 +1893,252 @@ class UserController extends REST_Controller
         }
     }
     //end
+
+    //@kiran@10022026#impSecurityResetpassword
+    public function forgotpasswordNew_post()
+    {
+        try {
+            $email = trim($this->input->post('email', TRUE));
+
+            if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return $this->response([
+                    'status' => 'success',
+                    'message' => 'If your email address is registered with us, you will receive further instructions.'
+                ], 200);
+            }
+
+            $user = $this->db->select('user_id, firstname, lastname, email, company_id')
+                ->from('users')
+                ->where('email', $email)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->limit(1)
+                ->get()
+                ->row();
+
+            /* =====================================================
+            RESET LINK FLOW (SECURE)
+            ===================================================== */
+            if ($user) {
+
+                // Generate secure token
+                $token = bin2hex(random_bytes(32));
+
+                // Store token + expiry (is_reset_password is admin-forced reset only; not set for forgot-password)
+                $this->db->where('user_id', $user->user_id)->update('users', [
+                    'reset_token'        => $token,
+                    'reset_token_expiry' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
+                ]);
+
+                // Secure reset link
+                $password_link = site_url('user/resetpassword?token=' . $token);
+
+                $email_message = $this->load->view(
+                    'emailtemplate/forgot_password_template',
+                    [
+                        'firstname'     => $user->firstname,
+                        'lastname'      => $user->lastname,
+                        'password_link' => $password_link
+                    ],
+                    true
+                );
+
+                $this->EmailModel->sendMailNew((object)[
+                    'email'   => $user->email,
+                    'subject' => 'DFOS : Forgot your password',
+                    'message' => $email_message
+                ]);
+
+                // Email log
+                $this->EmailModel->storeEmailLog([
+                    'company_id'   => $user->company_id,
+                    'module_id'    => null,
+                    'email_id'     => $user->email,
+                    'type'         => 'forgot_password',
+                    'success_flag' => 1
+                ]);
+            }
+
+            /* =====================================================
+            GENERIC RESPONSE (ANTI ENUMERATION)
+            ===================================================== */
+            return $this->response([
+                'status' => 'success',
+                'message' => 'If your email address is registered with us, you will receive the password reset link.'
+            ], 200);
+
+        } catch (Throwable $e) {
+            log_message('error', 'Forgot Password API Error: ' . $e->getMessage());
+
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Something went wrong. Please try again later.'
+            ], 200);
+        }
+    }
+    //end@kiran
+
+    // ========== CHECK FOR OPTIONS REQUEST ========== @bhavesh@01122025 - Predco API
+    public function predcoApi_options()
+    {
+        $this->output->set_header("Access-Control-Allow-Origin: https://app.predco.ai");
+        $this->output->set_header("Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE");
+        $this->output->set_header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
+        //$this->output->set_header("Access-Control-Allow-Credentials: true");
+        //$this->output->set_header("Access-Control-Max-Age: 86400");
+
+        header("Access-Control-Allow-Origin: https://app.predco.ai");
+        header("Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE");
+        header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
+        
+        $this->response([], 200);
+    }
+
+    public function predcoApi_get()
+    {
+        // CORS headers for actual GET request
+        $this->output->set_header("Access-Control-Allow-Origin: https://app.predco.ai");
+        $this->output->set_header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
+
+        $headers = $this->input->request_headers();
+        //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        // print_r($headers);
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        $res = $this->Sitefunction->getIdWiseData("users", "Authorization", $headers['Authorization']);
+        if (!$res) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        if ($res->user_status == 1) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        $status = "success";
+        $message = "Success.";
+        $techfiles = (object)array("user_id" => $res->user_id, "url" => site_url());
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+
+    public function dfosChatAiApi_post()
+    {
+        // CORS headers for actual POST request
+        $this->output->set_header("Access-Control-Allow-Origin: *");
+        $this->output->set_header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        // print_r($headers);
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        $res = $this->Sitefunction->getIdWiseData("users", "Authorization", $headers['Authorization']);
+        if (!$res) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        if ($res->user_status == 1) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 401);
+        }
+
+        $res->user_avatar = $res->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $res->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
+        $res->url = site_url();
+
+        $companies = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
+        $res->company_base_url = $companies ? $companies->company_base_url : "";
+        $res->company_name = $companies->company_name ?? "";
+
+
+        // Process the DFOS Chat AI API request here
+        $status = "success";
+        $message = "Success.";
+        $techfiles = $res;
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+
+    public function checkDfosChatAiAccess_post(){
+        $user_id = $this->input->post('userId');
+        $user_role = $this->input->post('user_role');
+        $can_access_dfos_chat_ai = true;
+        if($user_role != 2)
+        {
+            $can_access_dfos_chat_ai = false;
+            $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$user_id)->row();
+            if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
+            {
+                $specialAccessData = json_decode($specialAccessData->special_access);
+                if(isset($specialAccessData->can_access_dfos_chat_ai) && $specialAccessData->can_access_dfos_chat_ai == 1)
+                {
+                    $can_access_dfos_chat_ai = true;
+                }
+            }
+        }
+
+        echo json_encode(['hasAccess' => $can_access_dfos_chat_ai]);
+    }
     
+    // from iframe url we pass token in encryption format and send email to link server
+    public function externalUrlLoginVerify_post(){
+        $token = trim($this->input->post('token', TRUE));
+
+        if (empty($token)) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Invalid token.'
+            ], 200);
+        }
+
+        $decryptedUserId = $token;
+        if (!$decryptedUserId) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'Invalid token.'
+            ], 200);
+        }
+
+        $user = $this->db->select('user_id, firstname, lastname, email')
+            ->from('users')
+            ->where('Authorization', $decryptedUserId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+
+        if (!$user) {
+            return $this->response([
+                'status' => 'error',
+                'message' => 'User not found.'
+            ], 200);
+        }
+
+        $status = "success";
+        $message = "User verification successful.";
+        $techfiles = (object) [
+            'user_id' => $user->user_id,
+            'firstname' => $user->firstname,
+            'lastname' => $user->lastname,
+            'email' => $user->email
+        ];
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
 }

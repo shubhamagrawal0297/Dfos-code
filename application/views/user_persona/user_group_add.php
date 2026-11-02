@@ -20,7 +20,7 @@
 <div id="validationMessageContainer" class="col-md-12"></div>
 
 <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user-persona/group/insert" id="userGroupInsert" novalidate>
-<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
     <input type="hidden" id="user_group_id" name="user_group_id" value="<?= $user_data->id ?? ''; ?>">
     <input type="hidden" name="user_qrcode" value="<?= $user_data->user_qrcode ?? ''; ?>">
     <!-- #vipin@12Apr2023 -->
@@ -42,12 +42,14 @@
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div class="col-12" style="text-align:left;">
-                <button type="Submit" class="btn btn-success" style="font-size: 13px;">
-                    Submit
-                </button>
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+    </div>
+    <div class="m-portlet__foot m-portlet__foot--fit">
+        <div class="m-form__actions">
+            <div class="row">
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-success">Submit</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                </div>
             </div>
         </div>
     </div>

@@ -41,8 +41,15 @@
 	table.dataTable thead th, table.dataTable thead td {
 	    padding: 10px 18px;
 	    border-bottom: 1px solid #111;
-	    background: #000;
+	    background: #1e3e9e;
 	    color: #fff;
+	}
+	.image-cell
+	{
+		display: flex;
+		align-items: center;
+		max-width: 300px !important;
+		overflow: scroll !important;
 	}
 
 </style>
@@ -213,13 +220,15 @@
 					
 					$array_answer = array("fvf_main_audit_id"=>$value->fvf_main_audit_id,"question_id"=>$value_q->fvf_main_field_id);
 					$multiAnswers = $this->FormViaFormReportModel->detailedReportFormAuditAnswersNew($array_answer);
-					// print_r($multiAnswers);
+					// echo "<pre>"; print_r($multiAnswers);
 
 				?>
 					<td>
 						<?php 
 
 						foreach ($multiAnswers as $keyAns => $answer_data) :
+
+							// print_r($answer_data);
 
 							if($value_q->is_rpn_question && $answer_data->answer){
 								$rpn_array[] = $answer_data->answer;
@@ -243,21 +252,46 @@
 							if(($answer_data->fvf_main_field_type == "no_answer_type" && $answer_data->answer_image) || $answer_data->fvf_main_field_type == "MultipleImage"):
 
 								if($answer_data->fvf_main_field_type == "MultipleImage" && $answer_data->answer){
-									$hideq_imgurl = $this->ImageUpload->getAnswerImageUrl($answer_data->answer,$value->created_at);
+									// echo "<pre>"; print_r($answer_data->answer); echo "</pre>";
+									// $hideq_imgurl = $this->ImageUpload->getAnswerImageUrl($answer_data->answer,$value->created_at);
+									// @Nilesh@12052026## if answer is multiple image type then answer column will store image name instead of image path, so we need to get image path using image name and created date
+									$images = $answer_data->answer && is_string($answer_data->answer) ? explode(',', $answer_data->answer) : [];
+									$attach_urls = array();
+									if(count($images) > 0){
+										$attach_urls[] = "<div class='image-cell'>";
+										foreach ($images as $value_v) {
+											$a_url = $this->ImageUpload->getAnswerImageUrl($value_v, $value->created_at);
+											if (!empty($a_url)) {
+												$attach_urls[] = '<img onclick="showDetails(\'' . $a_url . '\')" src="' . $a_url . '" alt="'.$value_v.'" style="width:70px; height:70px; margin-right:5px;">';
+											}
+										}
+										$attach_urls[] = "</div>";
+									}
+									if(!empty($attach_urls)){
+										echo implode(', ', $attach_urls);
+									}
+									// end@Nilesh
 								}else{
 									$hideq_imgurl = $this->ImageUpload->getAnswerImageUrl($answer_data->answer_image,$value->created_at);
+									if($hideq_imgurl){ ?>
+										<img onclick="showDetails('<?=$hideq_imgurl;?>')" src="<?=$hideq_imgurl;?>" width="100" class="mb-3" alt="<?=$answer_data->answer;?>" >
+										<strong style="word-break: break-word;">
+											<a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a>
+										</strong>
+									<?php }
 								}
 
+								// @Nilesh@12052026##if multiple image type not working image view like this 
 								if($hideq_imgurl && ($answer_data->fvf_main_field_type == "MultipleImage" && $answer_data->answer ||  $answer_data->answer_image)): ?>
-								<img src="<?=$hideq_imgurl;?>" width="100" class="mb-3" alt="<?=$answer_data->answer;?>" >
+								<!-- <img src="<?=$hideq_imgurl;?>" width="100" class="mb-3" alt="<?=$answer_data->answer;?>" >
 								<strong style="word-break: break-word;">
 									<a href="<?=$hideq_imgurl;?>" target="_blank"><?=$hideq_imgurl;?></a>
-								</strong>
+								</strong> -->
 								<?php endif;?>
 
 								<?php else: ?>
 									
-									<?php if(count($answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
+									<?php if(count((array)$answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
 									?>
 
 									<?php 
@@ -266,7 +300,27 @@
 									?>
 										<span class="editAnswer" rel='<?=$json_ans;?>'><?=$answer_data ? $answer_data->answer : "";?></span>
 									<?php else:?>
-										<?=$answer_data ? $answer_data->answer : "";?>
+										<!-- @Nilesh@12052026##attachment must be downloaded -->
+										<?php if($answer_data->fvf_main_field_type == 'Attachment' && $answer_data->answer) : ?>
+											<?php 
+												$answer_attachmentar = array();
+												if ($answer_data->answer) :
+													$images_ans_attch = $answer_data->answer && is_string($answer_data->answer) ? explode(',', $answer_data->answer) : [];
+													foreach ($images_ans_attch as $valueans_attch) {
+														$attach_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/answertype_attachment/" . $valueans_attch;
+														if(file_exists($attach_url)){
+															$answer_attachmentar[] = '<a href="' . site_url() . $attach_url . '" target="_blank">' . $valueans_attch . '</a>';
+														}
+													}
+												endif;	
+												if(!empty($answer_attachmentar)){
+													echo implode(', ', $answer_attachmentar);
+												}
+											?>
+										<?php else: ?>
+											<?=$answer_data ? $answer_data->answer : "";?> 
+										<?php endif;?>
+										<!-- @Nilesh@end -->
 									<?php endif;?>
 									
 									<?=$answer_data && $answer_data->answer_remark ? "&nbsp;(<strong>Remark:</strong>&nbsp;&nbsp;".$answer_data->answer_remark.")" : "";?>
@@ -558,7 +612,7 @@
 
 								<?php else: ?>
 									
-									<?php if(count($answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
+									<?php if(count((array)$answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
 									?>
 
 									<?php 
@@ -568,7 +622,27 @@
 										<!-- <span class="editAnswer" rel='<?=$json_ans;?>'><?=$answer_data ? $answer_data->answer : "";?></span> -->
 										<?=$answer_data ? $answer_data->answer : "";?>
 									<?php else:?>
-										<?=$answer_data ? $answer_data->answer : "";?>
+										<!-- @Nilesh@12052026##attachment must be downloaded -->
+										 <?php if($answer_data->fvf_main_field_type == 'Attachment' && $answer_data->answer) : ?>
+											<?php 
+												$answer_attachmentar = array();
+												if ($answer_data->answer) :
+													$images_ans_attch = $answer_data->answer && is_string($answer_data->answer) ? explode(',', $answer_data->answer) : [];
+													foreach ($images_ans_attch as $valueans_attch) {
+														$attach_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/answertype_attachment/" . $valueans_attch;
+														if(file_exists($attach_url)){
+															$answer_attachmentar[] = '<a href="' . site_url() . $attach_url . '" target="_blank">' . $valueans_attch . '</a>';
+														}
+													}
+												endif;	
+												if(!empty($answer_attachmentar)){
+													echo implode(', ', $answer_attachmentar);
+												}
+											?>
+										<?php else: ?>
+											<?=$answer_data ? $answer_data->answer : "";?> 
+										<?php endif;?>
+										<!-- end@Nilesh -->
 									<?php endif;?>
 									
 									<?=$answer_data && $answer_data->answer_remark ? "&nbsp;(<strong>Remark:</strong>&nbsp;&nbsp;".$answer_data->answer_remark.")" : "";?>
@@ -674,7 +748,7 @@
 
 								<?php else: ?>
 									
-									<?php if(count($answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
+									<?php if(count((array)$answer_data) == $keyAns): echo '<hr style="border-color:black">'; endif;
 									?>
 
 									<?php 
@@ -684,7 +758,27 @@
 										<!-- <span class="editAnswer" rel='<?=$json_ans;?>'><?=$answer_data ? $answer_data->answer : "";?></span> -->
 										<?=$answer_data ? $answer_data->answer : "";?>
 									<?php else:?>
-										<?=$answer_data ? $answer_data->answer : "";?>
+										<!-- @Nilesh@12052026##attachment must be downloaded -->
+										<?php if($answer_data->fvf_main_field_type == 'Attachment' && $answer_data->answer) : ?>
+											<?php 
+												$answer_attachmentar = array();
+												if ($answer_data->answer) :
+													$images_ans_attch = $answer_data->answer && is_string($answer_data->answer) ? explode(',', $answer_data->answer) : [];
+													foreach ($images_ans_attch as $valueans_attch) {
+														$attach_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/answertype_attachment/" . $valueans_attch;
+														if(file_exists($attach_url)){
+															$answer_attachmentar[] = '<a href="' . site_url() . $attach_url . '" target="_blank">' . $valueans_attch . '</a>';
+														}
+													}
+												endif;	
+												if(!empty($answer_attachmentar)){
+													echo implode(', ', $answer_attachmentar);
+												}
+											?>
+										<?php else: ?>
+											<?=$answer_data ? $answer_data->answer : "";?> 
+										<?php endif;?>
+										<!-- end@Nilesh -->
 									<?php endif;?>
 									
 									<?=$answer_data && $answer_data->answer_remark ? "&nbsp;(<strong>Remark:</strong>&nbsp;&nbsp;".$answer_data->answer_remark.")" : "";?>

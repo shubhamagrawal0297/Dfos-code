@@ -15,6 +15,7 @@ Class PartitionModel extends CI_Model
         $this->db->where("module_id", $arg['module_id']);
         $this->db->where("shift_date",$arg['fromdate']);
         $this->db->where("machine_id",$arg['resource_id']);
+        $this->db->where("available_minutes > 0");
         if(!empty($arg['shift']) && $arg['shift'] != ''){
             $this->db->where("shift",$arg['shift']);
         }

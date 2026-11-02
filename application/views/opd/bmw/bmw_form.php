@@ -49,7 +49,7 @@ p {
 								<?php if(isset($bmw_list[0]->challan_no) && isset($checksheet_year) && isset($checksheet_date))
 								{  $challan_no = $bmw_list[0]->challan_no; ?>
 								<!-- <a href="<?=site_url('admin/opd/bmw/form/print')?>" class="btn btn-primary" >Print Form</a> -->
-								<a target="_blank" href="<?=site_url();?>admin/opd/bmw/form/print?challan_no=<?=$challan_no;?>&year=<?=$checksheet_year;?>&month=<?=$checksheet_date;?>&date=<?=$checksheet_date;?>">
+								<a target="_blank" rel="noopener" href="<?=site_url();?>admin/opd/bmw/form/print?challan_no=<?=$challan_no;?>&year=<?=$checksheet_year;?>&month=<?=$checksheet_date;?>&date=<?=$checksheet_date;?>">
 									<button class="btn btn-primary pull-right">Print Form</button>
 								</a>
 								<?php } ?>
@@ -67,7 +67,7 @@ p {
 				<?php $this->load->view("layout/flash_messages"); ?>
 					<!--begin::Form-->
 				<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/opd/BMWController/bmwInsert" enctype="multipart/form-data" id="userInsert" novalidate>
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+					<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 	               	<?php if(isset($patient_id)) { ?>	
 						<input type="hidden" name="patient_id" id="patient_id" value="<?=$patient_id;?>">
 					<?php } ?>	

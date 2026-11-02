@@ -33,14 +33,19 @@ class SitefunctionIot extends CI_Model
             return false;
         }
     }
-	public function get_data_by_id($table_name = '', $column_name = '', $column_value = '', $data = '*', $condition_array = array(), $order_by = '', $sort_by = 'ASC', $limit = '', $result = 'array')
+	public function get_data_by_id($table_name = '', $column_name = '', $column_value = '', $data = '*', $condition_array = array(), $order_by = '', $sort_by = 'ASC', $limit = '', $result = 'array', $use_like = false)
     {
 
     	if ($this->db->table_exists($table_name)){
 
 	        $this->db->select($data);
 	        $this->db->from($table_name);
-	        $this->db->where($column_name, $column_value);
+            if ($use_like) {
+                $this->db->like($column_name, $column_value, 'after');
+            } else {
+                $this->db->where($column_name, $column_value);
+            }
+	        //$this->db->where($column_name, $column_value);
 
 	        if (!empty($condition_array)) {
 	            $this->db->where($condition_array);
@@ -152,7 +157,6 @@ class SitefunctionIot extends CI_Model
             $where_in .= " AND la.compatibility_status = '1' ";
         }
         $res = $this->db->query("SELECT la.location_id,la.location_name,la.resource_photo,la.resource_qrcode,la.asset_current_location,la.compatibility_status,la.default_image_status,la.plc_table_name,la.batch_id,la.batch_status,la.planning_status,m.module_id, m.machine_order,m.machine_map_id,m.form_id,m.form_status FROM machine_maps m left join locations as la on m.location_id = la.location_id where m.module_id = ".$module_id." and la.location_status = '1' ".$where_in." and la.dashboard_status = '1' and m.deleted_at = '0000-00-00 00:00:00' and la.deleted_at = '0000-00-00 00:00:00' order by m.machine_order asc ");
-        // echo $this->db->last_query();
         if ($res->num_rows() > 0)
         {
             return $res->result();
@@ -645,7 +649,7 @@ class SitefunctionIot extends CI_Model
                 $end_time_shift = !empty($shiftEnd->end_time) ? $shiftEnd->end_time : '00:00:00';
 
                 $total_hours = $this->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-                $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+                $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
                 $totlahour = round(abs($to_time - $from_time) / 3600);
                 $shift_starttime = strtotime($startdate.' '.$startTimett);
                 $shift_endtime_n = strtotime($enddate.' '.$end_time_shift);
@@ -756,7 +760,7 @@ class SitefunctionIot extends CI_Model
             $end_time_shift = !empty($shiftEnd->end_time) ? $shiftEnd->end_time : '00:00:00';
 
             $total_hours = $this->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-            $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+            $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
             $totlahour = round(abs($to_time - $from_time) / 3600);
             // echo $totlahour;
             $shift_starttime = strtotime($startdate.' '.$startTimett);
@@ -916,9 +920,13 @@ class SitefunctionIot extends CI_Model
     // end
 
     // @Nilesh@05062024 npa calculation query 
-    public function npaCount($company_id,$fromdate,$todate,$today_date){
+    public function npaCount($company_id,$fromdate,$todate,$today_date,$status = false){
         $result = $this->db->query("SELECT mt.shift_name,mt.starttime,mt.endtime,(CASE 
-		WHEN mt.npa_start_Time != '00:00:00' THEN CONCAT((CASE WHEN mt.npa_start_Time >= '00:00:00' THEN DATE(mt.endtime) ELSE DATE(mt.starttime) END), ' ', mt.npa_start_Time) ELSE '0000-00-00 00:00:00'END) AS npa_start_time,(CASE WHEN mt.npa_end_time != '00:00:00' THEN CONCAT(DATE(mt.endtime),' ',mt.npa_end_time) ELSE '0000-00-00 00:00:00' END) AS npa_end_time,mt.available_minutes,mt.npa_time FROM (SELECT q.shift_name,q.npa_time,(CASE WHEN q.starttime >= q.endtime THEN CONCAT(q.starttime + INTERVAL -1 DAY) ELSE q.starttime END) AS starttime,q.endtime,q.npa_start_Time,q.npa_end_time,ROUND(((TIMESTAMPDIFF(SECOND, (CASE WHEN q.starttime >= q.endtime THEN CONCAT(q.starttime + INTERVAL -1 DAY) ELSE q.starttime END), q.endtime)) / 60) - q.npa_time) AS available_minutes FROM(SELECT sf.shift_name,sh.npa_time,CASE WHEN sh.hour_start_time >= '00:00:01' AND sh.hour_end_time < (SELECT start_time FROM tbl_shift WHERE company_id = ".$company_id." ORDER BY shift_id ASC LIMIT 1) THEN CONCAT('".$today_date."' + INTERVAL 1 DAY, ' ', sh.hour_start_time) ELSE CONCAT('".$today_date."', ' ', sh.hour_start_time) END AS starttime,CASE WHEN sh.hour_end_time >= '00:00:01' AND sh.hour_end_time < (SELECT start_time FROM tbl_shift WHERE company_id = ".$company_id." ORDER BY shift_id ASC LIMIT 1) THEN CONCAT('".$today_date."' + INTERVAL 1 DAY, ' ', sh.hour_end_time) ELSE CONCAT('".$today_date."', ' ', sh.hour_end_time) END AS endtime,sh.npa_start_Time,sh.npa_end_time FROM tbl_shift_hours AS sh JOIN tbl_shift AS sf ON sf.shift_id = sh.shift_id WHERE sf.company_id = ".$company_id." AND sh.npa_start_Time != '00:00:00' AND sh.deleted_at = '0000-00-00 00:00:00' AND sf.deleted_at = '0000-00-00 00:00:00') AS q) AS mt WHERE mt.starttime BETWEEN '".$fromdate."' AND '".$todate."' OR mt.endtime BETWEEN '".$fromdate."' AND '".$todate."' ORDER BY mt.starttime ASC")->result() ?? array();
+		WHEN mt.npa_start_Time != '00:00:00' THEN CONCAT((CASE WHEN mt.npa_start_Time >= '00:00:00' THEN DATE(mt.endtime) ELSE DATE(mt.starttime) END), ' ', mt.npa_start_Time) ELSE '0000-00-00 00:00:00'END) AS npa_start_time,(CASE WHEN mt.npa_end_time != '00:00:00' THEN CONCAT(DATE(mt.endtime),' ',mt.npa_end_time) ELSE '0000-00-00 00:00:00' END) AS npa_end_time,mt.available_minutes,mt.npa_time FROM (SELECT q.shift_name,q.npa_time,(CASE WHEN q.starttime >= q.endtime THEN CONCAT(q.starttime + INTERVAL -1 DAY) ELSE q.starttime END) AS starttime,q.endtime,q.npa_start_Time,q.npa_end_time,ROUND(((TIMESTAMPDIFF(SECOND, (CASE WHEN q.starttime >= q.endtime THEN CONCAT(q.starttime + INTERVAL -1 DAY) ELSE q.starttime END), q.endtime)) / 60) - q.npa_time) AS available_minutes FROM(SELECT sf.shift_name,sh.npa_time,CASE WHEN sh.hour_start_time >= '00:00:01' AND sh.hour_end_time < (SELECT start_time FROM tbl_shift WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY shift_id ASC LIMIT 1) THEN CONCAT('".$today_date."' + INTERVAL 1 DAY, ' ', sh.hour_start_time) ELSE CONCAT('".$today_date."', ' ', sh.hour_start_time) END AS starttime,CASE WHEN sh.hour_end_time >= '00:00:01' AND sh.hour_end_time < (SELECT start_time FROM tbl_shift WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY shift_id ASC LIMIT 1) THEN CONCAT('".$today_date."' + INTERVAL 1 DAY, ' ', sh.hour_end_time) ELSE CONCAT('".$today_date."', ' ', sh.hour_end_time) END AS endtime,sh.npa_start_Time,sh.npa_end_time FROM tbl_shift_hours AS sh JOIN tbl_shift AS sf ON sf.shift_id = sh.shift_id WHERE sf.company_id = ".$company_id." AND sh.npa_start_Time != '00:00:00' AND sh.deleted_at = '0000-00-00 00:00:00' AND sf.deleted_at = '0000-00-00 00:00:00') AS q) AS mt WHERE mt.starttime BETWEEN '".$fromdate."' AND '".$todate."' OR mt.endtime BETWEEN '".$fromdate."' AND '".$todate."' OR '".$fromdate."' BETWEEN mt.starttime AND mt.endtime OR '".$todate."' BETWEEN mt.starttime AND mt.endtime ORDER BY mt.starttime ASC")->result() ?? array();
+
+        if($status == true){
+            // echo $this->db->last_query();exit;
+        }
 
         $npa_count = 0;
         $fromTime = strtotime($fromdate);
@@ -1086,6 +1094,126 @@ class SitefunctionIot extends CI_Model
         $result = $this->db->get()->row_array();
         return $result['report_name'] ?? "";
 
+    }
+
+    // @Nilesh@06102025#- get data model list module wise 
+    public function get_data_model_list($module_id,$company_id){
+        $this->db->select('*');
+        $this->db->from('data_model');
+        $this->db->where("FIND_IN_SET('".$module_id."', module_id) !=", 0, FALSE); 
+        $this->db->where("company_id",$company_id);
+        $this->db->where("deleted_at","0000-00-00 00:00:00");
+        $result = $this->db->get();
+        return $result->num_rows() > 0 ? $result->result() : array();
+    }
+
+    // @Nilesh@05032026##- get module  or company base system report with user access 
+    public function get_system_report($arg){
+
+        return true; //@kiran@13032026 - Functionality removed related to report access
+
+        $this->db->select("
+            mt.id, 
+            mt.report_name, 
+            mt.report_type, 
+            mt.report_url, 
+            mt.module_type, 
+            rp.user_ids, 
+            rp.module_id, 
+            rp.company_id,
+            COALESCE(rp.report_name, mt.report_name) AS display_report_name
+        ", FALSE); // FALSE prevents escaping of the COALESCE function
+
+        $this->db->from('tbl_iot_report_list AS mt');
+
+        // Joining the tables
+        $this->db->join('tbl_iot_report_label AS rp', 'rp.report_id = mt.id');
+
+        // Adding the WHERE conditions
+        $this->db->where('mt.module_type', $arg['module_type']);
+        $this->db->where('mt.report_version', 0);
+        $this->db->where('mt.report_status', '1');
+        $this->db->where('rp.company_id', $arg['company_id']);
+        $this->db->where('rp.module_id', $arg['module_id']);
+        $this->db->where('mt.report_type',$arg['report_type']);
+        $this->db->where("mt.deleted_at","0000-00-00 00:00:00");
+        $this->db->where("mt.deleted_at","0000-00-00 00:00:00");
+
+        $query = $this->db->get();
+        $row = $query->row(); // Returns NULL if no record exists
+
+        if (!$row) {
+            return false;
+        }
+
+        // Role 2 (Admin/SuperUser) gets full access immediately
+        if (isset($arg['user_role']) && $arg['user_role'] == 2) {
+            return $row;
+        }
+
+        // Access Control Logic
+        if (!empty($row->user_ids)) {
+            $allowed_users = explode(",", $row->user_ids);
+            
+            // Check if current user_id exists in the allowed list
+            if (in_array($arg['user_id'], $allowed_users)) {
+                return $row;
+            }
+        } else {
+            // If user_ids is empty/null, decide your default:
+            // Return $row if "No users defined" means "Everyone has access"
+            return $row; 
+        }
+
+        return false;
+    }
+
+    // @Nilesh@16032026##-get machine list module base or order sequence base
+    public function get_machine_order_base($module_id,$company_id){
+        $query = $this->db->query("SELECT la.location_id,la.company_id,m.module_id,la.location_name,la.compatibility_status,la.batch_status,la.order_sequence FROM machine_maps m LEFT JOIN locations AS la ON m.location_id = la.location_id WHERE m.module_id = ".$module_id." AND la.company_id = ".$company_id." AND la.location_status = '1' AND(la.compatibility_status = '1' || la.batch_compatible = '1') AND la.dashboard_status = '1' AND m.deleted_at = '0000-00-00 00:00:00' AND la.deleted_at = '0000-00-00 00:00:00' ORDER BY (CASE WHEN (la.order_sequence = 0 OR la.order_sequence IS NULL) THEN la.location_id ELSE la.order_sequence END) ASC");
+
+        return $query->num_rows() > 0 ? $query->result() : array();
+
+    }
+
+    function encrypt($string)
+    {
+        $result = '';
+
+        $key = "TechFilesKiran#12@4230";
+
+        for ($i = 0; $i < strlen($string); $i++) {
+
+            $char = substr($string, $i, 1);
+
+            $keychar = substr($key, ($i % strlen($key)) - 1, 1);
+
+            $char = chr(ord($char) + ord($keychar));
+
+            $result .= $char;
+        }
+
+
+
+        return base64_encode($result);
+    }
+
+    function decrypt($string)
+    {
+        $result = '';
+        $key = "TechFilesKiran#12@4230";
+        $string = base64_decode($string);
+        for ($i = 0; $i < strlen($string); $i++) {
+
+            $char = substr($string, $i, 1);
+
+            $keychar = substr($key, ($i % strlen($key)) - 1, 1);
+
+            $char = chr(ord($char) - ord($keychar));
+
+            $result .= $char;
+        }
+        return $result;
     }
 } 
 ?>

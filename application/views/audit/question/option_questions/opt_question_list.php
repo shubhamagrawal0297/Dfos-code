@@ -44,7 +44,7 @@ $this->load->view("layout/header");
                 <?php $this->load->view("layout/flash_messages"); ?>
 
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="questionForm" action="<?=site_url();?>admin/checksheet/option/question/store" enctype="multipart/form-data" novalidate>
-                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <?php if(isset($opt_question_id)) { ?>
                         <input type="hidden" name="opt_question_id" value="<?=$opt_question_id;?>">
                     <?php } ?>

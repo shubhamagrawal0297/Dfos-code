@@ -1,0 +1,4 @@
+parameter_name,"tag_type(analog,counter,TBD,boolean)","data_type(int,float,varchar,text,date,long_text,tinyint)",data_length,virtual_production_status(0 AS Disabled 1 AS Active),plc_address,ip_address,"tag_classification(Sensor,Manual,Calculated)","parameter_datatype IF(tag_type = counter) Then (Production = 1,Virtual Production = 23,Other=24)"
+Production ,counter,int,5,0,124445,,Sensor,23
+Machine Status,boolean,tinyint,1,1,254688,,Sensor,
+KWH,analog,varchar,255,0,2456784,,Manual,

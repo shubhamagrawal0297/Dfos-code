@@ -16,10 +16,10 @@ $this->load->view("layout/header");
         position: relative;
         top: 35px !important;
         left: 13rem !important; */
-        width: 25%;
+        /* width: 25%;
         top: 36px;
         position: relative;
-        left: 45%;
+        left: 45%; */
     }
 
     .btn-skip-schedule:disabled {
@@ -32,34 +32,51 @@ $this->load->view("layout/header");
     .datepicker {
         z-index: 1060 !important;
     }
+    div.dt-buttons {
+        right: 0 !important;
+    }
+    .btn-success.disabled, .btn-success:disabled {
+        background-color: #5570F1 !important;
+        border-color: #5570F1 !important;
+    }
+    button.btn-success{
+        background-color: #5570F1 !important;
+        border-color: #5570F1 !important;
+    }
 </style>
 <div class="m-content">
-    <!-- //@mitesh@17042025#MultipleSkipSchedule -->
-    <?php $this->load->view("layout/flash_messages"); ?>
-    <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-secondary mb-2 ml-0">BACK</a>
-    <div class="m-portlet m-portlet--mobile">
-        <div class="m-portlet__head">
-            <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title">
-                    <h3 class="m-portlet__head-text">
-                        Form via form Schedules
-                    </h3>
-                </div>
-            </div>
-            <div style="margin-top: -3rem !important;">
-                <!-- @maulik@28012025 ## frequency_filter -->
-                    <label style="position: relative;top:70px !important; left:4rem;">Schedule Frequency : &nbsp;&nbsp;</label>
-                    <select class="form-control frequency" id="frequency" name="frequency">
-                        <option value="">All</option>
+    <div class="row">
+        <div class="col-md-12">
+            <a href="<?= site_url(); ?>admin/formviaform/gui/flow"  class="btn btn-white hidden ">BACK</a>
+            <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn btn-white hidden" style="float: right;visibility: visible;"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
+            <!-- //@mitesh@29102025#ScheduleReorder -->
+            <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn btn-white hidden" style="float: right;visibility: visible;margin-right: 9px"><img src="<?=site_url();?>assets/image_used/chart.svg" width="16px"">Re-Order</b></a>
+        </div>
+    </div>
+    <div class="m-portlet m-portlet--mobile mt-20 rounded-12">
+		<!-- <div class="m-portlet__head bg-white">
+			<div class="m-portlet__head-caption">
+				<div class="m-portlet__head-title">
+					<h3 class="m-portlet__head-text">
+						<span>Form via form Schedules</span>
+					</h3>
+				</div>
+			</div>
+		</div> -->
+		<div class="m-portlet__body">
+			<?php $this->load->view("layout/flash_messages"); ?>
+            <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+                <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
+                    <!-- <label style="position: relative;top:70px !important; left:4rem;">Schedule Frequency : &nbsp;&nbsp;</label> -->
+                    <select class="form-control frequency" id="frequency" name="frequency" style="width: 100%;">
+                        <option value="">All (Schedule Frequency)</option>
                         <option value="1">Daily</option>
                         <option value="2">Weekly</option>
                         <option value="3">Monthly</option>
                         <option value="4">Custom</option>
                     </select>
-                <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
+                </div>
             </div>
-        </div>
-        <div class="m-portlet__body">
             <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                 <thead>
                     <tr>
@@ -83,7 +100,14 @@ $this->load->view("layout/header");
                         <th>Shift-ID</th>
                         <th>Allow Once</th>
                         <th>Allow Not-planned</th>
+                        <!-- @Nilesh@07042026##overdue reminder added -->
+                        <th>Overdue Reminder</th>
+                        <th>Overdue Reminder Users</th>
+                        <!-- @end@Nilesh -->
                         <th>Type</th>
+                        <!-- //@mitesh@29102025#ScheduleReorder -->
+                        <th>Schedule Order No</th>
+                        <th>Active Days</th> <!--@kiran@10112025#scheduledayselection-->
                     </tr>
                 </thead>
             </table>
@@ -128,24 +152,35 @@ $this->load->view("layout/header");
             </div>
             <div class="modal-body pt-0">
                 <form method="post" action="<?= site_url(); ?>admin/schedule/skip-schedule/multiple">
+                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_schedule_id" value="">
-                    <div class="row mt-2">
-                        <div class="col-md-6">
-                            <div class="form-group m-form__group">
-                                <label>From-Date</label>
-                                <input type="text" readonly autocomplete="off" class="form-control" name="skip_fromdate" value="" required>
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group m-form__group">
+                                    <label>From-Date</label>
+                                    <input type="text" readonly autocomplete="off" class="form-control" name="skip_fromdate" value="" required>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group m-form__group">
-                                <label>To-Date</label>
-                                <input type="text" readonly autocomplete="off" class="form-control" name="skip_todate" value="" required>
+                            <div class="col-md-6">
+                                <div class="form-group m-form__group">
+                                    <label>To-Date</label>
+                                    <input type="text" readonly autocomplete="off" class="form-control" name="skip_todate" value="" required>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 modal-footer pb-0">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-success">Submit</button>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -153,8 +188,14 @@ $this->load->view("layout/header");
     </div>
 </div>
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-
+<style>
+    button.btn-success{
+        background-color: #5570F1 !important;
+        border-color: #5570F1 !important;
+    }
+</style>
 <script type="text/javascript">
     var user_role = '<?=$user_role;?>';
 
@@ -217,13 +258,35 @@ $this->load->view("layout/header");
         $('#sample_1').DataTable().destroy();
         $('#sample_1').dataTable({
             order: [],
-            dom: 'lBfrtip',
+            dom: 'fBrtlip',
             scrollX: true,
             buttons: [
-                'excel',
+                {
+                    extend: 'excelHtml5',
+                    text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                    titleAttr: 'Excel',
+                    filename: 'Schedule_Report_<?= date("Ymd_His"); ?>',
+                    exportOptions: {
+                        //@mitesh@29102025#ScheduleReorder
+                        columns: ':not(:nth-child(2))', // Export all columns except the last one (Action column)
+                        format: {
+                            body: function (data, row, column, node) {
+                                // Handle checkbox column (first column)
+                                if (column === 0) {
+                                    // Extract only the schedule_id from the rendered HTML
+                                    const match = data.match(/value='(\d+)'/); // regex to extract numeric ID
+                                    return match ? match[1] : '';
+                                }
+
+                                // Default: return as is
+                                return data;
+                            }
+                        }
+                    }
+                },
                 {
                     text: 'Skip Schedule', //@mitesh@17042025#MultipleSkipSchedule
-                    className: 'btn-skip-schedule',
+                    className: 'btn-skip-schedule btn btn-success',
                     action: function (e, dt, node, config) {
                         let selectedIds = [];
 
@@ -244,7 +307,13 @@ $this->load->view("layout/header");
                     }
                 }
             ],
-            pageLength: 20,
+            "language": {
+                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "searchPlaceholder": "Search",
+                "lengthMenu": '_MENU_ items per page',
+                "info": '_START_ - _END_ of _TOTAL_ items',
+            },
+            pageLength: 50,
             "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
             "bSort":false,
             'processing': true,
@@ -258,19 +327,49 @@ $this->load->view("layout/header");
                 }
             },
             'columns': [
-            { data: 'fvf_schedule_id'},
                 {
                     data:'',
+                    class: 'text-center',
+                    render: function (data, type, detail, meta) {
+                        var html_action = `<div class="m-checkbox-inline">
+                            <label class="m-checkbox m-checkbox--brand">
+                                <input class='' type='checkbox' name='select_schedule' value='${detail.fvf_schedule_id}'>
+                                ${detail.fvf_schedule_id}
+                                <span></span>
+                            </label>
+                            </div>
+                        `;
+
+                        return  html_action;
+                    },
+                },
+                {
+                    data:'',
+                    class: 'text-center',
                     render: function (data, type, detail, meta) {
                         var html_action = '';
-                        html_action+=`<input class='mr-3' type='checkbox' name='select_schedule' value='${detail.fvf_schedule_id}'>`; //@mitesh@17042025#MultipleSkipSchedule
-                        html_action +=  `<i rel="${detail.fvf_schedule_id}" class="flaticon-edit-1 editSchedule control_icons"></i>`;
+                        // html_action+=`<input class='mr-3' type='checkbox' name='select_schedule' value='${detail.fvf_schedule_id}'>`; //@mitesh@17042025#MultipleSkipSchedule
+                        // html_action +=  `<i rel="${detail.fvf_schedule_id}" class="flaticon-edit-1 editSchedule control_icons"></i>`;
+
+                        html_action += `<a class="dropdown-item editUserBtn" rel="${detail.fvf_schedule_id}" ><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
+
                         if(user_role != 5){
                             var deletemsg = "'Are you sure want to delete?'";
-                            html_action +=  `<i class="fa fa-trash-o deleteIcon control_icons" onclick="deleteSchedule(${detail.fvf_schedule_id})"></i>`;
+                            // html_action +=  `<i class="fa fa-trash-o deleteIcon control_icons" onclick="deleteSchedule(${detail.fvf_schedule_id})"></i>`;
+
+                            html_action += `<a class="dropdown-item" onclick="deleteSchedule(${detail.fvf_schedule_id})" ><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
                         }
                         
-                        return html_action;
+                        return '\
+                            <div class="dropdown">\
+                                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                </a>\
+                                <div class="dropdown-menu dropdown-menu-right">\
+                                    ' + html_action + '\
+                                </div>\
+                            </div>\
+                        ';
                     },
                 },
                 { data: 'fvf_main_form_name' },
@@ -294,7 +393,11 @@ $this->load->view("layout/header");
                 { data: 'shift_id'},
                 { data: 'is_allow_once_name' },
                 { data: 'is_not_planned'},
+                { data: 'is_overdue_reminder'},
+                { data: 'fvf_overdue_reminder_users'},
                 { data: 'fvf_schedule_type_name' },
+                { data: 'schedule_order_no' },
+                { data: 'active_days' },//@kiran@10112025#scheduledayselection
             ]
         });
     }
@@ -309,8 +412,14 @@ $this->load->view("layout/header");
 
         const titleEl = modal.find('.modal-title');
         modal.find("input[name=fvf_schedule_id]").val(scheduleIds.join(","));
-        titleEl.html("Skip Schedule"+"<br><h6>(Selected Schedule ID = "+scheduleIds.join(", ")+")</h6>"); // Change modal title
+        titleEl.html("Skip Schedule "+"<small>(Selected Schedule ID = "+scheduleIds.join(", ")+")</small>"); // Change modal title
     }
+
+    $(document).on("click", ".editUserBtn", function(e) {
+        e.preventDefault();
+        var fvf_schedule_id = $(this).attr("rel");
+        addEditSchedule(fvf_schedule_id);
+    });
 
     $("#sample_1").on("click", ".editSchedule", function(e){
         e.preventDefault();

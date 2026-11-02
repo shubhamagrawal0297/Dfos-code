@@ -6,7 +6,7 @@
         <input type="hidden" name="fvf_sub_ans_id" id="fvf_sub_ans_id_id" value="<?=$answer_data->answer_id;?>">
 <?php endif;?>
 	
-    <input type="hidden" name="csrf_token" id="csrf_token_id" value="<?=$this->security->get_csrf_hash();?>" />
+    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" id="csrf_token_id">
    
     <div class="row">
         <div class="col-md-12">
