@@ -130,19 +130,21 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                         <select class="form-control m-input" style="width: 250px;margin-top: 10px;" id="selecDropdown" onchange="changeURLSelect(this.value,false,this)">
                                             <?php foreach ($module_data as $tkey => $tvalue) {
                                                 $section_url = "";
+                                                $optionUrl = append_dashboard_auth_token($tvalue->url, $this->Authorization ?? '');
                                                 if ($tvalue->modules_url_id == 1390) {
                                                     $section_url = $tvalue->url . '?user_id=' . $this->user_id;
                                                 } else {
                                                     $section_url = $tvalue->url;
                                                 }
+                                                $section_url = append_dashboard_auth_token($section_url, $this->Authorization ?? '');
 
                                                 if ($tkey == 0) {
                                                     $selectedOptionUrl = $section_url;
                                                     $selectedOptionHeight = $tvalue->height;
                                                 }
                                             ?>
-                                                <option value="<?= $tvalue->url; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>">
-                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $tvalue->url; ?>')" target="_blank" class="icon icon-box">
+                                                <option value="<?= $optionUrl; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>">
+                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $optionUrl; ?>')" target="_blank" rel="noopener" class="icon icon-box">
                                                         <span><?= $tvalue->title; ?></span>
                                                     </a>
                                                 </option>

@@ -1038,3 +1038,29 @@ if (!function_exists('redirect_back_formviaform')) {
         redirect_back('admin/formviaform/gui/flow', $method);
     }
 }
+
+if (!function_exists('append_dashboard_auth_token')) {
+    function append_dashboard_auth_token($url, $token)
+    {
+        $url = trim((string) $url);
+        $token = trim((string) $token);
+        if ($url === '' || $token === '') {
+            return $url;
+        }
+
+        $fragment = '';
+        $hashPos = strpos($url, '#');
+        if ($hashPos !== false) {
+            $fragment = substr($url, $hashPos);
+            $url = substr($url, 0, $hashPos);
+        }
+
+        $query = parse_url($url, PHP_URL_QUERY);
+        if (is_string($query) && preg_match('/(^|&)token=/', $query) === 1) {
+            return $url . $fragment;
+        }
+
+        $separator = strpos($url, '?') !== false ? '&' : '?';
+        return $url . $separator . 'token=' . urlencode($token) . $fragment;
+    }
+}
