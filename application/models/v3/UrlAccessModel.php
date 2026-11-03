@@ -320,7 +320,7 @@ class UrlAccessModel extends CI_Model
         $this->load->model('FormViaFormMainModel');
 
         // 1️⃣ Get requested form
-        $form = $this->db->select('fvf_main_form_id,linked_main_form,clone_reference_id,company_id,deleted_at')
+        $form = $this->db->select('fvf_main_form_id,linked_main_form,clone_reference_id,company_id,deleted_at,is_informationform')
             ->where('fvf_main_form_id', (int)$form_id)
             ->limit(1)
             ->get('form_via_form_main_forms')
@@ -342,7 +342,7 @@ class UrlAccessModel extends CI_Model
         }
 
         if ((int)$main_form_id !== (int)$form->fvf_main_form_id) {
-            $mainForm = $this->db->select('company_id,deleted_at')
+            $mainForm = $this->db->select('company_id,deleted_at,is_informationform')
                 ->where('fvf_main_form_id', (int)$main_form_id)
                 ->limit(1)
                 ->get('form_via_form_main_forms')
@@ -389,6 +389,11 @@ class UrlAccessModel extends CI_Model
         $companyData = $this->session->userdata('company_data');
         $companyId = is_array($companyData) ? ($companyData['company_id'] ?? 0) : 0;
         if ((int)$form->company_id !== (int)$companyId) {
+            return;
+        }
+
+        //@kiran@02112026 - Information form is marked as deleted, so it should not be redirected to the form list page.
+        if($form->is_informationform == 1){
             return;
         }
 
