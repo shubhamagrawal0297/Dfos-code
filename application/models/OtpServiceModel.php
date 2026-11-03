@@ -1354,7 +1354,7 @@ class OtpServiceModel extends CI_Model
             'Content-Type: application/json',
             'Authorization:Basic ' . $authorization,
         ]);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
 
         $response = curl_exec($ch);

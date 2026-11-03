@@ -829,7 +829,7 @@ Class NotificationModel extends CI_Model
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);#This is required to match some conditions
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fields));
  
         $result = curl_exec($ch);

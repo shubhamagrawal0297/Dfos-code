@@ -1268,8 +1268,6 @@ $this->load->view("layout/header");
                     $('#qrcode-btn')
                         .attr('rel', offset_start)
                         .attr('data-id', page_limit);
-                } else {
-                    console.warn('QR Code button not found in DOM');
                 }
             },
             aoColumnDefs: [{

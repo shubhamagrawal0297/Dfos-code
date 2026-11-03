@@ -1123,6 +1123,8 @@ class Form_audit_model extends CI_Model
                     endforeach;
                     $value->answer_image = implode(',', $answer_multi);
                 endif;
+                //@mitesh@22102026 - Completion image is stored as a filename; activity detail expects a public URL
+                $value->task_completion_image = $this->resolveTaskCompletionImageUrl($value->task_completion_image ?? '');
                 if ($value->fvf_main_field_type == "MultipleImage" && $value->answer) :
                     $answer_ex = explode(',', $value->answer);
                     $answer_multi = array();
@@ -1846,6 +1848,17 @@ class Form_audit_model extends CI_Model
         return $obtainedDisplay . ' out of ' . $maxDisplay;
     }
     //end@kiran
+
+    private function resolveTaskCompletionImageUrl($fileName)
+    {
+        $fileName = trim((string) $fileName);
+        if ($fileName === '' || strpos($fileName, '://') !== false) {
+            return $fileName;
+        }
+        $imagePath = IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/task_images/' . $fileName;
+        return file_exists($imagePath) ? site_url() . $imagePath : '';
+    }
+
     public function getOptionAuditApi($fvf_main_ans_id, $option_id = null)
     {
         $this->db->select("fvf_main_op_quest_audit_id, answer_type, fvf_main_op_quest_answer, opt_question_name, fvf_main_op_quest_answer_remark as answer_remark, is_value, created_at,opt_question_id"); //@mitesh@02072025#HiddenQuestionDrillDown - opt_question_id column added for select,@mitesh@24072025#NextLevelHiddenQuestionRemark - Added answer_remark column for option audit

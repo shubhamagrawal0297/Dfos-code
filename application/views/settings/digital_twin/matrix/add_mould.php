@@ -13,6 +13,47 @@ $this->load->view("layout/header");
     table#sample_1.dataTable.no-footer { border-bottom: none !important;}
 	#sample_2_wrapper { margin-top: 0;}
 	#sample_2 th:nth-child(8) { min-width: 115px; }
+	.model-plan-note {
+		margin: 0 0 12px;
+		font-size: 12px;
+		color: #7e8299;
+	}
+	.req-star {
+		color: #f4516c;
+		font-weight: 700;
+		margin-left: 2px;
+	}
+	#sample_2 > thead > tr > th {
+		background: #f8fafc;
+		vertical-align: middle;
+		line-height: 1.35;
+		white-space: normal;
+	}
+	#sample_2 tbody td {
+		vertical-align: top !important;
+		padding: 12px 8px !important;
+	}
+	#sample_2 .form-group {
+		margin-bottom: 0;
+	}
+	#sample_2 label.model-field-error,
+	#sample_2 label.error {
+		color: #f4516c !important;
+		font-size: 11px !important;
+		font-weight: 500;
+		display: block !important;
+		width: 100% !important;
+		max-width: 100%;
+		margin: 4px 0 0 !important;
+		line-height: 1.35;
+		text-align: left;
+		white-space: normal !important;
+		word-break: break-word;
+		position: static !important;
+	}
+	#sample_2 .form-control.error {
+		border-color: #f4516c !important;
+	}
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -41,17 +82,18 @@ $this->load->view("layout/header");
 			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/mouldStore');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="location_id" value="<?=$location_id;?>">
+				<p class="model-plan-note"><span class="req-star">*</span> Required fields</p>
 				<div class="m-portlet__body">
 					<table id="sample_2" class="table table-bordered resourceTbl">
 						<thead>
 							<tr>
-								<th>Model/Product/SKU</th>
-								<th>FG/SAP Code</th>
-								<th>Multiplier</th>
-								<th>Active Multiplier</th>
-								<th>Cavity Weight (In Gram)</th>
-								<th>Energy Multiplier</th>
-								<th>Ideal Cycle Time(in ml Sec.)1Sec=1000mlSec</th>
+								<th>Model/Product/SKU<span class="req-star">*</span></th>
+								<th>FG/SAP Code<span class="req-star">*</span></th>
+								<th>Multiplier<span class="req-star">*</span></th>
+								<th>Active Multiplier<span class="req-star">*</span></th>
+								<th>Cavity Weight (In Gram)<span class="req-star">*</span></th>
+								<th>Energy Multiplier<span class="req-star">*</span></th>
+								<th>Ideal Cycle Time(in ml Sec.)1Sec=1000mlSec<span class="req-star">*</span></th>
 								<!-- <th>ICT Frequency</th> -->
 								<th>UploadImage</th>
 								<th>Action</th>
@@ -62,26 +104,26 @@ $this->load->view("layout/header");
 								<td>
 									<input type="hidden" value="<?=(!empty($edit_data) ? $edit_data->mould_id : '');?>" name="id[]">
 									<div class="form-group">
-										<input type='text' class="form-control m-input" value="<?=(!empty($edit_data) ? $edit_data->mould_name : '');?>" name="mould_name[]"    placeholder="Model Name" required="required" />
+										<input type='text' class="form-control m-input" value="<?=(!empty($edit_data) ? $edit_data->mould_name : '');?>" name="mould_name[]"    placeholder="Model Name" required="required" data-msg-required="Please enter model name." />
 									</div>
 								</td>
 								<td>
-									<input type='text' class="form-control m-input" name="sap_code[]" value="<?=(!empty($edit_data) ? $edit_data->sap_code : '');?>"   placeholder="FG/SAP Code" required="required" />
+									<input type='text' class="form-control m-input" name="sap_code[]" value="<?=(!empty($edit_data) ? $edit_data->sap_code : '');?>"   placeholder="FG/SAP Code" required="required" data-msg-required="Please enter FG/SAP code." />
 								</td>
 								<td>
-									<input type='number' class="form-control m-input" name="no_of_cavities[]" min="1"  value="<?=(!empty($edit_data) ? $edit_data->no_of_cavities : 1);?>"   placeholder="No. Of Cavities" required="required" />
+									<input type='number' class="form-control m-input" name="no_of_cavities[]" min="1"  value="<?=(!empty($edit_data) ? $edit_data->no_of_cavities : 1);?>"   placeholder="No. Of Cavities" required="required" data-msg-required="Please enter multiplier." data-msg-min="Multiplier must be at least 1." />
 								</td>
 								<td>
-									<input type='number' class="form-control m-input" name="active_cavities[]"  step="0.1"  min="0" value="<?=(!empty($edit_data) ? $edit_data->active_cavities : "");?>"    placeholder="No. of Active Cavities" required="required" />
+									<input type='number' class="form-control m-input" name="active_cavities[]"  step="0.1"  min="0" value="<?=(!empty($edit_data) ? $edit_data->active_cavities : "");?>"    placeholder="No. of Active Cavities" required="required" data-msg-required="Please enter active multiplier." data-rule-activenotgreater="true" />
 								</td>
 								<td>
-									<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?=(!empty($edit_data) ? $edit_data->cavity_weight : "");?>" min="0"    placeholder="Cavity Weight (In Gram)" required="required" />
+									<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?=(!empty($edit_data) ? $edit_data->cavity_weight : "");?>" min="0"    placeholder="Cavity Weight (In Gram)" required="required" data-msg-required="Please enter cavity weight." data-msg-min="Cavity weight cannot be negative." />
 								</td>
 								<td>
-									<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?=(!empty($edit_data) ? $edit_data->energy_multipler : "");?>" min="0"    placeholder="Energy Multiplier" required="required" />
+									<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?=(!empty($edit_data) ? $edit_data->energy_multipler : "");?>" min="0"    placeholder="Energy Multiplier" required="required" data-msg-required="Please enter energy multiplier." data-msg-min="Energy multiplier cannot be negative." />
 								</td>
 								<td>
-									<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->ideal_cycle_time : 1);?>" min="0"  placeholder="Ideal Cycle Time" required="required" />
+									<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->ideal_cycle_time : 1);?>" min="0"  placeholder="Ideal Cycle Time" required="required" data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." />
 								</td>
 								<!-- <td>
 									<input type='number' class="form-control m-input" name="ict_frequency[]" min="0" value="<?=(!empty($edit_data) ? $edit_data->ict_frequency : "");?>"    placeholder="No. of Active Cavities" required="required" />
@@ -258,23 +300,23 @@ $this->load->view("layout/header");
 							<td>
 								<input type="hidden" value="" name="id[]">
 								<div class="form-group">
-									<input type="text" class="form-control m-input" value="" name="mould_name[]" placeholder="Model Name" required="required" />
+									<input type="text" class="form-control m-input" value="" name="mould_name[]" placeholder="Model Name" required="required" data-msg-required="Please enter model name." />
 								</div>
 							</td>
 							<td>
-								<input type="text" class="form-control m-input" name="sap_code[]" value="" placeholder="FG/SAP Code" required="required" />
+								<input type="text" class="form-control m-input" name="sap_code[]" value="" placeholder="FG/SAP Code" required="required" data-msg-required="Please enter FG/SAP code." />
 							</td>
 							<td>
-								<input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1" placeholder="No. Of Cavities" required="required" />
+								<input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1" placeholder="No. Of Cavities" required="required" data-msg-required="Please enter multiplier." data-msg-min="Multiplier must be at least 1." />
 							</td>
 							<td>
-								<input type="number" class="form-control m-input" name="active_cavities[]" step="0.1" min="0" value="" placeholder="No. of Active Cavities" required="required" />
+								<input type="number" class="form-control m-input" name="active_cavities[]" step="0.1" min="0" value="" placeholder="No. of Active Cavities" required="required" data-msg-required="Please enter active multiplier." data-rule-activenotgreater="true" />
 							</td>
 							<td>
-								<input type="number" class="form-control m-input" name="cavity_weight[]" value="" min="0"   placeholder="Cavity Weight (In Gram)" required="required" />
+								<input type="number" class="form-control m-input" name="cavity_weight[]" value="" min="0"   placeholder="Cavity Weight (In Gram)" required="required" data-msg-required="Please enter cavity weight." data-msg-min="Cavity weight cannot be negative." />
 							</td>
 							<td>
-								<input type="number" class="form-control m-input" name="energy_multipler[]" value="" min="0" placeholder="Energy Multiplier" required="required" /></td><td><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required="required" />
+								<input type="number" class="form-control m-input" name="energy_multipler[]" value="" min="0" placeholder="Energy Multiplier" required="required" data-msg-required="Please enter energy multiplier." data-msg-min="Energy multiplier cannot be negative." /></td><td><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required="required" data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." />
 							</td>
 							<td>
 								<label for="file-upload" class="file-upload-button" data-text="Choose File">
@@ -285,7 +327,9 @@ $this->load->view("layout/header");
 								<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="unitkpideleterow" data-rel="checkboxOptionTable" data-id="">
 							</td>
 						</tr>`;
-    	$("#sample_2").append(rowHtml);
+    	var $newRow = $(rowHtml);
+    	assignMouldRowIds($newRow);
+    	$("#sample_2").append($newRow);
     });
     $(document).on('click','.unitkpideleterow',function(){
         var id = $(this).attr("data-id");
@@ -371,6 +415,124 @@ showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(funct
 		});
     });
 	// end
+
+	function isMouldActiveMultiplierAllowed(value, element) {
+		var activeValue = Number(value);
+		if (isNaN(activeValue) || activeValue <= 0) {
+			return false;
+		}
+		var multiplierValue = Number($(element).closest("tr").find('input[name="no_of_cavities[]"]').val());
+		if (!isNaN(multiplierValue) && multiplierValue > 0 && activeValue > multiplierValue) {
+			return false;
+		}
+		return true;
+	}
+
+	function mouldActiveMultiplierMessage(element) {
+		var activeValue = Number($(element).val());
+		if (isNaN(activeValue) || activeValue <= 0) {
+			return "Active multiplier must be greater than 0.";
+		}
+		var multiplierValue = Number($(element).closest("tr").find('input[name="no_of_cavities[]"]').val());
+		return "Active multiplier cannot be greater than multiplier (" + multiplierValue + ").";
+	}
+
+	function placeMouldFieldError(error, element) {
+		error.addClass("model-field-error");
+		error.insertAfter(element);
+	}
+
+	function markMouldFieldInvalid(element, errorClass, validClass) {
+		$(element).addClass(errorClass).removeClass(validClass);
+	}
+
+	function markMouldFieldValid(element, errorClass, validClass) {
+		$(element).removeClass(errorClass).addClass(validClass);
+	}
+
+	var mouldFieldSeq = 0;
+
+	function ensureMouldFieldId(element) {
+		if (!element || element.id) {
+			return;
+		}
+		mouldFieldSeq += 1;
+		element.id = "mould_plan_field_" + mouldFieldSeq;
+	}
+
+	function assignMouldRowIds($row) {
+		$row.find("input, select, textarea").each(function () {
+			if (this.type === "hidden" || this.type === "file" || this.type === "checkbox") {
+				return;
+			}
+			ensureMouldFieldId(this);
+		});
+	}
+
+	function collectMouldFormElements() {
+		var validator = this;
+		var seen = {};
+		return $(this.currentForm)
+			.find("input, select, textarea, [contenteditable]")
+			.not(":submit, :reset, :image, :disabled")
+			.not(this.settings.ignore)
+			.filter(function () {
+				if (!this.name) {
+					return false;
+				}
+				ensureMouldFieldId(this);
+				var key = validator.idOrName(this);
+				if (seen[key] || !validator.objectLength($(this).rules())) {
+					return false;
+				}
+				seen[key] = true;
+				return true;
+			});
+	}
+
+	function shouldRecheckMouldField($field) {
+		return $field.hasClass("error") || $.trim($field.val()) !== "";
+	}
+
+	$(document).ready(function () {
+		if (!$.fn.validate) {
+			return;
+		}
+		$.validator.addMethod("activenotgreater", function (value, element) {
+			if (this.optional(element)) {
+				return true;
+			}
+			return isMouldActiveMultiplierAllowed(value, element);
+		}, function (params, element) {
+			return mouldActiveMultiplierMessage(element);
+		});
+
+		$("#sample_2 tbody tr").each(function () {
+			assignMouldRowIds($(this));
+		});
+
+		var $form = $("#registerForm");
+		var validator = $form.data("validator") || $form.validate();
+		validator.settings.errorPlacement = placeMouldFieldError;
+		validator.settings.highlight = markMouldFieldInvalid;
+		validator.settings.unhighlight = markMouldFieldValid;
+		validator.elements = collectMouldFormElements;
+	});
+
+	$(document).on("input change", 'input[name="active_cavities[]"]', function () {
+		ensureMouldFieldId(this);
+		if (shouldRecheckMouldField($(this))) {
+			$(this).valid();
+		}
+	});
+
+	$(document).on("input change", 'input[name="no_of_cavities[]"]', function () {
+		var $active = $(this).closest("tr").find('input[name="active_cavities[]"]');
+		ensureMouldFieldId($active.get(0));
+		if ($.trim($active.val()) !== "") {
+			$active.valid();
+		}
+	});
 </script>
 
 

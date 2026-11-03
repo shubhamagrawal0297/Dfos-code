@@ -224,7 +224,7 @@ class ManageScheduleJobWorker extends REST_Controller {
             curl_setopt($curl, CURLOPT_URL, $url);
             curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
             curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-            // curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
             // EXECUTE:
             $result = curl_exec($curl);
 

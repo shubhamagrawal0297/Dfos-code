@@ -182,6 +182,10 @@ class Curl {
 	}
 	public function ssl($verify_peer = TRUE, $verify_host = 2, $path_to_cert = NULL)
 	{
+		if ($verify_peer && function_exists('dfos_curl_ssl_verify_peer'))
+		{
+			$verify_peer = dfos_curl_ssl_verify_peer();
+		}
 		if ($verify_peer)
 		{
 			$this->option(CURLOPT_SSL_VERIFYPEER, TRUE);

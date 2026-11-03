@@ -1898,7 +1898,7 @@ Class FormViaFormMainModel extends CI_Model
           CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
           CURLOPT_CUSTOMREQUEST => "GET",
           CURLOPT_POSTFIELDS => "",
-          // CURLOPT_SSL_VERIFYPEER => "false", //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+          CURLOPT_SSL_VERIFYPEER => dfos_curl_ssl_verify_peer(),
           CURLOPT_HTTPHEADER => array(
             "Content-Type: application/json",
             "X-Login-Method: " . $loginMethod,
@@ -2326,8 +2326,14 @@ Class FormViaFormMainModel extends CI_Model
         
         $data->planned_value = $this->FormViaFormMainModel->getQuestionPlannedValueApi($data->fvf_main_field_id);
         //@kiran@12072023 - Watermark
-        $form_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$data->fvf_main_form_id),"is_watermark")[0] ?? "";
+        $form_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$data->fvf_main_form_id),"is_watermark,is_watermark_datetime,is_watermark_location")[0] ?? "";
         $data->is_watermark = $form_data->is_watermark ? $form_data->is_watermark : "0";
+
+        //@kiran@26102026 - Watermark showing even flag is disabled in hero
+        $data->is_watermark_datetime = $form_data->is_watermark_datetime ? $form_data->is_watermark_datetime : '0';
+        $data->is_watermark_location = $form_data->is_watermark_location ? $form_data->is_watermark_location : '0';
+        //end@kiran@26102026
+
         //To show image in options#vipin@14Feb2024
         $data->is_option_image = 0;
         $field_options_data = $this->FormViaFormMainModel->getMainFieldOptionsApi($question_data->fvf_main_field_id);

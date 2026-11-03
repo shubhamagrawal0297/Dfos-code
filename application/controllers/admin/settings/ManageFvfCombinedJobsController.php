@@ -127,6 +127,25 @@ class ManageFvfCombinedJobsController extends CI_Controller
             )));
     }
 
+    public function viewByAuditIds()
+    {
+        $this->ensureItAdminAccess();
+        $parsed = $this->parseAuditIdCsv($this->input->get('audit_ids'));
+        if ($parsed['error'] !== '') {
+            $this->session->set_flashdata('error', $parsed['error']);
+            redirect('admin/settings/manage-fvf-combined');
+            return;
+        }
+
+        $details = $this->fvfJobs->getCombinedRowsByAuditIds($parsed['ids']);
+        $data = array(
+            'details' => $details,
+            'lookup_audit_ids' => $parsed['ids'],
+            'missing_audit_ids' => isset($details['missing_audit_ids']) ? $details['missing_audit_ids'] : array(),
+        );
+        $this->load->view('settings/manage_fvf_combined/job_details', $data);
+    }
+
     public function viewDetails($jobId = 0)
     {
         $this->ensureItAdminAccess();
@@ -371,6 +390,36 @@ class ManageFvfCombinedJobsController extends CI_Controller
                 'success' => (bool) $success,
                 'message' => $message,
             )));
+    }
+
+    private function parseAuditIdCsv($raw)
+    {
+        $parts = preg_split('/\s*,\s*/', trim((string) $raw));
+        if (!is_array($parts)) {
+            return array('error' => 'Please enter at least one audit ID.', 'ids' => array());
+        }
+
+        $ids = array();
+        foreach ($parts as $token) {
+            $token = trim($token);
+            if ($token === '') {
+                continue;
+            }
+            if (!preg_match('/^[1-9]\d*$/', $token)) {
+                return array('error' => 'Enter audit IDs as numbers separated by commas.', 'ids' => array());
+            }
+            $ids[(int) $token] = (int) $token;
+        }
+
+        $ids = array_values($ids);
+        if (empty($ids)) {
+            return array('error' => 'Please enter at least one audit ID.', 'ids' => array());
+        }
+        if (count($ids) > 500) {
+            return array('error' => 'Enter up to 500 audit IDs at a time.', 'ids' => array());
+        }
+
+        return array('error' => '', 'ids' => $ids);
     }
 
     private function utilityUrl($action, $auditId)

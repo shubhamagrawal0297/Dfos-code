@@ -323,7 +323,7 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
                 curl_setopt($ch, CURLOPT_HTTPHEADER, array_merge(array($rawType), $headers));
         }
 
-        // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
 
         // Add headers to the request
         if (!empty($headers)) {

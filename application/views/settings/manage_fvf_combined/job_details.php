@@ -7,6 +7,9 @@ $tableName = isset($details['table']) ? $details['table'] : '';
 $refLabel = isset($details['label']) ? $details['label'] : 'Record';
 $refId = isset($details['id']) ? (int) $details['id'] : 0;
 $rowCount = count($rows);
+$lookupAuditIds = isset($lookup_audit_ids) && is_array($lookup_audit_ids) ? $lookup_audit_ids : array();
+$missingAuditIds = isset($missing_audit_ids) && is_array($missing_audit_ids) ? $missing_audit_ids : array();
+$isAuditLookup = !empty($lookupAuditIds);
 ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/datatable_custom.css">
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
@@ -67,6 +70,14 @@ $rowCount = count($rows);
         color: #1e293b;
         font-weight: 600;
     }
+    .fvf-details-meta-item--wide {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+    .fvf-details-meta-item__value--wrap {
+        font-weight: 500;
+        word-break: break-word;
+    }
     .fvf-details-empty {
         padding: 32px 20px;
         text-align: center;
@@ -97,26 +108,51 @@ $rowCount = count($rows);
         <div class="sf-flow-toolbar__card">
             <div class="sf-flow-toolbar__top sf-flow-toolbar__content">
                 <div class="fvf-details-meta-row">
-                    <div class="fvf-details-meta-item">
-                        <span class="fvf-details-meta-item__label">Job ID</span>
-                        <span class="fvf-details-meta-item__value">#<?= (int) $job->id; ?></span>
-                    </div>
-                    <div class="fvf-details-meta-item">
-                        <span class="fvf-details-meta-item__label">Job type</span>
-                        <span class="fvf-details-meta-item__value"><?= htmlspecialchars($job_type_label, ENT_QUOTES, 'UTF-8'); ?></span>
-                    </div>
-                    <div class="fvf-details-meta-item">
-                        <span class="fvf-details-meta-item__label">Table</span>
-                        <span class="fvf-details-meta-item__value"><?= htmlspecialchars($tableName, ENT_QUOTES, 'UTF-8'); ?></span>
-                    </div>
-                    <div class="fvf-details-meta-item">
-                        <span class="fvf-details-meta-item__label"><?= htmlspecialchars($refLabel, ENT_QUOTES, 'UTF-8'); ?></span>
-                        <span class="fvf-details-meta-item__value">#<?= $refId; ?></span>
-                    </div>
-                    <div class="fvf-details-meta-item">
-                        <span class="fvf-details-meta-item__label">Rows</span>
-                        <span class="fvf-details-meta-item__value"><?= (int) $rowCount; ?></span>
-                    </div>
+                    <?php if ($isAuditLookup) : ?>
+                        <div class="fvf-details-meta-item">
+                            <span class="fvf-details-meta-item__label">Table</span>
+                            <span class="fvf-details-meta-item__value"><?= htmlspecialchars($tableName, ENT_QUOTES, 'UTF-8'); ?></span>
+                        </div>
+                        <div class="fvf-details-meta-item">
+                            <span class="fvf-details-meta-item__label">Audit IDs</span>
+                            <span class="fvf-details-meta-item__value"><?= count($lookupAuditIds); ?></span>
+                        </div>
+                        <div class="fvf-details-meta-item">
+                            <span class="fvf-details-meta-item__label">Rows</span>
+                            <span class="fvf-details-meta-item__value"><?= (int) $rowCount; ?></span>
+                        </div>
+                        <div class="fvf-details-meta-item fvf-details-meta-item--wide">
+                            <span class="fvf-details-meta-item__label">Entered audit IDs</span>
+                            <span class="fvf-details-meta-item__value fvf-details-meta-item__value--wrap"><?= htmlspecialchars(implode(', ', $lookupAuditIds), ENT_QUOTES, 'UTF-8'); ?></span>
+                        </div>
+                        <?php if (!empty($missingAuditIds)) : ?>
+                            <div class="fvf-details-meta-item fvf-details-meta-item--wide">
+                                <span class="fvf-details-meta-item__label">No rows found for</span>
+                                <span class="fvf-details-meta-item__value fvf-details-meta-item__value--wrap"><?= htmlspecialchars(implode(', ', $missingAuditIds), ENT_QUOTES, 'UTF-8'); ?></span>
+                            </div>
+                        <?php endif; ?>
+                    <?php else : ?>
+                        <div class="fvf-details-meta-item">
+                            <span class="fvf-details-meta-item__label">Job ID</span>
+                            <span class="fvf-details-meta-item__value">#<?= (int) $job->id; ?></span>
+                        </div>
+                        <div class="fvf-details-meta-item">
+                            <span class="fvf-details-meta-item__label">Job type</span>
+                            <span class="fvf-details-meta-item__value"><?= htmlspecialchars($job_type_label, ENT_QUOTES, 'UTF-8'); ?></span>
+                        </div>
+                        <div class="fvf-details-meta-item">
+                            <span class="fvf-details-meta-item__label">Table</span>
+                            <span class="fvf-details-meta-item__value"><?= htmlspecialchars($tableName, ENT_QUOTES, 'UTF-8'); ?></span>
+                        </div>
+                        <div class="fvf-details-meta-item">
+                            <span class="fvf-details-meta-item__label"><?= htmlspecialchars($refLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+                            <span class="fvf-details-meta-item__value">#<?= $refId; ?></span>
+                        </div>
+                        <div class="fvf-details-meta-item">
+                            <span class="fvf-details-meta-item__label">Rows</span>
+                            <span class="fvf-details-meta-item__value"><?= (int) $rowCount; ?></span>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
