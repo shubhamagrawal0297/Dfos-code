@@ -171,13 +171,75 @@ class PqcsMasterFormModel extends CI_Model {
     }
 
     /**
-     * Hand the rows to the background worker instead of generating inline, so a bulk import
-     * returns immediately. Split into chunks so one oversized job cannot stall or retry forever.
+     * Same generation and bot call as generateAndNotifyForIds, without re-sorting ids to ascending.
+     *
+     * @param array<int> $ids
+     */
+    public function generateAndNotifyPreservingOrder($ids) {
+        $ids = array_values(array_filter(array_map('intval', (array) $ids)));
+        $rows = $this->sortRowsByGivenIds($this->getRowsByIds($ids), $ids);
+        if (!$rows) {
+            return array(
+                'messages' => array(),
+                'form_ids' => array(),
+                'forms_by_module' => array(),
+                'created_forms' => array(),
+                'created' => 0,
+                'skipped' => 0,
+                'failed' => 0,
+                'bot_calls' => 0,
+            );
+        }
+
+        $result = $this->generateForRows($rows);
+        $result['bot_calls'] = $this->triggerCloneBot($result['forms_by_module']);
+
+        return $result;
+    }
+
+    /**
+     * @param array<int,object> $rows
+     * @param array<int> $ids
+     * @return array<int,object>
+     */
+    private function sortRowsByGivenIds($rows, $ids) {
+        $byId = array();
+        foreach ($rows as $row) {
+            $byId[(int) $row->id] = $row;
+        }
+
+        $ordered = array();
+        foreach ($ids as $id) {
+            $id = (int) $id;
+            if (!isset($byId[$id])) {
+                continue;
+            }
+            $ordered[] = $byId[$id];
+        }
+
+        return $ordered;
+    }
+
+    /**
+     * Queues workflow creation in the caller's id order. The listing passes active records newest first.
      *
      * @param array<int> $ids
      * @return int Number of jobs queued
      */
-    public function queueGenerationForIds($ids, $chunkSize = self::JOB_CHUNK_SIZE) {
+    public function queueOrderedWorkflowCreation($ids) {
+        return $this->queueGenerationForIds($ids, self::JOB_CHUNK_SIZE, true);
+    }
+
+    /**
+     * Hand the rows to the background worker instead of generating inline, so a bulk import
+     * returns immediately. Split into chunks so one oversized job cannot stall or retry forever.
+     * $preserveOrder is only set by the listing bulk action. Existing callers leave it false,
+     * so those jobs still run in ascending id order.
+     *
+     * @param array<int> $ids
+     * @return int Number of jobs queued
+     */
+    public function queueGenerationForIds($ids, $chunkSize = self::JOB_CHUNK_SIZE, $preserveOrder = false) {
         $ids = array_values(array_unique(array_filter(array_map('intval', (array) $ids))));
         if (!$ids) {
             return 0;
@@ -200,12 +262,16 @@ class PqcsMasterFormModel extends CI_Model {
 
             //The worker runs in CLI where site_url() cannot be built, so the callable url is stored now
             $token = bin2hex(random_bytes(16));
+            $payload = array(
+                'ids' => $chunk,
+                'token' => $token,
+                'api_url' => site_url() . 'api/v3/pqcs/generate-master-forms/' . $jobId . '?token=' . $token,
+            );
+            if ($preserveOrder) {
+                $payload['preserve_order'] = true;
+            }
             $this->db->where('id', $jobId)->update('jobs', array(
-                'payload' => json_encode(array(
-                    'ids' => $chunk,
-                    'token' => $token,
-                    'api_url' => site_url() . 'api/v3/pqcs/generate-master-forms/' . $jobId . '?token=' . $token,
-                )),
+                'payload' => json_encode($payload),
             ));
 
             $this->Sitefunction->processJob($jobId);
@@ -243,7 +309,10 @@ class PqcsMasterFormModel extends CI_Model {
             return array('success' => false, 'message' => 'Job carries no ids.');
         }
 
-        $result = $this->generateAndNotifyForIds($ids);
+        // Existing jobs have no preserve_order flag and keep the original ascending run.
+        $result = !empty($payload['preserve_order'])
+            ? $this->generateAndNotifyPreservingOrder($ids)
+            : $this->generateAndNotifyForIds($ids);
         $result['success'] = true;
         $result['message'] = 'Processed ' . count($ids) . ' row(s).';
 

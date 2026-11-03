@@ -162,6 +162,34 @@ $this->load->view('layout/header');
         vertical-align: middle;
     }
 
+    .sf-flow-page.pqcs-vendor-material-page #sample_1 td.pqcs-remark-cell,
+    .sf-flow-page.pqcs-vendor-material-page .dataTables_scrollBody td.pqcs-remark-cell {
+        white-space: normal !important;
+        min-width: 220px;
+        max-width: 360px;
+        vertical-align: middle !important;
+    }
+
+    .pqcs-remark {
+        display: inline-block;
+        max-width: 340px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #475569;
+        word-break: break-word;
+    }
+
+    .sf-status-popup__note {
+        margin: 12px 0 0;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 13px;
+        line-height: 1.5;
+        text-align: left;
+    }
+
     #pqcs_material_modal .modal-body,
     #pqcs_import_modal .modal-body {
         padding: 12px 24px 20px !important;
@@ -225,6 +253,10 @@ $this->load->view('layout/header');
                         <img src="<?= site_url(); ?>assets/image_used/document-text-active.svg" alt="">
                         <span>Download Template</span>
                     </a>
+                    <button type="button" class="sf-action-btn" id="pqcs_create_workflow_all_btn">
+                        <img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" alt="">
+                        <span>Create Workflow</span>
+                    </button>
                 </div>
                 <div class="sf-flow-toolbar__right">
                     <a href="<?= site_url('admin/pqcs/vendor-material/export'); ?>" class="sf-action-btn">
@@ -253,7 +285,7 @@ $this->load->view('layout/header');
                                 <th>Material Name</th>
                                 <th>Part Name</th>
                                 <th>Workflow</th>
-                                <th>Status</th>
+                                <th>Remarks</th>
                                 <th class="pqcs-toggle-head">Active / InActive</th>
                                 <th>Created At</th>
                                 <th>Updated At</th>
@@ -542,6 +574,76 @@ $this->load->view('layout/header');
         });
     });
 
+    $('#pqcs_create_workflow_all_btn').on('click', function() {
+        var $btn = $(this);
+        if ($btn.prop('disabled')) {
+            return;
+        }
+
+        var popupHtml = ''
+            + '<div class="sf-status-popup">'
+            + '  <div class="sf-status-popup__icon is-enable">&#43;</div>'
+            + '  <span class="sf-status-popup__badge is-enable">PQCS Workflow</span>'
+            + '  <h3 class="sf-status-popup__title">Create workflows?</h3>'
+            + '  <p class="sf-status-popup__text">This will create a workflow for every active record that does not already have one. Matching records are picked from newest to oldest, and each one follows the same process as the Create Workflow action on a row.</p>'
+            + '  <p class="sf-status-popup__note">Note: This process runs in the background. You can keep working on this page. Refresh the list later to see the updated workflow status and remarks.</p>'
+            + '</div>';
+
+        Swal.fire({
+            html: popupHtml,
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Create Workflows',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#10b981',
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: { popup: 'sf-status-swal sf-status-swal-confirm' }
+        }).then(function(result) {
+            if (!result.isConfirmed) {
+                return;
+            }
+
+            $btn.prop('disabled', true);
+            $btn.find('span').text('Starting...');
+
+            $.ajax({
+                type: 'POST',
+                url: site_url + 'admin/pqcs/vendor-material/create-workflow-all',
+                data: {
+                    csrf_token: csrf_token
+                },
+                dataType: 'json',
+                success: function(response) {
+                    var queued = parseInt(response.queued, 10) || 0;
+                    if (!response.success) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Unable to Start',
+                            text: response.message,
+                            customClass: { popup: 'sf-status-swal sf-status-swal-result' }
+                        });
+                        return;
+                    }
+
+                    Swal.fire({
+                        icon: queued > 0 ? 'success' : 'info',
+                        title: queued > 0 ? 'Started in Background' : 'Nothing to Create',
+                        text: response.message,
+                        customClass: { popup: 'sf-status-swal sf-status-swal-result' }
+                    });
+                },
+                error: function() {
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'Unable to start workflow creation.' });
+                },
+                complete: function() {
+                    $btn.prop('disabled', false);
+                    $btn.find('span').text('Create Workflow');
+                }
+            });
+        });
+    });
+
     $(document).on('click', '.pqcs-create-workflow-btn', function() {
         var $btn = $(this);
         var recordId = $btn.data('id');
@@ -688,6 +790,7 @@ $this->load->view('layout/header');
             wrapSfDataTableFooter('#sample_1');
         },
         columnDefs: [
+            { targets: 5, className: 'pqcs-remark-cell' },
             { targets: 6, className: 'pqcs-toggle-cell' }
         ],
         columns: [
@@ -696,7 +799,7 @@ $this->load->view('layout/header');
             { data: 'material' },
             { data: 'part_name' },
             { data: 'workflow_html' },
-            { data: 'status_html' },
+            { data: 'remarks' },
             { data: 'status_toggle' },
             { data: 'created_at' },
             { data: 'updated_at' },
