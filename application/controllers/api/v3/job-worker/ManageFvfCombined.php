@@ -103,30 +103,29 @@ class ManageFvfCombined extends REST_Controller {
 
     private function startMissedAuditsFromHttp()
     {
-        $auditIds = $this->missedAuditIds();
-        if (empty($auditIds)) {
-            log_message('info', 'No missed audits found');
-            echo "No missed audits found";
+        if ($this->missedAuditsProgress()->isMissedAuditsRunActive()) {
+            $existing = $this->missedAuditsProgress()->getMissedAuditsRun();
+            $running = isset($existing['total']) ? (int) $existing['total'] : 0;
+            if ($running > 0) {
+                echo "Missed audits found: {$running}. Processing already running. Track progress on Manage Supervisor Jobs.";
+                die;
+            }
+            echo "Missed audits processing is already running. Track progress on Manage Supervisor Jobs.";
             die;
         }
 
-        $existing = $this->missedAuditsProgress()->getMissedAuditsProgress();
-        if ($existing['status'] === 'processing' && $this->missedAuditsProgress()->isMissedAuditsCliRunning()) {
-            $running = (int) $existing['total'];
-            echo "Missed audits found: {$running}. Processing already running. Track progress on Manage Supervisor Jobs.";
+        if (!$this->missedAuditsProgress()->markMissedAuditsStarted(array())) {
+            echo "Unable to save missed audits status.";
             die;
         }
-
-        $total = count($auditIds);
-        $this->missedAuditsProgress()->markMissedAuditsStarted($auditIds);
         if (!$this->startMissedAuditsCli()) {
             $this->missedAuditsProgress()->markMissedAuditsFailed('Unable to start missed audits processing.');
             echo "Unable to start missed audits processing.";
             die;
         }
 
-        log_message('info', "FVF_Combined: Missed audits found: {$total}. CLI processing started.");
-        echo "Missed audits found: {$total}. Processing started in the background. Track progress on Manage Supervisor Jobs.";
+        log_message('info', 'FVF_Combined: Missed audits lookup started in the background.');
+        echo "Missed audits run started. Status stays under the button and updates as each audit is written to FVF Combined.";
         die;
     }
 
@@ -138,48 +137,117 @@ class ManageFvfCombined extends REST_Controller {
             die;
         }
 
-        $progress = $this->missedAuditsProgress()->getMissedAuditsProgress();
-        $allAuditIds = !empty($progress['audit_ids']) ? $progress['audit_ids'] : $this->missedAuditIds();
-        if (empty($allAuditIds)) {
-            log_message('info', 'No missed audits found');
-            echo "No missed audits found";
-            die;
+        $progress = $this->missedAuditsProgress();
+        $progress->markMissedAuditsStarted(array());
+        $progress->setMissedAuditsPid(getmypid());
+
+        $limit = $this->missedAuditsBatchLimit();
+        if ($limit === null) {
+            $this->processListedMissedAudits();
+            return;
         }
 
-        if (empty($progress['audit_ids'])) {
-            $this->missedAuditsProgress()->markMissedAuditsStarted($allAuditIds);
-        }
-        $this->missedAuditsProgress()->setMissedAuditsPid(getmypid());
+        $this->processMissedAuditsInBatches($limit);
+    }
 
-        $total = count($allAuditIds);
-        echo "Missed audits found: {$total}\n";
-        log_message('info', "FVF_Combined: Missed audits found: {$total}");
+    private function processMissedAuditsInBatches($limit)
+    {
+        $beforeId = 0;
+        $found = 0;
+        $written = 0;
+        $limit = (int) $limit;
+        while ($limit < 1 || $found < $limit) {
+            $batch = $this->nextMissedAuditBatch($beforeId);
+            if ($batch['scanned_until'] < 1) {
+                break;
+            }
 
-        $processed = 0;
-        foreach ($allAuditIds as $auditId) {
-            $this->missedAuditsProgress()->markMissedAuditsCurrent($auditId);
-            $ok = $this->process_audits(array($auditId));
-            if ($ok) {
-                $this->missedAuditsProgress()->markMissedAuditsBatch(array($auditId));
-                $processed++;
-                echo "Processed audit {$auditId} ({$processed}/{$total})\n";
-                log_message('info', "FVF_Combined: Processed audit_id={$auditId} ({$processed}/{$total})");
+            $beforeId = $batch['scanned_until'];
+            $ids = $this->capMissedAuditIds($batch['ids'], $found, $limit);
+            if (empty($ids)) {
+                $this->missedAuditsProgress()->markMissedAuditsScan($beforeId, $found, $written, 0);
                 continue;
             }
 
+            foreach ($ids as $auditId) {
+                $found++;
+                $written = $this->writeOneMissedAudit($auditId, $beforeId, $found, $written);
+            }
+        }
+
+        $this->finishMissedAuditsRun($found, $written);
+    }
+
+    private function capMissedAuditIds(array $ids, $found, $limit)
+    {
+        $limit = (int) $limit;
+        if ($limit < 1) {
+            return $ids;
+        }
+
+        $remaining = $limit - (int) $found;
+        if ($remaining < 1) {
+            return array();
+        }
+        if (count($ids) <= $remaining) {
+            return $ids;
+        }
+
+        return array_slice($ids, 0, $remaining);
+    }
+
+    private function processListedMissedAudits()
+    {
+        $auditIds = $this->missedAuditIds();
+        if (empty($auditIds)) {
+            $this->missedAuditsProgress()->markMissedAuditsNone();
+            echo "No missed audits found";
+            return;
+        }
+
+        $found = count($auditIds);
+        $written = 0;
+        foreach ($auditIds as $auditId) {
+            $written = $this->writeOneMissedAudit($auditId, $auditId, $found, $written);
+        }
+        $this->finishMissedAuditsRun($found, $written);
+    }
+
+    private function writeOneMissedAudit($auditId, $reachedAuditId, $found, $written)
+    {
+        $auditId = (int) $auditId;
+        $progress = $this->missedAuditsProgress();
+        $progress->markMissedAuditsScan($reachedAuditId, $found, $written, $auditId);
+        if (!$this->process_audits(array($auditId))) {
+            log_message('error', 'FVF_Combined: Failed audit_id=' . $auditId);
             echo "Failed audit {$auditId}\n";
-            log_message('error', "FVF_Combined: Failed audit_id={$auditId}");
+            return $written;
+        }
+
+        $written++;
+        $progress->markMissedAuditsScan($reachedAuditId, $found, $written, 0);
+        log_message('info', 'FVF_Combined: Processed audit_id=' . $auditId . ' (' . $written . '/' . $found . ')');
+        echo "Processed audit {$auditId} ({$written}/{$found})\n";
+        return $written;
+    }
+
+    private function finishMissedAuditsRun($found, $written)
+    {
+        if ((int) $found < 1) {
+            $this->missedAuditsProgress()->markMissedAuditsNone();
+            log_message('info', 'No missed audits found');
+            echo "No missed audits found";
+            return;
         }
 
         $this->missedAuditsProgress()->markMissedAuditsDone();
-        log_message('info', "FVF_Combined: All missed audits processed successfully ({$processed}/{$total})");
-        echo "All missed audits are processed ({$processed}/{$total})";
-        die;
+        log_message('info', "FVF_Combined: Missed audits run finished ({$written}/{$found})");
+        echo "All missed audits are processed ({$written}/{$found})";
     }
 
     private function acquireMissedAuditsLock()
     {
-        $path = APPPATH . 'logs/fvf_missed_audits.run.lock';
+        $path = $this->missedAuditsProgress()->missedAuditsStateDir() . '/run.lock';
         $handle = fopen($path, 'c');
         if (!$handle) {
             return null;
@@ -208,6 +276,88 @@ class ManageFvfCombined extends REST_Controller {
         return array_values(array_filter(array_map('intval', array_column($missedAudits, 'audit_id'))));
     }
 
+    private function missedAuditsBatchLimit()
+    {
+        $sql = $this->compactSql($this->resolveMissedAuditsSql());
+        $standard = $this->compactSql($this->optimizedMissedAuditsSql());
+        if ($sql === $standard) {
+            return 0;
+        }
+        if (strpos($sql, $standard . ' limit ') !== 0) {
+            return null;
+        }
+
+        $limit = (int) trim(substr($sql, strlen($standard) + 7));
+        return $limit > 0 ? $limit : null;
+    }
+
+    private function compactSql($sql)
+    {
+        $sql = strtolower((string) $sql);
+        $sql = preg_replace('/\s+/', ' ', $sql);
+        return trim((string) $sql);
+    }
+
+    private function nextMissedAuditBatch($beforeId)
+    {
+        $beforeId = (int) $beforeId;
+        $this->db->select('fvf_main_audit_id AS audit_id');
+        $this->db->from('form_via_form_main_audits');
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        if ($beforeId > 0) {
+            $this->db->where('fvf_main_audit_id <', $beforeId);
+        }
+        $this->db->order_by('fvf_main_audit_id', 'DESC');
+        $this->db->limit(200);
+        $rows = $this->db->get()->result_array();
+        if (empty($rows)) {
+            return array('scanned_until' => 0, 'ids' => array());
+        }
+
+        $windowIds = array();
+        foreach ($rows as $row) {
+            $windowIds[] = (int) $row['audit_id'];
+        }
+
+        return array(
+            'scanned_until' => min($windowIds),
+            'ids' => $this->missedIdsInWindow($windowIds),
+        );
+    }
+
+    private function missedIdsInWindow(array $windowIds)
+    {
+        $windowIds = array_values(array_filter(array_map('intval', $windowIds)));
+        if (empty($windowIds)) {
+            return array();
+        }
+
+        $sql = 'SELECT a.fvf_main_audit_id AS audit_id
+            FROM form_via_form_main_audits a
+            WHERE a.fvf_main_audit_id IN (' . implode(',', $windowIds) . ')
+            AND a.deleted_at = ?
+            AND EXISTS (
+                SELECT 1
+                FROM form_via_form_main_audit_answers ans
+                WHERE ans.fvf_main_audit_id = a.fvf_main_audit_id
+                  AND ans.deleted_at = ?
+            )
+            AND NOT EXISTS (
+                SELECT 1
+                FROM fvf_combined c
+                WHERE c.audit_id = a.fvf_main_audit_id
+                  AND c.deleted_at = ?
+            )
+            ORDER BY a.fvf_main_audit_id DESC';
+        $rows = $this->db->query($sql, array(
+            '0000-00-00 00:00:00',
+            '0000-00-00 00:00:00',
+            '0000-00-00 00:00:00',
+        ))->result_array();
+
+        return array_values(array_filter(array_map('intval', array_column($rows, 'audit_id'))));
+    }
+
     private function startMissedAuditsCli()
     {
         if (!function_exists('exec')) {
@@ -215,13 +365,52 @@ class ManageFvfCombined extends REST_Controller {
         }
 
         $php = is_executable('/usr/bin/php') ? '/usr/bin/php' : 'php';
-        $command = 'cd ' . escapeshellarg(rtrim(FCPATH, '/'))
-            . ' && ' . escapeshellarg($php)
-            . ' index.php api/v3/job-worker/ManageFvfCombined/processMissedAudits'
-            . ' > /dev/null 2>&1 &';
-        exec($command);
+        $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
+        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'on' : 'off';
+        $dir = $this->missedAuditsProgress()->missedAuditsStateDir();
+        $logFile = $dir . '/cli.log';
+        $lockFile = $dir . '/run.lock';
+        if (!$this->ensureWritableStateFile($logFile) || !$this->ensureWritableStateFile($lockFile)) {
+            return false;
+        }
 
-        return true;
+        $command = 'cd ' . escapeshellarg(rtrim(FCPATH, '/'))
+            . ' && HTTP_HOST=' . escapeshellarg($host)
+            . ' HTTPS=' . escapeshellarg($https)
+            . ' REQUEST_URI=' . escapeshellarg('/nesa/')
+            . ' REQUEST_METHOD=GET '
+            . escapeshellarg($php)
+            . ' index.php api/v3/job-worker/ManageFvfCombined/processMissedAudits'
+            . ' >> ' . escapeshellarg($logFile)
+            . ' 2>&1 < /dev/null & echo $!';
+        $output = array();
+        $code = 1;
+        exec($command, $output, $code);
+        $pid = isset($output[0]) ? (int) $output[0] : 0;
+        if ($code !== 0 || $pid < 2) {
+            return false;
+        }
+
+        $this->missedAuditsProgress()->setMissedAuditsPid($pid);
+        usleep(400000);
+        return is_dir('/proc/' . $pid);
+    }
+
+    private function ensureWritableStateFile($path)
+    {
+        if (is_file($path) && !is_writable($path)) {
+            @unlink($path);
+        }
+        if (!is_file($path)) {
+            $handle = @fopen($path, 'c');
+            if (!$handle) {
+                return false;
+            }
+            fclose($handle);
+        }
+        @chmod($path, 0666);
+
+        return is_writable($path);
     }
 
     protected function process_audits(array $audit_ids)

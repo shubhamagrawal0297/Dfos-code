@@ -139,6 +139,52 @@
             };
         }
 
+        function flowyAlertMarkup(badge, title, message, messageIsHtml) {
+            var safeBadge = $('<div>').text(badge).html();
+            var safeTitle = $('<div>').text(title).html();
+            var messageHtml = '';
+            if (message) {
+                var safeMessage = messageIsHtml ? message : $('<div>').text(message).html();
+                messageHtml = '<p class="flowy-alert__text">' + safeMessage + '</p>';
+            }
+            return '<div class="flowy-alert">'
+                + '<div class="flowy-alert__icon" aria-hidden="true">&#9888;</div>'
+                + '<span class="flowy-alert__badge">' + safeBadge + '</span>'
+                + '<h3 class="flowy-alert__title">' + safeTitle + '</h3>'
+                + messageHtml
+                + '</div>';
+        }
+
+        function showFlowyAlert(message, detail) {
+            var title = detail ? message : 'Alert';
+            var body = detail || message;
+            return Swal.fire(Object.assign({
+                html: flowyAlertMarkup('Alert', title, body, false),
+                confirmButtonText: 'OK',
+                buttonsStyling: false,
+                customClass: {
+                    popup: 'flowy-alert-popup',
+                    confirmButton: 'flowy-alert-btn flowy-alert-btn--ok'
+                }
+            }, getSwalDialogDefaults()));
+        }
+
+        function showFlowyConfirm(options) {
+            return Swal.fire(Object.assign({
+                html: flowyAlertMarkup(options.badge || 'Delete', 'Are you sure?', options.html || '', true),
+                showCancelButton: true,
+                confirmButtonText: options.confirmButtonText,
+                cancelButtonText: options.cancelButtonText,
+                buttonsStyling: false,
+                customClass: {
+                    popup: 'flowy-alert-popup',
+                    confirmButton: 'flowy-alert-btn flowy-alert-btn--danger',
+                    cancelButton: 'flowy-alert-btn flowy-alert-btn--cancel'
+                },
+                onClose: options.onClose
+            }, getSwalDialogDefaults()));
+        }
+
         function getSelectedNodeId() {
             if (editor.node_selected && editor.node_selected.id) {
                 return editor.node_selected.id.replace('node-', '');
@@ -169,10 +215,6 @@
                 }
             }
             return null;
-        }
-
-        function isOutboundFromSecondaryForm(connection) {
-            return getNodeClassName(connection.output_id) === 'secondary_form';
         }
 
         function isSecondaryFormConnectionTarget(connection) {
@@ -304,7 +346,7 @@
             secFormMV.find(':text').attr('data-value', secFormCnt);
             var secHtml = secFormMV.wrap("<div />").html();
             var secondary_form = '<div>\
-                        <div class="title-box"><img class="secondaryForm" src="<?=site_url()?>assets/image_used/registration-form.png" width="35px">\
+                        <div class="title-box"><img class="secondaryForm" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/secondary-form.svg" width="35px">\
                             <div class="secondary_form_model modal" id="model_secondary_form_'+secFormCnt+'" data-rel="'+secFormCnt+'" >'+secHtml+'</div>\
                         <span class="" data-rel='+secFormCnt+'>Secondary Form <color class="grayColor"></color></span>\
                         </div>\
@@ -401,19 +443,101 @@
             return outbound;
         }
 
+        function getInboundConnections(nodeId) {
+            var inbound = [];
+            var moduleData = editor.drawflow.drawflow[editor.module].data;
+            Object.keys(moduleData).forEach(function(sourceNodeId) {
+                var node = moduleData[sourceNodeId];
+                if (!node.outputs) {
+                    return;
+                }
+                Object.keys(node.outputs).forEach(function(outputClass) {
+                    var connections = node.outputs[outputClass].connections || [];
+                    connections.forEach(function(conn) {
+                        if (String(conn.node) !== String(nodeId)) {
+                            return;
+                        }
+                        inbound.push({
+                            output_id: sourceNodeId,
+                            input_id: nodeId,
+                            output_class: outputClass,
+                            input_class: conn.output || 'input_1'
+                        });
+                    });
+                });
+            });
+            return inbound;
+        }
+
+        function canvasNodeLabel(nodeId) {
+            var text = $.trim($('#node-' + nodeId).find('.title-box > span').first().text() || '');
+            return text || 'this node';
+        }
+
+        var canvasNodeDeleteConfirmOpen = false;
+
+        function confirmRemoveCanvasNode(nodeId) {
+            if (canvasNodeDeleteConfirmOpen || !nodeId || !$('#node-' + nodeId).length) {
+                return;
+            }
+            canvasNodeDeleteConfirmOpen = true;
+            var safeLabel = $('<div>').text(canvasNodeLabel(nodeId)).html();
+            showFlowyConfirm({
+                badge: 'Delete',
+                html: 'This will remove <b>' + safeLabel + '</b> from the workflow.',
+                confirmButtonText: 'Yes, Delete',
+                cancelButtonText: 'Cancel'
+            }).then(function(result) {
+                canvasNodeDeleteConfirmOpen = false;
+                if (result.value) {
+                    removeCanvasNodeCompletely(nodeId);
+                }
+            });
+        }
+
+        function removeCanvasNodeCompletely(nodeId) {
+            if (!$('#node-' + nodeId).length) {
+                return;
+            }
+            getInboundConnections(nodeId).concat(getOutboundConnections(nodeId)).forEach(function(conn) {
+                removeNode(conn.output_id, conn.input_id);
+            });
+            removeConnectorHiddenInputsForNode(nodeId);
+            suppressConnectionRemovedDialog = true;
+            editor.removeNodeId('node-' + nodeId);
+            suppressConnectionRemovedDialog = false;
+        }
+
+        function requestCanvasNodeDelete(nodeId) {
+            if (!nodeId) {
+                return;
+            }
+            var selectedNodeClass = getNodeClassName(nodeId);
+            if (selectedNodeClass === 'bot') {
+                confirmRemoveBotNode(nodeId);
+                return;
+            }
+            if (selectedNodeClass === 'secondary_form') {
+                var inboundConn = findInboundConnection(nodeId);
+                if (inboundConn) {
+                    confirmRemoveSecondaryForm(inboundConn, false);
+                    return;
+                }
+            }
+            confirmRemoveCanvasNode(nodeId);
+        }
+
         function confirmRemoveSecondaryForm(connection, connectionAlreadyRemoved) {
             isSecondaryFormConnectionDialogOpen = true;
-            Swal.fire(Object.assign({
-                title: 'Remove Secondary Form?',
+            showFlowyConfirm({
+                badge: 'Delete',
                 html: 'This will delete the Secondary Form, all its questions, and remove it from the workflow.<br><br>You can reconnect the remaining nodes afterward.',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, remove it',
+                confirmButtonText: 'Yes, Delete',
                 cancelButtonText: 'Cancel',
-                confirmButtonColor: '#d33',
                 onClose: function() {
                     isSecondaryFormConnectionDialogOpen = false;
                 }
-            }, getSwalDialogDefaults())).then(function(result) {
+            }).then(function(result) {
                 isSecondaryFormConnectionDialogOpen = false;
                 if (result.value) {
                     if (!connectionAlreadyRemoved) {
@@ -441,17 +565,15 @@
          */
         function confirmRemoveConnectionOnly(connection, connectionAlreadyRemoved) {
             isSecondaryFormConnectionDialogOpen = true;
-            Swal.fire(Object.assign({
-                title: 'Remove Connection?',
+            showFlowyConfirm({
+                badge: 'Delete',
                 html: 'This will disconnect the two nodes. Both nodes will remain on the canvas and can be reconnected.',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, remove it',
+                confirmButtonText: 'Yes, Delete',
                 cancelButtonText: 'Cancel',
-                confirmButtonColor: '#d33',
                 onClose: function() {
                     isSecondaryFormConnectionDialogOpen = false;
                 }
-            }, getSwalDialogDefaults())).then(function(result) {
+            }).then(function(result) {
                 isSecondaryFormConnectionDialogOpen = false;
                 if (result.value) {
                     if (!connectionAlreadyRemoved) {
@@ -610,54 +732,51 @@
                     return;
                 }
 
-                // Node delete (cross on a node)
-                var selectedNodeId = getSelectedNodeId();
+                // Node delete (cross on a node). Confirm first so Cancel leaves it on the canvas.
+                var nodeEl = deleteEl.closest('.drawflow-node');
+                var selectedNodeId = nodeEl && nodeEl.id ? nodeEl.id.replace('node-', '') : getSelectedNodeId();
                 if (!selectedNodeId) {
                     return;
                 }
 
-                var selectedNodeClass = getNodeClassName(selectedNodeId);
-
-                //@kiran@07082026 - Confirm before deleting bot node so Cancel keeps it on canvas
-                if (selectedNodeClass === 'bot') {
-                    e.stopImmediatePropagation();
-                    e.preventDefault();
-                    confirmRemoveBotNode(selectedNodeId);
-                    return;
-                }
-
-                // Only intercept delete for secondary_form nodes themselves.
-                // For all other node types (if_block, etc.) let Drawflow handle deletion normally.
-                if (selectedNodeClass !== 'secondary_form') {
-                    return; // Let default Drawflow delete proceed — no dialog needed
-                }
-
-                var inboundConn = findInboundConnection(selectedNodeId);
-                if (!inboundConn) {
-                    return; // No inbound connection, let default proceed
-                }
-
                 e.stopImmediatePropagation();
                 e.preventDefault();
-                // For secondary_form node deletion: ask to confirm deleting the form and all its data
-                confirmRemoveSecondaryForm(inboundConn, false);
+                requestCanvasNodeDelete(selectedNodeId);
+            }
+
+            function handleCanvasNodeDeleteKey(event) {
+                var isDeleteKey = event.key === 'Delete' || (event.key === 'Backspace' && event.metaKey);
+                var target = event.target;
+                var isTyping = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable === true);
+                if (!isDeleteKey || isTyping) {
+                    return;
+                }
+                var selectedNodeId = getSelectedNodeId();
+                if (!selectedNodeId) {
+                    return;
+                }
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                if (isSelectedDiceNode()) {
+                    return;
+                }
+                requestCanvasNodeDelete(selectedNodeId);
             }
 
             // Drawflow deletes on mousedown/touchstart, not click — must intercept before that handler runs.
             drawflowEl.addEventListener('mousedown', handleSecondaryFormDelete, true);
             drawflowEl.addEventListener('touchstart', handleSecondaryFormDelete, { capture: true, passive: false });
+            document.addEventListener('keydown', handleCanvasNodeDeleteKey, true);
         }
 
         //@kiran@07082026 - Bot node delete: confirm first; Cancel = keep on canvas + no API
         function confirmRemoveBotNode(botNodeId) {
-            Swal.fire(Object.assign({
-                title: 'Delete Bot?',
+            showFlowyConfirm({
+                badge: 'Delete',
                 html: 'This will remove the Bot node from the workflow and delete its configuration.',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'No, cancel',
-                confirmButtonColor: '#d33'
-            }, getSwalDialogDefaults())).then(function(result) {
+                confirmButtonText: 'Yes, Delete',
+                cancelButtonText: 'Cancel'
+            }).then(function(result) {
                 if (result.value) {
                     removeBotNodeCompletely(botNodeId);
                 }
@@ -748,7 +867,7 @@
                 //@kiran@27052024 - Allow only single information node
                 let infoNodeCount = $('.title-box').has('img.informationForm').length;
                 if (infoNodeCount > 1) {
-                    Swal.fire({ title: "You can add only one information node in workflow." });
+                    showFlowyAlert("You can add only one information node in workflow.");
                     let NodeID = 'node-'+id;
                     editor.removeNodeId(NodeID);
                     return false;
@@ -893,6 +1012,9 @@
             //     $(".schedule").attr("draggable", "False");
             // }
             dataArray[id] = class_name;
+            if (typeof applyFlowyNodeUI === 'function') {
+                applyFlowyNodeUI(id);
+            }
             // $(".schedule").removeAttr("ondragstart");
             // $(this).attr("draggable", "False");
             // $(this).removeAttr("ondragstart");
@@ -963,7 +1085,7 @@
                 */
                 if(editorRules[inputNodeDetails.name].inputFrom && !editorRules[inputNodeDetails.name].inputFrom.includes(outputNodeDetails.name))
                 {
-                    Swal.fire({ title: outputNodeName+" cannot connect with "+inputNodeName});
+                    showFlowyAlert(outputNodeName+" cannot connect with "+inputNodeName);
                     connectionRejected = true;
                 }
 
@@ -973,7 +1095,7 @@
                 let maxNoOfConnections = editorRules[inputNodeDetails.name].maxNoOfConnections;
                 if(!connectionRejected && maxNoOfConnections && maxNoOfConnections> 0 && (editor.getNodeFromId(connection.input_id).inputs[connection.input_class].connections.length > maxNoOfConnections))
                 {
-                    Swal.fire({ title: inputNodeName+" can connect with only "+maxNoOfConnections+" node"});
+                    showFlowyAlert(inputNodeName+" can connect with only "+maxNoOfConnections+" node");
                     connectionRejected = true;
                 }
 
@@ -992,7 +1114,7 @@
                     });
                     if(countParentNodeConnection>maxNoOfParentConnections)
                     {
-                        Swal.fire({ title: outputNodeName+" can connect with only "+maxNoOfParentConnections+" "+inputNodeName});
+                        showFlowyAlert(outputNodeName+" can connect with only "+maxNoOfParentConnections+" "+inputNodeName);
                         connectionRejected = true;
                         //@kiran@07082026 - second bot on same form: remove the rejected bot from canvas
                         if(inputNodeDetails.name === 'bot'){
@@ -1009,7 +1131,7 @@
                 */
                 if(editorRules[outputNodeDetails.name].outputTo && !editorRules[outputNodeDetails.name].outputTo.includes(inputNodeDetails.name))
                 {
-                    Swal.fire({ title: outputNodeName+" cannot connect with "+inputNodeName});
+                    showFlowyAlert(outputNodeName+" cannot connect with "+inputNodeName);
                     connectionRejected = true;
                 }
             }
@@ -1089,10 +1211,6 @@
 
             $('form#createFlow').find('[value="'+connection.output_id+'_'+connection.input_id+'"]').remove();
 
-            if (isOutboundFromSecondaryForm(connection) && !isSecondaryFormConnectionTarget(connection)) {
-                return;
-            }
-
             if (isSecondaryFormConnectionDialogOpen || pendingSecondaryFormConnection) {
                 return;
             }
@@ -1130,12 +1248,12 @@
                 }
                 //removeNode(connection.output_id, connection.input_id);//@kiran@12062025 - line commented to avoid removing node from flowy
                 //@kiran@12062025 - Added confirmation before removing connection
-                Swal.fire(Object.assign({
-                    title: 'Are you sure you want to delete this connection?',
-                    showCancelButton: true,
-                    confirmButtonText: 'Yes, delete it!',
-                    cancelButtonText: 'No, cancel'
-                }, getSwalDialogDefaults())).then((result) => {
+                showFlowyConfirm({
+                    badge: 'Delete',
+                    html: 'Are you sure want to delete?',
+                    confirmButtonText: 'Yes, Delete',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
                     if (result.value) {
                         removeNode(connection.output_id, connection.input_id);
                     }
@@ -1149,8 +1267,13 @@
         })
  
         editor.on('translate', function(position) {
-           $('.modal').not('.flow-node-modal').css('left', -(position.x) + 'px');
-           $('.modal').not('.flow-node-modal').css('top', -(position.y) + 'px');
+           $('.modal').each(function() {
+               if ($(this).closest('#flowy-right-panel').length) {
+                   return;
+               }
+               $(this).css('left', -(position.x) + 'px');
+               $(this).css('top', -(position.y) + 'px');
+           });
         })
         /* DRAG EVENT */
 
@@ -1209,7 +1332,7 @@
                 items[i].addEventListener('click', function (event) {
                     event.preventDefault();
                     if (typeof Swal !== 'undefined') {
-                        Swal.fire({ title: 'You cannot add a new Sub Form.' });
+                        showFlowyAlert('You cannot add a new Sub Form.');
                     }
                 });
             }
@@ -1273,7 +1396,7 @@
             case 'main_form':
                 if (workflowHasDiceNode()) {
                     if (typeof Swal !== 'undefined') {
-                        Swal.fire({ title: 'You can add only one DICE in a workflow.' });
+                        showFlowyAlert('You can add only one DICE in a workflow.');
                     }
                     return false;
                 }
@@ -1282,9 +1405,9 @@
                 // var currentLen = ChecksheetFormCnt - 1;
                 var currentLen = totalCut - 1;
                 var checksheetFormMV = document.getElementById("newForm_model").innerHTML;
-                //var main_form = '<div class="main_form" id="check_sheet"><div class="title-box"><img src="<?=site_url()?>assets/flowy-master/demo/assets/checksheet.png" width="35px"><span class="checksheetShow ml-2" data-rel='+n+'>Checksheet</span> </div><div class="box"><input type="text" df-name></div></div>';
+                //var main_form = '<div class="main_form" id="check_sheet"><div class="title-box"><img src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/dice.svg" width="35px"><span class="checksheetShow ml-2" data-rel='+n+'>Checksheet</span> </div><div class="box"><input type="text" df-name></div></div>';
 
-                var main_form = '<div class="main_form" id="check_sheet"><div class="title-box"><img src="<?=site_url()?>assets/flowy-master/demo/assets/checksheet.png" width="35px" class="checksheetShow" data-rel='+n+'><div class="checksheet_model modal" id="model_checksheet_'+n+'" data-rel='+n+' >'+checksheetFormMV+'</div><span class="checksheetShowText ml-2" data-rel='+n+'>DICE<color class="grayColor"></color></span> </div></div>';
+                var main_form = '<div class="main_form" id="check_sheet"><div class="title-box"><img src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/dice.svg" width="35px" class="checksheetShow" data-rel='+n+'><div class="checksheet_model modal" id="model_checksheet_'+n+'" data-rel='+n+' >'+checksheetFormMV+'</div><span class="checksheetShowText ml-2" data-rel='+n+'>DICE<color class="grayColor"></color></span> </div></div>';
                     $('form#createFlow').append('<input type="hidden" name="main_form_name['+n+']" id="main_form_name_'+n+'" value="">');
                     $('form#createFlow').append('<input type="hidden" name="is_sequence_wise_audit['+n+']" id="is_sequence_wise_audit_'+n+'" value="">');
                     $('form#createFlow').append('<input type="hidden" name="control_number" id="control_number1" value="">');
@@ -1301,7 +1424,7 @@
             case 'users':
                 var userFormMV = document.getElementById("userModel").innerHTML;
                 var users = '<div>\
-                                <div class="title-box"><img class="usersShow" src="<?=site_url()?>assets/flowy-master/demo/assets/users.png" width="35px">\
+                                <div class="title-box"><img class="usersShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/users.svg" width="35px">\
                                     <div class="user_model modal" id="model_user_'+n+'" data-rel="'+n+'" >'+userFormMV+'</div>\
                                 <span class="ml-2" data-rel='+n+'>Users <color class="grayColor"></color></span>\
                                 </div>\
@@ -1334,17 +1457,17 @@
             case 'action':
                 var action = `
                     <div>
-                        <div class="title-box"><img class="actionShow" src="<?=site_url()?>assets/flowy-master/demo/assets/action.png" width="35px">
+                        <div class="title-box"><img class="actionShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/action.svg" width="35px">
                         <span class="ml-2">Action</span>
                         </div>
                     </div>
                 `;
-                editor.addNode('action', 1, 1, pos_x, pos_y, 'action', { "action": 'Action','name':'Action'}, action );
+                editor.addNode('action', 1, 0, pos_x, pos_y, 'action', { "action": 'Action','name':'Action'}, action );
             break;
             case 'approvers':
                 var approverFormMV = document.getElementById("approver_model").innerHTML;
                 var approvers = '<div>\
-                            <div class="title-box"><img class="approversShow" src="<?=site_url()?>assets/flowy-master/demo/assets/approvers.png" width="35px">\
+                            <div class="title-box"><img class="approversShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/approvers.svg" width="35px">\
                                 <div class="approver_model modal" id="model_approver_'+n+'" data-rel="'+n+'" >'+approverFormMV+'</div>\
                                 <span class="ml-2" data-rel='+n+'>Approvers <color class="grayColor"></color></span>\
                             </div>\
@@ -1352,13 +1475,13 @@
                         ';
                 //$('form#createFlow').append('<input type="hidden" name="selected_approver_id['+n+']" id="selected_approver_id_'+n+'" value="">');
 
-                editor.addNode('approvers', 1, 1, pos_x, pos_y, 'approvers', {'name':'Approvers'}, approvers );
+                editor.addNode('approvers', 1, 0, pos_x, pos_y, 'approvers', {'name':'Approvers'}, approvers );
             break;
             case 'monitorUsers':
                 var alarmMV = document.getElementById("monitor_users_model").innerHTML;
                 var monitorUsers = '\
                     <div>\
-                        <div class="title-box"> <img class="MonitorUserPopup" src="<?=site_url()?>assets/flowy-master/demo/assets/users.png" width="35px">\
+                        <div class="title-box"> <img class="MonitorUserPopup" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/monitor.svg" width="35px">\
                         <div class="monitor_model modal" id="model_monitor_'+n+'" data-rel="'+n+'" >'+alarmMV+'</div>\
                         <span class="ml-2" data-rel='+n+'>Monitor Users <color class="grayColor"></color></span>\
                         </div>\
@@ -1371,29 +1494,29 @@
                 var bulkMV = document.getElementById("bulkUploadModel").innerHTML;
                 var bulk_uplod = '\
                     <div>\
-                        <div class="title-box"><img class="bulkShow" src="<?=site_url()?>assets/flowy-master/demo/assets/bulk_uplod.png" width="35px">\
+                        <div class="title-box"><img class="bulkShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/bulk.svg" width="35px">\
                             <div class="bulk_model modal" id="model_bulk_'+n+'" data-rel="'+n+'" >'+bulkMV+'</div>\
                             <span class="bulkShowText ml-2" data-rel='+n+'>Bulk Upload <color class="grayColor"></color></span>\
                         </div>\
                     </div>\
                 ';
-                editor.addNode('bulk_uplod', 1, 1, pos_x, pos_y, 'bulk_uplod', { "channel": 'channel_3','name':'Bulk Upload'}, bulk_uplod );
+                editor.addNode('bulk_uplod', 1, 0, pos_x, pos_y, 'bulk_uplod', { "channel": 'channel_3','name':'Bulk Upload'}, bulk_uplod );
             break;
             case 'schedule':
                 var scheduleMV = document.getElementById("scheduleModel").innerHTML;
                 var schedule = '\
                     <div>\
-                        <div class="title-box scheduleDirect"> <img class="scheduleShow" src="<?=site_url()?>assets/flowy-master/demo/assets/event.png" width="35px">\
+                        <div class="title-box scheduleDirect"> <img class="scheduleShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/schedule.svg" width="35px">\
                             <div class="schedule_model modal" id="model_schedule_'+n+'" data-rel="'+n+'" >'+scheduleMV+'</div>\
                             <span class="scheduleShowText ml-2" data-rel='+n+'>Schedule <color class="grayColor"></color></span>\
                         </div>\
                     </div>\
                 ';
-                editor.addNode('schedule', 1, 1, pos_x, pos_y, 'schedule', { "channel": 'channel_3','name':'Schedule'}, schedule );
+                editor.addNode('schedule', 1, 0, pos_x, pos_y, 'schedule', { "channel": 'channel_3','name':'Schedule'}, schedule );
             break;
             case 'sub_form':
                 if (typeof Swal !== 'undefined') {
-                    Swal.fire({ title: 'You cannot add a new Sub Form.' });
+                    showFlowyAlert('You cannot add a new Sub Form.');
                 }
             break;
             case 'secondary_form':
@@ -1403,7 +1526,7 @@
                 secFormMV.find(':text').attr('data-value', secFormCnt);
                 var secHtml = secFormMV.wrap("<div />").html();
                 var secondary_form = '<div>\
-                            <div class="title-box"><img class="secondaryForm" src="<?=site_url()?>assets/image_used/registration-form.png" width="35px">\
+                            <div class="title-box"><img class="secondaryForm" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/secondary-form.svg" width="35px">\
                                 <div class="secondary_form_model modal" id="model_secondary_form_'+n+'" data-rel="'+n+'" >'+secHtml+'</div>\
                             <span class="" data-rel='+n+'>Secondary Form <color class="grayColor"></color></span>\
                             </div>\
@@ -1418,7 +1541,7 @@
                 secFormMV.find(':text').attr('data-value', secFormCnt);
                 var secHtml = secFormMV.wrap("<div />").html();
                 var information_form = '<div>\
-                    <div class="title-box"><img class="informationForm" src="<?=site_url()?>assets/flowy-master/demo/assets/information_node.png" width="35px">\
+                    <div class="title-box"><img class="informationForm" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/information.svg" width="35px">\
                             <div class="information_form_model modal" id="model_information_form_'+n+'" data-rel="'+n+'" >'+secHtml+'</div>\
                         <span class="" data-rel='+n+'>Information Form <color class="grayColor"></color></span>\
                         </div>\
@@ -1430,19 +1553,19 @@
                 var sapMV = document.getElementById("sapModel").innerHTML;
                 var sap = '\
                     <div>\
-                        <div class="title-box"> <img class="sapShow" src="<?=site_url()?>assets/flowy-master/demo/assets/sap.png" width="35px">\
+                        <div class="title-box"> <img class="sapShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/sap.svg" width="35px">\
                             <div class="sap_model modal" id="model_sap_'+n+'" data-rel="'+n+'" >'+sapMV+'</div>\
                             <span class="sapShowText ml-2" data-rel='+n+'>SAP <color class="grayColor"></color></span>\
                         </div>\
                     </div>\
                 ';
-                editor.addNode('sap', 1, 1, pos_x, pos_y, 'sap', { "channel": 'channel_3','name':'SAP'}, sap );
+                editor.addNode('sap', 1, 0, pos_x, pos_y, 'sap', { "channel": 'channel_3','name':'SAP'}, sap );
             break;
             case 'alarm':
                 var alarmMV = document.getElementById("alarmModel").innerHTML;
                 var alarm = '\
                     <div>\
-                        <div class="title-box"> <img class="alarmShow" src="<?=site_url()?>assets/flowy-master/demo/assets/alarm.png" width="35px">\
+                        <div class="title-box"> <img class="alarmShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/alarm.svg" width="35px">\
                             <div class="alarm_model modal" id="model_alarm_'+n+'" data-rel="'+n+'" >'+alarmMV+'</div>\
                             <span class="alarmShowText ml-2" data-rel='+n+'>Alarm <color class="grayColor"></color></span>\
                         </div>\
@@ -1454,19 +1577,19 @@
                 var machineMV = document.getElementById("machineModel").innerHTML;
                 var machine = '\
                     <div>\
-                        <div class="title-box"> <img class="machineShow" src="<?=site_url()?>assets/flowy-master/demo/assets/resource.png" width="35px">\
+                        <div class="title-box"> <img class="machineShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/machine.svg" width="35px">\
                             <div class="machine_model modal" id="model_machine_'+n+'" data-rel="'+n+'" >'+machineMV+'</div>\
                             <span class="machineShowText ml-2" data-rel='+n+'>Machine <color class="grayColor"></color></span>\
                         </div>\
                     </div>\
                 ';
-                editor.addNode('machine', 1, 1, pos_x, pos_y, 'machine', { "channel": 'channel_3','name':'Machine'}, machine );
+                editor.addNode('machine', 1, 0, pos_x, pos_y, 'machine', { "channel": 'channel_3','name':'Machine'}, machine );
             break;
             case 'withdraw'://Process-categorization
                 var withdrawMV = document.getElementById("procesCategorisationModel").innerHTML;
                 var withdraw = '\
                     <div>\
-                        <div class="title-box processCategoriRedirect"> <img class="categorisationShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Withdraw.png" width="35px">\
+                        <div class="title-box processCategoriRedirect"> <img class="categorisationShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/categorisation.svg" width="35px">\
                             <div class="categorisation_model modal" id="model_categorisation_'+n+'" data-rel="'+n+'" >'+withdrawMV+'</div>\
                             <span class="categorisationShowText ml-2" data-rel='+n+'>Process Categorisation <color class="grayColor"></color></span>\
                         </div>\
@@ -1478,7 +1601,7 @@
                 var nonConfirmativeMV = document.getElementById("processTerminateModel").innerHTML;
                 var non_conformity = '\
                     <div>\
-                        <div class="title-box processTermiDirect"> <img class="terminateShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Non_Conformity.png" width="35px">\
+                        <div class="title-box processTermiDirect"> <img class="terminateShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/terminate.svg" width="35px">\
                             <div class="terminate_model modal" id="model_terminate_'+n+'" data-rel="'+n+'" >'+nonConfirmativeMV+'</div>\
                             <span class="terminateShowText ml-2" data-rel='+n+'>Process Terminate <color class="grayColor"></color></span>\
                         </div>\
@@ -1491,7 +1614,7 @@
                 var deviation = `
                     <div>
                         <div class="title-box IfBlockRedirect">
-                            <img src="<?=site_url()?>assets/flowy-master/demo/assets/Deviation.png" width="35px"> If block
+                            <img src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/if-block.svg" width="35px"> If block
                         </div>
                         <div class="ifb_model modal" id="ifb_model_${n}" data-rel="${n}" >${ifbMV}</div>
                     </div>
@@ -1511,19 +1634,19 @@
                 var materialMV = document.getElementById("materialModel").innerHTML;
                 var material = '\
                     <div>\
-                        <div class="title-box"> <img class="materialShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Material.png" width="35px">\
+                        <div class="title-box"> <img class="materialShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/material.svg" width="35px">\
                             <div class="material_model modal" id="model_material_'+n+'" data-rel="'+n+'" >'+materialMV+'</div>\
                             <span class="materialShowText ml-2" data-rel='+n+'>Material <color class="grayColor"></color></span>\
                         </div>\
                     </div>\
                 ';
-                editor.addNode('material', 1, 1, pos_x, pos_y, 'material', { "channel": 'channel_3','name':'Material'}, material );
+                editor.addNode('material', 1, 0, pos_x, pos_y, 'material', { "channel": 'channel_3','name':'Material'}, material );
             break;
             case 'method':
                 var methodMV = document.getElementById("methodModel").innerHTML;
                 var method = '\
                     <div>\
-                        <div class="title-box"> <img class="methodShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Method.png" width="35px">\
+                        <div class="title-box"> <img class="methodShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/method.svg" width="35px">\
                             <div class="method_model modal" id="model_method_'+n+'" data-rel="'+n+'" >'+methodMV+'</div>\
                             <span class="methodShowText ml-2" data-rel='+n+'>Method <color class="grayColor"></color></span>\
                         </div>\
@@ -1535,7 +1658,7 @@
                 var squentialApproverMV = document.getElementById("squentialApproverModel").innerHTML;
                 var squentialApprover = '\
                     <div>\
-                        <div class="title-box"> <img class="seqApprovalShow" src="<?=site_url()?>assets/flowy-master/demo/assets/squential_approver.svg" width="35px">\
+                        <div class="title-box"> <img class="seqApprovalShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/seq-approver.svg" width="35px">\
                             <div class="sa_model modal" id="sa_model_'+n+'" data-rel="'+n+'" >'+squentialApproverMV+'</div>\
                             <span class="seqApprovalShowText ml-2" data-rel='+n+'>Squential Approver <color class="grayColor"></color></span>\
                         </div>\
@@ -1556,7 +1679,7 @@
                 var botMV = document.getElementById("bot_model").innerHTML;
                 var bot = '\
                     <div>\
-                        <div class="title-box"> <img class="botShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Bot_Powered_by_Robocorp.png" width="35px">\
+                        <div class="title-box"> <img class="botShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/bot.svg" width="35px">\
                             <div class="bot_model modal" id="model_bot_'+n+'" data-rel="'+n+'" >'+botMV+'</div>\
                             <span class="botShowText ml-2" data-rel='+n+'>Bot <color class="redColor"></color></span>\
                         </div>\
@@ -1577,25 +1700,25 @@
                 var notifyMV = document.getElementById("notifyModel").innerHTML;
                 var notify = '\
                     <div>\
-                        <div class="title-box"> <img class="notifyShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Notification.png" width="35px">\
+                        <div class="title-box"> <img class="notifyShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/notify.svg" width="35px">\
                             <div class="notify_model modal" id="model_notify_'+n+'" data-rel="'+n+'" >'+notifyMV+'</div>\
                             <span class="notifyShowText ml-2" data-rel='+n+'>Notify <color class="grayColor"></color></span>\
                         </div>\
                     </div>\
                 ';
-                editor.addNode('notify', 1, 1, pos_x, pos_y, 'notify', { "channel": 'channel_3','name':'Notify'}, notify );
+                editor.addNode('notify', 1, 0, pos_x, pos_y, 'notify', { "channel": 'channel_3','name':'Notify'}, notify );
             break;
             case 'delayNotify':
                 var dnotifyMV = document.getElementById("dNotifyModel").innerHTML;
                 var dnotify = '\
                     <div>\
-                        <div class="title-box"> <img class="dnotifyShow" src="<?=site_url()?>assets/flowy-master/demo/assets/delayNotification.png" width="35px">\
+                        <div class="title-box"> <img class="dnotifyShow" src="<?=site_url()?>assets/flowy-master/demo/assets/flowy-ui/delay-notify.svg" width="35px">\
                             <div class="dnotify_model modal" id="model_dnotify_'+n+'" data-rel="'+n+'" >'+dnotifyMV+'</div>\
                             <span class="dnotifyShowText ml-2" data-rel='+n+'>Delay Notify <color class="grayColor"></color></span>\
                         </div>\
                     </div>\
                 ';
-                editor.addNode('delayNotify', 1, 1, pos_x, pos_y, 'delayNotify', { "channel": 'channel_3','name':'Delay Notify'}, dnotify );
+                editor.addNode('delayNotify', 1, 0, pos_x, pos_y, 'delayNotify', { "channel": 'channel_3','name':'Delay Notify'}, dnotify );
             break;
             case 'escalation':
                 var escalation = `
@@ -1706,11 +1829,7 @@
                 var rect = drawflowEl.getBoundingClientRect();
                 addNodeToDrawFlow('main_form', rect.left + (rect.width / 2), rect.top + 120);
                 if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        icon: 'info',
-                        title: 'Workflow restored',
-                        text: 'Saved workflow data was invalid. A main form node was recreated — please review your workflow and click Commit to save.'
-                    });
+                    showFlowyAlert('Workflow restored', 'Saved workflow data was invalid. A main form node was recreated — please review your workflow and click Commit to save.');
                 }
             }
         }
