@@ -500,11 +500,20 @@ if (!function_exists('canAccess')) { //@mitesh@18032025 - For Login and other pa
     }
 }
 
+if (!function_exists('isNesaServer')) { //@mitesh@03112026 - hulnesa.dfos.co moved to designx.techfiles.ai/nesa
+    function isNesaServer()
+    {
+        return isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
+            && $_SERVER['HTTP_HOST'] === 'designx.techfiles.ai'
+            && strpos($_SERVER['REQUEST_URI'], '/nesa') === 0;
+    }
+}
+
 if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and other page logo URL
     function isPhpFpmRequest()
     {
-        $server = ['staging.dfos.co','devn.dfos.co','hulnesa.dfos.co'];
-        if(in_array($_SERVER['HTTP_HOST'], $server))
+        $server = ['staging.dfos.co','devn.dfos.co'];
+        if(in_array($_SERVER['HTTP_HOST'], $server) || isNesaServer())
         {
             return true;
         }
@@ -588,7 +597,7 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
                 $flag = true;
             }
         }
-        else if($_SERVER['HTTP_HOST'] == 'hulnesa.dfos.co') #Added on 30032026
+        else if(isNesaServer()) #Added on 30032026 //@mitesh@03112026 - hulnesa.dfos.co moved to designx.techfiles.ai/nesa
         {
             if($requestFrom != 'dashboard')
             {
