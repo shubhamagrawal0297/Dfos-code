@@ -28,6 +28,32 @@ class DashboardFormViaFormController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
     }
 
+    private function dashboardAuthToken()
+    {
+        $token = $this->AuditDashModel->getUserAuthToken($this->user_id);
+        if (is_string($token) && trim($token) !== '') {
+            return trim($token);
+        }
+
+        $userRow = $this->Sitefunction->fetchDataSingleRow(
+            'users',
+            array('user_id' => $this->user_id, 'deleted_at' => '0000-00-00 00:00:00'),
+            'user_id,email,Authorization'
+        );
+        if (!$userRow) {
+            return '';
+        }
+        if (!empty($userRow->Authorization)) {
+            return trim((string) $userRow->Authorization);
+        }
+
+        return trim((string) $this->User->saveGenerateJwtToken(array(
+            'user_id' => $userRow->user_id,
+            'email' => $userRow->email,
+            'timestamp' => now()
+        )));
+    }
+
     public function dashboardFormviaform()
     {
         $start_date = $this->input->get("start_date");
@@ -251,6 +277,7 @@ class DashboardFormViaFormController extends CI_Controller
             $data['forms'] = $this->FormViaFormEsgMonitoringReportModel->mainForms(array("module_id" => $this->module_id, "user_role" => $this->user_role, "user_id" => $this->user_id));
             $data['main_formid'] = !empty($data['forms']) ? $data['forms'][0]->fvf_main_form_id : '';
             $data['selectedModule'] = $active_module;
+            $data['dashboard_auth_token'] = $this->dashboardAuthToken();
 
             //@mitesh@19112024#DashboardViewFileOptimization
             if (isset($view_type) && $view_type == 'iframeview') {
@@ -274,6 +301,7 @@ class DashboardFormViaFormController extends CI_Controller
                     exit();
                 }
             }
+            $data['dashboard_auth_token'] = $this->dashboardAuthToken();
             $this->load->view('form_via_form/dashboard/dashboard_formviaform_url', $data); //@mitesh@19112024#DashboardViewFileOptimization
         }
     }
