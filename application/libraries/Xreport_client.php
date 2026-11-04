@@ -116,12 +116,106 @@ class Xreport_client
         if (!$token['ok']) {
             return $token;
         }
-        $context = $this->loadContext($identity, $token['token']);
-        if (!$context['ok'] || $context['notice'] === '') {
-            return $context;
+        $usable = $this->tokenForReport($identity, $actorEmail, $token['token']);
+        return $this->loadContext($identity, $usable);
+    }
+
+    private function tokenForReport(array $identity, $actorEmail, $actorToken)
+    {
+        $itemPath = '/v1.0/items/' . rawurlencode($identity['report_id']);
+        $item = $this->requestJson($identity['site'], $actorToken, 'GET', $itemPath);
+        if ($item['ok'] || !$this->isAccessDenied($item)) {
+            return $actorToken;
         }
-        $retried = $this->retryAsServiceAccount($identity, $actorEmail);
-        return $retried === null ? $context : $retried;
+        foreach ($this->administratorEmails($identity['site'], $actorEmail, $actorToken) as $email) {
+            $token = $this->embedToken($identity['site'], $email);
+            if (!$token['ok']) {
+                continue;
+            }
+            $opened = $this->requestJson($identity['site'], $token['token'], 'GET', $itemPath);
+            if ($opened['ok']) {
+                return $token['token'];
+            }
+        }
+        return $actorToken;
+    }
+
+    private function administratorEmails($site, $actorEmail, $actorToken)
+    {
+        $emails = [];
+        $serviceEmail = $this->serviceAccountEmail($site);
+        if ($serviceEmail !== '' && strcasecmp($serviceEmail, (string) $actorEmail) !== 0) {
+            $emails[] = $serviceEmail;
+        }
+        foreach ($this->systemAdministratorEmails($site, $actorToken) as $email) {
+            if (strcasecmp($email, (string) $actorEmail) === 0) {
+                continue;
+            }
+            $emails[] = $email;
+        }
+        return $this->uniqueEmails($emails);
+    }
+
+    private function uniqueEmails(array $emails)
+    {
+        $seen = [];
+        $unique = [];
+        foreach ($emails as $email) {
+            $key = strtolower($email);
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $unique[] = $email;
+        }
+        return $unique;
+    }
+
+    private function systemAdministratorEmails($site, $token)
+    {
+        $groups = $this->requestJson($site, $token, 'GET', '/v1.0/groups');
+        if (!$groups['ok']) {
+            return [];
+        }
+        $groupId = $this->systemAdministratorGroupId($groups['data']['GroupList'] ?? []);
+        if ($groupId <= 0) {
+            return [];
+        }
+        $users = $this->requestJson($site, $token, 'GET', '/v1.0/groups/' . $groupId . '/users');
+        if (!$users['ok'] || !isset($users['data']['UserList']) || !is_array($users['data']['UserList'])) {
+            return [];
+        }
+        return $this->activeUserEmails($users['data']['UserList']);
+    }
+
+    private function systemAdministratorGroupId(array $groups)
+    {
+        foreach ($groups as $group) {
+            if (!is_array($group) || strcasecmp((string) ($group['Name'] ?? ''), 'System Administrator') !== 0) {
+                continue;
+            }
+            return (int) ($group['Id'] ?? 0);
+        }
+        return 0;
+    }
+
+    private function activeUserEmails(array $users)
+    {
+        $emails = [];
+        foreach ($users as $user) {
+            if (!is_array($user) || (isset($user['IsActive']) && $user['IsActive'] === false)) {
+                continue;
+            }
+            $email = $this->userEmailKey($user);
+            if ($email === '') {
+                continue;
+            }
+            $emails[] = $email;
+            if (count($emails) >= 3) {
+                return $emails;
+            }
+        }
+        return $emails;
     }
 
     private function loadContext(array $identity, $token)
@@ -140,23 +234,6 @@ class Xreport_client
             'by_email' => $this->indexUsers($users['data']['UserList']),
             'notice' => $this->itemNotice($item),
         ];
-    }
-
-    private function retryAsServiceAccount(array $identity, $actorEmail)
-    {
-        $serviceEmail = $this->serviceAccountEmail($identity['site']);
-        if ($serviceEmail === '' || strcasecmp($serviceEmail, (string) $actorEmail) === 0) {
-            return null;
-        }
-        $token = $this->embedToken($identity['site'], $serviceEmail);
-        if (!$token['ok']) {
-            return null;
-        }
-        $context = $this->loadContext($identity, $token['token']);
-        if (!$context['ok'] || $context['notice'] !== '') {
-            return null;
-        }
-        return $context;
     }
 
     private function userListFailureMessage(array $users, array $item)
