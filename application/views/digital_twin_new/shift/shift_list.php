@@ -200,6 +200,45 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
+<style type="text/css">
+	#shiftHourEditView.show {
+		position: fixed !important;
+		top: 0 !important;
+		right: 0 !important;
+		bottom: 0 !important;
+		left: 0 !important;
+		width: 100% !important;
+		padding-left: 0 !important;
+		padding-right: 0 !important;
+	}
+	#shiftHourEditView.show .modal-dialog {
+		width: 999px !important;
+		max-width: calc(100vw - 32px) !important;
+		margin-top: 7% !important;
+		margin-right: auto !important;
+		margin-bottom: 1.75rem !important;
+		margin-left: auto !important;
+		min-height: 0 !important;
+		height: auto !important;
+		display: block !important;
+		transform: none !important;
+		left: auto !important;
+		right: auto !important;
+	}
+	#shiftHourEditView.show .modal-content {
+		margin: 0 !important;
+	}
+</style>
+<script type="text/javascript">
+	function placeShiftHourModalOnBody(modal) {
+		if (modal && modal.parentNode !== document.body) {
+			document.body.appendChild(modal);
+		}
+	}
+	$(document).on('show.bs.modal', '#shiftHourEditView', function () {
+		placeShiftHourModalOnBody(this);
+	});
+</script>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <script type="text/javascript">
@@ -284,6 +323,7 @@ $this->load->view("layout/header");
 			},
 			success: function(data) {
 				$(".edit-shifthourdiv").html(data);
+				placeShiftHourModalOnBody(document.getElementById('shiftHourEditView'));
 				$('#shiftHourEditView').modal('toggle');
 			}
 		});

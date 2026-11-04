@@ -114,6 +114,7 @@
                             <input type="hidden" name="id[]" value="<?=$row->id;?>">
                             <div class="form-group margin-0">
                                 <select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required >
+                                <option value="0" <?= (string)$row->shift_hours === '0' ? 'selected' : ''; ?>>0</option>
                                 <?php for ($i=1; $i <= 24; $i++) : ?>
                                     <option value="<?=$i;?>" <?=$row->shift_hours == $i ? 'selected' : '';?> ><?=$i;?></option>
                                 <?php endfor; ?>
@@ -337,7 +338,7 @@
             var selected_time = $(this).val();
 
             if(selected_time != "" && selected_time != "00:00:00" && selected_time != "0:00:00"){
-                function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+                function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id,"NPA Start Time");
             }
         });
 
@@ -364,7 +365,7 @@
                     $(timepicker_id).val('00:00:00');
                     return false;
                 }else{
-                    function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+                    function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id,"NPA End Time");
                 }
             }
         });
@@ -549,6 +550,9 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
 <script type="text/javascript">
     $("#submit_map").submit(function(e) {
         e.preventDefault();
+        if (!npaTimesAreInsideShiftHours()) {
+            return;
+        }
         $.ajax({
             type: 'post',
             url: $(this).attr('action'),
@@ -579,7 +583,7 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
         var selected_time = $(this).val();
 
         if(selected_time != "" && selected_time != "00:00:00" && selected_time != "0:00:00"){
-            function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+            function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id,"NPA Start Time");
         }
         // console.log('Index ' + indexCount + ', Selected Time:', $(this).val());
     });
@@ -608,12 +612,80 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
                 $(timepicker_id).val('00:00:00');
                 return false;
             }else{
-                function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+                function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id,"NPA End Time");
             }
         }
     });
 
-    function function_to_check_validate_time(hour_startime,hour_endtime,npa_time,timepicker_id){
+    function npaClockToSeconds(value) {
+        if (!value) {
+            return null;
+        }
+        var parts = String(value).trim().split(':');
+        if (parts.length < 2) {
+            return null;
+        }
+        var hours = parseInt(parts[0], 10);
+        var minutes = parseInt(parts[1], 10);
+        var seconds = parts.length > 2 ? parseInt(parts[2], 10) : 0;
+        if (isNaN(hours) || isNaN(minutes) || isNaN(seconds)) {
+            return null;
+        }
+        return (hours * 3600) + (minutes * 60) + seconds;
+    }
+
+    function isBlankNpaTime(value) {
+        return !value || value === "00:00:00" || value === "0:00:00";
+    }
+
+    function npaTimeInsideShiftHour(hourStart, hourEnd, npaTime) {
+        var start = npaClockToSeconds(hourStart);
+        var end = npaClockToSeconds(hourEnd);
+        var npa = npaClockToSeconds(npaTime);
+        if (start === null || end === null || npa === null) {
+            return false;
+        }
+        if (start <= end) {
+            return npa >= start && npa <= end;
+        }
+        return npa >= start || npa <= end;
+    }
+
+    function alertNpaOutsideShiftHour(fieldLabel, hourStart, hourEnd) {
+        alert(fieldLabel + " must be between Shift Hour Start Time (" + hourStart + ") and Shift Hour End Time (" + hourEnd + ").");
+    }
+
+    function npaTimesAreInsideShiftHours() {
+        var valid = true;
+        $("#sample_21 tbody tr").each(function () {
+            if (!valid) {
+                return;
+            }
+            var row = $(this);
+            var hourStart = row.find('input[name="hour_start_time[]"]').val();
+            var hourEnd = row.find('input[name="hour_end_time[]"]').val();
+            var npaStart = row.find('input[name="npa_start_Time[]"]').val();
+            var npaEnd = row.find('input[name="npa_end_time[]"]').val();
+            if (!isBlankNpaTime(npaStart) && !npaTimeInsideShiftHour(hourStart, hourEnd, npaStart)) {
+                alertNpaOutsideShiftHour("NPA Start Time", hourStart, hourEnd);
+                valid = false;
+                return;
+            }
+            if (!isBlankNpaTime(npaEnd) && !npaTimeInsideShiftHour(hourStart, hourEnd, npaEnd)) {
+                alertNpaOutsideShiftHour("NPA End Time", hourStart, hourEnd);
+                valid = false;
+            }
+        });
+        return valid;
+    }
+
+    function function_to_check_validate_time(hour_startime,hour_endtime,npa_time,timepicker_id,fieldLabel){
+        var label = fieldLabel || "NPA Time";
+        if (!npaTimeInsideShiftHour(hour_startime, hour_endtime, npa_time)) {
+            alertNpaOutsideShiftHour(label, hour_startime, hour_endtime);
+            $(timepicker_id).val('00:00:00');
+            return;
+        }
         $.ajax({
             type: 'get',
             url: site_url+"admin/digital_twin_new/DigitalTwinNewShiftController/checkNPAValidation",
@@ -621,11 +693,9 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
             success: function (data) {
                 var response_data = JSON.parse(data);
                 if(response_data.status != 'success'){
-                    // alert("NPA Time required between shift hour start time and shift hour end time!");
-                    alert(`NPA Time must be between Shift Start Time (${hour_startime}) and Shift End Time (${hour_endtime}).`);
+                    alertNpaOutsideShiftHour(label, hour_startime, hour_endtime);
                     $(timepicker_id).val('00:00:00');
                 }
-                // console.log(data);
             }
         });
     }

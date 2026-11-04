@@ -225,18 +225,24 @@ class DigitalTwinNewShiftController extends CI_Controller {
 
         $today = date("Y-m-d");
 
-        $shift_start = $today.' '.$shift_starttime;
-        $shift_end = $today.' '.$shift_endtime;
-        $npa_date = $today.' '.$shift_npa_time;
+        $shift_start = strtotime($today.' '.$shift_starttime);
+        $shift_end = strtotime($today.' '.$shift_endtime);
+        $npa_time = strtotime($today.' '.$shift_npa_time);
 
-        if(strtotime($shift_start) > strtotime($shift_end)){
-            $shift_end = date('Y-m-d H:i:s', strtotime('+1 day', strtotime($shift_end)));
-        }
-        if(strtotime($npa_date) >= strtotime($shift_start) && strtotime($npa_date) <= strtotime($shift_end)){
-            echo json_encode(array("status"=>"success"));
-        }else{
+        if ($shift_start === false || $shift_end === false || $npa_time === false) {
             echo json_encode(array("status"=>"error"));
+            return;
         }
+
+        if ($shift_start > $shift_end) {
+            $shift_end = strtotime('+1 day', $shift_end);
+            if ($npa_time < $shift_start) {
+                $npa_time = strtotime('+1 day', $npa_time);
+            }
+        }
+
+        $status = ($npa_time >= $shift_start && $npa_time <= $shift_end) ? "success" : "error";
+        echo json_encode(array("status"=>$status));
     }
 
     /*Module Wise Create Shift*/
