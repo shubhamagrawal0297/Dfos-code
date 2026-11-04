@@ -148,8 +148,6 @@ $this->load->view("layout/header");
         text-decoration: underline;
     }
     #licenseKeyViewModal .modal-dialog {
-        max-width: 460px;
-        width: calc(100% - 32px);
         margin: 1.75rem auto;
     }
     #licenseKeyViewModal .modal-content {
@@ -217,7 +215,8 @@ $this->load->view("layout/header");
 
     .modal-dialog {
         max-width: 95%;
-        margin: 0;
+        margin-left: auto;
+        margin-right: auto;
     }
 </style>
 <div class="m-content">
@@ -838,7 +837,7 @@ $this->load->view("layout/header");
 
 <!-- consumption report setting  -->
 <div class="modal fade" id="consumption_model" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width:1100px;">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -866,7 +865,7 @@ $this->load->view("layout/header");
 <!-- end  -->
 <!-- Iot Dashboard style  -->
 <div class="modal fade" id="iotdashboardstyle" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document" style="max-width:550px;">
+    <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -893,7 +892,7 @@ $this->load->view("layout/header");
 
 <!-- form report shwo model  -->
 <div class="modal fade" id="fvf_report-model" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-dialog modal-lg fvf-report-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -1096,7 +1095,7 @@ $this->load->view("layout/header");
 <!-- end  -->
 <!-- Machine assign module  -->
 <div class="modal fade" id="modulestatustypeModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-sm" role="document" style="max-width: 33% !important;" >
+    <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -1141,10 +1140,62 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
+<style type="text/css">
+    .modal.show {
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    .modal.show .modal-dialog {
+        width: 920px !important;
+        max-width: calc(100vw - 32px) !important;
+        margin-top: 7% !important;
+        margin-right: auto !important;
+        margin-bottom: 1.75rem !important;
+        margin-left: auto !important;
+        min-height: 0 !important;
+        height: auto !important;
+        display: block !important;
+        transform: none !important;
+        left: auto !important;
+        right: auto !important;
+    }
+    .modal.show .modal-content {
+        margin: 0 !important;
+    }
+    #fvf_report-model.show .fvf-report-dialog {
+        width: auto;
+        max-width: 920px !important;
+    }
+</style>
+<script type="text/javascript">
+    function placeModuleModalOnBody(modal) {
+        if (modal && modal.parentNode !== document.body) {
+            document.body.appendChild(modal);
+        }
+    }
+    $('.modal').each(function () {
+        placeModuleModalOnBody(this);
+    });
+    $(document).on('show.bs.modal', '.modal', function () {
+        placeModuleModalOnBody(this);
+    });
+</script>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script type="text/javascript">
+    document.querySelectorAll('.modal').forEach(function (modal) {
+        if (modal.parentNode !== document.body) {
+            document.body.appendChild(modal);
+        }
+    });
+
     function copyLicenseKeyToClipboard(licenseKey) {
         if (navigator.clipboard && window.isSecureContext) {
             return navigator.clipboard.writeText(licenseKey);
@@ -1372,6 +1423,10 @@ $this->load->view("layout/header");
                     //     width: '100%',
                     //     dropdownParent: $('#fvf_report-model')
                     // });
+                    var reportModal = document.getElementById('fvf_report-model');
+                    if (reportModal && reportModal.parentNode !== document.body) {
+                        document.body.appendChild(reportModal);
+                    }
                     $('#fvf_report-model').modal('toggle');
                     $('.user_ids').select2({
                         placeholder: "Select Users",
