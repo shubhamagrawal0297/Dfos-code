@@ -366,7 +366,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
                                 <div class="col-md-2 controls_btn">
                                     <!-- 'delete' -->
-                                    <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" class="delete-form">
+                                    <form action="<?= $base_url ?>admin/module/new/delete" method="post" style="display: inline;" id="moduleControlDeleteForm">
                                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                         <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
                                         <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">
@@ -1751,6 +1751,27 @@ $this->load->view("layout/header");
                 }
             });
         }
+    });
+
+    //@mitesh@04112026 - Confirm module delete with SweetAlert, then POST the CSRF form
+    $(document).on('submit', '#moduleControlDeleteForm', function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var form = this;
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this action!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                HTMLFormElement.prototype.submit.call(form);
+            }
+        });
     });
 
 </script>
