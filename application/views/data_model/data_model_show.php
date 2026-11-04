@@ -183,7 +183,7 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script src="<?=site_url();?>assets/js/BrowserPrint-3.1.250.min.js"></script>
-<script src="<?=site_url();?>assets/js/data_model_zebra_label.js"></script>
+<script src="<?=site_url();?>assets/js/data_model_zebra_label.js?v=20261104b"></script>
 
 <style type="text/css">
     #sample_1 tbody td {
@@ -376,6 +376,25 @@ if ($columnRulesJson === false) {
         return 'Sent ' + printed + ' ' + printedLabel + '. ' + skipped + ' selected ' + skippedLabel + ' skipped because they have no QR data.';
     }
 
+    function finishDataModelPrintQueue($button, message) {
+        $button.prop('disabled', false);
+        if (message) {
+            alert(message);
+        }
+    }
+
+    function sendDataModelStickerAt(labels, index, skipped, $button) {
+        if (index >= labels.length) {
+            finishDataModelPrintQueue($button, dataModelPrintSkipMessage(labels.length, skipped));
+            return;
+        }
+        dataModelListPrinter.send(buildDataModelStickerZpl(labels[index]), function () {
+            sendDataModelStickerAt(labels, index + 1, skipped, $button);
+        }, function (error) {
+            finishDataModelPrintQueue($button, 'Print failed: ' + error);
+        });
+    }
+
     function sendDataModelStickerJob(labels, skipped) {
         var printable = [];
         (labels || []).forEach(function (label) {
@@ -383,18 +402,13 @@ if ($columnRulesJson === false) {
                 printable.push(label);
             }
         });
+        var $button = $('#data_model_print_selected');
         if (printable.length === 0) {
-            alert(dataModelPrintSkipMessage(0, skipped) || 'No stickers were printed.');
+            finishDataModelPrintQueue($button, dataModelPrintSkipMessage(0, skipped) || 'No stickers were printed.');
             return;
         }
-        dataModelListPrinter.send(buildDataModelStickerJob(printable), function () {
-            var message = dataModelPrintSkipMessage(printable.length, skipped);
-            if (message !== '') {
-                alert(message);
-            }
-        }, function (error) {
-            alert('Print failed: ' + error);
-        });
+        $button.prop('disabled', true);
+        sendDataModelStickerAt(printable, 0, skipped, $button);
     }
 
     initDataModelListPrinter();

@@ -1,26 +1,47 @@
+function stickerValue(value) {
+    if (value == null) {
+        return '';
+    }
+    return String(value).replace(/[\r\n\^~]/g, ' ');
+}
+
 function fitLabelText(text, maxChars) {
-    const value = String(text || '').trim();
+    const value = stickerValue(text).trim();
     return value.length > maxChars ? value.substring(0, maxChars) : value;
+}
+
+function cleanDataModelStickerZpl(zpl) {
+    const clean = [];
+    String(zpl).split('\n').forEach(function (line) {
+        const trimmed = line.trim();
+        if (trimmed === '' || trimmed.indexOf('//') === 0) {
+            return;
+        }
+        clean.push(trimmed.indexOf('^MD15') === 0 ? '^MD15' : trimmed);
+    });
+    return clean.join('\r\n') + '\r\n';
 }
 
 function buildDataModelStickerZpl(data) {
     const source = data || {};
-    const qrString = source.qrString || '';
-    const header_text = fitLabelText(source.productName, 43);
-    const description_text = fitLabelText(source.materialDesc, 29);
-    const product_batch = source.productBatch || '';
-    const po_number = source.po || '';
-    const material_code = source.materialCode || '';
-    const batch_number = source.batch || '';
-    const batch_size = source.batchSize || '';
-    const tare_weight = source.tare || '';
-    const net_weight = source.net || '';
-    const unit = source.unit || '';
+    const qrString = stickerValue(source.qrString);
+    const material_description = source.materialDesc;
+    const po_number = stickerValue(source.po);
+    const material_code = stickerValue(source.materialCode);
+    const batch_number = stickerValue(source.batch);
+    const tare_weight = stickerValue(source.tare);
+    const net_weight = stickerValue(source.net);
+    const unit = stickerValue(source.unit);
+    const product_name = source.productName || '';
+    const product_batch = stickerValue(source.productBatch);
+    const batch_size = stickerValue(source.batchSize);
+    const header_text = fitLabelText(product_name, 43);
+    const description_text = fitLabelText(material_description, 29);
     const tare_weight_value = parseFloat(tare_weight) || 0;
     const net_weight_value = parseFloat(net_weight) || 0;
     const gross_weight = (tare_weight_value + net_weight_value).toFixed(4);
 
-    return `
+    return cleanDataModelStickerZpl(`
                         ^XA
                         ^PW812
                         ^LL457
@@ -94,7 +115,7 @@ function buildDataModelStickerZpl(data) {
                         ^FDNWt: ${net_weight} ${unit}^FS
 
                         ^XZ
-            `;
+            `);
 }
 
 function buildDataModelStickerJob(labels) {

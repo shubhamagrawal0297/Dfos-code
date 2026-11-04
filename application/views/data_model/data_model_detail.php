@@ -174,7 +174,7 @@
 
         selectedPrinter.send(
             buildDataModelStickerZpl(data),
-            undefined,
+            function () {},
             function (error) {
                 alert("Print failed: " + error);
             }
