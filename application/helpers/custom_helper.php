@@ -509,11 +509,20 @@ if (!function_exists('isNesaServer')) { //@mitesh@03112026 - hulnesa.dfos.co mov
     }
 }
 
+if (!function_exists('isNirankariDfosServer')) { //@mitesh@04112026 - apps.nirankari.org/dfos
+    function isNirankariDfosServer()
+    {
+        return isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
+            && $_SERVER['HTTP_HOST'] === 'apps.nirankari.org'
+            && strpos($_SERVER['REQUEST_URI'], '/dfos') === 0;
+    }
+}
+
 if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and other page logo URL
     function isPhpFpmRequest()
     {
         $server = ['staging.dfos.co','devn.dfos.co','qa.dfos.co'];
-        if(in_array($_SERVER['HTTP_HOST'], $server) || isNesaServer())
+        if(in_array($_SERVER['HTTP_HOST'], $server) || isNesaServer() || isNirankariDfosServer())
         {
             return true;
         }
@@ -522,6 +531,20 @@ if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and ot
             isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
             && $_SERVER['HTTP_HOST'] === 'web.dfos.co'
             && strpos($_SERVER['REQUEST_URI'], 'workspace') !== false
+        ) {
+            return true;
+        }
+        else if (
+            isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
+            && $_SERVER['HTTP_HOST'] === 'web.dfos.co'
+            && strpos($_SERVER['REQUEST_URI'], 'ppap') !== false
+        ) {
+            return true;
+        }
+        else if (
+            isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
+            && $_SERVER['HTTP_HOST'] === 'web.dfos.co'
+            && strpos($_SERVER['REQUEST_URI'], 'naturepearl') !== false
         ) {
             return true;
         }
@@ -538,6 +561,20 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
             $flag = true;
         }
         else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'itc'))
+        {
+            if($requestFrom != 'dashboard')
+            {
+                $flag = true;
+            }
+        }
+        else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'ppap'))
+        {
+            if($requestFrom != 'dashboard')
+            {
+                $flag = true;
+            }
+        }
+        else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'naturepearl'))
         {
             if($requestFrom != 'dashboard')
             {
@@ -598,6 +635,13 @@ if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and oth
             }
         }
         else if(isNesaServer()) #Added on 30032026 //@mitesh@03112026 - hulnesa.dfos.co moved to designx.techfiles.ai/nesa
+        {
+            if($requestFrom != 'dashboard')
+            {
+                $flag = true;
+            }
+        }
+        else if(isNirankariDfosServer()) //@mitesh@04112026 - apps.nirankari.org/dfos
         {
             if($requestFrom != 'dashboard')
             {
