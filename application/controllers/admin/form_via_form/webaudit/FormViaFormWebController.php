@@ -351,6 +351,7 @@ class FormViaFormWebController extends CI_Controller
     }
     public function mainformSection($fvf_main_form_id)
     {
+        deny_npd_master_page($fvf_main_form_id, 'information'); //@mitesh@05112026#NpdMasterPqcsLock
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
         $form_unique_number = $this->input->get("form_unique_number");
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");

@@ -298,6 +298,7 @@ class FormWebActivityController extends CI_Controller{
     }
 
     public function activityDataDetail($audit_id){
+        deny_npd_master_information_audit($audit_id); //@mitesh@05112026#NpdMasterPqcsLock
         $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         if ($this->activityDetailRequiresListAccess() && !$this->userCanOpenListedActivity($audit_id)) {
             $this->redirectToActivityList();
@@ -466,7 +467,8 @@ class FormWebActivityController extends CI_Controller{
 
 
     public function draftSectionList($form_id,$audit_id){
-        
+        deny_npd_master_page($form_id, 'information'); //@mitesh@05112026#NpdMasterPqcsLock
+
         // @Nilesh@12052025##- get theme type new ui or old ui
         $user_data = $this->session->userdata("is_user_logged_in");
         $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
