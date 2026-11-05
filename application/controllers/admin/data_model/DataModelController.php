@@ -904,6 +904,7 @@ class DataModelController extends CI_Controller
             'limit' => $limit,
             'offset' => $offset,
             'search' => $search,
+            'multi_print' => $this->isDataModelMultiPrintEnabled($data_model) ? 1 : 0,
         ]);
 
     }
@@ -932,6 +933,7 @@ class DataModelController extends CI_Controller
             'columns_list' => $listData['columns_list'],
             'data_model_id' => $data_model_id,
             'assignee_delete' => $listData['assignee_delete'],
+            'multi_print' => $this->isDataModelMultiPrintEnabled($data_model_id) ? 1 : 0,
         ], true);
 
         echo json_encode([
@@ -1844,15 +1846,61 @@ class DataModelController extends CI_Controller
     }
 
     //@bhavesh@03112026 - One sticker payload per selected row, same fields as the detail modal print
+    public function multiPrintChange()
+    {
+        $data_model_id = (int) $this->input->post('data_model_id');
+        $status = ((int) $this->input->post('multi_print') === 1) ? 1 : 0;
+        if ($data_model_id < 1 || !$this->db->field_exists('multi_print', 'data_model')) {
+            echo json_encode(['status' => 'error', 'message' => 'Multi print is not available.']);
+            return;
+        }
+        $model = $this->db->select('data_model_id')
+            ->from('data_model')
+            ->where('data_model_id', $data_model_id)
+            ->where('company_id', $this->company_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+        if (!$model) {
+            echo json_encode(['status' => 'error', 'message' => 'Data model not found.']);
+            return;
+        }
+        $this->db->where('data_model_id', $data_model_id)
+            ->update('data_model', array('multi_print' => $status, 'updated_at' => CURRENT_DATETIME));
+        echo json_encode(['status' => 'success']);
+    }
+
     public function dataModelPrintLabels()
     {
         $data_model_id = (int) $this->input->get('data_model_id');
+        if (!$this->isDataModelMultiPrintEnabled($data_model_id)) {
+            echo json_encode(['status' => 'error', 'message' => 'Multi print is not enabled for this data model.']);
+            return;
+        }
         $payload = $this->dataModelStickerLabels($data_model_id, $this->input->get('ids'));
         if ($payload === null) {
             echo json_encode(['status' => 'error', 'message' => 'Select at least one row to print.']);
             return;
         }
         echo json_encode($payload);
+    }
+
+    private function isDataModelMultiPrintEnabled($dataModel)
+    {
+        if (is_object($dataModel)) {
+            return isset($dataModel->multi_print) && (int) $dataModel->multi_print === 1;
+        }
+        $data_model_id = (int) $dataModel;
+        if ($data_model_id < 1 || !$this->db->field_exists('multi_print', 'data_model')) {
+            return false;
+        }
+        $row = $this->db->select('multi_print')
+            ->from('data_model')
+            ->where('data_model_id', $data_model_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+        return $row && (int) $row->multi_print === 1;
     }
 
     private function dataModelStickerLabels($data_model_id, $idsRaw)

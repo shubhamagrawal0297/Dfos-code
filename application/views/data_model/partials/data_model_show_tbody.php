@@ -1,7 +1,9 @@
 <?php foreach ($row_list as $rowindex => $row) : ?>
     <tr data-row-id="<?=$row->id?>">
         <td>
+            <?php if (!empty($multi_print)) : ?>
             <div class="m-checkbox-list data-model-print-check"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" class="data-model-print-row" value="<?= (int) $row->id ?>" title="Select for print"><span></span></label></div>
+            <?php endif; ?>
             <a href="javascript:void(0)" class="action-icon editRow" title="Edit"><img src="<?=site_url()?>assets/image_used/edit.svg" width="16px"></a>
             <a href="javascript:void(0)" class="mr-2 action-icon saveRow" style="display:none;" title="Save"><img src="<?=site_url();?>assets/image_used/document-text-active.svg" width="16px"></a>
             <?php if(isset($assignee_delete) && !empty($assignee_delete) && in_array($this->user_id, explode(',', $assignee_delete))):?>

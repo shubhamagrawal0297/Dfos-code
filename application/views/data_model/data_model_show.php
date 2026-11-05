@@ -67,6 +67,10 @@ $this->load->view("layout/header");
         color: white;
     }
     th:first-child, td:first-child {
+        min-width: 70px;
+    }
+    #sample_2.data-model-multi-print-on th:first-child,
+    #sample_2.data-model-multi-print-on td:first-child {
         min-width: 140px;
     }
     #sample_2_filter input { 
@@ -107,7 +111,9 @@ $this->load->view("layout/header");
 
                 <a href="<?=site_url('admin/data/model/lineup/');?><?=$data_model_id?>" class="btn btn-white hidden float-right" style="background-color: #F8FAFC !important;margin-top: 14px; margin-left: 7px; width:75px;" >Back</a>
                 <button class="btn btn-white hidden btn-export" title="Export File?" rel="<?=$data_model_id;?>" data-rel="row" style="float: right; background-color: rgb(248, 250, 252) !important; margin-top: 14px; width: 100px;" >Export</button>
+                <?php if (!empty($multi_print)) : ?>
                 <button type="button" class="btn btn-white hidden" id="data_model_print_selected" title="Print one sticker for each selected row" style="float: right; background-color: rgb(248, 250, 252) !important; margin-top: 14px; margin-right: 12px; width: auto; white-space: nowrap;">Print selected</button>
+                <?php endif; ?>
             </div>
         </div>
         <?php $this->load->view("layout/flash_messages"); ?>
@@ -115,10 +121,10 @@ $this->load->view("layout/header");
             
             <input type="hidden" id="data_model_id" value="<?=$data_model_id?>"> <div class="m-portlet__body" style="padding-top: 0 !important;">
                 <div class="table-responsive">
-                    <table id="sample_2" class="table-bordered display  hidden" style="width:100%;">
+                    <table id="sample_2" class="table-bordered display hidden<?= !empty($multi_print) ? ' data-model-multi-print-on' : '' ?>" style="width:100%;">
                         <thead>
                             <tr>
-                                <th><div class="m-checkbox-list data-model-print-check"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" id="data_model_print_all" title="Select all rows on this page"><span></span></label></div> Action</th>
+                                <th><?php if (!empty($multi_print)) : ?><div class="m-checkbox-list data-model-print-check"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" id="data_model_print_all" title="Select all rows on this page"><span></span></label></div> <?php endif; ?>Action</th>
                                 <th>Reference audit ID</th>
                                 <?php foreach ($tags_list as $key => $value) : ?>
                                     <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
@@ -134,6 +140,7 @@ $this->load->view("layout/header");
                                 'columns_list' => $columns_list,
                                 'data_model_id' => $data_model_id,
                                 'assignee_delete' => $assignee_delete,
+                                'multi_print' => !empty($multi_print) ? 1 : 0,
                             ]); ?>
                         </tbody>
                     </table>
@@ -411,6 +418,7 @@ if ($columnRulesJson === false) {
         sendDataModelStickerAt(printable, 0, skipped, $button);
     }
 
+    if (<?= !empty($multi_print) ? 'true' : 'false' ?>) {
     initDataModelListPrinter();
 
     $('#data_model_print_all').on('change', function () {
@@ -459,6 +467,7 @@ if ($columnRulesJson === false) {
             }
         });
     });
+    }
 
     var total_count = "<?=count($row_list) ?? 0;?>";
     total_count--;
@@ -640,7 +649,9 @@ if ($columnRulesJson === false) {
         
         // Add action buttons: SAVE NEW and DELETE
         row_html += '<td>';
+        <?php if (!empty($multi_print)) : ?>
         row_html += '<div class="m-checkbox-list data-model-print-check"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" class="data-model-print-row" value="0" title="Select for print" disabled><span></span></label></div>';
+        <?php endif; ?>
         row_html += '<a href="javascript:void(0)" class="mr-2 action-icon saveNewRow" title="Save New" ><img src="<?=site_url();?>assets/image_used/document-text-active.svg" width="16px"></a>'; // Special button for new rows
         row_html += '<i class="fa fa-close action-icon deleteRow" title="Delete" data-id="0"></i>';
         row_html += '</td>';
