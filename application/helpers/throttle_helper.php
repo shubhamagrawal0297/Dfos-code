@@ -8,7 +8,7 @@ hashtag : #vaptratelimit
 Call : throttle_ratelimit('forgot_password_limit', 30, 60); // 30 request per 60 seconds
 */
 
-function throttle_ratelimit($screen_name, $type = null, $limit = 10, $time_window = 60) {
+function throttle_ratelimit($screen_name, $type = null, $limit = 50, $time_window = 60) {
     $CI =& get_instance();
     $CI->load->library('session');
     $CI->load->driver('cache', ['adapter' => 'file', 'backup' => 'dummy']);
