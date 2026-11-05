@@ -407,7 +407,7 @@ class Xreport_client
             'Username' => $email,
             'FirstName' => $firstName !== '' ? $firstName : 'User',
             'Lastname' => $lastName !== '' ? $lastName : 'User',
-            'Password' => $this->temporaryPassword(),
+            'Password' => $this->newUserPassword($context['site']),
         ]);
         $created = $this->requestJson($context['site'], $context['token'], 'POST', '/v1.0/users', $body);
         $userId = (int) ($created['data']['Data'] ?? 0);
@@ -698,15 +698,20 @@ class Xreport_client
         return is_readable($system) ? $system : '';
     }
 
-    private function temporaryPassword()
+    private function newUserPassword($site)
     {
-        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-        $max = strlen($alphabet) - 1;
-        $chars = [];
-        for ($i = 0; $i < 16; $i++) {
-            $chars[] = $alphabet[random_int(0, $max)];
+        $slug = $site === 'site2' ? 'boldreport_user_password_site2' : 'boldreport_user_password';
+        $password = $this->credential($slug);
+        if ($password === '' && $site === 'site2') {
+            $password = $this->credential('boldreport_user_password');
         }
-        return implode('', $chars) . '#9';
+        if ($password === '' && function_exists('env')) {
+            $password = trim((string) env('XREPORT_USER_PASSWORD', ''));
+        }
+        if ($password !== '') {
+            return $password;
+        }
+        return 'Dfos@123';
     }
 
     private function guid()
