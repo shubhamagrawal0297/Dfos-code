@@ -1140,6 +1140,7 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <style type="text/css">
     .modal.show {
         position: fixed !important;
@@ -1485,16 +1486,7 @@ $this->load->view("layout/header");
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         // @maulik@14112024 ## add confirmation popup
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change module status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Status', 'Do you really want to change module status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1505,11 +1497,7 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Module status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Status', 'Success!', 'Module status has been updated.').then(() => {
                             location.reload();
                         });
                     },
@@ -1542,16 +1530,7 @@ $this->load->view("layout/header");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
         // @maulik@14112024 ## add confirmation popup
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change module dashboard status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Dashboard', 'Do you really want to change module dashboard status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1562,11 +1541,7 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'module dashboard status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Dashboard', 'Success!', 'module dashboard status has been updated.').then(() => {
                             location.reload();
                         });
                     },
@@ -1599,16 +1574,7 @@ $this->load->view("layout/header");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
         // @maulik@14112024 ## add confirmation popup
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the email notification status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Email', 'Do you really want to change the email notification status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1619,11 +1585,7 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Email notification status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Email', 'Success!', 'Email notification status has been updated.').then(() => {
                             location.reload();
                         });
                     },
@@ -1675,16 +1637,7 @@ $this->load->view("layout/header");
         }
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the expiring soon status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Expiring', 'Do you really want to change the expiring soon status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1695,11 +1648,7 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Expiring soon status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Expiring', 'Success!', 'Expiring soon status has been updated.').then(() => {
                             location.reload();
                         });
                     },
@@ -1729,16 +1678,7 @@ $this->load->view("layout/header");
         }
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the show expire alert on click status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Alert', 'Do you really want to change the show expire alert on click status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1749,11 +1689,7 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Show module expire alert on click status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Alert', 'Success!', 'Show module expire alert on click status has been updated.').then(() => {
                             location.reload();
                         });
                     },
@@ -1806,6 +1742,19 @@ $this->load->view("layout/header");
                 }
             });
         }
+    });
+
+    //@Nilesh@05112026##-Delete confirm on this page uses the Digital Twin popup; the form still posts the same way
+    $(function() {
+        $('.module_controls .delete-form').off('submit').on('submit', function(e) {
+            e.preventDefault();
+            var form = this;
+            showDtConfirmSwal('Delete', "You won't be able to revert this action!", 'Yes, delete it!').then(function(result) {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
     });
 
 </script>
