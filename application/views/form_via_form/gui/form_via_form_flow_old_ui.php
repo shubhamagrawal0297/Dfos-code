@@ -1185,6 +1185,10 @@ $this->load->view("layout/header");
                 {
                     data: 'information_form_name',
                     render: function(data, type, row) {
+                        //@mitesh@05112026#NpdMasterPqcsLock - NPD Master has no Information Form action
+                        if (Number(row.workflow_approve_status) === 9) {
+                            return '';
+                        }
                         if (data) {
                             let fvf_main_form_id = row.fvf_main_form_id;
                             return `<a href="${row.info_audit_url}" style="color white;" class="btn ${row.information_audit_status == 1 ? 'btn-success' : 'btn-warning'} font-weight-bold">${data}</a>`;
@@ -1209,6 +1213,10 @@ $this->load->view("layout/header");
                 {
                     data: 'upload_excel',
                     render: function(data, type, row) {
+                        //@mitesh@05112026#NpdMasterPqcsLock - NPD Master has no Upload Excel action
+                        if (Number(row.workflow_approve_status) === 9) {
+                            return '';
+                        }
                         // console.log('row',row)
                         fvf_main_form_id = row.fvf_main_form_id;
                         // @maulik@06092024- ##master file conditional checks

@@ -550,6 +550,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $fvf_main_form_id = $openData['fvf_main_form_id'];
         }
 
+        deny_npd_master_page($fvf_main_form_id, 'information'); //@mitesh@05112026#NpdMasterPqcsLock
+
         $backbtn = $this->input->get('backbtn');
         //@mitesh@15072026#LongBackUrlManagement - keep original back URL in session on formfields entry
         if (!empty($backbtn)) { //@mitesh@15072026#LongBackUrlManagement
