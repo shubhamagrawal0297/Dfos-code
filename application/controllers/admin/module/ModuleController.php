@@ -2062,6 +2062,17 @@ class ModuleController extends CI_Controller
         if ($id) {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->CommonConnectionModel->updateData("modules", "module_id", $id, $deleteUp);
+            #ActivityLog-start @Nilesh@05112026 Settings > Module Setting delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "modules",
+                "table_id" => $id,
+                "log_type" => 'module_delete',
+                "additional_data" => "Settings > Module Setting delete, module_id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             //@maulik@mixpanel-11/11/2024
             $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $id), "module_name")[0] ?? "";
 
@@ -2198,6 +2209,17 @@ class ModuleController extends CI_Controller
         $modules_url_id = $this->input->get("id");
         if ($modules_url_id) {
             $this->Sitefunction->deleteData("modules_url", "modules_url_id", $modules_url_id);
+            #ActivityLog-start @Nilesh@05112026 Settings > Link Dashboard delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "modules_url",
+                "table_id" => $modules_url_id,
+                "log_type" => 'module_url_delete',
+                "additional_data" => "Settings > Link Dashboard & Reports delete, modules_url_id = " . $modules_url_id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             //@maulik@mixpanel-11/11/2024
             $moduleURLData = $this->Sitefunction->fetchData("modules_url", array("modules_url_id" => $modules_url_id), "title")[0] ?? "";
 
