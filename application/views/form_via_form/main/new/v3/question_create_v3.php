@@ -308,8 +308,8 @@ body.fvf-mobile-preview-open {
                         <thead>
                             <tr>
                                 <th style="width: 10%; border-right: 1px solid #dee2e6 !important;">Field ID</th>
-                                <th style="width: 38%; border-right: 1px solid #dee2e6 !important;">Question</th>
-                                <th style="width: 12%; border-right: 1px solid #dee2e6 !important;">Answer Types</th>
+                                <th style="width: 35%; border-right: 1px solid #dee2e6 !important;">Question</th>
+                                <th style="width: 20%; border-right: 1px solid #dee2e6 !important;">Answer Types</th>
                                 <th style="width: 15%;border-right: 1px solid #dee2e6 !important;">Universal Tag ID</th>
                                 <th style="width: 10%; border-right: 1px solid #dee2e6 !important;">Settings</th>
                                 <th style="width: 15%;">Action</th>

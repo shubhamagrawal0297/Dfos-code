@@ -106,8 +106,6 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
         $data = array();
 
         foreach ($rows as $row) {
-            $statusLabel = ((int) $row['status'] === 1) ? 'Active' : 'Inactive';
-            $statusClass = ((int) $row['status'] === 1) ? 'sf-status-badge--active' : 'sf-status-badge--inactive';
             $checked = ((int) $row['status'] === 1) ? 'checked' : '';
 
             $data[] = array(
@@ -115,8 +113,8 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
                 'plant' => htmlspecialchars($row['plant'], ENT_QUOTES, 'UTF-8'),
                 'material' => htmlspecialchars($row['material'], ENT_QUOTES, 'UTF-8'),
                 'part_name' => htmlspecialchars($row['part_name'], ENT_QUOTES, 'UTF-8'),
-                'status_html' => '<span class="sf-status-badge ' . $statusClass . '">' . $statusLabel . '</span>',
                 'workflow_html' => $this->buildWorkflowCell($row, $workflowStatus[(int) $row['id']] ?? null), //@mitesh@25082026#PqcsVendorMaterialBot
+                'remarks' => $this->formatRunLogRemark($row['run_log'] ?? ''), //@mitesh@03112026#PqcsBulkCreateWorkflow
                 'status_toggle' => '<label class="sf-vc-switch">'
                     . '<input type="checkbox" class="pqcs-material-status-toggle" data-id="' . (int) $row['id'] . '" ' . $checked . '>'
                     . '<span class="sf-vc-switch__slider"></span>'
@@ -221,6 +219,89 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
             'success' => true,
             'message' => 'Workflow created successfully. ' . $this->describeCreatedForms($result['created_forms']),
         ));
+    }
+
+    /**
+     * Queues workflow creation for every active record that does not already have one.
+     * Records are taken newest first. Each record uses the same generation path as the row action,
+     * and the work runs in the existing background job worker.
+     */
+    //@mitesh@03112026#PqcsBulkCreateWorkflow
+    public function createWorkflowsForActive() {
+        $this->validateHeroItAdminAccess();
+
+        $ids = $this->collectActiveIdsWithoutWorkflow();
+        if (!$ids) {
+            echo json_encode(array(
+                'success' => true,
+                'queued' => 0,
+                'count' => 0,
+                'message' => 'There are no active records waiting for a workflow.',
+            ));
+            return;
+        }
+
+        $queued = $this->PqcsMasterFormModel->queueOrderedWorkflowCreation($ids);
+        if (!$queued) {
+            echo json_encode(array(
+                'success' => false,
+                'queued' => 0,
+                'count' => count($ids),
+                'message' => 'Unable to start workflow creation. Please try again.',
+            ));
+            return;
+        }
+
+        echo json_encode(array(
+            'success' => true,
+            'queued' => $queued,
+            'count' => count($ids),
+            'message' => 'Workflow creation has started in the background for ' . count($ids) . ' active record(s) that do not have a workflow yet.',
+        ));
+    }
+
+    /**
+     * @return array<int>
+     */
+    private function collectActiveIdsWithoutWorkflow() {
+        $rows = $this->PqcsVendorMaterialModel->getActiveRowsOrderedDesc();
+        $ids = array();
+
+        foreach (array_chunk($rows, 200) as $chunk) {
+            $ids = array_merge($ids, $this->pendingWorkflowIdsFromChunk($chunk));
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param array<int,array<string,mixed>> $chunk
+     * @return array<int>
+     */
+    private function pendingWorkflowIdsFromChunk($chunk) {
+        $statusMap = $this->PqcsMasterFormModel->getWorkflowStatusMap($chunk);
+        $ids = array();
+
+        foreach ($chunk as $row) {
+            $rowId = (int) $row['id'];
+            $status = $statusMap[$rowId] ?? null;
+            if (!empty($status['created'])) {
+                continue;
+            }
+            $ids[] = $rowId;
+        }
+
+        return $ids;
+    }
+
+    private function formatRunLogRemark($remark) {
+        $remark = trim((string) $remark);
+        if ($remark === '') {
+            return '-';
+        }
+
+        $safe = htmlspecialchars($remark, ENT_QUOTES, 'UTF-8');
+        return '<span class="pqcs-remark" title="' . $safe . '">' . $safe . '</span>';
     }
 
     public function store() {
