@@ -371,7 +371,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
                                 <div class="col-md-2 controls_btn">
                                     <!-- 'delete' -->
-                                    <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" class="delete-form">
+                                    <form action="<?= $base_url ?>admin/module/new/delete" method="post" style="display: inline;" id="moduleControlDeleteForm">
                                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                         <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
                                         <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">
@@ -1801,16 +1801,16 @@ $this->load->view("layout/header");
         }
     });
 
-    //@Nilesh@05112026##-Delete confirm on this page uses the Digital Twin popup; the form still posts the same way
-    $(function() {
-        $('.module_controls .delete-form').off('submit').on('submit', function(e) {
-            e.preventDefault();
-            var form = this;
-            showDtConfirmSwal('Delete', "You won't be able to revert this action!", 'Yes, delete it!').then(function(result) {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
-            });
+    //@Nilesh@05112026##-Delete confirm on this page uses the Digital Twin popup
+    //@mitesh@04112026 - POST the CSRF form once; native submit skips this handler
+    $(document).on('submit', '#moduleControlDeleteForm', function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var form = this;
+        showDtConfirmSwal('Delete', "You won't be able to revert this action!", 'Yes, delete it!').then(function(result) {
+            if (result.isConfirmed) {
+                HTMLFormElement.prototype.submit.call(form);
+            }
         });
     });
 
