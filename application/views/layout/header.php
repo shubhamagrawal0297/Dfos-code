@@ -35,6 +35,41 @@ if(isset($user_role) && $user_role == 1){
 	$dashboard_defualt_url = site_url('admin/company/list');
 }
 
+// @shiv-shankar - UI change setting the browser tab from the current page instead of Dashboard
+$browserPagePath = trim((string) uri_string(), '/');
+$browserPageTitles = array(
+	'admin/company/list' => 'Companies',
+	'admin/company/add-company' => 'Add Company',
+	'admin/company/user/list' => 'Users',
+	'admin/company/app/user/list' => 'App Users',
+	'admin/user/acknowledgement/list' => 'User Consent',
+	'admin/user/acknowledgement/add' => 'Add User Consent',
+	'admin/industry/list' => 'Industry Add',
+	'admin/industry/add' => 'Industry Add',
+	'admin/grafana/clients' => 'Grafana Clients',
+	'admin/image-repository' => 'Image Repository',
+	'admin/module-images/upload' => 'Module Images',
+	'admin/company/resource/list' => 'Active Resources',
+	'admin/company/resource/view' => 'Deleted Resources',
+	'admin/dashboard' => 'Dashboard',
+	'admin/dashboard/new' => 'Dashboard',
+);
+if ($browserPagePath === 'admin/company/add-company' && $this->input->get('company_id')) {
+	$browserPageName = 'Edit Company';
+} elseif (isset($browserPageTitles[$browserPagePath])) {
+	$browserPageName = $browserPageTitles[$browserPagePath];
+} else {
+	$browserPageName = 'Dashboard';
+	$browserPageParts = array_values(array_filter(explode('/', $browserPagePath), function ($part) {
+		return $part !== '' && $part !== 'admin' && !ctype_digit($part);
+	}));
+	$browserPageLast = end($browserPageParts);
+	if (is_string($browserPageLast) && $browserPageLast !== '' && $browserPageLast !== 'dashboard') {
+		$browserPageName = ucwords(str_replace(array('-', '_'), ' ', $browserPageLast));
+	}
+}
+$browserTabTitle = $browserPageName . ' | ' . APP_TITLE;
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -42,12 +77,10 @@ if(isset($user_role) && $user_role == 1){
 
 <head>
 	<meta charset="utf-8" />
-	<title>
-		<?= APP_TITLE; ?> | Dashboard
-	</title>
+	<title><?= htmlspecialchars($browserTabTitle, ENT_QUOTES, 'UTF-8'); ?></title>
 
 	<!-- Open Graph Meta Tags -->
-	<meta property="og:title" content="DFOS" />
+	<meta property="og:title" content="<?= htmlspecialchars($browserTabTitle, ENT_QUOTES, 'UTF-8'); ?>" />
 	<meta property="og:description" content="<?=getWebDescription()?>" />
 	<meta property="og:url" content="<?=$_SERVER['HTTP_HOST']?>" />
 	<meta property="og:type" content="website" />

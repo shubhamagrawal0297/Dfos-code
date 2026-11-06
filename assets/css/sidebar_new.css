@@ -441,3 +441,63 @@
         box-shadow: none !important;
     }
 /* @Nilesh@end */
+
+/* // @shiv-shankar - UI change making the sidebar a drawer that fits phones and tablets without squeezing the page */
+@media (max-width: 992px) {
+    .m-aside-left--fixed .m-body,
+    .m-body {
+        padding-left: 0 !important;
+        width: 100% !important;
+    }
+    .m-brand {
+        width: auto !important;
+        max-width: 100% !important;
+    }
+    .m-aside-left {
+        width: min(280px, calc(100vw - 40px)) !important;
+        max-width: calc(100vw - 40px) !important;
+        box-sizing: border-box !important;
+        left: -100vw !important;
+    }
+    .m-aside-left.m-aside-left--on {
+        left: 0 !important;
+    }
+    body.m-aside-left--on .m-aside-left-close {
+        left: min(254px, calc(100vw - 66px)) !important;
+    }
+    .m-aside-left-overlay {
+        background: rgba(15, 23, 42, 0.45) !important;
+    }
+    .m-aside-left .m-menu__subnav {
+        width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        box-sizing: border-box !important;
+    }
+    .m-aside-left .m-menu__link-text {
+        max-width: none !important;
+    }
+    li.m-menu__item:not(.fvfreport_subm) > a {
+        display: flex !important;
+        align-items: center !important;
+    }
+}
+
+/* // @shiv-shankar - UI change covering the phone screen with the open sidebar so page content is not clipped beside it */
+@media (max-width: 576px) {
+    .m-aside-left {
+        width: 100% !important;
+        max-width: 100vw !important;
+    }
+    body.m-aside-left--on .m-aside-left-close {
+        left: auto !important;
+        right: 12px !important;
+        top: 12px !important;
+        background: #ffffff !important;
+        z-index: 1102 !important;
+    }
+    .m-aside-menu .m-menu__nav .m-menu__item {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+}
