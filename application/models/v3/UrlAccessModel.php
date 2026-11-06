@@ -58,6 +58,7 @@ class UrlAccessModel extends CI_Model
             case self::ROLE_NORMAL_USER:
                 // Normal User (Web) - Access Denied
                 $this->redirectToDashboard();
+                return;
 
             case self::ROLE_IT_ADMIN:
                 // Check if the module is assigned

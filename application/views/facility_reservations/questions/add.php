@@ -7,7 +7,7 @@ $this->load->view("layout/header");
     }
 
     .select2-container--default {
-        width: 100p;
+        width: 100px;
     }
 </style>
 <div class="m-content">

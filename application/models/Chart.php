@@ -1,4 +1,7 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 class Chart extends CI_Model {
     protected $table_checksheet_audits = 'checksheet_audits';
     protected $table_checksheet_approvers = 'checksheet_approvers';

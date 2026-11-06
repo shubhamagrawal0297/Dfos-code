@@ -1,7 +1,6 @@
-<?php 
-if (!defined('BASEPATH')) {
-    exit('No direct script access allowed');
-}
+<?php
+
+if (! defined('BASEPATH')) exit('No direct script access allowed');
 
 require APPPATH . '/libraries/REST_Controller.php';
 
@@ -12,9 +11,7 @@ class UserController extends REST_Controller
 
     public function __construct()
     {
-        // ini_set('display_errors', '1');
         // ini_set('display_startup_errors', '1');
-        // error_reporting(E_ALL);
         parent::__construct();
         $this->load->model('User');
         $this->load->model('Sitefunction');

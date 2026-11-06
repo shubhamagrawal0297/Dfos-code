@@ -1,6 +1,9 @@
 <?php
 
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 /*
     created by Maulik 25052024
     Use: Dynamic button for report linkage Task to me screen

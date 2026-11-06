@@ -1,5 +1,8 @@
 <?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class DataApiController extends CI_Controller
 {
@@ -1287,7 +1290,10 @@ CODE;
         // Boilerplate template for API
         $template = <<<'PHP'
 <?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 class {$className}
 {
     public $ci;
@@ -2542,7 +2548,7 @@ PHP;
         }
 
         $historyRoot = $this->botApiHistoryDir();
-        if (!is_dir($historyRoot) && !mkdir($historyRoot, 0777, true) && !is_dir($historyRoot)) {
+        if (!is_dir($historyRoot) && !mkdir($historyRoot, DIR_WRITE_MODE, true) && !is_dir($historyRoot)) {
             log_message('error', 'BOT history folder could not be created: ' . $historyRoot);
             return false;
         }
@@ -2552,7 +2558,7 @@ PHP;
         }
 
         $dir = $historyRoot . (int) $bot->id . '/';
-        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !mkdir($dir, DIR_WRITE_MODE, true) && !is_dir($dir)) {
             log_message('error', 'BOT history folder could not be created: ' . $dir);
             return false;
         }
@@ -3204,6 +3210,7 @@ PHP;
     private function externalBotAirflowAuth($botType = '')
     {
         $botEngineCreds = $this->getBotEngineCredentials();
+
         return array(
             'base' => $this->externalBotAirflowBaseUrl($botType),
             'user' => $botEngineCreds['username'],
@@ -4074,7 +4081,7 @@ PHP;
         $newName = $this->nextBotFileName($source->name);
         $dagRunId = $this->makeDagRunId();
         $savePath = rtrim(FCPATH, '/\\') . '/uploads/botApis/';
-        if (!is_dir($savePath) && !mkdir($savePath, 0777, true) && !is_dir($savePath)) {
+        if (!is_dir($savePath) && !mkdir($savePath, DIR_WRITE_MODE, true) && !is_dir($savePath)) {
             $this->jsonBotHistory(array('success' => false, 'message' => 'The bot folder could not be created.'));
         }
         if (file_put_contents($savePath . $newName, $code) === false) {

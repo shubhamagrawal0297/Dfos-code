@@ -164,7 +164,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
             <!-- @bhavesh@24032025 - module selection filter part -->
-            <div class="col-md-3 pl-0 hidden md-filter" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+            <div class="col-md-3 pl-0 hidden md-filter" style="display: flex; position: absolute; margin-left: calc(16vw); margin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <!-- <label>Module</label> -->
                     <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">
@@ -552,11 +552,11 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                             html_action += `<a class="dropdown-item mapUser" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Map"> Map </a>`;
                         }
                         if (showLogHistoryIcon) {
-                            //html_action +=  `<a target="_blank" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
-                            html_action += `<a class="dropdown-item" target="_blank" rel="noopener noreferrer" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" class="logHistoryBtn"> Log </a>`;
+                            //html_action +=  `<a target="_blank" rel="noopener noreferrer" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
+                            html_action += `<a class="dropdown-item" target="_blank" rel="noopener noreferrer" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
                         }
                         if (detail.user_qrcode && detail.user_qrcode_url) {
-                            //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
+                            //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
                             //target="_blank" href="${detail.user_qrcode_url}"
                             html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
                         }

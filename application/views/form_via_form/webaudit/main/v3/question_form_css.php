@@ -58,7 +58,6 @@
     }
 
     .delete-upload-img {
-        margin-right: 2px;
         border: 1px solid grey;
         padding: 3px;
         width: 150px;

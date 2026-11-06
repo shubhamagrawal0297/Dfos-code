@@ -111,7 +111,7 @@
     }
 
     .detail-0 {
-        border-left: 8p solid #f7bd02;
+        border-left: 8px solid #f7bd02;
     }
     .detail-1 {
         border-left: 8px solid #f7bd02;
