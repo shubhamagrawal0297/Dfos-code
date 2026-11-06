@@ -77,7 +77,7 @@ class PqcsMasterFormModel extends CI_Model {
      * @param array<int,object> $rows
      * @return array{messages:array<int,string>, form_ids:array<int,int>, forms_by_module:array<int,array<int,int>>, created_forms:array<int,array{form_id:int, module_id:int, module_name:string}>, created:int, skipped:int, failed:int}
      */
-    public function generateForRows($rows) {
+    public function generateForRows($rows, $matchExactName = false) {
         set_time_limit(0);
 
         $result = array(
@@ -91,7 +91,7 @@ class PqcsMasterFormModel extends CI_Model {
         );
 
         foreach ((array) $rows as $row) {
-            $rowResult = $this->generateForRow($row);
+            $rowResult = $this->generateForRow($row, $matchExactName);
             $this->markRowRun((int) $row->id, $rowResult['message']);
             $result['messages'][] = $rowResult['message'];
 
@@ -165,6 +165,33 @@ class PqcsMasterFormModel extends CI_Model {
         }
 
         $result = $this->generateForRows($rows);
+        $result['bot_calls'] = $this->triggerCloneBot($result['forms_by_module']);
+
+        return $result;
+    }
+
+    /**
+     * Same clone and bot call as generateAndNotifyForIds, but only an exact form name counts as existing.
+     * Used by the row Check action. The prefix rule on the normal create path is unchanged.
+     *
+     * @param array<int> $ids
+     */
+    public function generateExactAndNotifyForIds($ids) {
+        $rows = $this->getRowsByIds($ids);
+        if (!$rows) {
+            return array(
+                'messages' => array(),
+                'form_ids' => array(),
+                'forms_by_module' => array(),
+                'created_forms' => array(),
+                'created' => 0,
+                'skipped' => 0,
+                'failed' => 0,
+                'bot_calls' => 0,
+            );
+        }
+
+        $result = $this->generateForRows($rows, true);
         $result['bot_calls'] = $this->triggerCloneBot($result['forms_by_module']);
 
         return $result;
@@ -333,6 +360,39 @@ class PqcsMasterFormModel extends CI_Model {
     public function buildCheckSheetNamePrefix($row) {
         $row = (object) $row;
         return 'P_' . $row->scp_vendor . '_' . $row->material;
+    }
+
+    /**
+     * Whether this row's own form is already in its module.
+     * A match is the exact checksheet name, or that name plus a revision suffix.
+     * A different part that only shares the vendor and material does not count.
+     *
+     * @param object|array $row
+     * @return array{exists:bool, form_id:int, form_name:string, module_id:int, module_name:string}
+     */
+    public function findExactWorkflow($row) {
+        $row = (object) $row;
+        $formName = $this->buildCheckSheetName($row);
+        $module = $this->resolveModule($row->scp_vendor);
+        if (!$module) {
+            return array(
+                'exists' => false,
+                'form_id' => 0,
+                'form_name' => $formName,
+                'module_id' => 0,
+                'module_name' => '',
+            );
+        }
+
+        $form = $this->findFormByExactName((int) $module->module_id, $formName);
+
+        return array(
+            'exists' => (bool) $form,
+            'form_id' => $form ? (int) $form->fvf_main_form_id : 0,
+            'form_name' => $formName,
+            'module_id' => (int) $module->module_id,
+            'module_name' => (string) $module->module_name,
+        );
     }
 
     /**
@@ -554,6 +614,30 @@ class PqcsMasterFormModel extends CI_Model {
     }
 
     /**
+     * Live form whose name is the checksheet name, or that name followed by a revision suffix.
+     *
+     * @return object|null
+     */
+    private function findFormByExactName($moduleId, $checkSheetName) {
+        if (!$moduleId || $checkSheetName === '') {
+            return null;
+        }
+
+        return $this->db->select('fvf_main_form_id')
+            ->from('form_via_form_main_forms')
+            ->where('module_id', (int) $moduleId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->group_start()
+                ->where('fvf_main_form_name', $checkSheetName)
+                ->or_like('fvf_main_form_name', $checkSheetName . '_', 'after')
+            ->group_end()
+            ->order_by('fvf_main_form_id', 'ASC')
+            ->limit(1)
+            ->get()
+            ->row();
+    }
+
+    /**
      * First live form in the module whose name starts with P_{vendor}_{material}.
      *
      * @return object|null
@@ -598,7 +682,7 @@ class PqcsMasterFormModel extends CI_Model {
             ->row();
     }
 
-    private function generateForRow($row) {
+    private function generateForRow($row, $matchExactName = false) {
         $rowId = (int) $row->id;
         $vendorCode = $row->scp_vendor;
 
@@ -622,7 +706,10 @@ class PqcsMasterFormModel extends CI_Model {
         $checkSheetName = $this->buildCheckSheetName($row);
 
         //@mitesh@15102026#PqcsFormPrefixExists - skip when any form matches P_{vendor}_{material}%
-        $isExist = $this->findFormByNamePrefix($moduleId, $this->buildCheckSheetNamePrefix($row));
+        // The Check action passes exact name matching and does not use this prefix rule.
+        $isExist = $matchExactName
+            ? $this->findFormByExactName($moduleId, $checkSheetName)
+            : $this->findFormByNamePrefix($moduleId, $this->buildCheckSheetNamePrefix($row));
 
         if ($isExist) {
             return array(
