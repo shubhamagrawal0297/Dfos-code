@@ -533,6 +533,58 @@ if (!function_exists('getIpAddress')) { //@mitesh@24102024 - For mixpanel
     }
 }
 
+if (!function_exists('dfos_cors_host_allowed')) {
+    function dfos_cors_host_allowed($host, $scheme)
+    {
+        if ($host === 'app.predco.ai') {
+            return $scheme === 'https';
+        }
+        if ($host === 'dfos.co' || substr($host, -8) === '.dfos.co') {
+            return true;
+        }
+        if (defined('HERO_URL') && $host === strtolower((string) HERO_URL)) {
+            return true;
+        }
+        $serverHost = isset($_SERVER['HTTP_HOST']) ? strtolower($_SERVER['HTTP_HOST']) : '';
+        $serverHost = preg_replace('/:\d+$/', '', $serverHost);
+        return $serverHost !== '' && $host === $serverHost;
+    }
+}
+
+if (!function_exists('dfos_cors_origin')) {
+    function dfos_cors_origin()
+    {
+        if (empty($_SERVER['HTTP_ORIGIN'])) {
+            return '';
+        }
+        $parts = parse_url($_SERVER['HTTP_ORIGIN']);
+        if (!is_array($parts) || empty($parts['host']) || empty($parts['scheme']) || !empty($parts['port'])) {
+            return '';
+        }
+        $scheme = strtolower($parts['scheme']);
+        $host = strtolower($parts['host']);
+        if ($scheme !== 'https' && $scheme !== 'http') {
+            return '';
+        }
+        if (!dfos_cors_host_allowed($host, $scheme)) {
+            return '';
+        }
+        return $scheme . '://' . $host;
+    }
+}
+
+if (!function_exists('dfos_send_cors_origin_header')) {
+    function dfos_send_cors_origin_header()
+    {
+        $origin = dfos_cors_origin();
+        if ($origin === '') {
+            return;
+        }
+        header('Access-Control-Allow-Origin: ' . $origin);
+        header('Vary: Origin');
+    }
+}
+
 if (!function_exists('getBrowserData')) { //@mitesh@24102024 - For mixpanel
 
     function getBrowserData()

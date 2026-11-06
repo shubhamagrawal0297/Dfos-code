@@ -87,7 +87,7 @@ class DrilldownApiController extends REST_Controller {
     //@gunjan@09112024 - post drill down api to get one week date from schedule date
     public function scheduleEndDate_post($plusDays)
     { 
-        header("Access-Control-Allow-Origin: *"); // Allow access from any domain
+        dfos_send_cors_origin_header();
         header("Access-Control-Allow-Headers: Content-Type, Authorization"); // Allow specific headers
         header("Access-Control-Allow-Methods: POST, GET, OPTIONS"); // Allow specific HTTP methods
     	try { 

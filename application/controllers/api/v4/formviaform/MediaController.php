@@ -19,7 +19,7 @@ class MediaController extends REST_Controller
     {
         // Set response headers
         header('Content-Type: application/json');
-        header("Access-Control-Allow-Origin: *");
+        dfos_send_cors_origin_header();
 
         // Get the image name from POST request
         $image_name = $this->input->post('image_path');

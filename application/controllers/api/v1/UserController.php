@@ -326,7 +326,7 @@ class UserController extends REST_Controller
 
     public function login_post()
     {
-        header("Access-Control-Allow-Origin: *");
+        dfos_send_cors_origin_header();
         // Use NULL coalescing operator to provide empty string as default
         $email = trim($this->input->post('email') ?? '');
         $password = trim($this->input->post('password') ?? '');
@@ -1018,7 +1018,7 @@ class UserController extends REST_Controller
 
     public function profileview_get()
     {
-        header("Access-Control-Allow-Origin: *");
+        dfos_send_cors_origin_header();
 
         $user_id = trim($this->input->get("user_id"));
 
@@ -2032,7 +2032,7 @@ class UserController extends REST_Controller
     public function dfosChatAiApi_post()
     {
         // CORS headers for actual POST request
-        $this->output->set_header("Access-Control-Allow-Origin: *");
+        dfos_send_cors_origin_header();
         $this->output->set_header("Access-Control-Allow-Headers: Authorization, authorization, Content-Type, X-API-KEY, X-Requested-With");
 
         $headers = $this->input->request_headers();
