@@ -1450,6 +1450,7 @@ class FormViaFormMainController extends CI_Controller
             $this->session->set_flashdata('error', 'Something went wrong! Please try again');
         } else {
             $this->db->trans_complete();
+            $this->deleteWorkflowMainQrFiles($id);
             $this->session->set_flashdata('success', 'Deleted Successfully.');
         }
 
@@ -1503,6 +1504,49 @@ class FormViaFormMainController extends CI_Controller
         $this->db
             ->where('linked_main_form', $id)
             ->update('form_via_form_main_forms', $deleteUp);
+    }
+
+    //@mitesh@03112026#workflowQrDelete - Remove the main form QR image after the workflow delete is saved
+    private function deleteWorkflowMainQrFiles($formId)
+    {
+        $formId = (int) $formId;
+        if ($formId < 1) {
+            return;
+        }
+
+        $forms = $this->db
+            ->select('fvf_main_form_id, fvf_main_qrcode')
+            ->from('form_via_form_main_forms')
+            ->group_start()
+                ->where('fvf_main_form_id', $formId)
+                ->or_where('linked_main_form', $formId)
+            ->group_end()
+            ->get()
+            ->result();
+
+        foreach ($forms as $form) {
+            $this->unlinkMainFormQrFile($form->fvf_main_qrcode, (int) $form->fvf_main_form_id);
+        }
+    }
+
+    //@mitesh@03112026#workflowQrDelete
+    private function unlinkMainFormQrFile($storedName, $formId)
+    {
+        $names = array();
+        $storedName = basename((string) $storedName);
+        if ($storedName !== '' && preg_match('/^qrcodemain_\d+\.png$/', $storedName) === 1) {
+            $names[] = $storedName;
+        }
+        if ($formId > 0) {
+            $names[] = 'qrcodemain_' . $formId . '.png';
+        }
+
+        foreach (array_unique($names) as $name) {
+            $path = IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/qrcodes/' . $name;
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
     }
     //end@kiran@28082025
 }

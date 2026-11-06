@@ -922,6 +922,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     public function excelUploadMainForm()
     {
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        deny_npd_master_page($fvf_main_form_id, 'excel'); //@mitesh@05112026#NpdMasterPqcsLock
         if (!isset($_FILES["question_excel_file"]["name"])) {
             $this->session->set_flashdata('error', 'Please select excel file.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -4014,6 +4015,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         //ini_set('display_errors', 1);
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        deny_npd_master_page($fvf_main_form_id, 'excel'); //@mitesh@05112026#NpdMasterPqcsLock
         if (!isset($_FILES["question_excel_file"]["name"])) {
             $this->session->set_flashdata('error', 'Please select an excel file.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -4757,6 +4759,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         {
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
             $fvf_main_form_name = $this->input->post("fvf_main_form_name");
+            if (is_npd_master_page_blocked($fvf_main_form_id, 'excel')) { //@mitesh@05112026#NpdMasterPqcsLock
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Excel upload is not available for NPD Master.', site_url('admin/formviaform/gui/flow'));
+            }
 
             //echo site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list';exit;die;
             $uploadErrorMessage = $this->pqcsExcelUploadFailureMessage('question_excel_file');
@@ -5876,6 +5881,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         //@kiran@24022026#newvapt2026 - check workflow access
         $this->UrlAccessModel->validateFormAccess($formId, 'excel_upload'); //@mitesh@10092026#ExcelUploadHiddenHead
+        deny_npd_master_page($formId, 'excel'); //@mitesh@05112026#NpdMasterPqcsLock
 
         // if($_SERVER['HTTP_HOST'] == HERO_URL)
         // {
