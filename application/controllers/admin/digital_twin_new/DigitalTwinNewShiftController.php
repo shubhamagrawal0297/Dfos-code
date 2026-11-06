@@ -176,9 +176,12 @@ class DigitalTwinNewShiftController extends CI_Controller {
                         $to_time = strtotime($tp_date.' '.$st_end);
                         // $to_time = $close_time;
                     }else{
-                        $timestamp = strtotime($st_start) + 60*60;
-                        $st_end = date("H:i:s",$timestamp);
-                        $to_time = $end_hour_new;
+                        $timestamp = strtotime($st_start) + (60 * 60);
+                        if ((int) date('s', strtotime($st_start)) !== 0) {
+                            $timestamp -= 1;
+                        }
+                        $st_end = date("H:i:s", $timestamp);
+                        $to_time = $timestamp;
                     }                   
                     $from_time = strtotime($start_date);
                     $minute_count = round(abs($to_time - $from_time) / 60);
