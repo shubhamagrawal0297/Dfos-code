@@ -600,6 +600,9 @@ class FormViaFormMainController extends CI_Controller
         // @Nilesh@29052026##-question count flag added
         $is_audit_question_flag_count = $this->input->post("is_audit_question_flag_count");
 
+        //@kiran@28102026#auditQnHide - Secondary form switch for dynamic question hide by main form audit id
+        $enable_dynamic_question_hide = $this->input->post("enable_dynamic_question_hide");
+
         if ($is_enable_deep_link == 'on' && !(empty($android_package) && empty($ios_package) && empty($web_package) && empty($android_screen_package))) {
             $array_up['is_enable_deep_link'] = 1;
             $array_up['android_package'] = $android_package;
@@ -704,6 +707,10 @@ class FormViaFormMainController extends CI_Controller
 
             $array_up['is_audit_question_flag_count'] = $is_audit_question_flag_count ? 1 : 0; 
             //@Nilesh@29052026##-question count flag added
+            //@kiran@28102026#auditQnHide - Save only for a secondary form. The switch is not posted on a main form.
+            if ($this->auditQuestionHideFormIsSecondary($fvf_main_form_id)) {
+                $array_up['enable_dynamic_question_hide'] = $enable_dynamic_question_hide ? 1 : 0;
+            }
 
             //update data
             $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
@@ -713,7 +720,21 @@ class FormViaFormMainController extends CI_Controller
         redirect_back_formviaform('admin/formviaform/main/checksheet-control', $fvf_main_form_id);
     }
 
-
+    //@kiran@28102026#auditQnHide - The audit question hide switch is shown only on secondary forms
+    private function auditQuestionHideFormIsSecondary($formId)
+    {
+        $formId = (int) $formId;
+        if ($formId < 1) {
+            return false;
+        }
+        $form = $this->db->select('is_secondary')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', $formId)
+            ->limit(1)
+            ->get()
+            ->row();
+        return $form && (int) $form->is_secondary === 1;
+    }
 
     public function formViaFormMainImageQuestionAssign()
     {
@@ -1429,6 +1450,7 @@ class FormViaFormMainController extends CI_Controller
             $this->session->set_flashdata('error', 'Something went wrong! Please try again');
         } else {
             $this->db->trans_complete();
+            $this->deleteWorkflowMainQrFiles($id);
             $this->session->set_flashdata('success', 'Deleted Successfully.');
         }
 
@@ -1482,6 +1504,49 @@ class FormViaFormMainController extends CI_Controller
         $this->db
             ->where('linked_main_form', $id)
             ->update('form_via_form_main_forms', $deleteUp);
+    }
+
+    //@mitesh@03112026#workflowQrDelete - Remove the main form QR image after the workflow delete is saved
+    private function deleteWorkflowMainQrFiles($formId)
+    {
+        $formId = (int) $formId;
+        if ($formId < 1) {
+            return;
+        }
+
+        $forms = $this->db
+            ->select('fvf_main_form_id, fvf_main_qrcode')
+            ->from('form_via_form_main_forms')
+            ->group_start()
+                ->where('fvf_main_form_id', $formId)
+                ->or_where('linked_main_form', $formId)
+            ->group_end()
+            ->get()
+            ->result();
+
+        foreach ($forms as $form) {
+            $this->unlinkMainFormQrFile($form->fvf_main_qrcode, (int) $form->fvf_main_form_id);
+        }
+    }
+
+    //@mitesh@03112026#workflowQrDelete
+    private function unlinkMainFormQrFile($storedName, $formId)
+    {
+        $names = array();
+        $storedName = basename((string) $storedName);
+        if ($storedName !== '' && preg_match('/^qrcodemain_\d+\.png$/', $storedName) === 1) {
+            $names[] = $storedName;
+        }
+        if ($formId > 0) {
+            $names[] = 'qrcodemain_' . $formId . '.png';
+        }
+
+        foreach (array_unique($names) as $name) {
+            $path = IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/qrcodes/' . $name;
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
     }
     //end@kiran@28082025
 }

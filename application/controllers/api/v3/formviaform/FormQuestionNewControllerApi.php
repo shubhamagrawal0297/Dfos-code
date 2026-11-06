@@ -412,6 +412,10 @@ class FormQuestionNewControllerApi extends REST_Controller
             }
             //end@kiran@30042025
 
+            //@kiran@28102026#auditQnHide - Drop questions hidden for this main form audit id
+            $dynamicHiddenFieldIds = $this->dynamicHiddenFieldIds($formData, $linked_mainaudit_id, $auditData);
+            $formQuestions = $this->questionsWithoutDynamicHide($formQuestions, $dynamicHiddenFieldIds);
+
             $apiAnswersData = []; //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
             foreach ($sections as $key => $section) {
                 $fvf_section_id = $section->fvf_section_id;
@@ -455,6 +459,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                     $questions = !empty($questionRepeated) ? $questionRepeated : $questions;
                 }
                 //end@kiran
+                //@kiran@28102026#auditQnHide - Repeated questions follow the same dynamic hide list
+                $questions = $this->questionsWithoutDynamicHide($questions, $dynamicHiddenFieldIds);
 
                 $questionArray = [];
                 foreach ($questions as $keyqn => $question) {
@@ -1167,6 +1173,62 @@ class FormQuestionNewControllerApi extends REST_Controller
         return $res->result();
     }
     //end@kiran@08092025
+
+    //@kiran@28102026#auditQnHide - Question ids hidden for this main form audit when the form switch is on
+    private function dynamicHiddenFieldIds($formData, $linkedMainAuditId, $auditData)
+    {
+        if (!$this->dynamicQuestionHideEnabled($formData)) {
+            return [];
+        }
+        $mainAuditId = $this->dynamicHideMainAuditId($linkedMainAuditId, $auditData);
+        if ($mainAuditId < 1) {
+            return [];
+        }
+        $rows = $this->db->select('target_question_id')
+            ->from('form_via_form_audit_hide_questions')
+            ->where('linked_mainaudit_id', $mainAuditId)
+            ->where('target_form_id', (int) $formData->fvf_main_form_id)
+            ->where('deleted_at IS NULL', null, false)
+            ->get()
+            ->result();
+        $hidden = [];
+        foreach ($rows as $row) {
+            $hidden[(int) $row->target_question_id] = true;
+        }
+        return $hidden;
+    }
+
+    //@kiran@28102026#auditQnHide - Hide applies only when this form's switch is on
+    private function dynamicQuestionHideEnabled($formData)
+    {
+        return isset($formData->enable_dynamic_question_hide) && (int) $formData->enable_dynamic_question_hide === 1;
+    }
+
+    //@kiran@28102026#auditQnHide - Main form audit id from the request, or from the open audit when the request omitted it
+    private function dynamicHideMainAuditId($linkedMainAuditId, $auditData)
+    {
+        $mainAuditId = (int) $linkedMainAuditId;
+        if ($mainAuditId < 1 && $auditData && !empty($auditData->linked_mainaudit_id)) {
+            $mainAuditId = (int) $auditData->linked_mainaudit_id;
+        }
+        return $mainAuditId;
+    }
+
+    //@kiran@28102026#auditQnHide - Keep questions that are not hidden for this main form audit
+    private function questionsWithoutDynamicHide($questions, $hiddenFieldIds)
+    {
+        if (!$questions || !$hiddenFieldIds) {
+            return $questions;
+        }
+        $visible = [];
+        foreach ($questions as $question) {
+            if (isset($hiddenFieldIds[(int) $question->fvf_main_field_id])) {
+                continue;
+            }
+            $visible[] = $question;
+        }
+        return $visible;
+    }
 
     function getQuestionOptions($questionData)
     {

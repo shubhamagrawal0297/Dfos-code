@@ -27,10 +27,26 @@
 </div>
 <div class="modal-footer d-block">
     <?php
+    if (!function_exists('dataModelLabelValue')) {
+        // Column names differ per client data model (e.g. "Parent" vs "Parant"), so match case-insensitively.
+        function dataModelLabelValue($row, array $columnNames)
+        {
+            foreach ((array) $row as $column => $value) {
+                if (in_array(strtolower($column), $columnNames, true)) {
+                    return (string) $value;
+                }
+            }
+            return '';
+        }
+    }
     $convertedTare = (float) $data_model_detail->tare_Used;
-    $formattedTare = number_format($convertedTare, 2, '.', '');
+    $formattedTare = number_format($convertedTare, 4, '.', '');
     $convertedNet = (float) $data_model_detail->Quantity_Required;
-    $formattedNet = number_format($convertedNet, 2, '.', '');
+    $formattedNet = number_format($convertedNet, 4, '.', '');
+    $formattedGross = number_format($convertedTare + $convertedNet, 4, '.', '');
+    $productName = dataModelLabelValue($data_model_detail, ['parent_material_description', 'parant_material_description']);
+    $productBatch = dataModelLabelValue($data_model_detail, ['parental_batch_no', 'parent_batch_no', 'parant_batch_no', 'parental_batch_number', 'parent_batch_number', 'parant_batch_number']);
+    $batchSize = dataModelLabelValue($data_model_detail, ['batch_size']);
     ?>
     <?php if(isset($qr_string) && !empty($qr_string)):?>
     <img src="data:image/png;base64,<?=base64_encode($qrCode);?>" width="50px" > 
@@ -42,8 +58,11 @@
         data-batch="<?= htmlspecialchars($data_model_detail->Batch_No) ?>"
         data-tare="<?= htmlspecialchars($formattedTare) ?>"
         data-net="<?= htmlspecialchars($formattedNet) ?>"
-        data-gross="<?= htmlspecialchars($formattedTare + $formattedNet) ?>" 
+        data-gross="<?= htmlspecialchars($formattedGross) ?>" 
         data-unit="<?= htmlspecialchars($data_model_detail->Unit) ?>"
+        data-product-name="<?= htmlspecialchars($productName) ?>"
+        data-product-batch="<?= htmlspecialchars($productBatch) ?>"
+        data-batch-size="<?= htmlspecialchars($batchSize) ?>"
         onclick="printQR(this)" >Print QR</button>    
     <?php endif; ?>
 </div>
@@ -126,6 +145,11 @@
         });
     }*/
 
+    function fitLabelText(text, maxChars) {
+        const value = String(text || '').trim();
+        return value.length > maxChars ? value.substring(0, maxChars) : value;
+    }
+
     function printQR(el) {
         const $btn = $(el);
 
@@ -138,7 +162,10 @@
             tare: $btn.data('tare'),
             net: $btn.data('net'),
             gross: $btn.data('gross'),
-            unit: $btn.data('unit')
+            unit: $btn.data('unit'),
+            productName: $btn.attr('data-product-name'),
+            productBatch: $btn.attr('data-product-batch'),
+            batchSize: $btn.attr('data-batch-size')
         };
 
         console.log(data);
@@ -151,11 +178,17 @@
         const tare_weight = data.tare; //"LIGHT LIQUID PARAFFIN IP/IS 7299
         const net_weight = data.net;
         const unit = data.unit; //"KG"
+        const product_name = data.productName || '';
+        const product_batch = data.productBatch || '';
+        const batch_size = data.batchSize || '';
+        // ZPL overprints text that runs past one line, so long values are cut to what fits the label width
+        const header_text = fitLabelText(product_name, 43);
+        const description_text = fitLabelText(material_description, 29);
         
         // sum of tare and net weight
         tare_weight_value = parseFloat(tare_weight) || 0;
         net_weight_value = parseFloat(net_weight) || 0;
-        const gross_weight = (tare_weight_value + net_weight_value).toFixed(2);
+        const gross_weight = (tare_weight_value + net_weight_value).toFixed(4);
     
         if (!selectedPrinter) {
             //alert("Printer not ready. Initializing...");
@@ -175,76 +208,79 @@
         
         // Function to handle printing with current data
         const printWithCurrentData = () => {
-            // Final ZPL command for detailed material identification label - Adjusted layout for small roll printers with improved spacing
+            // Product label layout (product name header, parental batch, batch size, TWt/GWt/NWt) for small roll printers
             const zpl = `
                         ^XA
-                        ^PW700
-                        ^LL400
-                        ^LH0,0
+                        ^PW812
+                        ^LL457
+                        ^LH75,0
                         ^LS0
                         ^CI28
                         ^MD15   // Darker print
 
-                        // Outer border - adjusted to fit within print width
-                        ^FO5,70
-                        ^GB690,310,4^FS
+                        // Outer border - kept inside the printable width so the right edge prints
+                        ^FO10,33
+                        ^GB640,394,4^FS
 
-                        // Header
-                        ^FO20,100
-                        ^A0N,40,40
-                        ^FDMATERIAL IDENTIFICATION LABEL^FS
+                        // Header - product name
+                        ^FO25,51
+                        ^A0N,26,26
+                        ^FD${header_text}^FS
 
                         // Header underline
-                        ^FO5,145
-                        ^GB670,4,4^FS
+                        ^FO10,91
+                        ^GB640,4,4^FS
 
                         // QR Code (reduced size)
-                        ^FO30,170
+                        ^FO30,158
                         ^BQN,2,6
                         ^FDLA,${qrString}^FS
 
                         // Vertical divider
-                        ^FO180,160
-                        ^GB4,160,4^FS
+                        ^FO185,95
+                        ^GB4,260,4^FS
 
                         // Right-side text
-                        ^FO200,165
-                        ^A0N,28,28
-                        ^FDMaterial Description: ^FS
-
-                        // Right-side text
-                        ^FO200,200
+                        ^FO205,104
                         ^A0N,26,26
-                        ^FD${material_description}^FS
+                        ^FDProduct Batch No.: ${product_batch}^FS
 
-                        ^FO200,230
-                        ^A0N,25,25
+                        ^FO205,145
+                        ^A0N,26,26
+                        ^FD${description_text}^FS
+
+                        ^FO205,186
+                        ^A0N,26,26
                         ^FDP.O. No.: ${po_number}^FS
 
-                        ^FO200,260
-                        ^A0N,25,25
+                        ^FO205,227
+                        ^A0N,26,26
                         ^FDMaterial Code: ${material_code}^FS
 
-                        ^FO200,290
-                        ^A0N,25,25
+                        ^FO205,268
+                        ^A0N,26,26
                         ^FDRM Batch No.: ${batch_number}^FS
 
+                        ^FO205,309
+                        ^A0N,26,26
+                        ^FDBatch Size: ${batch_size}^FS
+
                         // Bottom divider
-                        ^FO10,325
-                        ^GB685,4,4^FS
+                        ^FO10,355
+                        ^GB640,4,4^FS
 
-                        // Weight information - positioned higher and with proper spacing
-                        ^FO20,340
-                        ^A0N,28,28
-                        ^FDTare Wt: ${tare_weight} ${unit}^FS
+                        // Weight information
+                        ^FO25,380
+                        ^A0N,24,24
+                        ^FDTWt: ${tare_weight} ${unit}^FS
 
-                        ^FO235,340
-                        ^A0N,28,28
-                        ^FDGross Wt: ${gross_weight} ${unit}^FS
+                        ^FO230,380
+                        ^A0N,24,24
+                        ^FDGWt: ${gross_weight} ${unit}^FS
 
-                        ^FO480,340
-                        ^A0N,28,28
-                        ^FDNet Wt: ${net_weight} ${unit}^FS
+                        ^FO435,380
+                        ^A0N,24,24
+                        ^FDNWt: ${net_weight} ${unit}^FS
 
                         ^XZ
             `;
