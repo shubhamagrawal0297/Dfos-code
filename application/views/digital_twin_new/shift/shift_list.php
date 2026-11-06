@@ -178,7 +178,7 @@ $this->load->view("layout/header");
 </div>
 <!-- Shift Hours model -->
 <div class="modal fade" id="shiftHourEditView" tabindex="-1" role="dialog" aria-hidden="true">
-	<div class="modal-dialog modal-lg" role="document" style="max-width: 999px;">
+	<div class="modal-dialog modal-lg" role="document" style="max-width: 1280px;">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title">
@@ -212,7 +212,7 @@ $this->load->view("layout/header");
 		padding-right: 0 !important;
 	}
 	#shiftHourEditView.show .modal-dialog {
-		width: 999px !important;
+		width: 1280px !important;
 		max-width: calc(100vw - 32px) !important;
 		margin-top: 7% !important;
 		margin-right: auto !important;

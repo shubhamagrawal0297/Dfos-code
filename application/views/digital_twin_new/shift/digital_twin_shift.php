@@ -77,7 +77,7 @@ $this->load->view("layout/header");
   </div>
 </div>
 <div class="modal fade" id="shiftHourEditView" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-lg" role="document" style="max-width: 1100px;" >
+  <div class="modal-dialog modal-lg" role="document" style="max-width: 1280px;" >
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">

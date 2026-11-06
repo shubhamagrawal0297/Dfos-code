@@ -7,15 +7,25 @@
     $default_date = date('Y-m-d');
 ?>
 <style type="text/css">
+    .shift-hour-table-wrap {
+        width: 100%;
+        overflow-x: visible;
+    }
+    #sample_21 {
+        width: 100% !important;
+        margin-bottom: 0;
+    }
     #sample_21 tbody td{
-        max-width: 750px !important; 
-        min-width: 100px !important;
+        max-width: none;
+        min-width: 0;
         white-space: normal;
+        vertical-align: middle;
     }
     #sample_21 thead th{
-        max-width: 750px !important; 
-        min-width: 100px !important;
+        max-width: none;
+        min-width: 0;
         white-space: normal;
+        vertical-align: middle;
     }
     #sample_21 > thead{
         border: 0;
@@ -24,8 +34,23 @@
         color: white;
         vertical-align: middle;
     }
-    #sample_21 th:nth-child(1), #sample_21 td:nth-child(1),#sample_21 th:nth-child(9), #sample_21 td:nth-child(9) { min-width: 70px !important; }
-    #sample_21 th:nth-child(4), #sample_21 td:nth-child(4) { min-width: 150px !important;}
+    #sample_21 tbody td:nth-child(1),
+    #sample_21 tbody td:nth-child(9) { min-width: 70px !important; }
+    #sample_21 tbody td:nth-child(4) { min-width: 150px !important;}
+    #sample_21 thead th.npa-group-head,
+    #sample_21 thead tr:nth-child(2) th {
+        text-align: center;
+        text-transform: none;
+    }
+    @media (max-width: 1199.98px) {
+        .shift-hour-table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        #sample_21 {
+            min-width: 980px;
+        }
+    }
 
     .btn-style{
         text-align: right;
@@ -92,18 +117,22 @@
             </div>
         </div>
         
-        <table class="table table-bordered display nowrap table-responsive resourceTbl" style="width:100%" id="sample_21">
+        <div class="shift-hour-table-wrap">
+        <table class="table table-bordered display resourceTbl" style="width:100%" id="sample_21">
             <thead>
                 <tr>
-                    <th>Shift Hour</th>
-                    <th>StartTime</th>
-                    <th>EndTime</th>
-                    <th>Remark</th>
-                    <th>NPA Starttime</th>
-                    <th>NPA Endtime</th>
-                    <th>NPA Time (in Min)</th>
-                    <th>Total Planned Time (in Min)</th>
-                    <th>Action</th>
+                    <th rowspan="2">Shift Hour</th>
+                    <th rowspan="2">StartTime</th>
+                    <th rowspan="2">EndTime</th>
+                    <th rowspan="2">Remark</th>
+                    <th colspan="3" class="npa-group-head">NPA</th>
+                    <th rowspan="2">Total Planned Time (in Min)</th>
+                    <th rowspan="2">Action</th>
+                </tr>
+                <tr>
+                    <th>Starttime</th>
+                    <th>Endtime</th>
+                    <th>Time (in Min)</th>
                 </tr>
             </thead>
             <tbody>
@@ -241,6 +270,7 @@
                 <?php } ?>
             </tbody>
         </table>
+        </div>
         <div class="row m-top-6">
             <div class="col-md-12">
                 <button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
@@ -264,7 +294,8 @@
         "paging":   false,
         "ordering": false,
         "info":     false,
-        "searching": false
+        "searching": false,
+        "autoWidth": false
     });
 
     // $('#hour_start_time').timepicker({defaultTime:'<?=$mintime;?>',minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: true});
@@ -699,6 +730,50 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
             }
         });
     }
+
+    function positionShiftHourSelectDropdown(select) {
+        var instance = $(select).data('select2');
+        if (!instance || !instance.dropdown || !instance.$container) {
+            return;
+        }
+        var containerEl = instance.$container.get(0);
+        var dropdownEl = instance.dropdown.$dropdownContainer;
+        if (!containerEl || !dropdownEl || !dropdownEl.length) {
+            return;
+        }
+        var rect = containerEl.getBoundingClientRect();
+        var dropdownHeight = dropdownEl.outerHeight() || 0;
+        var top = rect.bottom;
+        if ((top + dropdownHeight) > window.innerHeight && rect.top > dropdownHeight) {
+            top = rect.top - dropdownHeight;
+        }
+        dropdownEl.css({
+            position: 'fixed',
+            zIndex: 10060,
+            top: top + 'px',
+            left: rect.left + 'px',
+            width: rect.width + 'px'
+        });
+    }
+
+    function repositionOpenShiftHourSelects() {
+        $('#shiftHourEditView select.select2-hidden-accessible').each(function () {
+            var instance = $(this).data('select2');
+            if (instance && instance.isOpen()) {
+                positionShiftHourSelectDropdown(this);
+            }
+        });
+    }
+
+    $(document).off('select2:open.shiftHourPlace').on('select2:open.shiftHourPlace', '#shiftHourEditView select', function () {
+        var select = this;
+        window.setTimeout(function () {
+            positionShiftHourSelectDropdown(select);
+        }, 0);
+    });
+    $('#shiftHourEditView, #shiftHourEditView .modal-body').off('scroll.shiftHourPlace').on('scroll.shiftHourPlace', function () {
+        window.setTimeout(repositionOpenShiftHourSelects, 0);
+    });
 
     $('select[name="hour_remark[]"]').select2({
         placeholder: "Select remark",
