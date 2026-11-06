@@ -49,7 +49,7 @@ class Xreport_client
 
     public function readAccess($reportUrl, $actorEmail, array $emails)
     {
-        $context = $this->prepare($reportUrl, $actorEmail);
+        $context = $this->prepare($reportUrl, $actorEmail, $emails);
         if (!$context['ok']) {
             return $context;
         }
@@ -65,16 +65,16 @@ class Xreport_client
 
     public function syncAccess($reportUrl, $actorEmail, array $people)
     {
-        $context = $this->prepare($reportUrl, $actorEmail);
+        $emails = [];
+        foreach ($people as $person) {
+            $emails[] = $person['email'] ?? '';
+        }
+        $context = $this->prepare($reportUrl, $actorEmail, $emails);
         if (!$context['ok']) {
             return $context;
         }
         if ($context['notice'] !== '') {
             return ['ok' => false, 'message' => $context['notice'], 'warnings' => []];
-        }
-        $emails = [];
-        foreach ($people as $person) {
-            $emails[] = $person['email'] ?? '';
         }
         $current = $this->flagsForEmails($context, $emails);
         return $this->applySelection($context, $people, $current);
@@ -106,13 +106,16 @@ class Xreport_client
         return in_array((string) $access, ['Read', 'ReadWrite', 'ReadWriteDelete', 'Download'], true);
     }
 
-    private function prepare($reportUrl, $actorEmail)
+    private function prepare($reportUrl, $actorEmail, array $bootstrapEmails = [])
     {
         $identity = self::reportIdentity($reportUrl);
         if (!$identity['ok']) {
             return $identity;
         }
         $token = $this->tokenForSite($identity['site'], $actorEmail);
+        if (!$token['ok'] && !empty($token['user_missing'])) {
+            $token = $this->bootstrapToken($identity['site'], $actorEmail, $bootstrapEmails);
+        }
         if (!$token['ok']) {
             return $token;
         }
@@ -120,13 +123,35 @@ class Xreport_client
         return $this->loadContext($identity, $usable);
     }
 
+    private function bootstrapToken($site, $actorEmail, array $emails)
+    {
+        $actorKey = strtolower(trim((string) $actorEmail));
+        $tried = 0;
+        $last = [
+            'ok' => false,
+            'message' => 'The signed-in account is not an xreport user. Add boldreport_admin_email in dfos_credentials for an xreport administrator.',
+            'user_missing' => true,
+        ];
+        foreach ($emails as $email) {
+            $email = trim((string) $email);
+            if ($email === '' || strtolower($email) === $actorKey) {
+                continue;
+            }
+            $tried++;
+            if ($tried > 25) {
+                return $last;
+            }
+            $last = $this->embedToken($site, $email);
+            if ($last['ok'] || empty($last['user_missing'])) {
+                return $last;
+            }
+        }
+        return $last;
+    }
+
     private function tokenForReport(array $identity, $actorEmail, $actorToken)
     {
         $itemPath = '/v1.0/items/' . rawurlencode($identity['report_id']);
-        $item = $this->requestJson($identity['site'], $actorToken, 'GET', $itemPath);
-        if ($item['ok'] || !$this->isAccessDenied($item)) {
-            return $actorToken;
-        }
         foreach ($this->administratorEmails($identity['site'], $actorEmail, $actorToken) as $email) {
             $token = $this->embedToken($identity['site'], $email);
             if (!$token['ok']) {

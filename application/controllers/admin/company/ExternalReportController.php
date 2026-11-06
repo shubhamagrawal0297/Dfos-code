@@ -204,7 +204,7 @@ class ExternalReportController extends CI_Controller
 
     public function externalReportAssignData()
     {
-        $this->UrlAccessModel->canAcessSettings([2]);
+        $this->UrlAccessModel->canAcessSettings([2, 7]);
         $report = $this->assignableExternalReport($this->input->get('report_id'));
         if ($report === null) {
             $this->assignJson(['status' => 'error', 'message' => 'Report not found.'], 404);
@@ -227,7 +227,7 @@ class ExternalReportController extends CI_Controller
 
     public function externalReportAssignSave()
     {
-        $this->UrlAccessModel->canAcessSettings([2]);
+        $this->UrlAccessModel->canAcessSettings([2, 7]);
         $report = $this->assignableExternalReport($this->input->post('report_id'));
         if ($report === null) {
             $this->assignJson(['status' => 'error', 'message' => 'Report not found.'], 404);

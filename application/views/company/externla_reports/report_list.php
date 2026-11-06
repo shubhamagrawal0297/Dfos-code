@@ -18,9 +18,6 @@ $company_id = $this->session->userdata('company_data')['company_id'];
         font-size: 12px;
         font-weight: 600;
     }
-    #assignXreportUsersModal .sf-user-note {
-        margin-bottom: 16px;
-    }
     #assignXreportUsersModal .assign-xreport-status {
         display: none;
         margin-top: 12px;
@@ -192,8 +189,8 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             </a>
                                             <div class="dropdown-menu dropdown-menu-right">
                                                 <a href="<?=site_url();?>admin/external/report/add?report_id=<?=$row->report_id;?>" title="Edit" class="dropdown-item"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                                <?php if ((int) $user_role === 2 && (int) $row->module_id !== 0) : ?>
-                                                    <a href="#" title="Assign Users" class="dropdown-item assign-xreport-users" data-report-id="<?= (int) $row->report_id; ?>" data-report-title="<?= htmlspecialchars((string) $row->report_title, ENT_QUOTES, 'UTF-8'); ?>" data-module-name="<?= htmlspecialchars((string) $linkedModuleName, ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-user" aria-hidden="true"></i> Assign Users </a>
+                                                <?php if ((int) $row->module_id !== 0) : ?>
+                                                    <a href="#" title="Assign Users" class="dropdown-item assign-xreport-users" data-report-id="<?= (int) $row->report_id; ?>" data-report-title="<?= htmlspecialchars((string) $row->report_title, ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-user" aria-hidden="true"></i> Assign Users </a>
                                                 <?php endif; ?>
                                                 <a href="<?=site_url('admin/company/ExternalReportController/externalReportDelete');?>?id=<?=$row->report_id;?>&type=delete" title="Delete" class="dropdown-item delete-group" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                             </div>
@@ -234,7 +231,6 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             <div class="modal-body sf-user-modal__body">
                 <form class="sf-user-assign-form" id="assignXreportUsersForm" onsubmit="return false;">
                     <div class="m-portlet__body">
-                        <div class="sf-user-note" id="assignXreportUsersModule"></div>
                         <div class="sf-user-select-card">
                             <div class="sf-user-select-card__head">
                                 <label class="clone-text mb-0" for="assignXreportUsersSelect">Select User</label>
@@ -496,14 +492,13 @@ $(document).ready(function () {
         return (assignUserSelect().val() || []).join(',');
     }
 
-    function showAssignReport(reportTitle, moduleName) {
+    function showAssignReport(reportTitle) {
         $('#assignXreportUsersReport').text(reportTitle ? 'Select users for ' + reportTitle : 'Select users to assign to this report');
-        $('#assignXreportUsersModule').text(moduleName ? 'Users shown here belong to the linked module ' + moduleName + '.' : '');
     }
 
-    function loadAssignUsers(reportId, reportTitle, moduleName) {
+    function loadAssignUsers(reportId, reportTitle) {
         assignReportId = reportId;
-        showAssignReport(reportTitle, moduleName);
+        showAssignReport(reportTitle);
         resetAssignSelect();
         initAssignSelect();
         $('#assignXreportUsersAll').prop('checked', false);
@@ -521,7 +516,7 @@ $(document).ready(function () {
                     assignMessage((data && data.message) ? data.message : 'Users could not be loaded from xreport.', 'error');
                     return;
                 }
-                showAssignReport(data.report_title || reportTitle, data.module_name || moduleName);
+                showAssignReport(data.report_title || reportTitle);
                 renderAssignUsers(data.users || []);
                 if (!data.users || !data.users.length) {
                     assignMessage('No active users are assigned to this module.', 'info');
@@ -545,7 +540,7 @@ $(document).ready(function () {
 
     $(document).on('click', '.assign-xreport-users', function (e) {
         e.preventDefault();
-        loadAssignUsers($(this).data('report-id'), $(this).data('report-title'), $(this).data('module-name'));
+        loadAssignUsers($(this).data('report-id'), $(this).data('report-title'));
     });
 
     $('#assignXreportUsersAll').on('change', function () {
