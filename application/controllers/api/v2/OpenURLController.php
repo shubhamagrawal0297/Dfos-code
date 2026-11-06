@@ -1,5 +1,4 @@
-<?php
-
+<?php 
 if (!defined('BASEPATH')) {
     exit('No direct script access allowed');
 }
@@ -155,7 +154,7 @@ class OpenURLController extends REST_Controller
     }
 
     public function getUserList_get(){
-        header('Access-Control-Allow-Origin: *');
+        //header('Access-Control-Allow-Origin: *');
         header("Access-Control-Allow-Methods: GET, OPTIONS");
         $company_id = $this->input->get("company_id");
         if(!$company_id){

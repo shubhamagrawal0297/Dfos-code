@@ -37,7 +37,7 @@ $this->load->view("layout/header");
 	  	<div class="m-portlet__body">
 			<!--begin: Search Form -->
 			<?php $this->load->view("layout/flash_messages"); ?>
-			<a href="<?=site_url();?>admin/opd/OPDDashboardController/printVisit?employee_id=<?=$employee->emp_id;?>" target="_blank" rel="noopener" ><button class="btn btn-primary pull-right m--margin-bottom-10">Print Details</button></a>
+			<a href="<?=site_url();?>admin/opd/OPDDashboardController/printVisit?employee_id=<?=$employee->emp_id;?>" target="_blank" rel="noopener noreferrer" ><button class="btn btn-primary pull-right m--margin-bottom-10">Print Details</button></a>
 			<div class="m-form m-form--label-align-right m--margin-top-20 m--margin-bottom-30">
         		<table width="100%" border="1" style="border: 1px solid #ddd;" align="center" cellpadding="10" cellspacing="0">
 				  	<tr>

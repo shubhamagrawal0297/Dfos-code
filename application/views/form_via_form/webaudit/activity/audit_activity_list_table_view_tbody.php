@@ -25,7 +25,7 @@
                 //@mitesh@21092026#ShowUiNumberInActivity
                 $activityFormDisplayName = activity_form_display_name($data->fvf_main_form_name, $data);
                 ?>
-                <a href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank" title="<?=htmlspecialchars($activityFormDisplayName, ENT_QUOTES, 'UTF-8')?>">
+                <a href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank" rel="noopener noreferrer" title="<?=htmlspecialchars($activityFormDisplayName, ENT_QUOTES, 'UTF-8')?>">
                     <span class="tbl-form-name-text"><b class="<?= $statusClass ?>"><?=htmlspecialchars($activityFormDisplayName, ENT_QUOTES, 'UTF-8')?></b></span>
                 </a>
             </td>

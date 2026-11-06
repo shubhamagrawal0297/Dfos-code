@@ -1197,4 +1197,414 @@ class FormViaFormMainSectionWiseControllerApi extends REST_Controller {
                         //Workflow type and user insert
                         if(isset($value->workflow_type) && $value->workflow_type){
                             $insert_ar['workflow_type'] = $value->workflow_type;
-                            $insert_ar['workflow
+                            $insert_ar['workflow_userids'] = $value->workflow_userids;
+                            if($value->workflow_type==3){
+                                $insert_ar['workflow_userids'] = $value->task_responsibility_id;
+                            }
+                            $task_users = $insert_ar['workflow_userids'];
+                        }
+                        
+                        $array_assign = (object) array("user_id"=>$user_id,"assignedUsers"=>$task_users,"name"=>$decodedToken->firstname." ".$decodedToken->lastname,"module_id"=>$module_id,"fvf_main_form_id"=>$fvf_main_form_id,"fvf_main_audit_id"=>$fvf_main_audit_id);
+                        $this->FormViaFormMainModel->sendNotificationToAssignUsers($array_assign);
+                    }
+                    
+                    $audited_id = $this->Sitefunction->insertData("form_via_form_main_audit_answers",$insert_ar);
+                    
+                    if($is_material_qty_add):
+                        $flag_material = $value->is_value_operation ?? 1;
+                        $material_stock = array("material_id"=>$material_data->material_id,"quantity"=>$value->is_value,"user_id"=>$user_id,"flag"=>$flag_material,"answer_id"=>$audited_id);
+                        if($value->is_value_approval):
+                            $material_stock['is_approved'] = 2; // Not approved
+                        endif;
+                        $this->insertMaterialStock($material_stock);
+                    endif;
+
+                    if($audited_id && isset($value->option_question_answer) && $value->option_question_answer){
+                        $insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$user_id,"company_id"=>$decodedToken->company_id);
+                        $this->insertFvFOptionQuestionAudit($insert_arg);
+                    }
+                }
+            }
+        }
+        
+        //$array_arg = (object) array("fvf_main_audit_id"=>$fvf_main_audit_id,"user_id"=>$user_id,"name"=>$decodedToken->firstname." ".$decodedToken->lastname,"fvf_main_form_id"=>$fvf_main_form_id,"module_id"=>$module_id);
+        //$this->FormViaFormMainModel->sendMainNotificationToSubFormUsers($array_arg);
+
+        /*if($send_report_ids){
+            $this->load->model('FormViaFormMailFlowModel');
+            $array_arg = array("report_usersids"=>$send_report_ids,"fvf_main_form_id"=>$fvf_main_form_id,"fvf_main_audit_id"=>$fvf_main_audit_id);
+            $this->FormViaFormMailFlowModel->sendReportToMailFlowUser($array_arg);
+        }*/
+
+        $is_final_audited = 0; //Check is audited or not
+
+        //Check section count
+        if($fvf_section_id){
+            $array_arg_sec = array("fvf_main_audit_id"=>$fvf_main_audit_id,"fvf_main_form_id"=>$fvf_main_form_id);
+            $count_check = $this->FormViaFormMainModel->checkAuditedSections($array_arg_sec);
+            if(!$count_check){
+                $update_draft = array("is_draft_save"=>0,"updated_at"=>CURRENT_DATETIME);
+                $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$update_draft);
+                $is_final_audited = 1;
+            }
+            $next_section_id = $this->FormViaFormMainModel->sectionWiseNextSectionId($fvf_main_audit_id,$fvf_main_form_id);
+        }else{
+            $is_final_audited = 1;
+        }
+
+        if($is_final_audited){
+            
+            //$array_ntap = array("fvf_main_audit_id"=>$fvf_main_audit_id,"fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"name"=>$decodedToken->firstname." ".$decodedToken->lastname);
+            //$this->FormViaFormMainModel->sendNotificationToMainFormApproversMonitors($array_ntap);
+
+            //Area level Report mail flow
+            /*if($area_id){
+                $this->load->model('FormViaFormMailFlowModel');
+                $array_arg_area = array("form_id"=>$fvf_main_form_id,"form_type"=>"main","area_id"=>$area_id);
+                $is_mailflow = $this->Sitefunction->fetchData("form_via_form_reportflow_area",$array_arg_area);
+                if ($is_mailflow && $is_mailflow[0]->user_ids) {
+                    $report_usersids = $is_mailflow[0]->user_ids;
+                    $array_arg = array("report_usersids"=>$report_usersids,"fvf_main_form_id"=>$fvf_main_form_id,"fvf_main_audit_id"=>$fvf_main_audit_id);
+                    $this->FormViaFormMailFlowModel->sendReportToMailFlowUser($array_arg);
+                }
+            }*/
+            
+        }
+
+        /*Generate QR*/
+        $qrdata = array("fvf_main_audit_id"=>$fvf_main_audit_id,"type"=>"main_form_audit");
+        $this->FormViaFormMainModel->generateAuditQr($qrdata);
+        /* end */
+
+        // Alarm Closure Audit
+        if($alarm_notification_id && $alarm_type == "alarm_audit"){
+            $trigger_closure = array(
+                "alarm_trigger_id"=>$alarm_notification_id,
+                "date"=>date('Y-m-d'),
+                "closure_by"=>$user_id,
+            );
+            $this->Sitefunction->insertData("alarm_closure",$trigger_closure);
+        }
+        
+        //NC form task complete
+        if($nc_id):
+            $update_nc = array(
+                "task_completion_date"=>CURRENT_DATETIME,
+                "task_status"=>2,
+                "task_submitted_date"=>CURRENT_DATETIME,
+                "task_completion_at"=>CURRENT_DATETIME
+            );
+            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$nc_id,$update_nc);
+        endif;
+        // end
+
+        $status = "success";
+        $message = "Audited successfully.";
+        $techfiles = (object) array("fvf_main_audit_id"=>(string)$fvf_main_audit_id,"is_final_audited"=>$is_final_audited,"next_section_id"=>$next_section_id ?? 0);
+        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+    }
+    
+    function insertFvFOptionQuestionAudit($array_arg){
+        //"option_question_answer":[{"opt_question_id":8,"opt_question_name":"Test","answer_type":"Radio","fvf_main_op_quest_answer":"yes","fvf_main_op_quest_answer_remark":"test remark","is_value":"4"}]
+        foreach ($array_arg['option_question_answer'] as $key => $value) {
+            $insert_array = array(
+                "user_id"=>$array_arg['user_id'],
+                "fvf_main_ans_id"=>$array_arg['audit_id'],
+                "opt_question_id"=>$value->opt_question_id,
+                "opt_question_name"=>$value->opt_question_name,
+                "answer_type"=>$value->answer_type,
+                "fvf_main_op_quest_answer"=>($value->fvf_main_op_quest_answer == 0 || $value->fvf_main_op_quest_answer) ? $value->fvf_main_op_quest_answer : "",
+                "fvf_main_op_quest_answer_remark"=>$value->fvf_main_op_quest_answer_remark ?? "",
+                "is_value"=>$value->is_value ? $value->is_value : NULL,
+                "created_at"=>CURRENT_DATETIME
+            );
+            //Option question Material
+            if($value->answer_type == "Material"){
+                $array_mt = array("material_name"=>$value->fvf_main_op_quest_answer,"company_id"=>$array_arg['company_id']);
+                $material_data = $this->FormViaFormMainModel->getMaterialIdFromName($array_mt);
+                if($material_data){
+                    if($value->is_value){
+                        $flag_material = $value->is_value_operation ?? 1;
+                        $material_stock = array("material_id"=>$material_data->material_id,"quantity"=>$value->is_value,"user_id"=>$array_arg['user_id'],"flag"=>$flag_material);
+                        $this->insertMaterialStock($material_stock);
+                    }
+                }
+            }
+            $inserted_id = $this->Sitefunction->insertData("form_via_form_main_opt_quest_audits",$insert_array);
+        }
+    }
+    
+    public function insertMaterialStock($array_arg){
+        $data_insert = array(
+            "user_id"=>$array_arg['user_id'],   
+            "material_id"=>$array_arg['material_id'],
+            "quantity"=>$array_arg['quantity'],
+            "flag"=>$array_arg['flag'],
+            "answer_id"=>$array_arg['answer_id'] ? $array_arg['answer_id'] : NULL,
+            "is_approved"=>$array_arg['is_approved'] == 2 ? 0 : 1,
+            'created_at'=>CURRENT_DATETIME
+        );
+        $this->Sitefunction->insertData("material_store",$data_insert);
+    }
+    
+    public function mainFormAuditDetailNewRepeat_get()
+    {
+        $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
+        $user_id = $this->input->get("user_id");
+
+        if(!$fvf_main_audit_id || !$user_id)
+        {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $headers = $this->input->request_headers();
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+        
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $array_arg = array("fvf_main_audit_id"=>$fvf_main_audit_id);
+        $sections_list = $this->FormViaFormMainModel->getMainAuditedSections($array_arg);
+
+        if(count($sections_list) == 0){
+            $status = "error";
+            $message = "No record found";
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $approve_data = array();
+
+        $approve_detail = $this->Sitefunction->getIdWiseData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id);
+        
+        $form_data = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$approve_detail->fvf_main_form_id);
+
+        if($approve_detail){
+
+            $approve_status = $approve_detail->approve_status;
+            $approve_status_name = "";
+            if($approve_status == "0"){
+                $approve_status_name = "Pending";
+            }else if($approve_status == "1"){
+                $approve_status_name = "Approved";
+            }else if($approve_status == "2"){
+                $approve_status_name = "Rejected";
+            }
+            $approve_data['approve_status'] = $approve_status_name;
+
+            $approver_data = $this->CommonConnectionModel->getIdWiseData("users","user_id",$approve_detail->approver_id);
+            $approver_name = $approver_data ? $approver_data->firstname." ".$approver_data->lastname : '';
+            $approve_data['approver_name'] = $approver_name;
+            $approve_date = $approve_detail->approved_at;
+            $approve_data['approve_date'] = $approve_date != "0000-00-00" ? $approve_date : "";
+
+            $approve_data['is_apr_rjc_btn'] = 0;
+            if($form_data  && $approve_status == 0 && $form_data->approver_users && in_array($user_id, explode(',',$form_data->approver_users))){
+                $approve_data['is_apr_rjc_btn'] = 1;
+            }
+
+        }
+        $approve_data = (object) $approve_data;
+
+        /*$auditdata = array();
+        foreach ($auditdetail as $key => $value) {
+            $value->answer_image = $value->answer_image ?  site_url()."uploads/form_via_form/answer_images/".$value->answer_image : "";
+            $option_audit = $this->FormViaFormMainModel->getFvFOptionAuditListApi($value->fvf_main_ans_id);
+            $value->option_audit = $option_audit;
+            $auditdata[] = $value;
+        }*/
+
+        $auditdata = array();
+        foreach ($sections_list as $key => $value_section) {
+            $array_arg = array("fvf_main_audit_id"=>$fvf_main_audit_id,"fvf_section_id"=>$value_section->fvf_section_id);
+            $audit_data = $this->FormViaFormMainModel->getMainAuditedSectionQuestions($array_arg);
+            $audited_questions = array();
+            foreach ($audit_data as $keyA => $value) {
+                $value->answer_image = $value->answer_image ?  site_url()."uploads/form_via_form/answer_images/".$value->answer_image : "";
+                $option_audit = $this->FormViaFormMainModel->getFvFOptionAuditListApi($value->fvf_main_ans_id);
+                $value->option_audit = $option_audit;
+                $audited_questions[] = $value;
+            }
+            $value_section->audited_questions = $audited_questions; 
+            $auditdata[] = $value_section;
+        }
+
+        $array_arg = array("fvf_main_audit_id"=>$fvf_main_audit_id);
+        $task_data = $this->FormViaFormMainModel->getTaskListApi($array_arg);
+
+        $task_detail = array();
+        foreach ($task_data as $key => $value) {
+            $value->is_task_submit = 0;
+            $value->is_task_accept_btn = 0;
+            $workflow_userids_ex = $value->workflow_userids ? explode(',', $value->workflow_userids) : array();
+            if(($value->task_responsibility_id == $user_id || in_array($user_id,$workflow_userids_ex)) && $value->task_status !=2){
+                $value->is_task_submit = 1;
+            }
+            if($value->workflow_userids && $value->workflow_type && $value->task_status !=2){
+                $value->task_responsibility_name = $this->User->getUsernamesFromIds($value->workflow_userids);
+                if(!$value->task_responsibility_id && count($workflow_userids_ex) > 1 && $value->is_task_submit){
+                    $value->is_task_accept_btn = 1;
+                    $value->is_task_submit = 0;
+                }
+            }
+            if($value->task_responsibility_id && $value->task_responsibility_id != $user_id){
+                $value->is_task_submit = 0;
+            }
+
+            if($value->task_completion_image){
+                $image_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/task_images/".$value->task_completion_image;
+                $value->task_completion_image = file_exists($image_url) ?  site_url().$image_url : "";
+            }
+            
+            $question_data = $this->Sitefunction->getIdWiseData("form_via_form_main_fields","fvf_main_field_id",$value->question_id);
+            $value->is_task_completion_image_required = $question_data ? $question_data->is_task_completion_image_required : "1";
+            $value->is_dynamic_completion_date = $question_data ? $question_data->is_dynamic_completion_date : "0";
+
+            $task_detail[] = $value;
+        }
+
+        $is_action_tab = $this->FormViaFormMainModel->checkIsNCAudit($fvf_main_audit_id);
+        $is_approve_tab = !$form_data->approver_users ? 0 : 1;
+        $fvf_main_form_name = $form_data ? $form_data->fvf_main_form_name : "";
+        $module_id = $form_data ? $form_data->module_id : "";
+        $fvf_main_form_id = $form_data ? $form_data->fvf_main_form_id : "";
+        
+        $auditor_signature = "";
+        if($approve_detail->auditor_signature){
+            $image_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/auditor_signature/".$approve_detail->auditor_signature;
+            $auditor_signature = file_exists($image_url) ?  site_url().$image_url : "";
+        }
+
+        $other_data = (object) array("is_action_tab"=>$is_action_tab,"is_approve_tab"=>$is_approve_tab,"fvf_main_audit_id"=>$fvf_main_audit_id,"fvf_main_form_name"=>$fvf_main_form_name,"fvf_main_form_id"=>$fvf_main_form_id,"module_id"=>$module_id,"auditor_signature"=>$auditor_signature,"is_draft_save"=>$approve_detail->is_draft_save,"is_section_wise_audit"=>$form_data->is_section_wise_audit);
+        
+        $data = array("audit_detail"=>$auditdata,"task_detail"=>$task_detail,"approve_detail"=>$approve_data,"other_data"=>$other_data);
+
+        $status = "success";
+        $message = "Audit detail listed.";
+        $techfiles = $data;
+        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+    }
+
+    public function auditBarcodeDetail_get()
+    {
+        $question_id = $this->input->get("question_id");
+        $user_id = $this->input->get("user_id");
+        $barcode_answer = $this->input->get("barcode_answer");
+        $form_type = $this->input->get("form_type"); // mainform / subform
+        
+        if(!$question_id || !$user_id || !$barcode_answer || !$form_type)
+        {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $headers = $this->input->request_headers();
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+        
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        if($form_type == "mainform"){
+            $question_data = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_field_id"=>$question_id),"fvf_main_field_id,fvf_main_field_name,special_barcode_question_id,special_barcode_parameters");
+        }
+
+        if($form_type == "subform"){
+            $question_data = $this->Sitefunction->fetchData("form_via_form_sub_fields",array("fvf_sub_field_id"=>$question_id),"fvf_sub_field_id,fvf_sub_field_name,special_barcode_question_id,special_barcode_parameters");
+        }
+        
+        if(!$question_data){
+            $status = "error";
+            $message = "No record found-Question";
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $array_arg = array("question_id"=>$question_id,"form_type"=>$form_type,"answer"=>$barcode_answer,"question_data"=>$question_data[0]);
+        $barcode_data = $this->FormViaFormMainModel->getSpecialBarCodeDataApi($array_arg);
+
+        if(count($barcode_data) == 0){
+            $status = "error";
+            $message = "No record found";
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+            
+        $status = "success";
+        $message = "Barcode detail listed.";
+        $techfiles = $barcode_data;
+        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+    }
+
+    public function questionInfoView_get()
+    {
+        $user_id = trim($this->input->get("user_id"));
+        $fvf_main_field_id = trim($this->input->get("fvf_main_field_id"));
+        
+        if(!$user_id || !$fvf_main_field_id) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        
+        $headers = $this->input->request_headers();
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+        
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        $question_info_data = $this->FormViaFormMainModel->getQuestionInfoViewData(array("fvf_main_field_id"=>$fvf_main_field_id));
+
+        if(!$question_info_data){
+            $status = "error";
+            $message = "No record found";
+            $techfiles = (object) array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        $status = "success";
+        $message = "Record listed";
+        $techfiles = $question_info_data;
+        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+    }
+}
+
+?>

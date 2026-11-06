@@ -1,6 +1,7 @@
-<?php
-
-if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 
@@ -23,7 +24,6 @@ class UserController extends REST_Controller
 
     public function login_post_Backup25102024()
     {
-        header("Access-Control-Allow-Origin: *");
         $email = trim($this->input->post('email'));
         $password = trim($this->input->post('password'));
         $is_admin = trim($this->input->post('is_admin'));
@@ -116,7 +116,6 @@ class UserController extends REST_Controller
 
     public function login_post_Backup26112024_withoutSessionIdCode()
     {
-        header("Access-Control-Allow-Origin: *");
         $email = trim($this->input->post('email'));
         $password = trim($this->input->post('password'));
         $is_admin = trim($this->input->post('is_admin'));
@@ -635,7 +634,6 @@ class UserController extends REST_Controller
 
     public function login_postBackup_11102024()
     {
-        header("Access-Control-Allow-Origin: *");
         $email = trim($this->input->post('email'));
         $password = trim($this->input->post('password'));
         $is_admin = trim($this->input->post('is_admin'));

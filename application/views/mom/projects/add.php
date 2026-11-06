@@ -50,7 +50,7 @@ $this->load->view("layout/header");
                                     <label>Project Document</label>
                                     <input type="file" name="project_document" class="form-control" accept=".pdf">
                                     <?php if($editdata && $editdata->project_document): ?>
-                                        <a href="<?=site_url();?>uploads/mom/project_documents/<?=$editdata->project_document;?>" target="_blank" rel="noopener">View file</a>
+                                        <a href="<?=site_url();?>uploads/mom/project_documents/<?=$editdata->project_document;?>" target="_blank" rel="noopener noreferrer">View file</a>
                                     <?php endif;?>
                                 </div>
                             </div>

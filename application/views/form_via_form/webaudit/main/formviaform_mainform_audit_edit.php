@@ -2003,7 +2003,7 @@ if (!function_exists('editAuditSelectOptionMeta')) {
         ?>
             <?php if (!empty($audit_data->answer_attachment_fileurl)) : ?>
             <p class="mt-4 answer-attachment-preview-wrap" id="AnswerAttachmentPreview<?= $audit_data->fvf_main_ans_id; ?>" style="word-break: break-all;display: <?= $editAttachmentInitialDisplay ?>;"><strong><?= htmlspecialchars($attachmentLabel, ENT_QUOTES, 'UTF-8'); ?> : </strong>
-                <a href="<?= $audit_data->answer_attachment_fileurl; ?>" target="_blank" id="preview_ans_attachment_edit_<?= $audit_data->fvf_main_ans_id; ?>">View Attachment</a>
+                <a href="<?= $audit_data->answer_attachment_fileurl; ?>" target="_blank" rel="noopener noreferrer" id="preview_ans_attachment_edit_<?= $audit_data->fvf_main_ans_id; ?>">View Attachment</a>
                 <button type="button"
                     class="delete-saved-attachment-icon"
                     title="Remove attachment"

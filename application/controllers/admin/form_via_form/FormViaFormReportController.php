@@ -660,7 +660,7 @@ class FormViaFormReportController extends CI_Controller
                         if ($hideq_imgurl && ($answer_data->fvf_main_field_type == "MultipleImage" && $answer_data->answer || $answer_data->answer_image)) {
                             $answer_html .= '<img src="' . $hideq_imgurl . '" width="100" class="mb-3" alt="' . $answer_data->answer . '" >
                                 <strong style="word-break: break-word;">
-                                    <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                    <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                 </strong>';
                         }
                     } else {
@@ -700,7 +700,7 @@ class FormViaFormReportController extends CI_Controller
                                 if ($hideq_imgurl) {
                                     $answer_html .= '<img src="' . $hideq_imgurl . '" width="50">
                                     <strong style="word-break: break-word;">
-                                        <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                        <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                     </strong>';
                                 }
                             } else {
@@ -779,7 +779,7 @@ class FormViaFormReportController extends CI_Controller
                         $hideq_imgurl = $this->ImageUpload->getAnswerImageUrl($answer_data->answer_image, $value->created_at);
                         if ($hideq_imgurl) {
                             $subform_answer .= '<img src="' . $hideq_imgurl . '" width="100" class="mb-3">
-                            <strong style="word-break: break-word;"><a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a></strong>';
+                            <strong style="word-break: break-word;"><a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a></strong>';
                         }
                     } else {
                         if (in_array($answer_data->fvf_sub_field_type, ['Textbox', 'DateTime'])) {
@@ -868,7 +868,7 @@ class FormViaFormReportController extends CI_Controller
                 $qrpath = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/audit_qrcodes/qrcodeaudit_" . $value->fvf_main_audit_id . ".png";
                 $is_qrcode = file_exists($qrpath) ? "yes" : NULL;
                 if ($is_qrcode) {
-                    $qrcode_clm_html .= '<a href="' . site_url() . $qrpath . '" target="_blank"><img src="' . site_url() . $qrpath . '" width="50"></a>';
+                    $qrcode_clm_html .= '<a href="' . site_url() . $qrpath . '" target="_blank" rel="noopener noreferrer"><img src="' . site_url() . $qrpath . '" width="50"></a>';
                 }
                 $temp_row_data[] = $qrcode_clm_html;
             }
@@ -909,7 +909,7 @@ class FormViaFormReportController extends CI_Controller
                             if ($hideq_imgurl) {
                                 $secondary_answer_html .= '<img src="' . $hideq_imgurl . '" width="100" class="mb-3">
                                 <strong style="word-break: break-word;">
-                                    <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                    <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                 </strong>';
                             }
                         } else {
@@ -942,7 +942,7 @@ class FormViaFormReportController extends CI_Controller
                                     if ($hideq_imgurl) {
                                         $secondary_answer_html .= '<img src="' . $hideq_imgurl . '" width="50">
                                             <strong style="word-break: break-word;">
-                                            <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                            <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                             </strong>';
                                     }
                                 } else {
@@ -1001,7 +1001,7 @@ class FormViaFormReportController extends CI_Controller
                             if ($hideq_imgurl) {
                                 $secondary_answer_html .= '<img src="' . $hideq_imgurl . '" width="100" class="mb-3">
                                 <strong style="word-break: break-word;">
-                                    <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                    <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                 </strong>';
                             }
                         } else {
@@ -1034,7 +1034,7 @@ class FormViaFormReportController extends CI_Controller
                                     if ($hideq_imgurl) {
                                         $secondary_answer_html .= '<img src="' . $hideq_imgurl . '" width="50">
                                             <strong style="word-break: break-word;">
-                                            <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                            <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                             </strong>';
                                     }
                                 } else {

@@ -1601,7 +1601,7 @@ PHP;
 
         $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
         if (!is_dir($save_path)) {
-            if (!mkdir($save_path, 0777, true)) {
+            if (!mkdir($save_path, DIR_WRITE_MODE, true)) {
                 die("Failed to create folder: " . $save_path . " Error: " . print_r(error_get_last(), true));
             }
         }
@@ -1861,8 +1861,8 @@ PHP;
         $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
 
         if (!is_dir($save_path)) {
-            //mkdir($save_path, 0777, true);
-            if (!mkdir($save_path, 0777, true)) {
+            //mkdir($save_path, DIR_WRITE_MODE, true);
+            if (!mkdir($save_path, DIR_WRITE_MODE, true)) {
                 die("Failed to create folder: " . $save_path . " Error: " . print_r(error_get_last(), true));
             }
         }
@@ -2717,12 +2717,12 @@ PHP;
             }
         }
 
-        return $base . date('Ymd_His') . '_' . rand(1000, 9999) . '.txt';
+        return $base . date('Ymd_His') . '_' . random_int(1000, 9999) . '.txt';
     }
 
     private function makeDagRunId()
     {
-        return 'bot_' . date('YmdHis') . '_' . substr(str_replace('.', '', uniqid('', true)), -8);
+        return 'bot_' . date('YmdHis') . '_' . bin2hex(random_bytes(4));
     }
 
     private function triggerExternalBotDag($bot, $dagRunId)

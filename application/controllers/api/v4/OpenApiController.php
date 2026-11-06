@@ -6,7 +6,9 @@
  * * @27-04-2026
  */
 
-if (! defined('BASEPATH')) exit('No direct script access allowed');
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 
@@ -326,7 +328,7 @@ class OpenApiController extends REST_Controller
 
             // 2. Data Retrieval
             // Logic: Fetches all service tickets with corresponding display status in selected date range.
-            $raw_sql = "SELECT st.id AS ticket_id,st.service_ticket_no,st.module_id,IFNULL(m.module_name, 'Other') AS module_name,IFNULL(m.module_department, 0) AS module_department,st.service_subject,st.service_type,st.service_remark,st.service_image,st.user_id,st.user_name,IFNULL(CONCAT(ur.firstname, ' ', ur.lastname), st.user_name) AS raised_by,ur.email AS raised_by_email,ur.company_id,co.company_name,st.contact_number,st.status AS status_id,CASE WHEN st.status = 1 AND st.is_escalation_send = 1 THEN 'Escalated' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NOT NULL THEN 'Reopened' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NULL THEN 'Pending' WHEN st.status IN (2, 3, 4) THEN 'Closed' ELSE '' END AS status_name,CASE WHEN st.status = 1 AND st.is_escalation_send = 1 THEN 'escalated' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NOT NULL THEN 'reopened' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NULL THEN 'pending' WHEN st.status IN (2, 3, 4) THEN 'closed' ELSE '' END AS status_key,st.is_escalation_send,st.closed_by AS closed_by_id,IFNULL(CONCAT(cu.firstname, ' ', cu.lastname), '') AS closed_by,st.closed_remark,st.closed_at,st.issue_related_to,st.issue_attachment,st.service_severity,st.service_category,st.reopen_description,st.reopen_images,st.reopen_created_at,st.rating,st.feedback_description,st.feedback_date,st.created_at,st.updated_at FROM service_tickets AS st LEFT JOIN users AS ur ON ur.user_id = st.user_id LEFT JOIN users AS cu ON cu.user_id = st.closed_by LEFT JOIN modules AS m ON m.module_id = st.module_id LEFT JOIN companies AS co ON co.company_id = ur.company_id WHERE st.deleted_at IS NULL AND (st.created_at BETWEEN ".$this->db->escape($fromdate)." AND ".$this->db->escape($todate)." OR st.updated_at BETWEEN ".$this->db->escape($fromdate)." AND ".$this->db->escape($todate).") ".$ticket_check." ORDER BY st.updated_at DESC";
+            $raw_sql = "SELECT st.id AS ticket_id,st.service_ticket_no,st.module_id,IFNULL(m.module_name, 'Other') AS module_name,st.service_subject,st.service_type,st.service_remark,st.service_image,st.user_id,st.user_name,IFNULL(CONCAT(ur.firstname, ' ', ur.lastname), st.user_name) AS raised_by,ur.email AS raised_by_email,ur.company_id,co.company_name,st.contact_number,st.status AS status_id,CASE WHEN st.status = 1 AND st.is_escalation_send = 1 THEN 'Escalated' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NOT NULL THEN 'Reopened' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NULL THEN 'Pending' WHEN st.status IN (2, 3, 4) THEN 'Closed' ELSE '' END AS status_name,CASE WHEN st.status = 1 AND st.is_escalation_send = 1 THEN 'escalated' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NOT NULL THEN 'reopened' WHEN st.status = 1 AND st.is_escalation_send = 0 AND st.reopen_description IS NULL THEN 'pending' WHEN st.status IN (2, 3, 4) THEN 'closed' ELSE '' END AS status_key,st.is_escalation_send,st.closed_by AS closed_by_id,IFNULL(CONCAT(cu.firstname, ' ', cu.lastname), '') AS closed_by,st.closed_remark,st.closed_at,st.issue_related_to,st.issue_attachment,st.service_severity,st.service_category,st.reopen_description,st.reopen_images,st.reopen_created_at,st.rating,st.feedback_description,st.feedback_date,st.created_at,st.updated_at FROM service_tickets AS st LEFT JOIN users AS ur ON ur.user_id = st.user_id LEFT JOIN users AS cu ON cu.user_id = st.closed_by LEFT JOIN modules AS m ON m.module_id = st.module_id LEFT JOIN companies AS co ON co.company_id = ur.company_id WHERE st.deleted_at IS NULL AND (st.created_at BETWEEN ".$this->db->escape($fromdate)." AND ".$this->db->escape($todate)." OR st.updated_at BETWEEN ".$this->db->escape($fromdate)." AND ".$this->db->escape($todate).") ".$ticket_check." ORDER BY st.updated_at DESC";
 
             $query = $this->db->query($raw_sql);
 
@@ -514,23 +516,9 @@ class OpenApiController extends REST_Controller
                     ], 200);
                 }
 
-                $fromdate = $this->input->get("fromdate");
-                $todate = $this->input->get("todate");
-              
-                if(!empty($fromdate) && !empty($todate)){
-                    $fromdate_has_time = preg_match('/\d{1,2}:\d{2}/', $fromdate);
-                    $todate_has_time = preg_match('/\d{1,2}:\d{2}/', $todate);
-                    $fromdate = $fromdate_has_time ? date("Y-m-d H:i:s", strtotime($fromdate)) : date("Y-m-d 00:00:00", strtotime($fromdate));
-                    $todate = $todate_has_time ? date("Y-m-d H:i:s", strtotime($todate)) : date("Y-m-d 23:59:59", strtotime($todate));
-
-                }else{
-                    $fromdate = date("Y-m-d 00:00:00");
-                    $todate = date("Y-m-d 23:59:59");
-                }
-
                 // 2. Data Retrieval
                 // Logic: Fetches all module wise submission data
-                $raw_sql = "WITH u1 AS (WITH cte1 AS (SELECT t1.company_id, t1.company_name, t2.module_id, t2.module_name, t2.module_type,COALESCE(t2.module_department, 0) AS module_department FROM companies t1 LEFT JOIN modules t2 ON t1.company_id = t2.company_id AND t2.module_status = 0 AND t2.module_type = 'form_via_form' AND t2.deleted_at = 0 WHERE t1.company_status = 0 AND t1.deleted_at = 0),cte2 AS (SELECT t3.company_id, t3.user_id, t3.user_modules, CONCAT(firstname, ' ', lastname) un,t3.email FROM users t3 WHERE t3.user_status = 0 AND t3.deleted_at = 0 AND email NOT LIKE '%@dfos.ai' AND email NOT LIKE '%@designx.in' AND t3.user_modules IS NOT NULL AND t3.user_modules <> '')SELECT c1.company_id, c1.company_name, c1.module_id, c1.module_name, c1.module_type AS type_of_module,COALESCE(c1.module_department, 0) AS module_department,c2.user_id, un user_name, c2.email FROM cte1 c1 LEFT JOIN cte2 c2 ON c1.company_id = c2.company_id AND FIND_IN_SET(c1.module_id, c2.user_modules) > 0),u2 AS (SELECT DATE_FORMAT(t4.created_at, '%Y-%m') mon,t5.company_id,t4.module_id,t4.user_id,COUNT(DISTINCT t4.fvf_main_audit_id) ts,SUM(CASE WHEN t4.is_secondary_audit = 0 THEN 1 ELSE 0 END) main_form_count,SUM(CASE WHEN t4.is_secondary_audit = 1 THEN 1 ELSE 0 END) secondary_form_count FROM form_via_form_main_audits t4 LEFT JOIN form_via_form_main_forms t5 ON t4.fvf_main_form_id = t5.fvf_main_form_id  AND t5.deleted_at = 0 WHERE t4.deleted_at = 0 AND t4.created_at >= '".$fromdate."' AND t4.created_at <= '".$todate."' GROUP BY 1, 2, 3, 4)SELECT u1.*, mon sub_month,IFNULL(ts, 0) no_of_audits_done,IFNULL(main_form_count, 0) audits_in_main_form,IFNULL(secondary_form_count, 0) audits_in_secondary_form FROM u1 LEFT JOIN u2 ON u1.company_id = u2.company_id AND u1.module_id = u2.module_id AND u1.user_id = u2.user_id ORDER BY u1.company_id, u1.module_id, u1.user_id";
+                $raw_sql = "SELECT m.module_id AS module_id, m.module_name AS module_name,COALESCE(m.module_department, 0) AS module_department,co.company_id AS company_id,co.company_name AS company_name,m.module_type AS type_of_module, u.user_id AS user_id, CONCAT(u.firstname, ' ', u.lastname) AS user_name, u.email AS email, COUNT(fva.fvf_main_audit_id) AS no_of_audits_done, SUM(CASE WHEN fva.is_secondary_audit = 0 THEN 1 ELSE 0 END) AS audits_in_main_form, SUM(CASE WHEN fva.is_secondary_audit = 1 THEN 1 ELSE 0 END) AS audits_in_secondary_form FROM modules AS m JOIN companies AS co ON co.company_id = m.company_id AND co.deleted_at = 0 JOIN users AS u ON FIND_IN_SET(m.module_id, u.user_modules) AND u.email NOT LIKE '%@dfos.ai' AND u.email NOT LIKE '%@designx.in' AND u.user_status = 0 LEFT JOIN form_via_form_main_audits AS fva ON fva.module_id = m.module_id AND fva.user_id = u.user_id AND fva.deleted_at = 0 AND fva.created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01 00:00:00') AND fva.created_at <= LAST_DAY(CURDATE()) + INTERVAL 23 HOUR + INTERVAL 59 MINUTE + INTERVAL 59 SECOND WHERE m.deleted_at = 0 AND m.module_type = 'form_via_form' GROUP BY m.module_id, m.module_name, co.company_id, co.company_name, m.module_type, u.user_id, CONCAT(u.firstname, ' ', u.lastname), u.email";
             
                 $query = $this->db->query($raw_sql);
 

@@ -444,7 +444,8 @@
 						// 3. Trigger the file download by creating a temporary link
 						var link = document.createElement('a');
 						link.href = downloadUrl + '?' + queryString;
-						link.target = '_blank'; // Optional: opens download in a new tab
+						link.target = '_blank';
+						link.rel = 'noopener noreferrer';
 
 						// Append and click the link to force download
 						document.body.appendChild(link);

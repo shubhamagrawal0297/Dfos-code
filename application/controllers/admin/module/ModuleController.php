@@ -1,4 +1,7 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class ModuleController extends CI_Controller
 {
@@ -3335,7 +3338,7 @@ class ModuleController extends CI_Controller
                             $i_counter++;
                             $message .= "<tr>" .
                                 "<td align='right' style='padding:5px;'>" . $i_counter . "</td>" .
-                                "<td align='right' style='padding:5px;'><a href='" . $redirect_url . "' target='" . $url_target . "'>" . $ur_row->report_type . "</a></td>" .
+                                "<td align='right' style='padding:5px;'><a href='" . $redirect_url . "' target='" . $url_target . "' rel='noopener noreferrer'>" . $ur_row->report_type . "</a></td>" .
                                 "<td align='center' style='padding:5px;'>" . date("d M, Y", strtotime($ur_row->created_at)) . "</td>" .
                                 "</tr>";
                         }
