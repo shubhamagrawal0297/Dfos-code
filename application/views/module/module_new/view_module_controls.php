@@ -148,9 +148,15 @@ $this->load->view("layout/header");
         text-decoration: underline;
     }
     #licenseKeyViewModal .modal-dialog {
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
         margin: 1.75rem auto;
     }
     #licenseKeyViewModal .modal-content {
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
         border: 0;
         border-radius: 12px;
         box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
@@ -1142,7 +1148,8 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <style type="text/css">
-    .modal.show {
+    .modal.show,
+    .modal.fade {
         position: fixed !important;
         top: 0 !important;
         right: 0 !important;
@@ -1152,7 +1159,8 @@ $this->load->view("layout/header");
         padding-left: 0 !important;
         padding-right: 0 !important;
     }
-    .modal.show .modal-dialog {
+    .modal.show .modal-dialog,
+    .modal.fade .modal-dialog {
         width: 920px !important;
         max-width: calc(100vw - 32px) !important;
         margin-top: 7% !important;
@@ -1162,16 +1170,59 @@ $this->load->view("layout/header");
         min-height: 0 !important;
         height: auto !important;
         display: block !important;
+        float: none !important;
+        position: relative !important;
         transform: none !important;
         left: auto !important;
         right: auto !important;
     }
-    .modal.show .modal-content {
+    .modal.show .modal-dialog::before,
+    .modal.fade .modal-dialog::before {
+        display: none !important;
+        content: none !important;
+        height: 0 !important;
+    }
+    .modal.show .modal-content,
+    .modal.fade .modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
         margin: 0 !important;
     }
-    #fvf_report-model.show .fvf-report-dialog {
+    #fvf_report-model.show .fvf-report-dialog,
+    #fvf_report-model.fade .fvf-report-dialog {
         width: auto;
         max-width: 920px !important;
+    }
+    #licenseKeyViewModal.modal .modal-dialog,
+    #licenseKeyViewModal.modal.show .modal-dialog,
+    #licenseKeyViewModal.modal.fade .modal-dialog {
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
+        display: block !important;
+        float: none !important;
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        margin-top: 7% !important;
+        margin-right: auto !important;
+        margin-bottom: 1.75rem !important;
+        margin-left: auto !important;
+        transform: none !important;
+    }
+    #licenseKeyViewModal.modal .modal-dialog::before {
+        display: none !important;
+        content: none !important;
+        height: 0 !important;
+    }
+    #licenseKeyViewModal.modal .modal-content,
+    #licenseKeyViewModal.modal.show .modal-content,
+    #licenseKeyViewModal.modal.fade .modal-content {
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
     }
 </style>
 <script type="text/javascript">
