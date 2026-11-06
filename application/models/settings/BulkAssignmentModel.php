@@ -131,7 +131,7 @@ class BulkAssignmentModel extends CI_Model
         foreach (array_chunk($moduleIds, 400) as $chunk) {
             $this->collectMainFormSections($groups, $companyId, $chunk);
         }
-        return array_values($groups);
+        return $this->finishSectionGroups($groups);
     }
 
     public function normalizeIds($value)
@@ -796,7 +796,7 @@ class BulkAssignmentModel extends CI_Model
     private function mainFormSectionRows($companyId, array $moduleIds)
     {
         return $this->db
-            ->select('sec.fvf_section_id AS section_id, sec.fvf_section_name AS section_name, f.fvf_main_form_id AS main_form_id, f.fvf_main_form_name AS main_form_name, f.module_id, m.module_name, m.module_image', false)
+            ->select('sec.fvf_section_id AS section_id, sec.fvf_section_name AS section_name, sec.parent_section_id, sec.is_sub_section, sec.universal_tag_id, f.enable_sub_section, f.fvf_main_form_id AS main_form_id, f.fvf_main_form_name AS main_form_name, f.module_id, m.module_name, m.module_image', false)
             ->from('form_via_form_main_sections sec')
             ->join('form_via_form_main_forms f', 'f.fvf_main_form_id = sec.fvf_main_form_id', 'inner')
             ->join('modules m', 'm.module_id = f.module_id', 'inner')
@@ -830,12 +830,107 @@ class BulkAssignmentModel extends CI_Model
                 'module_id' => (int) $row->module_id,
                 'module_name' => (string) $row->module_name,
                 'module_image' => $this->moduleImageUrl($companyId, $row->module_image),
+                'enable_sub_section' => (int) $row->enable_sub_section === 1 ? 1 : 0,
                 'sections' => array(),
+                'rows' => array(),
             );
         }
-        $groups[$mainId]['sections'][] = array(
+        $groups[$mainId]['rows'][] = $row;
+    }
+
+    private function finishSectionGroups(array $groups)
+    {
+        $ready = array();
+        foreach ($groups as $group) {
+            $item = $this->finishSectionGroup($group);
+            if (count($item['sections']) > 0) {
+                $ready[] = $item;
+            }
+        }
+        return $ready;
+    }
+
+    private function finishSectionGroup(array $group)
+    {
+        $nest = (int) $group['enable_sub_section'] === 1;
+        $group['sections'] = $this->sectionTree($group['rows'], $nest);
+        unset($group['rows']);
+        return $group;
+    }
+
+    private function sectionTree(array $rows, $nest)
+    {
+        if ($nest) {
+            return $this->nestedSections($rows);
+        }
+        return $this->flatSections($rows);
+    }
+
+    private function flatSections(array $rows)
+    {
+        $sections = array();
+        foreach ($rows as $row) {
+            if ($this->isSubSectionRow($row)) {
+                continue;
+            }
+            $sections[] = $this->sectionNode($row, array());
+        }
+        return $sections;
+    }
+
+    private function nestedSections(array $rows)
+    {
+        $parents = array();
+        $children = array();
+        $order = array();
+        foreach ($rows as $row) {
+            $this->placeSectionRow($row, $parents, $children, $order);
+        }
+        return $this->orderedSectionNodes($parents, $children, $order);
+    }
+
+    private function placeSectionRow($row, array &$parents, array &$children, array &$order)
+    {
+        $id = (int) $row->section_id;
+        if ($this->isSubSectionRow($row)) {
+            $children[(int) $row->parent_section_id][] = $this->sectionNode($row, array());
+            return;
+        }
+        $order[] = $id;
+        $parents[$id] = $row;
+    }
+
+    private function orderedSectionNodes(array $parents, array $children, array $order)
+    {
+        $sections = array();
+        foreach ($order as $id) {
+            $subs = isset($children[$id]) ? $children[$id] : array();
+            $sections[] = $this->sectionNode($parents[$id], $subs);
+            unset($children[$id]);
+        }
+        foreach ($children as $subs) {
+            foreach ($subs as $sub) {
+                $sections[] = $sub;
+            }
+        }
+        return $sections;
+    }
+
+    private function isSubSectionRow($row)
+    {
+        if (!empty($row->is_sub_section)) {
+            return true;
+        }
+        return (int) $row->parent_section_id > 0;
+    }
+
+    private function sectionNode($row, array $children)
+    {
+        return array(
             'id' => (int) $row->section_id,
             'name' => (string) $row->section_name,
+            'universal_tag' => trim((string) $row->universal_tag_id),
+            'subsections' => $children,
         );
     }
 

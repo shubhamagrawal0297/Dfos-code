@@ -348,6 +348,57 @@ $this->load->view('layout/header');
     .bulk-sec-item .bulk-check {
         margin-top: 3px;
     }
+    .bulk-secn-block {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #f8fafc;
+        padding: 8px 10px;
+    }
+    .bulk-secn-kind {
+        display: inline-block;
+        margin-bottom: 2px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: #e2e8f0;
+        color: #475569;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        line-height: 1.6;
+        text-transform: uppercase;
+    }
+    .bulk-secn-kind.is-sub {
+        background: #ffedd5;
+        color: #9a3412;
+    }
+    .bulk-secn-note {
+        margin-top: 4px;
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.35;
+    }
+    .bulk-secn-subs {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 8px;
+        margin-left: 8px;
+        padding-left: 10px;
+        border-left: 2px solid #fdba74;
+    }
+    .bulk-secn-tag {
+        margin-top: 2px;
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.3;
+    }
+    .bulk-filter-split--tag {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(160px, 0.7fr);
+    }
+    .bulk-secn-table .bulk-sec-col-check { width: 12%; }
+    .bulk-secn-table .bulk-sec-col-main { width: 24%; }
+    .bulk-secn-table .bulk-sec-col-secondary { width: 42%; }
+    .bulk-secn-table .bulk-sec-col-module { width: 22%; }
     .bulk-cell-id {
         color: #64748b;
         font-size: 12px;
@@ -633,7 +684,7 @@ $this->load->view('layout/header');
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
-                <p class="bulk-help">Select the users and the modules. Each section is listed beside its main form. A user already on a section is not added again. A section with no assigned users can currently be used by anyone who can open it. Assigning users limits that section to the users on the list. You can select up to 500 users at a time.</p>
+                <p class="bulk-help">Select the users and the modules. Each section is listed beside its main form. When Enable Sub Section is on for a form and a section has sub sections, users are assigned on those sub sections only. A user already on a section is not added again. A section with no assigned users can currently be used by anyone who can open it. Assigning users limits that section to the users on the list. You can select up to 500 users at a time.</p>
                 <div class="form-group">
                     <label for="bulk_secn_users">Users</label>
                     <select id="bulk_secn_users" multiple="multiple">
@@ -662,7 +713,7 @@ $this->load->view('layout/header');
                         <select id="bulk_secn_modules" multiple="multiple"></select>
                     </div>
                 </div>
-                <div class="bulk-filter-split">
+                <div class="bulk-filter-split bulk-filter-split--tag">
                     <div class="form-group">
                         <label for="bulk_secn_main_search">Main form</label>
                         <input type="search" class="bulk-form-search" id="bulk_secn_main_search" placeholder="Search by form id or name" autocomplete="off">
@@ -671,9 +722,13 @@ $this->load->view('layout/header');
                         <label for="bulk_secn_search">Section</label>
                         <input type="search" class="bulk-form-search" id="bulk_secn_search" placeholder="Search by section id or name" autocomplete="off">
                     </div>
+                    <div class="form-group">
+                        <label for="bulk_secn_tag">Universal tag</label>
+                        <input type="search" class="bulk-form-search" id="bulk_secn_tag" placeholder="Enter universal tag" autocomplete="off">
+                    </div>
                 </div>
                 <p class="bulk-help" id="bulk_secn_count" style="margin-top:0;">Select one or more modules to list their sections.</p>
-                <table class="table table-bordered bulk-module-table bulk-sec-table">
+                <table class="table table-bordered bulk-module-table bulk-sec-table bulk-secn-table">
                     <colgroup>
                         <col class="bulk-sec-col-check">
                         <col class="bulk-sec-col-main">
@@ -749,6 +804,7 @@ $this->load->view('layout/header');
     var selectedSections = {};
     var secnMainQuery = '';
     var secnQuery = '';
+    var secnTagQuery = '';
     var secnRequest = 0;
     var secnLoading = false;
     var secnConfirmText = 'Are you sure you want to assign the selected sections to the selected users?';
@@ -803,6 +859,7 @@ $this->load->view('layout/header');
     $('#bulk_secn_module_all').on('change', toggleAllSecnModules);
     $('#bulk_secn_main_search').on('input', searchSecnMain);
     $('#bulk_secn_search').on('input', searchSecnSections);
+    $('#bulk_secn_tag').on('input', searchSecnTag);
     $('#bulk_secn_select_all').on('change', toggleVisibleSections);
     $('#bulk_secn_list').on('change', '.bulk-secn-check', toggleOneSection);
     $('#bulk_secn_assign').on('click', confirmSectionAssign);
@@ -2008,7 +2065,8 @@ $this->load->view('layout/header');
         var ticket = secnRequest;
         secnMainQuery = '';
         secnQuery = '';
-        $('#bulk_secn_main_search, #bulk_secn_search').val('');
+        secnTagQuery = '';
+        $('#bulk_secn_main_search, #bulk_secn_search, #bulk_secn_tag').val('');
         if (moduleIds.length === 0) {
             secnLoading = false;
             secnGroups = [];
@@ -2049,19 +2107,22 @@ $this->load->view('layout/header');
     function keepListedSections() {
         var allow = {};
         var i;
-        var j;
-        var sections;
         for (i = 0; i < secnGroups.length; i++) {
-            sections = secnGroups[i].sections || [];
-            for (j = 0; j < sections.length; j++) {
-                allow[String(sections[j].id)] = true;
-            }
+            markAssignable(allow, secnGroups[i].sections || []);
         }
         Object.keys(selectedSections).forEach(function(id) {
             if (allow[id] !== true) {
                 delete selectedSections[id];
             }
         });
+    }
+
+    function markAssignable(allow, sections) {
+        var items = assignableItems(sections);
+        var i;
+        for (i = 0; i < items.length; i++) {
+            allow[String(items[i].id)] = true;
+        }
     }
 
     function searchSecnMain() {
@@ -2071,6 +2132,11 @@ $this->load->view('layout/header');
 
     function searchSecnSections() {
         secnQuery = $.trim($('#bulk_secn_search').val()).toLowerCase();
+        renderSections();
+    }
+
+    function searchSecnTag() {
+        secnTagQuery = $.trim($('#bulk_secn_tag').val()).toLowerCase();
         renderSections();
     }
 
@@ -2094,14 +2160,64 @@ $this->load->view('layout/header');
         var source = group.sections || [];
         var i;
         for (i = 0; i < source.length; i++) {
-            if (sectionMatches(source[i])) {
-                sections.push(source[i]);
+            var section = visibleSection(source[i]);
+            if (section) {
+                sections.push(section);
             }
         }
         if (sections.length === 0) {
             return null;
         }
         return { group: group, sections: sections };
+    }
+
+    function visibleSection(section) {
+        var subs = section.subsections || [];
+        if (subs.length === 0) {
+            return assignableVisible(section) ? section : null;
+        }
+        var children = matchingChildren(section, subs);
+        if (children.length === 0) {
+            return null;
+        }
+        return {
+            id: section.id,
+            name: section.name,
+            universal_tag: section.universal_tag,
+            subsections: children
+        };
+    }
+
+    function matchingChildren(parent, subs) {
+        var children = [];
+        var i;
+        for (i = 0; i < subs.length; i++) {
+            if (childVisible(parent, subs[i])) {
+                children.push(subs[i]);
+            }
+        }
+        return children;
+    }
+
+    function assignableVisible(section) {
+        return textMatches(section) && tagMatches(section);
+    }
+
+    function childVisible(parent, child) {
+        if (!childPassesTag(parent, child)) {
+            return false;
+        }
+        if (secnQuery === '') {
+            return true;
+        }
+        return textMatches(child) || textMatches(parent);
+    }
+
+    function childPassesTag(parent, child) {
+        if (secnTagQuery === '') {
+            return true;
+        }
+        return tagMatches(child) || tagMatches(parent);
     }
 
     function sectionMainMatches(group) {
@@ -2112,12 +2228,19 @@ $this->load->view('layout/header');
         return hay.indexOf(secnMainQuery) !== -1;
     }
 
-    function sectionMatches(section) {
+    function textMatches(item) {
         if (secnQuery === '') {
             return true;
         }
-        var hay = (section.name + ' ' + section.id).toLowerCase();
+        var hay = (item.name + ' ' + item.id).toLowerCase();
         return hay.indexOf(secnQuery) !== -1;
+    }
+
+    function tagMatches(item) {
+        if (secnTagQuery === '') {
+            return true;
+        }
+        return String(item.universal_tag || '').toLowerCase() === secnTagQuery;
     }
 
     function renderSections() {
@@ -2128,7 +2251,7 @@ $this->load->view('layout/header');
         var i;
         for (i = 0; i < visible.length; i++) {
             html += sectionGroupCells(visible[i].group, visible[i].sections);
-            shown += visible[i].sections.length;
+            shown += assignableItems(visible[i].sections).length;
         }
         if (visible.length === 0) {
             html = '<tr><td colspan="4">' + esc(emptySectionMessage(modulesChosen)) + '</td></tr>';
@@ -2142,7 +2265,7 @@ $this->load->view('layout/header');
         if (modulesChosen === 0) {
             return 'Select one or more modules to list their sections.';
         }
-        if (secnMainQuery !== '' || secnQuery !== '') {
+        if (secnMainQuery !== '' || secnQuery !== '' || secnTagQuery !== '') {
             return 'No sections match this search.';
         }
         return 'No sections found for the selected modules.';
@@ -2163,11 +2286,53 @@ $this->load->view('layout/header');
     }
 
     function sectionItem(section) {
-        var checked = selectedSections[section.id] ? ' checked' : '';
+        var subs = section.subsections || [];
+        if (subs.length === 0) {
+            return plainSectionItem(section);
+        }
+        return nestedSectionItem(section, subs);
+    }
+
+    function plainSectionItem(section) {
         return '<div class="bulk-sec-item">'
-            + '<input type="checkbox" class="bulk-check bulk-secn-check" value="' + section.id + '"' + checked + '>'
-            + '<div><div class="bulk-cell-id">' + section.id + '</div><div>' + esc(section.name) + '</div></div>'
+            + sectionCheck(section)
+            + '<div>' + sectionLabel(section, 'Section', '') + '</div>'
             + '</div>';
+    }
+
+    function nestedSectionItem(section, subs) {
+        var stack = '';
+        var i;
+        for (i = 0; i < subs.length; i++) {
+            stack += '<div class="bulk-sec-item">'
+                + sectionCheck(subs[i])
+                + '<div>' + sectionLabel(subs[i], 'Sub section', ' is-sub') + '</div>'
+                + '</div>';
+        }
+        return '<div class="bulk-secn-block">'
+            + '<div>' + sectionLabel(section, 'Section', '') + '</div>'
+            + '<div class="bulk-secn-note">Assign users on the sub sections below. This section itself is not assigned.</div>'
+            + '<div class="bulk-secn-subs">' + stack + '</div>'
+            + '</div>';
+    }
+
+    function sectionCheck(section) {
+        var checked = selectedSections[section.id] ? ' checked' : '';
+        return '<input type="checkbox" class="bulk-check bulk-secn-check" value="' + section.id + '"' + checked + '>';
+    }
+
+    function sectionLabel(section, kind, kindClass) {
+        return '<div class="bulk-secn-kind' + kindClass + '">' + kind + '</div>'
+            + '<div class="bulk-cell-id">' + section.id + '</div>'
+            + '<div>' + esc(section.name) + '</div>'
+            + tagLine(section);
+    }
+
+    function tagLine(section) {
+        if (!section.universal_tag) {
+            return '';
+        }
+        return '<div class="bulk-secn-tag">Universal tag: ' + esc(section.universal_tag) + '</div>';
     }
 
     function toggleVisibleSections() {
@@ -2188,15 +2353,30 @@ $this->load->view('layout/header');
 
     function allVisibleSections() {
         var visible = visibleSectionGroups();
-        var sections = [];
+        var items = [];
+        var i;
+        for (i = 0; i < visible.length; i++) {
+            items = items.concat(assignableItems(visible[i].sections));
+        }
+        return items;
+    }
+
+    function assignableItems(sections) {
+        var items = [];
         var i;
         var j;
-        for (i = 0; i < visible.length; i++) {
-            for (j = 0; j < visible[i].sections.length; j++) {
-                sections.push(visible[i].sections[j]);
+        var subs;
+        for (i = 0; i < sections.length; i++) {
+            subs = sections[i].subsections || [];
+            if (subs.length === 0) {
+                items.push(sections[i]);
+                continue;
+            }
+            for (j = 0; j < subs.length; j++) {
+                items.push(subs[j]);
             }
         }
-        return sections;
+        return items;
     }
 
     function setSectionsSelected(sections, on) {
@@ -2232,14 +2412,15 @@ $this->load->view('layout/header');
     }
 
     function sectionCheckState(sections) {
+        var items = assignableItems(sections);
         var checked = 0;
         var i;
-        for (i = 0; i < sections.length; i++) {
-            if (selectedSections[sections[i].id]) {
+        for (i = 0; i < items.length; i++) {
+            if (selectedSections[items[i].id]) {
                 checked++;
             }
         }
-        return { checked: checked, total: sections.length };
+        return { checked: checked, total: items.length };
     }
 
     function countVisibleSections(visible) {
@@ -2247,7 +2428,7 @@ $this->load->view('layout/header');
         var count = 0;
         var i;
         for (i = 0; i < groups.length; i++) {
-            count += groups[i].sections.length;
+            count += assignableItems(groups[i].sections).length;
         }
         return count;
     }
