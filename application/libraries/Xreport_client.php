@@ -47,9 +47,9 @@ class Xreport_client
         ];
     }
 
-    public function readAccess($reportUrl, $actorEmail, array $emails)
+    public function readAccess($reportUrl, $actorEmail, array $emails, array $bootstrapEmails = [])
     {
-        $context = $this->prepare($reportUrl, $actorEmail, $emails);
+        $context = $this->prepare($reportUrl, $actorEmail, $bootstrapEmails === [] ? $emails : $bootstrapEmails);
         if (!$context['ok']) {
             return $context;
         }
@@ -63,13 +63,13 @@ class Xreport_client
         ];
     }
 
-    public function syncAccess($reportUrl, $actorEmail, array $people)
+    public function syncAccess($reportUrl, $actorEmail, array $people, array $bootstrapEmails = [])
     {
         $emails = [];
         foreach ($people as $person) {
             $emails[] = $person['email'] ?? '';
         }
-        $context = $this->prepare($reportUrl, $actorEmail, $emails);
+        $context = $this->prepare($reportUrl, $actorEmail, $bootstrapEmails === [] ? $emails : $bootstrapEmails);
         if (!$context['ok']) {
             return $context;
         }
@@ -138,7 +138,7 @@ class Xreport_client
                 continue;
             }
             $tried++;
-            if ($tried > 25) {
+            if ($tried > 40) {
                 return $last;
             }
             $last = $this->embedToken($site, $email);
@@ -464,10 +464,9 @@ class Xreport_client
                 return $last;
             }
         }
-        return [
-            'ok' => false,
-            'message' => 'The signed-in account is not an xreport user. Add boldreport_admin_email in dfos_credentials for an xreport administrator.',
-        ];
+        $last['user_missing'] = true;
+        $last['message'] = 'The signed-in account is not an xreport user. Add boldreport_admin_email in dfos_credentials for an xreport administrator.';
+        return $last;
     }
 
     private function tokenEmails($site, $actorEmail)

@@ -211,7 +211,12 @@ class ExternalReportController extends CI_Controller
             return;
         }
         $moduleUsers = $this->moduleUsersForReport((int) $report->module_id);
-        $access = $this->xreportAccess()->readAccess($report->report_url, $this->assignActorEmail(), $this->moduleUserEmails($moduleUsers));
+        $access = $this->xreportAccess()->readAccess(
+            $report->report_url,
+            $this->assignActorEmail(),
+            $this->moduleUserEmails($moduleUsers),
+            $this->assignCandidateEmails($moduleUsers)
+        );
         if (!$access['ok']) {
             $this->assignJson(['status' => 'error', 'message' => $access['message']], 502);
             return;
@@ -237,7 +242,8 @@ class ExternalReportController extends CI_Controller
         $result = $this->xreportAccess()->syncAccess(
             $report->report_url,
             $this->assignActorEmail(),
-            $this->selectedModulePeople($moduleUsers, $this->input->post('user_ids'))
+            $this->selectedModulePeople($moduleUsers, $this->input->post('user_ids')),
+            $this->assignCandidateEmails($moduleUsers)
         );
         $this->assignJson([
             'status' => $result['ok'] ? 'success' : 'error',
@@ -299,6 +305,47 @@ class ExternalReportController extends CI_Controller
             $emails[] = (string) $user->email;
         }
         return $emails;
+    }
+
+    private function assignCandidateEmails(array $moduleUsers)
+    {
+        return $this->uniqueAssignEmails(array_merge(
+            $this->companyAdminEmails(),
+            $this->moduleUserEmails($moduleUsers)
+        ));
+    }
+
+    private function companyAdminEmails()
+    {
+        $this->db->select('email');
+        $this->db->from('users');
+        $this->db->where('company_id', $this->company_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('user_status', 0);
+        $this->db->where('email !=', '');
+        $this->db->where_in('user_role', [2, 7]);
+        $this->db->order_by('user_id', 'ASC');
+        $this->db->limit(20);
+        $emails = [];
+        foreach ($this->db->get()->result() as $row) {
+            $emails[] = (string) $row->email;
+        }
+        return $emails;
+    }
+
+    private function uniqueAssignEmails(array $emails)
+    {
+        $seen = [];
+        $unique = [];
+        foreach ($emails as $email) {
+            $key = strtolower(trim((string) $email));
+            if ($key === '' || isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $unique[] = $email;
+        }
+        return $unique;
     }
 
     private function assignUserRows(array $moduleUsers, array $accessByEmail)
