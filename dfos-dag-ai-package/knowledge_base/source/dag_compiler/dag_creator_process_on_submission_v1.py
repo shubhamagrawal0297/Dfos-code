@@ -142,14 +142,15 @@ def download_file(excel_path, file_path):
         response = requests.get(excel_url)
         response.raise_for_status()
 
-        # Save to temp file first
-        temp_path = f"/tmp/{os.path.basename(file_path)}"
-        with open(temp_path, "wb") as f:
-            f.write(response.content)
+        # Unique temp file; a fixed name under /tmp can be replaced by another user.
+        with tempfile.NamedTemporaryFile(delete=False) as temp_file:
+            temp_file.write(response.content)
+            temp_path = temp_file.name
 
-        # Move the file using sudo
+        # install keeps the file readable after a cross-filesystem copy as root
         subprocess.run(["sudo", "mkdir", "-p", os.path.dirname(file_path)], check=True)
-        subprocess.run(["sudo", "mv", temp_path, file_path], check=True)
+        subprocess.run(["sudo", "install", "-m", "0644", temp_path, file_path], check=True)
+        os.remove(temp_path)
 
         return f"File downloaded and saved to {file_path} (via sudo)"
     
@@ -367,7 +368,7 @@ def main_code(**kwargs):
             with open(tmp_path, "w", encoding="utf-8") as f:
                 f.write(merged_code)
             os.replace(tmp_path, new_path)
-            os.chmod(new_path, 0o644)
+            os.chmod(new_path, 0o640)
 
         except PermissionError:
             with tempfile.NamedTemporaryFile("w", delete=False, encoding="utf-8") as tf:
@@ -376,7 +377,7 @@ def main_code(**kwargs):
 
             target_dir = os.path.dirname(new_path)
             subprocess.run(["sudo", "mkdir", "-p", target_dir], check=True)
-            subprocess.run(["sudo", "install", "-m", "0644", local_tmp, new_path], check=True)
+            subprocess.run(["sudo", "install", "-m", "0640", local_tmp, new_path], check=True)
             subprocess.run(["sudo", "chown", "airflow:airflow", new_path], check=True)
             os.unlink(local_tmp)
                
@@ -494,7 +495,7 @@ def main_code(**kwargs):
             with open(tmp_path, "w", encoding="utf-8") as f:
                 f.write(merged_code)
             os.replace(tmp_path, new_path)
-            os.chmod(new_path, 0o644)
+            os.chmod(new_path, 0o640)
 
         except PermissionError:
             with tempfile.NamedTemporaryFile("w", delete=False, encoding="utf-8") as tf:
@@ -503,7 +504,7 @@ def main_code(**kwargs):
 
             target_dir = os.path.dirname(new_path)
             subprocess.run(["sudo", "mkdir", "-p", target_dir], check=True)
-            subprocess.run(["sudo", "install", "-m", "0644", local_tmp, new_path], check=True)
+            subprocess.run(["sudo", "install", "-m", "0640", local_tmp, new_path], check=True)
             subprocess.run(["sudo", "chown", "airflow:airflow", new_path], check=True)
             os.unlink(local_tmp)
                
