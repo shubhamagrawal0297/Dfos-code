@@ -1905,6 +1905,10 @@ $this->load->view("layout/header");
                 {
                     data: 'information_form_name',
                     render: function(data, type, row) {
+                        //@mitesh@05112026#NpdMasterPqcsLock - NPD Master has no Information Form action
+                        if (Number(row.workflow_approve_status) === 9) {
+                            return '';
+                        }
                         if (data && row.workflow_approve_status != 13) {
                             let btnClass = row.information_audit_status == 1 ? 'sf-table-action-btn--success' : 'sf-table-action-btn--orange';
                             let icon = row.information_audit_status == 1 ? 'document-cloud.svg' : 'document-icon.svg';
@@ -1931,6 +1935,10 @@ $this->load->view("layout/header");
                     data: 'upload_excel',
                     className: 'sf-flow-col-center',
                     render: function(data, type, row) {
+                        //@mitesh@05112026#NpdMasterPqcsLock - NPD Master has no Upload Excel action
+                        if (Number(row.workflow_approve_status) === 9) {
+                            return '';
+                        }
                         //@mitesh@16092026#MismatchPqcsViewReport - Mismatch list: View Report page only when PQCS uploaded; never upload
                         if (row.is_mismatch_pqcs == 1) {
                             if (row.information_audit_status == 1 && row.pqcs_view_url) {
@@ -2012,8 +2020,6 @@ $this->load->view("layout/header");
                     $('#qrcode-btn')
                         .attr('rel', offset_start)
                         .attr('data-id', page_limit);
-                } else {
-                    console.warn('QR Code button not found in DOM');
                 }
 
                 //@mitesh@31072026#WorkflowCheckboxPersist - Re-apply selections after search/page redraw

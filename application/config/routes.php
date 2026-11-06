@@ -4178,6 +4178,7 @@ $route['admin/pqcs/vendor-material/list-filter'] = 'admin/settings/pqcs/PqcsVend
 $route['admin/pqcs/vendor-material/store'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/store';
 $route['admin/pqcs/vendor-material/update-status'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/updateStatus';
 $route['admin/pqcs/vendor-material/create-workflow'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/createWorkflow'; //@mitesh@25082026#PqcsVendorMaterialBot
+$route['admin/pqcs/vendor-material/create-workflow-all'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/createWorkflowsForActive'; //@mitesh@03112026#PqcsBulkCreateWorkflow
 $route['admin/pqcs/vendor-material/export'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/exportExcel';
 $route['admin/pqcs/vendor-material/import'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/importExcel';
 $route['admin/pqcs/vendor-material/template'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/downloadTemplate';

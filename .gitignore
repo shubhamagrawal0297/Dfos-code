@@ -61,7 +61,7 @@ composer.lock
 application/config/database_bk.php
 uploads_zips/*
 .vscode/
-.cursor/rules/sonarqube-and-business-logic.mdc
+.cursor/
 #React
 build/
 
