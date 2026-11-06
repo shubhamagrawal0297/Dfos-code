@@ -836,9 +836,10 @@ class DataApiController extends CI_Controller
 
             // Trigger bot if bot URL is provided
             if(!empty($botUrl)) {
+                $botEngineCreds = $this->getBotEngineCredentials();
                 $botTrigger = "
-                    \$apiUser = 'bot_engine';
-                    \$apiPass = ')zY^D9z=5;j`vHyh';
+                    \$apiUser = " . var_export($botEngineCreds['username'], true) . ";
+                    \$apiPass = " . var_export($botEngineCreds['password'], true) . ";
 
                     \$ch = curl_init('{$botUrl}');
                     curl_setopt(\$ch, CURLOPT_RETURNTRANSFER, true);
@@ -1926,8 +1927,9 @@ PHP;
             $burl = $this->externalBotAirflowBaseUrl($bot_type);
             $url = $burl . $this->externalBotCreatorDagRunsPath($bot_type, $this->input->post("api_type_main"));
             
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             // cURL init
             $ch = curl_init($url);
 
@@ -2149,8 +2151,9 @@ PHP;
             // API endpoint
             $burl = $this->externalBotAirflowBaseUrl($data->bot_type);
             $url = $burl . $this->externalBotCreatorDagRunsPath($data->bot_type);
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             // cURL init
             $ch = curl_init($url);
 
@@ -2158,8 +2161,7 @@ PHP;
             curl_setopt($ch, CURLOPT_POST, true);
             //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                "Content-Type: application/json",
-                "Authorization: Basic " . base64_encode("bot_engine:)zY^D9z=5;j`vHyh")
+                "Content-Type: application/json"
             ]);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);*/
 
@@ -2242,8 +2244,9 @@ PHP;
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             
             $ch = curl_init($checkUrl);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -2741,8 +2744,9 @@ PHP;
         $burl = $this->externalBotAirflowBaseUrl($bot->bot_type);
         $url = $burl . $this->externalBotCreatorDagRunsPath($bot->bot_type);
 
-        $apiUser = 'bot_engine';
-        $apiPass = ')zY^D9z=5;j`vHyh';
+        $botEngineCreds = $this->getBotEngineCredentials();
+        $apiUser = $botEngineCreds['username'];
+        $apiPass = $botEngineCreds['password'];
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_ENCODING, '');
@@ -3091,8 +3095,9 @@ PHP;
             return array();
         }
 
-        $apiUser = 'bot_engine';
-        $apiPass = ')zY^D9z=5;j`vHyh';
+        $botEngineCreds = $this->getBotEngineCredentials();
+        $apiUser = $botEngineCreds['username'];
+        $apiPass = $botEngineCreds['password'];
         $queries = array(
             'total' => '',
             'success' => 'success',
@@ -3198,10 +3203,11 @@ PHP;
 
     private function externalBotAirflowAuth($botType = '')
     {
+        $botEngineCreds = $this->getBotEngineCredentials();
         return array(
             'base' => $this->externalBotAirflowBaseUrl($botType),
-            'user' => 'bot_engine',
-            'pass' => ')zY^D9z=5;j`vHyh',
+            'user' => $botEngineCreds['username'],
+            'pass' => $botEngineCreds['password'],
         );
     }
 

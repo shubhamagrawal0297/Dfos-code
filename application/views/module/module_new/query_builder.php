@@ -98,13 +98,13 @@
                 </div>
                 <!-- @Nilesh@19022026#access file if user logged in -->
                 <div class="button-div float-right">
-                    <!-- <a href="<?= site_url(); ?>/assets/html/DFOS_EMS_Query.html" class="btn btn btn-success ml-2  mt-3" target="_blank" style="color: #fff;" >EMS</a>
-                    <a href="<?= site_url(); ?>/assets/html/DFOS_Filter_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;" >Filter</a>
-                    <a href="<?= site_url(); ?>/assets/html/DFOS_IoT_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;" >iOT</a> -->
+                    <!-- <a href="<?= site_url(); ?>/assets/html/DFOS_EMS_Query.html" class="btn btn btn-success ml-2  mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;" >EMS</a>
+                    <a href="<?= site_url(); ?>/assets/html/DFOS_Filter_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;" >Filter</a>
+                    <a href="<?= site_url(); ?>/assets/html/DFOS_IoT_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;" >iOT</a> -->
 
-                    <a href="<?= site_url('query/view_file/ems'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>EMS</strong></a>
-                    <a href="<?= site_url('query/view_file/filter'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>Filter</strong></a>
-                    <a href="<?= site_url('query/view_file/iot'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>OEE</strong></a>
+                    <a href="<?= site_url('query/view_file/ems'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;"><strong>EMS</strong></a>
+                    <a href="<?= site_url('query/view_file/filter'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;"><strong>Filter</strong></a>
+                    <a href="<?= site_url('query/view_file/iot'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;"><strong>OEE</strong></a>
                 </div>
                 <!-- @end#nilesh -->
             </div>

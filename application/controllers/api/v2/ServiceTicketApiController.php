@@ -15,8 +15,6 @@ class ServiceTicketApiController extends REST_Controller
         $this->load->model('v3/BotModel');
         $techfiles = array();
         // shor all error and warning for this controller
-        // error_reporting(0);
-        // ini_set('display_errors', 1);
     }
 
     // // @maulik@20122024 ## raise ticket ajax pagination

@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 	class ThingsConnectDashboardController extends CI_Controller
 	{
 		
@@ -19,9 +22,6 @@
         	$this->load->model('IOTModel');
 			$this->load->model('LocationModel');
 
-			// ini_set('display_errors', '1');
-       		// error_reporting(E_ALL);
-        	// error_reporting(E_ERROR | E_PARSE);
 		}
 		/*@Nilesh 18/10/2023*/
 		/*performance dashboard */

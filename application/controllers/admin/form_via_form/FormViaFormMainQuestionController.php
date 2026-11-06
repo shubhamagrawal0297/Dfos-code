@@ -1022,7 +1022,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . random_int(10, 50) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -1134,7 +1134,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . random_int(10, 50) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -1737,8 +1737,6 @@ class FormViaFormMainQuestionController extends CI_Controller
     //@udit-18112024 new excel code
     public function exportQuestionExcel($form_id)
     {
-        // error_reporting(-1);
-        // ini_set('display_errors', 1);
         $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id), "fvf_main_form_id,fvf_main_form_name")[0] ?? "";
         if (!$formdata) {
             return;
@@ -2326,8 +2324,6 @@ class FormViaFormMainQuestionController extends CI_Controller
     //@kiran Exportpdf for questions 
     public function questionPdf($form_id)
     {
-        //error_reporting(E_ALL);
-        //ini_set('display_errors',1);
 
         $data = array();
         $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id), "fvf_main_form_id,fvf_main_form_name")[0] ?? "";
@@ -2456,8 +2452,6 @@ class FormViaFormMainQuestionController extends CI_Controller
     /*Vipin #31Oct2023*/
     public function mainSectionQuestionsNew($fvf_main_form_id, $fvf_section_id)
     {
-        // error_reporting(-1);
-        // ini_set('display_errors', 1);
         //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
         $isAdmin = $this->User->checkModuleAdmin();
         if (!$isAdmin):
@@ -3807,7 +3801,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . random_int(10, 50) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -3970,7 +3964,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . random_int(10, 50) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -4011,8 +4005,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function excelUploadMainFormNew()
     {
-        //  error_reporting(-1);
-        //ini_set('display_errors', 1);
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         deny_npd_master_page($fvf_main_form_id, 'excel'); //@mitesh@05112026#NpdMasterPqcsLock
@@ -4452,7 +4444,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . random_int(10, 50) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -4647,7 +4639,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . random_int(10, 50) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -4789,7 +4781,6 @@ class FormViaFormMainQuestionController extends CI_Controller
             // uploaded File name
             $path = $_FILES["question_excel_file"]["tmp_name"];
 
-            // ini_set('display_errors', '1');
             // ini_set('display_startup_errors', '1');
             // error_reporting(E_ALL);
             // $this->load->library("SpreadsheetLib");
@@ -5784,7 +5775,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                     // Create folder recursively if not exists
                     if (!is_dir($uploadPath)) {
-                        mkdir($uploadPath, 0777, true);
+                        mkdir($uploadPath, DIR_WRITE_MODE, true);
                     }
                     // Configure upload
                     $config['upload_path'] = $uploadPath;
@@ -6689,9 +6680,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $errorMessage =  'There is a merged cell within the range ' . $StartCell . ':' . $EndCell;
                 $this->returnResponseExcelUpload($fvf_main_form_id,false,$errorMessage);
             }
-            // ini_set('display_errors', '1');
             // ini_set('display_startup_errors', '1');
-            // error_reporting(E_ALL);
             $sheet = $object->getActiveSheet();
             $hasHiddenRows = false;
             $hasHiddenColumns = false;
@@ -6996,7 +6985,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                             if (file_exists($imagePath)) {
                                                 /* 2. Create destination directory if not exists */
                                                 if (!is_dir($newDir)) {
-                                                    mkdir($newDir, 0777, true);
+                                                    mkdir($newDir, DIR_WRITE_MODE, true);
                                                 }
 
                                                 /* 3. Copy file */
@@ -7743,7 +7732,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 // Create folder recursively if not exists
                 if (!is_dir($uploadPath)) {
-                    mkdir($uploadPath, 0777, true);
+                    mkdir($uploadPath, DIR_WRITE_MODE, true);
                 }
                 // Configure upload
                 $config['upload_path'] = $uploadPath;
@@ -7877,9 +7866,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             if ($this->isAnyCellMerged($worksheet, $StartCell, $EndCell, $path, $sheet_name2)) {
                 $this->returnResponseExcelUpload($fvf_main_form_id, false, 'There is a merged cell within the range ' . $StartCell . ':' . $EndCell);
             }
-            // ini_set('display_errors', '1');
             // ini_set('display_startup_errors', '1');
-            // error_reporting(E_ALL);
             $sheet = $object->getActiveSheet();
             $hasHiddenRows = false;
             $hasHiddenColumns = false;
@@ -8941,9 +8928,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             // uploaded File name
             $path = $_FILES["ndp_excel_file"]["tmp_name"];
 
-            // ini_set('display_errors', '1');
             // ini_set('display_startup_errors', '1');
-            // error_reporting(E_ALL);
 
             // $this->load->library("SpreadsheetLib");
             $object = IOFactory::load($path);

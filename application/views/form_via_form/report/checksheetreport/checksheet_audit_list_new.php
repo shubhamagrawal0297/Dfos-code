@@ -158,7 +158,7 @@ $form_unique_number_clm = $this->ReportColumnDynamicModel->findReportColumnName(
 				{
 					data: "",
 					render: function(data, type, full, meta) {
-						return `<a href="${site_url}admin/formviaform/report/checksheetaudit/pdfreport/${full.fvf_main_audit_id}" class="btn btn-primary" target="_blank">Export PDF</a>`;
+						return `<a href="${site_url}admin/formviaform/report/checksheetaudit/pdfreport/${full.fvf_main_audit_id}" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Export PDF</a>`;
 					},
 				},
 				{
@@ -191,7 +191,7 @@ $form_unique_number_clm = $this->ReportColumnDynamicModel->findReportColumnName(
 				{
 					data: "",
 					render: function(data, type, full, meta) {
-						return `<a href="${site_url}admin/formviaform/report/checksheetaudit/pdfreportnew/${full.fvf_main_audit_id}" class="btn btn-primary" target="_blank">Export PDF New</a>`;
+						return `<a href="${site_url}admin/formviaform/report/checksheetaudit/pdfreportnew/${full.fvf_main_audit_id}" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Export PDF New</a>`;
 					},
 				}
 			]

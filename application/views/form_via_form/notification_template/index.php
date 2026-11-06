@@ -121,16 +121,7 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <style> .dataTables_wrapper .dataTables_filter input{ border: 1px solid #E2E6EB !important; border-radius: 4px !important; } </style>
-<link rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css"
-    integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g=="
-    crossorigin="anonymous"
-    referrerpolicy="no-referrer" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"
-    integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw=="
-    crossorigin="anonymous"
-    referrerpolicy="no-referrer">
-</script>
+<?php $this->load->view('layout/cdn/toastr'); ?>
 <script type="text/javascript">
     var templates = <?= json_encode($templates) ?>;
     $(document).ready(function() {
@@ -197,7 +188,7 @@ $this->load->view("layout/header");
                     data: 'template_name',
                     render: function(data, type, row) {
                         let templateEditURL = `<?= site_url('admin/formviaform/notification/template/edit-new-template/'); ?>${row.template_id}`;
-                        return `<a href='${templateEditURL}' target='_blank'>${row.template_name}</a>`;
+                        return `<a href='${templateEditURL}' target='_blank' rel="noopener noreferrer">${row.template_name}</a>`;
                     }
                 },
                 {

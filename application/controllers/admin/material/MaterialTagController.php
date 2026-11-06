@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class MaterialTagController extends CI_Controller {
 
@@ -904,7 +907,7 @@ class MaterialTagController extends CI_Controller {
         /* QR Code*/
         $imagedir = QR_CODE_PATH."material/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
 
         $image_name = "material_qr_".$material_id .".png";

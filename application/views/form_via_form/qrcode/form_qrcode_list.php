@@ -94,7 +94,7 @@ $this->load->view("layout/header");
                             <td><?= $value->material_name; ?></td>
                             <td>
                                 <?php if ($value->qrcode) : ?>
-                                    <a href="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $value->qrcode; ?>" class="btn action_btn" target="_blank"><img src="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $value->qrcode; ?>" width="20"></a>
+                                    <a href="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $value->qrcode; ?>" class="btn action_btn" target="_blank" rel="noopener noreferrer"><img src="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $value->qrcode; ?>" width="20"></a>
                                 <?php endif; ?>
                             </td>
                             <td>

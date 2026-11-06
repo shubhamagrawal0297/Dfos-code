@@ -348,7 +348,7 @@ if (!function_exists('nc_detail_render_field')) {
                         </div>
                     <?php } else { ?>
                         <a href="<?= site_url(); ?>admin/web/formviaform/main/auditedform/list/detail/<?= $nc_detail->ncform_obj->nc_audit_id; ?>?is_screen=closure_form_audit"
-                            target="_blank" class="btn btn-primary nc-detail-actions__btn">NC submission detail</a>
+                            target="_blank" rel="noopener noreferrer" class="btn btn-primary nc-detail-actions__btn">NC submission detail</a>
                     <?php } ?>
                 </div>
             <?php } ?>

@@ -18,9 +18,6 @@ class OpenApiController extends REST_Controller
         parent::__construct();
         // Load required resources
         $this->load->model('Sitefunction');
-        // show all php errors & warnings for debugging (remove in production)
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', 1);
     }
 
     /**

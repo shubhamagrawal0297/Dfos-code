@@ -204,7 +204,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                             $secondary_button->fvf_main_audit_id = $fvf_main_audit_id;
                             $secondary_button->url = $this->FormViaFormMainModel->getButtonURLquestionAnswerID($secondary_button);
                         ?>
-                            <a href="<?= $secondary_button->url ?>" class="btn btn-dark btn-dynamic" <?= $secondary_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><?= $secondary_button->title ?></a>
+                            <a href="<?= $secondary_button->url ?>" class="btn btn-dark btn-dynamic" <?= $secondary_button->disp_new_tab == 1 ? 'target="_blank" rel="noopener noreferrer"' : '' ?>><?= $secondary_button->title ?></a>
                         <?php endif; ?>
                     <?php endforeach; ?>
             </div>
@@ -268,7 +268,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                             $url_completed = site_url() . "admin/web/formviaform/secondary/auditedforms/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $value->linked_mainaudit_id;
                         } ?>
                         <div class="btn btn-primary subFormBtn" style="background: green !important;margin-bottom:4px;text-align:left">
-                            <a href="<?= $url_completed; ?>" target="_blank" style="color:white;text-decoration: none;">
+                            <a href="<?= $url_completed; ?>" target="_blank" rel="noopener noreferrer" style="color:white;text-decoration: none;">
                                 <p><strong><?= $value->fvf_main_form_name; ?></strong></p>
                                 <p><strong>Last Submitted By:</strong> <?= $value->lastAuditData->audited_by; ?></p>
                                 <p><strong>Last Submitted Date:</strong> <?= date("d M, Y h:i A", strtotime($value->lastAuditData->created_at)); ?></p>

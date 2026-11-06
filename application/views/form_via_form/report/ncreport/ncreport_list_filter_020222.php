@@ -165,7 +165,7 @@
 			<?php if($answer_image_clm->is_display): ?>
 			<td>
 				<?php if($value->answer_image):?>
-					<a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$value->answer_image;?>" target="_blank">View Image</a>
+					<a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$value->answer_image;?>" target="_blank" rel="noopener noreferrer">View Image</a>
 				<?php endif;?>
 			</td>
 			<?php endif;?>

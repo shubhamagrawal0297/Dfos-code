@@ -738,7 +738,7 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
                                                                     <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-menu-right">
-                                                                    <a class="dropdown-item" href="<?php echo $file_url; ?>" target="_blank"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg" alt="View"> View </a>
+                                                                    <a class="dropdown-item" href="<?php echo $file_url; ?>" target="_blank" rel="noopener noreferrer"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg" alt="View"> View </a>
                                                                     <a class="dropdown-item delete-image" href="javascript:void(0)" data-filename="<?php echo $filename; ?>" data-company-id="<?php echo $company_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete"> Delete </a>
                                                                 </div>
                                                             </div>

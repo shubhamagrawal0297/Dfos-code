@@ -137,7 +137,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 </div>
                             </div>
                            <!--  <?php if($value->user_qrcode !='') { ?>
-                                <a href="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" class="control_icons" target="_blank" style="padding: 12px 10px 12px 10px;"><img src="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" width="25"></a>
+                                <a href="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" class="control_icons" target="_blank" rel="noopener noreferrer" style="padding: 12px 10px 12px 10px;"><img src="<?=site_url().QR_CODE_PATH."users/".$value->user_qrcode;?>" width="25"></a>
                             <?php } ?> -->
                         </td>
                         <td>

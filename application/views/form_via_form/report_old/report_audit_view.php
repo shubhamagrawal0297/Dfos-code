@@ -80,7 +80,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 												<?php if($value_q->answer_image){ ?>
 													<img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
 													&nbsp;&nbsp;<strong style="word-break: break-word;">
-														<a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank"><?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?></a>
+														<a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer"><?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?></a>
 													</strong>
 												<?php } ?>
 											</td>
@@ -129,7 +129,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 											<?php if($value_q->answer_image){ ?>
 												<img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
 												&nbsp;&nbsp;<strong style="word-break: break-word;">
-													<a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank"><?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?></a>
+													<a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer"><?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?></a>
 												</strong>
 											<?php } ?>
 										</td>

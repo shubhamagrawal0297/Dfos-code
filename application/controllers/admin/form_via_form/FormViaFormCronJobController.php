@@ -1,6 +1,8 @@
 <?php 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
-//ini_set("display_errors", 1);
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require_once (APPPATH . '/libraries/expressions_calculation/Math.php');
 /*require "dependecies/vendor/autoload.php";
 use PHPMailer\PHPMailer\PHPMailer;
@@ -9,8 +11,6 @@ use PHPMailer\PHPMailer\Exception;*/
 class FormViaFormCronJobController extends CI_Controller {
 
     public function __construct(){
-        //error_reporting(E_ALL);
-        //ini_set('display_errors', '1');
         parent::__construct();
     }
     

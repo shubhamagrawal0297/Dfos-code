@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class DigitalTwinNewMachineController extends CI_Controller {
     
@@ -12,8 +15,6 @@ class DigitalTwinNewMachineController extends CI_Controller {
         $this->load->model('LocationModel');
         $this->load->model('DigitalTwinModel');
         $this->load->model('ImageUpload');
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
     }
     
@@ -165,7 +166,7 @@ class DigitalTwinNewMachineController extends CI_Controller {
         /* QR Code*/
         $imagedir = QR_CODE_PATH."resources/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
         $image_name = "resource_qr_".$location_id .".png";
         $codeContents = "";

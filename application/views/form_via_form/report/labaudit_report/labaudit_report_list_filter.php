@@ -104,7 +104,7 @@
         <tr>
             <?php if($id_clm->is_display): ?>
             <td>
-                <a href="<?=$heroSurfaceReportUrl;?>" class="btn btn-light-primary font-weight-bold" target="_blank"><?=$value->fvf_main_audit_id;?></a>
+                <a href="<?=$heroSurfaceReportUrl;?>" class="btn btn-light-primary font-weight-bold" target="_blank" rel="noopener noreferrer"><?=$value->fvf_main_audit_id;?></a>
             </td>
             <?php endif;?>
 
@@ -179,7 +179,7 @@
 					$is_qrcode = file_exists($qrpath) ? "yes" : NULL;
 					if($is_qrcode):
 				?>
-                <a href="<?=site_url().$qrpath;?>" target="_blank"><img src="<?=site_url().$qrpath;?>" width="50"></a>
+                <a href="<?=site_url().$qrpath;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url().$qrpath;?>" width="50"></a>
                 <?php endif;?>
             </td>
             <?php endif;?>

@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class ModuleController extends CI_Controller {
     public function __construct()
@@ -2385,8 +2388,6 @@ class ModuleController extends CI_Controller {
     }
     public function sendModuleKpiReport(){
         // $this->load->model("FormViaFormDashboardModel");
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
 
         $this->load->model('FormViaFormDashboardModel');

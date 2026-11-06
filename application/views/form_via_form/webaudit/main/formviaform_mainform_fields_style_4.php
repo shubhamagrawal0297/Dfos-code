@@ -3220,7 +3220,7 @@ if(false)
 		$("#totalscorevalue").text(totalScore);
 	}
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.1.0/math.js"></script>
+<?php $this->load->view('layout/cdn/mathjs'); ?>
 <script type="text/javascript">
 	function checkFormValidation(thiselement, range_object) {
 		checkNumberRange(thiselement, range_object);

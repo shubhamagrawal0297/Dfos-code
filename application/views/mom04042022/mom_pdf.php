@@ -4,9 +4,9 @@ $login_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
  <html>
 <head>
     <title>Convert HTML to PDF in CodeIgniter using Dompdf</title>
-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.0/jquery.min.js"></script>
-	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" />
-	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+	<script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.5.1.min.js"></script>
+	<link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/bootstrap/bootstrap-3.3.7.min.css" />
+	<script src="<?= site_url(); ?>assets/externaljscss/bootstrap/bootstrap-3.4.1.min.js"></script>
 </head>
 <body>
 	<style type="text/css">

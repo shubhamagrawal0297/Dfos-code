@@ -63,7 +63,7 @@ foreach ($form_list as $key => $value_f) {
 	$is_tblank = "";
 	if ($value_f->is_enable_deep_link == 1 && $value_f->web_package):
 		$url = $value_f->web_package;
-		$is_tblank = "target='_blank'";
+		$is_tblank = "target='_blank' rel='noopener noreferrer'";
 	endif;
 	/*end*/
 
@@ -1025,7 +1025,7 @@ foreach ($form_list as $key => $value_f) {
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
-<script type="text/javascript" src="//gyrocode.github.io/jquery-datatables-pageLoadMore/1.0.0/js/dataTables.pageLoadMore.min.js"></script>
+<?php $this->load->view('layout/cdn/datatable_pageloadmore'); ?>
 <script type="text/javascript">
 	$(document).ajaxStart(function () {
 		$("#loading_ajax").hide();

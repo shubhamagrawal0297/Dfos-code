@@ -1,12 +1,13 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class CronJobController extends CI_Controller {
 
     public function __construct()
     {
         parent::__construct();
-        // ini_set('display_errors', '1');
-        // error_reporting(E_ALL);
         $this->load->model('User');
         $this->load->model('Sitefunction');
         $this->load->model('CommonConnectionModel');
@@ -3259,8 +3260,6 @@ class CronJobController extends CI_Controller {
 
     // send Multi-resource report 
     public function misMultiReportSend(){
-        // ini_set('display_errors', '1');
-        // error_reporting(E_ALL);
         $this->load->model("ThingsConnectModel");
         $this->load->model("ReportColumnDynamicModel");
         $report_id = $this->input->get('report_id');
@@ -5141,8 +5140,6 @@ class CronJobController extends CI_Controller {
         echo "success";      
     }
     public function ttatTripReportSend(){
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         $this->load->model('TTAT_model');
         $module_id = 727;
         $company_id = 90;
@@ -6657,8 +6654,6 @@ class CronJobController extends CI_Controller {
     // Amli data to row table
     public function amliDataTransfer(){
         // $location_id = 1970;
-        // ini_set('display_errors', '1');
-        // error_reporting(E_ALL);
         $location_id = $this->input->get("location_id");
         if(!$location_id){
             echo "Location Id required!";

@@ -1322,7 +1322,7 @@
                            <p id="apicode" style="color:red;display:none;">Please enter api name</p>
                     </span>
                     <input type="button" name="btn" value="Add SAP" class="btn btn-primary addSap" style="margin-top: 15px;" />
-                    <a href="<?=site_url('admin/sap/list')?>" target="_blank" class="btn btn-primary" style="margin-top: 15px;">SAP List</a>
+                    <a href="<?=site_url('admin/sap/list')?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin-top: 15px;">SAP List</a>
                 </div>
             </div>
         </div>
@@ -1380,7 +1380,7 @@
                         <div class="col-md-6">
                             <input type="button" name="btn" value="Add Bot" class="btn btn-primary addBot" style="margin-top: 15px;" />
                             <!-- //@kiran@13012026#viewbotbuttonflowy -->
-                            <a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button" style="margin-top: 15px;"  href="<?= site_url('admin/bot_external_api?redirect=' . urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING'])) ?>" target="_blank">View Bot</a>
+                            <a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button" style="margin-top: 15px;"  href="<?= site_url('admin/bot_external_api?redirect=' . urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING'])) ?>" target="_blank" rel="noopener noreferrer">View Bot</a>
                             <!-- end@kiran -->
                         </div>
                     </div>
@@ -4177,11 +4177,11 @@
                                 var dagName = match ? match[1] : '';
                                 if (dagName) {
                                     var domain = new URL(botUrlVal).host;
-                                    var viewLogBtn = `<a class="btn btn-blueButton view-log-btn" href="https://${domain}/dags/${dagName}/grid" target="_blank" style="margin-top: 15px; margin-left:10px;">View log</a>`;
+                                    var viewLogBtn = `<a class="btn btn-blueButton view-log-btn" href="https://${domain}/dags/${dagName}/grid" target="_blank" rel="noopener noreferrer" style="margin-top: 15px; margin-left:10px;">View log</a>`;
                                     $botNode.find(".addBot").after(viewLogBtn);
                                     $botNode.find(".view-bot-button").remove();
                                     let viewBotUrl = "<?= site_url('admin/bot_external_api?redirect=' .  urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING']))?>";
-                                    $botNode.find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;" href="' + viewBotUrl + '" target="_blank">View Bot</a>');
+                                    $botNode.find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;" href="' + viewBotUrl + '" target="_blank" rel="noopener noreferrer">View Bot</a>');
                                     let existingViewBtnUrl = viewBotUrl;
                                     if(existingViewBtnUrl){
                                         if(!dagName.includes('.txt')){

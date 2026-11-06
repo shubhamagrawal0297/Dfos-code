@@ -937,7 +937,7 @@ $isDataApiEdit = isset($edit_data) && !empty($edit_data);
 }
 </style>
 <!-- @end -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.0/ace.js"></script>
+<?php $this->load->view('layout/cdn/ace'); ?>
 <script>
     var editor = ace.edit("editor");
     editor.setTheme("ace/theme/monokai");
