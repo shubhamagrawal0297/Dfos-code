@@ -1650,6 +1650,8 @@ $this->load->view("layout/header");
                         );
                     }
                 });
+            } else {
+                $this.prop("checked", !$this.is(":checked"));
             }
         });
     }
@@ -1713,6 +1715,8 @@ $this->load->view("layout/header");
                         );
                     }
                 });
+            } else {
+                $this.prop("checked", !$this.is(":checked"));
             }
         });
     }
@@ -1754,6 +1758,8 @@ $this->load->view("layout/header");
                         );
                     }
                 });
+            } else {
+                $this.prop("checked", !$this.is(":checked"));
             }
         });
     }
