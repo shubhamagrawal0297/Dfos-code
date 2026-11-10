@@ -7,15 +7,25 @@
     $default_date = date('Y-m-d');
 ?>
 <style type="text/css">
+    .shift-hour-table-wrap {
+        width: 100%;
+        overflow-x: visible;
+    }
+    #sample_21 {
+        width: 100% !important;
+        margin-bottom: 0;
+    }
     #sample_21 tbody td{
-        max-width: 750px !important; 
-        min-width: 100px !important;
+        max-width: none;
+        min-width: 0;
         white-space: normal;
+        vertical-align: middle;
     }
     #sample_21 thead th{
-        max-width: 750px !important; 
-        min-width: 100px !important;
+        max-width: none;
+        min-width: 0;
         white-space: normal;
+        vertical-align: middle;
     }
     #sample_21 > thead{
         border: 0;
@@ -24,8 +34,23 @@
         color: white;
         vertical-align: middle;
     }
-    #sample_21 th:nth-child(1), #sample_21 td:nth-child(1),#sample_21 th:nth-child(9), #sample_21 td:nth-child(9) { min-width: 70px !important; }
-    #sample_21 th:nth-child(4), #sample_21 td:nth-child(4) { min-width: 150px !important;}
+    #sample_21 tbody td:nth-child(1),
+    #sample_21 tbody td:nth-child(9) { min-width: 70px !important; }
+    #sample_21 tbody td:nth-child(4) { min-width: 150px !important;}
+    #sample_21 thead th.npa-group-head,
+    #sample_21 thead tr:nth-child(2) th {
+        text-align: center;
+        text-transform: none;
+    }
+    @media (max-width: 1199.98px) {
+        .shift-hour-table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        #sample_21 {
+            min-width: 980px;
+        }
+    }
 
     .btn-style{
         text-align: right;
@@ -92,18 +117,22 @@
             </div>
         </div>
         
-        <table class="table table-bordered display nowrap table-responsive resourceTbl" style="width:100%" id="sample_21">
+        <div class="shift-hour-table-wrap">
+        <table class="table table-bordered display resourceTbl" style="width:100%" id="sample_21">
             <thead>
                 <tr>
-                    <th>Shift Hour</th>
-                    <th>StartTime</th>
-                    <th>EndTime</th>
-                    <th>Remark</th>
-                    <th>NPA Starttime</th>
-                    <th>NPA Endtime</th>
-                    <th>NPA Time (in Min)</th>
-                    <th>Total Planned Time (in Min)</th>
-                    <th>Action</th>
+                    <th rowspan="2">Shift Hour</th>
+                    <th rowspan="2">StartTime</th>
+                    <th rowspan="2">EndTime</th>
+                    <th rowspan="2">Remark</th>
+                    <th colspan="3" class="npa-group-head">NPA</th>
+                    <th rowspan="2">Total Planned Time (in Min)</th>
+                    <th rowspan="2">Action</th>
+                </tr>
+                <tr>
+                    <th>Starttime</th>
+                    <th>Endtime</th>
+                    <th>Time (in Min)</th>
                 </tr>
             </thead>
             <tbody>
@@ -114,6 +143,7 @@
                             <input type="hidden" name="id[]" value="<?=$row->id;?>">
                             <div class="form-group margin-0">
                                 <select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required >
+                                <option value="0" <?= (string)$row->shift_hours === '0' ? 'selected' : ''; ?>>0</option>
                                 <?php for ($i=1; $i <= 24; $i++) : ?>
                                     <option value="<?=$i;?>" <?=$row->shift_hours == $i ? 'selected' : '';?> ><?=$i;?></option>
                                 <?php endfor; ?>
@@ -240,6 +270,7 @@
                 <?php } ?>
             </tbody>
         </table>
+        </div>
         <div class="row m-top-6">
             <div class="col-md-12">
                 <button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
@@ -263,7 +294,8 @@
         "paging":   false,
         "ordering": false,
         "info":     false,
-        "searching": false
+        "searching": false,
+        "autoWidth": false
     });
 
     // $('#hour_start_time').timepicker({defaultTime:'<?=$mintime;?>',minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: true});
@@ -337,7 +369,7 @@
             var selected_time = $(this).val();
 
             if(selected_time != "" && selected_time != "00:00:00" && selected_time != "0:00:00"){
-                function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+                function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id,"NPA Start Time");
             }
         });
 
@@ -364,7 +396,7 @@
                     $(timepicker_id).val('00:00:00');
                     return false;
                 }else{
-                    function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+                    function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id,"NPA End Time");
                 }
             }
         });
@@ -549,6 +581,9 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
 <script type="text/javascript">
     $("#submit_map").submit(function(e) {
         e.preventDefault();
+        if (!npaTimesAreInsideShiftHours()) {
+            return;
+        }
         $.ajax({
             type: 'post',
             url: $(this).attr('action'),
@@ -579,7 +614,7 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
         var selected_time = $(this).val();
 
         if(selected_time != "" && selected_time != "00:00:00" && selected_time != "0:00:00"){
-            function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+            function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id,"NPA Start Time");
         }
         // console.log('Index ' + indexCount + ', Selected Time:', $(this).val());
     });
@@ -608,12 +643,80 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
                 $(timepicker_id).val('00:00:00');
                 return false;
             }else{
-                function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+                function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id,"NPA End Time");
             }
         }
     });
 
-    function function_to_check_validate_time(hour_startime,hour_endtime,npa_time,timepicker_id){
+    function npaClockToSeconds(value) {
+        if (!value) {
+            return null;
+        }
+        var parts = String(value).trim().split(':');
+        if (parts.length < 2) {
+            return null;
+        }
+        var hours = parseInt(parts[0], 10);
+        var minutes = parseInt(parts[1], 10);
+        var seconds = parts.length > 2 ? parseInt(parts[2], 10) : 0;
+        if (isNaN(hours) || isNaN(minutes) || isNaN(seconds)) {
+            return null;
+        }
+        return (hours * 3600) + (minutes * 60) + seconds;
+    }
+
+    function isBlankNpaTime(value) {
+        return !value || value === "00:00:00" || value === "0:00:00";
+    }
+
+    function npaTimeInsideShiftHour(hourStart, hourEnd, npaTime) {
+        var start = npaClockToSeconds(hourStart);
+        var end = npaClockToSeconds(hourEnd);
+        var npa = npaClockToSeconds(npaTime);
+        if (start === null || end === null || npa === null) {
+            return false;
+        }
+        if (start <= end) {
+            return npa >= start && npa <= end;
+        }
+        return npa >= start || npa <= end;
+    }
+
+    function alertNpaOutsideShiftHour(fieldLabel, hourStart, hourEnd) {
+        alert(fieldLabel + " must be between Shift Hour Start Time (" + hourStart + ") and Shift Hour End Time (" + hourEnd + ").");
+    }
+
+    function npaTimesAreInsideShiftHours() {
+        var valid = true;
+        $("#sample_21 tbody tr").each(function () {
+            if (!valid) {
+                return;
+            }
+            var row = $(this);
+            var hourStart = row.find('input[name="hour_start_time[]"]').val();
+            var hourEnd = row.find('input[name="hour_end_time[]"]').val();
+            var npaStart = row.find('input[name="npa_start_Time[]"]').val();
+            var npaEnd = row.find('input[name="npa_end_time[]"]').val();
+            if (!isBlankNpaTime(npaStart) && !npaTimeInsideShiftHour(hourStart, hourEnd, npaStart)) {
+                alertNpaOutsideShiftHour("NPA Start Time", hourStart, hourEnd);
+                valid = false;
+                return;
+            }
+            if (!isBlankNpaTime(npaEnd) && !npaTimeInsideShiftHour(hourStart, hourEnd, npaEnd)) {
+                alertNpaOutsideShiftHour("NPA End Time", hourStart, hourEnd);
+                valid = false;
+            }
+        });
+        return valid;
+    }
+
+    function function_to_check_validate_time(hour_startime,hour_endtime,npa_time,timepicker_id,fieldLabel){
+        var label = fieldLabel || "NPA Time";
+        if (!npaTimeInsideShiftHour(hour_startime, hour_endtime, npa_time)) {
+            alertNpaOutsideShiftHour(label, hour_startime, hour_endtime);
+            $(timepicker_id).val('00:00:00');
+            return;
+        }
         $.ajax({
             type: 'get',
             url: site_url+"admin/digital_twin_new/DigitalTwinNewShiftController/checkNPAValidation",
@@ -621,14 +724,56 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
             success: function (data) {
                 var response_data = JSON.parse(data);
                 if(response_data.status != 'success'){
-                    // alert("NPA Time required between shift hour start time and shift hour end time!");
-                    alert(`NPA Time must be between Shift Start Time (${hour_startime}) and Shift End Time (${hour_endtime}).`);
+                    alertNpaOutsideShiftHour(label, hour_startime, hour_endtime);
                     $(timepicker_id).val('00:00:00');
                 }
-                // console.log(data);
             }
         });
     }
+
+    function positionShiftHourSelectDropdown(select) {
+        var instance = $(select).data('select2');
+        if (!instance || !instance.dropdown || !instance.$container) {
+            return;
+        }
+        var containerEl = instance.$container.get(0);
+        var dropdownEl = instance.dropdown.$dropdownContainer;
+        if (!containerEl || !dropdownEl || !dropdownEl.length) {
+            return;
+        }
+        var rect = containerEl.getBoundingClientRect();
+        var dropdownHeight = dropdownEl.outerHeight() || 0;
+        var top = rect.bottom;
+        if ((top + dropdownHeight) > window.innerHeight && rect.top > dropdownHeight) {
+            top = rect.top - dropdownHeight;
+        }
+        dropdownEl.css({
+            position: 'fixed',
+            zIndex: 10060,
+            top: top + 'px',
+            left: rect.left + 'px',
+            width: rect.width + 'px'
+        });
+    }
+
+    function repositionOpenShiftHourSelects() {
+        $('#shiftHourEditView select.select2-hidden-accessible').each(function () {
+            var instance = $(this).data('select2');
+            if (instance && instance.isOpen()) {
+                positionShiftHourSelectDropdown(this);
+            }
+        });
+    }
+
+    $(document).off('select2:open.shiftHourPlace').on('select2:open.shiftHourPlace', '#shiftHourEditView select', function () {
+        var select = this;
+        window.setTimeout(function () {
+            positionShiftHourSelectDropdown(select);
+        }, 0);
+    });
+    $('#shiftHourEditView, #shiftHourEditView .modal-body').off('scroll.shiftHourPlace').on('scroll.shiftHourPlace', function () {
+        window.setTimeout(repositionOpenShiftHourSelects, 0);
+    });
 
     $('select[name="hour_remark[]"]').select2({
         placeholder: "Select remark",

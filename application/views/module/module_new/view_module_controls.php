@@ -148,11 +148,15 @@ $this->load->view("layout/header");
         text-decoration: underline;
     }
     #licenseKeyViewModal .modal-dialog {
-        max-width: 460px;
-        width: calc(100% - 32px);
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
         margin: 1.75rem auto;
     }
     #licenseKeyViewModal .modal-content {
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
         border: 0;
         border-radius: 12px;
         box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
@@ -217,7 +221,8 @@ $this->load->view("layout/header");
 
     .modal-dialog {
         max-width: 95%;
-        margin: 0;
+        margin-left: auto;
+        margin-right: auto;
     }
 </style>
 <div class="m-content">
@@ -366,7 +371,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
                                 <div class="col-md-2 controls_btn">
                                     <!-- 'delete' -->
-                                    <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" class="delete-form">
+                                    <form action="<?= $base_url ?>admin/module/new/delete" method="post" style="display: inline;" id="moduleControlDeleteForm">
                                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                         <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
                                         <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">
@@ -838,7 +843,7 @@ $this->load->view("layout/header");
 
 <!-- consumption report setting  -->
 <div class="modal fade" id="consumption_model" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width:1100px;">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -866,7 +871,7 @@ $this->load->view("layout/header");
 <!-- end  -->
 <!-- Iot Dashboard style  -->
 <div class="modal fade" id="iotdashboardstyle" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document" style="max-width:550px;">
+    <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -893,7 +898,7 @@ $this->load->view("layout/header");
 
 <!-- form report shwo model  -->
 <div class="modal fade" id="fvf_report-model" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-dialog modal-lg fvf-report-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -1096,7 +1101,7 @@ $this->load->view("layout/header");
 <!-- end  -->
 <!-- Machine assign module  -->
 <div class="modal fade" id="modulestatustypeModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-sm" role="document" style="max-width: 33% !important;" >
+    <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -1141,10 +1146,108 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
+<style type="text/css">
+    .modal.show,
+    .modal.fade {
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    .modal.show .modal-dialog,
+    .modal.fade .modal-dialog {
+        width: 920px !important;
+        max-width: calc(100vw - 32px) !important;
+        margin-top: 7% !important;
+        margin-right: auto !important;
+        margin-bottom: 1.75rem !important;
+        margin-left: auto !important;
+        min-height: 0 !important;
+        height: auto !important;
+        display: block !important;
+        float: none !important;
+        position: relative !important;
+        transform: none !important;
+        left: auto !important;
+        right: auto !important;
+    }
+    .modal.show .modal-dialog::before,
+    .modal.fade .modal-dialog::before {
+        display: none !important;
+        content: none !important;
+        height: 0 !important;
+    }
+    .modal.show .modal-content,
+    .modal.fade .modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+    #fvf_report-model.show .fvf-report-dialog,
+    #fvf_report-model.fade .fvf-report-dialog {
+        width: auto;
+        max-width: 920px !important;
+    }
+    #licenseKeyViewModal.modal .modal-dialog,
+    #licenseKeyViewModal.modal.show .modal-dialog,
+    #licenseKeyViewModal.modal.fade .modal-dialog {
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
+        display: block !important;
+        float: none !important;
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        margin-top: 7% !important;
+        margin-right: auto !important;
+        margin-bottom: 1.75rem !important;
+        margin-left: auto !important;
+        transform: none !important;
+    }
+    #licenseKeyViewModal.modal .modal-dialog::before {
+        display: none !important;
+        content: none !important;
+        height: 0 !important;
+    }
+    #licenseKeyViewModal.modal .modal-content,
+    #licenseKeyViewModal.modal.show .modal-content,
+    #licenseKeyViewModal.modal.fade .modal-content {
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+</style>
+<script type="text/javascript">
+    function placeModuleModalOnBody(modal) {
+        if (modal && modal.parentNode !== document.body) {
+            document.body.appendChild(modal);
+        }
+    }
+    $('.modal').each(function () {
+        placeModuleModalOnBody(this);
+    });
+    $(document).on('show.bs.modal', '.modal', function () {
+        placeModuleModalOnBody(this);
+    });
+</script>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script type="text/javascript">
+    document.querySelectorAll('.modal').forEach(function (modal) {
+        if (modal.parentNode !== document.body) {
+            document.body.appendChild(modal);
+        }
+    });
+
     function copyLicenseKeyToClipboard(licenseKey) {
         if (navigator.clipboard && window.isSecureContext) {
             return navigator.clipboard.writeText(licenseKey);
@@ -1372,6 +1475,10 @@ $this->load->view("layout/header");
                     //     width: '100%',
                     //     dropdownParent: $('#fvf_report-model')
                     // });
+                    var reportModal = document.getElementById('fvf_report-model');
+                    if (reportModal && reportModal.parentNode !== document.body) {
+                        document.body.appendChild(reportModal);
+                    }
                     $('#fvf_report-model').modal('toggle');
                     $('.user_ids').select2({
                         placeholder: "Select Users",
@@ -1430,16 +1537,7 @@ $this->load->view("layout/header");
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         // @maulik@14112024 ## add confirmation popup
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change module status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Status', 'Do you really want to change module status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1450,11 +1548,7 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Module status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Status', 'Success!', 'Module status has been updated.').then(() => {
                             location.reload();
                         });
                     },
@@ -1487,16 +1581,7 @@ $this->load->view("layout/header");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
         // @maulik@14112024 ## add confirmation popup
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change module dashboard status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Dashboard', 'Do you really want to change module dashboard status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1507,11 +1592,7 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'module dashboard status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Dashboard', 'Success!', 'module dashboard status has been updated.').then(() => {
                             location.reload();
                         });
                     },
@@ -1544,16 +1625,7 @@ $this->load->view("layout/header");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
         // @maulik@14112024 ## add confirmation popup
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the email notification status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Email', 'Do you really want to change the email notification status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1564,11 +1636,7 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Email notification status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Email', 'Success!', 'Email notification status has been updated.').then(() => {
                             location.reload();
                         });
                     },
@@ -1582,6 +1650,8 @@ $this->load->view("layout/header");
                         );
                     }
                 });
+            } else {
+                $this.prop("checked", !$this.is(":checked"));
             }
         });
     }
@@ -1620,16 +1690,7 @@ $this->load->view("layout/header");
         }
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the expiring soon status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Expiring', 'Do you really want to change the expiring soon status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1640,11 +1701,7 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Expiring soon status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Expiring', 'Success!', 'Expiring soon status has been updated.').then(() => {
                             location.reload();
                         });
                     },
@@ -1658,6 +1715,8 @@ $this->load->view("layout/header");
                         );
                     }
                 });
+            } else {
+                $this.prop("checked", !$this.is(":checked"));
             }
         });
     }
@@ -1674,16 +1733,7 @@ $this->load->view("layout/header");
         }
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the show expire alert on click status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Alert', 'Do you really want to change the show expire alert on click status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1694,11 +1744,7 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Show module expire alert on click status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Alert', 'Success!', 'Show module expire alert on click status has been updated.').then(() => {
                             location.reload();
                         });
                     },
@@ -1712,6 +1758,8 @@ $this->load->view("layout/header");
                         );
                     }
                 });
+            } else {
+                $this.prop("checked", !$this.is(":checked"));
             }
         });
     }
@@ -1751,6 +1799,19 @@ $this->load->view("layout/header");
                 }
             });
         }
+    });
+
+    //@Nilesh@05112026##-Delete confirm on this page uses the Digital Twin popup
+    //@mitesh@04112026 - POST the CSRF form once; native submit skips this handler
+    $(document).on('submit', '#moduleControlDeleteForm', function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var form = this;
+        showDtConfirmSwal('Delete', "You won't be able to revert this action!", 'Yes, delete it!').then(function(result) {
+            if (result.isConfirmed) {
+                HTMLFormElement.prototype.submit.call(form);
+            }
+        });
     });
 
 </script>
