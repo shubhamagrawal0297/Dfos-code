@@ -76,6 +76,165 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         white-space: normal;
     }
     /* end */
+    <?php if (isset($report_type) && $report_type == 'form_via_form') : ?>
+    #fvf_report-model.modal.show .fvf-report-dialog {
+        width: auto;
+        max-width: 920px !important;
+        margin-top: 7% !important;
+        margin-right: auto !important;
+        margin-bottom: 1.75rem !important;
+        margin-left: auto !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none;
+        display: block !important;
+        transform: none !important;
+    }
+    #fvf_report-model .modal-content {
+        margin: 0 !important;
+    }
+    #fvf_report-model .modal-content,
+    #fvf_report-model .modal-body,
+    #fvf_report-model .fvf-report-div,
+    #fvf_report-model .fvf-report-div form,
+    #fvf_report-model .m-portlet__body,
+    #fvf_report-model .m-portlet__foot {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow: visible;
+    }
+    #fvf_report-model .modal-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    #fvf_report-model .modal-title {
+        flex: 1 1 auto;
+        min-width: 0;
+        word-break: break-word;
+    }
+    #fvf_report-model .modal-header .close {
+        flex-shrink: 0;
+        margin-left: auto;
+    }
+    #fvf_report-model .m-portlet__body > .row,
+    #fvf_report-model .m-portlet__foot .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    #fvf_report-model .m-portlet__body > .row,
+    #fvf_report-model .m-portlet__foot .row,
+    #fvf_report-model .m-portlet__body [class*="col-"],
+    #fvf_report-model .m-portlet__foot [class*="col-"] {
+        min-width: 0;
+        max-width: 100%;
+    }
+    #fvf_report-model .table-responsive,
+    #fvf_report-model .dataTables_wrapper,
+    #fvf_report-model .dataTables_scroll,
+    #fvf_report-model .dataTables_scrollHead,
+    #fvf_report-model .dataTables_scrollBody {
+        display: block;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: visible !important;
+    }
+    #fvf_report-model #sample_1 thead th,
+    #fvf_report-model #sample_1 tbody td,
+    #fvf_report-model #sample_1 thead th#max-Col,
+    #fvf_report-model #sample_1 thead th#status,
+    #fvf_report-model #sample_1 tbody td#status {
+        min-width: 0 !important;
+        max-width: none !important;
+        white-space: normal !important;
+    }
+    #fvf_report-model #sample_1 {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+        margin-bottom: 0;
+    }
+    #fvf_report-model #sample_1 thead th:nth-child(1),
+    #fvf_report-model #sample_1 tbody td:nth-child(1) {
+        width: 24% !important;
+    }
+    #fvf_report-model #sample_1 thead th:nth-child(2),
+    #fvf_report-model #sample_1 tbody td:nth-child(2) {
+        width: 22% !important;
+    }
+    #fvf_report-model #sample_1 thead th:nth-child(3),
+    #fvf_report-model #sample_1 tbody td:nth-child(3) {
+        width: 26% !important;
+        text-align: left !important;
+    }
+    #fvf_report-model #sample_1 thead th:nth-child(4),
+    #fvf_report-model #sample_1 tbody td:nth-child(4),
+    #fvf_report-model #sample_1 thead th:nth-child(5),
+    #fvf_report-model #sample_1 tbody td:nth-child(5) {
+        width: 14% !important;
+        text-align: center !important;
+        vertical-align: middle;
+    }
+    #fvf_report-model #sample_1 .form-control,
+    #fvf_report-model #sample_1 .select2-container {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box;
+    }
+    #fvf_report-model #sample_1 td img,
+    #fvf_report-model .remove_kpi2 {
+        filter: none;
+        cursor: pointer;
+    }
+    #fvf_report-model .m-portlet__body label {
+        white-space: normal;
+        word-break: break-word;
+    }
+    #fvf_report-model .m-form__actions .col-12 {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-start;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    #fvf_report-model .m-form__actions .btn-success,
+    #fvf_report-model .m-form__actions .btn-secondary {
+        float: none !important;
+        width: auto !important;
+        min-width: 110px;
+        margin: 0 !important;
+    }
+    #fvf_report-model .addNewRow {
+        display: inline-flex;
+        align-items: center;
+        width: auto !important;
+        max-width: 100%;
+        height: auto !important;
+        white-space: nowrap;
+    }
+    @media (max-width: 767.98px) {
+        #fvf_report-model.modal.show .fvf-report-dialog {
+            width: calc(100% - 16px);
+            margin-top: 16px !important;
+            margin-right: auto !important;
+            margin-left: auto !important;
+        }
+        #fvf_report-model .modal-header,
+        #fvf_report-model .m-portlet__body,
+        #fvf_report-model .m-portlet__foot {
+            padding: 16px !important;
+        }
+        #fvf_report-model .table-responsive {
+            overflow-x: auto !important;
+        }
+    }
+    <?php endif; ?>
 </style>
 <form action="<?= site_url('admin/module/ModuleController/addThingsReport'); ?>" method="post">
     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
@@ -89,7 +248,7 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                 </label>
             </div>
             <div class="col-md-12 table-responsive">
-                <table class="table table-bordered display nowrap resourceTbl" style="width:100%" id="sample_1">
+                <table class="table table-bordered display<?= (isset($report_type) && $report_type == 'form_via_form') ? '' : ' nowrap'; ?> resourceTbl" style="width:100%" id="sample_1">
                     <thead>
                         <tr>
 
@@ -252,7 +411,9 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         "paging": false,
         "ordering": false,
         "info": false,
-        "searching": false
+        "searching": false<?php if (isset($report_type) && $report_type == 'form_via_form') : ?>,
+        "autoWidth": false,
+        "scrollX": false<?php endif; ?>
     });
     <?php if (!empty($edit_data)) { ?>
         var q_countar = "<?= count($edit_data); ?>";
