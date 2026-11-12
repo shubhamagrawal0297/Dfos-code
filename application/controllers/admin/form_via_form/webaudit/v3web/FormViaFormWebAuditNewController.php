@@ -2357,7 +2357,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $previous_url = $ncRedirectionUrl?$ncRedirectionUrl:"admin/web/formviaform/main/auditedform/list/detail/". ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id);
             }
 
-            //@mitesh@12112026#SecondaryFormSequenceRedirect - detail when another form is pending, activity list when this was the last one
+            //@mitesh@12112026#SecondaryFormSequenceRedirect - detail only when another form is pending; otherwise keep the existing URL
             $previous_url = $this->chooseAuditRedirectUrl($previous_url, $secondarySequenceRedirectUrl);
 
             if ($isAjaxCall) {
@@ -2554,9 +2554,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
     }
 
     /**
-     * After a Task To Me secondary form is fully submitted:
-     * another pending form for this user returns the secondary-form detail URL,
-     * and the last form returns the activity list. An empty string leaves the existing redirect.
+     * After a Task To Me secondary form is fully submitted, return the
+     * secondary-form detail URL when this user still has another pending form.
+     * An empty string leaves the existing redirect, including the secondary-form list.
      *
      * @mitesh@12112026#SecondaryFormSequenceRedirect
      */
@@ -2576,20 +2576,17 @@ class FormViaFormWebAuditNewController extends CI_Controller
             return '';
         }
 
-        $pendingState = $this->otherPendingSecondaryFormState($linkedMainAuditId, $mainFormId, (int) $submittedFormId);
-        if ($pendingState === 'pending') {
-            return site_url(
-                'admin/web/formviaform/tasktome/secondary-form-detail?audit_id='
-                . $linkedMainAuditId
-                . '&form_id='
-                . $mainFormId
-                . '&filter_status=1'
-            );
+        if ($this->otherPendingSecondaryFormState($linkedMainAuditId, $mainFormId, (int) $submittedFormId) !== 'pending') {
+            return '';
         }
-        if ($pendingState === 'none') {
-            return site_url('admin/web/formviaform/main/auditedforms?clearfilter=0');
-        }
-        return '';
+
+        return site_url(
+            'admin/web/formviaform/tasktome/secondary-form-detail?audit_id='
+            . $linkedMainAuditId
+            . '&form_id='
+            . $mainFormId
+            . '&filter_status=1'
+        );
     }
 
     private function secondarySequenceMainFormId($linkedMainAuditId)
