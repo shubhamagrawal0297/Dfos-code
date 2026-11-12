@@ -33,12 +33,26 @@ if (!function_exists('ttTransferUserLabel')) {
         border-radius: 16px;
         padding: 22px 24px;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        max-width: 100%;
+        box-sizing: border-box;
     }
     .tt-card + .tt-card { margin-top: 20px; }
+    /* // @shiv-shankar - UI change keeping task transfer fields inside the card on every screen width */
+    .tt-page,
+    .tt-page .m-portlet,
+    .tt-page .m-portlet__body,
+    #taskTransferForm,
+    .tt-form-grid,
+    .tt-field {
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
     .tt-form-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px;
+        width: 100%;
     }
     .tt-field--modules,
     .tt-field--forms { grid-column: 1 / -1; }
@@ -50,6 +64,9 @@ if (!function_exists('ttTransferUserLabel')) {
         font-weight: 400;
         letter-spacing: 0;
         text-transform: none;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
     .tt-field label {
         display: block;
@@ -67,6 +84,8 @@ if (!function_exists('ttTransferUserLabel')) {
     }
     .tt-field select {
         width: 100%;
+        max-width: 100%;
+        min-width: 0;
         height: 42px;
         border: 1.5px solid #e5e7eb;
         border-radius: 10px;
@@ -74,8 +93,26 @@ if (!function_exists('ttTransferUserLabel')) {
         background: #fff;
         color: #1f2937;
         font-size: 14px;
+        box-sizing: border-box;
     }
-    .tt-field .select2-container { width: 100% !important; }
+    .tt-field .select2-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        display: block;
+        box-sizing: border-box;
+    }
+    .tt-field .select2-container .select2-search--inline {
+        float: none;
+        display: block;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .tt-field .select2-container .select2-search--inline .select2-search__field {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box;
+    }
     .tt-field .select2-container--default .select2-selection--single,
     .tt-field .select2-container--default .select2-selection--multiple {
         min-height: 42px;
@@ -84,6 +121,9 @@ if (!function_exists('ttTransferUserLabel')) {
         border-radius: 10px;
         position: relative;
         line-height: 1.4;
+        max-width: 100%;
+        overflow: hidden;
+        box-sizing: border-box;
     }
     .tt-field .select2-container--default .select2-selection--single .select2-selection__rendered {
         line-height: 40px;
@@ -127,6 +167,9 @@ if (!function_exists('ttTransferUserLabel')) {
         display: block;
         padding: 4px 52px 4px 8px;
         overflow: hidden;
+        white-space: normal;
+        max-width: 100%;
+        box-sizing: border-box;
     }
     .tt-field .select2-container--default .select2-selection--multiple .select2-selection__choice {
         display: inline-flex;
@@ -161,6 +204,8 @@ if (!function_exists('ttTransferUserLabel')) {
         background: #fff;
         color: #334155;
         cursor: pointer;
+        white-space: nowrap;
+        box-sizing: border-box;
     }
     .tt-btn-primary {
         background: #2563eb;
@@ -397,6 +442,45 @@ if (!function_exists('ttTransferUserLabel')) {
         .tt-preview__grid { grid-template-columns: 1fr; }
         .tt-field--modules,
         .tt-field--forms { grid-column: auto; }
+    }
+    /* // @shiv-shankar - UI change keeping the task transfer form and buttons inside the screen */
+    @media (max-width: 767px) {
+        .tt-page,
+        .tt-page .m-content,
+        .tt-card,
+        .tt-form-grid {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .tt-card {
+            padding: 16px;
+        }
+        .tt-page .m-portlet.activity-portlet > .m-portlet__body {
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
+        .tt-field .select2-container--default .select2-selection--single .select2-selection__rendered,
+        .tt-field .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tt-details__wrap {
+            max-width: 100%;
+        }
+        .tt-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .tt-btn {
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .activity-page-header__title,
+        .activity-page-header__subtitle {
+            overflow-wrap: anywhere;
+        }
     }
     .sf-status-swal.swal2-popup {
         width: 420px;

@@ -850,9 +850,15 @@ if($module_id){
             <?php endif; ?> -->
 
             <?php if (in_array($user_role, array(1))) : ?>
+                <?php
+                // @shiv-shankar - UI change keeping the Companies sidebar item active on the list, add-company, and resource pages
+                $companyMenuPath = rtrim((string) uri_string(), '/');
+                $isCompanyMenuActive = in_array($companyMenuPath, array('admin/company/list', 'admin/company/add-company'), true)
+                    || strpos($companyMenuPath, 'admin/company/resource/') === 0;
+                ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
-                    <a href="<?= site_url(); ?>admin/company/list" class="m-menu__link ">
-                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_managecomp.svg" alt="Manage Companies" class="m-menu__link-icon m-menu__link-icon-img">
+                    <a href="<?= site_url(); ?>admin/company/list" class="m-menu__link<?= $isCompanyMenuActive ? ' m-menu__item--active' : ''; ?>">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/<?= $isCompanyMenuActive ? 'new_white' : 'new'; ?>/superad_managecomp.svg" alt="Manage Companies" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Companies
                             <!-- Manage Companies -->

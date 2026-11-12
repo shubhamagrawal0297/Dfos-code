@@ -22,6 +22,43 @@ $this->load->view("layout/header");
         margin-top:15px;
     }
     .m-portlet .m-portlet__head { padding: 0 20px;}
+    /* // @shiv-shankar - UI change keeping group controls inside the page on small screens */
+    @media (max-width: 991px) {
+        .m-portlet.m-portlet--mobile {
+            overflow: hidden;
+        }
+        .m-portlet__head {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            height: auto !important;
+            min-height: 0 !important;
+            padding: 12px 16px !important;
+            position: relative !important;
+        }
+        #btnAddUserGroup,
+        .m-portlet__head > a.btn-white {
+            position: static !important;
+            right: auto !important;
+            width: 100% !important;
+            margin: 8px 0 0 !important;
+            box-sizing: border-box !important;
+        }
+        .m-portlet__head > .col-md-4 {
+            float: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 12px 0 0 !important;
+            padding: 0 !important;
+        }
+        .m-portlet__head .select2-container {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        #tableContainer {
+            overflow-x: auto;
+        }
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view("layout/flash_messages"); ?>

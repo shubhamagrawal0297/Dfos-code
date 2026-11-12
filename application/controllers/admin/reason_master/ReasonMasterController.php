@@ -51,6 +51,17 @@ class ReasonMasterController extends CI_Controller
         $id = $this->input->get('id');
         if(!empty($id) && $id > 0){
             $this->SitefunctionIot->deleteData("tbl_station_master","id",$id);
+            #ActivityLog-start @Nilesh@05112026 Settings > Master station delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "tbl_station_master",
+                "table_id" => $id,
+                "log_type" => 'station_master_delete',
+                "additional_data" => "Settings > Master - Station Master delete, id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
         }
     }
     // end
@@ -153,6 +164,17 @@ class ReasonMasterController extends CI_Controller
         $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_station_master","id",$id);
+            #ActivityLog-start @Nilesh@05112026 Settings > Master station delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "tbl_station_master",
+                "table_id" => $id,
+                "log_type" => 'station_master_delete',
+                "additional_data" => "Settings > Master - Station Master delete, id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Deleted succesfully.');
         }
         redirect($_SERVER['HTTP_REFERER'],'refresh');
@@ -166,6 +188,17 @@ class ReasonMasterController extends CI_Controller
         $this->UrlAccessModel->canAcessSettings([2,5,7]); //@Nilesh@27022026#brokenaccesscontrol
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_department_master","id",$id);
+            #ActivityLog-start @Nilesh@05112026 Settings > Master department delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "tbl_department_master",
+                "table_id" => $id,
+                "log_type" => 'department_master_delete',
+                "additional_data" => "Settings > Master - Department Master delete, id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             //added by vipin #26Oct2023
             $update_data = array('module_department' => 0);
             $this->db->update('modules', $update_data, array("module_department" => $id));
@@ -243,6 +276,17 @@ class ReasonMasterController extends CI_Controller
 
             $deleted_arr = array("deleted_at" => CURRENT_DATETIME);
             $this->SitefunctionIot->updateData("tbl_reason_master","id",$id,$deleted_arr);
+            #ActivityLog-start @Nilesh@05112026 Settings > Master reason delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "tbl_reason_master",
+                "table_id" => $id,
+                "log_type" => 'reason_master_delete',
+                "additional_data" => "Settings > Master - Rejection/Downtime Reason delete, id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             // $this->Sitefunction->deleteData("tbl_reason_master","id",$id);
             $this->session->set_flashdata('success', 'Deleted succesfully.');
         }
@@ -253,6 +297,17 @@ class ReasonMasterController extends CI_Controller
         $id = $this->input->get('id');
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_reason_master","id",$id);
+            #ActivityLog-start @Nilesh@05112026 Settings > Master reason delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "tbl_reason_master",
+                "table_id" => $id,
+                "log_type" => 'reason_master_delete',
+                "additional_data" => "Settings > Master - Rejection/Downtime Reason delete, id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
         }
     }
 
@@ -1162,6 +1217,17 @@ class ReasonMasterController extends CI_Controller
         if(!empty($id) && $id > 0){
             // delete from database 
             $this->SitefunctionIot->deleteData("tbl_model_mapping","id",$id);
+            #ActivityLog-start @Nilesh@05112026 Settings > Master mapping delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "tbl_model_mapping",
+                "table_id" => $id,
+                "log_type" => 'model_mapping_delete',
+                "additional_data" => "Settings > Master - Interlock Mapping delete, id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Deleted succesfully.');
         }
         redirect($_SERVER['HTTP_REFERER'],'refresh');
@@ -1396,6 +1462,19 @@ class ReasonMasterController extends CI_Controller
             $deleted_at = array("deleted_at"=>CURRENT_DATETIME);
             $this->db->where_in('mould_id', array_filter($array_mould_ids)); // List of machine_ids to update
             $this->db->update('tbl_mould_planning', ['deleted_at' => CURRENT_DATETIME]);
+            foreach (array_filter($array_mould_ids) as $deletedMouldId) {
+                #ActivityLog-start @Nilesh@05112026 Settings > Master model delete
+                $logData = [
+                    "action" => "delete",
+                    "table_name" => "tbl_mould_planning",
+                    "table_id" => $deletedMouldId,
+                    "log_type" => 'model_planning_delete',
+                    "additional_data" => "Settings > Master - Model Planning delete, mould_id = " . $deletedMouldId,
+                    "existing_entry" => null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                #ActivityLog-end
+            }
             $this->session->set_flashdata('success', 'Deleted succesfully.');
             // $this->Sitefunction->deleteData("tbl_mould_planning","mould_id",$id);
         }
@@ -1412,6 +1491,19 @@ class ReasonMasterController extends CI_Controller
             $deleted_at = array("deleted_at"=>CURRENT_DATETIME);
             $this->db->where_in('id', array_filter($array_reason_ids)); // List of machine_ids to update
             $this->db->update('tbl_reason_master', ['deleted_at' => CURRENT_DATETIME]);
+            foreach (array_filter($array_reason_ids) as $deletedReasonId) {
+                #ActivityLog-start @Nilesh@05112026 Settings > Master reason delete
+                $logData = [
+                    "action" => "delete",
+                    "table_name" => "tbl_reason_master",
+                    "table_id" => $deletedReasonId,
+                    "log_type" => 'reason_master_delete',
+                    "additional_data" => "Settings > Master - Rejection/Downtime Reason delete, id = " . $deletedReasonId,
+                    "existing_entry" => null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                #ActivityLog-end
+            }
             $this->session->set_flashdata('success', 'Deleted succesfully.');
             // $this->Sitefunction->deleteData("tbl_mould_planning","mould_id",$id);
         }
@@ -1488,6 +1580,17 @@ class ReasonMasterController extends CI_Controller
         $id = $this->input->get('id');
         if(!empty($id) && $id > 0){
             $this->SitefunctionIot->deleteData("tbl_sub_reason","id",$id);
+            #ActivityLog-start @Nilesh@05112026 Settings > Master sub reason delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "tbl_sub_reason",
+                "table_id" => $id,
+                "log_type" => 'sub_reason_delete',
+                "additional_data" => "Settings > Master - Downtime Sub Reason delete, id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Deleted succesfully.');
         }
         redirect($_SERVER['HTTP_REFERER'],'refresh');
