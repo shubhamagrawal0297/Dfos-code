@@ -59,12 +59,154 @@ $this->load->view("layout/header");
             overflow-x: auto;
         }
     }
+
+    @media (max-width: 991px) {
+        .persona-controls-card {
+            max-width: 100%;
+        }
+        .persona-controls-card > .m-portlet__head {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            height: auto !important;
+            padding: 16px !important;
+            position: relative;
+        }
+        .persona-controls-card > .m-portlet__head > .m-portlet__head-caption {
+            order: 1;
+            display: block !important;
+            width: 100% !important;
+        }
+        .persona-controls-card .m-portlet__head-title,
+        .persona-controls-card .m-portlet__head-text {
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            table-layout: auto !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+            white-space: normal !important;
+            line-height: 1.3 !important;
+        }
+        .persona-controls-card > .m-portlet__head > .col-md-4 {
+            order: 2;
+            float: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 12px 0 0 0 !important;
+            padding: 0 !important;
+        }
+        .persona-controls-card > .m-portlet__head > .col-md-4 .select2-container {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        .persona-controls-card > .m-portlet__head > #btnAddUserGroup,
+        .persona-controls-card > .m-portlet__head > a.btn {
+            order: 3;
+            position: static !important;
+            right: auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 10px 0 0 0 !important;
+            box-sizing: border-box;
+        }
+        #tableContainer,
+        #tableContainer .table-view,
+        #tableContainer .m-portlet,
+        #tableContainer form {
+            max-width: 100%;
+            min-width: 0;
+        }
+        #tableContainer .m-portlet__body {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 991px) {
+        .persona-controls-card > .m-portlet__head {
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+        }
+        .persona-controls-card > .m-portlet__head > .m-portlet__head-caption {
+            flex: 0 0 100%;
+            margin-bottom: 12px;
+        }
+        .persona-controls-card > .m-portlet__head > .col-md-4 {
+            flex: 1 1 auto;
+            width: auto !important;
+            min-width: 0;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .persona-controls-card > .m-portlet__head > .col-md-4 .form-group {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .persona-controls-card > .m-portlet__head > .col-md-4 .select2-container,
+        .persona-controls-card > .m-portlet__head > .col-md-4 .select2-container--default .select2-selection--single {
+            height: 38px !important;
+            min-height: 38px !important;
+        }
+        .persona-controls-card > .m-portlet__head > .col-md-4 .select2-container--default .select2-selection--single {
+            display: flex !important;
+            align-items: center !important;
+            padding: 0 !important;
+            box-sizing: border-box !important;
+        }
+        .persona-controls-card > .m-portlet__head > .col-md-4 .select2-selection__rendered {
+            line-height: 36px !important;
+            padding-left: 12px !important;
+            padding-right: 28px !important;
+        }
+        .persona-controls-card > .m-portlet__head > .col-md-4 .select2-container--default .select2-selection--single .select2-selection__arrow {
+            top: 0 !important;
+            bottom: 0 !important;
+            height: auto !important;
+            margin-top: 0 !important;
+            right: 8px !important;
+            left: auto !important;
+            width: 1.9rem !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            transform: none !important;
+            line-height: 1 !important;
+        }
+        .persona-controls-card > .m-portlet__head > .col-md-4 .select2-container--default .select2-selection--single .select2-selection__arrow:before {
+            line-height: 1 !important;
+            display: block !important;
+            transform: translateY(2px);
+        }
+        .persona-controls-card > .m-portlet__head > .col-md-4 .select2-container--default .select2-selection--single .select2-selection__arrow b {
+            position: static !important;
+            margin: 0 !important;
+        }
+        .persona-controls-card > .m-portlet__head > #btnAddUserGroup,
+        .persona-controls-card > .m-portlet__head > a.btn {
+            flex: 0 0 auto;
+            width: auto !important;
+            height: 38px !important;
+            min-height: 38px !important;
+            margin: 0 0 0 10px !important;
+            padding: 0 14px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-sizing: border-box !important;
+            white-space: nowrap;
+        }
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view("layout/flash_messages"); ?>
     <!-- <div class="row">
         <div class="col-md-12"> -->
-            <div class="m-portlet m-portlet--mobile bg-white rounded-12">
+            <div class="m-portlet m-portlet--mobile bg-white rounded-12 persona-controls-card">
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">

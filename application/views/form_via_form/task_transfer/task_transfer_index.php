@@ -434,14 +434,69 @@ if (!function_exists('ttTransferUserLabel')) {
         color: #64748b;
         font-size: 14px;
     }
+    .tt-log-scroll {
+        width: 100%;
+        max-width: 100%;
+    }
     @media (max-width: 1199px) {
         .tt-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 991px) {
+        .tt-page,
+        .tt-page .m-portlet.activity-portlet,
+        .tt-page .m-portlet__body,
+        .tt-page .tt-card,
+        .tt-page form,
+        .tt-page .tt-form-grid,
+        .tt-page .tt-preview,
+        .tt-page .tt-preview__grid,
+        .tt-page .tt-field,
+        .tt-page .tt-actions {
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
         .tt-form-grid,
-        .tt-preview__grid { grid-template-columns: 1fr; }
+        .tt-preview__grid { grid-template-columns: minmax(0, 1fr); }
         .tt-field--modules,
         .tt-field--forms { grid-column: auto; }
+        .tt-field select,
+        .tt-field .select2-container,
+        .tt-field .select2-container .select2-selection,
+        .tt-field .select2-container .select2-selection__rendered {
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box;
+        }
+        .tt-field .select2-container--default .select2-selection--single .select2-selection__rendered,
+        .tt-field .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+            padding-right: 28px !important;
+        }
+        .tt-field-hint {
+            white-space: normal;
+            overflow-wrap: break-word;
+        }
+        .tt-actions {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .tt-btn {
+            white-space: normal;
+            height: auto;
+            min-height: 42px;
+        }
+    }
+    @media (max-width: 767px) {
+        .m-body .m-content.activity-page-content.tt-page {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+        .tt-page .m-portlet.activity-portlet {
+            --activity-gutter-x: 12px;
+        }
+        .tt-page .tt-card {
+            padding: 14px 12px;
+        }
     }
     /* // @shiv-shankar - UI change keeping the task transfer form and buttons inside the screen */
     @media (max-width: 767px) {
@@ -622,7 +677,7 @@ if (!function_exists('ttTransferUserLabel')) {
                 <?php if (empty($logs)) : ?>
                     <div class="tt-empty">No transfers have been completed yet.</div>
                 <?php else : ?>
-                    <div style="overflow-x:auto;">
+                    <div class="tt-log-scroll" style="overflow-x:auto;">
                         <table class="tt-log-table">
                             <thead>
                                 <tr>

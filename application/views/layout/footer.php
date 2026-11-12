@@ -364,6 +364,21 @@
 		color: #F68667 !important;
 	}
 
+	/* @Nilesh@29102026 - Settings flyout: same blue active pill as the sidebar */
+	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active > .m-menu__link {
+		background: #5670f1 !important;
+		border-radius: 5px !important;
+	}
+	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active > .m-menu__link .m-menu__link-text {
+		color: #fff !important;
+	}
+	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active > .m-menu__link img {
+		filter: brightness(0) invert(1);
+	}
+	.js-settings-flyout > .m-menu__link.m-menu__item--active .m-menu__ver-arrow {
+		color: #fff !important;
+	}
+
 	.loader {
 		display: inline-block;
 		width: 10px;
@@ -434,6 +449,185 @@
 		}
 	}
 
+	function sidebarMenuPath(href) {
+		var anchor = document.createElement('a');
+		anchor.href = href || '';
+		var path = anchor.pathname || '';
+		if (path.length > 1 && path.charAt(path.length - 1) === '/') {
+			path = path.slice(0, -1);
+		}
+		return path;
+	}
+
+	function sidebarPathMatches(currentPath, linkPath) {
+		if (!linkPath || linkPath === '/') {
+			return false;
+		}
+		return currentPath === linkPath || currentPath.indexOf(linkPath + '/') === 0;
+	}
+
+	function applyWhiteSidebarIcon($link) {
+		var img = $link.find('img').first();
+		var src = img.attr('src') || '';
+		if (src.indexOf('/new/') === -1 || src.indexOf('/new_white/') !== -1) {
+			return;
+		}
+		if (!img.attr('data-original-src')) {
+			img.attr('data-original-src', src);
+		}
+		img.attr('src', src.replace('/new/', '/new_white/'));
+	}
+
+	function findSettingsMenuMatch($parent, currentPath) {
+		var $match = $();
+		var matchLength = 0;
+		$parent.find('.setting-menu a.m-menu__link[href]').each(function () {
+			var linkPath = sidebarMenuPath(this.href);
+			if (!sidebarPathMatches(currentPath, linkPath) || linkPath.length <= matchLength) {
+				return;
+			}
+			matchLength = linkPath.length;
+			$match = $(this);
+		});
+		return $match;
+	}
+
+	function pathContainsAny(currentPath, segments) {
+		var index;
+		for (index = 0; index < segments.length; index += 1) {
+			if (segments[index] && currentPath.indexOf(segments[index]) !== -1) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	function settingsSectionRules() {
+		return [
+			{
+				suffix: '/admin/reason/master',
+				paths: [
+					'/admin/reason/master',
+					'/admin/station/master/',
+					'/admin/model/',
+					'/admin/department/master/',
+					'/admin/department/sorting',
+					'/admin/department/save-sorting'
+				]
+			},
+			{
+				suffix: '/admin/module/list/new',
+				paths: [
+					'/admin/module/list/controls/',
+					'/admin/module/info/',
+					'/admin/module/edit/',
+					'/admin/module/details/'
+				]
+			},
+			{
+				suffix: '/admin/module/url',
+				paths: [
+					'/admin/module/formviaform/ttm-dynamic-button',
+					'/admin/module/formviaform/qrlabel-redirection',
+					'/admin/module/formviaform/qrlabel/',
+					'/admin/module/ttm/dynamic-button/',
+					'/admin/external/report/'
+				]
+			},
+			{
+				suffix: '/admin/dynamiclabel/new',
+				paths: [
+					'/admin/dynamiclabelnew',
+					'/admin/dynamiclabel/ui'
+				]
+			},
+			{
+				suffix: '/admin/iot_data_upload_list',
+				paths: ['/admin/iot_data_upload/']
+			},
+			{
+				suffix: '/admin/global/question/tag/list',
+				paths: ['/admin/global/question/tag/']
+			},
+			{
+				suffix: '/admin/bot-api/add',
+				paths: ['/admin/bot-api/']
+			},
+			{
+				suffix: '/admin/data_api_builder',
+				paths: ['/admin/data_api/']
+			},
+			{
+				suffix: '/admin/bot_api_builder',
+				paths: ['/admin/bot_external_api/']
+			},
+			{
+				suffix: '/admin/settings/manage_highlights',
+				paths: [
+					'/admin/settings/highlights/',
+					'/admin/settings/save_highlights'
+				]
+			},
+			{
+				suffix: '/admin/pqcs/vendor-material/list',
+				paths: ['/admin/pqcs/vendor-material/']
+			},
+			{
+				suffix: '/admin/raise/ticket',
+				paths: ['/admin/service/ticket/']
+			}
+		];
+	}
+
+	function findSettingsSectionLink($parent, currentPath) {
+		var rules = settingsSectionRules();
+		var ruleIndex;
+		for (ruleIndex = 0; ruleIndex < rules.length; ruleIndex += 1) {
+			if (!pathContainsAny(currentPath, rules[ruleIndex].paths)) {
+				continue;
+			}
+			var $link = findSettingsLinkBySuffix($parent, rules[ruleIndex].suffix);
+			if ($link.length) {
+				return $link;
+			}
+		}
+		return $();
+	}
+
+	function findSettingsLinkBySuffix($parent, needle) {
+		var $found = $();
+		$parent.find('.setting-menu a.m-menu__link[href]').each(function () {
+			var linkPath = sidebarMenuPath(this.href);
+			if (linkPath.length >= needle.length && linkPath.indexOf(needle) === linkPath.length - needle.length) {
+				$found = $(this);
+			}
+		});
+		return $found;
+	}
+
+	function markSettingsMenuActive($parent, $match) {
+		$match.closest('li').addClass('m-menu__item--active');
+		$match.addClass('m-menu__item--active');
+		var $parentLink = $parent.children('a.m-menu__link').first();
+		$parentLink.addClass('m-menu__item--active');
+		applyWhiteSidebarIcon($parentLink);
+	}
+
+	function highlightSettingsSidebar() {
+		var currentPath = sidebarMenuPath(window.location.href);
+		$('.js-settings-flyout').each(function () {
+			var $parent = $(this);
+			var $match = findSettingsMenuMatch($parent, currentPath);
+			if (!$match.length) {
+				$match = findSettingsSectionLink($parent, currentPath);
+			}
+			if (!$match.length) {
+				return;
+			}
+			markSettingsMenuActive($parent, $match);
+		});
+	}
+
 	$(function() {
 
 		//@kiran@18082025#sidebardesign - Change the image source on hover for sidebar menu items (excluding submenus)
@@ -446,6 +640,9 @@
 				}
 				var img = $link.find('img');
 				var src = img.attr('src');
+				if (src && src.indexOf('/new_white/') !== -1) {
+					return;
+				}
 				img.attr('data-original-src', src); // Store original src
 				img.attr('src', src.replace('/new/', '/new_white/')); // Change to white
 			},
@@ -489,6 +686,7 @@
 			}
 		});
 		highlightActivityDraftSidebar();
+		highlightSettingsSidebar();
 
 		// Start@mitesh@22042024#scoring_in_hidden_question
 		$(".number-input").keypress(function (e)

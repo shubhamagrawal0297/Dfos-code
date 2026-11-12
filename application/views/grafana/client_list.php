@@ -1,6 +1,20 @@
 <?php
 $this->load->view("layout/header");
 ?>
+<style>
+    body.modal-open .m-header {
+        z-index: 1030 !important;
+    }
+    #grafanaClientModal .modal-dialog {
+        margin: 96px auto 30px;
+    }
+    #grafanaClientModal .grafana-secret-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+</style>
 <div class="m-content">
     <div class="row">
         <div class="col-md-12">
@@ -75,7 +89,7 @@ $this->load->view("layout/header");
                                                 <button type="button" class="btn btn-secondary btn-sm js-copy-grafana" data-copy="<?= htmlspecialchars($client['client_secret'], ENT_QUOTES, 'UTF-8'); ?>">Copy</button>
                                             </td>
                                             <td>
-                                                <button type="button" class="btn btn-link p-0 js-view-grafana" data-toggle="modal" data-target="#grafanaClientModal" data-name="<?= htmlspecialchars($client['client_name'], ENT_QUOTES, 'UTF-8'); ?>" data-client-id="<?= htmlspecialchars($client['client_id'], ENT_QUOTES, 'UTF-8'); ?>" data-client-secret="<?= htmlspecialchars($client['client_secret'], ENT_QUOTES, 'UTF-8'); ?>">View</button>
+                                                <button type="button" class="btn btn-link p-0 js-view-grafana" data-toggle="modal" data-target="#grafanaClientModal" data-name="<?= htmlspecialchars($client['client_name'], ENT_QUOTES, 'UTF-8'); ?>" data-client-id="<?= htmlspecialchars($client['client_id'], ENT_QUOTES, 'UTF-8'); ?>" data-client-secret="<?= htmlspecialchars($client['client_secret'], ENT_QUOTES, 'UTF-8'); ?>" data-client-secret-mask="<?= htmlspecialchars($client['client_secret_mask'], ENT_QUOTES, 'UTF-8'); ?>">View</button>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
@@ -112,8 +126,9 @@ $this->load->view("layout/header");
                 </div>
                 <div class="form-group">
                     <label class="form-label">Client secret</label>
-                    <div>
+                    <div class="grafana-secret-line">
                         <code id="grafanaClientSecret" style="word-break: break-all;"></code>
+                        <button type="button" class="btn btn-secondary btn-sm" id="grafanaToggleClientSecret" aria-pressed="false" aria-controls="grafanaClientSecret">Show</button>
                         <button type="button" class="btn btn-secondary btn-sm js-copy-grafana" id="grafanaCopyClientSecret" data-copy="">Copy</button>
                     </div>
                 </div>
@@ -125,18 +140,58 @@ $this->load->view("layout/header");
     </div>
 </div>
 <script>
+function grafanaMaskSecret(secret, mask) {
+    if (mask !== '') {
+        return mask;
+    }
+    if (secret === '') {
+        return '';
+    }
+    return '••••••••';
+}
+function grafanaApplySecret(secret, mask) {
+    var secretNode = document.getElementById('grafanaClientSecret');
+    var toggle = document.getElementById('grafanaToggleClientSecret');
+    if (!secretNode || !toggle) {
+        return;
+    }
+    var hiddenValue = grafanaMaskSecret(secret, mask);
+    toggle.setAttribute('data-secret', secret);
+    toggle.setAttribute('data-mask', hiddenValue);
+    toggle.setAttribute('data-revealed', '0');
+    toggle.textContent = 'Show';
+    toggle.setAttribute('aria-pressed', 'false');
+    secretNode.textContent = hiddenValue;
+}
+function grafanaToggleSecret() {
+    var secretNode = document.getElementById('grafanaClientSecret');
+    var toggle = document.getElementById('grafanaToggleClientSecret');
+    if (!secretNode || !toggle) {
+        return;
+    }
+    var revealed = toggle.getAttribute('data-revealed') !== '1';
+    toggle.setAttribute('data-revealed', revealed ? '1' : '0');
+    toggle.textContent = revealed ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-pressed', revealed ? 'true' : 'false');
+    secretNode.textContent = revealed ? (toggle.getAttribute('data-secret') || '') : (toggle.getAttribute('data-mask') || '');
+}
 document.querySelectorAll('.js-view-grafana').forEach(function (button) {
     button.addEventListener('click', function () {
         var name = button.getAttribute('data-name') || '';
         var clientId = button.getAttribute('data-client-id') || '';
         var clientSecret = button.getAttribute('data-client-secret') || '';
+        var clientSecretMask = button.getAttribute('data-client-secret-mask') || '';
         document.getElementById('grafanaClientName').textContent = name;
         document.getElementById('grafanaClientId').textContent = clientId;
-        document.getElementById('grafanaClientSecret').textContent = clientSecret;
         document.getElementById('grafanaCopyClientId').setAttribute('data-copy', clientId);
         document.getElementById('grafanaCopyClientSecret').setAttribute('data-copy', clientSecret);
+        grafanaApplySecret(clientSecret, clientSecretMask);
     });
 });
+var grafanaSecretToggle = document.getElementById('grafanaToggleClientSecret');
+if (grafanaSecretToggle) {
+    grafanaSecretToggle.addEventListener('click', grafanaToggleSecret);
+}
 document.querySelectorAll('.js-copy-grafana').forEach(function (button) {
     button.addEventListener('click', function () {
         var value = button.getAttribute('data-copy') || '';
