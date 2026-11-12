@@ -495,7 +495,8 @@ class DigitaltwinController extends CI_Controller {
         $npa_start_Time = $this->input->post("npa_start_Time");
         $id = $this->input->post("id");
         $today = date("Y-m-d");
-        if(!empty($shift_id) && !empty($shift_hours[0])){
+        $hasShiftHour = is_array($shift_hours) && array_key_exists(0, $shift_hours) && $shift_hours[0] !== '' && $shift_hours[0] !== null;
+        if(!empty($shift_id) && $hasShiftHour){
             $d_count = 0;
             // echo "<pre>";
             foreach ($shift_hours as $skey => $shour) {
