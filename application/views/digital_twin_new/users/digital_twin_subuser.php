@@ -362,19 +362,41 @@ $this->load->view("layout/header");
     }
 
     @media (max-width: 767px) {
+        /* // @shiv-shankar - UI change stacking search and Excel full width like the module images list */
+        #sample_1_wrapper .dt-buttons {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            float: none !important;
+            align-items: stretch !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        #sample_1_wrapper button.dt-button.buttons-excel,
+        #sample_1_wrapper button.dt-button.buttons-pdf {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: 0 !important;
+            margin-bottom: 16px !important;
+            justify-content: center !important;
+            display: flex !important;
+        }
         #sample_1_filter {
             float: none !important;
-            text-align: center !important;
-            margin-bottom: 10px !important;
+            text-align: left !important;
+            margin-bottom: 12px !important;
+            width: 100% !important;
+            display: block !important;
         }
-        #sample_1_wrapper .dt-buttons {
-            float: none !important;
-            display: flex !important;
-            justify-content: center !important;
-            margin-bottom: 10px !important;
+        #sample_1_filter label {
+            width: 100% !important;
+            display: block !important;
         }
         #sample_1_filter input {
             width: 100% !important;
+            max-width: 100% !important;
+            display: block !important;
+            box-sizing: border-box !important;
         }
     }
     .dataTables_scroll {

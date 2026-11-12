@@ -362,20 +362,99 @@ $this->load->view("layout/header");
         font-weight: 600 !important;
     }
 
+    .user-header-container .btn-twin-header {
+        gap: 16px;
+    }
+    /* // @shiv-shankar - UI change spacing the user company filter so it lines up with search and Excel */
+    .user-filter-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .user-filter-select {
+        width: 260px;
+        max-width: 100%;
+    }
+    .user-filter-select .select2-container {
+        width: 100% !important;
+        display: block !important;
+    }
+    .user-filter-select .select2-container--default .select2-selection--single {
+        height: 40px !important;
+        border: 1px solid #DBE3EE !important;
+        border-radius: 10px !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+    .user-filter-select .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 38px !important;
+        padding-left: 14px !important;
+        padding-right: 30px !important;
+        color: #334155 !important;
+    }
+    .user-filter-select .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 38px !important;
+        right: 6px !important;
+    }
     @media (max-width: 767px) {
+        /* // @shiv-shankar - UI change stacking the user filters so the page stays usable on small screens */
+        .user-header-container .btn-twin-header,
+        .user-filter-row,
+        .user-filter-actions {
+            width: 100%;
+        }
+        .user-filter-row {
+            width: 100%;
+            margin-top: 4px;
+        }
+        .user-filter-select {
+            width: 100%;
+            margin-bottom: 0;
+        }
+        .user-filter-actions {
+            display: flex;
+            gap: 12px;
+        }
+        .user-filter-actions .btn {
+            flex: 1 1 auto;
+            margin-right: 0 !important;
+        }
+        /* // @shiv-shankar - UI change stacking search, filters, and Excel full width like the module images list */
+        #sample_1_wrapper .dt-buttons {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            float: none !important;
+            align-items: stretch !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        #sample_1_wrapper button.dt-button.buttons-excel,
+        #sample_1_wrapper button.dt-button.buttons-pdf {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: 0 !important;
+            margin-bottom: 16px !important;
+            justify-content: center !important;
+            display: flex !important;
+        }
         #sample_1_filter {
             float: none !important;
-            text-align: center !important;
-            margin-bottom: 10px !important;
+            text-align: left !important;
+            margin-bottom: 12px !important;
+            width: 100% !important;
+            display: block !important;
         }
-        #sample_1_wrapper .dt-buttons {
-            float: none !important;
-            display: flex !important;
-            justify-content: center !important;
-            margin-bottom: 10px !important;
+        #sample_1_filter label {
+            width: 100% !important;
+            display: block !important;
         }
         #sample_1_filter input {
             width: 100% !important;
+            max-width: 100% !important;
+            display: block !important;
+            box-sizing: border-box !important;
         }
     }
     .dataTables_scroll {
@@ -585,8 +664,8 @@ $this->load->view("layout/header");
                 <h1 class="main-page-title">User List</h1>
                 <p class="main-page-desc">Configure enterprise user settings, mapping, and administrative roles.</p>
             </div>
-            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 20px;">
-                <div style="width: 240px;">
+            <div class="user-filter-row">
+                <div class="user-filter-select">
                     <select class="form-control m-input" id="company_id">
                         <option value=""></option>
                         <?php if(!empty($company_list)) : ?>
@@ -596,7 +675,7 @@ $this->load->view("layout/header");
                         <?php endif; ?>
                     </select>
                 </div>
-                <div style="display: flex;">
+                <div class="user-filter-actions" style="display: flex;">
                     <button type="button" id="btn-filter" class="btn btn-primary" style="margin-right: 16px;">Apply</button>
                     <button type="button" id="btn-reset" class="btn btn-default">Reset</button>
                 </div>
@@ -666,7 +745,8 @@ $this->load->view("layout/header");
 </style>
 <script type="text/javascript">
     $(document).ready(function(){
-        $("#company_id").select2({placeholder:"Select Company"});
+        // @shiv-shankar - UI change making the user company filter fill its row on every screen size
+        $("#company_id").select2({placeholder:"Select Company", width: "100%"});
         
         // filter table structure
         table = $('#sample_1').DataTable({ 

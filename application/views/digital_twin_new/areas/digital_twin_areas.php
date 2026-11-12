@@ -2,12 +2,10 @@
 $this->load->view("layout/header");
 ?>
 <style type="text/css">
-    #sample_1 th:nth-child(1),#sample_1 th:nth-child(2){ max-width: 30px;}
-    #sample_1 tbody td { max-width: 200px !important;}
-    #sample_1 th:nth-child(6) { min-width: 250px; }
-    #sample_1 th:nth-child(4), #sample_1 th:nth-child(9) { min-width: 150px; }
-    #sample_1 th:nth-child(5) { min-width: 200px; }
-    #sample_1 th:nth-child(7), #sample_1 th:nth-child(8), #sample_1 th:nth-child(10), #sample_1 th:nth-child(11) { min-width: 100px; }
+    /* // @shiv-shankar - UI change giving header and body cells the same width so they line up */
+    #sample_1 th:nth-child(1), #sample_1 td:nth-child(1),
+    #sample_1 th:nth-child(2), #sample_1 td:nth-child(2) { width: 72px; min-width: 72px; }
+    #sample_1 th, #sample_1 td { max-width: none; }
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
@@ -15,12 +13,27 @@ $this->load->view("layout/header");
     div.dt-buttons{
         right: 0 !important;
     }
+    /* // @shiv-shankar - UI change aligning the area table header with its cells and dropping the extra scrollbar */
+    #sample_1_wrapper.dataTables_wrapper {
+        overflow-x: visible !important;
+    }
+    #sample_1_wrapper .dataTables_scrollHead {
+        overflow: hidden !important;
+    }
+    #sample_1_wrapper .dataTables_scrollHeadInner,
+    #sample_1_wrapper .dataTables_scrollBody {
+        width: 100% !important;
+    }
+    #sample_1_wrapper .dataTables_scrollBody {
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
+                <table id="sample_1" class="table-bordered display hidden" style="width:100%">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -141,7 +154,7 @@ function ajaxTableLoad(is_filter=null){
     $('#sample_1').dataTable({
         order: [],
         dom: 'fBrtlip',
-        scrollX: true,
+        scrollX: false,
         buttons: [
             {
                 extend: 'excelHtml5',
@@ -169,8 +182,8 @@ function ajaxTableLoad(is_filter=null){
             "info": '_START_ - _END_ of _TOTAL_ items',
         },
         pageLength: 50,
-        "drawCallback": function( settings ) {
-            //
+        "drawCallback": function() {
+            this.api().columns.adjust();
         },
         "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
         "bSort":false,

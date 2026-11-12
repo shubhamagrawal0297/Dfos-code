@@ -8,6 +8,21 @@ $this->load->view("layout/header");
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
+    /* // @shiv-shankar - UI change aligning the SAP table header with its cells and dropping the extra scrollbar */
+    #sample_1_wrapper.dataTables_wrapper {
+        overflow-x: visible !important;
+    }
+    #sample_1_wrapper .dataTables_scrollHead {
+        overflow: hidden !important;
+    }
+    #sample_1_wrapper .dataTables_scrollHeadInner,
+    #sample_1_wrapper .dataTables_scrollBody {
+        width: 100% !important;
+    }
+    #sample_1_wrapper .dataTables_scrollBody {
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -16,7 +31,7 @@ $this->load->view("layout/header");
     <!-- End Sub header @Nilesh -->
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
+            <table id="sample_1" class="table-bordered display hidden" style="width:100%">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -115,7 +130,7 @@ function ajaxTableLoad(is_filter=null){
     $('#sample_1').dataTable({
         order: [],
         dom: 'fBrtlip',
-        scrollX: true,
+        scrollX: false,
         buttons: [
             //'excel'
             {
@@ -136,7 +151,7 @@ function ajaxTableLoad(is_filter=null){
         },
         pageLength: 50,
         initComplete: function() {
-            
+            this.api().columns.adjust();
             $("div.dt-buttons").append(
                 '<button type="button" class="btn btn-white mb-1 mr-2" id="btnAddSap"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create SAP</button>'
             );

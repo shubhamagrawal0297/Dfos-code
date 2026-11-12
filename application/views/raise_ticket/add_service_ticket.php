@@ -1,3 +1,115 @@
+<style>
+    /* 1. Import Poppins Font */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    /* 2. Apply Poppins to all elements inside the support system */
+    .support-ticket-system,
+    .support-ticket-system *,
+    .support-ticket-system input,
+    .support-ticket-system select,
+    .support-ticket-system textarea,
+    .support-ticket-system button,
+    .select2-container--default .select2-selection--single .select2-selection__rendered,
+    .select2-results__option {
+        font-family: 'Poppins', sans-serif !important;
+    }
+
+    /* 3. Main Container Responsiveness (Form on left, Info on right) */
+    .support-grid {
+        display: flex;
+        flex-direction: column; /* Stack vertically on mobile */
+        gap: 24px;
+        margin-top: 24px;
+    }
+
+    @media (min-width: 992px) { /* Desktop */
+        .support-grid {
+            flex-direction: row; /* Side-by-side on desktop */
+            align-items: flex-start;
+        }
+        .support-left-col {
+            flex: 0 0 68%;
+            max-width: 68%;
+        }
+        .support-right-col {
+            flex: 0 0 calc(32% - 24px);
+            max-width: calc(32% - 24px);
+        }
+    }
+
+    /* 4. Form Grid Responsiveness using Grid Areas */
+    .support-form-grid {
+        display: grid;
+        grid-template-columns: 1fr; /* Single column on mobile */
+        grid-template-areas:
+            "onbehalf"
+            "name"
+            "contact"
+            "module"
+            "category"
+            "severity"
+            "subject"
+            "description"
+            "attachments";
+        gap: 16px;
+    }
+
+    @media (min-width: 768px) { /* Tablet and Desktop Form Layout */
+        .support-form-grid {
+            grid-template-columns: repeat(2, 1fr); /* Two columns */
+            grid-template-areas:
+                "onbehalf onbehalf"
+                "name contact"
+                "module category"
+                "severity subject"
+                "description description"
+                "attachments attachments";
+            gap: 20px;
+        }
+    }
+
+    /* 5. Input & Select2 Standardization */
+    .support-form-group {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .support-label {
+        font-weight: 500;
+        margin-bottom: 6px;
+        font-size: 14px;
+        color: #374151;
+    }
+
+    .support-input, 
+    .support-textarea,
+    .select2-container .select2-selection--single {
+        width: 100% !important;
+        border: 1px solid #E1E2E9;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 14px;
+        transition: border-color 0.2s;
+    }
+
+    /* Force Select2 dropdown container to 100% width */
+    .support-form-group .select2-container {
+        width: 100% !important;
+    }
+
+    .select2-container--default .select2-selection--single {
+        height: 42px !important;
+        display: flex;
+        align-items: center;
+    }
+
+    .support-textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+</style>
+
 <?php
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
@@ -63,9 +175,9 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
 
         <form class="m-form" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id="ticketForm" novalidate>
             <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-            <div class="support-grid">
+            <div class="row mt-4">
                 <!-- Left side: Form -->
-                <div class="support-left-col">
+                <div class="col-lg-8 col-md-12 mb-4">
                     <!-- Ticket Information Card -->
                     <div class="support-card">
                         <div class="support-card-header">
@@ -74,106 +186,128 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                             </svg>
                             <h3>Ticket Information</h3>
                         </div>
-                        <div class="support-card-body pt-2">
-                            <div class="support-form-grid <?= in_array($user_role, array(7)) ? 'role-7' : '' ?>">
+                        <div class="support-card-body pt-3">
+                            <div class="row">
                                 <?php if(in_array($user_role,array(7))) : ?>
-                                    <div class="support-form-group" style="grid-area: onbehalf;">
-                                        <label class="support-label">On Behalf of:</label>
-                                        <div class="support-radio-group">
-                                            <label class="support-radio-label" for="self">
-                                                <input class="support-radio-input" type="radio" name="onbehalf" id="self" value="self" checked>
-                                                Self
-                                            </label>
-                                            <label class="support-radio-label" for="other">
-                                                <input class="support-radio-input" type="radio" name="onbehalf" id="other" value="other">
-                                                Other
-                                            </label>
+                                    <div class="col-12 mb-3">
+                                        <div class="support-form-group">
+                                            <label class="support-label">On Behalf of:</label>
+                                            <div class="support-radio-group">
+                                                <label class="support-radio-label" for="self">
+                                                    <input class="support-radio-input" type="radio" name="onbehalf" id="self" value="self" checked>
+                                                    Self
+                                                </label>
+                                                <label class="support-radio-label" for="other">
+                                                    <input class="support-radio-input" type="radio" name="onbehalf" id="other" value="other">
+                                                    Other
+                                                </label>
+                                            </div>
                                         </div>
                                     </div>
                                 <?php endif; ?>
 
                                 <?php if(in_array($user_role,array(7))) : ?>
-                                    <div class="support-form-group optionUserSelect hidden" style="grid-area: name;" >
-                                        <label class="support-label">Name<span class="support-required">*</span></label>
-                                        <input type="hidden" name="username" value="">
-                                        <select class="support-select" id="user_id" name="user_id" style="width: 100%;">
-                                            <option value="">Select User</option>    
-                                            <?php foreach ($user_list as $value) { ?>
-                                            <option user-name="<?=$value->username?>" value="<?=$value->user_id?>"><?=$value->username?></option>    
-                                            <?php } ?>                                        
-                                        </select>
+                                    <div class="col-md-6 mb-3 optionUserSelect hidden">
+                                        <div class="support-form-group">
+                                            <label class="support-label">Name<span class="support-required">*</span></label>
+                                            <input type="hidden" name="username" value="">
+                                            <select class="support-select" id="user_id" name="user_id" style="width: 100%;">
+                                                <option value="">Select User</option>    
+                                                <?php foreach ($user_list as $value) { ?>
+                                                <option user-name="<?=$value->username?>" value="<?=$value->user_id?>"><?=$value->username?></option>    
+                                                <?php } ?>                                        
+                                            </select>
+                                        </div>
                                     </div>
                                 <?php endif; ?>
 
-                                <div class="support-form-group userNameSelected" style="grid-area: name;" >
-                                    <label class="support-label">Name<span class="support-required">*</span></label>
-                                    <input required type="text" name="name" class="support-input" value="<?= $username ?>" readonly>
+                                <div class="col-md-6 mb-3 userNameSelected">
+                                    <div class="support-form-group">
+                                        <label class="support-label">Name<span class="support-required">*</span></label>
+                                        <input required type="text" name="name" class="support-input" value="<?= $username ?>" readonly>
+                                    </div>
                                 </div>
 
-                                <div class="support-form-group" style="grid-area: contact;">
-                                    <label class="support-label">Contact Number</label>
-                                    <input type="Number" id="contact_number" name="contact_number" class="support-input" oninput="validateContactNo()" placeholder="Contact Number">
-                                    <div id="contactNoError" class="error text-danger" style="font-size:12px; margin-top:4px;"></div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="support-form-group">
+                                        <label class="support-label">Contact Number</label>
+                                        <input type="Number" id="contact_number" name="contact_number" class="support-input" oninput="validateContactNo()" placeholder="Contact Number">
+                                        <div id="contactNoError" class="error text-danger" style="font-size:12px; margin-top:4px;"></div>
+                                    </div>
                                 </div>
 
-                                <div class="support-form-group" style="grid-area: module;">
-                                    <input type="hidden" name="module_name">
-                                    <input type="hidden" name="module_type">
-                                    <label class="support-label">Module Name<span class="support-required">*</span></label>
-                                    <select class="support-select" id="sel1" name="module_id" required >
-                                        <option value="">Select Module</option>    
-                                        <?php foreach ($module_list as $value) { ?>
-                                        <option module-type="<?=$value->module_type?>" value="<?=$value->module_id?>"><?=$value->module_name?></option>    
-                                        <?php } ?>                                        
-                                        <option value="0">Others</option>
-                                    </select>
+                                <div class="col-md-6 mb-3">
+                                    <div class="support-form-group">
+                                        <input type="hidden" name="module_name">
+                                        <input type="hidden" name="module_type">
+                                        <label class="support-label">Module Name<span class="support-required">*</span></label>
+                                        <select class="support-select" id="sel1" name="module_id" required >
+                                            <option value="">Select Module</option>    
+                                            <?php foreach ($module_list as $value) { ?>
+                                            <option module-type="<?=$value->module_type?>" value="<?=$value->module_id?>"><?=$value->module_name?></option>    
+                                            <?php } ?>                                        
+                                            <option value="0">Others</option>
+                                        </select>
+                                    </div>
                                 </div>
 
-                                <div class="support-form-group" style="grid-area: category;">
-                                    <label class="support-label">Category<span class="support-required">*</span></label>
-                                    <select class="support-select" id="category_id" name="category_id" required style="width: 100%;">  
-                                        <option value="">Select category</option>
-                                        <?php foreach($severity_category as $value){ ?>
-                                            <option value="<?=$value->category_id?>" data-severity="<?=$value->severity_name;?>" ><?=$value->category_name?></option>
-                                        <?php } ?>
-                                    </select>
+                                <div class="col-md-6 mb-3">
+                                    <div class="support-form-group">
+                                        <label class="support-label">Category<span class="support-required">*</span></label>
+                                        <select class="support-select" id="category_id" name="category_id" required style="width: 100%;">  
+                                            <option value="">Select category</option>
+                                            <?php foreach($severity_category as $value){ ?>
+                                                <option value="<?=$value->category_id?>" data-severity="<?=$value->severity_name;?>" ><?=$value->category_name?></option>
+                                            <?php } ?>
+                                        </select>
+                                    </div>
                                 </div>
 
-                                <div class="support-form-group" style="grid-area: severity;">
-                                    <label class="support-label">Severity Level</label>
-                                    <input type="text" name="severity" id="severity_input" class="support-input" placeholder="Severity" readonly>
+                                <div class="col-md-6 mb-3">
+                                    <div class="support-form-group">
+                                        <label class="support-label">Subject<span class="support-required">*</span></label>
+                                        <input type="text" name="subject" required class="support-input" placeholder="What's the issue about?" >
+                                    </div>
                                 </div>
 
-                                <div class="support-form-group" style="grid-area: subject;">
-                                    <label class="support-label">Subject<span class="support-required">*</span></label>
-                                    <input type="text" name="subject" required class="support-input" placeholder="What's the issue about?" >
+                                <div class="col-md-6 mb-3">
+                                    <div class="support-form-group">
+                                        <label class="support-label">Severity Level</label>
+                                        <input type="text" name="severity" id="severity_input" class="support-input" placeholder="Severity" readonly>
+                                    </div>
                                 </div>
 
-                                <div class="support-form-group" style="grid-area: description;">
-                                    <label class="support-label">Description<span class="support-required">*</span></label>
-                                    <textarea name="description" class="support-textarea" required placeholder="Include steps to reproduce, error messages, and any other relevant details..."></textarea>
+                                <!-- Full Width Fields -->
+                                <div class="col-12 mb-3">
+                                    <div class="support-form-group">
+                                        <label class="support-label">Description<span class="support-required">*</span></label>
+                                        <textarea name="description" class="support-textarea" required placeholder="Include steps to reproduce, error messages, and any other relevant details..."></textarea>
+                                    </div>
                                 </div>
 
-                                <div class="support-form-group" style="grid-area: attachments;">
-                                    <label class="support-label">Add attachments</label>    
-                                    <div class="custom-file-upload">
-                                        <label for="imgInp" class="support-upload-zone">
-                                            <div class="support-upload-icon-wrapper">
-                                                <svg class="support-upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                                                </svg>
+                                <div class="col-12 mb-3">
+                                    <div class="support-form-group">
+                                        <label class="support-label">Add attachments</label>    
+                                        <div class="custom-file-upload">
+                                            <label for="imgInp" class="support-upload-zone">
+                                                <div class="support-upload-icon-wrapper">
+                                                    <svg class="support-upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                                    </svg>
+                                                </div>
+                                                <div class="support-upload-text">Drag & drop or <span class="support-upload-browse">browse</span></div>
+                                                <div class="support-upload-note">Supports jpg, jpeg, png, gif files</div>
+                                            </label>
+                                            <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg, image/jpg" multiple style="display: none;" id="imgInp">
+                                            <div id="file-list-preview" class="d-flex flex-wrap mt-2">
+                                                <img id="blah" src="#" width="100PX" alt="" style="display:none;" />
                                             </div>
-                                            <div class="support-upload-text">Drag & drop or <span class="support-upload-browse">browse</span></div>
-                                            <div class="support-upload-note">Supports jpg, jpeg, png, gif files</div>
-                                        </label>
-                                        <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg, image/jpg" multiple style="display: none;" id="imgInp">
-                                        <div id="file-list-preview" class="d-flex flex-wrap mt-2">
-                                            <img id="blah" src="#" width="100PX" alt="" style="display:none;" />
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="support-form-actions">
+
+                            <div class="support-form-actions mt-3">
                                 <button type="Submit" class="support-btn-primary" id="submitBtn">Submit</button>
                             </div>
                         </div>
@@ -181,9 +315,9 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                 </div>
 
                 <!-- Right side: Info Panels -->
-                <div class="support-right-col">
+                <div class="col-lg-4 col-md-12">
                     <!-- Resolution Timeline -->
-                    <div class="support-card resolution-timeline-card">
+                    <div class="support-card resolution-timeline-card mb-4">
                         <div class="support-card-header">
                             <h3>Resolution Timeline:</h3>
                         </div>
@@ -200,7 +334,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                     </div>
 
                     <!-- Support Availability Box -->
-                    <div class="support-availability-card">
+                    <div class="support-availability-card mb-4">
                         <div class="support-availability-header">
                             <svg class="support-availability-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <circle cx="12" cy="12" r="9" stroke="#4b5563" stroke-width="2.2" fill="#fff"/>
@@ -220,8 +354,6 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                         </div>
                     </div>
                 </div>
-
-
             </div>
         </form>
     </div>
