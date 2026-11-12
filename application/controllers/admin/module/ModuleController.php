@@ -2230,6 +2230,17 @@ class ModuleController extends CI_Controller
         $modules_url_id = $this->input->get("id");
         if ($modules_url_id) {
             $this->Sitefunction->deleteData("modules_url", "modules_url_id", $modules_url_id);
+            #ActivityLog-start @Nilesh@05112026 Settings > Link Dashboard delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "modules_url",
+                "table_id" => $modules_url_id,
+                "log_type" => 'module_url_delete',
+                "additional_data" => "Settings > Link Dashboard & Reports delete, modules_url_id = " . $modules_url_id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             //@maulik@mixpanel-11/11/2024
             $moduleURLData = $this->Sitefunction->fetchData("modules_url", array("modules_url_id" => $modules_url_id), "title")[0] ?? "";
 
