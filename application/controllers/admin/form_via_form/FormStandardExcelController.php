@@ -40,6 +40,7 @@ class FormStandardExcelController extends CI_Controller {
     public function standardExcelUpload()
     {
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        deny_npd_master_page($fvf_main_form_id, 'excel'); //@mitesh@05112026#NpdMasterPqcsLock
         $fallback = 'admin/formviaform/main/field/excel-upload/' . (int) $fvf_main_form_id;
 
         // Validate file upload

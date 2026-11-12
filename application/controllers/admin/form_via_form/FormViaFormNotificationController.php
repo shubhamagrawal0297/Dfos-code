@@ -1927,7 +1927,7 @@ class FormViaFormNotificationController extends CI_Controller {
                     $json_data['is_section_wise_audit'] = '0';
                     $json_data['module_id'] = $secondary_data->module_id;
                     $json_data['user_ids'] = $user_answers->fvf_main_field_option_id;
-                    $json_data['base_path'] = 'https://hulnesa.dfos.co/app/';
+                    $json_data['base_path'] = 'https://designx.techfiles.ai/nesa/';
 
                     $encodedJson = base64_encode(json_encode($json_data));
                     $approval_form_url = 'app/formviaform/wp_url?encoded_json='.$encodedJson;
@@ -2104,7 +2104,7 @@ class FormViaFormNotificationController extends CI_Controller {
             $json_data['is_section_wise_audit'] = $secondary_form_data->is_section_wise_audit;
             $json_data['module_id'] = $secondary_data->module_id;
             $json_data['user_ids'] = $clearance_form_user->assigned_users;
-            $json_data['base_path'] = 'https://hulnesa.dfos.co/app/';//site_url();;
+            $json_data['base_path'] = 'https://designx.techfiles.ai/nesa/';//site_url();;
 
             $encodedJson = base64_encode(json_encode($json_data));
             $clearance_form_url = 'app/formviaform/wp_url?encoded_json='.$encodedJson;
@@ -2128,7 +2128,7 @@ class FormViaFormNotificationController extends CI_Controller {
                 $nc_json_data['nc_form_id'] = $nc_form_data->nc_form_id;
                 $nc_json_data['module_id'] = $secondary_data->module_id;
                 $nc_json_data['user_ids'] = $nc_form_data->task_responsibility_id;
-                $nc_json_data['base_path'] = 'https://hulnesa.dfos.co/app/';//site_url();
+                $nc_json_data['base_path'] = 'https://designx.techfiles.ai/nesa/';//site_url();
                  
                 $ncEncodedJson = base64_encode(json_encode($nc_json_data));
                 $nc_form_url = 'app/formviaform/wp_url?encoded_json='.$ncEncodedJson;

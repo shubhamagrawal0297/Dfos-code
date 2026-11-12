@@ -634,7 +634,7 @@ class User extends CI_Model
     public function getUserlistResponsiblity($array_arg)
     {
         //@mitesh@26082025#FlowyUserNodeFilter - user_designation,department added in select list
-        $sql = "SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type,user_designation,department FROM users where company_id = '" . $array_arg['company_id'] . "' AND (user_role > 2 AND user_role !=4) AND deleted_at = '0000-00-00 00:00:00' AND user_status = 0";
+        $sql = "SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type,user_designation,department FROM users where company_id = '" . $array_arg['company_id'] . "' AND (user_role > 2 AND user_role !=4) AND deleted_at = '0000-00-00 00:00:00' AND user_status = 0 AND firstname != ''";
         if ($array_arg['module_id']) {
             $sql .= " AND (FIND_IN_SET('" . $array_arg['module_id'] . "', user_modules))"; //OR user_modules = ''
         }

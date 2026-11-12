@@ -148,6 +148,95 @@ if (!function_exists('deny_direct_audit_unless_workflow_accepted')) {
     }
 }
 
+if (!function_exists('npd_master_workflow_status')) {
+    //@mitesh@05112026#NpdMasterPqcsLock - workflow_approve_status 9 is NPD Master
+    function npd_master_workflow_status($formId)
+    {
+        $formId = (int) $formId;
+        if ($formId <= 0) {
+            return 0;
+        }
+        $CI = &get_instance();
+        $row = $CI->db->select('workflow_approve_status')
+            ->where('fvf_main_form_id', $formId)
+            ->limit(1)
+            ->get('form_via_form_main_forms')
+            ->row();
+        return $row ? (int) $row->workflow_approve_status : 0;
+    }
+}
+
+if (!function_exists('is_npd_master_page_blocked')) {
+    /**
+     * Excel page: block when this form is NPD Master.
+     * Information page: block only an information form whose own or linked main form is NPD Master.
+     */
+    function is_npd_master_page_blocked($formId, $page)
+    {
+        $formId = (int) $formId;
+        if ($formId <= 0) {
+            return false;
+        }
+        if ($page === 'excel') {
+            return npd_master_workflow_status($formId) === 9;
+        }
+        if ($page !== 'information') {
+            return false;
+        }
+
+        $CI = &get_instance();
+        $form = $CI->db->select('is_informationform, linked_main_form, workflow_approve_status')
+            ->where('fvf_main_form_id', $formId)
+            ->limit(1)
+            ->get('form_via_form_main_forms')
+            ->row();
+        if (!$form || (int) $form->is_informationform !== 1) {
+            return false;
+        }
+        if ((int) $form->workflow_approve_status === 9) {
+            return true;
+        }
+        $parentId = (int) $form->linked_main_form;
+        if ($parentId <= 0) {
+            return false;
+        }
+        return npd_master_workflow_status($parentId) === 9;
+    }
+}
+
+if (!function_exists('deny_npd_master_page')) {
+    function deny_npd_master_page($formId, $page)
+    {
+        if (!is_npd_master_page_blocked($formId, $page)) {
+            return;
+        }
+        $CI = &get_instance();
+        $CI->session->set_flashdata('error', 'Information form and Excel upload are not available for NPD Master.');
+        redirect(site_url('admin/formviaform/gui/flow'));
+        exit;
+    }
+}
+
+if (!function_exists('deny_npd_master_information_audit')) {
+    function deny_npd_master_information_audit($auditId)
+    {
+        $auditId = (int) $auditId;
+        if ($auditId <= 0) {
+            return;
+        }
+        $CI = &get_instance();
+        $audit = $CI->db->select('fvf_main_form_id')
+            ->where('fvf_main_audit_id', $auditId)
+            ->limit(1)
+            ->get('form_via_form_main_audits')
+            ->row();
+        if (!$audit) {
+            return;
+        }
+        deny_npd_master_page((int) $audit->fvf_main_form_id, 'information');
+    }
+}
+
 if (!function_exists('store_audit_back_url')) { //@mitesh@15072026#LongBackUrlManagement
     /**
      * Persist journey-origin back URL in session from encoded or raw URL.
@@ -500,21 +589,50 @@ if (!function_exists('canAccess')) { //@mitesh@18032025 - For Login and other pa
     }
 }
 
+if (!function_exists('isNesaServer')) { //@mitesh@03112026 - hulnesa.dfos.co moved to designx.techfiles.ai/nesa
+    function isNesaServer()
+    {
+        return isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
+            && $_SERVER['HTTP_HOST'] === 'designx.techfiles.ai'
+            && strpos($_SERVER['REQUEST_URI'], '/nesa') === 0;
+    }
+}
+
+if (!function_exists('isNirankariDfosServer')) { //@mitesh@04112026 - apps.nirankari.org/dfos
+    function isNirankariDfosServer()
+    {
+        return isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
+            && $_SERVER['HTTP_HOST'] === 'apps.nirankari.org'
+            && strpos($_SERVER['REQUEST_URI'], '/dfos') === 0;
+    }
+}
+
 if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and other page logo URL
     function isPhpFpmRequest()
     {
-        $server = ['staging.dfos.co','devn.dfos.co','hulnesa.dfos.co'];
-        if(in_array($_SERVER['HTTP_HOST'], $server))
-        {
+        $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+        $phpFpmHosts = ['staging.dfos.co', 'devn.dfos.co', 'qa.dfos.co'];
+        if (in_array($host, $phpFpmHosts, true) || isNesaServer() || isNirankariDfosServer()) {
             return true;
         }
-        //@mitesh@21092026 - Treat web.dfos.co/workspace as php-fpm request
-        if (
-            isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
-            && $_SERVER['HTTP_HOST'] === 'web.dfos.co'
-            && strpos($_SERVER['REQUEST_URI'], 'workspace') !== false
-        ) {
-            return true;
+
+        //@mitesh@21092026 - Treat selected web.dfos.co paths as php-fpm requests
+        return isWebDfosPhpFpmPath($host);
+    }
+}
+
+if (!function_exists('isWebDfosPhpFpmPath')) {
+    function isWebDfosPhpFpmPath($host)
+    {
+        if ($host !== 'web.dfos.co' || !isset($_SERVER['REQUEST_URI'])) {
+            return false;
+        }
+
+        $paths = ['workspace', 'ppap', 'naturepearl'];
+        foreach ($paths as $path) {
+            if (strpos($_SERVER['REQUEST_URI'], $path) !== false) {
+                return true;
+            }
         }
         return false;
     }
@@ -523,86 +641,56 @@ if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and ot
 if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and other page logo URL
     function isWorkspaceUrl($requestFrom = '')
     {
-        $flag = false;
-        if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))
-        {
-            $flag = true;
+        $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+        $uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
+        if (isUnconditionalWorkspaceUrl($host, $uri)) {
+            return true;
         }
-        else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'itc'))
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
+        if ($requestFrom === 'dashboard') {
+            return false;
+        }
+        return isConditionalWorkspaceUrl($host, $uri);
+    }
+}
+
+if (!function_exists('isUnconditionalWorkspaceUrl')) {
+    function isUnconditionalWorkspaceUrl($host, $uri)
+    {
+        if ($host === 'web.dfos.co' && strpos($uri, 'workspace')) {
+            return true;
+        }
+        return $host === 'dfos.heromotocorp.com' && strpos($uri, 'hero_qa');
+    }
+}
+
+if (!function_exists('isConditionalWorkspaceUrl')) {
+    function isConditionalWorkspaceUrl($host, $uri)
+    {
+        if ($host === 'web.dfos.co') {
+            return webDfosUriMatchesWorkspacePath($uri);
+        }
+
+        $hosts = [
+            'cdgn-iot.mindacorp.com',
+            'dfos.heromotocorp.com',
+            'devn.dfos.co',
+            'staging.dfos.co',
+            'qa.dfos.co',
+        ];
+        return in_array($host, $hosts, true) || isNesaServer() || isNirankariDfosServer();
+    }
+}
+
+if (!function_exists('webDfosUriMatchesWorkspacePath')) {
+    function webDfosUriMatchesWorkspacePath($uri)
+    {
+        $paths = ['itc', 'ppap', 'naturepearl', 'sandbox', 'hri'];
+        foreach ($paths as $path) {
+            if (strpos($uri, $path)) {
+                return true;
             }
         }
-        else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'sandbox')) //Added on 30012026
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'hri'))
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'cdgn-iot.mindacorp.com')
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com' && strpos($_SERVER['REQUEST_URI'], 'hero_qa'))
-        {
-            $flag = true;
-        }
-        else if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'devn.dfos.co')
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'staging.dfos.co')
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'qa.dfos.co') #Added on 17022026
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'hulnesa.dfos.co') #Added on 30032026
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        // else //For all other server
-        // {
-        //     if($requestFrom != 'dashboard')
-        //     {
-        //         $flag = true;
-        //     }
-        // }
-        return $flag;
+        return false;
     }
 }
 
