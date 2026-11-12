@@ -958,10 +958,6 @@ $isDataApiEdit = isset($edit_data) && !empty($edit_data);
     //     document.getElementById("code").value = editor.getValue();
     // });
 
-    function dataApiTypeNeedsArgument(requestType) {
-        return requestType === 'POST' || requestType === 'VALIDATION';
-    }
-
     function clearDataApiFieldError($field) {
         var $row = $field.closest('.argument_row');
         if ($row.length) {
@@ -1006,15 +1002,6 @@ $isDataApiEdit = isset($edit_data) && !empty($edit_data);
         if (requestType === 'INSERT' && $.trim($('#table_name').val()) === '') {
             showDataApiFieldError($('#table_name'), 'Please enter Table Name.');
             isValid = false;
-        }
-
-        if (dataApiTypeNeedsArgument(requestType)) {
-            $('.argument_row input[name="argument_key[]"]').each(function() {
-                if ($.trim($(this).val()) === '') {
-                    showDataApiFieldError($(this), 'Please enter a parameter key.');
-                    isValid = false;
-                }
-            });
         }
 
         return isValid;
