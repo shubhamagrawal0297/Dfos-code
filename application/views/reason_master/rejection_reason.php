@@ -17,6 +17,90 @@ $this->load->view("layout/header");
 		right: 0 !important;
 	}
 
+	/* // @shiv-shankar - UI change showing Delete as inactive until a table row is selected */
+	#btnDelete:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+
+	/* // @shiv-shankar - UI change highlighting invalid reason fields with the same red border used on the other forms */
+	#registerForm .form-control.error,
+	#registerForm select.error + .select2-container .select2-selection,
+	#registerForm select.error + div.error + .select2-container .select2-selection,
+	#registerForm select.error + label.error + .select2-container .select2-selection {
+		border-color: #EF4444 !important;
+		box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+	}
+
+	#sample_2 {
+		width: 100% !important;
+		table-layout: fixed;
+	}
+	#sample_2 th:nth-child(1),
+	#sample_2 td:nth-child(1) { width: 18%; }
+	#sample_2 th:nth-child(2),
+	#sample_2 td:nth-child(2) { width: 24%; }
+	#sample_2 th:nth-child(3),
+	#sample_2 td:nth-child(3) { width: 24%; }
+	#sample_2 th:nth-child(4),
+	#sample_2 td:nth-child(4) { width: 28%; }
+	#sample_2 th:nth-child(5),
+	#sample_2 td:nth-child(5) { width: 6%; }
+	#sample_2 td .form-control,
+	#sample_2 .select2-container {
+		width: 100% !important;
+		max-width: 100%;
+		box-sizing: border-box;
+	}
+	#sample_2 .select2-container {
+		display: block;
+	}
+	#sample_2 .select2-container--default .select2-selection--single,
+	#sample_2 .select2-container--default .select2-selection--multiple {
+		position: relative;
+	}
+	#sample_2 .select2-container--default .select2-selection--single .select2-selection__rendered {
+		display: block;
+		width: 100%;
+		box-sizing: border-box;
+		padding-right: 2.2rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	#sample_2 .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+		width: 100%;
+		box-sizing: border-box;
+		padding-right: 2.2rem !important;
+	}
+	#registerForm .table-responsive {
+		overflow-x: hidden;
+	}
+	#sample_2 .select2-container--default .select2-selection--multiple .select2-search--inline,
+	#sample_2 .select2-container--default .select2-selection--multiple .select2-search__field {
+		width: 100% !important;
+		max-width: 100% !important;
+		min-width: 0 !important;
+	}
+	#sample_2 .select2-container--default .select2-selection--multiple .select2-search__field {
+		text-overflow: ellipsis;
+	}
+	#sample_2 .select2-container--default .select2-selection--single .select2-selection__arrow,
+	#sample_2 .select2-container--default .select2-selection--multiple .select2-selection__arrow {
+		position: absolute;
+		top: 50%;
+		right: 8px;
+		left: auto;
+		z-index: 2;
+	}
+	#sample_2 .rejection-select-all {
+		display: block;
+		margin: 8px 0 0;
+	}
+	#sample_2 .rejection-select-all label.m-checkbox {
+		margin-bottom: 0 !important;
+	}
+
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
@@ -76,7 +160,7 @@ $this->load->view("layout/header");
 												<option value="<?= $lrow->location_id; ?>" <?= in_array($lrow->location_id, $updteids) ? 'selected' : ''; ?>><?= $lrow->location_name; ?></option>
 											<?php endforeach ?>
 										</select>
-										<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
+										<div class="m-checkbox-inline rejection-select-all"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All<span></span></label></div>
 									</td>
 									<td id="col-sm" align="center">
 										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" data-rel="checkboxOptionTable"></i> -->
@@ -111,7 +195,7 @@ $this->load->view("layout/header");
 												<option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option>
 											<?php endforeach ?>
 										</select>
-										<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
+										<div class="m-checkbox-inline rejection-select-all"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All<span></span></label></div>
 									</td>
 									<td id="col-sm" align="center">
 										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i> -->
@@ -287,7 +371,7 @@ $this->load->view("layout/header");
 		initComplete: function() {
         //  Append the QR button once the table initializes
 			$("div.dt-buttons").prepend(
-				'<button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;">Delete</button>'
+				'<button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;" disabled>Delete</button>'
 			);
 		},
 	});
@@ -334,11 +418,18 @@ $this->load->view("layout/header");
         "searching": false
     });
 	
+	// @shiv-shankar - UI change enabling Delete only when a rejection reason row is selected
+	function syncReasonDeleteButton() {
+		var hasSelectedRow = $('#sample_1 tbody .rowCheckbox:checked').length > 0;
+		$('#btnDelete').prop('disabled', !hasSelectedRow);
+	}
+
 	$(document).ready(function () {
 		// When checkAll checkbox is clicked
 		$('.checkAll').on('change', function () {
 			// Check or uncheck all checkboxes based on the state of checkAll
 			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+			syncReasonDeleteButton();
 		});
 
 		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
@@ -348,7 +439,9 @@ $this->load->view("layout/header");
 			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
 				$('.checkAll').prop('checked', true);
 			}
+			syncReasonDeleteButton();
 		});
+		syncReasonDeleteButton();
 	});
 
 
@@ -357,7 +450,7 @@ $this->load->view("layout/header");
 		q_countar++;
 
 		var moduleIdd = "module_id_"+q_countar;
-		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Rejection Reason..." required ></td><td><select class="form-control m-input" id="planned_reason_' + q_countar + '" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><label><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All</label></td><td id="col-sm" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Rejection Reason..." required ></td><td><select class="form-control m-input" id="planned_reason_' + q_countar + '" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><div class="m-checkbox-inline rejection-select-all"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All<span></span></label></div></td><td id="col-sm" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 
 
 		$("#sample_2").append(row_html);

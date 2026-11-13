@@ -42,6 +42,11 @@ class SiteController extends CI_Controller {
         $url = $baseUrl;
 
         $id= $this->input->post("site_id"); //update
+        $spaceOnlyMessage = $this->siteNameSpaceOnlyMessage($site_name);
+        if ($spaceOnlyMessage !== '') {
+            $this->session->set_flashdata('error', $spaceOnlyMessage);
+            redirect($url);die();
+        }
         if(!$site_name) {
             redirect($url);die();
         }
@@ -187,6 +192,17 @@ class SiteController extends CI_Controller {
             )
         );
         redirect($url);
+    }
+
+    private function siteNameSpaceOnlyMessage($siteName)
+    {
+        if (!is_string($siteName) || $siteName === '') {
+            return '';
+        }
+        if (trim($siteName) === '') {
+            return 'Site name cannot contain only spaces.';
+        }
+        return '';
     }
 }
 

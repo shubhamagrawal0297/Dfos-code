@@ -86,15 +86,45 @@ class ModuleController extends CI_Controller
 
     public function ModuleDelete($id)
     {
+        //@mitesh@04112026 - Opening /admin/module/delete/{id} must not delete. POST + CSRF only.
+        $this->denyModuleDeleteUnlessPost();
+
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess(array("module_id" => $id, "is_page" => "module"));
 
         if ($id != '') {
+            $existingModule = $this->Sitefunction->fetchData("modules", array("module_id" => $id))[0] ?? "";
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->CommonConnectionModel->updateData("modules", "module_id", $id, $deleteUp);
+            $this->logModuleDeleted($id, $existingModule);
             $this->session->set_flashdata('success', 'Deleted Successfully.');
             redirect($_SERVER['HTTP_REFERER']);
         }
+    }
+
+    private function denyModuleDeleteUnlessPost()
+    {
+        if (strtolower((string) $this->input->method()) === 'post') {
+            return;
+        }
+        show_error('The action you have requested is not allowed.', 403);
+    }
+
+    private function logModuleDeleted($moduleId, $moduleData)
+    {
+        if (!is_object($moduleData)) {
+            return;
+        }
+        $moduleName = isset($moduleData->module_name) ? $moduleData->module_name : '';
+        $logData = array(
+            "action" => "delete",
+            "table_name" => "modules",
+            "table_id" => $moduleId,
+            "log_type" => "module_delete",
+            "additional_data" => "Module deleted - " . $moduleName,
+            "existing_entry" => json_encode($moduleData)
+        );
+        $this->ActivityLogModel->log_activity($logData);
     }
 
     public function ModuleAssignList($company_id)
@@ -2052,7 +2082,8 @@ class ModuleController extends CI_Controller
 
     public function moduleNew_delete()
     {
-        //Validate CSRF token //@mitesh@30102024
+        //@mitesh@04112026 - CSRF is enforced by csrf_protection on this POST. GET must not delete.
+        $this->denyModuleDeleteUnlessPost();
         //validateCsrf("custom_csrf_token_module_list");
         $id = $this->Sitefunction->decrypt($this->input->post('module_id'));
 
@@ -2060,13 +2091,14 @@ class ModuleController extends CI_Controller
         $this->UrlAccessModel->validateModuleAccess(array("module_id" => $id, "is_page" => "module"));
 
         if ($id) {
+            //@maulik@mixpanel-11/11/2024
+            $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $id))[0] ?? "";
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->CommonConnectionModel->updateData("modules", "module_id", $id, $deleteUp);
-            //@maulik@mixpanel-11/11/2024
-            $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $id), "module_name")[0] ?? "";
 
             //@kiran@08072025 - Remove module id from users.user_admin_modules column on module deletion
             $this->db->query("UPDATE users SET user_admin_modules = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', user_admin_modules, ','), ',$id,', ',')) WHERE FIND_IN_SET($id, user_admin_modules) > 0");
+            $this->logModuleDeleted($id, $moduleData);
 
             $this->MixPanelModal->trackActivity(
                 $this->user_id,
@@ -2198,6 +2230,17 @@ class ModuleController extends CI_Controller
         $modules_url_id = $this->input->get("id");
         if ($modules_url_id) {
             $this->Sitefunction->deleteData("modules_url", "modules_url_id", $modules_url_id);
+            #ActivityLog-start @Nilesh@05112026 Settings > Link Dashboard delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "modules_url",
+                "table_id" => $modules_url_id,
+                "log_type" => 'module_url_delete',
+                "additional_data" => "Settings > Link Dashboard & Reports delete, modules_url_id = " . $modules_url_id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             //@maulik@mixpanel-11/11/2024
             $moduleURLData = $this->Sitefunction->fetchData("modules_url", array("modules_url_id" => $modules_url_id), "title")[0] ?? "";
 

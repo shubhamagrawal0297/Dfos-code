@@ -3187,6 +3187,7 @@ $route['api/v3/formviaform/getQrCodeValid'] = 'api/v3/formviaform/FormQrCodeCont
 //end
 
 //for designx-contact-us #vipin27012024
+// Retired: saveContactDetail does not store or send mail.
 $route['api/v3/designx-contact-us'] = 'api/v3/designx-website/ContactControllerApi/saveContactDetail';
 //end
 

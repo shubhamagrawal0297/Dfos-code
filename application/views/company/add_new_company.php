@@ -245,6 +245,34 @@ $this->load->view("layout/header");
         color: #64748B !important;
     }
 
+    /* // @shiv-shankar - UI change keeping the DD-MM-YYYY field clear of the calendar icon and usable on small screens */
+    .datepicker-wrapper .form-control {
+        width: 100% !important;
+        padding-right: 40px !important;
+    }
+
+    .datepicker-dropdown {
+        font-family: 'Outfit', sans-serif !important;
+        z-index: 10050 !important;
+    }
+
+    @media (max-width: 767px) {
+        .datepicker-dropdown {
+            left: 8px !important;
+            right: 8px !important;
+            width: auto !important;
+            max-width: calc(100vw - 16px) !important;
+        }
+        .form-actions-footer {
+            flex-wrap: wrap !important;
+            margin-right: 0 !important;
+        }
+        .form-actions-footer .btn-cancel-custom,
+        .form-actions-footer .btn-submit-custom {
+            width: 100% !important;
+        }
+    }
+
     /* Production Planning Custom Radio Cards */
     .planning-desc-text {
         font-size: 13px !important;
@@ -336,6 +364,7 @@ $this->load->view("layout/header");
         display: flex !important;
         justify-content: flex-end !important;
         gap: 12px !important;
+        margin-right: 35px !important;
         margin-top: 40px !important;
         border-top: 1px solid #F1F5F9 !important;
         padding-top: 25px !important;
@@ -384,7 +413,9 @@ $this->load->view("layout/header");
         font-weight: 400 !important;
     }
 
-    .is-invalid-custom {
+    /* @shiv.shankar - Added custom invalid styling to consistently highlight validation errors across input fields, Select2 dropdowns, and input groups. */
+    .is-invalid-custom, .select2-container--default .select2-selection--single.is-invalid-custom,
+    .input-group-custom.is-invalid-custom {
         border-color: #EF4444 !important;
     }
 
@@ -459,12 +490,14 @@ $this->load->view("layout/header");
     }
 </style>
 
+
+<!-- @shiv.shankar - Added class col-sm-12 for small screens and make sure it is applied to all rows and columns for consistency.-->
 <div class="m-content company-form-container">
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-12 col-sm-12">
             <!-- Tabs Row matching standard digital_twin_header pattern -->
             <div class="row mb-0 bg-white ml-0 mr-0 company-header-container">
-                <div class="col-md-12 btn-twin-header pl-0 pr-0" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+                <div class="col-md-12 col-sm-12 btn-twin-header pl-0 pr-0" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
                     <div style="display: flex; flex-direction: column;">
                         <h1 class="main-page-title" style="margin: 0 0 2px 0 !important; font-size: 20px !important; font-weight: 600 !important;"><?=isset($company_id) ? "Edit Company" : "Add Company";?></h1>
                         <p class="main-page-desc" style="margin: 0 !important; font-size: 13px !important; color: #64748B !important;">Configure enterprise settings and administrative credentials for the organization.</p>
@@ -496,11 +529,11 @@ $this->load->view("layout/header");
                     </div>
                     
                     <div class="row">
-                        <div class="col-md-6 form-group">
+                        <div class="col-md-6 col-sm-12 form-group">
                             <label>Company Name <span class="required-star">*</span></label>
                             <input class="form-control" type="text" placeholder="e.g. Acme Corp" name="company_name" data-current="<?=isset($company_id) && !empty($edit_data) ? htmlspecialchars($edit_data->company_name, ENT_QUOTES) : "";?>" value="<?=isset($company_id) && !empty($edit_data) ? htmlspecialchars($edit_data->company_name, ENT_QUOTES) : "";?>" maxlength="100" required>
                         </div>
-                        <div class="col-md-6 form-group">
+                        <div class="col-md-6 col-sm-12 form-group">
                             <label>Industry <span class="required-star">*</span></label>
                             <select id="industry_id" name="industry_id" class="form-control" required>
                                 <option value=""></option>
@@ -512,7 +545,7 @@ $this->load->view("layout/header");
                                 <?php } ?>
                             </select>
                         </div>
-                        <div class="col-md-12 form-group" style="margin-top: 15px;">
+                        <div class="col-md-12 col-sm-12 form-group" style="margin-top: 15px;">
                             <label>Base URL</label>
                             <div class="input-group-custom">
                                 <div class="input-group-prefix">https://</div>
@@ -528,15 +561,15 @@ $this->load->view("layout/header");
                     </div>
                     
                     <div class="row">
-                        <div class="col-md-6 form-group">
+                        <div class="col-md-6 col-sm-12 form-group">
                             <label>Firstname <span class="required-star">*</span></label>
                             <input class="form-control" type="text" placeholder="John" name="firstname" value="<?=isset($company_id) ? $company_admindata->firstname : "";?>" required>
                         </div>
-                        <div class="col-md-6 form-group">
+                        <div class="col-md-6 col-sm-12 form-group">
                             <label>Lastname <span class="required-star">*</span></label>
                             <input class="form-control" type="text" placeholder="Doe" name="lastname" value="<?=isset($company_id) ? $company_admindata->lastname : "";?>" required>
                         </div>
-                        <div class="col-md-12 form-group" style="margin-top: 15px;">
+                        <div class="col-md-12 col-sm-12 form-group" style="margin-top: 15px;">
                             <label>Email <span class="required-star">*</span></label>
                             <input class="form-control" type="email" placeholder="john.doe@company.com" name="email" data-current="<?=isset($company_id) && !empty($company_admindata) ? htmlspecialchars($company_admindata->email, ENT_QUOTES) : "";?>" value="<?=isset($company_id) && !empty($company_admindata) ? htmlspecialchars($company_admindata->email, ENT_QUOTES) : "";?>" autocomplete="nope" required>
                         </div>
@@ -549,16 +582,36 @@ $this->load->view("layout/header");
                     </div>
                     
                     <div class="row">
-                        <div class="col-md-6 form-group">
+                        <!-- <div class="col-md-6 col-sm-12 form-group">
                             <label>Initial Password<?php if (empty($company_id)): ?> <span class="required-star">*</span><?php endif; ?></label>
                             <input class="form-control" type="password" placeholder="<?= empty($company_id) ? '••••••••' : 'Leave blank to keep current password'; ?>" id="password" name="password" value="" <?= empty($company_id) ? 'required' : ''; ?> autocomplete="new-password">
+                        </div> -->
+                        
+                        <!-- @shiv.shankar - Added custom password input styles and make sure it is applied to all rows and columns for consistency.-->
+                        <div class="col-md-6 col-sm-12 form-group">
+                            <label>Initial Password<?php if (empty($company_id)): ?> <span class="required-star">*</span><?php endif; ?></label>
+                            <div class="password-input-wrapper" style="position: relative; display: flex;">
+                                <input class="form-control" type="password" placeholder="<?= empty($company_id) ? '••••••••' : 'Leave blank to keep current password'; ?>" id="password" name="password" value="" <?= empty($company_id) ? 'required' : ''; ?> autocomplete="new-password" style="padding-right: 70px;">
+                                
+                                <div style="position: absolute; right: 5px; top: 50%; transform: translateY(-50%); display: flex; gap: 2px;">
+                                    <button type="button" class="btn btn-sm toggle-password" style="background: transparent; border: none; padding: 4px; color: #64748B; cursor: pointer;" title="Show/Hide Password">
+                                        <!-- Eye Icon -->
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    </button>
+                                    <button type="button" class="btn btn-sm generate-password" style="background: transparent; border: none; padding: 4px; color: #1E60F2; cursor: pointer;" title="Auto-Generate Password">
+                                        <!-- Wand Icon -->
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"></path><path d="M21 13a9 9 0 1 1-3-7.7L21 8"></path></svg>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-md-6 form-group">
+
+                        <div class="col-md-6 col-sm-12 form-group">
                             <label>Employee-Id Prefix</label>
                             <input class="form-control" type="text" placeholder="e.g. EMP-" name="emp_id_prefix" autocomplete="off" value="<?=isset($company_id) ? $edit_data->emp_id_prefix : "";?>">
                         </div>
                         
-                        <div class="col-md-12">
+                        <div class="col-md-12 col-sm-12">
                             <div class="switch-row" style="display: flex; align-items: center; gap: 10px; margin: 20px 0 !important;">
                                 <span class="m-switch m-switch--outline m-switch--warning">
                                     <label class="mb-0">
@@ -590,7 +643,7 @@ $this->load->view("layout/header");
                     
                     <div class="row">
                         <!-- Logo Upload Box -->
-                        <div class="col-md-6 form-group">
+                        <div class="col-md-6 col-sm-12 form-group">
                             <label>Company Logo</label>
                             <div class="logo-upload-container">
                                 <div class="logo-upload-zone" onclick="document.getElementById('company_logo_input').click();">
@@ -611,7 +664,7 @@ $this->load->view("layout/header");
                         </div>
                         
                         <!-- Theme and Font Colors & Valid Till -->
-                        <div class="col-md-6">
+                        <div class="col-md-6 col-sm-12">
                             <div class="color-pickers-row">
                                 <div class="color-picker-control form-group">
                                     <label>Theme Color</label>
@@ -634,7 +687,8 @@ $this->load->view("layout/header");
                             <div class="form-group" style="margin-top: 15px;">
                                 <label>Valid Till</label>
                                 <div class="datepicker-wrapper">
-                                    <input class="form-control" size="16" type="text" id="datepicker_todate" name="valid_till" value="<?=(!empty($edit_data) && $edit_data->valid_till != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->valid_till)) : '');?>" placeholder="dd-mm-yyyy" readonly style="cursor: pointer; background-color: #FFFFFF !important;">
+                                    <?php // @shiv-shankar - UI change showing Valid Till as DD-MM-YYYY ?>
+                                    <input class="form-control" size="16" type="text" id="datepicker_todate" name="valid_till" value="<?=(!empty($edit_data) && $edit_data->valid_till != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->valid_till)) : '');?>" placeholder="DD-MM-YYYY" readonly style="cursor: pointer; background-color: #FFFFFF !important;">
                                     <svg class="calendar-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                                 </div>
                             </div>
@@ -648,7 +702,7 @@ $this->load->view("layout/header");
                     </div>
                     
                     <div class="row">
-                        <div class="col-md-12">
+                        <div class="col-md-12 col-sm-12">
                             <div class="planning-desc-text">Select the primary metric for production scheduling and capacity calculation.</div>
                             
                             <div class="planning-options-grid">
@@ -704,14 +758,68 @@ $this->load->view("layout/header");
             placeholder: "Select Industry"
         });
 
-        // Initialize Datepicker
+        // @shiv.shankar - Added password auto-generation functionality.-->
+        // Toggle Password Visibility
+        $('.toggle-password').on('click', function() {
+            var pwdInput = $('#password');
+            var icon = $(this).find('svg');
+            
+            if (pwdInput.attr('type') === 'password') {
+                pwdInput.attr('type', 'text');
+                // Eye-off icon
+                icon.html('<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>');
+            } else {
+                pwdInput.attr('type', 'password');
+                // Normal eye icon
+                icon.html('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>');
+            }
+        });
+
+        // Auto-Generate Secure Password
+        $('.generate-password').on('click', function() {
+            var length = 12;
+            var charsetLower = "abcdefghijklmnopqrstuvwxyz";
+            var charsetUpper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            var charsetNum = "0123456789";
+            var charsetSpecial = "~`!@#$%^&*()-_+={}[]|\\;:\"<>,./?";
+            
+            var password = "";
+            
+            // Guarantee at least one of each required character type
+            password += charsetLower.charAt(Math.floor(Math.random() * charsetLower.length));
+            password += charsetUpper.charAt(Math.floor(Math.random() * charsetUpper.length));
+            password += charsetNum.charAt(Math.floor(Math.random() * charsetNum.length));
+            password += charsetSpecial.charAt(Math.floor(Math.random() * charsetSpecial.length));
+            
+            // Fill the rest randomly
+            var allCharset = charsetLower + charsetUpper + charsetNum + charsetSpecial;
+            for (var i = 0; i < length - 4; ++i) {
+                password += allCharset.charAt(Math.floor(Math.random() * allCharset.length));
+            }
+            
+            // Shuffle the final string so pattern isn't predictable
+            password = password.split('').sort(function(){return 0.5-Math.random()}).join('');
+            
+            var pwdInput = $('#password');
+            pwdInput.val(password);
+            
+            // Auto-reveal the generated password so the user can copy it
+            if (pwdInput.attr('type') === 'password') {
+                $('.toggle-password').trigger('click');
+            }
+            
+            // Run validation immediately to turn the field green/valid
+            pwdInput.valid(); 
+        });
+
+        // @shiv-shankar - UI change opening Valid Till in DD-MM-YYYY and keeping the calendar on screen
         $("#datepicker_todate").datepicker({
             format: 'dd-mm-yyyy',
-            dateFormat: 'dd-mm-yy',
             startDate: new Date(),
-            minDate: 0,
             autoclose: true,
-            todayHighlight: true
+            todayHighlight: true,
+            orientation: 'bottom auto',
+            container: 'body'
         });
 
         $('.datepicker-wrapper').on('click', function() {
@@ -808,6 +916,23 @@ $this->load->view("layout/header");
             return isValid;
         }, "This company name is already registered with us.");
 
+        // @shiv.shankar - Added custom validator for strong password policy.
+        // Custom validator for strong password policy
+        $.validator.addMethod("strongPassword", function(value, element) {
+            if (this.optional(element) && value === "") {
+                return true; // Valid if optional and empty (for editing company)
+            }
+            
+            var hasLength = value.length >= 10;
+            var hasUpper  = /[A-Z]/.test(value);
+            var hasLower  = /[a-z]/.test(value);
+            var hasNumber = /[0-9]/.test(value);
+            // Matches the exact special characters requested
+            var hasSpecial= /[~`!@#$%^&*()\-_+={}\[\]|\\;:"<>,.\/?]/.test(value); 
+            
+            return hasLength && hasUpper && hasLower && hasNumber && hasSpecial;
+        }, "Make sure you use at least 10 characters.Your password should have at least one capital letter, one small letter, one special character (~`!@#$%^&*()-_+={}[]|\\;:\"<>,./?), and one numeric.");
+
         // Synchronous duplicate email check
         $.validator.addMethod("checkEmailAlready", function(value, element) {
             var current = ($(element).attr('data-current') || '').trim();
@@ -875,6 +1000,7 @@ $this->load->view("layout/header");
                 },
                 password: {
                     required: <?= empty($company_id) ? 'true' : 'false'; ?>,
+                    strongPassword: true, // @shiv.shankar - used for password input wrapper.
                     minlength: 6
                 }
             },
@@ -896,9 +1022,9 @@ $this->load->view("layout/header");
                     checkEmailAlready: "This email is already registered with us."
                 },
                 password: {
-                    required: "Please enter your password",
-                    minlength: "Password must be at least 6 characters long"
-                }
+                    required: "Please enter strong password",
+                    // minlength: "Password must be at least 6 characters long"
+                } // @shiv.shankar - used for password input wrapper.
             },
             submitHandler: function(form) {
                 if (typeof window.getCsrfHash === 'function') {
@@ -921,6 +1047,8 @@ $this->load->view("layout/header");
                     error.insertAfter(element.closest('.logo-upload-container'));
                 } else if (element.attr("name") == "valid_till") {
                     error.insertAfter(element.closest('.datepicker-wrapper'));
+                } else if (element.attr("name") == "password") {
+                    error.insertAfter(element.closest('.password-input-wrapper')); // @shiv.shankar - used for password input wrapper.
                 } else {
                     error.insertAfter(element);
                 }
@@ -930,6 +1058,8 @@ $this->load->view("layout/header");
                     $(element).next('.select2-container').find('.select2-selection').addClass('is-invalid-custom');
                 } else if ($(element).attr("name") == "company_base_url") {
                     $(element).closest('.input-group-custom').addClass('is-invalid-custom');
+                } else if (element.attr("name") == "password") {
+                    $(element).closest('.password-input-wrapper').addClass('is-invalid-custom'); // @shiv.shankar - used for password input wrapper.
                 } else {
                     $(element).addClass('is-invalid-custom');
                 }
@@ -939,6 +1069,8 @@ $this->load->view("layout/header");
                     $(element).next('.select2-container').find('.select2-selection').removeClass('is-invalid-custom');
                 } else if ($(element).attr("name") == "company_base_url") {
                     $(element).closest('.input-group-custom').removeClass('is-invalid-custom');
+                } else if (element.attr("name") == "password") {
+                    $(element).closest('.password-input-wrapper').removeClass('is-invalid-custom'); // @shiv.shankar - used for password input wrapper.
                 } else {
                     $(element).removeClass('is-invalid-custom');
                 }

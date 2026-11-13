@@ -88,48 +88,84 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
         font-family: 'Outfit', sans-serif !important;
     }
 
-    .upload-image-card .select2-container--default .select2-selection--single {
+    /* @shiv.shankar - Added custom select2 styles and update it for responsive design*/
+    .upload-image-card .select2-container--default .select2-selection--single,
+    .image-table-portlet .select2-container--default .select2-selection--single {
         background-color: #FFFFFF !important;
         border: 1px solid #CBD5E1 !important;
         border-radius: 6px !important;
         height: 42px !important;
-        display: flex !important;
-        align-items: center !important;
-        padding: 0 !important;
-        transition: all 0.2s ease !important;
+        display: block !important; 
+        position: relative !important; 
         box-shadow: none !important;
         font-family: 'Outfit', sans-serif !important;
     }
 
-    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__rendered {
+    /* @shiv.shankar - Added custom select2 styles and update it for responsive design*/
+    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__rendered,
+    .image-table-portlet .select2-container--default .select2-selection--single .select2-selection__rendered {
         line-height: 40px !important;
-        padding-left: 14px !important;
-        padding-right: 30px !important;
+        padding: 0 30px 0 14px !important;
+        margin: 0 !important;
         color: #334155 !important;
         font-size: 14px !important;
-        width: 100% !important;
+        display: block !important;
         text-align: left !important;
+        vertical-align: middle !important;
     }
 
-    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__placeholder {
+    /* @shiv.shankar - Added custom select2 styles and update it for responsive design*/
+    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__placeholder,
+    .image-table-portlet .select2-container--default .select2-selection--single .select2-selection__placeholder {
         color: #94A3B8 !important;
     }
 
-    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 100% !important;
-        right: 12px !important;
+    /* FIX: Force flex centering and remove theme transforms that push the arrow out */
+    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__arrow,
+    .image-table-portlet .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px !important;
+        position: absolute !important;
+        top: 0 !important;
+        right: 0 !important;
+        width: 30px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
+        transform: none !important; 
     }
 
-    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__arrow b {
-        position: static !important;
+    /* FIX: Reset the internal icon/caret */
+    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__arrow b,
+    .image-table-portlet .select2-container--default .select2-selection--single .select2-selection__arrow b,
+    .upload-image-card .select2-container--default .select2-selection--single .select2-selection__arrow i,
+    .image-table-portlet .select2-container--default .select2-selection--single .select2-selection__arrow i {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
         margin: 0 !important;
+        transform: none !important;
     }
 
-    .upload-image-card .select2-container {
+    /* @shiv.shankar - Added custom select2 styles*/
+    .upload-image-card .select2-container,
+    .image-table-portlet .select2-container {
         width: 100% !important;
+        display: block !important;
+    }
+
+    /* @shiv.shankar - Added custom responsive styles for company filter*/
+    .company-filter-responsive {
+        display: inline-block; 
+        width: 100%; 
+        max-width: 300px; 
+        margin-right: 12px; 
+        vertical-align: middle;
+    }
+
+    /* @shiv.shankar - Added custom responsive styles for company filter*/
+    .company-filter-responsive .form-group {
+        width: 100%;
+        margin-bottom: 0 !important;
     }
 
     .upload-image-card .form-control:focus,
@@ -522,14 +558,54 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
         font-weight: 600 !important;
     }
 
+    /* Mobile Responsiveness for DataTable Headers and Buttons */
+    /* @shiv.shankar - Added custom responsive styles for DataTable Headers and Buttons*/
     @media (max-width: 767px) {
+        #sample_1_wrapper .dt-buttons {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            float: none !important;
+            align-items: stretch !important;
+            margin-top: 10px !important;
+            margin-bottom: 0 !important;
+        }
+        
+        .company-filter-responsive {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-right: 0 !important;
+            margin-bottom: 12px !important;
+            display: block !important;
+        }
+        
+        #sample_1_wrapper button.dt-button.buttons-excel {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: 0 !important;
+            margin-bottom: 16px !important;
+            justify-content: center !important;
+            display: flex !important;
+        }
+        
         #sample_1_filter {
             float: none !important;
-            text-align: center !important;
-            margin-bottom: 10px !important;
+            text-align: left !important;
+            margin-bottom: 12px !important;
+            width: 100% !important;
+            display: block !important;
         }
+        
+        #sample_1_filter label {
+            width: 100% !important;
+            display: block !important;
+        }
+        
         #sample_1_filter input {
             width: 100% !important;
+            max-width: 100% !important;
+            display: block !important;
+            box-sizing: border-box !important;
         }
     }
 
@@ -600,21 +676,21 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
                 <!--begin::Form-->
                 <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/module-images/store" method="post" enctype="multipart/form-data" id="ModuleImageForm">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
-                    <div class="m-portlet__body">
-                        <div class="row col-md-12">
+                    <div class="m-portlet__body" style="overflow-x: hidden;">
+                        <div class="row">
                             <?php
                             $companyList = $this->Sitefunction->getTableData("companies");
                             ?>
-                            <div class="col-md-5">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-text-input" class="form-label">
+                            <div class="col-md-6 col-12 mb-4 mb-md-0">
+                                <div class="form-group mb-0">
+                                    <label for="imgInp" class="form-label">
                                         Select Image <span>*</span>
                                     </label>
-                                    <input type="file" name="module_images[]" accept="image/png, image/gif, image/jpeg, image/jpg" multiple class="form-control" id="imgInp" required>
+                                    <input type="file" name="module_images[]" accept="image/png, image/gif, image/jpeg, image/jpg" multiple class="form-control" id="imgInp" required style="padding-top: 6px;">
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
+                            <div class="col-md-6 col-12 mb-4 mb-md-0">
+                                <div class="form-group mb-0">
                                     <label>Select Company <span>*</span></label>
                                     <select id="company_id" name="company_id" class="form-control" required="">
                                         <option value=""></option>
@@ -629,13 +705,13 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="m-portlet__foot pl-0 pr-0 pb-0" style="border-top: 1px solid #E2E8F0 !important; padding: 20px 0 0 0 !important; margin-top: 24px !important; background: transparent !important;">
                         <div class="row">
-                            <div class="col-12 text-right">
-                                <button type="Submit" class="btn btn-success">
-                                    Upload
-                                </button>
+                            <div class="col-12">
+                                <div style="border-top: 1px solid #E2E8F0 !important; padding-top: 24px; margin-top: 24px; text-align: right;">
+                                    <button type="Submit" class="btn btn-success">
+                                        Upload
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -663,7 +739,7 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
 
                 <div class="m-portlet__body">
                     <!-- Hidden container that will be moved into .dt-buttons via jQuery -->
-                    <div id="company_filter_wrapper" style="display: inline-block; width: 300px; margin-right: 12px; vertical-align: middle;">
+                    <div id="company_filter_wrapper" class="company-filter-responsive">
                         <div class="form-group mb-0">
                             <input type="hidden" name="company_id" value="<?= $company_id ?>">
                             <select id="company" name="company" class="form-control" required="" onchange="filterImages()">

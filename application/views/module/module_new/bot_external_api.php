@@ -142,6 +142,12 @@ if (!function_exists('botTypeBadge')) {
         white-space: normal !important;
         vertical-align: top;
     }
+    #sample_1 th.bot-desc-cell,
+    #sample_1 th.bot-created-cell,
+    #sample_1 th.bot-updated-cell {
+        white-space: nowrap !important;
+        word-break: normal;
+    }
     #sample_1 .bot-desc__text {
         margin: 0;
         text-align: justify;
@@ -763,11 +769,11 @@ if (!function_exists('botTypeBadge')) {
                     <tr>
                         <th>Action</th>
                         <th class="bot-name-cell">Name</th>
-                        <th class="bot-desc-cell">Descrption</th>
+                        <th class="bot-desc-cell">Description</th>
                         <th>Type</th>
                         <th>Created By</th>
-                        <th>Created At</th>
-                        <th>Updated At</th>
+                        <th class="bot-created-cell">Created At</th>
+                        <th class="bot-updated-cell">Updated At</th>
                         <th>DAG performance</th>
                         <th>Copy URL</th>
                     </tr>
