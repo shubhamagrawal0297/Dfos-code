@@ -83,6 +83,17 @@ class GlobalTagsController extends CI_Controller {
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
             $this->Sitefunction->updateData("global_tags","global_tag_id",$id,$deleteUp);
+            #ActivityLog-start @Nilesh@05112026 Settings > Resource tag delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "global_tags",
+                "table_id" => $id,
+                "log_type" => 'resource_tag_delete',
+                "additional_data" => "Settings > Resource tag delete, global_tag_id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Site Deleted Successfully.'); 
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -175,6 +186,17 @@ class GlobalTagsController extends CI_Controller {
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
             $this->Sitefunction->updateData("global_tags","global_tag_id",$id,$deleteUp);
+            #ActivityLog-start @Nilesh@05112026 Settings > Question tag delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "global_tags",
+                "table_id" => $id,
+                "log_type" => 'question_tag_delete',
+                "additional_data" => "Settings > Question tag delete, global_tag_id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Tag Deleted Successfully.'); 
             redirect($_SERVER['HTTP_REFERER']);
         }

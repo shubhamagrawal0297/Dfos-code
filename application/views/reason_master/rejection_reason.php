@@ -17,6 +17,21 @@ $this->load->view("layout/header");
 		right: 0 !important;
 	}
 
+	/* // @shiv-shankar - UI change showing Delete as inactive until a table row is selected */
+	#btnDelete:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+
+	/* // @shiv-shankar - UI change highlighting invalid reason fields with the same red border used on the other forms */
+	#registerForm .form-control.error,
+	#registerForm select.error + .select2-container .select2-selection,
+	#registerForm select.error + div.error + .select2-container .select2-selection,
+	#registerForm select.error + label.error + .select2-container .select2-selection {
+		border-color: #EF4444 !important;
+		box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+	}
+
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
@@ -287,7 +302,7 @@ $this->load->view("layout/header");
 		initComplete: function() {
         //  Append the QR button once the table initializes
 			$("div.dt-buttons").prepend(
-				'<button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;">Delete</button>'
+				'<button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;" disabled>Delete</button>'
 			);
 		},
 	});
@@ -334,11 +349,18 @@ $this->load->view("layout/header");
         "searching": false
     });
 	
+	// @shiv-shankar - UI change enabling Delete only when a rejection reason row is selected
+	function syncReasonDeleteButton() {
+		var hasSelectedRow = $('#sample_1 tbody .rowCheckbox:checked').length > 0;
+		$('#btnDelete').prop('disabled', !hasSelectedRow);
+	}
+
 	$(document).ready(function () {
 		// When checkAll checkbox is clicked
 		$('.checkAll').on('change', function () {
 			// Check or uncheck all checkboxes based on the state of checkAll
 			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+			syncReasonDeleteButton();
 		});
 
 		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
@@ -348,7 +370,9 @@ $this->load->view("layout/header");
 			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
 				$('.checkAll').prop('checked', true);
 			}
+			syncReasonDeleteButton();
 		});
+		syncReasonDeleteButton();
 	});
 
 

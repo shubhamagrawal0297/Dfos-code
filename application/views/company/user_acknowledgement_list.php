@@ -169,6 +169,44 @@ $ackToggleText = function ($text) {
         margin-left: 10px !important;
         text-transform: none !important;
     }
+    /* // @shiv-shankar - UI change stacking search and Excel full width like the module images list */
+    @media (max-width: 767px) {
+        #sample_1_wrapper .dt-buttons {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            float: none !important;
+            align-items: stretch !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        #sample_1_wrapper button.dt-button.buttons-excel,
+        #sample_1_wrapper button.dt-button.buttons-pdf {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: 0 !important;
+            margin-bottom: 16px !important;
+            justify-content: center !important;
+            display: flex !important;
+        }
+        #sample_1_wrapper #sample_1_filter {
+            float: none !important;
+            text-align: left !important;
+            margin-bottom: 12px !important;
+            width: 100% !important;
+            display: block !important;
+        }
+        #sample_1_wrapper #sample_1_filter label {
+            width: 100% !important;
+            display: block !important;
+        }
+        #sample_1_wrapper #sample_1_filter input {
+            width: 100% !important;
+            max-width: 100% !important;
+            display: block !important;
+            box-sizing: border-box !important;
+        }
+    }
     .sf-dt-footer {
         display: flex !important;
         align-items: center !important;
@@ -368,6 +406,7 @@ $ackToggleText = function ($text) {
         font-weight: 500;
         color: #94A3B8;
         white-space: nowrap;
+        float: right; /* @shiv-shankar - UI change placing the character count on the right side of the field */
     }
     #sample_1_wrapper .m-switch,
     #sample_1_wrapper .m-switch > label {
@@ -657,12 +696,14 @@ $ackToggleText = function ($text) {
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>Checkbox Title <span class="required-star">*</span></label>
+                                    <span class="ack-char-count" data-ack-counter="acknowlegment_title"><?= strlen($form_checkbox_title); ?> / <?= $ackCheckboxMax; ?></span>
                                     <input class="form-control m-input" type="text" placeholder="Checkbox title" name="acknowlegment_checkbox_title" maxlength="<?= $ackCheckboxMax; ?>" value="<?= htmlspecialchars($form_checkbox_title, ENT_QUOTES, 'UTF-8'); ?>">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>Consent Description <span class="required-star">*</span></label>
+                                    <span class="ack-char-count" data-ack-counter="acknowlegment_title"><?= strlen($form_description); ?> / <?= $ackDescriptionMax; ?></span>
                                     <textarea class="form-control m-input" name="acknowlegment_description" rows="4" maxlength="<?= $ackDescriptionMax; ?>" placeholder="Consent description"><?= htmlspecialchars($form_description, ENT_QUOTES, 'UTF-8'); ?></textarea>
                                 </div>
                             </div>
@@ -679,8 +720,8 @@ $ackToggleText = function ($text) {
                         <div class="m-portlet__foot pl-0 pr-0 pb-0" style="border-top: 1px solid #E2E8F0 !important; padding: 20px 0 0 0 !important; margin-top: 24px !important; background: transparent !important;">
                             <div class="row">
                                 <div class="col-12 text-right">
+                                    <a href="<?= site_url(); ?>admin/user/acknowledgement/list" class="btn btn-secondary" style="margin-right: 10px;">Cancel</a>
                                     <button type="Submit" class="btn btn-success"><?= $is_edit ? 'Update' : 'Submit'; ?></button>
-                                    <a href="<?= site_url(); ?>admin/user/acknowledgement/list" class="btn btn-secondary">Cancel</a>
                                 </div>
                             </div>
                         </div>

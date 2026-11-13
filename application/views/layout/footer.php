@@ -944,3 +944,90 @@ $isDigitalTwinPage = strpos($digitalTwinUri, 'digital-twin') !== false
 <?php endif; ?>
 
 <!-- @Nilesh@13102026## - digital twin page select2 search fix end -->
+<script>
+	// @shiv-shankar - UI change matching the browser tab to the visible page heading
+	(function () {
+		var heading = document.querySelector('h1.main-page-title');
+		var name;
+		if (!heading) {
+			return;
+		}
+		name = heading.textContent.replace(/\s+/g, ' ').trim();
+		if (name === '') {
+			return;
+		}
+		document.title = name + ' | ' + <?= json_encode(APP_TITLE); ?>;
+	})();
+</script>
+<style>
+	/* // @shiv-shankar - UI change keeping list pagination compact and wrapping page buttons inside the footer */
+	.sf-dt-footer {
+		max-width: 100% !important;
+		height: auto !important;
+		min-height: 0 !important;
+		box-sizing: border-box !important;
+		justify-content: flex-start !important;
+		align-content: flex-start !important;
+	}
+	.sf-dt-footer__meta,
+	.sf-dt-footer .dataTables_length,
+	.sf-dt-footer .dataTables_info,
+	.sf-dt-footer .dataTables_paginate {
+		flex: 0 0 auto !important;
+		height: auto !important;
+		min-height: 0 !important;
+	}
+	.sf-dt-footer .dataTables_paginate,
+	.sf-dt-footer .dataTables_paginate > span,
+	.sf-dt-footer .dataTables_paginate ul.pagination {
+		display: flex !important;
+		flex-wrap: wrap !important;
+		align-items: center !important;
+		align-content: flex-start !important;
+		max-width: 100% !important;
+		white-space: normal !important;
+		box-sizing: border-box !important;
+		row-gap: 8px !important;
+		column-gap: 6px !important;
+		float: none !important;
+	}
+	.sf-dt-footer .dataTables_paginate li.paginate_button,
+	.sf-dt-footer .dataTables_paginate .paginate_button,
+	.sf-dt-footer .dataTables_paginate .ellipsis {
+		flex: 0 0 auto !important;
+		float: none !important;
+	}
+	@media (max-width: 991px) {
+		.sf-dt-footer {
+			flex-direction: column !important;
+			align-items: flex-start !important;
+			justify-content: flex-start !important;
+			gap: 12px !important;
+		}
+		.sf-dt-footer__meta {
+			display: flex !important;
+			flex-direction: column !important;
+			align-items: flex-start !important;
+			justify-content: flex-start !important;
+			align-content: flex-start !important;
+			gap: 8px !important;
+			width: 100% !important;
+			height: auto !important;
+		}
+		.sf-dt-footer .dataTables_info {
+			padding-left: 0 !important;
+			margin: 0 !important;
+		}
+		.sf-dt-footer .dataTables_info::before {
+			display: none !important;
+		}
+		.sf-dt-footer .dataTables_paginate {
+			width: 100% !important;
+			margin: 0 !important;
+			justify-content: flex-start !important;
+		}
+		.sf-dt-footer .dataTables_paginate > span {
+			display: contents !important;
+		}
+	}
+</style>

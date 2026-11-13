@@ -27,41 +27,38 @@
                 <?php } ?>
                 <div class="m-portlet__body">
                     <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="example-email-input" class="form-label">
-                                    Tag Name <span class="required-star">*</span>
+                        <!-- Tag Name Field -->
+                        <div class="col-12 col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="global_tag_name" class="form-label">
+                                    Tag Name <span class="required-star text-danger">*</span>
                                 </label>
-                                <input placeholder="Enter Tag Name" class="form-control m-input" type="text" value="<?= isset($global_tag_id) ? $edit_data->global_tag_name : ''; ?>" id="example-email-input" name="global_tag_name" required="">
+                                <input placeholder="Enter Tag Name" class="form-control m-input custom-input-height" type="text" value="<?= isset($global_tag_id) ? $edit_data->global_tag_name : ''; ?>" id="global_tag_name" name="global_tag_name" required="">
                             </div>
                         </div>
 
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="example-email-input" class="form-label">
-                                    Tag Type <span class="required-star">*</span>
+                        <!-- Tag Type Field -->
+                        <div class="col-12 col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="global_tag_type" class="form-label">
+                                    Tag Type <span class="required-star text-danger">*</span>
                                 </label>
-                                <select name="global_tag_type" id="global_tag_type" class="form-control m-select2" required="" style="width:100%;">
-                                    <option></option>
-                                    <option value="question" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'question' ? 'selected' : ''; ?>>
-                                        Question
-                                    </option>
-                                    <option value="checksheet" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'checksheet' ? 'selected' : ''; ?>>
-                                        Checksheet
-                                    </option>
-                                    <option value="section" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'section' ? 'selected' : ''; ?>>
-                                        Section
-                                    </option>
+                                <select name="global_tag_type" id="global_tag_type" class="form-control m-select2 custom-input-height" required="" style="width:100%;">
+                                    <option value="">Select Tag Type</option>
+                                    <option value="question" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'question' ? 'selected' : ''; ?>>Question</option>
+                                    <option value="checksheet" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'checksheet' ? 'selected' : ''; ?>>Checksheet</option>
+                                    <option value="section" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'section' ? 'selected' : ''; ?>>Section</option>
                                 </select>
                             </div>
                         </div>
 
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="example-email-input" class="form-label">
-                                    Tag Module <span class="required-star">*</span>
+                        <!-- Tag Module Field -->
+                        <div class="col-12 col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="module_id" class="form-label">
+                                    Tag Module <span class="required-star text-danger">*</span>
                                 </label>
-                                <select name="module_id[]" id="module_id" class="form-control m-select2" required="" multiple style="width:100%;">
+                                <select name="module_id[]" id="module_id" class="form-control m-select2 custom-input-height" required="" multiple style="width:100%;">
                                     <option value="">Select Tag Module Type</option>
                                     <?php foreach ($module_list as $key => $mvalue) { ?>
                                         <option value="<?= $mvalue->module_id; ?>" <?= isset($global_tag_id) && in_array($mvalue->module_id, explode(',', $edit_data->module_id)) ? "selected" : ""; ?>><?= $mvalue->module_name; ?></option>
@@ -119,10 +116,10 @@
 
                     ?>
                             <tr>
-                                <td><?= $value->global_tag_name; ?></td>
+                                <td><?= !empty($value->global_tag_name) ? $value->global_tag_name : '-'; ?></td>
                                 <td><?= $value->global_tag_type; ?></td>
                                 <td><?= (!empty($module_data) ? $module_data['moduleName'] : ''); ?></td>
-                                <td><?= $value->global_tag_module_type; ?></td>
+                                <td><?= ucwords(str_replace(['_', '-'], ' ', $value->global_tag_module_type)); ?></td>
 
                                 <td class="text-center">
                                     <div class="dropdown">
