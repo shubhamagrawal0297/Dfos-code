@@ -274,9 +274,11 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                         <!-- <li> -->
                                         <select class="form-control m-input" style="width: 250px;margin-top: 10px;" id="selecDropdown" onchange="changeURLSelect(this.value,false,this)">
 
-                                            <?php foreach ($module_data as $tkey => $tvalue) { ?>
-                                                <option value="<?= $tvalue->url; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>">
-                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $tvalue->url; ?>')" target="_blank" class="icon icon-box">
+                                            <?php foreach ($module_data as $tkey => $tvalue) {
+                                                $optionUrl = append_dashboard_auth_token($tvalue->url, $this->Authorization ?? '');
+                                            ?>
+                                                <option value="<?= $optionUrl; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>">
+                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $optionUrl; ?>')" target="_blank" rel="noopener" class="icon icon-box">
                                                         <span><?= $tvalue->title; ?></span>
                                                     </a>
                                                 </option>
@@ -1355,7 +1357,7 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                             <div class="row">
                                                 <div class="col-md-12"><?php echo $section_url = $url[0]->url; ?>
                                                     <div class="m-portlet m-portlet--mobile">
-                                                        <iframe frameborder=0 src="<?= $section_url; ?>" id="myIframe" style="width: 100%;height: <?= $value->height; ?>px;overflow-x: scroll;"></iframe>
+                                                        <iframe frameborder=0 src="<?= append_dashboard_auth_token($section_url, $this->Authorization ?? ''); ?>" id="myIframe" style="width: 100%;height: <?= $value->height; ?>px;overflow-x: scroll;"></iframe>
                                                     </div>
                                                 </div>
                                             </div>

@@ -56,6 +56,75 @@ $this->load->view("layout/header");
 	div.dt-buttons{
 		right: 0 !important;
 	}
+
+	#samplenew_1 {
+		width: 100% !important;
+		table-layout: fixed;
+	}
+	#samplenew_1 th:nth-child(1),
+	#samplenew_1 td:nth-child(1) { width: 18%; }
+	#samplenew_1 th:nth-child(2),
+	#samplenew_1 td:nth-child(2) { width: 24%; }
+	#samplenew_1 th:nth-child(3),
+	#samplenew_1 td:nth-child(3) { width: 24%; }
+	#samplenew_1 th:nth-child(4),
+	#samplenew_1 td:nth-child(4) { width: 28%; }
+	#samplenew_1 th:nth-child(5),
+	#samplenew_1 td:nth-child(5) { width: 6%; }
+	#samplenew_1 td .form-control,
+	#samplenew_1 .select2-container {
+		width: 100% !important;
+		max-width: 100%;
+		box-sizing: border-box;
+	}
+	#samplenew_1 .select2-container {
+		display: block;
+	}
+	#samplenew_1 .select2-container--default .select2-selection--single,
+	#samplenew_1 .select2-container--default .select2-selection--multiple {
+		position: relative;
+	}
+	#samplenew_1 .select2-container--default .select2-selection--single .select2-selection__rendered {
+		display: block;
+		width: 100%;
+		box-sizing: border-box;
+		padding-right: 2.2rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	#samplenew_1 .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+		width: 100%;
+		box-sizing: border-box;
+		padding-right: 2.2rem !important;
+	}
+	#registerForm .table-responsive {
+		overflow-x: hidden;
+	}
+	#samplenew_1 .select2-container--default .select2-selection--multiple .select2-search--inline,
+	#samplenew_1 .select2-container--default .select2-selection--multiple .select2-search__field {
+		width: 100% !important;
+		max-width: 100% !important;
+		min-width: 0 !important;
+	}
+	#samplenew_1 .select2-container--default .select2-selection--multiple .select2-search__field {
+		text-overflow: ellipsis;
+	}
+	#samplenew_1 .select2-container--default .select2-selection--single .select2-selection__arrow,
+	#samplenew_1 .select2-container--default .select2-selection--multiple .select2-selection__arrow {
+		position: absolute;
+		top: 50%;
+		right: 8px;
+		left: auto;
+		z-index: 2;
+	}
+	#samplenew_1 .rejection-select-all {
+		display: block;
+		margin: 8px 0 0;
+	}
+	#samplenew_1 .rejection-select-all label.m-checkbox {
+		margin-bottom: 0 !important;
+	}
 	/* 9228 */
 
 </style>
@@ -110,14 +179,14 @@ $this->load->view("layout/header");
 										</select>
 									</td>
 									<td>
-										<select class="form-control m-input m-select2 resource-id" id="resourced_id_1" name="resource_id[1][]" multiple required style="width: 75% !important;" >
+										<select class="form-control m-input m-select2 resource-id" id="resourced_id_1" name="resource_id[1][]" multiple required>
 											<!-- <option value="">Select Location </option> -->
 											<?php $updteids = !empty($edit_data->resource_ids) ? explode(",", $edit_data->resource_ids) : array(); ?>
 											<?php foreach ($location_list as $key => $lrow) : ?>
 												<option value="<?= $lrow->location_id; ?>" <?= in_array($lrow->location_id, $updteids) ? 'selected' : ''; ?>><?= $lrow->location_name; ?></option>
 											<?php endforeach ?>
 										</select>
-										<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
+										<div class="m-checkbox-inline rejection-select-all"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All<span></span></label></div>
 									</td>
 									<td id="col-sm" align="center">
 										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->id : '');?>">
@@ -144,13 +213,13 @@ $this->load->view("layout/header");
 										</select>
 									</td>
 									<td>
-										<select class="form-control m-input m-select2 resource-id" id="resourced_id_1" name="resource_id[1][]" multiple required style="width: 75% !important;" >
+										<select class="form-control m-input m-select2 resource-id" id="resourced_id_1" name="resource_id[1][]" multiple required>
 											<!-- <option value="">Select Location </option> -->
 											<?php foreach ($location_list as $key => $lrow) : ?>
 												<option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option>
 											<?php endforeach ?>
 										</select>
-										<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
+										<div class="m-checkbox-inline rejection-select-all"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All<span></span></label></div>
 									</td>
 									<td id="col-sm" align="center">
 										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="">
@@ -400,7 +469,7 @@ $this->load->view("layout/header");
 	$(".addNewKpiRow").click(function() {
 		q_countar++;
 		var moduleIdd = "module_id_"+q_countar;
-		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Downtime Reason..." required ></td><td><select class="form-control m-input m-select2" id="planned_reason_' + q_countar + '" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required style="width: 75% !important;" ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><label><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All</label></td><td id="col-sm" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Downtime Reason..." required ></td><td><select class="form-control m-input m-select2" id="planned_reason_' + q_countar + '" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><div class="m-checkbox-inline rejection-select-all"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All<span></span></label></div></td><td id="col-sm" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#samplenew_1").append(row_html);
 		$(".resource-id").select2({placeholder : 'Select Resources'});
 		$("#" + moduleIdd).select2();
