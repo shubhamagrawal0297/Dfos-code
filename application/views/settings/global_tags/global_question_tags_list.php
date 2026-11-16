@@ -131,7 +131,7 @@
                                             <a class="dropdown-item" href="<?= site_url(); ?>admin/global/question/tag/list?global_tag_id=<?= $value->global_tag_id; ?>">
                                                 <img src="<?= site_url(); ?>assets/image_used/edit.svg" alt="Edit"> Edit
                                             </a>
-                                            <a class="dropdown-item" href="<?= site_url(); ?>admin/global/question/tag/list?global_tag_id=<?= $value->global_tag_id; ?>" onclick="return confirm('Are you sure want to delete?')">
+                                            <a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="<?= site_url(); ?>admin/global/question/tag/delete/<?= $value->global_tag_id; ?>">
                                                 <img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete" class="deleteIcon ml-0"> Delete
                                             </a>
 
@@ -254,20 +254,4 @@
         placeholder: "Select Tag Type"
     })
 </script>
-<!-- @Maulik@18062024 - remove data selected for edit after clicking on delete -->
-<script type="text/javascript">
-    function confirmDelete() {
-        if (confirm('Are you sure want to delete?')) {
-            $.ajax({
-                type: 'GET',
-                success: function(data) {
-                    window.location.href = "<?= site_url(); ?>admin/global/question/tag/list";
-                },
-            });
-            return true;
-        } else {
-            // Cancel deletion
-            return false;
-        }
-    }
-</script>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
