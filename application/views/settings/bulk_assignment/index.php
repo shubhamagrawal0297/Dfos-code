@@ -193,6 +193,9 @@ $this->load->view('layout/header');
         border: 1px solid #dbe3ee !important;
         border-radius: 10px !important;
         min-height: 42px !important;
+        max-height: 132px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
         background: #fff;
         padding: 4px 8px;
     }
@@ -244,6 +247,10 @@ $this->load->view('layout/header');
         box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
         overflow: hidden;
         z-index: 20050;
+    }
+    .bulk-full-modal .select2-results__options {
+        max-height: 220px !important;
+        overflow-y: auto !important;
     }
     .bulk-full-modal .select2-results__option {
         padding: 8px 14px;
@@ -1130,6 +1137,9 @@ $this->load->view('layout/header');
             data: { target: 'modules', user_ids: userIds, ids: ids.join(',') }
         }).done(function(response) {
             var ok = !!(response && response.success);
+            if (ok) {
+                finishModuleAssign();
+            }
             notify(ok, response && response.message ? response.message : 'The assignment could not be saved.', ok ? 'Assignment complete' : 'Assignment not saved');
         }).fail(function() {
             notify(false, 'The assignment could not be saved.', 'Assignment not saved');
@@ -1141,6 +1151,16 @@ $this->load->view('layout/header');
     function showLoader(on) {
         $('#bulk_module_loader').toggleClass('is-on', on);
         $('#bulk_module_assign, #bulkModuleModal .close, #bulkModuleModal [data-dismiss="modal"]').prop('disabled', on);
+    }
+
+    function finishModuleAssign() {
+        selected = {};
+        moduleQuery = '';
+        $('#bulk_module_search').val('');
+        $('#bulk_module_status').text('').removeClass('is-ok is-error');
+        $('#bulk_module_users').val(null).trigger('change');
+        $('#bulk_department').val(null).trigger('change');
+        $('#bulkModuleModal').modal('hide');
     }
 
     function notify(ok, message, title) {
@@ -1492,6 +1512,9 @@ $this->load->view('layout/header');
             data: { target: 'forms', user_ids: userIds, ids: ids.join(',') }
         }).done(function(response) {
             var ok = !!(response && response.success);
+            if (ok) {
+                finishMainFormAssign();
+            }
             notifyForm(ok, response && response.message ? response.message : 'The assignment could not be saved.', ok ? 'Assignment complete' : 'Assignment not saved');
         }).fail(function() {
             notifyForm(false, 'The assignment could not be saved.', 'Assignment not saved');
@@ -1503,6 +1526,17 @@ $this->load->view('layout/header');
     function showFormLoader(on) {
         $('#bulk_form_loader').toggleClass('is-on', on);
         $('#bulk_form_assign, #bulkMainFormModal .close, #bulkMainFormModal [data-dismiss="modal"]').prop('disabled', on);
+    }
+
+    function finishMainFormAssign() {
+        selectedForms = {};
+        formQuery = '';
+        $('#bulk_form_search').val('');
+        $('#bulk_form_status').text('').removeClass('is-ok is-error');
+        $('#bulk_form_users').val(null).trigger('change');
+        $('#bulk_form_department').val(null).trigger('change');
+        $('#bulk_form_modules').val(null).trigger('change');
+        $('#bulkMainFormModal').modal('hide');
     }
 
     function notifyForm(ok, message, title) {
@@ -1926,6 +1960,9 @@ $this->load->view('layout/header');
             data: { target: 'forms', user_ids: userIds, ids: ids.join(',') }
         }).done(function(response) {
             var ok = !!(response && response.success);
+            if (ok) {
+                finishSecondaryAssign();
+            }
             notifySecondary(ok, response && response.message ? response.message : 'The assignment could not be saved.', ok ? 'Assignment complete' : 'Assignment not saved');
         }).fail(function() {
             notifySecondary(false, 'The assignment could not be saved.', 'Assignment not saved');
@@ -1937,6 +1974,15 @@ $this->load->view('layout/header');
     function showSecondaryLoader(on) {
         $('#bulk_sec_loader').toggleClass('is-on', on);
         $('#bulk_sec_assign, #bulkSecondaryModal .close, #bulkSecondaryModal [data-dismiss="modal"]').prop('disabled', on);
+    }
+
+    function finishSecondaryAssign() {
+        selectedSecondary = {};
+        $('#bulk_sec_status').text('').removeClass('is-ok is-error');
+        $('#bulk_sec_users').val(null).trigger('change');
+        $('#bulk_sec_department').val(null).trigger('change');
+        $('#bulk_sec_modules').val(null).trigger('change');
+        $('#bulkSecondaryModal').modal('hide');
     }
 
     function notifySecondary(ok, message, title) {
@@ -2476,6 +2522,9 @@ $this->load->view('layout/header');
             data: { target: 'sections', user_ids: userIds, ids: ids.join(',') }
         }).done(function(response) {
             var ok = !!(response && response.success);
+            if (ok) {
+                finishSectionAssign();
+            }
             notifySection(ok, response && response.message ? response.message : 'The assignment could not be saved.', ok ? 'Assignment complete' : 'Assignment not saved');
         }).fail(function() {
             notifySection(false, 'The assignment could not be saved.', 'Assignment not saved');
@@ -2487,6 +2536,15 @@ $this->load->view('layout/header');
     function showSectionLoader(on) {
         $('#bulk_secn_loader').toggleClass('is-on', on);
         $('#bulk_secn_assign, #bulkSectionModal .close, #bulkSectionModal [data-dismiss="modal"]').prop('disabled', on);
+    }
+
+    function finishSectionAssign() {
+        selectedSections = {};
+        $('#bulk_secn_status').text('').removeClass('is-ok is-error');
+        $('#bulk_secn_users').val(null).trigger('change');
+        $('#bulk_secn_department').val(null).trigger('change');
+        $('#bulk_secn_modules').val(null).trigger('change');
+        $('#bulkSectionModal').modal('hide');
     }
 
     function notifySection(ok, message, title) {
