@@ -14,6 +14,7 @@ class PqcsMasterFormModel extends CI_Model {
     const CLONE_REMARK = 'Auto Generated PQCS Form';
     const JOB_TYPE = 'pqcs_generate_master_forms';
     const JOB_CHUNK_SIZE = 500;
+    const GENERATION_LOCK_WAIT_SECONDS = 120;
 
     public function __construct() {
         parent::__construct();
@@ -703,6 +704,29 @@ class PqcsMasterFormModel extends CI_Model {
             return $this->rowFailure($rowId, 'Master file not found for module id = ' . $moduleId);
         }
 
+        //@mitesh@16112026#PqcsGenerationLock - same module from two servers must share one lock
+        if (!$this->acquireGenerationLock($moduleId)) {
+            return $this->rowFailure($rowId, 'Could not lock form generation for module id = ' . $moduleId);
+        }
+
+        try {
+            return $this->generateLockedRow($row, $matchExactName, $moduleData, $masterForm);
+        } finally {
+            $this->releaseGenerationLock($moduleId);
+        }
+    }
+
+    /**
+     * Runs only while this module's generation lock is held.
+     * Skip rules are unchanged: prefix on the normal path, exact name on the Check path.
+     *
+     * @param object $moduleData
+     * @param object $masterForm
+     * @return array{status:string, message:string, module_id?:int, module_name?:string, form_id?:int}
+     */
+    private function generateLockedRow($row, $matchExactName, $moduleData, $masterForm) {
+        $rowId = (int) $row->id;
+        $moduleId = (int) $moduleData->module_id;
         $checkSheetName = $this->buildCheckSheetName($row);
 
         //@mitesh@15102026#PqcsFormPrefixExists - skip when any form matches P_{vendor}_{material}%
@@ -738,6 +762,30 @@ class PqcsMasterFormModel extends CI_Model {
             'module_name' => $moduleData->module_name,
             'form_id' => $newFormId,
             'message' => 'Clone Success for ID = ' . $rowId . ' #Form ID = ' . $newFormId,
+        );
+    }
+
+    /**
+     * Database lock shared by every app server. A second run waits, then repeats the same existence check.
+     */
+    private function generationLockName($moduleId) {
+        return 'pqcs_gen_m' . (int) $moduleId;
+    }
+
+    private function acquireGenerationLock($moduleId) {
+        $query = $this->db->query(
+            'SELECT GET_LOCK(?, ?) AS pqcs_generation_lock',
+            array($this->generationLockName($moduleId), self::GENERATION_LOCK_WAIT_SECONDS)
+        );
+        $row = $query ? $query->row() : null;
+
+        return $row && (int) $row->pqcs_generation_lock === 1;
+    }
+
+    private function releaseGenerationLock($moduleId) {
+        $this->db->query(
+            'SELECT RELEASE_LOCK(?) AS pqcs_generation_lock',
+            array($this->generationLockName($moduleId))
         );
     }
 
