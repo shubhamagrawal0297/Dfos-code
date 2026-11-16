@@ -148,6 +148,95 @@ if (!function_exists('deny_direct_audit_unless_workflow_accepted')) {
     }
 }
 
+if (!function_exists('npd_master_workflow_status')) {
+    //@mitesh@05112026#NpdMasterPqcsLock - workflow_approve_status 9 is NPD Master
+    function npd_master_workflow_status($formId)
+    {
+        $formId = (int) $formId;
+        if ($formId <= 0) {
+            return 0;
+        }
+        $CI = &get_instance();
+        $row = $CI->db->select('workflow_approve_status')
+            ->where('fvf_main_form_id', $formId)
+            ->limit(1)
+            ->get('form_via_form_main_forms')
+            ->row();
+        return $row ? (int) $row->workflow_approve_status : 0;
+    }
+}
+
+if (!function_exists('is_npd_master_page_blocked')) {
+    /**
+     * Excel page: block when this form is NPD Master.
+     * Information page: block only an information form whose own or linked main form is NPD Master.
+     */
+    function is_npd_master_page_blocked($formId, $page)
+    {
+        $formId = (int) $formId;
+        if ($formId <= 0) {
+            return false;
+        }
+        if ($page === 'excel') {
+            return npd_master_workflow_status($formId) === 9;
+        }
+        if ($page !== 'information') {
+            return false;
+        }
+
+        $CI = &get_instance();
+        $form = $CI->db->select('is_informationform, linked_main_form, workflow_approve_status')
+            ->where('fvf_main_form_id', $formId)
+            ->limit(1)
+            ->get('form_via_form_main_forms')
+            ->row();
+        if (!$form || (int) $form->is_informationform !== 1) {
+            return false;
+        }
+        if ((int) $form->workflow_approve_status === 9) {
+            return true;
+        }
+        $parentId = (int) $form->linked_main_form;
+        if ($parentId <= 0) {
+            return false;
+        }
+        return npd_master_workflow_status($parentId) === 9;
+    }
+}
+
+if (!function_exists('deny_npd_master_page')) {
+    function deny_npd_master_page($formId, $page)
+    {
+        if (!is_npd_master_page_blocked($formId, $page)) {
+            return;
+        }
+        $CI = &get_instance();
+        $CI->session->set_flashdata('error', 'Information form and Excel upload are not available for NPD Master.');
+        redirect(site_url('admin/formviaform/gui/flow'));
+        exit;
+    }
+}
+
+if (!function_exists('deny_npd_master_information_audit')) {
+    function deny_npd_master_information_audit($auditId)
+    {
+        $auditId = (int) $auditId;
+        if ($auditId <= 0) {
+            return;
+        }
+        $CI = &get_instance();
+        $audit = $CI->db->select('fvf_main_form_id')
+            ->where('fvf_main_audit_id', $auditId)
+            ->limit(1)
+            ->get('form_via_form_main_audits')
+            ->row();
+        if (!$audit) {
+            return;
+        }
+        deny_npd_master_page((int) $audit->fvf_main_form_id, 'information');
+    }
+}
+
 if (!function_exists('store_audit_back_url')) { //@mitesh@15072026#LongBackUrlManagement
     /**
      * Persist journey-origin back URL in session from encoded or raw URL.
@@ -1035,5 +1124,31 @@ if (!function_exists('redirect_back_formviaform')) {
             return;
         }
         redirect_back('admin/formviaform/gui/flow', $method);
+    }
+}
+
+if (!function_exists('append_dashboard_auth_token')) {
+    function append_dashboard_auth_token($url, $token)
+    {
+        $url = trim((string) $url);
+        $token = trim((string) $token);
+        if ($url === '' || $token === '') {
+            return $url;
+        }
+
+        $fragment = '';
+        $hashPos = strpos($url, '#');
+        if ($hashPos !== false) {
+            $fragment = substr($url, $hashPos);
+            $url = substr($url, 0, $hashPos);
+        }
+
+        $query = parse_url($url, PHP_URL_QUERY);
+        if (is_string($query) && preg_match('/(^|&)token=/', $query) === 1) {
+            return $url . $fragment;
+        }
+
+        $separator = strpos($url, '?') !== false ? '&' : '?';
+        return $url . $separator . 'token=' . urlencode($token) . $fragment;
     }
 }
