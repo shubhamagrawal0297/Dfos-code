@@ -283,6 +283,31 @@ $this->load->view('layout/header');
         border-color: #93c5fd;
         box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
     }
+    .bulk-search-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .bulk-search-line .bulk-form-search {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+    }
+    .bulk-match-mode {
+        flex: 0 0 118px;
+        height: 42px;
+        border: 1px solid #dbe3ee;
+        border-radius: 10px;
+        padding: 0 8px;
+        background: #fff;
+        color: #334155;
+        font-size: 13px;
+    }
+    .bulk-match-mode:focus {
+        border-color: #93c5fd;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
     .bulk-module-cell {
         display: flex;
         align-items: center;
@@ -477,7 +502,14 @@ $this->load->view('layout/header');
                     </div>
                     <div class="form-group">
                         <label for="bulk_module_search">Search modules</label>
-                        <input type="search" class="bulk-form-search" id="bulk_module_search" placeholder="Search by module id or module name" autocomplete="off">
+                        <div class="bulk-search-line">
+                            <input type="search" class="bulk-form-search" id="bulk_module_search" placeholder="Search by module id or module name" autocomplete="off">
+                            <select id="bulk_module_match" class="bulk-match-mode" aria-label="Module search match">
+                                <option value="contains">Contains</option>
+                                <option value="starts">Starts with</option>
+                                <option value="exact">Exact</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
                 <p class="bulk-help" id="bulk_module_count" style="margin-top:0;">Select a department to filter the module list.</p>
@@ -551,7 +583,14 @@ $this->load->view('layout/header');
                     </div>
                     <div class="form-group">
                         <label for="bulk_form_search">Search main forms</label>
-                        <input type="search" class="bulk-form-search" id="bulk_form_search" placeholder="Search by form id, form name, or module name" autocomplete="off">
+                        <div class="bulk-search-line">
+                            <input type="search" class="bulk-form-search" id="bulk_form_search" placeholder="Search by form id, form name, or module name" autocomplete="off">
+                            <select id="bulk_form_match" class="bulk-match-mode" aria-label="Main form search match">
+                                <option value="contains">Contains</option>
+                                <option value="starts">Starts with</option>
+                                <option value="exact">Exact</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
                 <p class="bulk-help" id="bulk_form_count" style="margin-top:0;">Select one or more modules to list their main forms.</p>
@@ -635,11 +674,25 @@ $this->load->view('layout/header');
                 <div class="bulk-filter-split">
                     <div class="form-group">
                         <label for="bulk_sec_main_search">Main form</label>
-                        <input type="search" class="bulk-form-search" id="bulk_sec_main_search" placeholder="Search by form id or name" autocomplete="off">
+                        <div class="bulk-search-line">
+                            <input type="search" class="bulk-form-search" id="bulk_sec_main_search" placeholder="Search by form id or name" autocomplete="off">
+                            <select id="bulk_sec_main_match" class="bulk-match-mode" aria-label="Secondary main form search match">
+                                <option value="contains">Contains</option>
+                                <option value="starts">Starts with</option>
+                                <option value="exact">Exact</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="bulk_sec_search">Secondary form</label>
-                        <input type="search" class="bulk-form-search" id="bulk_sec_search" placeholder="Search by secondary form id or name" autocomplete="off">
+                        <div class="bulk-search-line">
+                            <input type="search" class="bulk-form-search" id="bulk_sec_search" placeholder="Search by secondary form id or name" autocomplete="off">
+                            <select id="bulk_sec_match" class="bulk-match-mode" aria-label="Secondary form search match">
+                                <option value="contains">Contains</option>
+                                <option value="starts">Starts with</option>
+                                <option value="exact">Exact</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
                 <p class="bulk-help" id="bulk_sec_count" style="margin-top:0;">Select one or more modules to list their secondary forms.</p>
@@ -723,15 +776,36 @@ $this->load->view('layout/header');
                 <div class="bulk-filter-split bulk-filter-split--tag">
                     <div class="form-group">
                         <label for="bulk_secn_main_search">Main form</label>
-                        <input type="search" class="bulk-form-search" id="bulk_secn_main_search" placeholder="Search by form id or name" autocomplete="off">
+                        <div class="bulk-search-line">
+                            <input type="search" class="bulk-form-search" id="bulk_secn_main_search" placeholder="Search by form id or name" autocomplete="off">
+                            <select id="bulk_secn_main_match" class="bulk-match-mode" aria-label="Section main form search match">
+                                <option value="contains">Contains</option>
+                                <option value="starts">Starts with</option>
+                                <option value="exact">Exact</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="bulk_secn_search">Section</label>
-                        <input type="search" class="bulk-form-search" id="bulk_secn_search" placeholder="Search by section id or name" autocomplete="off">
+                        <div class="bulk-search-line">
+                            <input type="search" class="bulk-form-search" id="bulk_secn_search" placeholder="Search by section id or name" autocomplete="off">
+                            <select id="bulk_secn_match" class="bulk-match-mode" aria-label="Section search match">
+                                <option value="contains">Contains</option>
+                                <option value="starts">Starts with</option>
+                                <option value="exact">Exact</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="bulk_secn_tag">Universal tag</label>
-                        <input type="search" class="bulk-form-search" id="bulk_secn_tag" placeholder="Enter universal tag" autocomplete="off">
+                        <div class="bulk-search-line">
+                            <input type="search" class="bulk-form-search" id="bulk_secn_tag" placeholder="Enter universal tag" autocomplete="off">
+                            <select id="bulk_secn_tag_match" class="bulk-match-mode" aria-label="Universal tag search match">
+                                <option value="contains">Contains</option>
+                                <option value="starts">Starts with</option>
+                                <option value="exact" selected>Exact</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
                 <p class="bulk-help" id="bulk_secn_count" style="margin-top:0;">Select one or more modules to list their sections.</p>
@@ -843,6 +917,7 @@ $this->load->view('layout/header');
     $('#open_sections').on('click', openSections);
     $('#bulk_department').on('change', renderModules);
     $('#bulk_module_search').on('input', searchModules);
+    $('#bulk_module_match').on('change', searchModules);
     $('#bulk_select_all').on('change', toggleVisible);
     $('#bulk_module_list').on('change', '.bulk-module-check', toggleOne);
     $('#bulk_module_assign').on('click', confirmAssign);
@@ -850,6 +925,7 @@ $this->load->view('layout/header');
     $('#bulk_form_modules').on('change', onFormModulesChange);
     $('#bulk_form_module_all').on('change', toggleAllModules);
     $('#bulk_form_search').on('input', searchMainForms);
+    $('#bulk_form_match').on('change', searchMainForms);
     $('#bulk_form_select_all').on('change', toggleVisibleForms);
     $('#bulk_form_list').on('change', '.bulk-form-check', toggleOneForm);
     $('#bulk_form_assign').on('click', confirmFormAssign);
@@ -857,7 +933,9 @@ $this->load->view('layout/header');
     $('#bulk_sec_modules').on('change', onSecModulesChange);
     $('#bulk_sec_module_all').on('change', toggleAllSecModules);
     $('#bulk_sec_main_search').on('input', searchSecMain);
+    $('#bulk_sec_main_match').on('change', searchSecMain);
     $('#bulk_sec_search').on('input', searchSecForms);
+    $('#bulk_sec_match').on('change', searchSecForms);
     $('#bulk_sec_select_all').on('change', toggleVisibleSecondary);
     $('#bulk_sec_list').on('change', '.bulk-sec-check', toggleOneSecondary);
     $('#bulk_sec_assign').on('click', confirmSecondaryAssign);
@@ -865,8 +943,11 @@ $this->load->view('layout/header');
     $('#bulk_secn_modules').on('change', onSecnModulesChange);
     $('#bulk_secn_module_all').on('change', toggleAllSecnModules);
     $('#bulk_secn_main_search').on('input', searchSecnMain);
+    $('#bulk_secn_main_match').on('change', searchSecnMain);
     $('#bulk_secn_search').on('input', searchSecnSections);
+    $('#bulk_secn_match').on('change', searchSecnSections);
     $('#bulk_secn_tag').on('input', searchSecnTag);
+    $('#bulk_secn_tag_match').on('change', searchSecnTag);
     $('#bulk_secn_select_all').on('change', toggleVisibleSections);
     $('#bulk_secn_list').on('change', '.bulk-secn-check', toggleOneSection);
     $('#bulk_secn_assign').on('click', confirmSectionAssign);
@@ -987,6 +1068,39 @@ $this->load->view('layout/header');
         });
     }
 
+    function searchMatchMode(selectId) {
+        var mode = $('#' + selectId).val();
+        if (mode === 'starts' || mode === 'exact' || mode === 'contains') {
+            return mode;
+        }
+        return 'contains';
+    }
+
+    function textMatchesQuery(parts, query, mode) {
+        var hay = '';
+        var part = '';
+        var i;
+        if (query === '') {
+            return true;
+        }
+        if (mode !== 'starts' && mode !== 'exact') {
+            for (i = 0; i < parts.length; i++) {
+                hay += (i === 0 ? '' : ' ') + parts[i];
+            }
+            return hay.toLowerCase().indexOf(query) !== -1;
+        }
+        for (i = 0; i < parts.length; i++) {
+            part = String(parts[i] == null ? '' : parts[i]).toLowerCase();
+            if (mode === 'exact' && part === query) {
+                return true;
+            }
+            if (mode === 'starts' && query !== '' && part.indexOf(query) === 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     function searchModules() {
         moduleQuery = $.trim($('#bulk_module_search').val()).toLowerCase();
         renderModules();
@@ -1016,8 +1130,7 @@ $this->load->view('layout/header');
     }
 
     function moduleMatchesSearch(mod) {
-        var hay = (String(mod.name) + ' ' + String(mod.id)).toLowerCase();
-        return hay.indexOf(moduleQuery) !== -1;
+        return textMatchesQuery([String(mod.name), String(mod.id)], moduleQuery, searchMatchMode('bulk_module_match'));
     }
 
     function renderModules() {
@@ -1380,8 +1493,7 @@ $this->load->view('layout/header');
             return allForms;
         }
         return allForms.filter(function(form) {
-            var hay = (form.name + ' ' + form.id + ' ' + form.module_name).toLowerCase();
-            return hay.indexOf(formQuery) !== -1;
+            return textMatchesQuery([form.name, form.id, form.module_name], formQuery, searchMatchMode('bulk_form_match'));
         });
     }
 
@@ -1765,16 +1877,11 @@ $this->load->view('layout/header');
         if (secMainQuery === '') {
             return true;
         }
-        var hay = (group.name + ' ' + group.id + ' ' + group.module_name).toLowerCase();
-        return hay.indexOf(secMainQuery) !== -1;
+        return textMatchesQuery([group.name, group.id, group.module_name], secMainQuery, searchMatchMode('bulk_sec_main_match'));
     }
 
     function secondaryFormMatches(form) {
-        if (secFormQuery === '') {
-            return true;
-        }
-        var hay = (form.name + ' ' + form.id).toLowerCase();
-        return hay.indexOf(secFormQuery) !== -1;
+        return textMatchesQuery([form.name, form.id], secFormQuery, searchMatchMode('bulk_sec_match'));
     }
 
     function renderSecondary() {
@@ -2270,23 +2377,15 @@ $this->load->view('layout/header');
         if (secnMainQuery === '') {
             return true;
         }
-        var hay = (group.name + ' ' + group.id + ' ' + group.module_name).toLowerCase();
-        return hay.indexOf(secnMainQuery) !== -1;
+        return textMatchesQuery([group.name, group.id, group.module_name], secnMainQuery, searchMatchMode('bulk_secn_main_match'));
     }
 
     function textMatches(item) {
-        if (secnQuery === '') {
-            return true;
-        }
-        var hay = (item.name + ' ' + item.id).toLowerCase();
-        return hay.indexOf(secnQuery) !== -1;
+        return textMatchesQuery([item.name, item.id], secnQuery, searchMatchMode('bulk_secn_match'));
     }
 
     function tagMatches(item) {
-        if (secnTagQuery === '') {
-            return true;
-        }
-        return String(item.universal_tag || '').toLowerCase() === secnTagQuery;
+        return textMatchesQuery([item.universal_tag || ''], secnTagQuery, searchMatchMode('bulk_secn_tag_match'));
     }
 
     function renderSections() {
