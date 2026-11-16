@@ -633,6 +633,16 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         var isStatusAvailable = `<?= $isStatusAvailable ? true : false; ?>`;
         var isNotificationAvailable = `<?= $isNotificationAvailable ? true : false; ?>`;
 
+        function manCellDisplay(data, type) {
+            if (type !== 'display') {
+                return data;
+            }
+            if (data === null || data === undefined || String(data).trim() === '') {
+                return '-';
+            }
+            return data;
+        }
+
         $('#sample_1').DataTable().destroy();
         var table = $('#sample_1').DataTable({
             order: [],
@@ -779,33 +789,46 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 },
                 //End Action Column
                 {
-                    data: 'name'
+                    data: 'name',
+                    render: manCellDisplay
                 },
                 {
-                    data: 'email'
+                    data: 'email',
+                    render: manCellDisplay
                 },
                 // @maulik@28102024 - ## seemore user module
                 {
                     data: 'user_modules_name',
                     render: function(data, type, row) {
+                        if (type !== 'display') {
+                            return data;
+                        }
+                        if (data === null || data === undefined || String(data).trim() === '') {
+                            return '-';
+                        }
                         return renderContent(data, 'user_modules_name');
                     }
                 },
                 // end
                 {
-                    data: 'user_role_name'
+                    data: 'user_role_name',
+                    render: manCellDisplay
                 },
                 {
-                    data: 'user_type'
+                    data: 'user_type',
+                    render: manCellDisplay
                 },
                 {
-                    data: 'department'
+                    data: 'department',
+                    render: manCellDisplay
                 },
                 {
-                    data: 'user_designation'
+                    data: 'user_designation',
+                    render: manCellDisplay
                 }, // @maulik@13122024 ## add designation field
                 {
-                    data: 'role_type'
+                    data: 'role_type',
+                    render: manCellDisplay
                 }, // @maulik@13122024 ## add role type field
                 { // @maulik@13122024 ## add doj field
                     // data: 'date_of_joining' 
@@ -813,13 +836,16 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                     render: function(data, type, detail, meta) {
                         if (detail.date_of_joining != null) {
                             return moment(detail.date_of_joining).format('DD/MM/YYYY');
-                        } else {
+                        }
+                        if (type !== 'display') {
                             return '';
                         }
+                        return '-';
                     }
                 },
                 {
-                    data: 'employee_id'
+                    data: 'employee_id',
+                    render: manCellDisplay
                 },
                 {
                     data: '',
@@ -1512,12 +1538,23 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
 
 <!-- @maulik@28102024 - ## seemore user module -->
 <script type="text/javascript">
+    function modulePreviewText(text, maxLength) {
+        var slice = text.substr(0, maxLength);
+        var lastComma = slice.lastIndexOf(',');
+        var lastSpace = slice.lastIndexOf(' ');
+        var lastBreak = lastComma > lastSpace ? lastComma : lastSpace;
+        if (lastBreak <= 0) {
+            return slice;
+        }
+        return slice.substr(0, lastBreak).replace(/[,\s]+$/, '');
+    }
+
     function renderContent(data, columnId) {
         var maxLength = 100;
         var content = data;
 
         if (data != null && data.length > maxLength) {
-            content = '<span class="truncated">' + data.substr(0, maxLength) + '</span>' +
+            content = '<span class="truncated">' + modulePreviewText(data, maxLength) + '...</span>' +
                 '<span class="complete" style="display:none;">' + data + '</span>' +
                 '<div style="margin-left:3px;"><a href="#" class="show-more">See More...</a></div>';
         }

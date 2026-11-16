@@ -501,3 +501,96 @@
         padding-right: 12px !important;
     }
 }
+/* @Nilesh@end */
+
+/*
+ * @Nilesh@29102026 - Tablet viewport (resized desktop, not only max-device-width).
+ * Header is z-index 9999 and 60px tall, so a top:0 aside hides Df-OS.
+ * Icon/label flex and the in-flow Need Help card were previously limited to
+ * max-device-width, so they did not apply when a desktop window was resized.
+ */
+@media (max-width: 992px) {
+    #m_aside_left.m-aside-left {
+        top: 60px !important;
+        bottom: 0 !important;
+        height: auto !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box;
+    }
+    #m_aside_left.m-aside-left.m-aside-left--on {
+        left: 0 !important;
+    }
+    .m-aside-left-overlay {
+        background: rgba(0, 0, 0, 0.5) !important;
+    }
+    #m_aside_left:has(.sidebar-support-section) {
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        padding-bottom: 12px !important;
+    }
+    #m_aside_left .sidebar-support-section {
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 8px 12px 12px !important;
+        box-sizing: border-box;
+        z-index: 6;
+        background: #fff;
+    }
+    #m_aside_left .sidebar-support-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box;
+    }
+    #m_aside_left .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link {
+        display: flex !important;
+        align-items: center !important;
+        height: auto !important;
+        min-height: 44px;
+        padding: 8px 10px !important;
+        box-sizing: border-box;
+    }
+    #m_aside_left .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__link-icon,
+    #m_aside_left .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > img.m-menu__link-icon-img {
+        display: block !important;
+        position: static !important;
+        flex: 0 0 30px;
+        width: 30px !important;
+        height: 30px !important;
+        margin: 0 !important;
+    }
+    #m_aside_left .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__link-text {
+        display: block !important;
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto !important;
+        height: auto !important;
+        margin: 0 0 0 12px !important;
+        padding: 0 !important;
+        line-height: 1.3 !important;
+        text-align: left !important;
+        vertical-align: middle !important;
+    }
+    #m_aside_left .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__ver-arrow {
+        display: block !important;
+        flex: 0 0 auto;
+        width: auto !important;
+        height: auto !important;
+        margin-left: 8px !important;
+        line-height: 1 !important;
+    }
+}

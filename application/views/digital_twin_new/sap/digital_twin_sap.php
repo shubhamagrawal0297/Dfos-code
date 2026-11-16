@@ -200,7 +200,7 @@ function ajaxTableLoad(is_filter=null){
     });
 }
 
-$("#btnAddSap").on("click",function(e){
+$(document).on("click", "#btnAddSap", function(e){
     e.preventDefault();
     addEditSap();
 });
