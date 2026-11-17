@@ -244,6 +244,17 @@ class DigitalTwinNewController extends CI_Controller {
         }
         $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
         $this->Sitefunction->updateData("sap","sap_id",$id,$deleteUp);
+        #ActivityLog-start @Nilesh@05112026 Digital Twin API delete
+        $logData = [
+            "action" => "delete",
+            "table_name" => "sap",
+            "table_id" => $id,
+            "log_type" => 'sap_delete',
+            "additional_data" => "Digital Twin API delete, sap_id = " . $id,
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        #ActivityLog-end
         $this->session->set_flashdata('success', 'Deleted Successfully.');
         $_GET['machine'] = 4;
         redirect_back('admin/digital-twin-new/sap');
@@ -338,6 +349,17 @@ class DigitalTwinNewController extends CI_Controller {
         }
         $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
         $this->Sitefunction->updateData("bot","bot_id",$id,$deleteUp);
+        #ActivityLog-start @Nilesh@05112026 Digital Twin bot delete
+        $logData = [
+            "action" => "delete",
+            "table_name" => "bot",
+            "table_id" => $id,
+            "log_type" => 'bot_delete',
+            "additional_data" => "Digital Twin bot delete, bot_id = " . $id,
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        #ActivityLog-end
         $this->session->set_flashdata('success', 'Deleted Successfully.');
         redirect_back('admin/digital-twin-new/bot');
     }

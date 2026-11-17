@@ -126,12 +126,28 @@ $this->load->view('layout/home_nav_loader');
         border-top: none !important;
         border-left: none !important;
         border-right: none !important;
-        padding: 10px 12px !important;
+        /* // @shiv-shankar - UI change setting a consistent 48px header height on the company list table */
+        height: 48px !important;
+        padding: 8px 12px !important;
         vertical-align: middle !important;
+        box-sizing: border-box !important;
+    }
+    /* // @shiv-shankar - UI change hiding the duplicate scroll header so it does not add extra table height */
+    #sample_1_wrapper .dataTables_scrollBody thead th {
+        height: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        border: 0 !important;
+        line-height: 0 !important;
+        font-size: 0 !important;
     }
     #sample_1_wrapper tbody td {
-        padding: 10px 12px !important;
+        /* // @shiv-shankar - UI change setting every company list row to the same 48px height */
+        height: 48px !important;
+        padding: 8px 12px !important;
+        line-height: 20px !important;
         vertical-align: middle !important;
+        box-sizing: border-box !important;
         border-bottom: 1px solid #E1E2E9 !important;
         border-top: none !important;
         border-left: none !important;
@@ -250,9 +266,10 @@ $this->load->view('layout/home_nav_loader');
     }
 
     /* Company Logo Thumbnail Styling */
+    /* // @shiv-shankar - UI change shrinking the company logo so it fits the consistent row height */
     .company-logo-avatar {
-        width: 44px;
-        height: 44px;
+        width: 32px;
+        height: 32px;
         border-radius: 8px;
         border: 1px solid #E2E8F0;
         background-color: #F8FAFC;
@@ -267,8 +284,8 @@ $this->load->view('layout/home_nav_loader');
         object-fit: contain;
     }
     .company-logo-avatar-placeholder {
-        width: 44px;
-        height: 44px;
+        width: 32px;
+        height: 32px;
         border-radius: 8px;
         border: 1px solid #E2E8F0;
         background-color: #F8FAFC;
@@ -626,19 +643,41 @@ $this->load->view('layout/home_nav_loader');
             padding: 0 8px !important;
         }
 
+        /* // @shiv-shankar - UI change stacking search and Excel full width like the module images list */
+        #sample_1_wrapper .dt-buttons {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            float: none !important;
+            align-items: stretch !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        #sample_1_wrapper button.dt-button.buttons-excel,
+        #sample_1_wrapper button.dt-button.buttons-pdf {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: 0 !important;
+            margin-bottom: 16px !important;
+            justify-content: center !important;
+            display: flex !important;
+        }
         #sample_1_filter {
             float: none !important;
-            text-align: center !important;
-            margin-bottom: 10px !important;
+            text-align: left !important;
+            margin-bottom: 12px !important;
+            width: 100% !important;
+            display: block !important;
         }
-        #sample_1_wrapper .dt-buttons {
-            float: none !important;
-            display: flex !important;
-            justify-content: center !important;
-            margin-bottom: 10px !important;
+        #sample_1_filter label {
+            width: 100% !important;
+            display: block !important;
         }
         #sample_1_filter input {
             width: 100% !important;
+            max-width: 100% !important;
+            display: block !important;
+            box-sizing: border-box !important;
         }
     }
     .dataTables_scroll {
@@ -695,6 +734,12 @@ $this->load->view('layout/home_nav_loader');
         top: 0 !important;
         width: 100% !important;
         height: 100% !important;
+    }
+    /* // @shiv-shankar - UI change stopping the status toggle line-height from stretching table rows */
+    #sample_1_wrapper .m-switch input:empty ~ span {
+        line-height: 20px !important;
+        height: 20px !important;
+        margin: 0 !important;
     }
 
 
@@ -827,7 +872,8 @@ $this->load->view('layout/home_nav_loader');
 									<?=$value->company_id;?>
 								</td>  
 								<td>
-									<?=date("d M, Y",strtotime($value->created_at));?>
+									<?php // @shiv-shankar - UI change showing the company creation date as DD-MM-YYYY ?>
+									<?= !empty($value->created_at) ? date('d-m-Y', strtotime($value->created_at)) : ''; ?>
 								</td>
 								<td>
 									<?=$value->company_name;?>
@@ -842,7 +888,8 @@ $this->load->view('layout/home_nav_loader');
 									<?=$company_admindata !='' ? $company_admindata->email : "";?>
 								</td>
 								<td>
-									<?=$value->company_base_url;?>
+                                    <!-- @shiv-shankar - UI change adding https:// to the company base url if it is not present in the url -->
+                                <?= (strpos($value->company_base_url, 'http://') !== 0 && strpos($value->company_base_url, 'https://') !== 0 && !empty($value->company_base_url)) ? 'https://' . $value->company_base_url : $value->company_base_url; ?>
 								</td>
 								<td class="text-center">
 									<div style="display: inline-flex; align-items: center; gap: 8px;">

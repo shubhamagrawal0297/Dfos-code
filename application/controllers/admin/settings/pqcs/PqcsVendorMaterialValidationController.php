@@ -122,6 +122,8 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
                 'created_at' => $this->formatListingDateTime($row['created_at']),
                 'updated_at' => $this->formatListingDateTime($row['updated_at']),
                 'actions' => '<div class="d-flex sf-flow-actions">'
+                    . '<button type="button" class="btn action_btn pqcs-check-workflow-btn" '
+                    . 'data-id="' . (int) $row['id'] . '" title="Check"><i class="flaticon-refresh editIcon"></i></button>'
                     . '<button type="button" class="btn action_btn pqcs-material-edit-btn" '
                     . 'data-id="' . (int) $row['id'] . '" '
                     . 'data-vendor="' . htmlspecialchars($row['scp_vendor'], ENT_QUOTES, 'UTF-8') . '" '
@@ -219,6 +221,83 @@ class PqcsVendorMaterialValidationController extends CI_Controller {
             'success' => true,
             'message' => 'Workflow created successfully. ' . $this->describeCreatedForms($result['created_forms']),
         ));
+    }
+
+    /**
+     * Checks this record's own form. A different part with the same vendor and material does not count.
+     */
+    //@mitesh@06112026#PqcsCheckWorkflow
+    public function checkWorkflow() {
+        $this->validateHeroItAdminAccess();
+        $record = $this->workflowRecordFromPost();
+        if (!$record) {
+            return;
+        }
+
+        $found = $this->PqcsMasterFormModel->findExactWorkflow($record);
+        if (!empty($found['exists'])) {
+            $remark = 'This form is created in module ' . $found['module_name']
+                . ' (module ID ' . (int) $found['module_id'] . '). Form ID #' . (int) $found['form_id'] . '.';
+            $this->PqcsVendorMaterialModel->updateRunLog((int) $record->id, $remark);
+            echo json_encode(array(
+                'success' => true,
+                'exists' => true,
+                'message' => $remark,
+            ));
+            return;
+        }
+
+        echo json_encode(array(
+            'success' => true,
+            'exists' => false,
+            'message' => 'This form does not exist. Do you want to create the workflow for this record?',
+        ));
+    }
+
+    /**
+     * Creates the missing form after the Check action. Uses the same clone and bot call as
+     * createWorkflow, and only skips when this record's own form name already exists.
+     */
+    //@mitesh@06112026#PqcsCheckWorkflow
+    public function createCheckedWorkflow() {
+        $this->validateHeroItAdminAccess();
+        $record = $this->workflowRecordFromPost();
+        if (!$record) {
+            return;
+        }
+
+        $result = $this->PqcsMasterFormModel->generateExactAndNotifyForIds(array((int) $record->id));
+        if (empty($result['created'])) {
+            echo json_encode(array(
+                'success' => false,
+                'message' => $result['messages'][0] ?? 'Unable to create the workflow for this record.',
+            ));
+            return;
+        }
+
+        echo json_encode(array(
+            'success' => true,
+            'message' => 'Workflow created successfully. ' . $this->describeCreatedForms($result['created_forms']),
+        ));
+    }
+
+    /**
+     * @return object|null
+     */
+    private function workflowRecordFromPost() {
+        $id = (int) $this->input->post('id');
+        if (!$id) {
+            echo json_encode(array('success' => false, 'message' => 'Invalid request.'));
+            return null;
+        }
+
+        $existing = $this->PqcsVendorMaterialModel->getById($id);
+        if (!$existing) {
+            echo json_encode(array('success' => false, 'message' => 'Record not found.'));
+            return null;
+        }
+
+        return $existing;
     }
 
     /**

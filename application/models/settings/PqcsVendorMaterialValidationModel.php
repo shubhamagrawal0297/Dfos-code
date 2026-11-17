@@ -68,6 +68,16 @@ class PqcsVendorMaterialValidationModel extends CI_Model {
             ));
     }
 
+    public function updateRunLog($id, $remark) {
+        return $this->db
+            ->where('id', (int) $id)
+            ->where('deleted_at IS NULL', null, false)
+            ->update($this->table, array(
+                'run_log' => (string) $remark,
+                'updated_at' => CURRENT_DATETIME,
+            ));
+    }
+
     private function applyListFilters($search = '') {
         $this->db->from($this->table);
         $this->db->where('deleted_at IS NULL', null, false);

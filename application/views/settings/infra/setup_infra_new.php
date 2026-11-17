@@ -33,6 +33,12 @@ if($user_role == 2){
 
 <?php $this->load->view("layout/header");?>
 <style type="text/css">
+    #site_form .site-name-error {
+        color: #f4516c;
+        font-size: 12px;
+        margin: 6px 0 0;
+        display: none;
+    }
     .comp_txt{
         /*background-color: #6200F3;*/
         /*color: #fff;*/
@@ -138,6 +144,28 @@ if($user_role == 2){
     .add-site-icon:hover{
         cursor: pointer;
     }
+    button.add-site-icon {
+        position: absolute;
+        right: 40px;
+        z-index: 1;
+        height: 38px;
+        padding: 0 16px;
+        width: auto;
+        min-width: 125px;
+        border-radius: 4px;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 400;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    button.add-site-icon img {
+        width: 14px;
+        height: 14px;
+        margin-right: 8px;
+    }
     .m-accordion__item h5 { margin: 10px; }
     .downArrow {display: none;}
     .upArrow {display: inline-block;}
@@ -169,7 +197,7 @@ if($user_role == 2){
                         </div>
                     </div>
                     <?php if($user_role != 5):?>
-                    <button title="Add Site" type="button" class="btn btn-white hidden mt-3 add-site-icon" style="position: absolute; right: 40px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 125px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Site</button>
+                    <button title="Add Site" type="button" class="btn btn-success hidden mt-3 add-site-icon"><img src="<?= site_url(); ?>assets/image_used/plus_white.svg" alt="">Add Site</button>
                     <?php endif;?>
                 </div>
                 <!-- @maulik@26092024 ##Add ids beside name -->
@@ -180,12 +208,13 @@ if($user_role == 2){
                             <div class="m-portlet__body">
                             <?php if ($site_list) : ?>
                                 <?php foreach ($site_list as $key => $row) : ?>
+                                    <?php $siteDisplayName = trim((string) $row->site_name) === '' ? 'Untitled Site' : $row->site_name; ?>
                                     <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5_<?=$row->site_id;?>" role="tablist">
                                         <div class="m-accordion__item">
                                             <div class="m-accordion__item-head collapsed"
                                                 role="tab" id="m_accordion_5_item__s_head_<?=$row->site_id;?>" data-toggle="collapse"
                                                 href="#m_accordion_5_item__s_body_<?=$row->site_id;?>" aria-expanded="false">
-                                                <span class="m-accordion__item-title" onclick="getPlantData(<?=$row->site_id;?>)"><img src="<?= site_url(); ?>assets/image_used/site_infra.svg" />(ID : <?=$row->site_id;?>) &nbsp;<?=$row->site_name;?> <span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" /></span></span>
+                                                <span class="m-accordion__item-title" onclick="getPlantData(<?=$row->site_id;?>)"><img src="<?= site_url(); ?>assets/image_used/site_infra.svg" />(ID : <?=$row->site_id;?>) &nbsp;<?=$siteDisplayName;?> <span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" /></span></span>
                                                 <span class="comp_txt"> 
                                                     <!-- @maulik @30082024 ##userpersona -->
                                                         <!-- <i class="fa fa-plus-circle" aria-hidden="true" data-toggle="modal" data-target=".site_model_<?=$row->site_id;?>"  title="Add Plant"></i> -->
@@ -282,6 +311,7 @@ if($user_role == 2){
                                         Site Name <span class="required-star">*</span>
                                     </label>
                                     <input class="form-control m-input" type="text" value="" id="example-email-input" name="site_name" required="">
+                                    <p id="site_name_error" class="site-name-error">Site name cannot contain only spaces.</p>
                                 </div>
                             </div>
                         </div>
@@ -893,9 +923,34 @@ if($user_role == 2){
 <script type="text/javascript">
 
 // ----------------------------- Site Add/Edit -----------------------------
+    function siteNameIsOnlySpaces(value) {
+        return typeof value === 'string' && value !== '' && value.trim() === '';
+    }
+
+    function showSiteNameSpaceError(show) {
+        $('#site_name_error').toggle(show === true);
+    }
+
+    $('#site_form').on('submit', function(event) {
+        var name = $(this).find('input[name="site_name"]').val();
+        if (!siteNameIsOnlySpaces(name)) {
+            showSiteNameSpaceError(false);
+            return;
+        }
+        event.preventDefault();
+        showSiteNameSpaceError(true);
+    });
+
+    $('#site_form').on('input', 'input[name="site_name"]', function() {
+        if (!siteNameIsOnlySpaces($(this).val())) {
+            showSiteNameSpaceError(false);
+        }
+    });
+
     $('.add-site-icon').click(function(){
         $('input[name="site_name"]').val('');
         $('input[name="site_id"]').val('');
+        showSiteNameSpaceError(false);
         $('.add_site .modal-title').html('Add Site');
         $(".add_site").modal('toggle');
     });
@@ -915,6 +970,7 @@ if($user_role == 2){
                     // Set the site name in the input field
                     $('input[name="site_name"]').val(site.site_name);
                     $('input[name="site_id"]').val(site_id);
+                    showSiteNameSpaceError(siteNameIsOnlySpaces(site.site_name));
                     $('.add_site .modal-title').html('Edit Site');
                     // Show the modal
                     $(".add_site").modal('toggle');

@@ -208,8 +208,48 @@ if($module_id){
         overflow-y: auto;
         display: inline-block;
     }
+    /* System Reports flyout follows its items instead of a fixed empty panel */
+    .system-reports-flyout > .m-menu__subnav {
+        width: max-content !important;
+        max-width: 530px;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: calc(100vh - 140px);
+        display: flex !important;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        box-sizing: border-box;
+    }
+    .system-reports-flyout .fvfreport_subm {
+        width: 250px !important;
+        max-width: 100%;
+        float: none !important;
+        flex: 0 0 250px;
+        box-sizing: border-box;
+    }
+    .system-reports-flyout > .polygonImg {
+        top: 30px;
+        margin-top: 0;
+        transform: translateY(-50%);
+    }
+    @media (min-width: 993px) {
+        .m-aside-menu.m-aside-menu--dropdown .m-menu__nav .m-menu__item:not([data-menu-submenu-mode='accordion']).m-menu__item--hover > .m-menu__submenu.system-reports-flyout,
+        .m-aside-menu.m-aside-menu--dropdown .m-menu__nav .m-menu__item:not([data-menu-submenu-mode='accordion']).m-menu__item--open > .m-menu__submenu.system-reports-flyout {
+            width: auto !important;
+            height: auto !important;
+            top: 0 !important;
+            bottom: auto;
+        }
+    }
     <?php //if ((isset($design_option) && $design_option) || $selected_theme == 2) : ?>
     .polygonImg { position: absolute; margin-top: 20px;}
+    @media (max-width: 992px) {
+        .polygonImg {
+            display: none !important;
+        }
+    }
     .setting-menu .fvfreport_subm {
         border: 1px solid #E2E6EB;
         padding: 10px !important;
@@ -850,9 +890,15 @@ if($module_id){
             <?php endif; ?> -->
 
             <?php if (in_array($user_role, array(1))) : ?>
+                <?php
+                // @shiv-shankar - UI change keeping the Companies sidebar item active on the list, add-company, and resource pages
+                $companyMenuPath = rtrim((string) uri_string(), '/');
+                $isCompanyMenuActive = in_array($companyMenuPath, array('admin/company/list', 'admin/company/add-company'), true)
+                    || strpos($companyMenuPath, 'admin/company/resource/') === 0;
+                ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
-                    <a href="<?= site_url(); ?>admin/company/list" class="m-menu__link ">
-                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_managecomp.svg" alt="Manage Companies" class="m-menu__link-icon m-menu__link-icon-img">
+                    <a href="<?= site_url(); ?>admin/company/list" class="m-menu__link<?= $isCompanyMenuActive ? ' m-menu__item--active' : ''; ?>">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/<?= $isCompanyMenuActive ? 'new_white' : 'new'; ?>/superad_managecomp.svg" alt="Manage Companies" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Companies
                             <!-- Manage Companies -->
@@ -1336,7 +1382,7 @@ if($module_id){
                                     </span>
                                     <i class="m-menu__ver-arrow la la-angle-right"></i>
                                 </a>
-                                <div class="m-menu__submenu m-menu__submenu--up setting-menu">
+                                <div class="m-menu__submenu m-menu__submenu--up setting-menu system-reports-flyout">
                                     <!-- <span class="m-menu__arrow"></span> -->
                                     <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
                                     <ul class="m-menu__subnav" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">

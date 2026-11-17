@@ -3187,6 +3187,7 @@ $route['api/v3/formviaform/getQrCodeValid'] = 'api/v3/formviaform/FormQrCodeCont
 //end
 
 //for designx-contact-us #vipin27012024
+// Retired: saveContactDetail does not store or send mail.
 $route['api/v3/designx-contact-us'] = 'api/v3/designx-website/ContactControllerApi/saveContactDetail';
 //end
 
@@ -4178,6 +4179,8 @@ $route['admin/pqcs/vendor-material/list-filter'] = 'admin/settings/pqcs/PqcsVend
 $route['admin/pqcs/vendor-material/store'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/store';
 $route['admin/pqcs/vendor-material/update-status'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/updateStatus';
 $route['admin/pqcs/vendor-material/create-workflow'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/createWorkflow'; //@mitesh@25082026#PqcsVendorMaterialBot
+$route['admin/pqcs/vendor-material/check-workflow'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/checkWorkflow'; //@mitesh@06112026#PqcsCheckWorkflow
+$route['admin/pqcs/vendor-material/create-checked-workflow'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/createCheckedWorkflow'; //@mitesh@06112026#PqcsCheckWorkflow
 $route['admin/pqcs/vendor-material/create-workflow-all'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/createWorkflowsForActive'; //@mitesh@03112026#PqcsBulkCreateWorkflow
 $route['admin/pqcs/vendor-material/export'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/exportExcel';
 $route['admin/pqcs/vendor-material/import'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/importExcel';

@@ -1103,6 +1103,17 @@ class DigitalTwinNewMachineController extends CI_Controller
         $operator_id = $this->input->get("id");
         if ($operator_id > 0) {
             $this->SitefunctionIot->deleteData("location_user_assign", "operator_id", $operator_id);
+            #ActivityLog-start @Nilesh@05112026 Digital Twin machine role delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "location_user_assign",
+                "table_id" => $operator_id,
+                "log_type" => 'machine_user_role_delete',
+                "additional_data" => "Digital Twin machine user role delete, operator_id = " . $operator_id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
         }
     }
     /*End*/

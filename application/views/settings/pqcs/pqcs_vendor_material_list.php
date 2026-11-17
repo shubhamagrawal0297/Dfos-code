@@ -73,7 +73,27 @@ $this->load->view('layout/header');
         background: #2563eb;
         color: #ffffff;
     }
-    .sf-workflow-create-btn:disabled {
+    .sf-flow-page.pqcs-vendor-material-page .sf-flow-actions .action_btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        margin: 0 6px 0 0;
+        padding: 0;
+        border-radius: 7px;
+        background: rgba(239, 239, 239) !important;
+        color: #000000;
+    }
+    .sf-flow-page.pqcs-vendor-material-page .sf-flow-actions .action_btn:last-child {
+        margin-right: 0;
+    }
+    .sf-flow-page.pqcs-vendor-material-page .sf-flow-actions .action_btn i {
+        font-size: 20px;
+        line-height: 1;
+        color: #000000;
+    }
+    .pqcs-check-workflow-btn:disabled {
         opacity: .6;
         cursor: not-allowed;
     }
@@ -641,6 +661,112 @@ $this->load->view('layout/header');
                     $btn.find('span').text('Create Workflow');
                 }
             });
+        });
+    });
+
+    $(document).on('click', '.pqcs-check-workflow-btn', function() {
+        var $btn = $(this);
+        var recordId = $btn.data('id');
+        if ($btn.prop('disabled')) {
+            return;
+        }
+
+        $btn.prop('disabled', true);
+
+        $.ajax({
+            type: 'POST',
+            url: site_url + 'admin/pqcs/vendor-material/check-workflow',
+            data: {
+                id: recordId,
+                csrf_token: csrf_token
+            },
+            dataType: 'json',
+            success: function(response) {
+                if (!response.success) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Unable to Check',
+                        text: response.message,
+                        customClass: { popup: 'sf-status-swal sf-status-swal-result' }
+                    });
+                    return;
+                }
+
+                if (response.exists) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Form Exists',
+                        text: response.message,
+                        customClass: { popup: 'sf-status-swal sf-status-swal-result' }
+                    }).then(function() {
+                        $('#sample_1').DataTable().ajax.reload(null, false);
+                    });
+                    return;
+                }
+
+                var popupHtml = ''
+                    + '<div class="sf-status-popup">'
+                    + '  <div class="sf-status-popup__icon is-enable">&#43;</div>'
+                    + '  <span class="sf-status-popup__badge is-enable">PQCS Workflow</span>'
+                    + '  <h3 class="sf-status-popup__title">Form does not exist</h3>'
+                    + '  <p class="sf-status-popup__text">This form does not exist. Do you want to create the workflow for this record?</p>'
+                    + '</div>';
+
+                Swal.fire({
+                    html: popupHtml,
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Create Workflow',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#10b981',
+                    cancelButtonColor: '#94a3b8',
+                    allowOutsideClick: false,
+                    focusConfirm: false,
+                    customClass: { popup: 'sf-status-swal sf-status-swal-confirm' }
+                }).then(function(result) {
+                    if (!result.isConfirmed) {
+                        return;
+                    }
+
+                    $.ajax({
+                        type: 'POST',
+                        url: site_url + 'admin/pqcs/vendor-material/create-checked-workflow',
+                        data: {
+                            id: recordId,
+                            csrf_token: csrf_token
+                        },
+                        dataType: 'json',
+                        success: function(createResponse) {
+                            if (createResponse.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Workflow Created',
+                                    text: createResponse.message,
+                                    customClass: { popup: 'sf-status-swal sf-status-swal-result' }
+                                }).then(function() {
+                                    $('#sample_1').DataTable().ajax.reload(null, false);
+                                });
+                                return;
+                            }
+
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Unable to Create',
+                                text: createResponse.message,
+                                customClass: { popup: 'sf-status-swal sf-status-swal-result' }
+                            });
+                        },
+                        error: function() {
+                            Swal.fire({ icon: 'error', title: 'Error', text: 'Unable to create the workflow.' });
+                        }
+                    });
+                });
+            },
+            error: function() {
+                Swal.fire({ icon: 'error', title: 'Error', text: 'Unable to check this form.' });
+            },
+            complete: function() {
+                $btn.prop('disabled', false);
+            }
         });
     });
 

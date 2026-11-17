@@ -2050,6 +2050,17 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
         }
 
+        //@mitesh@12112026#SecondaryFormSequenceRedirect - empty unless this submit finished a Task To Me secondary form
+        $sequenceAuditId = !empty($linked_mainaudit_id) ? $linked_mainaudit_id : (!empty($api_responsedata->linked_mainaudit_id) ? $api_responsedata->linked_mainaudit_id : 0);
+        $secondarySequenceRedirectUrl = $this->pendingSecondarySequenceDetailUrl(
+            $redirect,
+            !empty($api_responsedata->is_final_audited) ? $api_responsedata->is_final_audited : 0,
+            $isDraft,
+            !empty($api_responsedata->isDraftSave) ? $api_responsedata->isDraftSave : 0,
+            $sequenceAuditId,
+            $fvf_main_form_id
+        );
+
         //@mitesh@mixpanel
         if ($api_responsedata->is_final_audited) {
 
@@ -2349,6 +2360,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $previous_url = $ncRedirectionUrl?$ncRedirectionUrl:"admin/web/formviaform/main/auditedform/list/detail/". ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id);
             }
 
+            //@mitesh@12112026#SecondaryFormSequenceRedirect - detail only when another form is pending; otherwise keep the existing URL
+            $previous_url = $this->chooseAuditRedirectUrl($previous_url, $secondarySequenceRedirectUrl);
+
             if ($isAjaxCall) {
                 $ajaxResponse['status'] = true;
                 $ajaxResponse['message'] = $successMessage;
@@ -2389,15 +2403,16 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     redirect($ncRedirectionUrl);
                 }
             } else if (!empty($redirect_url)) {
+                $chosenRedirectUrl = $this->chooseAuditRedirectUrl($redirect_url, $secondarySequenceRedirectUrl);
                 if ($isAjaxCall) {
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $successMessage;
                     $ajaxResponse['redirect_from'] = 19;
-                    $ajaxResponse['redirection_url'] = $redirect_url;
+                    $ajaxResponse['redirection_url'] = $chosenRedirectUrl;
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     $this->session->set_flashdata('success', $successMessage);
-                    redirect($redirect_url);
+                    redirect($chosenRedirectUrl);
                 }
             } else {
                 if ($isDraft) {
@@ -2420,29 +2435,32 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $auditDetails = $this->getReferenceAuditDetails($referenceAnswerId);
 
                         $responseRedirection = 'admin/web/formviaform/main/auditedform/list/detail/' . $auditDetails->fvf_main_audit_id;
+                        $chosenRedirectUrl = $this->chooseAuditRedirectUrl(site_url($responseRedirection), $secondarySequenceRedirectUrl);
                         if ($isAjaxCall) {
                             $ajaxResponse['status'] = true;
                             $ajaxResponse['message'] = $successMessage;
                             $ajaxResponse['redirect_from'] = 21;
-                            $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                            $ajaxResponse['redirection_url'] = $chosenRedirectUrl;
                             $this->sendSaveAuditAjaxResponse($ajaxResponse);
                         } else {
                             $this->session->set_flashdata('success', $successMessage);
-                            redirect($responseRedirection);
+                            redirect($secondarySequenceRedirectUrl !== '' ? $secondarySequenceRedirectUrl : $responseRedirection);
                         }
                     } else {
                         // $responseRedirection = "admin/web/formviaform/main/auditedforms";
                         //@mitesh@10112025#RedirectUserFromWhereItCame-ActivityList-TabularView Or Card View
                         $responseRedirection = $activity_list_url;
+                        $activityRedirectUrl = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
+                        $chosenRedirectUrl = $this->chooseAuditRedirectUrl($activityRedirectUrl, $secondarySequenceRedirectUrl);
                         if ($isAjaxCall) {
                             $ajaxResponse['status'] = true;
                             $ajaxResponse['message'] = $successMessage;
                             $ajaxResponse['redirect_from'] = 22;
-                            $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
+                            $ajaxResponse['redirection_url'] = $chosenRedirectUrl;
                             $this->sendSaveAuditAjaxResponse($ajaxResponse);
                         } else {
                             $this->session->set_flashdata('success', $successMessage);
-                            redirect($responseRedirection);
+                            redirect($secondarySequenceRedirectUrl !== '' ? $secondarySequenceRedirectUrl : $responseRedirection);
                         }
                     }
                 }
@@ -2524,6 +2542,117 @@ class FormViaFormWebAuditNewController extends CI_Controller
         
         echo json_encode($ajaxResponse);
         die;
+    }
+
+    /**
+     * Keep the redirect already chosen for this submit.
+     * Use the sequence URL only when this submit finished a Task To Me secondary form.
+     */
+    private function chooseAuditRedirectUrl($existingUrl, $secondarySequenceRedirectUrl)
+    {
+        if ($secondarySequenceRedirectUrl !== '') {
+            return $secondarySequenceRedirectUrl;
+        }
+        return $existingUrl;
+    }
+
+    /**
+     * After a Task To Me secondary form is fully submitted, return the
+     * secondary-form detail URL when this user still has another pending form.
+     * An empty string leaves the existing redirect, including the secondary-form list.
+     *
+     * @mitesh@12112026#SecondaryFormSequenceRedirect
+     */
+    private function pendingSecondarySequenceDetailUrl($redirect, $isFinalAudited, $isDraft, $isDraftSave, $linkedMainAuditId, $submittedFormId)
+    {
+        if ($redirect !== 'tasktome_secondary' || empty($isFinalAudited) || !empty($isDraft) || !empty($isDraftSave)) {
+            return '';
+        }
+
+        $linkedMainAuditId = (int) $linkedMainAuditId;
+        if ($linkedMainAuditId <= 0) {
+            return '';
+        }
+
+        $mainFormId = $this->secondarySequenceMainFormId($linkedMainAuditId);
+        if ($mainFormId <= 0) {
+            return '';
+        }
+
+        if ($this->otherPendingSecondaryFormState($linkedMainAuditId, $mainFormId, (int) $submittedFormId) !== 'pending') {
+            return '';
+        }
+
+        return site_url(
+            'admin/web/formviaform/tasktome/secondary-form-detail?audit_id='
+            . $linkedMainAuditId
+            . '&form_id='
+            . $mainFormId
+            . '&filter_status=1'
+        );
+    }
+
+    private function secondarySequenceMainFormId($linkedMainAuditId)
+    {
+        $mainAudit = $this->Sitefunction->fetchDataSingleRow(
+            'form_via_form_main_audits',
+            array('fvf_main_audit_id' => (int) $linkedMainAuditId),
+            'fvf_main_form_id'
+        );
+        if (empty($mainAudit) || empty($mainAudit->fvf_main_form_id)) {
+            return 0;
+        }
+        return (int) $mainAudit->fvf_main_form_id;
+    }
+
+    /**
+     * pending: another status-1 form is assigned to this user.
+     * none: the list loaded and nothing else is pending.
+     * unknown: the list could not be read, so the existing redirect stays.
+     */
+    private function otherPendingSecondaryFormState($auditId, $mainFormId, $submittedFormId)
+    {
+        $url = site_url() . 'api/v3/formviaform/task-to-me/secondary-closure-forms/' . (int) $auditId
+            . '?user_id=' . (int) $this->user_id
+            . '&module_id=' . (int) $this->module_id
+            . '&fvf_main_form_id=' . (int) $mainFormId
+            . '&filter_status=1';
+        $data = $this->Sitefunction->callAPI('GET', $url, '', $this->Authorization, true);
+        if (!is_object($data) || empty($data->status)) {
+            return 'unknown';
+        }
+        if ($data->status !== 'success') {
+            $message = isset($data->message) ? strtolower((string) $data->message) : '';
+            if (strpos($message, 'no record') !== false) {
+                return 'none';
+            }
+            return 'unknown';
+        }
+
+        $forms = array();
+        if (isset($data->Root) && is_object($data->Root) && !empty($data->Root->forms) && is_array($data->Root->forms)) {
+            $forms = $data->Root->forms;
+        }
+        foreach ($forms as $form) {
+            if ($this->isOtherPendingSecondaryForm($form, $submittedFormId)) {
+                return 'pending';
+            }
+        }
+        return 'none';
+    }
+
+    private function isOtherPendingSecondaryForm($form, $submittedFormId)
+    {
+        if (!is_object($form) || !isset($form->secondary_audit_status)) {
+            return false;
+        }
+        if ((string) $form->secondary_audit_status !== '1') {
+            return false;
+        }
+        if (!isset($form->fvf_main_form_id)) {
+            return false;
+        }
+        return (int) $form->fvf_main_form_id !== (int) $submittedFormId;
     }
 
     public function getReferenceAuditDetails($referenceAnswerId)

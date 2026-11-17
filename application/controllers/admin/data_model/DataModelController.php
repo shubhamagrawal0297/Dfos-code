@@ -179,6 +179,17 @@ class DataModelController extends CI_Controller
         if ($id != '') {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $id, $deleteUp);
+            #ActivityLog-start @Nilesh@05112026 Digital Twin data model tag delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "data_model_tags",
+                "table_id" => $id,
+                "log_type" => 'data_model_tag_delete',
+                "additional_data" => "Digital Twin Data Model tag delete, data_tag_id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Deleted Successfully.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -306,6 +317,17 @@ class DataModelController extends CI_Controller
         if ($id != '') {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->SitefunctionIot->updateData("data_model", "data_model_id", $id, $deleteUp);
+            #ActivityLog-start @Nilesh@05112026 Digital Twin data model delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "data_model",
+                "table_id" => $id,
+                "log_type" => 'data_model_delete',
+                "additional_data" => "Digital Twin Data Model delete, data_model_id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Deleted Successfully.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -1017,6 +1039,17 @@ class DataModelController extends CI_Controller
         if($id && $data_model_id){
             $tablename = "data_model_".$data_model_id;
             $this->SitefunctionIot->deleteData($tablename,"id",$id);
+            #ActivityLog-start @Nilesh@05112026 Digital Twin data model row delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => $tablename,
+                "table_id" => $id,
+                "log_type" => 'data_model_row_delete',
+                "additional_data" => "Digital Twin Data Model row delete, data_model_id = " . $data_model_id . ", id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             echo json_encode("success");
         }
     }

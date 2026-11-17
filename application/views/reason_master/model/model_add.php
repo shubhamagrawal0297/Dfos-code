@@ -52,11 +52,6 @@ $this->load->view("layout/header");
 		min-width: 145px !important;
 		max-width: 165px !important;
 	}
-	.model-plan-note {
-		margin: 0 0 12px;
-		font-size: 12px;
-		color: #7e8299;
-	}
 	.req-star {
 		color: #f4516c;
 		font-weight: 700;
@@ -116,7 +111,6 @@ $this->load->view("layout/header");
 			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/model_store'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
-				<p class="model-plan-note"><span class="req-star">*</span> Required fields</p>
 				<div class="m-portlet__body table-responsive">
 					<table id="sample_2" class="table table-bordered resourceTbl " style="width: 100%;">
 						<thead>

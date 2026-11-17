@@ -1102,6 +1102,7 @@ class DashboardController extends CI_Controller
             $dashboard_id = ($this->data['module_url'] ? $this->data['module_url'][0]->modules_url_id : 0);
             $this->data['active_url_id'] = $dashboard_id;
             $this->data['active_dashboard'] = $this->SitefunctionIot->get_data_by_id("modules_url", "modules_url_id", $dashboard_id)[0] ?? "";
+            $this->data['encryptedUser'] = $this->Authorization;
             $this->load->view('things_connect/dashboard/new_design/external_dashboard_show', $this->data);
         } // @end@maulik 
         else {
