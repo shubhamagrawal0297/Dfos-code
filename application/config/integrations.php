@@ -13,6 +13,8 @@ $config['hero_sap_api_url'] = env('HERO_SAP_API_URL');
 $config['hero_sap_username'] = env('HERO_SAP_USERNAME');
 $config['hero_sap_password'] = env('HERO_SAP_PASSWORD');
 
+$config['user_create_default_password'] = env('USER_CREATE_DEFAULT_PASSWORD');
+
 $config['airflow_username'] = env('AIRFLOW_USERNAME');
 $config['airflow_password'] = env('AIRFLOW_PASSWORD');
 

@@ -826,9 +826,9 @@ class IOTDataTransferController extends CI_Controller {
             // json convert
             $json_data = json_encode($audit_data);
 
-            // Your credentials
-            $username = "P014810";
-            $password = "madhu@1234";
+            $this->config->load('integrations', true);
+            $username = $this->config->item('hero_sap_username', 'integrations');
+            $password = $this->config->item('hero_sap_password', 'integrations');
            
             // Initialize cURL session
             $ch = curl_init($url);
@@ -840,7 +840,7 @@ class IOTDataTransferController extends CI_Controller {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $json_data);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-                'Authorization: Basic UDAxNDgxMDptYWRodUAxMjM0',
+                'Authorization: Basic ' . base64_encode($username . ':' . $password),
                 'Content-Type: application/json',
             ));
 

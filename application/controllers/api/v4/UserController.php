@@ -285,7 +285,7 @@ class UserController extends REST_Controller
         $device_type = trim($this->input->post('device_type'));
         $device_token = trim($this->input->post('device_token'));
         $this->save_device_token($user->user_id, $device_type, $device_token);
-        // $password = 'Dfos@12345';
+        
         // $password = $this->Sitefunction->encrypt($password);
         // $is_admin = 1;
         // $res = $this->User->login_app($user->email, $password,$is_admin);
