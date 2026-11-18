@@ -13,8 +13,9 @@ class GoogleLoginNewController extends CI_Controller {
         parent::__construct(); 
         require_once APPPATH.'third_party/GoogleLogin/Google_Client.php';
         require_once APPPATH.'third_party/GoogleLogin/contrib/Google_Oauth2Service.php';
-        $this->clientId = '501431700801-gka5u55cfarr389vbi3bcomodqlsb673.apps.googleusercontent.com';
-        $this->clientSecret = 'LTF8AGzaLUjF43N_-B6GMFdU';
+        $this->config->load('integrations', true);
+        $this->clientId = $this->config->item('google_client_id', 'integrations');
+        $this->clientSecret = $this->config->item('google_client_secret', 'integrations');
         $this->callback = base_url()."signin/google";
     }
     
