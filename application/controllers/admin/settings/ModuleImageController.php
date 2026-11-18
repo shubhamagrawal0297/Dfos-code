@@ -143,7 +143,7 @@ class ModuleImageController extends CI_Controller {
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $company_id = isset($_POST['company_id']) ? $_POST['company_id'] : $this->input->get("company_id");
-            $company_id = $this->uploadPathSegment($company_id);
+            $company_id = basename($this->uploadPathSegment($company_id));
             $company_data = $this->Sitefunction->fetchData("companies", array('company_id' => $company_id, 'deleted_at' => '0000-00-00 00:00:00'), "company_id,company_name")[0] ?? '';
             $base_upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $company_id . '/module_logos/';
 

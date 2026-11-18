@@ -375,14 +375,14 @@ if ($infra_data->num_rows > 0) {
                        $question_data = $conn->query($qnewdata);
                     
                       if($value_q['fvf_main_field_type'] == 'Attachment'){
-                        $attach_name = dfos_upload_file_name($value_q['answer']);
+                        $attach_name = basename(dfos_upload_file_name($value_q['answer']));
                         $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answertype_attachment/".$attach_name;
                         $value_q['answer'] = ($attach_name !== '' && file_exists($attach_url)) ?  SITE_URL.$attach_url : "";
                       }
                       if($value_q['fvf_main_field_type'] == 'MultipleImage'){
                         $images = explode(',', $value_q['answer']);
                         foreach ($images as $value_v) {
-                          $image_name = dfos_upload_file_name($value_v);
+                          $image_name = basename(dfos_upload_file_name($value_v));
                           $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/".$image_name;
                           $a_url = ($image_name !== '' && file_exists($attach_url)) ?  SITE_URL.$attach_url : "";
                           if(!empty($a_url)){
@@ -396,7 +396,7 @@ if ($infra_data->num_rows > 0) {
                       if($value_q['answer_image']):
                         $images_ans = explode(',', $value_q['answer_image']);
                         foreach ($images_ans as $valueans_img) {
-                          $image_name = dfos_upload_file_name($valueans_img);
+                          $image_name = basename(dfos_upload_file_name($valueans_img));
                           $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/".$image_name;
                           $a_url = ($image_name !== '' && file_exists($attach_url)) ?  site_url().$attach_url : "";
                           if(!empty($a_url)){
@@ -542,7 +542,7 @@ if ($infra_data->num_rows > 0) {
                       if($value_q['answer_image']):
                         $images_ans = explode(',', $value_q['answer_image']);
                         foreach ($images_ans as $valueans_img) {
-                          $image_name = dfos_upload_file_name($valueans_img);
+                          $image_name = basename(dfos_upload_file_name($valueans_img));
                           $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/".$image_name;
                           $a_url = ($image_name !== '' && file_exists($attach_url)) ?  site_url().$attach_url : "";
                           if(!empty($a_url)){
