@@ -19,7 +19,19 @@ if ($conn->connect_error) {
 <?php define("SITE_URL", site_url()); ?>
 <?php define("ASSET_RESOURCE", base_url()); ?>
 
-<?php define("SITE_URL_NEW", "https://dfos.co/app/"); ?> 
+<?php define("SITE_URL_NEW", "https://dfos.co/app/"); ?>
+<?php
+if (!function_exists('dfos_upload_file_name')) {
+    function dfos_upload_file_name($value)
+    {
+        $name = basename(str_replace('\\', '/', (string) $value));
+        if ($name === '' || $name === '.' || $name === '..') {
+            return '';
+        }
+        return $name;
+    }
+}
+?> 
 
 <?php 
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE']; ?>
@@ -367,14 +379,16 @@ if ($infra_data->num_rows > 0) {
                        $question_data = $conn->query($qnewdata);
                     
                       if($value_q['fvf_main_field_type'] == 'Attachment'){
-                        $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answertype_attachment/".$value_q['answer'];
-                        $value_q['answer'] = file_exists($attach_url) ?  SITE_URL.$attach_url : "";
+                        $attach_name = dfos_upload_file_name($value_q['answer']);
+                        $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answertype_attachment/".$attach_name;
+                        $value_q['answer'] = ($attach_name !== '' && file_exists($attach_url)) ?  SITE_URL.$attach_url : "";
                       }
                       if($value_q['fvf_main_field_type'] == 'MultipleImage'){
                         $images = explode(',', $value_q['answer']);
                         foreach ($images as $value_v) {
-                          $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/".$value_v;
-                          $a_url = file_exists($attach_url) ?  SITE_URL.$attach_url : "";
+                          $image_name = dfos_upload_file_name($value_v);
+                          $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/".$image_name;
+                          $a_url = ($image_name !== '' && file_exists($attach_url)) ?  SITE_URL.$attach_url : "";
                           if(!empty($a_url)){
                             $attach_urls[] = $a_url;
                           }
@@ -386,8 +400,9 @@ if ($infra_data->num_rows > 0) {
                       if($value_q['answer_image']):
                         $images_ans = explode(',', $value_q['answer_image']);
                         foreach ($images_ans as $valueans_img) {
-                          $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/".$valueans_img;
-                          $a_url = file_exists($attach_url) ?  site_url().$attach_url : "";
+                          $image_name = dfos_upload_file_name($valueans_img);
+                          $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/".$image_name;
+                          $a_url = ($image_name !== '' && file_exists($attach_url)) ?  site_url().$attach_url : "";
                           if(!empty($a_url)){
                             $answer_imgar[] = $a_url;
                           }
@@ -534,8 +549,9 @@ if ($infra_data->num_rows > 0) {
                       if($value_q['answer_image']):
                         $images_ans = explode(',', $value_q['answer_image']);
                         foreach ($images_ans as $valueans_img) {
-                          $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/".$valueans_img;
-                          $a_url = file_exists($attach_url) ?  site_url().$attach_url : "";
+                          $image_name = dfos_upload_file_name($valueans_img);
+                          $attach_url = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/".$image_name;
+                          $a_url = ($image_name !== '' && file_exists($attach_url)) ?  site_url().$attach_url : "";
                           if(!empty($a_url)){
                             $answer_imgar[] = $a_url;
                           }

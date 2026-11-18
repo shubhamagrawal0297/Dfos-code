@@ -114,14 +114,19 @@ class ModuleImageController extends CI_Controller {
 
     public function deleteModuleLogo()
     {
-        $filename = $this->input->post('filename');
-        $company_id = $this->input->post('company_id');
+        $filename = $this->uploadPathSegment($this->input->post('filename'));
+        $company_id = $this->uploadPathSegment($this->input->post('company_id'));
 
         $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $company_id . "/module_logos/";
         $file_path = $upload_path . $filename;
         // echo '<pre>';print_r($file_path);exit;
         // Set JSON header
         header('Content-Type: application/json');
+
+        if ($filename === '' || $company_id === '') {
+            echo json_encode(['success' => false, 'message' => 'File does not exist.']);
+            return;
+        }
 
         if (file_exists($file_path)) {
             if (unlink($file_path)) {
@@ -138,10 +143,11 @@ class ModuleImageController extends CI_Controller {
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $company_id = isset($_POST['company_id']) ? $_POST['company_id'] : $this->input->get("company_id");
+            $company_id = $this->uploadPathSegment($company_id);
             $company_data = $this->Sitefunction->fetchData("companies", array('company_id' => $company_id, 'deleted_at' => '0000-00-00 00:00:00'), "company_id,company_name")[0] ?? '';
             $base_upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $company_id . '/module_logos/';
 
-            if (is_dir($base_upload_path)) {
+            if ($company_id !== '' && is_dir($base_upload_path)) {
                 $image_files = glob($base_upload_path . "*.{jpg,jpeg,png,gif}", GLOB_BRACE);
 
                 if (!empty($image_files)) {
@@ -184,5 +190,14 @@ class ModuleImageController extends CI_Controller {
         } else {
             echo "<tr><td colspan='5' style='text-align:center'>Invalid request method.</td></tr>";
         }
+    }
+
+    private function uploadPathSegment($value)
+    {
+        $name = basename(str_replace('\\', '/', (string) $value));
+        if ($name === '' || $name === '.' || $name === '..') {
+            return '';
+        }
+        return $name;
     }
 }

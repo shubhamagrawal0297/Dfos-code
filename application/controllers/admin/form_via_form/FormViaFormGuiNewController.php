@@ -246,8 +246,9 @@ class FormViaFormGuiNewController extends CI_Controller
             $isScheduleNodeConnected = $this->Sitefunction->fetchData("form_via_form_node_connector", array("left_node_id" => $value->fvf_main_form_id, "nodeName" => 'schedule'));
 
             // @Nilesh@27102025#qr-code add to show in workflow list 
-            if ($value->fvf_main_qrcode != "") {
-                $qrImage = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/qrcodes/" . $value->fvf_main_qrcode;
+            $qrName = basename(str_replace('\\', '/', (string) $value->fvf_main_qrcode));
+            if ($qrName !== '' && $qrName !== '.' && $qrName !== '..') {
+                $qrImage = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/qrcodes/" . $qrName;
                 $value->fvf_main_qrcode = file_exists($qrImage) ? site_url() . $qrImage : '';
             } else {
                 $value->fvf_main_qrcode = "";
