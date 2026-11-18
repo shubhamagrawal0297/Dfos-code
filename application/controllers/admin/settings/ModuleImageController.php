@@ -175,14 +175,14 @@ class ModuleImageController extends CI_Controller {
                     }
                 } else {
                     // Return a valid empty row with a message
-                    echo `<tr><td colspan='5' style='text-align:center'>No images found for the selected company.</td></tr>`;
+                    echo "<tr><td colspan='5' style='text-align:center'>No images found for the selected company.</td></tr>";
                 }
             } else {
                 // Return a valid empty row with a message
-                echo `<tr><td colspan='5' style='text-align:center'>No images available.</td></tr>`;
+                echo "<tr><td colspan='5' style='text-align:center'>No images available.</td></tr>";
             }
         } else {
-            echo `<tr><td colspan='5' style='text-align:center'>Invalid request method.</td></tr>`;
+            echo "<tr><td colspan='5' style='text-align:center'>Invalid request method.</td></tr>";
         }
     }
 }
