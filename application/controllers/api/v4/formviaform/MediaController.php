@@ -1,9 +1,10 @@
 <?php
 
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require APPPATH . '/libraries/REST_Controller.php';
-//error_reporting(E_ALL);
-//ini_set('display_errors',1);
 
 class MediaController extends REST_Controller
 {
@@ -18,7 +19,7 @@ class MediaController extends REST_Controller
     {
         // Set response headers
         header('Content-Type: application/json');
-        header("Access-Control-Allow-Origin: *");
+        dfos_send_cors_origin_header();
 
         // Get the image name from POST request
         $image_name = $this->input->post('image_path');

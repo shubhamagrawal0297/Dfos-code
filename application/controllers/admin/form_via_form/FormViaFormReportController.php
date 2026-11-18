@@ -1,14 +1,11 @@
 <?php if (!defined('BASEPATH'))
     exit('No direct script access allowed');
-//ini_set("display_errors", 1);
 class FormViaFormReportController extends CI_Controller
 {
 
     public function __construct()
     {
 
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('FormViaFormReportModel');
         $this->load->model("FormViaFormMainModel");
@@ -321,7 +318,7 @@ class FormViaFormReportController extends CI_Controller
             $excel_row++;
         }
         //download code
-        $name = "Consolidated_Report_" . substr(md5(uniqid(rand(1, 6))), 0, 10);
+        $name = "Consolidated_Report_" . substr(bin2hex(random_bytes(5)), 0, 10);
         $object_writer = PHPExcel_IOFactory::createWriter($object, 'Excel5');
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="' . $name . '.xls"');
@@ -663,7 +660,7 @@ class FormViaFormReportController extends CI_Controller
                         if ($hideq_imgurl && ($answer_data->fvf_main_field_type == "MultipleImage" && $answer_data->answer || $answer_data->answer_image)) {
                             $answer_html .= '<img src="' . $hideq_imgurl . '" width="100" class="mb-3" alt="' . $answer_data->answer . '" >
                                 <strong style="word-break: break-word;">
-                                    <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                    <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                 </strong>';
                         }
                     } else {
@@ -703,7 +700,7 @@ class FormViaFormReportController extends CI_Controller
                                 if ($hideq_imgurl) {
                                     $answer_html .= '<img src="' . $hideq_imgurl . '" width="50">
                                     <strong style="word-break: break-word;">
-                                        <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                        <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                     </strong>';
                                 }
                             } else {
@@ -782,7 +779,7 @@ class FormViaFormReportController extends CI_Controller
                         $hideq_imgurl = $this->ImageUpload->getAnswerImageUrl($answer_data->answer_image, $value->created_at);
                         if ($hideq_imgurl) {
                             $subform_answer .= '<img src="' . $hideq_imgurl . '" width="100" class="mb-3">
-                            <strong style="word-break: break-word;"><a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a></strong>';
+                            <strong style="word-break: break-word;"><a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a></strong>';
                         }
                     } else {
                         if (in_array($answer_data->fvf_sub_field_type, ['Textbox', 'DateTime'])) {
@@ -871,7 +868,7 @@ class FormViaFormReportController extends CI_Controller
                 $qrpath = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/audit_qrcodes/qrcodeaudit_" . $value->fvf_main_audit_id . ".png";
                 $is_qrcode = file_exists($qrpath) ? "yes" : NULL;
                 if ($is_qrcode) {
-                    $qrcode_clm_html .= '<a href="' . site_url() . $qrpath . '" target="_blank"><img src="' . site_url() . $qrpath . '" width="50"></a>';
+                    $qrcode_clm_html .= '<a href="' . site_url() . $qrpath . '" target="_blank" rel="noopener noreferrer"><img src="' . site_url() . $qrpath . '" width="50"></a>';
                 }
                 $temp_row_data[] = $qrcode_clm_html;
             }
@@ -912,7 +909,7 @@ class FormViaFormReportController extends CI_Controller
                             if ($hideq_imgurl) {
                                 $secondary_answer_html .= '<img src="' . $hideq_imgurl . '" width="100" class="mb-3">
                                 <strong style="word-break: break-word;">
-                                    <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                    <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                 </strong>';
                             }
                         } else {
@@ -945,7 +942,7 @@ class FormViaFormReportController extends CI_Controller
                                     if ($hideq_imgurl) {
                                         $secondary_answer_html .= '<img src="' . $hideq_imgurl . '" width="50">
                                             <strong style="word-break: break-word;">
-                                            <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                            <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                             </strong>';
                                     }
                                 } else {
@@ -1004,7 +1001,7 @@ class FormViaFormReportController extends CI_Controller
                             if ($hideq_imgurl) {
                                 $secondary_answer_html .= '<img src="' . $hideq_imgurl . '" width="100" class="mb-3">
                                 <strong style="word-break: break-word;">
-                                    <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                    <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                 </strong>';
                             }
                         } else {
@@ -1037,7 +1034,7 @@ class FormViaFormReportController extends CI_Controller
                                     if ($hideq_imgurl) {
                                         $secondary_answer_html .= '<img src="' . $hideq_imgurl . '" width="50">
                                             <strong style="word-break: break-word;">
-                                            <a href="' . $hideq_imgurl . '" target="_blank">' . $hideq_imgurl . '</a>
+                                            <a href="' . $hideq_imgurl . '" target="_blank" rel="noopener noreferrer">' . $hideq_imgurl . '</a>
                                             </strong>';
                                     }
                                 } else {
@@ -4031,7 +4028,7 @@ class FormViaFormReportController extends CI_Controller
         $fileName = $auditData->form_unique_number ? $auditData->form_unique_number : $audit_id;
         $zipTmpDir = "uploads/form_via_form/tmp_zip/";
         if (!is_dir($zipTmpDir))
-            mkdir($zipTmpDir, 0777, true);
+            mkdir($zipTmpDir, 0755, true);
         $zipName = $fileName . '.zip';
         $zipPath = $zipTmpDir . $zipName;
 
@@ -4065,7 +4062,6 @@ class FormViaFormReportController extends CI_Controller
 
                 readfile($zipPath);
                 // Clean up the zip file after download
-                @chmod($zipPath, 0777);
                 @unlink($zipPath);
                 exit;
             } else {
@@ -4089,8 +4085,6 @@ class FormViaFormReportController extends CI_Controller
 
     public function checksheetAuditPDFreportNew($fvf_main_audit_id)
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', 1);
 
         require_once 'vendor/autoload.php';
         $mpdf = new \Mpdf\Mpdf([
@@ -4219,95 +4213,8 @@ class FormViaFormReportController extends CI_Controller
     // @maulik@23-09-2024 - ##sendObservationsBOT call old api code if not bot found
     public function sendSapData()
     {
-        // fvf main audit id get parameter.
-        $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
-        if (!$fvf_main_audit_id) {
-            echo json_encode(array("status" => 0, "message" => "fvf_main_audit_id requried!"));
-            return false;
-        }
-        // call audit data api 
-        // $login_url = "https://dfos.azurewebsites.net/hero-gurgaon/getAPI.php?aid=" . $fvf_main_audit_id;
-        $login_url = "https://" . HERO_URL . "/hero-gurgaon/getAPI.php?aid=" . $fvf_main_audit_id;
-        $audit_data = $this->callCurlApi($login_url, "");
-
-        // check audit data not null
-        if (!$audit_data) {
-            $log_array = array(
-                "fvf_main_audit_id" => $fvf_main_audit_id,
-                "status_message" => 'Audit Data Not found!',
-                "created_at" => CURRENT_DATETIME
-            );
-            $this->SitefunctionIot->insertData("form_via_form_sap_data_log", $log_array);
-            echo json_encode(array("status" => 0, "message" => "Audit Data Not found!"));
-            return false;
-        }
-
-        try {
-            // production url 
-            $url = "https://webdip.heromotocorp.biz/sap/bc/zpp_sqa_audit?sap-client=300";
-            // $url = "https://webdiq.heromotocorp.biz/sap/bc/zpp_sqa_audit?sap-client=300";
-
-            // json convert
-            $json_data = json_encode($audit_data);
-
-            // Your credentials
-            $username = "P014810";
-            $password = "madhu@1234";
-
-            // Initialize cURL session
-            $ch = curl_init($url);
-
-            // Set cURL options for Basic Authentication and POST request
-            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-            curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $json_data);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-                'Authorization: Basic UDAxNDgxMDptYWRodUAxMjM0',
-                'Content-Type: application/json',
-            ));
-
-            // Execute the cURL session
-            $response = curl_exec($ch);
-
-            // Check for errors
-            if (curl_errno($ch)) {
-                $log_array = array(
-                    "fvf_main_audit_id" => $fvf_main_audit_id,
-                    "status_message" => curl_error($ch),
-                    "created_at" => CURRENT_DATETIME
-                );
-                $this->SitefunctionIot->insertData("form_via_form_sap_data_log", $log_array);
-                echo json_encode(array("status" => 0, "message" => curl_error($ch)));
-                exit();
-            }
-            // Close cURL session
-            curl_close($ch);
-            $jsonString = preg_replace('/([{,])(\s*)([A-Za-z0-9_\-]+?)\s*:/', '$1"$3":', $response);
-            // send success response 
-
-            $res_arr = json_decode($jsonString, true);
-
-            // echo '<pre>';print_r($res_arr[0]);exit;
-            $log_array = array(
-                "fvf_main_audit_id" => $fvf_main_audit_id,
-                "status_message" => $res_arr[0]['msg'] ?? '',
-                "created_at" => CURRENT_DATETIME
-            );
-            $this->SitefunctionIot->insertData("form_via_form_sap_data_log", $log_array);
-            echo json_encode(array("status" => 1, "message" => 'NCs send to SAP successfully', 'data' => $jsonString));
-            exit();
-        } catch (Exception $e) {
-            // send error response
-            $log_array = array(
-                "fvf_main_audit_id" => $fvf_main_audit_id,
-                "status_message" => $e->getMessage(),
-                "created_at" => CURRENT_DATETIME
-            );
-            $this->SitefunctionIot->insertData("form_via_form_sap_data_log", $log_array);
-            echo json_encode(array("status" => 0, "message" => $e->getMessage()));
-        }
+        $this->load->library('Hero_sap_integration');
+        $this->hero_sap_integration->sendSapData($this->input->get("fvf_main_audit_id"));
     }
 
     // @maulik@10102024 - ##sendObservationsBOTLabAuditReport and ##sendObservationsBOTSupplierAuditReport

@@ -1,4 +1,7 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -1054,9 +1057,6 @@ class DataModelController extends CI_Controller
     public function exportRowTable()
     {
 
-        error_reporting(E_ALL);
-        ini_set('display_errors', 1);
-
         $data_model_id = $this->input->get("data_model_id");
         if (!$data_model_id) {
             return "";
@@ -1142,8 +1142,6 @@ class DataModelController extends CI_Controller
 
      public function uploadMachineData()
     {
-       // error_reporting(E_ALL);
-       // ini_set('display_errors', 1);
         $data = json_decode($this->input->post("data"));
         $data_model_id = $data->data_model_id ?? 0;
         if (!$data_model_id) {

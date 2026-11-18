@@ -119,7 +119,7 @@ $this->load->view("layout/header");
                             <a href="<?=site_url();?>admin/formviaform/qrcode/list/<?=$value->fvf_main_form_id;?>?form_type=main" class="btn action_btn" title="Resource Material Mapping" ><i class="fa fa-sitemap"></i></a>
 
                             <?php if($value->fvf_main_qrcode):?>
-                                <a href="<?=site_url();?>uploads/form_via_form/qrcodes/<?=$value->fvf_main_qrcode;?>" class="btn action_btn" target="_blank" rel="noopener" title="QR code" ><img src="<?=site_url();?>uploads/form_via_form/qrcodes/<?=$value->fvf_main_qrcode;?>" width="20"></a>
+                                <a href="<?=site_url();?>uploads/form_via_form/qrcodes/<?=$value->fvf_main_qrcode;?>" class="btn action_btn" target="_blank" rel="noopener noreferrer" title="QR code" ><img src="<?=site_url();?>uploads/form_via_form/qrcodes/<?=$value->fvf_main_qrcode;?>" width="20"></a>
                             <?php endif;?>
 
                             <?php if($user_role == 2):?>
@@ -249,7 +249,7 @@ $this->load->view("layout/header");
                         <td><?=$value->fvf_main_type == 1 ? "Store" : "Regular";?></td>
                         <!-- <td>
                           <?php if($value->workflow_thumb):?>
-                            <a href="<?=site_url();?>uploads/checksheet/<?=$value->workflow_thumb;?>" target="_blank" rel="noopener"><img src="<?=site_url();?>uploads/checksheet/<?=$value->workflow_thumb;?>" style="width: 80px;height: 80px;border: 1px solid black;"></a>
+                            <a href="<?=site_url();?>uploads/checksheet/<?=$value->workflow_thumb;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url();?>uploads/checksheet/<?=$value->workflow_thumb;?>" style="width: 80px;height: 80px;border: 1px solid black;"></a>
                             <?php endif;?>
                         </td> -->
                         <td><?=$assigned_users;?></td>

@@ -144,7 +144,7 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                                 }
                                             ?>
                                                 <option value="<?= $optionUrl; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>">
-                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $optionUrl; ?>')" target="_blank" rel="noopener" class="icon icon-box">
+                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $optionUrl; ?>')" target="_blank" rel="noopener noreferrer" class="icon icon-box">
                                                         <span><?= $tvalue->title; ?></span>
                                                     </a>
                                                 </option>

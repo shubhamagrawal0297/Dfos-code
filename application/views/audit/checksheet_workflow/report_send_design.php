@@ -108,7 +108,7 @@
                             <td><?=$value->answer;?></td>
                             <td>
                                 <?php if($value->answer_image){ ?>
-                                    <a href="<?=$value->answer_image;?>" target="_blank">View Image</a>
+                                    <a href="<?=$value->answer_image;?>" target="_blank" rel="noopener noreferrer">View Image</a>
                                 <?php } ?>
                             </td>
                             <td><?=$value->answer_remark;?></td>

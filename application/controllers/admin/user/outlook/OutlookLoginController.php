@@ -18,16 +18,15 @@ class OutlookLoginController extends CI_Controller {
         $this->site_url = base_url();
         $this->Authorization = '';
 
-
-        if($this->site_url == 'https://designai.tvsmotor.com/dfos/'){
-            $this->clientId = "990178d0-daf8-4c3c-a5df-2f917e154064";
-            $this->tenantId = "d30feff3-78f9-476a-81e4-c71b80743988";
-            $this->client_secret = "vVa8Q~3NCVKFkL0BjMy5soxPgG2MqE15sQHIobyu";
-        }else{
-
-            $this->clientId = "a3b6a9ad-bc76-4498-a83f-252aa47153c6";
-            $this->tenantId = "common";//4244aabd-0060-4324-a188-b683e653be9c
-            $this->client_secret = "yLZ8Q~~w_svorH2Qfb65nM0.dkaZI5bh2VvOybW_";//BDN8Q~gsGTbXJQn.ct3DrFmTz7wh1r2r8MZxJcec//@kiran@21032025  //@kiran@17092025 - Outlook secret changed due to existing key expired
+        $this->config->load('integrations', true);
+        if ($this->site_url === 'https://designai.tvsmotor.com/dfos/') {
+            $this->clientId = $this->config->item('outlook_tvs_client_id', 'integrations');
+            $this->tenantId = $this->config->item('outlook_tvs_tenant_id', 'integrations');
+            $this->client_secret = $this->config->item('outlook_tvs_client_secret', 'integrations');
+        } else {
+            $this->clientId = $this->config->item('outlook_client_id', 'integrations');
+            $this->tenantId = $this->config->item('outlook_tenant_id', 'integrations');
+            $this->client_secret = $this->config->item('outlook_client_secret', 'integrations');
         }
         $this->callback = base_url()."signin/data";
         $this->scopes = ["User.Read"]; 

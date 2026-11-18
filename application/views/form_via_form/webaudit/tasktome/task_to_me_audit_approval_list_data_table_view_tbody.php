@@ -11,7 +11,7 @@
                 <?php
                 $statusClass = $data->approve_status == 2 ? 'rejected' : ($data->approve_status == 1 ? 'completed' : ($data->approve_status == 0 ? 'pending' : ''));
                 ?>
-                <a href="<?= site_url(); ?>admin/web/formviaform/approval/audit-detail/<?= $data->fvf_main_audit_id ?>?adata=<?= $data->adata ?>&screen=ttm" target="_blank" title="<?= htmlspecialchars($data->fvf_main_form_name, ENT_QUOTES, 'UTF-8') ?>">
+                <a href="<?= site_url(); ?>admin/web/formviaform/approval/audit-detail/<?= $data->fvf_main_audit_id ?>?adata=<?= $data->adata ?>&screen=ttm" target="_blank" rel="noopener noreferrer" title="<?= htmlspecialchars($data->fvf_main_form_name, ENT_QUOTES, 'UTF-8') ?>">
                     <span class="tbl-form-name-text"><b class="<?= $statusClass ?>"><?=$data->fvf_main_form_name?></b></span>
                 </a>
             </td>

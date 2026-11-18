@@ -112,7 +112,7 @@
                                             foreach ($multipleAttachment as $ma) {
                                                 if (basename($ma)) { #@mitesh@03032025-If attachment as valid filename then it will shown below
                                             ?>
-                                                    <a href="<?= $ma; ?>" target="_blank">View Attachment</a><br>
+                                                    <a href="<?= $ma; ?>" target="_blank" rel="noopener noreferrer">View Attachment</a><br>
                                         <?php
                                                 }
                                             }
@@ -296,7 +296,7 @@
                                                         $multi_ans = explode(',', $closureData->answer_image);
                                                         foreach ($multi_ans as $img_url) :
                                                         ?>
-                                                            <a href="<?= $img_url; ?>" target="_blank"><img class="cursor-pointer" src="<?= $img_url; ?>" width="100"></a>
+                                                            <a href="<?= $img_url; ?>" target="_blank" rel="noopener noreferrer"><img class="cursor-pointer" src="<?= $img_url; ?>" width="100"></a>
                                                         <?php
                                                         endforeach;
                                                         ?>
@@ -371,7 +371,7 @@
                                 if ($isAuditDetailUi) {
                                     $activityDetailAttachmentValue = '';
                                     if (!empty($value->answer_attachment_fileurl)) {
-                                        $activityDetailAttachmentValue = '<a href="' . htmlspecialchars($value->answer_attachment_fileurl, ENT_QUOTES, 'UTF-8') . '" target="_blank">View Attachment</a>';
+                                        $activityDetailAttachmentValue = '<a href="' . htmlspecialchars($value->answer_attachment_fileurl, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener noreferrer">View Attachment</a>';
                                     }
                                     activity_detail_render_prefix_value_row($activityAttachmentLabel, $activityDetailAttachmentValue, 'activity-detail-qna-row--meta');
                                 } else { ?>
@@ -379,7 +379,7 @@
                                     <?php
                                     if (!empty($value->answer_attachment_fileurl)) {
                                     ?>
-                                        <a href="<?= $value->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
+                                        <a href="<?= $value->answer_attachment_fileurl; ?>" target="_blank" rel="noopener noreferrer">View Attachment</a>
                                     <?php
                                     }
                                     ?>

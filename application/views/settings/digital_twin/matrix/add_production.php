@@ -196,7 +196,7 @@ $this->load->view("layout/header");
 								<td><?= (!empty($moulddata) ? $moulddata->mould_name : ''); ?></td>
 								<td>
 									<?php if ($qr_code != "") : ?>
-										<a href="<?= $qr_code; ?>" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="<?= $qr_code; ?>" width="30"></a>
+										<a href="<?= $qr_code; ?>" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="<?= $qr_code; ?>" width="30"></a>
 									<?php endif; ?>
 								</td>
 								<!-- <td><?= $row->total_plan_production; ?></td>

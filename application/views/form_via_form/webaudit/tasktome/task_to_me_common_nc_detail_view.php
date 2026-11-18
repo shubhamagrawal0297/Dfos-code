@@ -111,7 +111,7 @@
     }
 
     .detail-0 {
-        border-left: 8p solid #f7bd02;
+        border-left: 8px solid #f7bd02;
     }
     .detail-1 {
         border-left: 8px solid #f7bd02;
@@ -271,7 +271,7 @@
                                     if ($value->task_completion_image) :
                                         ob_start();
                                 ?>
-                                        <a class="pt-2" href="<?= $value->task_completion_image; ?>" target="_blank">
+                                        <a class="pt-2" href="<?= $value->task_completion_image; ?>" target="_blank" rel="noopener noreferrer">
                                             <img style="border: 1px solid #E9EAEC;margin-top:8px;border-radius:6px" src="<?= $value->task_completion_image; ?>" width="100" height="100" alt="">
                                         </a>
                                 <?php
@@ -356,7 +356,7 @@
 
                                 <?php if ($value->task_completion_image) { ?>
                                     <p class="col-md-12"><strong>Task Completion Image : </strong><br>
-                                        <a class="pt-2" href="<?= $value->task_completion_image; ?>" target="_blank">
+                                        <a class="pt-2" href="<?= $value->task_completion_image; ?>" target="_blank" rel="noopener noreferrer">
                                             <img style="border: 1px solid black;margin-top:8px" src="<?= $value->task_completion_image; ?>" width="100" height="100">
                                         </a>
                                         <br>

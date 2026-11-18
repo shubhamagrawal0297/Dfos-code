@@ -198,7 +198,7 @@ $login_logo = $logo_data['login_logo'];
                                         <?php if(!empty($company_id) && $company_id != 131) : ?>
                                         <div class="row col-md-12 boxtext text-center" >
                                             <?php if(!empty($machine_data->modeldata) && $machine_data->modeldata->model_image != '') { ?>
-                                                    <a href="<?=$machine_data->modeldata->model_image;?>" style="margin-left: auto;margin-right: auto;" target="_blank" >
+                                                    <a href="<?=$machine_data->modeldata->model_image;?>" style="margin-left: auto;margin-right: auto;" target="_blank" rel="noopener noreferrer" >
                                                         <img src="<?=$machine_data->modeldata->model_image;?>" width="250" >
                                                     </a>
                                             <?php }else{ ?>

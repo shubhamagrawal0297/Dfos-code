@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class ModuleImageController extends CI_Controller {
     public function __construct()
@@ -35,7 +38,7 @@ class ModuleImageController extends CI_Controller {
             
             // Ensure the directory exists, create it if not
             if (!is_dir($upload_path)) {
-                mkdir($upload_path, 0777, true);
+                mkdir($upload_path, DIR_WRITE_MODE, true);
                 $this->createIndexHtml($upload_path);
             }
             // echo '<pre>';print_r($upload_path);exit;
@@ -162,7 +165,7 @@ class ModuleImageController extends CI_Controller {
                                             <img src='" . site_url() . "assets/image_used/Frame 26086365.svg' style='margin-top: 4px'>
                                         </a>
                                         <div class='dropdown-menu dropdown-menu-right'>
-                                            <a class='dropdown-item' href='{$file_url}' target='_blank'><img src='" . site_url() . "assets/image_used/Metrix.svg' alt='View'> View </a>
+                                            <a class='dropdown-item' href='{$file_url}' target='_blank' rel='noopener noreferrer'><img src='" . site_url() . "assets/image_used/Metrix.svg' alt='View'> View </a>
                                             <a class='dropdown-item delete-image' href='javascript:void(0)' data-filename='{$filename}' data-company-id='{$company_id}'><img src='" . site_url() . "assets/image_used/Delete.svg' alt='Delete'> Delete </a>
                                         </div>
                                     </div>

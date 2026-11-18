@@ -1,4 +1,7 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class ImageRepositoryController extends CI_Controller
 {
@@ -281,7 +284,7 @@ class ImageRepositoryController extends CI_Controller
 
                 // Ensure the folder exists; create it if not
                 if (!is_dir($storage_path)) {
-                    mkdir($storage_path, 0777, true); // Create the directory with full permissions
+                    mkdir($storage_path, DIR_WRITE_MODE, true); // Create the directory with full permissions
                 }
 
                 $zip_file_path = $storage_path . $zip_name;

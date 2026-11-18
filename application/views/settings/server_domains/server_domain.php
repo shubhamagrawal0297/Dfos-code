@@ -221,7 +221,7 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@9"></script>
+<?php $this->load->view('layout/cdn/sweetalert2'); ?>
 <script type="text/javascript">
 	$("#server_id").select2({
 		placeholder: 'Select Server Name'

@@ -820,7 +820,7 @@
 
         let viewAttachmentSwal = '<img class="swal-img" src="' + imagePath + '">';
         if (callFrom == "realtime_ans_attachment" || callFrom == "saved_ans_attachment" || callFrom == "saved_que_attachment") {
-            viewAttachmentSwal = `<a class="swal_a" href="${imagePath}" target="_blank">Preview Attachment</a>`
+            viewAttachmentSwal = `<a class="swal_a" href="${imagePath}" target="_blank" rel="noopener noreferrer">Preview Attachment</a>`
         }
         Swal.fire({
             title: '<div class="row"><div class="col-md-12">Are you sure you want to delete this?</div><div class="col-md-12">' + viewAttachmentSwal + '</div>',
@@ -918,7 +918,7 @@
 
         let viewAttachmentSwal = '<img class="swal-img" src="' + imagePath + '">';
         if (callFrom == "realtime_ans_attachment" || callFrom == "saved_ans_attachment") {
-            viewAttachmentSwal = `<a class="swal_a" href="${imagePath}" target="_blank">Preview Attachment</a>`
+            viewAttachmentSwal = `<a class="swal_a" href="${imagePath}" target="_blank" rel="noopener noreferrer">Preview Attachment</a>`
         }
         Swal.fire({
             title: '<div class="row"><div class="col-md-12">Are you sure you want to delete this?</div><div class="col-md-12">' + viewAttachmentSwal + '</div>',

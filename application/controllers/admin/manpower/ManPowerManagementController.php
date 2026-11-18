@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class ManPowerManagementController extends CI_Controller {
 
@@ -101,7 +104,7 @@ class ManPowerManagementController extends CI_Controller {
         /* QR Code*/
         $imagedir = QR_CODE_PATH."man_power/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
         $image_name = "man_power_assets_qr_".$inserted_id .".png";
         $codeContents = "";

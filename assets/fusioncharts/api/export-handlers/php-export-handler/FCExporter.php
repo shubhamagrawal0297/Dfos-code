@@ -661,7 +661,7 @@ function getExtension($exportType) {
  */
 function generateIntelligentFileId() {
     //generate UUID
-    $UUID = md5(uniqid(rand(), true));
+    $UUID = bin2hex(random_bytes(16));
 
     // chck for additional suffix : timestamp or random
     // accrodingly add random number ot timestamp

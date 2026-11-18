@@ -52,7 +52,7 @@
 					</div>
 				</a>
 				<?php if (!empty($value->auditQRcode) && $value->auditQRcode != '') : ?>
-					<a href="<?= $value->auditQRcode; ?>" style="display: contents;" target="_blank">
+					<a href="<?= $value->auditQRcode; ?>" style="display: contents;" target="_blank" rel="noopener noreferrer">
 						<!-- <div class="col-md-1 col-sm-12">
 							<img class="pl-4 pt-4" src="<?= $value->auditQRcode; ?>" style="display: block;margin-left: auto;margin-right: auto;width: 100%;height: auto;" onclick="window.open(<?= site_url('assets/image_used/logo_name.png'); ?>)" >
 						</div> -->

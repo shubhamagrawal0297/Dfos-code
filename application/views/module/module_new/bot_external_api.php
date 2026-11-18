@@ -1075,6 +1075,7 @@ if (!function_exists('botTypeBadge')) {
 }
 </style>
 <!-- @end -->
+<?php $this->load->view('layout/cdn/ace'); ?>
 <script>
     $('#bot_type').select2({
         placeholder: "Select Bot Type"

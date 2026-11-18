@@ -2,9 +2,8 @@
 $this->load->view("layout/header");
 //$this->load->view("dashboard/dashboardmodule.css");
 ?>
-<link rel="stylesheet" href="<?= site_url(); ?>assets/login/css/bootstrap.min.css" />
-<script src="<?= site_url(); ?>assets/login/js/bootstrap.bundle.min.js"></script>
-<script src="<?= site_url(); ?>assets/login/js/tailwindcss_cdn.js"></script>
+<?php $this->load->view('layout/cdn/bootstrap5'); ?>
+<?php $this->load->view('layout/cdn/tailwind'); ?>
 
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/normalize.css" />
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/demo.css" />
@@ -813,7 +812,11 @@ $('.modal').on('hidden.bs.modal', function () {
         const tabBar = document.querySelector('.tab-bar');
         const scrollLeftBtn = document.querySelector('.scroll-left');
         const scrollRightBtn = document.querySelector('.scroll-right');
-        
+
+        if (!tabBarWrapper || !tabBar || !scrollLeftBtn || !scrollRightBtn) {
+            return;
+        }
+
         // Configuration
         const MIN_TAB_WIDTH = 120; // Minimum width for inactive tabs
         const ACTIVE_TAB_PADDING = 10; // Extra padding for active tab

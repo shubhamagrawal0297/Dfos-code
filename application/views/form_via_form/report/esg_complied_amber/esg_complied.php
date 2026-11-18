@@ -171,8 +171,7 @@
 <!-- <button id="btnExport" onclick="fnExcelReport();"> EXPORT </button> -->
 
 <?php $this->load->view("layout/footer");?>
-<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.8/xlsx.full.min.js"></script> -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/xlsx/xlsx.full.min.js"></script>
 
 <?php $this->load->view("layout/DatatableJsCss");?>
 

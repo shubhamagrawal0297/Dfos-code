@@ -2,9 +2,8 @@
 $this->load->view("layout/header");
 //$this->load->view("dashboard/dashboardmodule.css");
 ?>
-<link rel="stylesheet" href="<?= site_url(); ?>assets/login/css/bootstrap.min.css" />
-<script src="<?= site_url(); ?>assets/login/js/bootstrap.bundle.min.js"></script>
-<script src="<?= site_url(); ?>assets/login/js/tailwindcss_cdn.js"></script>
+<?php $this->load->view('layout/cdn/bootstrap5'); ?>
+<?php $this->load->view('layout/cdn/tailwind'); ?>
 
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/normalize.css" />
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/demo.css" />
@@ -471,7 +470,7 @@ $this->load->view("layout/header");
                                 if($buttonEnabled)
                                 {
                                     ?>
-                                    <a target="_blank" class="btn btn-primary mt-3" style="width: fit-content;border-radius:17px" href="<?= $buttonUrl ?>"><?=$buttonText?></a>
+                                    <a target="_blank" rel="noopener noreferrer" class="btn btn-primary mt-3" style="width: fit-content;border-radius:17px" href="<?= $buttonUrl ?>"><?=$buttonText?></a>
                                     <?php
                                 }
                                 ?>
