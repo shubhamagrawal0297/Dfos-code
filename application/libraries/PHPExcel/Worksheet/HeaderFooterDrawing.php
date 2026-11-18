@@ -333,6 +333,7 @@ class PHPExcel_Worksheet_HeaderFooterDrawing extends PHPExcel_Worksheet_Drawing 
      */
     public function getHashCode()
     {
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->path .
             $this->name .

@@ -457,6 +457,7 @@ class PHPExcel_Cell_DataValidation
      */
     public function getHashCode()
     {
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->formula1 .
             $this->formula2 .

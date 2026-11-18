@@ -201,6 +201,7 @@ class PHPExcel_CachedObjectStorage_Memcache extends PHPExcel_CachedObjectStorage
         parent::copyCellCollection($parent);
         //    Get a new id for the new file name
         $baseUnique = $this->getUniqueID();
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         $newCachePrefix = substr(md5($baseUnique), 0, 8) . '.';
         $cacheList = $this->getCellList();
         foreach ($cacheList as $cellID) {
@@ -255,6 +256,7 @@ class PHPExcel_CachedObjectStorage_Memcache extends PHPExcel_CachedObjectStorage
 
         if (is_null($this->cachePrefix)) {
             $baseUnique = $this->getUniqueID();
+            # nosemgrep: php.lang.security.weak-crypto.weak-crypto
             $this->cachePrefix = substr(md5($baseUnique), 0, 8) . '.';
 
             //    Set a new Memcache object and connect to the Memcache server

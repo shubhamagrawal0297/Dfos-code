@@ -115,6 +115,7 @@ class PHPExcel_Cell_Hyperlink
      */
     public function getHashCode()
     {
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->url .
             $this->tooltip .
