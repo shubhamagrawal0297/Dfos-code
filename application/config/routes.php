@@ -2180,7 +2180,7 @@ $route['cronjob/formviaform/audit/task/targetdateoverdue'] = "admin/form_via_for
 /* end */
 
 /* SAML SSO login callback*/
-$route['login-saml/callback'] = "admin/user/GoogleLoginController/samlCallback";
+$route['login-saml/callback'] = "admin/user/google/GoogleLoginNewController/samlCallback";
 /*end*/
 
 /* Form via form file audit*/
