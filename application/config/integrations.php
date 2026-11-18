@@ -57,4 +57,6 @@ $config['outlook_tvs_client_secret'] = env('OUTLOOK_TVS_CLIENT_SECRET');
 
 $config['google_client_id'] = env('GOOGLE_CLIENT_ID');
 $config['google_client_secret'] = env('GOOGLE_CLIENT_SECRET');
+
+$config['whatsapp_api_key'] = env('WHATSAPP_API_KEY');
 /* End of file integrations.php */

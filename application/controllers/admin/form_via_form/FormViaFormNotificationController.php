@@ -2221,7 +2221,8 @@ class FormViaFormNotificationController extends CI_Controller {
     }
 
     public function sendWhatsAppMessage($data){
-        $apiKey = 'a0988915b63f6900312aa4f41c7c6d42a907a6e4';
+        $this->config->load('integrations', true);
+        $apiKey = $this->config->item('whatsapp_api_key', 'integrations');
     
         $curl = curl_init();
         curl_setopt_array($curl, array(
