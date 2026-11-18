@@ -339,10 +339,10 @@ if ($infra_data->num_rows > 0) {
             <table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
               <thead>
                 <tr>
-                  <th class="borderremove"><?=$main_audit_result['fvf_main_form_name']." (Main Form)";?></th>
+                  <th class="borderremove"><?=htmlspecialchars((string) $main_audit_result['fvf_main_form_name'], ENT_QUOTES, 'UTF-8')." (Main Form)";?></th>
                   <th>Area : <?=$area_name;?></th>
-                  <th><?=$main_audit_result['audited_by'];?></th>
-                  <th><?=date("d/m/Y h:i A",strtotime($main_audit_result['created_at']));?></th>
+                  <th><?=htmlspecialchars((string) $main_audit_result['audited_by'], ENT_QUOTES, 'UTF-8');?></th>
+                  <th><?=htmlspecialchars(date("d/m/Y h:i A",strtotime($main_audit_result['created_at'])), ENT_QUOTES, 'UTF-8');?></th>
                 </tr>
               </thead>
               <tbody>
@@ -355,7 +355,7 @@ if ($infra_data->num_rows > 0) {
                 
                   <tr>
                     <td class="borderremove"></td>
-                    <td class="borderremove"><strong><?=$sectiondata_result['fvf_section_name'];?></strong></td>
+                    <td class="borderremove"><strong><?=htmlspecialchars((string) $sectiondata_result['fvf_section_name'], ENT_QUOTES, 'UTF-8');?></strong></td>
                     <td class="borderremove"></td>
                     <td class="borderremove"></td>
                   </tr>
@@ -406,7 +406,7 @@ if ($infra_data->num_rows > 0) {
                       endif;
                   ?>
                     <tr>
-                      <td><strong><?=$value_q['fvf_main_field_name'];?></strong></td>
+                      <td><strong><?=htmlspecialchars((string) $value_q['fvf_main_field_name'], ENT_QUOTES, 'UTF-8');?></strong></td>
                       <?php if(in_array($value_q['fvf_main_field_type'],['MultipleImage'])):
                         $urls = explode(',',$value_q['answer']);
                         foreach($urls as $imgurl):
@@ -417,7 +417,7 @@ if ($infra_data->num_rows > 0) {
                         endforeach;
                       ?>
                       <?php else:?>
-                        <td><?=$value_q['answer'];?></td>
+                        <td><?=htmlspecialchars((string) $value_q['answer'], ENT_QUOTES, 'UTF-8');?></td>
                       <?php endif;?>
                       <td>
                         <?php if(!empty($answer_imgar)):
@@ -430,7 +430,7 @@ if ($infra_data->num_rows > 0) {
                           <a href="<?=$ansimg;?>" target="_blank" rel="noopener noreferrer"><?=$ansimg;?></a>
                         <?php endforeach; endif; ?>
                       </td>
-                      <td><?=$value_q['answer_remark'];?></td>
+                      <td><?=htmlspecialchars((string) $value_q['answer_remark'], ENT_QUOTES, 'UTF-8');?></td>
                     </tr>
                   <?php
                     endforeach;
@@ -441,12 +441,12 @@ if ($infra_data->num_rows > 0) {
                   foreach ($sub_audits as $key => $value) {
                 ?>
                   <tr style="background: #10ABD7 !important;color:white">
-                    <th class="borderremove"><?=$value['fvf_sub_form_name'];?></th>
+                    <th class="borderremove"><?=htmlspecialchars((string) $value['fvf_sub_form_name'], ENT_QUOTES, 'UTF-8');?></th>
                     <th class="borderremove"></th>
                     <th class="borderremove"></th>
                     <th class="borderremove"></th>
                     <th class="borderremove"></th>
-                    <th><?=$value['audited_by'];?></th>
+                    <th><?=htmlspecialchars((string) $value['audited_by'], ENT_QUOTES, 'UTF-8');?></th>
                     <th class="borderremove"></th>
                     <th><?=date("d/m/Y h:i A",strtotime($value['created_at']));?></th>
                   </tr>
@@ -503,9 +503,9 @@ if ($infra_data->num_rows > 0) {
                 foreach ($secondary_audits as $key_a => $value_a) { ?>
                   
                   <tr style="background: #6290b7 !important;color:white">
-                    <th class="borderremove"><?=$value_a['fvf_main_form_name']." (Secondary Form)";?></th>
+                    <th class="borderremove"><?=htmlspecialchars((string) $value_a['fvf_main_form_name'], ENT_QUOTES, 'UTF-8')." (Secondary Form)";?></th>
                     <th class="borderremove">Area :</th>
-                    <th><?=$value_a['audited_by'];?></th>
+                    <th><?=htmlspecialchars((string) $value_a['audited_by'], ENT_QUOTES, 'UTF-8');?></th>
                     <th><?=date("d/m/Y h:i A",strtotime($value_a['created_at']));?></th>
                   </tr>
                   <?php
@@ -610,9 +610,9 @@ if ($infra_data->num_rows > 0) {
                
                 <thead>
                 <tr>
-                  <th class="borderremove"><?=$closure_audit_result['fvf_main_form_name']." (Closure Form)";?></th>
+                  <th class="borderremove"><?=htmlspecialchars((string) $closure_audit_result['fvf_main_form_name'], ENT_QUOTES, 'UTF-8')." (Closure Form)";?></th>
                   <th>Area : <?=$area_name;?></th>
-                  <th><?=$closure_audit_result['audited_by'];?></th>
+                  <th><?=htmlspecialchars((string) $closure_audit_result['audited_by'], ENT_QUOTES, 'UTF-8');?></th>
                   <th colspan="1"><?=date("d/m/Y h:i A",strtotime($closure_audit_result['created_at']));?></th>
                 </tr>
               </thead>
@@ -626,7 +626,7 @@ if ($infra_data->num_rows > 0) {
                 
                   <tr>
                     <td class="borderremove"></td>
-                    <td class="borderremove"><strong><?=$closureSectionData_result['fvf_section_name'];?></strong></td>
+                    <td class="borderremove"><strong><?=htmlspecialchars((string) $closureSectionData_result['fvf_section_name'], ENT_QUOTES, 'UTF-8');?></strong></td>
                     <td class="borderremove"></td>
                     <td class="borderremove"></td>
                   </tr>
