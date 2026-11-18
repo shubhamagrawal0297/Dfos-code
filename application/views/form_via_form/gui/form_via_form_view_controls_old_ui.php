@@ -51,7 +51,7 @@ $this->load->view("layout/header");
     }
     ?>
     <!-- <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="mt-2 btn btn-primary mb-2 ml-0">BACK</a> -->
-    <a href="<?= $backURL ?>" class="mt-2 btn btn-primary mb-2 ml-0">BACK</a>
+    <a href="<?= htmlspecialchars((string) $backURL, ENT_QUOTES, 'UTF-8') ?>" class="mt-2 btn btn-primary mb-2 ml-0">BACK</a>
     <!-- end@maulik -->
 
     <!-- Unique number model -->
@@ -69,7 +69,12 @@ $this->load->view("layout/header");
                     <form method="post"
                         action="<?= site_url('admin/form_via_form/FormViaFormGuiController/addUniqueNumber'); ?>">
                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
-                        <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
+                        <?php if ($screen !== null && $screen !== false && $screen !== '') { ?>
+<input type="hidden" name="screen" value="<?= htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
+<?php if ($referenceId !== null && $referenceId !== false && $referenceId !== '') { ?>
+<input type="hidden" name="reference_form_id" value="<?= htmlspecialchars((string) $referenceId, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                         <div class="row">
                             <div class="col-md-12">
@@ -113,7 +118,12 @@ $this->load->view("layout/header");
                     <form method="post"
                         action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
-                        <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
+                        <?php if ($screen !== null && $screen !== false && $screen !== '') { ?>
+<input type="hidden" name="screen" value="<?= htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
+<?php if ($referenceId !== null && $referenceId !== false && $referenceId !== '') { ?>
+<input type="hidden" name="reference_form_id" value="<?= htmlspecialchars((string) $referenceId, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
                         <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id"
                             value="<?= $fvf_main_form_id; ?>">
 
@@ -327,7 +337,12 @@ $this->load->view("layout/header");
                     <form method="post"
                         action="<?= site_url('admin/form_via_form/FormViaFormGuiController/checksheetSettingStore'); ?>">
                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
-                        <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
+                        <?php if ($screen !== null && $screen !== false && $screen !== '') { ?>
+<input type="hidden" name="screen" value="<?= htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
+<?php if ($referenceId !== null && $referenceId !== false && $referenceId !== '') { ?>
+<input type="hidden" name="reference_form_id" value="<?= htmlspecialchars((string) $referenceId, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
                         <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id"
                             value="<?= $fvf_main_form_id; ?>">
                         <input type="hidden" name="userid"
@@ -713,7 +728,12 @@ $this->load->view("layout/header");
                                 <div class="modal-body">
                                     <form action="<?= site_url(); ?>admin/formviaform/cronsetting/store" method="post">
                                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
-                                        <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
+                                        <?php if ($screen !== null && $screen !== false && $screen !== '') { ?>
+<input type="hidden" name="screen" value="<?= htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
+<?php if ($referenceId !== null && $referenceId !== false && $referenceId !== '') { ?>
+<input type="hidden" name="reference_form_id" value="<?= htmlspecialchars((string) $referenceId, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
                                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                                         <div class="row">
                                             <div class="col-md-12">
@@ -932,8 +952,8 @@ $this->load->view("layout/header");
                 url: site_url + 'admin/form_via_form/FormViaFormGuiController/getModuleWiseUsers',
                 data: {
                     fvf_main_form_id: fvf_main_form_id,
-                    screen: <?= json_encode($screen); ?>,
-                    reference_form_id: <?= json_encode(!empty($referenceId) ? $referenceId : ''); ?>
+                    screen: <?= json_encode(htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8')); ?>,
+                    reference_form_id: <?= json_encode(htmlspecialchars((string) (!empty($referenceId) ? $referenceId : ''), ENT_QUOTES, 'UTF-8')); ?>
                 },
                 success: function (response) {
                     $(".consumption_div").html(response);
@@ -960,8 +980,8 @@ $this->load->view("layout/header");
                 url: site_url + 'admin/form_via_form/FormViaFormGuiController/getMqttSetting',
                 data: {
                     fvf_main_form_id: fvf_main_form_id,
-                    screen: <?= json_encode($screen); ?>,
-                    reference_form_id: <?= json_encode(!empty($referenceId) ? $referenceId : ''); ?>
+                    screen: <?= json_encode(htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8')); ?>,
+                    reference_form_id: <?= json_encode(htmlspecialchars((string) (!empty($referenceId) ? $referenceId : ''), ENT_QUOTES, 'UTF-8')); ?>
                 },
                 success: function (response) {
                     $(".feature_mqtt_setting_div").html(response);

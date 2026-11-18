@@ -269,7 +269,7 @@ $enable_sub_section = !empty($enable_sub_section);
             $url_back = site_url().'admin/formviaform/gui/flow';
         }
          ?>
-        <a href="<?= $url_back; ?>" class="btn btn-secondary mb-2 mb-md-0">BACK</a>
+        <a href="<?= htmlspecialchars((string) $url_back, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-secondary mb-2 mb-md-0">BACK</a>
 
         <!-- Section Name (center) -->
         <h4 class="mx-auto mb-2 mb-md-0" style="color: darkblue;"><?= $mainform_data->fvf_main_form_name; ?></h4>
