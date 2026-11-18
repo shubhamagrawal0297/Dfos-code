@@ -2835,7 +2835,8 @@ class SiteFunction extends CI_Model
 
     // @Nilesh@02042026##static secrete api key
     function getSecretApiKey(){
-        return "N1D2PK1aJ25QBsTqk7kmEFREyUzhkuPgC48cbwO";
+        $this->config->load('integrations', true);
+        return $this->config->item('secret_api_key', 'integrations');
     }
 
     //@mitesh@10042026#preview-all-sections

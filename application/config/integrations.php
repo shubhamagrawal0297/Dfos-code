@@ -59,4 +59,9 @@ $config['google_client_id'] = env('GOOGLE_CLIENT_ID');
 $config['google_client_secret'] = env('GOOGLE_CLIENT_SECRET');
 
 $config['whatsapp_api_key'] = env('WHATSAPP_API_KEY');
+
+$config['secret_api_key'] = env('SECRET_API_KEY');
+
+$config['switchon_login_email'] = env('SWITCHON_LOGIN_EMAIL');
+$config['switchon_login_password'] = env('SWITCHON_LOGIN_PASSWORD');
 /* End of file integrations.php */

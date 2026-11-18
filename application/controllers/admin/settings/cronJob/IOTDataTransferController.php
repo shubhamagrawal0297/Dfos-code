@@ -549,9 +549,10 @@ class IOTDataTransferController extends CI_Controller {
             return false;
         endif;
         $Authorization = "";
+        $this->config->load('integrations', true);
         $login_details = (object) array(
-            "email" => "huldoomdooma@api.switchon.io",
-            "password" => "6gMkOT#X5Yw59PS@",
+            "email" => $this->config->item('switchon_login_email', 'integrations'),
+            "password" => $this->config->item('switchon_login_password', 'integrations'),
             "stayLoggedIn" => true
         );
 
