@@ -428,6 +428,24 @@
 		img.attr('src', src.replace('/new/', '/new_white/'));
 	}
 
+	function digitalTwinTabPath(currentPath) {
+		if (currentPath.indexOf('/admin/data/model') !== -1) {
+			return true;
+		}
+		if (/\/admin\/material\/(type|subsku)(\/|$)/.test(currentPath)) {
+			return true;
+		}
+		return /\/admin\/digital-twin-new\/(users|subusers|machines|materials|areas|area-delete|lines|line-delete|shift|sap|bot|show-log|send-mail)(\/|$|-)/.test(currentPath);
+	}
+
+	function highlightDigitalTwinSidebar() {
+		var currentPath = sidebarMenuPath(window.location.href);
+		if (!digitalTwinTabPath(currentPath)) {
+			return;
+		}
+		markSidebarMenuActive('.js-digital-twin-menu');
+	}
+
 	function highlightActivityDraftSidebar() {
 		var path = window.location.pathname;
 		var search = window.location.search || '';
@@ -687,6 +705,7 @@
 		});
 		highlightActivityDraftSidebar();
 		highlightSettingsSidebar();
+		highlightDigitalTwinSidebar();
 
 		// Start@mitesh@22042024#scoring_in_hidden_question
 		$(".number-input").keypress(function (e)
@@ -1143,18 +1162,211 @@ $isDigitalTwinPage = strpos($digitalTwinUri, 'digital-twin') !== false
 
 <!-- @Nilesh@13102026## - digital twin page select2 search fix end -->
 <script>
-	// @shiv-shankar - UI change matching the browser tab to the visible page heading
+	// Match the browser tab to the visible screen name, and use Edit when an existing record is open.
 	(function () {
-		var heading = document.querySelector('h1.main-page-title');
-		var name;
-		if (!heading) {
+		function cleanText(value) {
+			return String(value || '').replace(/\s+/g, ' ').trim();
+		}
+
+		function companyName() {
+			var welcome = document.querySelector('#m_header_menu span');
+			var moduleName = document.getElementById('module_name_text');
+			var text = welcome ? cleanText(welcome.textContent) : '';
+			text = text.replace(/^Welcome\s+/i, '');
+			if (moduleName) {
+				text = cleanText(text.replace(moduleName.textContent, ''));
+			}
+			return text.replace(/^[-–]\s*/, '');
+		}
+
+		function nodeTitle(node) {
+			var clone = node.cloneNode(true);
+			var extra = clone.querySelectorAll('a, button, img, i, script');
+			var index;
+			for (index = 0; index < extra.length; index += 1) {
+				extra[index].parentNode.removeChild(extra[index]);
+			}
+			return cleanText(clone.textContent);
+		}
+
+		function ignoredQueryKey(key) {
+			var ignored = {
+				module_id: true,
+				plant_id: true,
+				site_id: true,
+				department_id: true,
+				clear: true,
+				type: true,
+				page: true,
+				offset: true,
+				limit: true,
+				view_type: true,
+				tab: true
+			};
+			return !!ignored[key];
+		}
+
+		function editingRecord() {
+			var params = new URLSearchParams(window.location.search);
+			var editing = false;
+			params.forEach(function (value, key) {
+				if (editing || ignoredQueryKey(key) || value === '' || value === '0') {
+					return;
+				}
+				if (key === 'id' || key.slice(-3) === '_id') {
+					editing = true;
+				}
+			});
+			return editing;
+		}
+
+		function withEditAction(name) {
+			if (!editingRecord() || name.indexOf('Add ') !== 0) {
+				return name;
+			}
+			return 'Edit ' + name.slice(4);
+		}
+
+		function screenTitle() {
+			var main = document.querySelector('h1.main-page-title');
+			var headings = document.querySelectorAll('h3.m-portlet__head-text');
+			var activeTab = document.querySelector('.btn-twins.btn-success');
+			var company = companyName();
+			var index;
+			var name;
+			if (main) {
+				name = nodeTitle(main);
+				if (name !== '') {
+					return name;
+				}
+			}
+			for (index = 0; index < headings.length; index += 1) {
+				name = nodeTitle(headings[index]);
+				if (name === '' || name === company || name.length > 80) {
+					continue;
+				}
+				return name;
+			}
+			if (!activeTab) {
+				return '';
+			}
+			name = nodeTitle(activeTab);
+			if (name === '' || name === company) {
+				return '';
+			}
+			return name;
+		}
+
+		var title = withEditAction(screenTitle());
+		if (title === '') {
 			return;
 		}
-		name = heading.textContent.replace(/\s+/g, ' ').trim();
-		if (name === '') {
-			return;
+		document.title = title + ' | ' + <?= json_encode(APP_TITLE); ?>;
+	})();
+</script>
+<script>
+	// Hide the DataTables horizontal scrollbar when the columns already fit.
+	(function () {
+		var SLACK_LIMIT = 20;
+
+		function scrollSlack(body, table) {
+			return table.scrollWidth - body.clientWidth;
 		}
-		document.title = name + ' | ' + <?= json_encode(APP_TITLE); ?>;
+
+		function scrollParts(body) {
+			var head = body.parentNode.querySelector('.dataTables_scrollHead');
+			return {
+				table: body.querySelector('table'),
+				headInner: head ? head.querySelector('.dataTables_scrollHeadInner') : null,
+				headTable: head ? head.querySelector('table') : null
+			};
+		}
+
+		function savedWidths(parts) {
+			return {
+				table: parts.table.style.width,
+				headInner: parts.headInner ? parts.headInner.style.width : '',
+				headPadding: parts.headInner ? parts.headInner.style.paddingRight : '',
+				headTable: parts.headTable ? parts.headTable.style.width : ''
+			};
+		}
+
+		function writeWidths(parts, width, paddingRight) {
+			parts.table.style.width = width;
+			if (!parts.headInner) {
+				return;
+			}
+			parts.headInner.style.width = width;
+			parts.headInner.style.paddingRight = paddingRight;
+			if (parts.headTable) {
+				parts.headTable.style.width = width;
+			}
+		}
+
+		function restoreWidths(parts, saved) {
+			parts.table.style.width = saved.table;
+			if (!parts.headInner) {
+				return;
+			}
+			parts.headInner.style.width = saved.headInner;
+			parts.headInner.style.paddingRight = saved.headPadding;
+			if (parts.headTable) {
+				parts.headTable.style.width = saved.headTable;
+			}
+		}
+
+		function setHorizontalScroll(body, hidden) {
+			body.style.setProperty('overflow-x', hidden ? 'hidden' : 'auto', 'important');
+		}
+
+		function fitDataTableHorizontalScroll(wrapper) {
+			var body = wrapper.querySelector('.dataTables_scrollBody');
+			var parts;
+			var saved;
+			if (!body || !body.clientWidth) {
+				return;
+			}
+			parts = scrollParts(body);
+			if (!parts.table) {
+				return;
+			}
+			if (scrollSlack(body, parts.table) <= 1) {
+				setHorizontalScroll(body, true);
+				return;
+			}
+			if (scrollSlack(body, parts.table) > SLACK_LIMIT) {
+				setHorizontalScroll(body, false);
+				return;
+			}
+			saved = savedWidths(parts);
+			writeWidths(parts, body.clientWidth + 'px', '0px');
+			if (scrollSlack(body, parts.table) > SLACK_LIMIT) {
+				restoreWidths(parts, saved);
+				setHorizontalScroll(body, false);
+				return;
+			}
+			setHorizontalScroll(body, true);
+		}
+
+		function fitFromTable(table) {
+			var wrapper = table && table.closest ? table.closest('.dataTables_wrapper') : null;
+			if (!wrapper) {
+				return;
+			}
+			window.requestAnimationFrame(function () {
+				fitDataTableHorizontalScroll(wrapper);
+			});
+		}
+
+		$(document).on('draw.dt', function (event) {
+			fitFromTable(event.target);
+		});
+
+		$(window).on('resize', function () {
+			$('.dataTables_scrollBody').each(function () {
+				fitFromTable(this.querySelector('table'));
+			});
+		});
 	})();
 </script>
 <style>
