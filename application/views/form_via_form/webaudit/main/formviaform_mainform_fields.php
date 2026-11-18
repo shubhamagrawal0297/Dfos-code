@@ -273,7 +273,7 @@ if ($is_open_url) {
             $newUiUrl =  str_replace('audit','formfields',$currentUrl);
             $finalUrl = $newUiUrl."?".http_build_query($_GET);
             ?>
-            <a class="btn btn-primary float-right mb-3" href="<?=$finalUrl?>" target="_blank" rel="noopener noreferrer">Switch to New UI</a>
+            <a class="btn btn-primary float-right mb-3" href="<?= htmlspecialchars((string) $finalUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">Switch to New UI</a>
         </div>
         <?php
         }

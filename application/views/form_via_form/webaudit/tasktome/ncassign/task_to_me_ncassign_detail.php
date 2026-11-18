@@ -324,7 +324,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                         <span class="nc-assign-detail-header__id">#<?= (int) $audit_id ?></span>
                     </div>
                     <div class="nc-assign-detail-header__actions">
-                        <a href="<?= $backUrl; ?>" class="activity-detail-back-btn">
+                        <a href="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8'); ?>" class="activity-detail-back-btn">
                             <span class="activity-detail-back-btn__chev" aria-hidden="true">&lt;</span>
                             Back
                         </a>

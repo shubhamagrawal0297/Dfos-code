@@ -136,8 +136,8 @@ if(!empty($_GET['form_id'])){
 		$('#formList').select2();
 		$('#status').select2();
 	});
-	$('#formList').val('<?=$selected_form_id;?>').trigger('change');
-	$('#status').val('<?=$select_form_status;?>').trigger('change');
+	$('#formList').val(<?= json_encode(htmlspecialchars((string) $selected_form_id, ENT_QUOTES, 'UTF-8')); ?>).trigger('change');
+	$('#status').val(<?= json_encode(htmlspecialchars((string) $select_form_status, ENT_QUOTES, 'UTF-8')); ?>).trigger('change');
 	var offset = 0;
 	// $('#formList').change(function(){
     // var value = $(this).val();
