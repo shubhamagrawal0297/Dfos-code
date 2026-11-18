@@ -1771,6 +1771,28 @@ class FormViaFormWebController extends CI_Controller
         $this->load->view('form_via_form/webaudit/sub/formviaform_subform_audit_detail', $data);
     }
 
+    //@mitesh@18112026#ImageCompression - pass the open module so upload can compress only when that module asks for it
+    private function imageUploadModuleId()
+    {
+        if (isset($this->module_id) && (int) $this->module_id > 0) {
+            return (int) $this->module_id;
+        }
+        $sessionUser = $this->session->userdata("is_user_logged_in");
+        if (is_array($sessionUser) && isset($sessionUser['module_id']) && (int) $sessionUser['module_id'] > 0) {
+            return (int) $sessionUser['module_id'];
+        }
+        return 0;
+    }
+
+    private function withImageCompressionModule(array $postData)
+    {
+        $moduleId = $this->imageUploadModuleId();
+        if ($moduleId > 0) {
+            $postData['module_id'] = $moduleId;
+        }
+        return $postData;
+    }
+
     public function tempImageUpload()
     {
         $date = $this->input->post('date');
@@ -1787,6 +1809,7 @@ class FormViaFormWebController extends CI_Controller
 
             $url = site_url() . "api/v2/formviaform/tempimage/upload";
             $post_data = array("user_id" => $this->user_id, "audit_temp_image" => $answer_image, "date" => $date, "is_open_url" => $is_open_url);
+            $post_data = $this->withImageCompressionModule($post_data);
             $api_result = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, 'return');
 
             if (!empty($api_result->status) && $api_result->status === 'success' && !empty($api_result->Root)) {
@@ -1817,6 +1840,7 @@ class FormViaFormWebController extends CI_Controller
 
             $url = site_url() . "api/v2/formviaform/tempimage/upload";
             $post_data = array("user_id" => $this->user_id, "audit_temp_image" => $answer_image);
+            $post_data = $this->withImageCompressionModule($post_data);
             $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
             $api_response->csrf_token = $this->security->get_csrf_hash();
             print_r(json_encode($api_response));
@@ -1837,6 +1861,7 @@ class FormViaFormWebController extends CI_Controller
             $url = site_url() . "api/v2/formviaform/tempfile/upload";
             $is_open_url = $this->input->get("is_open_url");
             $post_data = array("user_id" => $this->user_id, "audit_temp_file" => $answer_attachment, "is_open_url" => $is_open_url);
+            $post_data = $this->withImageCompressionModule($post_data);
             $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
             if($api_response){
                 $api_response->csrf_token = $this->security->get_csrf_hash();

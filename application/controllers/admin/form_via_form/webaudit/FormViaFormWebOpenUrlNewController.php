@@ -975,6 +975,28 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
         $this->load->view('form_via_form/webaudit/sub/formviaform_subform_audit_detail',$data);
     }
 
+    //@mitesh@18112026#ImageCompression
+    private function imageUploadModuleId()
+    {
+        if (isset($this->module_id) && (int) $this->module_id > 0) {
+            return (int) $this->module_id;
+        }
+        $sessionUser = $this->session->userdata("is_user_logged_in");
+        if (is_array($sessionUser) && isset($sessionUser['module_id']) && (int) $sessionUser['module_id'] > 0) {
+            return (int) $sessionUser['module_id'];
+        }
+        return 0;
+    }
+
+    private function withImageCompressionModule(array $postData)
+    {
+        $moduleId = $this->imageUploadModuleId();
+        if ($moduleId > 0) {
+            $postData['module_id'] = $moduleId;
+        }
+        return $postData;
+    }
+
     public function tempImageUpload()
     {
         if($_FILES['answer_image']['name'] !='')
@@ -989,6 +1011,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
             $url = site_url()."api/v2/formviaform/open/image/upload";
             $userid = $_POST['store_id'];
             $post_data = array("user_id"=>$userid,"audit_temp_image"=>$answer_image);
+            $post_data = $this->withImageCompressionModule($post_data);
             $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization);
             $api_response->csrf_token = $this->security->get_csrf_hash();
             print_r(json_encode($api_response));die();
@@ -1008,6 +1031,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
             $url = site_url()."api/v2/formviaform/open/file/upload";
             $userid = $_POST['store_id'];
             $post_data = array("user_id"=>$userid,"audit_temp_file"=>$answer_attachment);  //echo "<pre>"; print_r($post_data); die;
+            $post_data = $this->withImageCompressionModule($post_data);
             $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization);
             $api_response->csrf_token = $this->security->get_csrf_hash();
             print_r(json_encode($api_response));die();
