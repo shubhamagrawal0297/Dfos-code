@@ -2846,7 +2846,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
             "pending_task" => $taskToMeData->total_pending_taskcount
         );
 
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
 
         // echo json_encode($resp);
 

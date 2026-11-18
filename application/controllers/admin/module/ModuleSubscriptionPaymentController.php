@@ -62,12 +62,14 @@ class ModuleSubscriptionPaymentController extends CI_Controller
         // Reject if the requested module does not belong to the logged-in user's company/tenant
         $ownedModule = $this->Sitefunction->fetchData("modules", array("module_id" => $module_id, "company_id" => $this->company_id))[0] ?? '';
         if (empty($ownedModule)) {
-            echo json_encode(array(
-                "draw" => intval($draw),
-                "iTotalRecords" => 0,
-                "iTotalDisplayRecords" => 0,
-                "data" => array(),
-            ));
+            $this->output
+                ->set_content_type('application/json')
+                ->set_output(json_encode(array(
+                    "draw" => intval($draw),
+                    "iTotalRecords" => 0,
+                    "iTotalDisplayRecords" => 0,
+                    "data" => array(),
+                )));
             return;
         }
 
@@ -75,12 +77,14 @@ class ModuleSubscriptionPaymentController extends CI_Controller
         if (!empty($subscription_id)) {
             $ownedSubscription = $this->Sitefunction->fetchData("module_subscriptions", array("id" => $subscription_id, "module_id" => $module_id))[0] ?? '';
             if (empty($ownedSubscription)) {
-                echo json_encode(array(
-                    "draw" => intval($draw),
-                    "iTotalRecords" => 0,
-                    "iTotalDisplayRecords" => 0,
-                    "data" => array(),
-                ));
+                $this->output
+                    ->set_content_type('application/json')
+                    ->set_output(json_encode(array(
+                        "draw" => intval($draw),
+                        "iTotalRecords" => 0,
+                        "iTotalDisplayRecords" => 0,
+                        "data" => array(),
+                    )));
                 return;
             }
         }
@@ -114,7 +118,9 @@ class ModuleSubscriptionPaymentController extends CI_Controller
             "iTotalDisplayRecords" => $totalRecordsWithFilter,
             "data" => $paymentList,
         );
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
     }
 
     public function getModulePaymentList($arg)

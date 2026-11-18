@@ -160,23 +160,29 @@ class ModuleImageController extends CI_Controller {
                         $filename = basename($image);
                         $file_url = base_url() . "/" . $image;
 
-                        echo "<tr>
-                                <td>{$id}</td>
-                                <td><img src='{$file_url}' alt='{$filename}' style='width:100px; height:auto;'></td>
-                                <td>{$filename}</td>
-                                <td>{$company_data->company_name}</td>
-                                <td class='text-center'>
-                                    <div class='dropdown'>
-                                        <a href='#' class='btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill' data-toggle='custom-dropdown'>
-                                            <img src='" . site_url() . "assets/image_used/Frame 26086365.svg' style='margin-top: 4px'>
-                                        </a>
-                                        <div class='dropdown-menu dropdown-menu-right'>
-                                            <a class='dropdown-item' href='{$file_url}' target='_blank' rel='noopener noreferrer'><img src='" . site_url() . "assets/image_used/Metrix.svg' alt='View'> View </a>
-                                            <a class='dropdown-item delete-image' href='javascript:void(0)' data-filename='{$filename}' data-company-id='{$company_id}'><img src='" . site_url() . "assets/image_used/Delete.svg' alt='Delete'> Delete </a>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>";
+                        $safeId = htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8');
+                        $safeFileUrl = htmlspecialchars((string) $file_url, ENT_QUOTES, 'UTF-8');
+                        $safeFilename = htmlspecialchars((string) $filename, ENT_QUOTES, 'UTF-8');
+                        $safeCompanyName = htmlspecialchars((string) $company_data->company_name, ENT_QUOTES, 'UTF-8');
+                        $safeCompanyId = htmlspecialchars((string) $company_id, ENT_QUOTES, 'UTF-8');
+
+                        echo '<tr>'
+                            . '<td>' . $safeId . '</td>'
+                            . '<td><img src="' . $safeFileUrl . '" alt="' . $safeFilename . '" style="width:100px; height:auto;"></td>'
+                            . '<td>' . $safeFilename . '</td>'
+                            . '<td>' . $safeCompanyName . '</td>'
+                            . '<td class="text-center">'
+                            . '<div class="dropdown">'
+                            . '<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="custom-dropdown">'
+                            . '<img src="' . site_url() . 'assets/image_used/Frame 26086365.svg" style="margin-top: 4px">'
+                            . '</a>'
+                            . '<div class="dropdown-menu dropdown-menu-right">'
+                            . '<a class="dropdown-item" href="' . $safeFileUrl . '" target="_blank" rel="noopener noreferrer"><img src="' . site_url() . 'assets/image_used/Metrix.svg" alt="View"> View </a>'
+                            . '<a class="dropdown-item delete-image" href="javascript:void(0)" data-filename="' . $safeFilename . '" data-company-id="' . $safeCompanyId . '"><img src="' . site_url() . 'assets/image_used/Delete.svg" alt="Delete"> Delete </a>'
+                            . '</div>'
+                            . '</div>'
+                            . '</td>'
+                            . '</tr>';
                         $id++;
                     }
                 } else {

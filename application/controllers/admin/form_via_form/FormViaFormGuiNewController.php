@@ -319,7 +319,9 @@ class FormViaFormGuiNewController extends CI_Controller
             $response['data'][] = $rowData;
         }
 
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
     }
 
     //@pravesh@29052024 - For workflow version

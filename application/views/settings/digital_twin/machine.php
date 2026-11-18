@@ -49,7 +49,7 @@ $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
 
                       <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                       
-                        <input type="hidden" name="id" value="<?php echo $machine_id; ?>">
+                        <input type="hidden" name="id" value="<?= htmlspecialchars((string) $machine_id, ENT_QUOTES, 'UTF-8'); ?>">
                    
                     <div class="m-portlet__body">
                         <div class="row col-md-12">

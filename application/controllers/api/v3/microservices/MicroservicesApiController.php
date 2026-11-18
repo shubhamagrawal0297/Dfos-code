@@ -1133,7 +1133,7 @@ class MicroservicesApiController extends REST_Controller
                     // echo  $this->db->last_query();
                     echo json_encode([
                         'status' => 'success',
-                        'message' => "$field updated successfully.",
+                        'message' => htmlspecialchars((string) $field, ENT_QUOTES, 'UTF-8') . ' updated successfully.',
                     ]);
                     die;
                 } else {
@@ -1254,7 +1254,7 @@ class MicroservicesApiController extends REST_Controller
                     // echo  $this->db->last_query();
                     echo json_encode([
                         'status' => 'success',
-                        'message' => "$field updated successfully.",
+                        'message' => htmlspecialchars((string) $field, ENT_QUOTES, 'UTF-8') . ' updated successfully.',
                     ]);
                     die;
                 } else {

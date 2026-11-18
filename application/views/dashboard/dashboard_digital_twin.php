@@ -1253,7 +1253,7 @@ $this->load->view("layout/header");
 
 <script type="text/javascript">
  $(document ).ready(function(){
-	var url_machine = '<?php echo $_GET["machine"] ?>';
+	var url_machine = <?= json_encode(htmlspecialchars((string) (isset($_GET['machine']) ? $_GET['machine'] : ''), ENT_QUOTES, 'UTF-8')); ?>;
 	if(url_machine != ''){
 		if(url_machine==2)
 		{
