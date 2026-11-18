@@ -54,7 +54,7 @@ $this->load->view("layout/header");
 									//print_r($edit_data); exit;
 									
 								}
-							echo $result->alarm_name.' >> '.$result->tag_type;
+							echo htmlspecialchars((string) $result->alarm_name, ENT_QUOTES, 'UTF-8').' >> '.htmlspecialchars((string) $result->tag_type, ENT_QUOTES, 'UTF-8');
 							
 							if($boolean_list != '' && empty($edit_data->message))
 							{
@@ -79,7 +79,7 @@ $this->load->view("layout/header");
 								$alarm_id = $_GET['alarm_id'];
 								$backUrl = !empty($list_id && $alarm_id) ? site_url('admin/booleanList/' . $list_id . '?alarm_id=' . $alarm_id) : site_url('admin/process/flow/view');
 							?>
-							<a href="<?= $backUrl ?>" class="btn btn-dark back-btn">Back</a>
+							<a href="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-dark back-btn">Back</a>
 						</div>
 						<!-- end -->
                     </div>
@@ -124,7 +124,7 @@ $this->load->view("layout/header");
                         </div>
 						
 						
-						<input type="hidden" name="alarm_id" value="<?=$_GET['alarm_id'];?>">
+						<input type="hidden" name="alarm_id" value="<?=htmlspecialchars((string) $_GET['alarm_id'], ENT_QUOTES, 'UTF-8');?>">
 					
 						<div class="col-md-3 ank_counter" > 
                            <div class="form-group m-form__group">
@@ -366,7 +366,7 @@ $this->load->view("layout/header");
                     <tr>
 						
 						<td>
-                            <a href="<?=site_url();?>admin/computervision/booleanListEdit/<?=$value->ank_boolean_id;?>?list_id=<?=$list_id;?>&alarm_id=<?=$value->alarm_id?>"><i class="flaticon-edit-1 editIcon"></i></a>
+                            <a href="<?=site_url();?>admin/computervision/booleanListEdit/<?=htmlspecialchars((string) $value->ank_boolean_id, ENT_QUOTES, 'UTF-8');?>?list_id=<?=htmlspecialchars((string) $list_id, ENT_QUOTES, 'UTF-8');?>&alarm_id=<?=htmlspecialchars((string) $value->alarm_id, ENT_QUOTES, 'UTF-8');?>"><i class="flaticon-edit-1 editIcon"></i></a>
 							
                             <a href="<?=site_url();?>admin/computervision/booleandelete/<?=$value->ank_boolean_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
 							&nbsp;<button data-id='<?php echo $value->tag_type; ?>' data-tag_id="<?php echo $value->tag_id; ?>" data-ank_boolean_id="<?=$value->ank_boolean_id;?>" data-trigger_name="<?php echo $value->to; ?>" data-alarm_id="<?=$value->alarm_id?>" class='taginfo btn btn-success'>Test Trigger</button>
