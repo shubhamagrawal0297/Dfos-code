@@ -263,20 +263,6 @@
 </script>
 
 <script type="text/javascript">
-    //Sample code to view-report
-    // $(function () {
-    //     $("#viewer").boldReportViewer({
-    //             reportServiceUrl: "https://xreport.dfos.co/reporting/reportservice/api/Viewer",
-    //             reportServerUrl:"https://xreport.dfos.co/reporting/api/site/site1",
-    //             serviceAuthorizationToken: "bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImNoYW5kcm1hLnZlcm1hQGRlc2lnbnguaW4iLCJuYW1laWQiOiIxIiwidW5pcXVlX25hbWUiOiI1NDBjZWVjZi03MDRiLTQ2NjAtOWNkNS0xODA5ZTg0ZGFmY2YiLCJJUCI6IjM0LjkzLjE1NS41OSIsImlzc3VlZF9kYXRlIjoiMTcyMTkxMjU0MyIsIm5iZiI6MTcyMTkxMjU0MywiZXhwIjoxNzIyNTE3MzQzLCJpYXQiOjE3MjE5MTI1NDMsImlzcyI6Imh0dHBzOi8veHJlcG9ydC5kZm9zLmNvL3JlcG9ydGluZy9zaXRlL3NpdGUxIiwiYXVkIjoiaHR0cHM6Ly94cmVwb3J0LmRmb3MuY28vcmVwb3J0aW5nL3NpdGUvc2l0ZTEifQ.HszyeUdvlTbUgXI1-JYaGP7cR1dfmaZkiQDtg5d7IUU",
-    //             reportPath: report_id,
-    //         }
-    //     );
-    // });
-    //End
-</script>
-
-<script type="text/javascript">
 
     //@kiran@10032025 - Improvement - Bold Report embedded report popup view should be working.
     const modal = document.getElementById("myModal");
