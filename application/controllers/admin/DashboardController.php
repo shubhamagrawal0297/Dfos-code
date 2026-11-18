@@ -396,9 +396,9 @@ class DashboardController extends CI_Controller
             $data['moduledepartment_list'] = $moduledepartment_list;
 
             // echo "<pre>";print_r($data['user_data']);exit;
-            $this->load->view("dashboard/dashboard_moduleselection_new_backup_31072024", $data);
+            $this->load->view("dashboard/dashboard_moduleselection_new", $data);
         } else {
-            $this->load->view("dashboard/dashboard_moduleselection_backup_31072024", $data);
+            $this->load->view("dashboard/dashboard_moduleselection", $data);
         }
     }
 
@@ -565,7 +565,7 @@ class DashboardController extends CI_Controller
             // echo "<pre>";print_r($data['moduletype_list']);exit(
             $this->load->view("dashboard/dashboard_moduleselection_filter_new", $data);
         } else {
-            $this->load->view("dashboard/dashboard_moduleselection_filter_backup_31072024", $data);
+            $this->load->view("dashboard/dashboard_moduleselection_filter", $data);
         }
     }
 
