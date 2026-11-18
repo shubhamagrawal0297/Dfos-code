@@ -4,7 +4,7 @@ if (!defined('BASEPATH')) {
 }
 
 /*
-| External integration credentials (SAP, Airflow, Bot Engine).
+| External integration credentials (SAP, Airflow, Bot Engine, Outlook).
 |
 | Values live in the project .env file. This file must not be committed.
 */
@@ -44,4 +44,12 @@ $config['sample_api_db_user'] = env('SAMPLE_API_DB_USER');
 $config['sample_api_db_password'] = env('SAMPLE_API_DB_PASSWORD');
 $config['sample_api_db_name'] = env('SAMPLE_API_DB_NAME');
 
+
+$config['outlook_client_id'] = env('OUTLOOK_CLIENT_ID');
+$config['outlook_tenant_id'] = env('OUTLOOK_TENANT_ID');
+$config['outlook_client_secret'] = env('OUTLOOK_CLIENT_SECRET');
+
+$config['outlook_tvs_client_id'] = env('OUTLOOK_TVS_CLIENT_ID');
+$config['outlook_tvs_tenant_id'] = env('OUTLOOK_TVS_TENANT_ID');
+$config['outlook_tvs_client_secret'] = env('OUTLOOK_TVS_CLIENT_SECRET');
 /* End of file integrations.php */

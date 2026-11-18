@@ -5,8 +5,7 @@ class IOTDataTransferController extends CI_Controller {
     public function __construct()
     {
         parent::__construct();
-        ini_set('display_errors', '1');
-        error_reporting(E_ALL);
+        
         $this->load->model('User');
         $this->load->model('Sitefunction');
         $this->load->model('NotificationModel');
