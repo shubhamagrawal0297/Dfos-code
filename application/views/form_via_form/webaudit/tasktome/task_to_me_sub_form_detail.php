@@ -272,7 +272,7 @@ $viewDetailsUrl = site_url() . "admin/web/formviaform/main/auditedform/detail/ne
                         <?php if ($value->audit_status == 'Completed') :
                             $url_completed = site_url() . "admin/web/formviaform/subform/audits/" . $value->fvf_main_audit_id . "/" . $value->fvf_sub_form_id;
                         ?>
-                            <a href="<?= $url_completed; ?>" target="_blank" class="<?php if ($value->is_subform_nc_marked == 1) {
+                            <a href="<?= $url_completed; ?>" target="_blank" rel="noopener noreferrer" class="<?php if ($value->is_subform_nc_marked == 1) {
                                 echo "btn btn-primary " . $colmdclass . " subFormBtn detailc";
                             } else {
                                 echo "btn btn-primary " . $colmdclass . " subFormBtn";

@@ -1272,7 +1272,7 @@ if (!function_exists('editAuditSelectOptionMeta')) {
                                     <?php
                                     if ($image) {
                                     ?>
-                                        <a href="<?= $image ?>" target="_blank" id="attachment_preview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>">View Attachment</a>
+                                        <a href="<?= $image ?>" target="_blank" rel="noopener noreferrer" id="attachment_preview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>">View Attachment</a>
                                     <?php
                                     } else {
                                     ?>
@@ -2003,7 +2003,7 @@ if (!function_exists('editAuditSelectOptionMeta')) {
         ?>
             <?php if (!empty($audit_data->answer_attachment_fileurl)) : ?>
             <p class="mt-4 answer-attachment-preview-wrap" id="AnswerAttachmentPreview<?= $audit_data->fvf_main_ans_id; ?>" style="word-break: break-all;display: <?= $editAttachmentInitialDisplay ?>;"><strong><?= htmlspecialchars($attachmentLabel, ENT_QUOTES, 'UTF-8'); ?> : </strong>
-                <a href="<?= $audit_data->answer_attachment_fileurl; ?>" target="_blank" id="preview_ans_attachment_edit_<?= $audit_data->fvf_main_ans_id; ?>">View Attachment</a>
+                <a href="<?= $audit_data->answer_attachment_fileurl; ?>" target="_blank" rel="noopener noreferrer" id="preview_ans_attachment_edit_<?= $audit_data->fvf_main_ans_id; ?>">View Attachment</a>
                 <button type="button"
                     class="delete-saved-attachment-icon"
                     title="Remove attachment"
@@ -3031,7 +3031,7 @@ if (!function_exists('editAuditSelectOptionMeta')) {
 
                             $(thisa).closest('.col-md-8').find('.cancel-image').click();
                             $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
-                            $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" id="attachment_preview${id}">View Attachment</a>`);
+                            $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" rel="noopener noreferrer" id="attachment_preview${id}">View Attachment</a>`);
                         } else {
                             if (!currentImage) {
                                 newAnswer = currentAnswer + "," + data.audit_temp_image;

@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class AuditReportController extends CI_Controller {
     
@@ -251,7 +254,7 @@ class AuditReportController extends CI_Controller {
                        $ans_image = '';
                       if($value->answer_image != ''){
                            
-                          $ans_image = "<a href='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/answer_image/".$value->answer_image."' target='_blank'><img src='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/answer_image/".$value->answer_image."' height='100' width='100'/></a>"; 
+                          $ans_image = "<a href='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/answer_image/".$value->answer_image."' target='_blank' rel='noopener noreferrer'><img src='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/answer_image/".$value->answer_image."' height='100' width='100'/></a>"; 
                         }
 
                          $audit_unique_id = $value->audit_unique_id; 

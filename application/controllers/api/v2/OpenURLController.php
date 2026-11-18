@@ -1,5 +1,7 @@
-<?php
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 class OpenURLController extends REST_Controller
@@ -152,7 +154,7 @@ class OpenURLController extends REST_Controller
     }
 
     public function getUserList_get(){
-        header('Access-Control-Allow-Origin: *');
+        //header('Access-Control-Allow-Origin: *');
         header("Access-Control-Allow-Methods: GET, OPTIONS");
         $company_id = $this->input->get("company_id");
         if(!$company_id){

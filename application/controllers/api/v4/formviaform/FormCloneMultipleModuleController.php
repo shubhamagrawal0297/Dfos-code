@@ -1,5 +1,7 @@
-<?php
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require APPPATH . '/libraries/REST_Controller.php';
 //@kiran@27102025 - Hero moto vendor configuration via script or bulk upload
 class FormCloneMultipleModuleController extends REST_Controller {

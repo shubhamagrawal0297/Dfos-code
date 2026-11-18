@@ -1,5 +1,8 @@
 <?php 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require APPPATH . '/libraries/REST_Controller.php';
 /*
 Created By : Kiran-designx
@@ -7,7 +10,6 @@ Date : 24-01-2025
 Des : Central DB for all users to get login without set config URL in app only.
 hashtag : #centraldblogin
 */
-//ini_set('display_errors',1);
 class CentralDBApiController extends REST_Controller {
     
     protected $centraldb;
@@ -21,12 +23,13 @@ class CentralDBApiController extends REST_Controller {
 
     private function setDBConnection(){
         try{
+            $this->config->load('integrations', true);
             $db_config = array(
                 'dsn'      => '',
-                'hostname' => '34.93.224.200', // Replace with your DB hostname
-                'username' => 'root',      // Replace with your DB username
-                'password' => 'Dfos@123',          // Replace with your DB password
-                'database' => 'dfos_central_db',
+                'hostname' => $this->config->item('central_db_host', 'integrations'),
+                'username' => $this->config->item('central_db_user', 'integrations'),
+                'password' => $this->config->item('central_db_password', 'integrations'),
+                'database' => $this->config->item('central_db_name', 'integrations'),
                 'dbdriver' => 'mysqli',
                 'dbprefix' => '',
                 'pconnect' => FALSE,

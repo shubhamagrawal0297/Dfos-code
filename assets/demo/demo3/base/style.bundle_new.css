@@ -6141,7 +6141,7 @@ a.text-dark:focus, a.text-dark:hover {
   text-transform: none;
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
-  font-smoothing: antialiased;
+
   content: "";
   font-size: 0.8rem;
   line-height: 0;
@@ -6610,7 +6610,7 @@ a.text-dark:focus, a.text-dark:hover {
       text-transform: none;
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
-      font-smoothing: antialiased;
+
       font-size: 0;
       outline: none !important; }
       .modal .modal-content .modal-header .close:before {
@@ -6656,7 +6656,7 @@ label.form-label {
     text-transform: none;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
-    font-smoothing: antialiased;
+
     font-size: 1.2rem;
     outline: none !important;
     text-shadow: none;
@@ -10969,7 +10969,7 @@ b, strong {
       text-transform: none;
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
-      font-smoothing: antialiased;
+
       content: ""; }
     .m-dropdown.m-dropdown--arrow.m-dropdown--up .m-dropdown__wrapper .m-dropdown__arrow:before {
       position: relative;
@@ -11012,7 +11012,7 @@ b, strong {
     text-transform: none;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
-    font-smoothing: antialiased;
+
     content: ""; }
   .m-dropdown.m-dropdown--arrow.m-dropdown--up .m-dropdown__arrow:before,
   .m-dropdown.m-dropdown--arrow .m-dropdown__arrow:before {
@@ -16142,7 +16142,7 @@ code {
     text-transform: none;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
-    font-smoothing: antialiased;
+
     content: ""; }
   .m-messenger.m-messenger.m-messenger--message-arrow .m-messenger__message.m-messenger__message--in .m-messenger__message-arrow:before {
     position: relative;
@@ -16183,7 +16183,7 @@ code {
     text-transform: none;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
-    font-smoothing: antialiased;
+
     content: ""; }
   .m-messenger.m-messenger.m-messenger--message-arrow .m-messenger__message.m-messenger__message--out .m-messenger__message-arrow:before {
     position: relative;
@@ -17527,7 +17527,7 @@ body.m-portlet--fullscreen {
             text-transform: none;
             -moz-osx-font-smoothing: grayscale;
             -webkit-font-smoothing: antialiased;
-            font-smoothing: antialiased;
+
             content: ""; }
           .m-timeline-1 .m-timeline-1__items .m-timeline-1__item.m-timeline-1__item--left .m-timeline-1__item-arrow:before {
             position: relative;
@@ -17570,7 +17570,7 @@ body.m-portlet--fullscreen {
             text-transform: none;
             -moz-osx-font-smoothing: grayscale;
             -webkit-font-smoothing: antialiased;
-            font-smoothing: antialiased;
+
             content: ""; }
           .m-timeline-1 .m-timeline-1__items .m-timeline-1__item.m-timeline-1__item--right .m-timeline-1__item-arrow:before {
             position: relative;
@@ -17637,7 +17637,7 @@ body.m-portlet--fullscreen {
               text-transform: none;
               -moz-osx-font-smoothing: grayscale;
               -webkit-font-smoothing: antialiased;
-              font-smoothing: antialiased;
+
               content: ""; }
             .m-timeline-1 .m-timeline-1__items .m-timeline-1__item.m-timeline-1__item--left .m-timeline-1__item-arrow:before {
               position: relative;
@@ -22017,7 +22017,7 @@ body.m-portlet--fullscreen {
     text-transform: none;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
-    font-smoothing: antialiased;
+
     content: ""; }
   .m-switch.m-switch--icon input:checked ~ span:after {
     content: '\f17b'; }
@@ -22028,7 +22028,7 @@ body.m-portlet--fullscreen {
     text-transform: none;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
-    font-smoothing: antialiased;
+
     content: ""; }
   .m-switch input:empty ~ span {
     line-height: 30px;
@@ -24734,7 +24734,7 @@ body.m-portlet--fullscreen {
         text-transform: none;
         -moz-osx-font-smoothing: grayscale;
         -webkit-font-smoothing: antialiased;
-        font-smoothing: antialiased;
+
         font-size: 1.3rem;
         vertical-align: middle; }
         .m-accordion .m-accordion__item .m-accordion__item-head .m-accordion__item-mode > i:before {
@@ -25232,7 +25232,7 @@ body.m-portlet--fullscreen {
   text-transform: none;
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
-  font-smoothing: antialiased;
+
   outline: none !important;
   font-size: 0; }
   .toast .toast-close-button:before {
@@ -25431,7 +25431,7 @@ body.swal2-shown:not(.swal2-no-backdrop):not(.swal2-toast-shown) {
     text-transform: none;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
-    font-smoothing: antialiased;
+
     font-size: 0.85rem; }
   .datetimepicker thead th.next > span:before {
     content: "\f112"; }
@@ -25537,7 +25537,7 @@ body.swal2-shown:not(.swal2-no-backdrop):not(.swal2-toast-shown) {
     text-transform: none;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
-    font-smoothing: antialiased; }
+}
   .daterangepicker thead .fa.fa-chevron-left:before {
     content: "\f111"; }
   .daterangepicker thead .fa.fa-chevron-right:before {
@@ -25614,7 +25614,7 @@ body.swal2-shown:not(.swal2-no-backdrop):not(.swal2-toast-shown) {
       text-transform: none;
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
-      font-smoothing: antialiased; }
+}
       .daterangepicker .calendar-time i:before {
         content: "\f18f"; }
   .daterangepicker .ranges {
@@ -25959,7 +25959,7 @@ body.swal2-shown:not(.swal2-no-backdrop):not(.swal2-toast-shown) {
     text-transform: none;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
-    font-smoothing: antialiased;
+
     content: "";
     border: 0;
     top: 50%;
@@ -26001,7 +26001,7 @@ body.swal2-shown:not(.swal2-no-backdrop):not(.swal2-toast-shown) {
     text-transform: none;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
-    font-smoothing: antialiased;
+
     top: 50%;
     position: absolute;
     margin-top: -0.425rem;
@@ -26274,7 +26274,7 @@ select.m-bootstrap-select {
   text-transform: none;
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
-  font-smoothing: antialiased;
+
   border: 0;
   top: 50%;
   position: absolute;
@@ -26305,7 +26305,7 @@ select.m-bootstrap-select {
     text-transform: none;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
-    font-smoothing: antialiased;
+
     content: "";
     font-size: 1.4rem;
     display: inline-block;
@@ -26329,7 +26329,7 @@ select.m-bootstrap-select {
       text-transform: none;
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
-      font-smoothing: antialiased;
+
       content: "";
       font-size: 1.4rem;
       display: inline-block;
@@ -27197,7 +27197,7 @@ select.m-select2 {
         text-transform: none;
         -moz-osx-font-smoothing: grayscale;
         -webkit-font-smoothing: antialiased;
-        font-smoothing: antialiased; }
+}
         .fc-unthemed .fc-toolbar .fc-button .fc-icon.fc-icon-left-single-arrow:before {
           content: ""; }
       .fc-unthemed .fc-toolbar .fc-button .fc-icon.fc-icon-right-single-arrow {
@@ -27207,7 +27207,7 @@ select.m-select2 {
         text-transform: none;
         -moz-osx-font-smoothing: grayscale;
         -webkit-font-smoothing: antialiased;
-        font-smoothing: antialiased; }
+}
         .fc-unthemed .fc-toolbar .fc-button .fc-icon.fc-icon-right-single-arrow:before {
           content: ""; }
 
@@ -30948,7 +30948,7 @@ body {
           text-transform: none;
           -moz-osx-font-smoothing: grayscale;
           -webkit-font-smoothing: antialiased;
-          font-smoothing: antialiased;
+
           content: ""; }
         .m-header-menu .m-menu__nav.m-menu__nav--submenu-arrow > .m-menu__item.m-menu__item--submenu.m-menu__item--hover > .m-menu__submenu > .m-menu__arrow:before {
           position: relative;
@@ -30990,7 +30990,7 @@ body {
           text-transform: none;
           -moz-osx-font-smoothing: grayscale;
           -webkit-font-smoothing: antialiased;
-          font-smoothing: antialiased;
+
           content: ""; }
         .m-header-menu .m-menu__nav.m-menu__nav--submenu-arrow > .m-menu__item.m-menu__item--submenu > .m-menu__submenu .m-menu__submenu.m-menu__submenu--right > .m-menu__arrow:before {
           position: relative;
@@ -31031,7 +31031,7 @@ body {
           text-transform: none;
           -moz-osx-font-smoothing: grayscale;
           -webkit-font-smoothing: antialiased;
-          font-smoothing: antialiased;
+
           content: ""; }
         .m-header-menu .m-menu__nav.m-menu__nav--submenu-arrow > .m-menu__item.m-menu__item--submenu > .m-menu__submenu .m-menu__submenu.m-menu__submenu--left > .m-menu__arrow:before {
           position: relative;
@@ -31628,7 +31628,7 @@ body {
           text-transform: none;
           -moz-osx-font-smoothing: grayscale;
           -webkit-font-smoothing: antialiased;
-          font-smoothing: antialiased;
+
           content: ""; }
         .m-aside-header-menu-mobile .m-menu__nav > .m-menu__item > .m-menu__arrow:before {
           position: relative;
@@ -32434,7 +32434,7 @@ body {
         text-transform: none;
         -moz-osx-font-smoothing: grayscale;
         -webkit-font-smoothing: antialiased;
-        font-smoothing: antialiased;
+
         content: ""; }
       .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__arrow:before {
         position: relative;
@@ -33273,7 +33273,7 @@ body {
       text-transform: none;
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
-      font-smoothing: antialiased;
+
       content: ""; }
     .m-aside-left--minimize .m-aside-menu .m-menu__nav.m-menu__nav--dropdown-submenu-arrow .m-menu__item.m-menu__item--hover > .m-menu__submenu > .m-menu__arrow:before,
     .m-aside-menu.m-aside-menu--dropdown .m-menu__nav.m-menu__nav--dropdown-submenu-arrow .m-menu__item.m-menu__item--hover > .m-menu__submenu > .m-menu__arrow:before {
@@ -33776,7 +33776,7 @@ body {
       text-transform: none;
       -moz-osx-font-smoothing: grayscale;
       -webkit-font-smoothing: antialiased;
-      font-smoothing: antialiased;
+
       content: ""; }
     .m-aside-menu .m-menu__nav > .m-menu__item.m-menu__item--expanded > .m-menu__link > .m-menu__item-here:before, .m-aside-menu .m-menu__nav > .m-menu__item.m-menu__item--active > .m-menu__link > .m-menu__item-here:before {
       position: relative;

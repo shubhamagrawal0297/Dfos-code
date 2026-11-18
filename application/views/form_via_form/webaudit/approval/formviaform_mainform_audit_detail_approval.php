@@ -120,7 +120,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                             <p><strong>Question : </strong><?= $value->fvf_main_field_name; ?></p>
                             <?php if ($value->fvf_main_field_type == "Attachment") : ?>
                             <p><strong>Ans : </strong><a href="<?= $value->answer; ?>"
-                                    target="_blank"><?= $value->answer; ?></a></p>
+                                    target="_blank" rel="noopener noreferrer"><?= $value->answer; ?></a></p>
                             <?php elseif ($value->fvf_main_field_type == 'MultipleImage' && $value->answer) : ?>
                             <?php
 									$multi_ans = explode(',', $value->answer);

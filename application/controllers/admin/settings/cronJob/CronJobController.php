@@ -1,12 +1,13 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class CronJobController extends CI_Controller {
 
     public function __construct()
     {
         parent::__construct();
-        // ini_set('display_errors', '1');
-        // error_reporting(E_ALL);
         $this->load->model('User');
         $this->load->model('Sitefunction');
         $this->load->model('CommonConnectionModel');
@@ -466,7 +467,7 @@ class CronJobController extends CI_Controller {
             $ans_image = '';
             if($value->answer_image != ''){
                
-              $ans_image = "<a href='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/answer_image/".$value->answer_image."' target='_blank'><img src='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/answer_image/".$value->answer_image."' height='100' width='100'/></a>"; 
+              $ans_image = "<a href='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/answer_image/".$value->answer_image."' target='_blank' rel='noopener noreferrer'><img src='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/answer_image/".$value->answer_image."' height='100' width='100'/></a>"; 
             }
 
             $audit_unique_id = $value->audit_unique_id; 
@@ -718,7 +719,7 @@ class CronJobController extends CI_Controller {
                           $ans_image = '';
                           if($value->tags_image != ''){
                                
-                              $ans_image = "<a href='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/tags_images/".$value->tags_image."' target='_blank'><img src='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/tags_images/".$value->tags_image."' height='100' width='100'/></a>"; 
+                              $ans_image = "<a href='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/tags_images/".$value->tags_image."' target='_blank' rel='noopener noreferrer'><img src='https://qa.techfiles.ai/techfiles_products_qa/TechFiles/uploads/tags_images/".$value->tags_image."' height='100' width='100'/></a>"; 
                             }
                             $tags_audit_id = $value->tags_audit_id;
 
@@ -830,7 +831,7 @@ class CronJobController extends CI_Controller {
                         $link = site_url()."admin/audit/tasktome/assign_view/".$value->audit_id;
                     }
 
-                    $message .="<p>Note) :  Please <a target='_blank' href=".$link.">click here</a> to complete the task.</p>";
+                    $message .="<p>Note) :  Please <a target='_blank' rel='noopener noreferrer' href=".$link.">click here</a> to complete the task.</p>";
                     $message .="</div>";
 
                 }
@@ -2560,7 +2561,7 @@ class CronJobController extends CI_Controller {
                             $i_counter++;
                             $message.= "<tr>".
                             "<td align='right' style='padding:5px;'>".$i_counter."</td>".
-                            "<td align='right' style='padding:5px;'><a href='".$redirect_url."' target='".$url_target."'>".$ur_row->report_type."</a></td>".
+                            "<td align='right' style='padding:5px;'><a href='".$redirect_url."' target='".$url_target."' rel='noopener noreferrer'>".$ur_row->report_type."</a></td>".
                             "<td align='center' style='padding:5px;'>".date("d M, Y",strtotime($ur_row->created_at))."</td>".
                             "</tr>";
                         }
@@ -2906,7 +2907,7 @@ class CronJobController extends CI_Controller {
                     // email content
                     $message = "<html><head><style></style></head><body><div>".
                     "<p>Dear Sir/Ma'am,</p>".
-                    "<p>Pls <a href=".site_url()." target='_blank' >Click Here</a> to Login to DFOS First,</p>";
+                    "<p>Pls <a href=".site_url()." target='_blank' rel='noopener noreferrer' >Click Here</a> to Login to DFOS First,</p>";
                     // get module wise report url
                     if(!empty($modules)){
                         foreach ($modules as $m_key => $m_row) {
@@ -2915,7 +2916,7 @@ class CronJobController extends CI_Controller {
                                 $module_id = $m_row->module_id;
                                 $module_notification_status = true;
                                 $_url = $report_url."?module_id=".$m_row->module_id;
-                                $message .= "<p> <a href=".$_url." target='_blank' > Click Here</a> to See the ".$subject." from ".$m_row->module_name.".</p>";
+                                $message .= "<p> <a href=".$_url." target='_blank' rel='noopener noreferrer' > Click Here</a> to See the ".$subject." from ".$m_row->module_name.".</p>";
                                 // }
                             }
                         }
@@ -3259,8 +3260,6 @@ class CronJobController extends CI_Controller {
 
     // send Multi-resource report 
     public function misMultiReportSend(){
-        // ini_set('display_errors', '1');
-        // error_reporting(E_ALL);
         $this->load->model("ThingsConnectModel");
         $this->load->model("ReportColumnDynamicModel");
         $report_id = $this->input->get('report_id');
@@ -5141,8 +5140,6 @@ class CronJobController extends CI_Controller {
         echo "success";      
     }
     public function ttatTripReportSend(){
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         $this->load->model('TTAT_model');
         $module_id = 727;
         $company_id = 90;
@@ -6515,8 +6512,8 @@ class CronJobController extends CI_Controller {
             $url_target = site_url()."admin/iot/hourly/downtime/report?=resource_id=".$lrow->location_id."&tag_id=".$tag_id;
             $message .= "<tr>";
             $message .= "<td>".$i."</td>";
-            $message .= '<td><a href="'.$url_target.'" target="_blank" >'.$lrow->location_name.'</a></td>';
-            $message .= '<td><a href="'.$url_target.'" target="_blank" >'.$downtime.'</a></td>';
+            $message .= '<td><a href="'.$url_target.'" target="_blank" rel="noopener noreferrer" >'.$lrow->location_name.'</a></td>';
+            $message .= '<td><a href="'.$url_target.'" target="_blank" rel="noopener noreferrer" >'.$downtime.'</a></td>';
             $message .= "<td>".$plant_list->plan_date."</td>";
             $message .= "<td>".$plant_list->plan_start."</td>";
             $message .= "<td>".$plant_list->plan_end."</td>";
@@ -6657,8 +6654,6 @@ class CronJobController extends CI_Controller {
     // Amli data to row table
     public function amliDataTransfer(){
         // $location_id = 1970;
-        // ini_set('display_errors', '1');
-        // error_reporting(E_ALL);
         $location_id = $this->input->get("location_id");
         if(!$location_id){
             echo "Location Id required!";

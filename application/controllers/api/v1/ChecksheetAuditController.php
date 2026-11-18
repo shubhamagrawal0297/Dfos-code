@@ -1,6 +1,9 @@
 <?php 
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 
@@ -59,7 +62,7 @@ class ChecksheetAuditController extends REST_Controller {
 
                         $notok_question = "no";
 
-                        $rand_number = rand(10,100);
+                        $rand_number = random_int(10,100);
                         $audit_unique_id = strtotime(CURRENT_DATETIME).$rand_number;
                         
                         if($schedule_id && $schedule_id !='' && $schedule_id !=0){
@@ -685,7 +688,7 @@ class ChecksheetAuditController extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $rand_number = rand(10,100);
+        $rand_number = random_int(10,100);
         $audit_unique_id = strtotime(CURRENT_DATETIME).$rand_number;
 
         $question_answer_array = json_decode($question_answer_json);
@@ -955,7 +958,7 @@ class ChecksheetAuditController extends REST_Controller {
         $is_editmode = 1;
         if(!$audit_unique_id){
             $is_editmode = 0;
-            $rand_number = rand(10,100);
+            $rand_number = random_int(10,100);
             $audit_unique_id = strtotime(CURRENT_DATETIME).$rand_number;
         }else{
             $array_draft_up = array("is_draft_save"=>0);

@@ -1001,7 +1001,7 @@ if (!function_exists('botRunsActionIcon')) {
     </div>
 </div>
 <?php $this->load->view("layout/footer"); ?>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.0/ace.js"></script>
+<?php $this->load->view('layout/cdn/ace'); ?>
 <script src="<?= site_url('assets/js/dag-code-generator.js'); ?>?v=20261008runs"></script>
 <script>
     function bindDagCharCount(fieldId, counterId) {

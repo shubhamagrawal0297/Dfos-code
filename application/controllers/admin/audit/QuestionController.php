@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class QuestionController extends CI_Controller {
 
@@ -243,7 +246,7 @@ class QuestionController extends CI_Controller {
                     $directory = $checksheet_id."_".$question_id;
                     $upload_path = "uploads/answer_type_images/".$directory."/";
                     if (!file_exists($upload_path)) {
-                        mkdir($upload_path, 0777, true);
+                        mkdir($upload_path, DIR_WRITE_MODE, true);
                     }
                     $answer_type_images_name = array();
                     foreach ($answer_type_images['name'] as $key => $value) {
@@ -472,7 +475,7 @@ class QuestionController extends CI_Controller {
                     $directory = $checksheet_id."_".$question_id;
                     $upload_path = "uploads/answer_type_images/".$directory."/";
                     if (!file_exists($upload_path)) {
-                        mkdir($upload_path, 0777, true);
+                        mkdir($upload_path, DIR_WRITE_MODE, true);
                     }
                     $answer_type_images_name = array();
                     foreach ($answer_type_images['name'] as $key => $value) {
@@ -718,7 +721,7 @@ class QuestionController extends CI_Controller {
                 $directory = $checksheet_id."_".$question_id;
                 $upload_path = "uploads/answer_type_images/".$directory."/";
                 if (!file_exists($upload_path)) {
-                    mkdir($upload_path, 0777, true);
+                    mkdir($upload_path, DIR_WRITE_MODE, true);
                 }
                 $answer_type_images_name = array();
                 foreach ($answer_type_images['name'] as $key => $value) {
@@ -899,7 +902,7 @@ class QuestionController extends CI_Controller {
                 $directory = $checksheet_id."_".$question_id;
                 $upload_path = "uploads/answer_type_images/".$directory."/";
                 if (!file_exists($upload_path)) {
-                    mkdir($upload_path, 0777, true);
+                    mkdir($upload_path, DIR_WRITE_MODE, true);
                 }
                 $answer_type_images_name = array();
                 foreach ($answer_type_images['name'] as $key => $value) {

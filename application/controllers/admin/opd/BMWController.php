@@ -1,4 +1,7 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 /**
  * 
  */
@@ -70,14 +73,14 @@ class BMWController extends CI_Controller
             $dirc = $year.$month;
             $sign_dir = IMAGES_UPLOAD_DISPLAY_PATH."bmw_signature/".$dirc."/";
             if (!file_exists($sign_dir)) {
-                mkdir($sign_dir, 0777, true);
+                mkdir($sign_dir, DIR_WRITE_MODE, true);
             }
             $file = $_FILES['signature']['tmp_name'];
             if(!empty($file)){
                 //vipin@19062023
                 $valid_img = $this->Sitefunction->uploadFileExtensionValidity($_FILES['signature']['name'],'image');
                 if($valid_img){
-                    $sign_photo = $challan_no."_".rand(100,999)."-".$_FILES["signature"]["name"];
+                    $sign_photo = $challan_no."_".random_int(100,999)."-".$_FILES["signature"]["name"];
                     $path = $sign_dir;
                     move_uploaded_file($file, $sign_dir.$sign_photo);
                     $img['company_id'] = $company_id;
@@ -172,7 +175,7 @@ class BMWController extends CI_Controller
                 $dompdf->setPaper('A4', 'landscape');
                 $dompdf->render();
                 $curr_time = strtotime(CURRENT_DATETIME);
-                $pdf_name = 'PatientForm_'.$curr_time.rand(5,50).".pdf";
+                $pdf_name = 'PatientForm_'.$curr_time.random_int(5,50).".pdf";
                 $dompdf->stream($pdf_name);
             }
         }

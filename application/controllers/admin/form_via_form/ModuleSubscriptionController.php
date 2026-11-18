@@ -2,7 +2,10 @@
 
 //use PHPMailer\PHPMailer\PHPMailer;//@kiran@12072024#phpmailerRemove
 
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 /*
     created by Maulik 12March2024
     Use: Created for Module subscription history
@@ -228,8 +231,6 @@ class ModuleSubscriptionController extends CI_Controller
     {
 
         /*
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', 1);
         $domain_name = parse_url(base_url(), PHP_URL_HOST);
         // if($domain_name == 'dev.dfos.co'){
         // 	return true;

@@ -54,7 +54,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
             
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/select/1.6.0/js/dataTables.select.min.js"></script>
+<script type="text/javascript" language="javascript" src="<?= site_url(); ?>assets/externaljscss/datatable/dataTables.select.min.js"></script>
 <script type="text/javascript">
     document.getElementById("apply").style.visibility = "hidden";
 </script>   

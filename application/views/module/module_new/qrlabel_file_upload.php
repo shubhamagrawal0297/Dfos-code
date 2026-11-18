@@ -124,14 +124,14 @@ $this->load->view("layout/header");
 
                                         <?php if (in_array($extension, ['pdf'])): ?>
         
-                                            <a href="<?=$qr_label_image;?>" target="_blank" title="View PDF">
+                                            <a href="<?=$qr_label_image;?>" target="_blank" rel="noopener noreferrer" title="View PDF">
                                                 <!-- <img src="/path/to/pdf_icon.png" alt="PDF File" width="20px">  -->
                                                 <span>PDF File</span>
                                             </a>
 
                                         <?php else: ?>
 
-                                            <a href="<?=$qr_label_image;?>" target="_blank">
+                                            <a href="<?=$qr_label_image;?>" target="_blank" rel="noopener noreferrer">
                                                 <img src="<?=$qr_label_image;?>" alt="QR Label Image" width="30px">
                                             </a>
 
@@ -146,7 +146,7 @@ $this->load->view("layout/header");
                                             $clean_name = url_title($row->qr_file_name, 'dash', TRUE); 
                                             $full_url = site_url() . 'admin/qr/label/'. $clean_name . '/' . $row->qr_label_id;
                                         ?>
-                                        <!-- <a href="<?=site_url();?>admin/qr/label/<?= $clean_name;?>/<?= $row->qr_label_id; ?>" class="btn " title="<?= $row->qr_file_name;?>" target="_blank" >
+                                        <!-- <a href="<?=site_url();?>admin/qr/label/<?= $clean_name;?>/<?= $row->qr_label_id; ?>" class="btn " title="<?= $row->qr_file_name;?>" target="_blank" rel="noopener noreferrer" >
                                             <img src="<?=site_url();?>assets/image_used/pngwing.com.png" width="20px" >
                                         </a> -->
 

@@ -61,7 +61,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <input type="file" name="resource_photo" class="form-control" value="">
 
                                 <?php if($location_data->resource_photo) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/resource_photo/<?=$location_data->resource_photo;?>" target="_blank"><?=$location_data->resource_photo;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/resource_photo/<?=$location_data->resource_photo;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->resource_photo;?></a>
                                 <?php } ?>
                             </div>
                         </div>
@@ -199,7 +199,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <label class="form-label">Asset Image</label>
                                 <input type="file" name="attached_asset_img" class="form-control" value="">
                                 <?php if($location_data->attached_asset_img) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_asset_img;?>" target="_blank"><?=$location_data->attached_asset_img;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_asset_img;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->attached_asset_img;?></a>
                                 <?php } ?>
                             </div>
                         </div>
@@ -214,7 +214,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <label class="form-label">Data Sheet</label>
                                 <input type="file" name="attached_data_file" class="form-control" value="">
                                 <?php if($location_data->attached_data_file) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_data_file;?>" target="_blank"><?=$location_data->attached_data_file;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_data_file;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->attached_data_file;?></a>
                                 <?php } ?>
                             </div>
                         </div>
@@ -223,7 +223,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <label class="form-label">Calibration Certificate</label>
                                 <input type="file" name="attached_calibration_certificate_file" class="form-control" value="">
                                 <?php if($location_data->attached_calibration_certificate_file) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_calibration_certificate_file;?>" target="_blank"><?=$location_data->attached_calibration_certificate_file;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_calibration_certificate_file;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->attached_calibration_certificate_file;?></a>
                                 <?php } ?>
                             </div>
                         </div>

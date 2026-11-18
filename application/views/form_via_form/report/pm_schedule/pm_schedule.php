@@ -333,7 +333,7 @@ function ajaxTableLoad(is_filter=null){
                     if(typeof full.last_audit.fvf_main_audit_id == 'undefined'){
                         return '';
                     }
-                    return `<a href="${site_url}admin/formviaform/report/checksheetaudit/view/${full.last_audit.fvf_main_audit_id}" style="word-break: break-all;" target="_blank">${site_url}admin/formviaform/report/checksheetaudit/view/${full.last_audit.fvf_main_audit_id}</a>`;
+                    return `<a href="${site_url}admin/formviaform/report/checksheetaudit/view/${full.last_audit.fvf_main_audit_id}" style="word-break: break-all;" target="_blank" rel="noopener noreferrer">${site_url}admin/formviaform/report/checksheetaudit/view/${full.last_audit.fvf_main_audit_id}</a>`;
                 },
             }
         ]

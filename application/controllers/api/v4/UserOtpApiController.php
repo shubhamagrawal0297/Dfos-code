@@ -1,5 +1,7 @@
 <?php
-if (! defined('BASEPATH')) exit('No direct script access allowed');
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require APPPATH . '/libraries/REST_Controller.php';
 
 //@kiran@26022026#newvapt2026 - OTP send & verify (VAPT Hardened)

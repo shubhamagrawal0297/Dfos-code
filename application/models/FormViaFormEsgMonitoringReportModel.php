@@ -1,6 +1,5 @@
 <?php
 
-//ini_set("display_errors",1);
 
 require_once (APPPATH . '/libraries/expressions_calculation/Math.php');
 

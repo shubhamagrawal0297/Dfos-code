@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 //@kiran@23102024#grafanalogin
 class GrafanaLoginController extends CI_Controller {
 

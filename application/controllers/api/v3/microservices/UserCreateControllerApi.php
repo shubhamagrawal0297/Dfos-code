@@ -1,4 +1,7 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require APPPATH . '/libraries/REST_Controller.php';
 
 class UserCreateControllerApi extends REST_Controller
@@ -39,7 +42,8 @@ class UserCreateControllerApi extends REST_Controller
 
             $company_id = $decodedToken->company_id ?? 0;
             $user_role = 3;
-            $password = "Dfos@12345";
+            $this->config->load('integrations', true);
+            $password = $this->config->item('user_create_default_password', 'integrations');
             $edit_user_id = 0;
 
             // Validate email format first

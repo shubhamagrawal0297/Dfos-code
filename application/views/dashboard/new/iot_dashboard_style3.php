@@ -286,10 +286,10 @@ $module_active_status = 0;
                           <div class="col-md-9 text-left">
                             <h5 style="word-break: break-word; padding-top: 10px;margin-left: 16px;font-size: 14px;">
                               <?php if(!empty($lValue->batch_id) && $lValue->batch_status == 1 && (in_array($user_role, array(5)) || in_array($user_role, array(3)))) : ?>
-                                <a class="action_btn" target="_blank" href="<?=site_url('admin/web/resource/audit/fields/');?><?=$lValue->batch_id;?>" title="Open Form"><i class="fa fa-file"></i></a>
+                                <a class="action_btn" target="_blank" rel="noopener noreferrer" href="<?=site_url('admin/web/resource/audit/fields/');?><?=$lValue->batch_id;?>" title="Open Form"><i class="fa fa-file"></i></a>
                               <?php endif; ?>
                               <!-- <?= site_url()?>admin/dashboard/iot?resource_id=<?=$lValue->location_id?>&view_type=dashboard -->
-                               <!-- target="_blank" -->
+                               <!-- target="_blank" rel="noopener noreferrer" -->
                               <a href="javascript:void(0)" ><?= $lValue->location_name; ?></a>
                             </h5>
                             </div>

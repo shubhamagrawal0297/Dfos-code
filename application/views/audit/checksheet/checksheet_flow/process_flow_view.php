@@ -34,7 +34,7 @@ $remarkDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 <div class="m-content" >
     <div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
-            <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; maragin-top: -22px; z-index: 1;">
+            <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <a href="<?=site_url();?>admin/process/flow/create/new?type=iot" id="processFlow" class="btn btn-white hidden" style="width:auto;" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create Workflow</a>
                 </div>

@@ -29,7 +29,7 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                 $newUiUrl = str_replace('formfields', 'audit', $currentUrl);
                 $finalUrl = $newUiUrl . "?" . http_build_query($_GET);
                 ?>
-                <a class="btn btn-primary float-right mb-3" href="<?= $finalUrl ?>" target="_blank">Switch to OLD UI</a>
+                <a class="btn btn-primary float-right mb-3" href="<?= $finalUrl ?>" target="_blank" rel="noopener noreferrer">Switch to OLD UI</a>
             </div>
         <?php
         }
@@ -3607,7 +3607,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if (typeof validationFields !== "undefined" && validationFields && validationFields.length > 0) {
             // Dynamically load math.js only if validationFields has a value
             var script = document.createElement('script');
-            script.src = "https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.1.0/math.js";
+            script.src = "<?= site_url(); ?>assets/externaljscss/mathjs/math.js";
             script.onload = function() {
                 console.log("math.js loaded successfully");
                 // You can now use math.js functionality here, like math.evaluate()
@@ -4431,7 +4431,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 attachmentHtml += `
                                 <div class="p-1 mb-1" style="border-left:3px solid #007bff; background:#f0f7ff;">
                                     <i class="fa fa-file-excel-o text-primary mr-2"></i>
-                                    <strong><a href="${fileName}" target="_blank">View Attachment</a></strong>
+                                    <strong><a href="${fileName}" target="_blank" rel="noopener noreferrer">View Attachment</a></strong>
                                 </div>`;
                                 if(index < attachment.length - 1) {
                                     attachmentHtml += `<br>`;

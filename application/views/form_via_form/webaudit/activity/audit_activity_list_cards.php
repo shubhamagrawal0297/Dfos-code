@@ -205,7 +205,7 @@
 
                     <?php if($hasQr){ ?>
                     <div class="card-body-qr">
-                        <a class="card-qr-link card-no-nav" target="_blank" href="<?=site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id;?>" onclick="event.stopPropagation();">
+                        <a class="card-qr-link card-no-nav" target="_blank" rel="noopener noreferrer" href="<?=site_url().'admin/checksheet/audit/qrcode/scanner/'.$data->fvf_main_audit_id;?>" onclick="event.stopPropagation();">
                             <img src="<?=$data->auditQRcode;?>" width="80" height="80" onerror="this.closest('.card-body-qr').remove();">
                         </a>
                     </div>
@@ -383,7 +383,7 @@
                     if($data->enable_audit_resubmission == 1):
                         $resubmitUrl = site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&is_clone_icon=1&is_resubmit_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     ?>
-                        <a target="_blank" href="<?=$resubmitUrl?>" title="Re-submit Audit" class="clone-icon-btn card-action-btn card-action-btn--primary card-no-nav" onclick="event.stopPropagation();">
+                        <a target="_blank" rel="noopener noreferrer" href="<?=$resubmitUrl?>" title="Re-submit Audit" class="clone-icon-btn card-action-btn card-action-btn--primary card-no-nav" onclick="event.stopPropagation();">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="1 4 1 10 7 10"/>
                                 <path d="M3.51 15a9 9 0 1 0 .49-3.89"/>
@@ -398,7 +398,7 @@
                     {
                         $editUrl = activity_audit_edit_url($data); //@mitesh@17062026#AuditEditLoadPreviousAnswers - Changed: use section-wise Edit URL (formlist rules) instead of always draft/section/list so previous answers load correctly
                     ?>
-                        <a target="_blank" href="<?=$editUrl?>" title="Edit Audit" class="clone-icon-btn card-action-btn card-action-btn--primary card-no-nav" onclick="event.stopPropagation();">
+                        <a target="_blank" rel="noopener noreferrer" href="<?=$editUrl?>" title="Edit Audit" class="clone-icon-btn card-action-btn card-action-btn--primary card-no-nav" onclick="event.stopPropagation();">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
@@ -413,7 +413,7 @@
                     </div><!-- /.card-footer-row -->
 
                     <?php $cardPrimaryActionLabel = ($activity_type == 2) ? 'Open Draft' : 'View Details'; ?>
-                    <a href="<?=$url?>" target="_blank" title="<?=$cardPrimaryActionLabel?>" class="card-action-btn card-action-btn--primary card-no-nav" onclick="event.stopPropagation();">
+                    <a href="<?=$url?>" target="_blank" rel="noopener noreferrer" title="<?=$cardPrimaryActionLabel?>" class="card-action-btn card-action-btn--primary card-no-nav" onclick="event.stopPropagation();">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
                             <polyline points="15 3 21 3 21 9"/>

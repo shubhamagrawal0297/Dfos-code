@@ -1,5 +1,7 @@
-<?php
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class ImageMigrationController extends CI_Controller {
     
@@ -36,7 +38,7 @@ class ImageMigrationController extends CI_Controller {
 				if(file_exists($oldImagePath)):
 					$newDirectory = ANSWER_IMAGE_PATH.$createdDate. '/';
 					if (!is_dir($newDirectory)) {
-		                mkdir($newDirectory, 0777, true);
+		                mkdir($newDirectory, DIR_WRITE_MODE, true);
 		                $this->createIndexHtmlDirectory($createdDate);
 		            }
 		            $newImagePath = $newDirectory . $img;
@@ -83,7 +85,7 @@ class ImageMigrationController extends CI_Controller {
 				if(file_exists($oldImagePath)):
 					$newDirectory = ANSWER_IMAGE_PATH.$createdDate. '/';
 					if (!is_dir($newDirectory)) {
-		                mkdir($newDirectory, 0777, true);
+		                mkdir($newDirectory, DIR_WRITE_MODE, true);
 		                $this->createIndexHtmlDirectory($createdDate);
 		            }
 		            $newImagePath = $newDirectory . $img;
@@ -139,7 +141,7 @@ class ImageMigrationController extends CI_Controller {
 				if(file_exists($oldImagePath)):
 					$newDirectory = ANSWER_IMAGE_PATH.$createdDate. '/';
 					if (!is_dir($newDirectory)) {
-		                mkdir($newDirectory, 0777, true);
+		                mkdir($newDirectory, DIR_WRITE_MODE, true);
 		                $this->createIndexHtmlDirectory($createdDate);
 		            }
 		            $newImagePath = $newDirectory . $img;
@@ -185,7 +187,7 @@ class ImageMigrationController extends CI_Controller {
 				if(file_exists($oldImagePath)):
 					$newDirectory = ANSWER_IMAGE_PATH.$createdDate. '/';
 					if (!is_dir($newDirectory)) {
-		                mkdir($newDirectory, 0777, true);
+		                mkdir($newDirectory, DIR_WRITE_MODE, true);
 		                $this->createIndexHtmlDirectory($createdDate);
 		            }
 		            $newImagePath = $newDirectory . $img;

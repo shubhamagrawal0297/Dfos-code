@@ -1022,7 +1022,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . bin2hex(random_bytes(4)) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -1134,7 +1134,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . bin2hex(random_bytes(4)) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -3807,7 +3807,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . bin2hex(random_bytes(4)) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -3970,7 +3970,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . bin2hex(random_bytes(4)) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -4452,7 +4452,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . bin2hex(random_bytes(4)) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -4647,7 +4647,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . bin2hex(random_bytes(4)) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -5784,7 +5784,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                     // Create folder recursively if not exists
                     if (!is_dir($uploadPath)) {
-                        mkdir($uploadPath, 0777, true);
+                        mkdir($uploadPath, DIR_WRITE_MODE, true);
                     }
                     // Configure upload
                     $config['upload_path'] = $uploadPath;
@@ -6996,7 +6996,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                             if (file_exists($imagePath)) {
                                                 /* 2. Create destination directory if not exists */
                                                 if (!is_dir($newDir)) {
-                                                    mkdir($newDir, 0777, true);
+                                                    mkdir($newDir, DIR_WRITE_MODE, true);
                                                 }
 
                                                 /* 3. Copy file */
@@ -7743,7 +7743,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 // Create folder recursively if not exists
                 if (!is_dir($uploadPath)) {
-                    mkdir($uploadPath, 0777, true);
+                    mkdir($uploadPath, DIR_WRITE_MODE, true);
                 }
                 // Configure upload
                 $config['upload_path'] = $uploadPath;

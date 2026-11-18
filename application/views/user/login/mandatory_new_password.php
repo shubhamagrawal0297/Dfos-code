@@ -28,7 +28,7 @@
 		<!-- <link rel="shortcut icon" href="<?=site_url();?>assets/image_used/favicon.png" /> -->
 		<link rel="shortcut icon" href="<?=site_url();?>assets/image_used/logo_login.png" /> <!--@gunjan@11102024 - change favicon icon-->
 		<link href="<?=site_url();?>assets/css/custom.css?<?=time();?>" rel="stylesheet" type="text/css" />
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+		<?php $this->load->view('layout/cdn/font_awesome_5_15'); ?>
 
 	</head>
 	<style type="text/css">

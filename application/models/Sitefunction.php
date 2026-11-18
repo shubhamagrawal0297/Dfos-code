@@ -1051,11 +1051,11 @@ class SiteFunction extends CI_Model
             $initialPath = $initialPath . $paths . '/';
             $fullPath = FCPATH . $initialPath;
             if (!file_exists($fullPath)) {
-                if (!@mkdir($fullPath, 0777, true) && !is_dir($fullPath)) {
+                if (!@mkdir($fullPath, DIR_WRITE_MODE, true) && !is_dir($fullPath)) {
                     log_message('error', 'createDirectoryMultiple failed to create directory: ' . $fullPath);
                     return false;
                 }
-                @chmod($fullPath, 0777); //Set Permission
+                @chmod($fullPath, DIR_WRITE_MODE); //Set Permission
 
                 $content = "<!DOCTYPE html><html><head>
                     <title>403 Forbidden</title></head>
@@ -2523,7 +2523,7 @@ class SiteFunction extends CI_Model
     public function getLabelCacheKey($module_id, $company_id)
     {
         $module_id = $module_id ? $module_id : "0";
-        return 'labels_' . md5($module_id . "_" . $company_id);
+        return 'labels_' . hash('sha256', $module_id . '_' . $company_id);
     }
 
     //@mitesh@18112024#QueryCaching - Delete the cache on Update of labels
@@ -2835,7 +2835,8 @@ class SiteFunction extends CI_Model
 
     // @Nilesh@02042026##static secrete api key
     function getSecretApiKey(){
-        return "N1D2PK1aJ25QBsTqk7kmEFREyUzhkuPgC48cbwO";
+        $this->config->load('integrations', true);
+        return $this->config->item('secret_api_key', 'integrations');
     }
 
     //@mitesh@10042026#preview-all-sections

@@ -1,12 +1,13 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 //session_start();
 ini_set('max_execution_time', 300); //300 seconds = 5 minutes
 class DashboardController extends CI_Controller
 {
     public function __construct()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('Sitefunction');
         $this->load->model('User');
@@ -309,98 +310,6 @@ class DashboardController extends CI_Controller
         echo json_encode($data);
     }
 
-    // public function dashboardModule08102023()
-    // {
-    //     if($this->user_role == 7){
-    //         redirect("admin/digital/twin");
-    //     }
-
-    //     $clear = $this->input->get("clear");
-
-    //     if($clear){
-    //         $module_session = $this->session->userdata("is_user_logged_in");
-    //         $module_session['selected_module'] = "";
-    //         $this->session->set_userdata('is_user_logged_in' ,$module_session);
-    //     }
-
-    //     $this->load->model("ModuleModel");
-    //     $user_data = $this->CommonConnectionModel->getIdWiseData("users","user_id",$this->user_id);
-    //     $array_arg = array("company_id"=>$this->company_id,"user_type"=>$user_data->user_type,"user_modules"=>$user_data->user_modules);
-    //     $module_list = $this->ModuleModel->getAssignedModule($array_arg);
-
-    //     // echo "<pre>";print_r($module_list);exit;
-    //     //$url  = site_url()."api/v2/schedule/list?user_id=".$this->user_id."&date=".date("Y-m-d")."&company_id=".$this->company_id;
-    //     //$url  = site_url()."api/v2/formviaform/schedule/list?user_id=".$this->user_id."&module_id=".$this->module_id."&date=".date('Y-m-d');
-    //     // $data['schedule_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
-
-    //     //$data['task_list'] = $this->FormViaFormTaskModel->getFvmTaskListDashboard(array("user_id"=>$this->user_id,"module_id"=>""));
-    //     //$data['task_list'] = $this->ChecksheetAuditTaskModel->getChecksheetTaskToMeList($user_data);
-
-
-    //     $data['module_list'] = $module_list;
-    //     $data['user_data'] = $user_data;
-    //     $data['search_option'] = true;
-
-
-    //     $data['moduletype_list'] = $this->CommonConnectionModel->getTableData("module_static");
-    //     // echo "<pre>";print_r($data['user_data']);exit;
-    //     $this->load->view("dashboard/dashboard_moduleselection", $data);
-    // }
-    /*  Show modules on dashboard
-        Created At: 09Oct2023
-        Created By: Vipin
-    */
-
-    public function dashboardModule_OLD() //@mitesh@01082024 - added prefix _OLD and same function cloneed below with new changes
-    {
-        // @maulik@1807224 - commented due to redirect IT admin to module list screen
-        // if ($this->user_role == 7) {
-        //     redirect("admin/digital/twin");
-        // }
-
-        $clear = $this->input->get("clear");
-
-        if ($clear) {
-            $module_session = $this->session->userdata("is_user_logged_in");
-            $module_session['selected_module'] = "";
-            $module_session['module_id'] = "";
-            $this->User->setSessionModuleId($this->user_id, null);
-            $this->session->set_userdata('is_user_logged_in', $module_session);
-        }
-
-        $this->load->model("ModuleModel");
-        $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $this->user_id);
-        $array_arg = array("company_id" => $this->company_id, "user_type" => $user_data->user_type, "user_modules" => $user_data->user_modules);
-        $module_list = $this->ModuleModel->getAssignedModule($array_arg);
-        // echo "<pre>";print_r($module_list);exit;
-
-        //$url  = site_url()."api/v2/schedule/list?user_id=".$this->user_id."&date=".date("Y-m-d")."&company_id=".$this->company_id;
-        //$url  = site_url()."api/v2/formviaform/schedule/list?user_id=".$this->user_id."&module_id=".$this->module_id."&date=".date('Y-m-d');
-        // $data['schedule_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
-
-        //$data['task_list'] = $this->FormViaFormTaskModel->getFvmTaskListDashboard(array("user_id"=>$this->user_id,"module_id"=>""));
-        //$data['task_list'] = $this->ChecksheetAuditTaskModel->getChecksheetTaskToMeList($user_data);
-
-
-        $data['module_list'] = $module_list;
-        $data['user_data'] = $user_data;
-        $data['search_option'] = true;
-
-
-        $data['moduletype_list'] = $this->CommonConnectionModel->getTableData("module_static");
-        $moduledepartment_list = $this->SitefunctionIot->get_data_by_id("tbl_department_master", "company_id", $this->company_id, "*", array("deleted_at" => "0000-00-00 00:00:00"));
-        if ($moduledepartment_list) {
-
-            $moduledepartment_list[] = (object) array('id' => 0, 'master_name' => 'Others');
-            $data['moduledepartment_list'] = $moduledepartment_list;
-
-            // echo "<pre>";print_r($data['user_data']);exit;
-            $this->load->view("dashboard/dashboard_moduleselection_new_backup_31072024", $data);
-        } else {
-            $this->load->view("dashboard/dashboard_moduleselection_backup_31072024", $data);
-        }
-    }
-
     public function dashboardModule() //@mitesh@01082024 - New function for dashboard module listing for all user - This is called on load time 
     { 
         $clear = $this->input->get("clear");
@@ -564,7 +473,7 @@ class DashboardController extends CI_Controller
             // echo "<pre>";print_r($data['moduletype_list']);exit(
             $this->load->view("dashboard/dashboard_moduleselection_filter_new", $data);
         } else {
-            $this->load->view("dashboard/dashboard_moduleselection_filter_backup_31072024", $data);
+            $this->load->view("dashboard/dashboard_moduleselection_filter", $data);
         }
     }
 
@@ -605,8 +514,6 @@ class DashboardController extends CI_Controller
 
     public function dashboardModuleAdd_old()
     {
-        // error_reporting(-1);
-        // ini_set('display_errors', 1);
         $this->UrlAccessModel->canAcessDashboard([2,5,7]);////@mitesh@26112024#brokenaccesscontrol
         //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Module Creation
         //$this->load->helper('ratelimit_helper');
@@ -673,7 +580,7 @@ class DashboardController extends CI_Controller
                 {
                     // Ensure the destination directory exists, or create it
                     if (!is_dir($newImageDir)) {
-                        if (!mkdir($newImageDir, 0777, true)) {
+                        if (!mkdir($newImageDir, DIR_WRITE_MODE, true)) {
                             error_log("Failed to create directory: $newImageDir");
                             die("Error: Unable to create destination directory.");
                         }
@@ -911,7 +818,7 @@ class DashboardController extends CI_Controller
                 {
                     // Ensure the destination directory exists, or create it
                     if (!is_dir($newImageDir)) {
-                        if (!mkdir($newImageDir, 0777, true)) {
+                        if (!mkdir($newImageDir, DIR_WRITE_MODE, true)) {
                             error_log("Failed to create directory: $newImageDir");
                             die("Error: Unable to create destination directory.");
                         }
