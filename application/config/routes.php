@@ -429,7 +429,7 @@ $route['api/v1/tags/task/re-assign/store'] = "api/v1/TagsTaskController/tagsTask
 
 $route['cronjob/audit/task_remainder'] = "admin/settings/cronJob/CronJobController/auditTaskSubmitRemainderCronJob";
 $route['cronjob/audit/schedule_remainder'] = "admin/settings/cronJob/CronJobController/scheduleAuditRemainderCronJob";
-$route['cronjob/database/backup'] = "admin/settings/cronJob/CronJobController/databaseBackup";
+
 $route['cronjob/task/detail_to_admin'] = "admin/settings/cronJob/CronJobController/auditTaskDetailToPlantAdminCronJob";
 $route['cronjob/auditReport/company/(:num)'] = "admin/settings/cronJob/CronJobController/CronAuditEmailSend/$1";
 $route['cronjob/audit/nc_report'] = "admin/settings/cronJob/CronJobController/SendNCAuditReportCron";
