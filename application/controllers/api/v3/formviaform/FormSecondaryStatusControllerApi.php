@@ -34,7 +34,7 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                 $this->response($param_error, 403);
             endif;
 
-            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            $decodedToken = $this->authorizationcheck->checkAuthorization(1);
             if (!$decodedToken):
                 $response = [
                     'status' => 'invalid',
