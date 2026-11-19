@@ -945,7 +945,7 @@ $this->load->view("layout/header");
 
  $(document ).ready(function(){
 
-	var url_machine = '<?=$tab_type;?>';
+	var url_machine = <?= json_encode(htmlspecialchars((string) $tab_type, ENT_QUOTES, 'UTF-8')); ?>;
 	if(url_machine != ''){
 		if(url_machine=='employee')
 		{

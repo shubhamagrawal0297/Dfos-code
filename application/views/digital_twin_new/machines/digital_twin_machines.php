@@ -285,7 +285,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <div class="col-md-3 pl-0 hidden md-filter mb-2" style="display: flex; position: absolute; margin-left: calc(15.5vw); maragin-top: -22px; z-index: 1;">
+            <div class="col-md-3 pl-0 hidden md-filter mb-2" style="display: flex; position: absolute; margin-left: calc(15.5vw); margin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <!-- <label>Module</label> -->
                     <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">
@@ -727,7 +727,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                             html_action += `<i rel="${detail.machine_id}" title="Export Variable" class="fa fa-expand export_variable deleteIcon control_icons ml-2"></i>`;
                         }
                         if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
-                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
+                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
                         }
                         if (detail.compatibility_status == 1) {
                             html_action += `<i rel="${detail.machine_id}" title="Resource Setting" class="fa fa-cog  resource_setting deleteIcon control_icons ml-2"></i>`;
@@ -753,7 +753,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                     render: function (data, type, detail, meta) {
                         var html_action = '';
                         if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
-                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
+                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
                         }
                         return html_action;
                     }

@@ -380,7 +380,7 @@ $auditQRcode = "";
                                 }
                                 echo '</div>';
                             } elseif ($value_q->fvf_main_field_type == "Attachment" && $value_q->answer && $value_q->answer != "NA") {
-                                echo '<a class="qr-attachment-link" target="_blank" href="' . $value_q->answer . '">
+                                echo '<a class="qr-attachment-link" target="_blank" rel="noopener noreferrer" href="' . $value_q->answer . '">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                                     View Attachment
                                 </a>';
@@ -400,7 +400,7 @@ $auditQRcode = "";
 
                             if ($value_q->answer_attachment) {
                                 echo '<p class="qr-answer-sub-label">Answer Attachment</p>';
-                                echo '<a class="qr-attachment-link" target="_blank" href="' . $value_q->answer_attachment_fileurl . '">
+                                echo '<a class="qr-attachment-link" target="_blank" rel="noopener noreferrer" href="' . $value_q->answer_attachment_fileurl . '">
                                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                                     View Answer Attachment
                                 </a>';

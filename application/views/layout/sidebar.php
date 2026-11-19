@@ -958,13 +958,13 @@ if (!$selected_module || $selected_module == "form_via_form") {
 											<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 												<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 												<?php
-												$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+												$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 
 												//@kiran@24092024#boldreportindfos
 												$boldReportViewURL = $e_row->report_url;
 												if ($e_row->is_display_in_new_tab == 2):
 													$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
-													$target = "target='_blank'";
+													$target = "target='_blank' rel='noopener noreferrer'";
 												endif;
 												//end
 
@@ -1539,13 +1539,13 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 											<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 											<?php
-											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 
 											//@kiran@24092024#boldreportindfos
 											$boldReportViewURL = $e_row->report_url;
 											if ($e_row->is_display_in_new_tab == 2):
 												$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
-												$target = "target='_blank'";
+												$target = "target='_blank' rel='noopener noreferrer'";
 											endif;
 											//end
 
@@ -1768,7 +1768,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 														}
 													?>
 														<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
-															<a href="<?= site_url(); ?><?= $rv->report_url; ?><?= $parameters_url; ?>" class="m-menu__link " target="_blank">
+															<a href="<?= site_url(); ?><?= $rv->report_url; ?><?= $parameters_url; ?>" class="m-menu__link " target="_blank" rel="noopener noreferrer">
 																<i class="m-menu__link-icon fa fa-file-text-o"></i>
 																<span class="m-menu__link-text">
 																	<?= $rv->report_name; ?>
@@ -1841,15 +1841,6 @@ if (!$selected_module || $selected_module == "form_via_form") {
 												float: left !important;
 											}
 										</style>
-
-										<!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true"  data-redirect="true">
-										<a  href="https://dev.dfos.co/bi-assets/global-reports/form-report?module_id=214&authorization=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiNzMxMyIsImVtYWlsIjoiYW1yaXRhQGRhYnVyLmNvbSIsInRpbWVzdGFtcCI6MTY4MTQ1NzM2MywiY29tcGFueV9pZCI6IjEwNiJ9.GIG5nK5-fc-0tl5k4KTdVV8vVe4Fbkap0i9Hv-j2CZ8" class="m-menu__link " target="_blank">
-											<i class="m-menu__link-icon fa fa-file-text-o"></i>
-											<span class="m-menu__link-text">
-												Test Index 
-											</span>
-										</a>
-									</li> -->
 
 										<?php if (in_array("mpcp_audit_report", $module_form_reports)) : ?>
 											<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
@@ -2314,13 +2305,13 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 											<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 											<?php
-											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 
 											//@kiran@24092024#boldreportindfos
 											$boldReportViewURL = $e_row->report_url;
 											if ($e_row->is_display_in_new_tab == 2):
 												$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
-												$target = "target='_blank'";
+												$target = "target='_blank' rel='noopener noreferrer'";
 											endif;
 											//end
 
@@ -2384,13 +2375,13 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 											<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 											<?php
-											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 
 											//@kiran@24092024#boldreportindfos
 											$boldReportViewURL = $e_row->report_url;
 											if ($e_row->is_display_in_new_tab == 2):
 												$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
-												$target = "target='_blank'";
+												$target = "target='_blank' rel='noopener noreferrer'";
 											endif;
 											//end
 
@@ -2592,13 +2583,13 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 											<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 											<?php
-											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+											$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 
 											//@kiran@24092024#boldreportindfos
 											$boldReportViewURL = $e_row->report_url;
 											if ($e_row->is_display_in_new_tab == 2):
 												$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
-												$target = "target='_blank'";
+												$target = "target='_blank' rel='noopener noreferrer'";
 											endif;
 											//end
 
@@ -2852,13 +2843,13 @@ if (!$selected_module || $selected_module == "form_via_form") {
 									<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 										<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 										<?php
-										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 
 										//@kiran@24092024#boldreportindfos
 										$boldReportViewURL = $e_row->report_url;
 										if ($e_row->is_display_in_new_tab == 2):
 											$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
-											$target = "target='_blank'";
+											$target = "target='_blank' rel='noopener noreferrer'";
 										endif;
 										//end
 
@@ -3145,13 +3136,13 @@ if (!$selected_module || $selected_module == "form_via_form") {
 											<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 												<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 												<?php
-												$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+												$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 
 												//@kiran@24092024#boldreportindfos
 												$boldReportViewURL = $e_row->report_url;
 												if ($e_row->is_display_in_new_tab == 2):
 													$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
-													$target = "target='_blank'";
+													$target = "target='_blank' rel='noopener noreferrer'";
 												endif;
 												//end
 
@@ -3281,7 +3272,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				$dash_url = $dashurl_data->url ?? site_url() . "admin/dashboard/facilities";
 				?>
 				<li class="m-menu__item dashboardMenu" aria-haspopup="true">
-					<a href="<?= $dash_url; ?>" class="m-menu__link" <?= $dashurl_data ? 'target="_blank"' : ''; ?>>
+					<a href="<?= $dash_url; ?>" class="m-menu__link" <?= $dashurl_data ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>>
 						<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 						<span class="m-menu__link-text">
 							Dashboard
@@ -3404,13 +3395,13 @@ if (!$selected_module || $selected_module == "form_via_form") {
 									<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 										<!-- #Maulik#26-March-2024 display linked external report in new tab -->
 										<?php
-										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+										$target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 
 										//@kiran@24092024#boldreportindfos
 										$boldReportViewURL = $e_row->report_url;
 										if ($e_row->is_display_in_new_tab == 2):
 											$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
-											$target = "target='_blank'";
+											$target = "target='_blank' rel='noopener noreferrer'";
 										endif;
 										//end
 

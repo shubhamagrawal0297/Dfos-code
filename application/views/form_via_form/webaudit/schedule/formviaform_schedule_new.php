@@ -863,7 +863,7 @@ $scheduleSearchActive = ($scheduleSearch !== '');
 
     let offset = 0;
     let scheduleFilterStatus = <?= (int) $scheduleStatus ?>;
-    let appliedSearch = <?= json_encode($scheduleSearch) ?>;
+    let appliedSearch = document.getElementById("schedule_search").value;
     const schedulePageLimit = 50;
     const contentContainer = document.getElementById("scheduleList");
     const loadMoreButton = document.getElementById("load-more-btn");
@@ -1103,7 +1103,7 @@ $scheduleSearchActive = ($scheduleSearch !== '');
                         let backBtnParam = urlObj.search ? `&backBtn=${base64Encode(current_url)}` : `?backBtn=${base64Encode(current_url)}`;
                         let target="";
                         if(value.reschedule_data.disp_new_tab == 1){
-                            target = 'target="_blank"';
+                            target = 'target="_blank" rel="noopener noreferrer"';
                         }
                         let reschedule_form_url = `${value.reschedule_data.reschedule_button_url}${backBtnParam}&botref_schedule_id=${value.fvf_schedule_id}`;
                         let reschedulestatus_bg = '#2C88D9'; //Default Blue(Pending)

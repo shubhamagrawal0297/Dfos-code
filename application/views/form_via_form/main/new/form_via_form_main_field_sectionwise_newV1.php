@@ -2708,7 +2708,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     }
                                                                                                     ?>
 
-                                                                                                    <span style="float: none;<?= $is_display_p ?>" id="viewExcelIcon<?= $qvalue->question_id ?>"><a href="<?=$question_excel?>" target="_blank" rel="noopener"> (View Excel)</a></span>
+                                                                                                    <span style="float: none;<?= $is_display_p ?>" id="viewExcelIcon<?= $qvalue->question_id ?>"><a href="<?=$question_excel?>" target="_blank" rel="noopener noreferrer"> (View Excel)</a></span>
                                                                                                     <span style="float: right;<?= $is_display_p ?>" id="removeExcelIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeExcel('<?= $qvalue->fvf_main_field_excel ?>','<?= $qvalue->question_id ?>')">Remove Excel</a></span>
                                                                                                     <input class="form-control m-input" accept=".xlsx,.xls" type="file" value="" name="question_excel[<?= $qvalue->question_id ?>]" id="questionInfoExcel<?= $qvalue->question_id ?>">
 

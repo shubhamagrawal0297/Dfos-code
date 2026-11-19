@@ -164,7 +164,7 @@
 			<td>
 				<?php if($value->answer_image):?>
 					<img src="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$value->answer_image;?>" width="100">
-					<a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$value->answer_image;?>" target="_blank" >Answer Image</a>
+					<a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$value->answer_image;?>" target="_blank" rel="noopener noreferrer" >Answer Image</a>
 				<?php endif;?>
 			</td>
 			<?php endif;?>

@@ -63,16 +63,16 @@ class PqcsController extends CI_Controller
 
         foreach($result['messages'] as $message)
         {
-            echo $message.'<br>';
+            echo htmlspecialchars((string) $message, ENT_QUOTES, 'UTF-8').'<br>';
         }
 
         $botCalls = $this->PqcsMasterFormModel->triggerCloneBot($result['forms_by_module']);
 
-        echo '<br>Created = '.$result['created'].', Skipped = '.$result['skipped'].', Failed = '.$result['failed'].'<br>';
+        echo '<br>Created = '.htmlspecialchars((string) $result['created'], ENT_QUOTES, 'UTF-8').', Skipped = '.htmlspecialchars((string) $result['skipped'], ENT_QUOTES, 'UTF-8').', Failed = '.htmlspecialchars((string) $result['failed'], ENT_QUOTES, 'UTF-8').'<br>';
         if($result['form_ids'])
         {
-            echo 'Form IDs = '.implode(',', $result['form_ids']).'<br>';
-            echo 'Bot calls triggered = '.$botCalls.'<br>';
+            echo 'Form IDs = '.htmlspecialchars(implode(',', $result['form_ids']), ENT_QUOTES, 'UTF-8').'<br>';
+            echo 'Bot calls triggered = '.htmlspecialchars((string) $botCalls, ENT_QUOTES, 'UTF-8').'<br>';
         }
     }
 

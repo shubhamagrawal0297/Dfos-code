@@ -395,7 +395,7 @@ if (isset($approval_data->approve_status)) {
                                 <?php elseif ($approval_button->disp_new_tab == 2) : ?>
                                     <a href="javascript:void(0)" data-url="<?= $approval_button->url ?>" class="btn btn-dark btn-dynamic api-button"><?= $approval_button->title ?></a>
                                 <?php else : ?>
-                                    <a href="<?= $approval_button->url ?>" class="btn btn-dark btn-dynamic" <?= $approval_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><?= $approval_button->title ?></a>
+                                    <a href="<?= $approval_button->url ?>" class="btn btn-dark btn-dynamic" <?= $approval_button->disp_new_tab == 1 ? 'target="_blank" rel="noopener noreferrer"' : '' ?>><?= $approval_button->title ?></a>
                                 <?php endif; ?>
                             <?php endforeach; ?>
                         </div>

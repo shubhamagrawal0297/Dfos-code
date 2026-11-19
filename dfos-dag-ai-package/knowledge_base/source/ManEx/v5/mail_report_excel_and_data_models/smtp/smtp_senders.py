@@ -807,8 +807,9 @@ def send_mail_with_attach_tag5(message,subject, attachment, attachment_type, att
 def send_mail_with_tag6(message, subject, re_email, cc_email = None, bcc_email = None):
     all_recipients = [] 
     try:
-        u_n_t6 = "dfos.cr@designx.in"
-        password_tag6 = "P:N3yM)f8QttL7Q"
+        u_n_t6 = os.getenv('u_n_t6')
+        password = json.loads(os.getenv("password_tag6"))
+        password_tag6 = password[u_n_t6]
 
         print("Sending Mail from email id:- ", u_n_t6)
         t0 = time.perf_counter()
@@ -871,8 +872,9 @@ def send_mail_with_attach_tag6(message,subject, attachment, attachment_type, att
     all_recipients = [] 
     try:
         
-        u_n_t6 = "dfos.cr@designx.in"
-        password_tag6 = "P:N3yM)f8QttL7Q"
+        u_n_t6 = os.getenv('u_n_t6')
+        password = json.loads(os.getenv("password_tag6"))
+        password_tag6 = password[u_n_t6]
 
         print("Sending Mail from email id:- ", u_n_t6)
         t0 = time.perf_counter()

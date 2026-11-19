@@ -1,6 +1,9 @@
 <?php
 
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 /*
     created by Maulik 11092024
     Use: ##botapinewmenu boat api new menu

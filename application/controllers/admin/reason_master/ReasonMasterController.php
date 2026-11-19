@@ -1,4 +1,7 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 /**
  * 
  */
@@ -1042,7 +1045,7 @@ class ReasonMasterController extends CI_Controller
                         $file = $_FILES['model_image']['name'][$key];
                         $ext = explode(".",$file);
                         $curr_time = strtotime(CURRENT_DATETIME);
-                        $imagename = $curr_time.rand(10,50).".".$ext[1];
+                        $imagename = $curr_time . random_int(10, 50) . "." . $ext[1];
                         $movefilename = $upload_path.$imagename;
                         $array_cmd = array("pathInfo"=>$upload_path);
                         $this->Sitefunction->createDirectoryMultiple($array_cmd);
@@ -1083,7 +1086,7 @@ class ReasonMasterController extends CI_Controller
         /* QR Code*/
         $imagedir = QR_CODE_PATH."models/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
         $image_name = "model_qr_".$model_id .".png";
         $codeContents = "";
@@ -1121,7 +1124,7 @@ class ReasonMasterController extends CI_Controller
             /* QR Code*/
             $imagedir = QR_CODE_PATH."models/";
             if (!file_exists($imagedir)) {
-                mkdir($imagedir, 0777, true);
+                mkdir($imagedir, DIR_WRITE_MODE, true);
             }
             $image_name = "model_sap_qr_".$model_id .".png";
             $codeContents = $model_sap_code;
@@ -1611,7 +1614,10 @@ class ReasonMasterController extends CI_Controller
         $q = 1;
         foreach ($department as $key => $value) {
             $q = !$q ? $value['department'] : $q; //@kiran@21032025 - Bug : QA Server : User is unable to change sequence of cloned check sheet 
-            $sql = $this->db->query("UPDATE tbl_department_master SET order_sequence=" . $q . " WHERE id=" . $value['department'] . "");
+            $sql = $this->db->query(
+                "UPDATE tbl_department_master SET order_sequence = ? WHERE id = ?",
+                array((int) $q, (int) $value['department'])
+            );
             $q++;
         }
     }

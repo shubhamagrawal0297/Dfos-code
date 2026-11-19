@@ -1,4 +1,7 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class ModuleController extends CI_Controller
 {
@@ -6,8 +9,6 @@ class ModuleController extends CI_Controller
     {
         parent::__construct();
 
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         $this->load->model('User');
         $this->load->model('Sitefunction');
         $this->load->model('ModuleModel');
@@ -2020,7 +2021,7 @@ class ModuleController extends CI_Controller
             if ($uploaded_module_image) {
                 // Ensure the destination directory exists, or create it
                 if (!is_dir($newImageDir)) {
-                    if (!mkdir($newImageDir, 0777, true)) {
+                    if (!mkdir($newImageDir, DIR_WRITE_MODE, true)) {
                         error_log("Failed to create directory: $newImageDir");
                         die("Error: Unable to create destination directory.");
                     }
@@ -3380,7 +3381,7 @@ class ModuleController extends CI_Controller
                             $i_counter++;
                             $message .= "<tr>" .
                                 "<td align='right' style='padding:5px;'>" . $i_counter . "</td>" .
-                                "<td align='right' style='padding:5px;'><a href='" . $redirect_url . "' target='" . $url_target . "'>" . $ur_row->report_type . "</a></td>" .
+                                "<td align='right' style='padding:5px;'><a href='" . $redirect_url . "' target='" . $url_target . "' rel='noopener noreferrer'>" . $ur_row->report_type . "</a></td>" .
                                 "<td align='center' style='padding:5px;'>" . date("d M, Y", strtotime($ur_row->created_at)) . "</td>" .
                                 "</tr>";
                         }
@@ -3408,8 +3409,6 @@ class ModuleController extends CI_Controller
     public function sendModuleKpiReport()
     {
         // $this->load->model("FormViaFormDashboardModel");
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
 
         $this->load->model('FormViaFormDashboardModel');
@@ -4339,8 +4338,6 @@ class ModuleController extends CI_Controller
     }
     public function weldModuleConfig()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
         $module_id = $this->input->get("module_id");
         $this->data['module'] = $this->Sitefunction->getIdWiseData("modules", "module_id", $module_id);
@@ -4825,8 +4822,6 @@ class ModuleController extends CI_Controller
 
     public function storeDetails()
     {
-        //error_reporting(E_ALL);
-        //ini_set('display_errors', '1');
         $module_id = $this->input->post('module_id');
         $module_details_id = $this->input->post('module_details_id');
         $consultant_email = $this->input->post('consultant_email');
@@ -5745,7 +5740,7 @@ class ModuleController extends CI_Controller
         $s = 1;
         foreach ($section as $k => $v) {
             $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
-            $sql = $this->db->query("UPDATE locations SET order_sequence=" . $v['sort'] . " WHERE location_id=" . $v['section']);
+            $sql = $this->db->query("UPDATE locations SET order_sequence=? WHERE location_id=?", array($v['sort'], $v['section']));
         }
     }
 

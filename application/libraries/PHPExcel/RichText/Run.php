@@ -74,6 +74,7 @@ class PHPExcel_RichText_Run extends PHPExcel_RichText_TextElement implements PHP
      */
     public function getHashCode()
     {
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->getText() .
             $this->font->getHashCode() .

@@ -685,7 +685,7 @@ ob_start();*/
                                                 <td><?=$value_q->answer_remark;?></td>
                                                 <td>
                                                     <?php if($value_q->answer_image){ ?>
-                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" >  
+                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" >  
                                                           <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                         </a>
                                                     <?php } ?>
@@ -831,7 +831,7 @@ ob_start();*/
                                             <td><?=$value_q->answer_remark;?></td>
                                             <td>
                                                 <?php if($value_q->answer_image){ ?>
-                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" > 
+                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" > 
                                                        <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                     </a>
                                                 <?php } ?>
@@ -938,7 +938,7 @@ ob_start();*/
                                                 <td><?=$value_q->answer_remark;?></td>
                                                 <td>
                                                     <?php if($value_q->answer_image){ ?>
-                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" >  
+                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" >  
                                                           <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                         </a>
                                                     <?php } ?>
@@ -1098,7 +1098,7 @@ ob_start();*/
                                             <td><?=$value_q->answer_remark;?></td>
                                             <td>
                                                 <?php if($value_q->answer_image){ ?>
-                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" > 
+                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" > 
                                                        <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                     </a>
                                                 <?php } ?>
@@ -1208,7 +1208,7 @@ ob_start();*/
                                                 <td><?=$value_q->answer_remark;?></td>
                                                 <td>
                                                     <?php if($value_q->answer_image){ ?>
-                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" >  
+                                                        <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" >  
                                                           <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                         </a>
                                                     <?php } ?>
@@ -1368,7 +1368,7 @@ ob_start();*/
                                             <td><?=$value_q->answer_remark;?></td>
                                             <td>
                                                 <?php if($value_q->answer_image){ ?>
-                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" > 
+                                                    <a href="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" target="_blank" rel="noopener noreferrer" > 
                                                        <img src="<?=site_url();?>uploads/form_via_form/answer_images/<?=$value_q->answer_image;?>" width="100">
                                                     </a>
                                                 <?php } ?>
@@ -1774,8 +1774,8 @@ exit(0);
 */
 
 ?>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.3.5/jspdf.min.js"></script>
+<?php $this->load->view('layout/cdn/html2canvas'); ?>
+<script src="<?= site_url(); ?>assets/externaljscss/jspdf/jspdf.min.js"></script>
 <script type="text/javascript">
     // window.print();
     // var pdf = new jsPDF('p', 'pt', 'a4');

@@ -134,7 +134,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 								<?php endif;?>
 
 								<?php if($value->ncform_obj->is_nc_detail_btn):?>
-									<a href="<?=site_url();?>admin/web/formviaform/main/auditedform/detail/<?=$value->ncform_obj->nc_audit_id;?>" target="_blank" rel="noopener" class="btn btn-primary">NC Audit Detail</a>
+									<a href="<?=site_url();?>admin/web/formviaform/main/auditedform/detail/<?=$value->ncform_obj->nc_audit_id;?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary">NC Audit Detail</a>
 								<?php endif;?>
 
 								<?php if($value->nc_approve_data):?>

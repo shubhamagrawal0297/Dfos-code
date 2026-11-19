@@ -123,6 +123,7 @@ class PHPExcel_Worksheet_Drawing extends PHPExcel_Worksheet_BaseDrawing implemen
      */
     public function getHashCode()
     {
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->path .
             parent::getHashCode() .

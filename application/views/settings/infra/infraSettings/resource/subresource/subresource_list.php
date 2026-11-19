@@ -106,7 +106,7 @@
                                     $subResImagePath = MAIN_UPLOAD_PATH . $subResImage;
                                     if ($subResImage && file_exists($subResImagePath)) : ?>
                                 
-                                    <a href="<?= site_url() . $subResImagePath ?>" target="_blank"><img style="height:5rem; width:9rem; border:1px solid grey;" src="<?= site_url() . MAIN_UPLOAD_PATH . $subResImagePath ?>"></a>
+                                    <a href="<?= site_url() . $subResImagePath ?>" target="_blank" rel="noopener noreferrer"><img style="height:5rem; width:9rem; border:1px solid grey;" src="<?= site_url() . MAIN_UPLOAD_PATH . $subResImagePath ?>"></a>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -163,7 +163,7 @@
                             $subresource_namePath = MAIN_UPLOAD_PATH . $subresource_image;
                             if ($subresource_image && file_exists($subresource_namePath)) : ?>
                                 <div style="position: relative;">
-                                    <a href="<?= site_url() . $subresource_namePath ?>" target="_blank"><img style="height:5rem; width:9rem; border:1px solid grey;" src="<?= site_url() . MAIN_UPLOAD_PATH . $value->subresource_image ?>"></a>
+                                    <a href="<?= site_url() . $subresource_namePath ?>" target="_blank" rel="noopener noreferrer"><img style="height:5rem; width:9rem; border:1px solid grey;" src="<?= site_url() . MAIN_UPLOAD_PATH . $value->subresource_image ?>"></a>
                                 </div>
                         <?php endif; ?>
                         </td>

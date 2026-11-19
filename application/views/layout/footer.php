@@ -160,7 +160,7 @@
 				<span class="m-footer__copyright">
 					<span>Copyright &copy; <?= date('Y'); ?> All Rights Reserved</span>
 					<span class="footer-sep" aria-hidden="true"></span>
-					<span>Designed &amp; Developed by <span class="footer-brand"><a href="https://dfos.ai" target="_blank">Df-OS</a></span></span>
+					<span>Designed &amp; Developed by <span class="footer-brand"><a href="https://dfos.ai" target="_blank" rel="noopener noreferrer">Df-OS</a></span></span>
 				</span>
 			</div>
 

@@ -167,7 +167,7 @@
 								<img src="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" width="100" class="mb-3">
 								
 								<strong style="word-break: break-word;">
-									<a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" target="_blank"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?></a>
+									<a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" target="_blank" rel="noopener noreferrer"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?></a>
 								</strong>
 
 								<?php else: ?>
@@ -208,7 +208,7 @@
 										<img src="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$valuehide->fvf_main_op_quest_answer;?>" width="50">
 
 										<strong style="word-break: break-word;">
-											<a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$valuehide->fvf_main_op_quest_answer;?>" target="_blank"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$valuehide->fvf_main_op_quest_answer;?></a>
+											<a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$valuehide->fvf_main_op_quest_answer;?>" target="_blank" rel="noopener noreferrer"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$valuehide->fvf_main_op_quest_answer;?></a>
 										</strong>
 										
 									<?php else:?>
@@ -289,7 +289,7 @@
 							<?php if($answer_data->fvf_sub_field_type == "no_answer_type" && $answer_data->answer_image):?>
 							<img src="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" width="100" class="mb-3">
 							
-							<strong style="word-break: break-word;"><a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" target="_blank"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?></a></strong>
+							<strong style="word-break: break-word;"><a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?>" target="_blank" rel="noopener noreferrer"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/answer_images/<?=$answer_data->answer_image;?></a></strong>
 
 							<?php else: ?>
 								
@@ -342,7 +342,7 @@
 				<?php if($breakdown_completionImage->is_display): ?>
 					<td><?php if($lastncdata->task_completion_image):?>
 							<img src="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?>" width="100" class="mb-3">
-							<!-- <strong style="word-break: break-word;"><a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?>" target="_blank"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?></a></strong> -->
+							<!-- <strong style="word-break: break-word;"><a href="<?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?>" target="_blank" rel="noopener noreferrer"><?=site_url().IMAGES_UPLOAD_DISPLAY_PATH;?>form_via_form/task_images/<?=$lastncdata->task_completion_image;?></a></strong> -->
 						<?php endif;?>
 					</td>
 				<?php endif;?>
@@ -380,7 +380,7 @@
 						$is_qrcode = file_exists($qrpath) ? "yes" : NULL;
 						if($is_qrcode):
 					?>
-						<a href="<?=site_url().$qrpath;?>" target="_blank"><img src="<?=site_url().$qrpath;?>" width="50"></a>
+						<a href="<?=site_url().$qrpath;?>" target="_blank" rel="noopener noreferrer"><img src="<?=site_url().$qrpath;?>" width="50"></a>
 					<?php endif;?>
 				</td>
 				<?php endif;?>

@@ -429,7 +429,7 @@ $route['api/v1/tags/task/re-assign/store'] = "api/v1/TagsTaskController/tagsTask
 
 $route['cronjob/audit/task_remainder'] = "admin/settings/cronJob/CronJobController/auditTaskSubmitRemainderCronJob";
 $route['cronjob/audit/schedule_remainder'] = "admin/settings/cronJob/CronJobController/scheduleAuditRemainderCronJob";
-$route['cronjob/database/backup'] = "admin/settings/cronJob/CronJobController/databaseBackup";
+
 $route['cronjob/task/detail_to_admin'] = "admin/settings/cronJob/CronJobController/auditTaskDetailToPlantAdminCronJob";
 $route['cronjob/auditReport/company/(:num)'] = "admin/settings/cronJob/CronJobController/CronAuditEmailSend/$1";
 $route['cronjob/audit/nc_report'] = "admin/settings/cronJob/CronJobController/SendNCAuditReportCron";
@@ -2180,7 +2180,7 @@ $route['cronjob/formviaform/audit/task/targetdateoverdue'] = "admin/form_via_for
 /* end */
 
 /* SAML SSO login callback*/
-$route['login-saml/callback'] = "admin/user/GoogleLoginController/samlCallback";
+$route['login-saml/callback'] = "admin/user/google/GoogleLoginNewController/samlCallback";
 /*end*/
 
 /* Form via form file audit*/
@@ -2870,10 +2870,6 @@ $route['admin/facilities/reports/booking-reports/form-bookings/(:num)'] = 'admin
 $route['admin/facilities/reports/booking-reports/filter'] = 'admin/facility_reservations/ReportController/bookingReportFilter';
 /* end*/
 
-// open api 
-$route['api/v2/blp/data/insert'] = 'api/v2/OpenURLController/addBLPData';
-$route['api/v2/blp/new/data/insert'] = 'api/v2/OpenURLController/addBLPNewData';
-$route['api/v2/open/url/test'] = 'api/v2/OpenURLController/getUserList';
 // corn send MIS Multi-Resource Report
 $route['admin/cron/job/send/mis-report'] = "admin/settings/cronJob/CronJobController/misMultiReportSend";
 
@@ -3717,11 +3713,6 @@ $route['admin/module-images/store'] = 'admin/settings/ModuleImageController/stor
 $route['api/v3/formNameAppendNpd'] = "api/v3/microservices/MicroservicesApiController/formNameAppendNpd";
 //@end
 
-//@kiran@24012025#centraldblogin
-$route['api/v1/centralDB/get-configurl'] = 'api/v1/centraldb/CentralDBApiController/centralConfigData';
-$route['api/v1/centralDB/addUser'] = 'api/v1/centraldb/CentralDBApiController/centralAddUser';
-$route['api/v1/centralDB/deleteUser'] = 'api/v1/centraldb/CentralDBApiController/centralDeleteUser';
-//End@kiran
 // @Nilesh@28012025##-manpower planning
 $route['admin/things/connect/manpower-planning'] = 'admin/things_connect/ManPowerController/mapPlanningPlanning';
 $route['admin/things/connect/manpower-planning/filter'] = 'admin/things_connect/ManPowerController/mapPlanningPlanningFilter';

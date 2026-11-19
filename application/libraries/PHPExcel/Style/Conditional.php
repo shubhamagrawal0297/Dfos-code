@@ -267,6 +267,7 @@ class PHPExcel_Style_Conditional implements PHPExcel_IComparable
      */
     public function getHashCode()
     {
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->conditionType .
             $this->operatorType .

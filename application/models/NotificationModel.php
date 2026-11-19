@@ -23,7 +23,6 @@ Class NotificationModel extends CI_Model
         
         return "";
 
-        //ini_set("display_errors", 1);
         
         if(isset($device_token) && $device_token != ""){
             

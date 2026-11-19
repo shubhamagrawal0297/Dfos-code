@@ -89,7 +89,9 @@
 	        );
 	        
 	        // Output to JSON format
-	        echo json_encode($output);
+	        $this->output
+	            ->set_content_type('application/json')
+	            ->set_output(json_encode($output));
 	    }
 	    public function getEmailLists(){
 	    	$data = $row = array();
@@ -121,7 +123,9 @@
 	        );
 	        
 	        // Output to JSON format
-	        echo json_encode($output);
+	        $this->output
+	            ->set_content_type('application/json')
+	            ->set_output(json_encode($output));
 	    }
 	}
 ?>

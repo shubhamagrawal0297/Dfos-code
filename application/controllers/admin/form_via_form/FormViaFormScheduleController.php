@@ -26,8 +26,6 @@ class FormViaFormScheduleController extends CI_Controller
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 
-        //   error_reporting(-1);
-        //  ini_set('display_errors', 1);
     }
 
     public function scheduleCreate($fvf_main_form_id)
@@ -841,8 +839,6 @@ class FormViaFormScheduleController extends CI_Controller
     //@kiran@03112025 - function commented for BUG - While uploading schedule, message should be changed
     public function scheduleBulkUpload_03112025()
     {
-        //error_reporting(E_ALL);
-        //ini_set('display_errors', 1);
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 

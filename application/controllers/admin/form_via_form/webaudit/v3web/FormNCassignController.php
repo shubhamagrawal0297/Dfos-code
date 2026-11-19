@@ -1,5 +1,8 @@
 <?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 //@kiran@10092025#ncassigntab_itc
 class FormNCassignController extends CI_Controller{
     

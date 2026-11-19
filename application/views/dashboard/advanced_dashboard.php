@@ -12,8 +12,7 @@ $critical_pening_observation=$value->critical_pening_observation;
  }
 ?>
 
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.19/css/jquery.dataTables.min.css">
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/1.5.2/css/buttons.dataTables.min.css">
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/datatable/buttons.dataTables.min.css">
 <!--  Google Charts  -->
 <script src="<?=site_url();?>assets/js/google_charts/jquery.min.js"></script>
 <script src="<?=site_url();?>assets/js/google_charts/bootstrap.min.js"></script>
@@ -670,14 +669,7 @@ $(document).ready(function(){
 
 ////End Of Graph4/////////////////////////
 </script>
-<!-- datatable export -->
-  <script type="text/javascript" src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js "></script>
-  <script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/dataTables.buttons.min.js"></script>
-  <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js "></script>
-  <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/pdfmake.min.js"></script>
-  <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js"></script>
-  <script type="text/javascript" src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.html5.min.js"></script>
-
+<?php $this->load->view('layout/cdn/datatable_export'); ?>
     <!-- datatable old required js -->
   <script type="text/javascript" src="<?=site_url();?>assets/demo/demo3/custom/components/datatables_4/extensions/TableTools/js/dataTables.tableTools.min.js"></script>
   <script type="text/javascript" src="<?=site_url();?>assets/demo/demo3/custom/components/datatables_4/extensions/ColReorder/js/dataTables.colReorder.min.js"></script>

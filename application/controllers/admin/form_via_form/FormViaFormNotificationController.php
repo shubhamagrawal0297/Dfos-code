@@ -2,7 +2,10 @@
 
 use Mpdf\Mpdf;
 
- if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+ 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class FormViaFormNotificationController extends CI_Controller {
 
@@ -10,8 +13,6 @@ class FormViaFormNotificationController extends CI_Controller {
         parent::__construct();
         $this->load->model('FormViaFormReportModel');
         $this->load->model('FormViaFormMainModel');
-        // ini_set('display_errors', '1');
-        // error_reporting(E_ALL);
         require 'vendor/autoload.php';
     }
 
@@ -2220,7 +2221,8 @@ class FormViaFormNotificationController extends CI_Controller {
     }
 
     public function sendWhatsAppMessage($data){
-        $apiKey = 'a0988915b63f6900312aa4f41c7c6d42a907a6e4';
+        $this->config->load('integrations', true);
+        $apiKey = $this->config->item('whatsapp_api_key', 'integrations');
     
         $curl = curl_init();
         curl_setopt_array($curl, array(

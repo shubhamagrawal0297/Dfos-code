@@ -1,12 +1,13 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class CronJobDellortoReportController extends CI_Controller {
 
     public function __construct()
     {
         parent::__construct();
-        // ini_set('display_errors', '1');
-        // error_reporting(E_ALL);
         $this->load->model('User');
         $this->load->model('Sitefunction');
         $this->load->model('CommonConnectionModel');
@@ -86,7 +87,13 @@ class CronJobDellortoReportController extends CI_Controller {
         //echo $url;
         $response = $this->Sitefunction->callAPI("GET",$url,"",$Authorization,"return_status");
       //echo "<pre>";print_r($response);exit();
-       $delComConn = mysqli_connect("34.93.224.200","prem","dfos@123","dfos_dellorto_combined_db");
+        $this->config->load('integrations', true);
+        $delComConn = mysqli_connect(
+            $this->config->item('dellorto_db_host', 'integrations'),
+            $this->config->item('dellorto_db_user', 'integrations'),
+            $this->config->item('dellorto_db_password', 'integrations'),
+            $this->config->item('dellorto_db_name', 'integrations')
+        );
       //$deleteData=$delComConn->query("TRUNCATE TABLE dellorto_plan_production_data");
      //exit;
         foreach($response->Root as $res)

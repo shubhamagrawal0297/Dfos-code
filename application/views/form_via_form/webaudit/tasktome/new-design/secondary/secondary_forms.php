@@ -419,7 +419,7 @@
                     )."?linked_mainaudit_id=".$value->linked_mainaudit_id;
                 }
                 ?>
-                <a href="<?= $url_completed ?>" target="_blank" class="ttm-secondary-form-open-btn">View</a>
+                <a href="<?= $url_completed ?>" target="_blank" rel="noopener noreferrer" class="ttm-secondary-form-open-btn">View</a>
             <?php else: ?>
                 <span class="text-muted">—</span>
             <?php endif; ?>

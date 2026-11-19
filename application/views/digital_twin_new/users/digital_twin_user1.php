@@ -158,7 +158,7 @@ function ajaxTableLoad(is_filter=null){
                     html_action +=  `<a href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
                     html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
                     if(detail.user_qrcode && detail.user_qrcode_url){
-                        html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.user_qrcode_url}" width="30"></a>`;
+                        html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="${detail.user_qrcode_url}" width="30"></a>`;
                     }
                     
                     html_action += `<div class='mt-3'>`;

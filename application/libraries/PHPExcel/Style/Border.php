@@ -273,6 +273,7 @@ class PHPExcel_Style_Border extends PHPExcel_Style_Supervisor implements PHPExce
         if ($this->isSupervisor) {
             return $this->getSharedComponent()->getHashCode();
         }
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->borderStyle .
             $this->color->getHashCode() .

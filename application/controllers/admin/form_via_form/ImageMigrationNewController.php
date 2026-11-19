@@ -1,5 +1,7 @@
-<?php
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class ImageMigrationNewController extends CI_Controller {
     
@@ -38,7 +40,7 @@ class ImageMigrationNewController extends CI_Controller {
 					
 					// $newDirectory = ANSWER_IMAGE_PATH.$createdDate. '/';
 					if (!is_dir($newDirectory)) {
-		                mkdir($newDirectory, 0777, true);
+		                mkdir($newDirectory, DIR_WRITE_MODE, true);
 		                $this->createIndexHtmlDirectory($newDirectory);
 		            }
 		            $newImagePath = $newDirectory . $img;
@@ -103,7 +105,7 @@ class ImageMigrationNewController extends CI_Controller {
 					$newDirectory = 'uploads/'.$ans_data->company_id.'/form_via_form/answer_images/'.$createdDate.'/';
 					// echo $newDirectory;exit();
 					if (!is_dir($newDirectory)) {
-		                mkdir($newDirectory, 0777, true);
+		                mkdir($newDirectory, DIR_WRITE_MODE, true);
 		                $this->createIndexHtmlDirectory($createdDate);
 		            }
 		            $newImagePath = $newDirectory . $img;
@@ -162,7 +164,7 @@ class ImageMigrationNewController extends CI_Controller {
 				if(file_exists($oldImagePath)):
 					$newDirectory = 'uploads/'.$ans_data->company_id.'/form_via_form/answer_images/'.$createdDate.'/';
 					if (!is_dir($newDirectory)) {
-		                mkdir($newDirectory, 0777, true);
+		                mkdir($newDirectory, DIR_WRITE_MODE, true);
 		                $this->createIndexHtmlDirectory($createdDate);
 		            }
 		            $newImagePath = $newDirectory . $img;

@@ -137,12 +137,12 @@ $remarks = $this->ReportColumnDynamicModel->findReportColumnName($report_columns
 </div>
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.4.0/css/responsive.bootstrap.min.css">
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/select/1.6.0/css/select.dataTables.min.css">
-<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/select/1.6.0/js/dataTables.select.min.js"></script>
-<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/responsive/2.4.0/js/dataTables.responsive.min.js"></script>
-<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/responsive/2.4.0/js/responsive.bootstrap.min.js"></script>
-<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/colreorder/1.6.1/js/dataTables.colReorder.min.js"></script>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/datatable/responsive/responsive.bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.css">
+<script type="text/javascript" language="javascript" src="<?= site_url(); ?>assets/externaljscss/datatable/dataTables.select.min.js"></script>
+<script type="text/javascript" language="javascript" src="<?= site_url(); ?>assets/externaljscss/datatable/responsive/dataTables.responsive.min.js"></script>
+<script type="text/javascript" language="javascript" src="<?= site_url(); ?>assets/externaljscss/datatable/responsive/responsive.bootstrap.min.js"></script>
+<script type="text/javascript" language="javascript" src="<?= site_url(); ?>assets/externaljscss/datatable/colreorder/dataTables.colReorder.min.js"></script>
 <script type="text/javascript">
      $('#categoryFilter').select2({
   placeholder: {

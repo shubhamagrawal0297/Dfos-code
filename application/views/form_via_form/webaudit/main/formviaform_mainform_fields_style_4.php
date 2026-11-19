@@ -337,9 +337,9 @@ if ($is_open_url) {
 					<input type="hidden" id="csrf_token_id" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 					
 					<?php //@mitesh@15072026#LongBackUrlManagement - session fallback for hidden backbtn when query param omitted ?>
-					<input type="hidden" name="backbtn" value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : (get_stored_audit_backbtn_encoded() ? get_stored_audit_backbtn_encoded() : '') ?>">
-                    <input type="hidden" name="reference_answer_id" value="<?= (isset($_GET['reference_answer_id']) && $_GET['reference_answer_id']) ? $_GET['reference_answer_id'] : '' ?>">
-                    <input type="hidden" name="ref_module_id" value="<?= (isset($_GET['ref_module_id']) && $_GET['ref_module_id']) ? $_GET['ref_module_id'] : '' ?>">
+					<input type="hidden" name="backbtn" value="<?= htmlspecialchars((string) ((isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : (get_stored_audit_backbtn_encoded() ? get_stored_audit_backbtn_encoded() : '')), ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="reference_answer_id" value="<?= htmlspecialchars((string) ((isset($_GET['reference_answer_id']) && $_GET['reference_answer_id']) ? $_GET['reference_answer_id'] : ''), ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="ref_module_id" value="<?= htmlspecialchars((string) ((isset($_GET['ref_module_id']) && $_GET['ref_module_id']) ? $_GET['ref_module_id'] : ''), ENT_QUOTES, 'UTF-8') ?>">
 					
 					<input type="hidden" name="fvf_main_form_id" value="<?= $other_data->fvf_main_form_id; ?>">
 					<input type="hidden" name="fvf_section_id_audit" value="<?= $fvf_section_id_audit; ?>">
@@ -3220,7 +3220,7 @@ if(false)
 		$("#totalscorevalue").text(totalScore);
 	}
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.1.0/math.js"></script>
+<?php $this->load->view('layout/cdn/mathjs'); ?>
 <script type="text/javascript">
 	function checkFormValidation(thiselement, range_object) {
 		checkNumberRange(thiselement, range_object);

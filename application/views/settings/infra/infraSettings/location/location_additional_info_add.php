@@ -41,7 +41,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
             <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/location/additionalinfo/store" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="location_id" value="<?=$location_data->location_id;?>">
-                <input type="hidden" name="screen" value="<?=$_GET['screen'] ? $_GET['screen'] : "";?>">
+                <input type="hidden" name="screen" value="<?= htmlspecialchars((string) ($_GET['screen'] ? $_GET['screen'] : ''), ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="resource_qrcode" value="<?=$location_data->resource_qrcode;?>">
                 <div class="m-portlet__body">
                     <div class="row">
@@ -61,7 +61,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <input type="file" name="resource_photo" class="form-control" value="">
 
                                 <?php if($location_data->resource_photo) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/resource_photo/<?=$location_data->resource_photo;?>" target="_blank"><?=$location_data->resource_photo;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/resource_photo/<?=$location_data->resource_photo;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->resource_photo;?></a>
                                 <?php } ?>
                             </div>
                         </div>
@@ -199,7 +199,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <label class="form-label">Asset Image</label>
                                 <input type="file" name="attached_asset_img" class="form-control" value="">
                                 <?php if($location_data->attached_asset_img) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_asset_img;?>" target="_blank"><?=$location_data->attached_asset_img;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_asset_img;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->attached_asset_img;?></a>
                                 <?php } ?>
                             </div>
                         </div>
@@ -214,7 +214,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <label class="form-label">Data Sheet</label>
                                 <input type="file" name="attached_data_file" class="form-control" value="">
                                 <?php if($location_data->attached_data_file) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_data_file;?>" target="_blank"><?=$location_data->attached_data_file;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_data_file;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->attached_data_file;?></a>
                                 <?php } ?>
                             </div>
                         </div>
@@ -223,7 +223,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <label class="form-label">Calibration Certificate</label>
                                 <input type="file" name="attached_calibration_certificate_file" class="form-control" value="">
                                 <?php if($location_data->attached_calibration_certificate_file) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_calibration_certificate_file;?>" target="_blank"><?=$location_data->attached_calibration_certificate_file;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/attached_invoice/<?=$location_data->attached_calibration_certificate_file;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->attached_calibration_certificate_file;?></a>
                                 <?php } ?>
                             </div>
                         </div>

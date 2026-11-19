@@ -273,7 +273,7 @@ if ($is_open_url) {
             $newUiUrl =  str_replace('audit','formfields',$currentUrl);
             $finalUrl = $newUiUrl."?".http_build_query($_GET);
             ?>
-            <a class="btn btn-primary float-right mb-3" href="<?=$finalUrl?>" target="_blank">Switch to New UI</a>
+            <a class="btn btn-primary float-right mb-3" href="<?= htmlspecialchars((string) $finalUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">Switch to New UI</a>
         </div>
         <?php
         }
@@ -299,7 +299,7 @@ if ($is_open_url) {
                             <?php elseif($audit_dynamic_button->disp_new_tab == 2) : ?>
                                 <a href='javascript:void(0)' style="margin-top: -5px;" data-url="<?= $audit_dynamic_button->url ?>" class="btn btn-dark float-right btn-dynamic mb-2 mr-3 api-button"> <?= $audit_dynamic_button->title ?> </a>
                             <?php else : ?>
-                                <a href='<?= $audit_dynamic_button->url ?>' style="margin-top: -5px;" class="btn btn-dark float-right mb-2 mr-3" <?= $audit_dynamic_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>> <?= $audit_dynamic_button->title ?> </a>
+                                <a href='<?= $audit_dynamic_button->url ?>' style="margin-top: -5px;" class="btn btn-dark float-right mb-2 mr-3" <?= $audit_dynamic_button->disp_new_tab == 1 ? 'target="_blank" rel="noopener noreferrer"' : '' ?>> <?= $audit_dynamic_button->title ?> </a>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     <?php endif; ?>                
@@ -1354,7 +1354,7 @@ if ($is_open_url) {
                                                                     <?php
                                                                     if ($answerAttachment) {
                                                                     ?>
-                                                                        <a class="draft_saved_images_<?= $value->fvf_main_field_id; ?>" href="<?= $answerAttachment ?>" target="_blank" title="click here to view in full screen">View Attachment</a>
+                                                                        <a class="draft_saved_images_<?= $value->fvf_main_field_id; ?>" href="<?= $answerAttachment ?>" target="_blank" rel="noopener noreferrer" title="click here to view in full screen">View Attachment</a>
                                                                     <?php
                                                                         $multiImageIndex++;
                                                                     }
@@ -1406,7 +1406,7 @@ if ($is_open_url) {
                                                                                 if($img)
                                                                                 {
                                                                                 ?>
-                                                                                    <a href="<?= $img ?>" target="_blank" title="click here to view in full screen"><img src="<?= $img ?>" alt="Image" style="width:68px;margin-bottom:10px;margin-right:10px"></a>
+                                                                                    <a href="<?= $img ?>" target="_blank" rel="noopener noreferrer" title="click here to view in full screen"><img src="<?= $img ?>" alt="Image" style="width:68px;margin-bottom:10px;margin-right:10px"></a>
                                                                                 <?php
                                                                                 }
                                                                             }
@@ -1598,7 +1598,7 @@ if ($is_open_url) {
                                                                         if($answerAttachmentFileUrl)
                                                                         {
                                                                             ?>
-                                                                            <a class="mb-10" href="<?= $answerAttachmentFileUrl ?>" target="_blank" title="click here to view in full screen">View Attachment</a>
+                                                                            <a class="mb-10" href="<?= $answerAttachmentFileUrl ?>" target="_blank" rel="noopener noreferrer" title="click here to view in full screen">View Attachment</a>
                                                                             <?php
                                                                         }
                                                                         ?>
@@ -1828,7 +1828,7 @@ if ($is_open_url) {
                                                                                 foreach($answerImageUrl as $ansImg)
                                                                                 {
                                                                                 ?>
-                                                                                    <a class="mr-2 draft_saved_images_<?= $value->fvf_main_field_id; ?>" href="<?= $ansImg ?>" target="_blank" title="click here to view in full screen">
+                                                                                    <a class="mr-2 draft_saved_images_<?= $value->fvf_main_field_id; ?>" href="<?= $ansImg ?>" target="_blank" rel="noopener noreferrer" title="click here to view in full screen">
                                                                                         <img src="<?= $ansImg ?>" alt="Image" style="height:68px;margin-bottom:10px;float:left">
                                                                                     </a>
                                                                                 <?php
@@ -2221,11 +2221,7 @@ if ($is_open_url) {
 <script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.js"></script>
 
 
-<!-- <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.4.1/jquery.js"></script>
-    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jqueryui/1.7.2/jquery-ui.min.js"></script> -->
-    <!-- <link rel="stylesheet" type="text/css" media="screen" href="http://ajax.googleapis.com/ajax/libs/jqueryui/1.7.2/themes/base/jquery-ui.css"> -->
-    <!-- <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jqueryui/1.7.2/jquery-ui.min.js"></script> -->
-    <!-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script> -->
+    <!-- <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.5.1.min.js"></script> -->
 <script type="text/javascript">
     var isDraftClicked = false;
     $('.DynamicSelect').select2({
@@ -5132,7 +5128,7 @@ if ($is_open_url) {
         $("#totalscorevalue").text(totalScore);
     }
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.1.0/math.js"></script>
+<?php $this->load->view('layout/cdn/mathjs'); ?>
 <script type="text/javascript">
     function checkFormValidation(thiselement, range_object,validation_fields=null,answerDivSelector='') {
         let numberCloneId = thiselement?thiselement.getAttribute('clone_id'):'';
