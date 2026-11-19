@@ -623,9 +623,9 @@ if ($infra_data->num_rows > 0) {
                
                <thead>
                 <tr>
-                  <th class="borderremove"><?=$closure_audit_result['fvf_main_form_name']." (Closure Form)";?></th>
+                  <th class="borderremove"><?=htmlspecialchars((string) $closure_audit_result['fvf_main_form_name'], ENT_QUOTES, 'UTF-8')." (Closure Form)";?></th>
                   <th>Area : <?=$area_name;?></th>
-                  <th><?=$closure_audit_result['audited_by'];?></th>
+                  <th><?=htmlspecialchars((string) $closure_audit_result['audited_by'], ENT_QUOTES, 'UTF-8');?></th>
                   <th colspan="1"><?=date("d/m/Y h:i A",strtotime($closure_audit_result['created_at']));?></th>
                 </tr>
               </thead>
@@ -639,7 +639,7 @@ if ($infra_data->num_rows > 0) {
                 
                   <tr>
                     <td class="borderremove"></td>
-                    <td class="borderremove"><strong><?=$closureSectionData_result['fvf_section_name'];?></strong></td>
+                    <td class="borderremove"><strong><?=htmlspecialchars((string) $closureSectionData_result['fvf_section_name'], ENT_QUOTES, 'UTF-8');?></strong></td>
                     <td class="borderremove"></td>
                     <td class="borderremove"></td>
                   </tr>
