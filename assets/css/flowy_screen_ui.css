@@ -1314,8 +1314,6 @@ body.flowy-panel-open .flowy-workspace {
     gap: 8px;
 }
 
-#flowy-right-panel .secondary_form_model a.btn.btn-success::after,
-#flowy-right-panel .checksheet_model a.btn.btn-success::after,
 #flowy-right-panel .ifb_model a.btn.add_condition::after,
 #flowy-right-panel .bot_model a.view-bot-button::after,
 #flowy-right-panel .bot_model a.view-log-btn::after {
