@@ -5740,7 +5740,7 @@ class ModuleController extends CI_Controller
         $s = 1;
         foreach ($section as $k => $v) {
             $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
-            $sql = $this->db->query("UPDATE locations SET order_sequence=" . $v['sort'] . " WHERE location_id=" . $v['section']);
+            $sql = $this->db->query("UPDATE locations SET order_sequence=? WHERE location_id=?", array($v['sort'], $v['section']));
         }
     }
 
