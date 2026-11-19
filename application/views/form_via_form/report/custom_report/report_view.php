@@ -538,7 +538,7 @@ if ($infra_data->num_rows > 0) {
                     <th class="borderremove"><?=htmlspecialchars((string) $value_a['fvf_main_form_name'], ENT_QUOTES, 'UTF-8')." (Secondary Form)";?></th>
                     <th class="borderremove">Area :</th>
                     <th><?=htmlspecialchars((string) $value_a['audited_by'], ENT_QUOTES, 'UTF-8');?></th>
-                    <th><?=date("d/m/Y h:i A",strtotime($value_a['created_at']));?></th>
+                    <th><?=htmlspecialchars(date("d/m/Y h:i A",strtotime($value_a['created_at'])), ENT_QUOTES, 'UTF-8');?></th>
                   </tr>
                   <?php
 
@@ -550,7 +550,7 @@ if ($infra_data->num_rows > 0) {
                   foreach ($secondary_sectiondata as $key_s => $value_s) { ?>
                   <tr>
                     <td class="borderremove"></td>
-                    <td class="borderremove"><strong><?=$value_s['fvf_section_name'];?></strong></td>
+                    <td class="borderremove"><strong><?=htmlspecialchars((string) $value_s['fvf_section_name'], ENT_QUOTES, 'UTF-8');?></strong></td>
                     <td class="borderremove"></td>
                     <td class="borderremove"></td>
                   </tr>
@@ -683,9 +683,9 @@ if ($infra_data->num_rows > 0) {
 
                     
                     $where = "fvf_main_audit_id = ".$secondary_audit_id;
-                    $final_data_closure_sql = "SELECT * FROM `form_via_form_main_audits` WHERE nc_id IN(SELECT fvf_main_ans_id FROM form_via_form_main_audit_answers WHERE `fvf_main_audit_id` = ".$secondary_audit_id.")";
+                    $final_data_closure_sql = "SELECT * FROM `form_via_form_main_audits` WHERE nc_id IN(SELECT fvf_main_ans_id FROM form_via_form_main_audit_answers WHERE `fvf_main_audit_id` = ?)";
                     
-                    $final_clousre_aduit_ids = $conn->query($final_data_closure_sql);
+                    $final_clousre_aduit_ids = dfos_report_query($conn, $final_data_closure_sql, array($secondary_audit_id));
                     
                     foreach ($final_clousre_aduit_ids as $key => $value) {
                        $clousre_id_arr[] =  $value['fvf_main_audit_id'];

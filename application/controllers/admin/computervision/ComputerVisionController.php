@@ -3100,10 +3100,12 @@ class ComputerVisionController extends CI_Controller
         $data['limit_tag'] = $linespeedTag;
         $data['limit_value'] = $linespeedLimit;
 
-        $res = $this->db->query(
-            "SELECT id FROM " . $raw_dashboard_table . " where shift_date = ? and shift_hour = ?",
-            array($data['shift_date'], $data['shift_hour'])
-        );
+        $this->db->reset_query();
+        $res = $this->db->select('id')
+            ->from($raw_dashboard_table)
+            ->where('shift_date', $data['shift_date'])
+            ->where('shift_hour', $data['shift_hour'])
+            ->get();
         //echo "SELECT id FROM ".$raw_dashboard_table." where shift_date = '".$data['shift_date']."' and shift_hour = ".$data['shift_hour']." ";die();
 
         if ($res->num_rows() > 0) {
