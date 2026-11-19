@@ -2870,10 +2870,6 @@ $route['admin/facilities/reports/booking-reports/form-bookings/(:num)'] = 'admin
 $route['admin/facilities/reports/booking-reports/filter'] = 'admin/facility_reservations/ReportController/bookingReportFilter';
 /* end*/
 
-// open api 
-$route['api/v2/blp/data/insert'] = 'api/v2/OpenURLController/addBLPData';
-$route['api/v2/blp/new/data/insert'] = 'api/v2/OpenURLController/addBLPNewData';
-$route['api/v2/open/url/test'] = 'api/v2/OpenURLController/getUserList';
 // corn send MIS Multi-Resource Report
 $route['admin/cron/job/send/mis-report'] = "admin/settings/cronJob/CronJobController/misMultiReportSend";
 
