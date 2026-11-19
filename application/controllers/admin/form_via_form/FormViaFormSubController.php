@@ -6,6 +6,7 @@ if (!defined('BASEPATH')) {
 class FormViaFormSubController extends CI_Controller {
 
     public function __construct()
+    {
         parent::__construct();
         $this->load->model('FormViaFormSubModel');
         $this->load->model('FormViaFormMainModel');
@@ -222,7 +223,7 @@ class FormViaFormSubController extends CI_Controller {
         $position = is_array($_POST['position']) ? array_filter($_POST['position']) : [];
         $i=1;
         foreach($position as $k=>$v){
-            $sql = $this->db->query("UPDATE form_via_form_sub_fields SET order_sequence=".$i." WHERE fvf_sub_field_id=".$v."");
+            $sql = $this->db->query("UPDATE form_via_form_sub_fields SET order_sequence=? WHERE fvf_sub_field_id=?", array($i, $v));
             $i++;
         }
     }
@@ -242,7 +243,7 @@ class FormViaFormSubController extends CI_Controller {
         $position = is_array($_POST['position']) ? array_filter($_POST['position']) : [];
         $i=1;
         foreach($position as $k=>$v){
-            $sql = $this->db->query("UPDATE form_via_form_sub_forms SET order_sequence=".$i." WHERE fvf_sub_form_id=".$v."");
+            $sql = $this->db->query("UPDATE form_via_form_sub_forms SET order_sequence=? WHERE fvf_sub_form_id=?", array($i, $v));
             $i++;
         }
     }

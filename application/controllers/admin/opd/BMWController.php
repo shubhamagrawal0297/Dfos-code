@@ -153,8 +153,8 @@ class BMWController extends CI_Controller
                     $year = $_GET['year'];
                     $month = $_GET['month'];
                     $mName = date("F", mktime(0, 0, 0, $month, 10)).'-'.$year;
-                    $dataa = $this->db->query("SELECT * FROM `opd_bmw_form` where challan_no = $challan_no")->result();
-                    $sig = $this->db->query("SELECT bmw_signature,upload_path FROM `opd_bmw_signature` where challan_no = $challan_no")->row();
+                    $dataa = $this->db->query("SELECT * FROM `opd_bmw_form` where challan_no = ?", array($challan_no))->result();
+                    $sig = $this->db->query("SELECT bmw_signature,upload_path FROM `opd_bmw_signature` where challan_no = ?", array($challan_no))->row();
                     if(isset($sig->bmw_signature)){
                     $pathFile = base_url().$sig->upload_path.$sig->bmw_signature;
                     $abc = '<img src="'.$pathFile.'" width="100px" height="70px">';
