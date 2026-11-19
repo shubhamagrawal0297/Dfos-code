@@ -441,9 +441,10 @@ if ($infra_data->num_rows > 0) {
                       <?php if(in_array($value_q['fvf_main_field_type'],['MultipleImage'])):
                         $urls = explode(',',$value_q['answer']);
                         foreach($urls as $imgurl):
+                          $safeImgUrl = htmlspecialchars((string) $imgurl, ENT_QUOTES, 'UTF-8');
                           echo "<td>
-                          <img src=".$imgurl." class='audit-img'>
-                          <a href=".$imgurl." target='_blank' rel='noopener noreferrer'>".$imgurl."</a>
+                          <img src=\"".$safeImgUrl."\" class='audit-img'>
+                          <a href=\"".$safeImgUrl."\" target='_blank' rel='noopener noreferrer'>".$safeImgUrl."</a>
                           </td>";
                         endforeach;
                       ?>
@@ -479,7 +480,7 @@ if ($infra_data->num_rows > 0) {
                     <th class="borderremove"></th>
                     <th><?=htmlspecialchars((string) $value['audited_by'], ENT_QUOTES, 'UTF-8');?></th>
                     <th class="borderremove"></th>
-                    <th><?=date("d/m/Y h:i A",strtotime($value['created_at']));?></th>
+                    <th><?=htmlspecialchars(date("d/m/Y h:i A",strtotime($value['created_at'])), ENT_QUOTES, 'UTF-8');?></th>
                   </tr>
 
                   <tr>
@@ -504,20 +505,20 @@ if ($infra_data->num_rows > 0) {
                   foreach ($sub_formdata as $keyQ => $value_q){
                 ?>
                   <tr>
-                    <td><strong><?=$value_q['fvf_sub_field_name'];?></strong></td>
+                    <td><strong><?=htmlspecialchars((string) $value_q['fvf_sub_field_name'], ENT_QUOTES, 'UTF-8');?></strong></td>
                     <td></td>
                     <td></td>
                     <td></td>
-                    <td><?=$value_q['answer'];?></td>
+                    <td><?=htmlspecialchars((string) $value_q['answer'], ENT_QUOTES, 'UTF-8');?></td>
                     <td></td>
                     <td>
                       <?php if($value_q['answer_image']){ ?>
-                        <img src="<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/<?=$value_q['answer_image'];?>" class="audit-img">
-                        <a href="<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/<?=$value_q['answer_image'];?>" target="_blank" rel="noopener noreferrer">"<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/"<?=$value_q['answer_image'];?></a>
+                        <img src="<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/<?=htmlspecialchars((string) $value_q['answer_image'], ENT_QUOTES, 'UTF-8');?>" class="audit-img">
+                        <a href="<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/<?=htmlspecialchars((string) $value_q['answer_image'], ENT_QUOTES, 'UTF-8');?>" target="_blank" rel="noopener noreferrer">"<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/"<?=htmlspecialchars((string) $value_q['answer_image'], ENT_QUOTES, 'UTF-8');?></a>
                         </strong>
                       <?php } ?>
                     </td>
-                    <td><?=$value_q['answer_remark'];?></td>
+                    <td><?=htmlspecialchars((string) $value_q['answer_remark'], ENT_QUOTES, 'UTF-8');?></td>
                   </tr>
                 <?php
                     }
