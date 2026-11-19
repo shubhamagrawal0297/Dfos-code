@@ -309,7 +309,7 @@ class MicroservicesApiController extends REST_Controller
         if ($informationFormResult) {
             $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
             if ($form_ids) {
-                $formIdPlaceholders = $this->sqlPlaceholders($form_ids);
+                $formIdPlaceholders = implode(',', array_fill(0, (int) count($form_ids), '?'));
                 //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
                 $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '_') AS new_form_name,qn.fvf_main_form_id
                                             FROM form_via_form_main_audit_answers ans
@@ -605,7 +605,7 @@ class MicroservicesApiController extends REST_Controller
             if ($informationFormResult) {
                 $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
                 if ($form_ids) {
-                    $formIdPlaceholders = $this->sqlPlaceholders($form_ids);
+                    $formIdPlaceholders = implode(',', array_fill(0, (int) count($form_ids), '?'));
                     //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
                     $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '-') AS new_form_name,qn.fvf_main_form_id
                                                 FROM form_via_form_main_audit_answers ans
@@ -1391,8 +1391,4 @@ class MicroservicesApiController extends REST_Controller
         return strtoupper((string) $query->row()->Null) === 'YES';
     }
 
-    private function sqlPlaceholders(array $values)
-    {
-        return implode(',', array_fill(0, count($values), '?'));
-    }
 }

@@ -573,8 +573,8 @@ if ($infra_data->num_rows > 0) {
                     foreach ($questions_answer as $keyQ => $value_q):
 
                     
-                      $quesdata = "SELECT fvf_main_field_info,fvf_main_field_info2,fvf_main_field_info3 from form_via_form_main_fields where fvf_main_field_id =".$value_q['fvf_main_field_id'];
-                      $question_data = $conn->query($quesdata);  
+                      $quesdata = "SELECT fvf_main_field_info,fvf_main_field_info2,fvf_main_field_info3 from form_via_form_main_fields where fvf_main_field_id = ?";
+                      $question_data = dfos_report_query($conn, $quesdata, array($value_q['fvf_main_field_id']));  
                       
                      
                       $answer_imgar = array();
