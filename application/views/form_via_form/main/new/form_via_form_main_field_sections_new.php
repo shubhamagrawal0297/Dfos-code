@@ -223,7 +223,7 @@ $enable_sub_section = !empty($enable_sub_section);
             <h5 style="text-align: center;color: #45464E;margin-bottom: 6px; word-break: break-all;margin-top: 10px;"> <?= $mainform_data->fvf_main_form_name; ?></h5>
         </div>
         <div class="col-3 col-md-4 order-2 order-md-1">
-            <a href="<?= $url_back; ?>" class="btn btn-white float-left mb-2" style="width: 75px;"> Back </a>
+            <a href="<?= htmlspecialchars((string) $url_back, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-white float-left mb-2" style="width: 75px;"> Back </a>
             <?php if ($isEditIconAvailable) : ?>
                 <?php if ($is_show == 0 || $is_information_show == 0) : ?>
                 <a

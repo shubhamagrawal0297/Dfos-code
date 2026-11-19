@@ -116,10 +116,10 @@ if(!empty($group_id) )
         <div class="m-portlet__body">
             <div class="form-group">
                 From date:
-                <input type="text" id="min" name="min" value="<?php echo $min_date; ?>" class="min_max_date form-control1">
+                <input type="text" id="min" name="min" value="<?php echo htmlspecialchars((string) $min_date, ENT_QUOTES, 'UTF-8'); ?>" class="min_max_date form-control1">
 
                 To date:
-                <input type="text" id="max" name="max" value="<?php echo $max_date; ?>" class="min_max_date form-control1">
+                <input type="text" id="max" name="max" value="<?php echo htmlspecialchars((string) $max_date, ENT_QUOTES, 'UTF-8'); ?>" class="min_max_date form-control1">
                 <input type="button" class="btn btn-primary" name="Filter" value="filter" id="filterButton">
             </div>
             <!-- @shraddha@27052024- multi delete -->

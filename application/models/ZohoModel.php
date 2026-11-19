@@ -5,9 +5,10 @@ class ZohoModel extends CI_Model {
     {   
         include ('./assets/zohoapi/ReportClient.php') ;
         $EMAIL_ID = "nishant.srivastav@designx.in";
-        $CLIENT_ID = "1000.CS3GOBOCMRQNWVB34V8YGTIXQZGYSH";
-        $CLIENT_SECRET = "d6ad3d8298e75b60d997b4e0502ce7ea661ac0babd";
-        $REFRESH_TOKEN = "1000.8e4140049ff668a59f2cfbb9e955342b.f5bb1e2df10ea3d74af70cb323a5b090";
+        $this->config->load('integrations', true);
+        $CLIENT_ID = $this->config->item('zoho_client_id', 'integrations');
+        $CLIENT_SECRET = $this->config->item('zoho_client_secret', 'integrations');
+        $REFRESH_TOKEN = $this->config->item('zoho_refresh_token', 'integrations');
         // $DB_NAME = "QA_webdesig_ifactory_tf";
         // $TABLE_NAME = "Tags_dashboard";
         // $criteria = "('module_id' = '7' and 'user_id' = '27')"; 

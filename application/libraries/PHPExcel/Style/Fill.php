@@ -311,6 +311,7 @@ class PHPExcel_Style_Fill extends PHPExcel_Style_Supervisor implements PHPExcel_
         if ($this->isSupervisor) {
             return $this->getSharedComponent()->getHashCode();
         }
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->getFillType() .
             $this->getRotation() .

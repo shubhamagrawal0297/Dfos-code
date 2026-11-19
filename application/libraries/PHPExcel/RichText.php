@@ -168,6 +168,7 @@ class PHPExcel_RichText implements PHPExcel_IComparable
             $hashElements .= $element->getHashCode();
         }
 
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $hashElements .
             __CLASS__

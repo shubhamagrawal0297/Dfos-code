@@ -863,7 +863,7 @@ $scheduleSearchActive = ($scheduleSearch !== '');
 
     let offset = 0;
     let scheduleFilterStatus = <?= (int) $scheduleStatus ?>;
-    let appliedSearch = <?= json_encode($scheduleSearch) ?>;
+    let appliedSearch = document.getElementById("schedule_search").value;
     const schedulePageLimit = 50;
     const contentContainer = document.getElementById("scheduleList");
     const loadMoreButton = document.getElementById("load-more-btn");

@@ -47,13 +47,13 @@ $this->load->view("layout/header");
 							<?php 
 								if(!empty($_GET))
 								{
-									$result = $this->db->query("SELECT alarms.resource_id,alarms.parameter_id,ank_tags.tag_type,locations.location_name,ank_tags.parameter_name,alarms.alarm_name FROM `alarms` INNER JOIN ank_tags ON ank_tags.tag_id = alarms.parameter_id INNER JOIN locations ON locations.location_id = alarms.resource_id WHERE alarms.alarm_id = ".$_GET['alarm_id']."")->row();
+									$result = $this->db->query("SELECT alarms.resource_id,alarms.parameter_id,ank_tags.tag_type,locations.location_name,ank_tags.parameter_name,alarms.alarm_name FROM `alarms` INNER JOIN ank_tags ON ank_tags.tag_id = alarms.parameter_id INNER JOIN locations ON locations.location_id = alarms.resource_id WHERE alarms.alarm_id = ?", array((int) $_GET['alarm_id']))->row();
 									
-									$check = $this->db->query("SELECT alarm_id,analog_id,analog_trigger_name,tag_id FROM `ank_analog` WHERE alarm_id = ".$_GET['alarm_id']."")->row();
+									$check = $this->db->query("SELECT alarm_id,analog_id,analog_trigger_name,tag_id FROM `ank_analog` WHERE alarm_id = ?", array((int) $_GET['alarm_id']))->row();
 									
 									
 								} 
-								echo $result->alarm_name.' >> '.$result->tag_type;
+								echo htmlspecialchars((string) $result->alarm_name, ENT_QUOTES, 'UTF-8').' >> '.htmlspecialchars((string) $result->tag_type, ENT_QUOTES, 'UTF-8');
 								if($analog_list != '' && empty($edit_data->message))
 								{
 									$style = "style=display:none";
@@ -67,7 +67,7 @@ $this->load->view("layout/header");
 									$style = '';
 								}
 							?>
-								<!--&nbsp;<button data-id='<?php echo $result->tag_type; ?>' data-analog_id="<?php echo $check->analog_id; ?>" data-trigger_name="<?php echo $check->analog_trigger_name; ?>" data-tag_id="<?php echo $check->tag_id; ?>" class='taginfo btn btn-success'>Fetch Status</button>-->
+								<!--&nbsp;<button data-id='<?php echo htmlspecialchars((string) $result->tag_type, ENT_QUOTES, 'UTF-8'); ?>' data-analog_id="<?php echo htmlspecialchars((string) $check->analog_id, ENT_QUOTES, 'UTF-8'); ?>" data-trigger_name="<?php echo htmlspecialchars((string) $check->analog_trigger_name, ENT_QUOTES, 'UTF-8'); ?>" data-tag_id="<?php echo htmlspecialchars((string) $check->tag_id, ENT_QUOTES, 'UTF-8'); ?>" class='taginfo btn btn-success'>Fetch Status</button>-->
 								
                             </h3>
                            <!--  <a href="<?=site_url()?>admin/process/flow/create?alarm_id=<?=(!empty($flow_id) ? $flow_id : '');?>" style="margin-top: 15px;" class=" float-right"><button type="button" class="btn btn-blueButton">Back To Workflow</button></a> -->
@@ -79,7 +79,7 @@ $this->load->view("layout/header");
 								$alarm_id = $_GET['alarm_id'];
 								$backUrl = !empty($list_id && $alarm_id) ? site_url('admin/booleanList/' . $list_id . '?alarm_id=' . $alarm_id) : site_url('admin/process/flow/view');
 							?>
-							<a href="<?= $backUrl ?>" class="btn btn-dark back-btn">Back</a>
+							<a href="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-dark back-btn">Back</a>
 						</div>
 						<!-- end -->
                     </div>
@@ -149,7 +149,7 @@ $this->load->view("layout/header");
                             </div>
                         </div>
 						
-						<input type="hidden" name="alarm_id" value="<?=$_GET['alarm_id'];?>">
+						<input type="hidden" name="alarm_id" value="<?=htmlspecialchars((string) $_GET['alarm_id'], ENT_QUOTES, 'UTF-8');?>">
 						
 						<div class="col-md-3 mb-3 ank_counter"> 
                            <div class="form-group m-form__group">
@@ -174,7 +174,7 @@ $this->load->view("layout/header");
 									$resourceSensorTags = $this->Sitefunction->fetchData("ank_tags",array("resource_id"=>$alarmData->resource_id, "tag_classification"=>"Sensor", "parameter_name"=>"analog","deleted_at"=>'0000-00-00 00:00:00'));
 									if($resourceSensorTags){
 										foreach ($resourceSensorTags as $tkey => $tvalue) {?>
-											<option value="<?="tag".$tvalue->tag_id?>" <?php if(isset($analog_id)){if($edit_data->tag == 'tag'.$tvalue->tag_id){ ?> selected="selected"<?php }} ?> ><?=$tvalue->tag_id?>-<?=$tvalue->tag_type?></option>
+											<option value="<?=htmlspecialchars('tag'.$tvalue->tag_id, ENT_QUOTES, 'UTF-8')?>" <?php if(isset($analog_id)){if($edit_data->tag == 'tag'.$tvalue->tag_id){ ?> selected="selected"<?php }} ?> ><?=htmlspecialchars((string) $tvalue->tag_id, ENT_QUOTES, 'UTF-8')?>-<?=htmlspecialchars((string) $tvalue->tag_type, ENT_QUOTES, 'UTF-8')?></option>
 											<?php
 										}
 									}
@@ -423,7 +423,7 @@ $this->load->view("layout/header");
                     <tr>
 						
 						<td>
-                            <a href="<?=site_url();?>admin/computervision/AnalogListEdit/<?=$value->analog_id;?>?list_id=<?=$list_id;?>&alarm_id=<?=$value->alarm_id?>"><i class="flaticon-edit-1 editIcon"></i></a>
+                            <a href="<?=site_url();?>admin/computervision/AnalogListEdit/<?=htmlspecialchars((string) $value->analog_id, ENT_QUOTES, 'UTF-8');?>?list_id=<?=htmlspecialchars((string) $list_id, ENT_QUOTES, 'UTF-8');?>&alarm_id=<?=htmlspecialchars((string) $value->alarm_id, ENT_QUOTES, 'UTF-8');?>"><i class="flaticon-edit-1 editIcon"></i></a>
                             <a href="<?=site_url();?>admin/computervision/analogdelete/<?=$value->analog_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
 							&nbsp;
 							<button data-id='<?php echo $value->tag_type; ?>' data-analog_id="<?php echo $value->analog_id; ?>" data-trigger_name="<?php echo $value->analog_trigger_name; ?>" data-alarm_id="<?php echo $value->alarm_id; ?>" data-tag_id="<?php echo $value->tag_id; ?>" class='taginfo btn btn-success'>Test Trigger</button>

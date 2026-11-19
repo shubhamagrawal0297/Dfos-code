@@ -30,7 +30,8 @@ Class TTAT_Model extends CI_Model
 
     public function getVehiclesDataApi()
     {
-        $apiKey = '515c959e-bdb7-4134-8fd6-8c0fe8cef140';
+        $this->config->load('integrations', true);
+        $apiKey = $this->config->item('fleethunt_api_token', 'integrations');
         $apiData = file_get_contents('https://app.fleethunt.in/api/fleet?api_token='.$apiKey);
         $apiData = json_decode($apiData);
         if(!$apiData->status){

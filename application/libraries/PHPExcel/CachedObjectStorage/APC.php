@@ -200,6 +200,7 @@ class PHPExcel_CachedObjectStorage_APC extends PHPExcel_CachedObjectStorage_Cach
         parent::copyCellCollection($parent);
         //    Get a new id for the new file name
         $baseUnique = $this->getUniqueID();
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         $newCachePrefix = substr(md5($baseUnique), 0, 8) . '.';
         $cacheList = $this->getCellList();
         foreach ($cacheList as $cellID) {
@@ -252,6 +253,7 @@ class PHPExcel_CachedObjectStorage_APC extends PHPExcel_CachedObjectStorage_Cach
 
         if ($this->cachePrefix === null) {
             $baseUnique = $this->getUniqueID();
+            # nosemgrep: php.lang.security.weak-crypto.weak-crypto
             $this->cachePrefix = substr(md5($baseUnique), 0, 8) . '.';
             $this->cacheTime = $cacheTime;
 

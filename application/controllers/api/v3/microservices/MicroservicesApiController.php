@@ -228,21 +228,22 @@ class MicroservicesApiController extends REST_Controller
                 f.fvf_main_form_id = audit.fvf_main_form_id 
             
             WHERE 
-                f.is_information_node_qn = 1 and audit.module_id='" . $moduleId . "'
-        ")->result();
+                f.is_information_node_qn = 1 and audit.module_id = ?
+        ", array($moduleId))->result();
         if ($informationNodeForms) {
             foreach ($informationNodeForms as $info) {
                 //Get main form ID
 
                 $formId = $this->db->query("
                 SELECT fvf_main_form_id 
-                FROM form_via_form_main_audits WHERE fvf_main_audit_id = $info->auditId ")->result();
+                FROM form_via_form_main_audits WHERE fvf_main_audit_id = ?
+                ", array($info->auditId))->result();
                 //Get Answers as per audit ID with is_information_node_qn=1
                 $answers = $this->db->query("
                 SELECT ans.answer, ans.fvf_main_field_name, ans.fvf_main_field_id, ans.fvf_main_audit_id ,f.global_tag_id
                 FROM form_via_form_main_audit_answers as ans JOIN form_via_form_main_fields as f on f.fvf_main_field_id = ans.fvf_main_field_id
-                WHERE ans.fvf_main_audit_id = $info->auditId  and f.is_information_node_qn='1'
-            ")->result();
+                WHERE ans.fvf_main_audit_id = ? and f.is_information_node_qn='1'
+            ", array($info->auditId))->result();
 
                 $arr = array();
                 $concat = "";
@@ -265,7 +266,7 @@ class MicroservicesApiController extends REST_Controller
                 if ($arr[0] != '') {
                     $formName = 'P-' . $moduleName . '-' . $arr[0] . '<br>';
 
-                    $linkedFormResult = $this->db->query("SELECT linked_main_form FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId[0]->fvf_main_form_id . "' and is_informationform='1'")->result();
+                    $linkedFormResult = $this->db->query("SELECT linked_main_form FROM form_via_form_main_forms WHERE fvf_main_form_id = ? and is_informationform='1'", array($formId[0]->fvf_main_form_id))->result();
                     $moduleupdate = array("fvf_main_form_name" => $formName);
                     $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $linkedFormResult[0]->linked_main_form, $moduleupdate);
                 }
@@ -293,25 +294,27 @@ class MicroservicesApiController extends REST_Controller
         // Get information forms of module
 
         //@mitesh17032026#PQCSLinkage
-        $whereCondition = "f.module_id = '" . $moduleId . "' and f.is_informationform='1' ";
+        $whereSql = "f.module_id = ? and f.is_informationform='1' ";
+        $whereBinds = array($moduleId);
         if($formId)
         {
-            $whereCondition.= " and f.linked_main_form = $formId ";
+            $whereSql .= " and f.linked_main_form = ? ";
+            $whereBinds[] = $formId;
         }
        
         $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id,f.linked_main_form FROM form_via_form_main_forms as f 
-        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE  $whereCondition   
-        and f.gn_api_flg = '0' ")->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
+        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE  $whereSql   
+        and f.gn_api_flg = '0' ", $whereBinds)->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
         
         if ($informationFormResult) {
             $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
             if ($form_ids) {
-                $formIds = implode(',', $form_ids); // implode form ids
+                $formIdPlaceholders = $this->sqlPlaceholders($form_ids);
                 //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
                 $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '_') AS new_form_name,qn.fvf_main_form_id
                                             FROM form_via_form_main_audit_answers ans
                                             JOIN form_via_form_main_fields qn ON ans.fvf_main_field_id = qn.fvf_main_field_id
-                                            WHERE ans.fvf_main_form_id IN ($formIds) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id")->result();
+                                            WHERE ans.fvf_main_form_id IN ($formIdPlaceholders) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id", $form_ids)->result();
                 $repeatName = 0;
                 foreach ($informationFormResult as $info) {
 
@@ -367,8 +370,8 @@ class MicroservicesApiController extends REST_Controller
                 // RE-FETCH with updated names - this ensures we always get the latest data
                 $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id, f.fvf_main_form_name 
                     FROM form_via_form_main_forms as f 
-                    WHERE f.module_id = '" . $moduleId . "' 
-                    AND is_pqcs_processed = 1")->result(); 
+                    WHERE f.module_id = ? 
+                    AND is_pqcs_processed = 1", array($moduleId))->result(); 
 
                 // Only process if we have results
                 if ($informationFormResult && !empty($informationFormResult)) {
@@ -387,8 +390,8 @@ class MicroservicesApiController extends REST_Controller
                             
                             $getLinkedForm = $this->db->query("SELECT f.fvf_main_form_id, f.fvf_main_form_name 
                                 FROM form_via_form_main_forms as f 
-                                WHERE f.parent_form_id = '" . $single_form_id . "' 
-                                AND deleted_at='0000-00-00 00:00:00'")->result(); 
+                                WHERE f.parent_form_id = ? 
+                                AND deleted_at='0000-00-00 00:00:00'", array($single_form_id))->result(); 
                             
                             if ($getLinkedForm && !empty($getLinkedForm)) {
                             foreach($getLinkedForm as $getLinkedFormData) {
@@ -597,17 +600,17 @@ class MicroservicesApiController extends REST_Controller
 
             // Get information forms of module
             $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id,f.linked_main_form FROM form_via_form_main_forms as f 
-            Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '" . $moduleId . "' and f.is_informationform='1'
-            and f.gn_api_flg = '0' ")->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
+            Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = ? and f.is_informationform='1'
+            and f.gn_api_flg = '0' ", array($moduleId))->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
             if ($informationFormResult) {
                 $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
                 if ($form_ids) {
-                    $formIds = implode(',', $form_ids); // implode form ids
+                    $formIdPlaceholders = $this->sqlPlaceholders($form_ids);
                     //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
                     $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '-') AS new_form_name,qn.fvf_main_form_id
                                                 FROM form_via_form_main_audit_answers ans
                                                 JOIN form_via_form_main_fields qn ON ans.fvf_main_field_id = qn.fvf_main_field_id
-                                                WHERE ans.fvf_main_form_id IN ($formIds) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id")->result();
+                                                WHERE ans.fvf_main_form_id IN ($formIdPlaceholders) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id", $form_ids)->result();
                     $repeatName = 0;
                     foreach ($informationFormResult as $info) {
 
@@ -1133,7 +1136,7 @@ class MicroservicesApiController extends REST_Controller
                     // echo  $this->db->last_query();
                     echo json_encode([
                         'status' => 'success',
-                        'message' => "$field updated successfully.",
+                        'message' => htmlspecialchars((string) $field, ENT_QUOTES, 'UTF-8') . ' updated successfully.',
                     ]);
                     die;
                 } else {
@@ -1254,7 +1257,7 @@ class MicroservicesApiController extends REST_Controller
                     // echo  $this->db->last_query();
                     echo json_encode([
                         'status' => 'success',
-                        'message' => "$field updated successfully.",
+                        'message' => htmlspecialchars((string) $field, ENT_QUOTES, 'UTF-8') . ' updated successfully.',
                     ]);
                     die;
                 } else {
@@ -1386,5 +1389,10 @@ class MicroservicesApiController extends REST_Controller
             return false;
         }
         return strtoupper((string) $query->row()->Null) === 'YES';
+    }
+
+    private function sqlPlaceholders(array $values)
+    {
+        return implode(',', array_fill(0, count($values), '?'));
     }
 }

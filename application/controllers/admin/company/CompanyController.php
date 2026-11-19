@@ -704,7 +704,9 @@ class CompanyController extends CI_Controller {
         );
         
         // Output to JSON format
-        echo json_encode($output);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($output));
     }
     
     /*

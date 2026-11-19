@@ -1336,7 +1336,7 @@ class DataModelController extends CI_Controller
         $s = 1;
         foreach ($section as $k => $v) {
             $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
-            $sql = $this->db->query("UPDATE data_model_tags SET order_sequence=" . $v['sort'] . " WHERE data_tag_id=" . $v['section']);
+            $sql = $this->db->query("UPDATE data_model_tags SET order_sequence=? WHERE data_tag_id=?", array($v['sort'], $v['section']));
         }
     }
 

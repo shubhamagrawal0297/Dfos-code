@@ -246,8 +246,9 @@ class FormViaFormGuiNewController extends CI_Controller
             $isScheduleNodeConnected = $this->Sitefunction->fetchData("form_via_form_node_connector", array("left_node_id" => $value->fvf_main_form_id, "nodeName" => 'schedule'));
 
             // @Nilesh@27102025#qr-code add to show in workflow list 
-            if ($value->fvf_main_qrcode != "") {
-                $qrImage = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/qrcodes/" . $value->fvf_main_qrcode;
+            $qrName = basename(str_replace('\\', '/', (string) $value->fvf_main_qrcode));
+            if ($qrName !== '' && $qrName !== '.' && $qrName !== '..') {
+                $qrImage = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/qrcodes/" . $qrName;
                 $value->fvf_main_qrcode = file_exists($qrImage) ? site_url() . $qrImage : '';
             } else {
                 $value->fvf_main_qrcode = "";
@@ -311,14 +312,16 @@ class FormViaFormGuiNewController extends CI_Controller
             // $res = $this->db->get();
             // $rowData['countQuestion'] = $res->num_rows();
             //@kiran@23082024 -Improvement - Workflow listing screen takes too much time to load Heromoto
-            $isQnQ = $this->db->query("SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE fvf_main_form_id = {$value->fvf_main_form_id} AND deleted_at = '0000-00-00 00:00:00' LIMIT 1");
+            $isQnQ = $this->db->query("SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE fvf_main_form_id = ? AND deleted_at = '0000-00-00 00:00:00' LIMIT 1", array($value->fvf_main_form_id));
             $rowData['countQuestion'] = $isQnQ->num_rows() > 0 ? 1 : 0;
             //end
 
             $response['data'][] = $rowData;
         }
 
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
     }
 
     //@pravesh@29052024 - For workflow version
@@ -623,7 +626,8 @@ class FormViaFormGuiNewController extends CI_Controller
             'user_id' => $this->user_id,          // Custom claim: User ID
             'role' => 'admin'          // Custom claim: Role
         ];
-        $secretkey = "fd4f3233001a4a9cb4d2c284ac2690ba040460543baa6580b30bbffba6092de9";
+        $this->config->load('integrations', true);
+        $secretkey = $this->config->item('jwt_hs256_secret', 'integrations');
         $jwt = JWT::encode($payload, $secretkey, 'HS256');
         return $jwt;
     }

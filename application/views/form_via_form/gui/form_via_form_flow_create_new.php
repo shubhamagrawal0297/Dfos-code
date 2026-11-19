@@ -500,7 +500,7 @@
                     <!-- @kiran@19-4-23 form shifting from other module issue  -->
                     <input type="hidden" name="module_id" id="module_id" value="<?=$module_id;?>">
                     <!-- @maulik@02092024 - ##userpersona-  add backurl so that if i open flowy from workflow listing then backurl is workflow listing page and if i open flowy page form section listing then backurl is section listing page -->
-                    <input type="hidden" name="backScreen" value="<?=$screen;?>">
+                    <input type="hidden" name="backScreen" value="<?=htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8');?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?=!empty($edit_data) ? $fvf_main_form_id : '';?>">
                     <button type="submit" class="btn-export btn btn-primary">Commit</button>
                 </form>
