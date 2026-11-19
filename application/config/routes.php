@@ -4170,6 +4170,7 @@ $route['admin/settings/bulk-assignment/modules'] = 'admin/settings/BulkAssignmen
 $route['admin/settings/bulk-assignment/main-forms'] = 'admin/settings/BulkAssignmentController/mainForms';
 $route['admin/settings/bulk-assignment/secondary-forms'] = 'admin/settings/BulkAssignmentController/secondaryForms';
 $route['admin/settings/bulk-assignment/form-sections'] = 'admin/settings/BulkAssignmentController/formSections';
+$route['admin/settings/bulk-assignment/nc-users'] = 'admin/settings/BulkAssignmentController/ncUsers';
 $route['admin/settings/bulk-assignment/fetch'] = 'admin/settings/BulkAssignmentController/fetchIds';
 $route['admin/settings/bulk-assignment/assign'] = 'admin/settings/BulkAssignmentController/assign';
 //end@mitesh@26102026#BulkAssignment

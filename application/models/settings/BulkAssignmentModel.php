@@ -38,6 +38,37 @@ class BulkAssignmentModel extends CI_Model
         return $users;
     }
 
+    public function ncUsersForModules($companyId, array $moduleIds)
+    {
+        $companyId = (int) $companyId;
+        $moduleIds = $this->normalizeIds($moduleIds);
+        if ($companyId < 1 || count($moduleIds) === 0) {
+            return array();
+        }
+        $this->db
+            ->select('user_id, firstname, lastname, user_role')
+            ->from('users')
+            ->where('company_id', $companyId)
+            ->where('user_status', 0)
+            ->where('deleted_at', DELETED_AT_DEFAULT_VAL)
+            ->where('firstname !=', '')
+            ->where('user_role >', 2)
+            ->where('user_role !=', 4)
+            ->where('(' . $this->moduleMatchSql($moduleIds) . ')', null, false)
+            ->order_by('firstname', 'ASC')
+            ->order_by('lastname', 'ASC')
+            ->order_by('user_id', 'ASC');
+        $rows = $this->db->get()->result();
+        $users = array();
+        foreach ($rows as $row) {
+            $users[] = array(
+                'id' => (int) $row->user_id,
+                'label' => $this->userLabel($row),
+            );
+        }
+        return $users;
+    }
+
     public function moduleDepartments($companyId)
     {
         $companyId = (int) $companyId;
@@ -200,6 +231,9 @@ class BulkAssignmentModel extends CI_Model
         if ($target === 'forms') {
             return $this->ownedFormIds($companyId, $ids);
         }
+        if ($target === 'nc_users') {
+            return $this->ownedFormIds($companyId, $ids);
+        }
         if ($target === 'sections') {
             return $this->ownedSectionIds($companyId, $ids);
         }
@@ -236,6 +270,9 @@ class BulkAssignmentModel extends CI_Model
         }
         if ($target === 'forms') {
             return $this->assignForms($companyId, $userIds, $recordIds);
+        }
+        if ($target === 'nc_users') {
+            return $this->assignNcUsers($companyId, $userIds, $recordIds);
         }
         if ($target === 'sections') {
             return $this->assignSections($companyId, $userIds, $recordIds);
@@ -309,6 +346,15 @@ class BulkAssignmentModel extends CI_Model
                     'company_id' => (int) $companyId,
                 ), array('assigned_users' => $csv));
             });
+        });
+    }
+
+    private function assignNcUsers($companyId, array $userIds, array $formIds)
+    {
+        return $this->inTransaction(function () use ($companyId, $userIds, $formIds) {
+            $forms = $this->lockNcForms($companyId, $formIds);
+            $users = $this->lockNcCandidateUsers($companyId, $userIds);
+            return $this->applyNcRows($companyId, $forms, $users);
         });
     }
 
@@ -412,6 +458,87 @@ class BulkAssignmentModel extends CI_Model
                 . ' AND deleted_at = ' . $this->db->escape(DELETED_AT_DEFAULT_VAL)
                 . ' AND fvf_main_form_id IN (' . $list . ') FOR UPDATE';
         });
+    }
+
+    private function lockNcForms($companyId, array $formIds)
+    {
+        return $this->lockChunks($formIds, function ($list) use ($companyId) {
+            return 'SELECT fvf_main_form_id, module_id, fvf_nc_users FROM form_via_form_main_forms WHERE company_id = ' . (int) $companyId
+                . ' AND deleted_at = ' . $this->db->escape(DELETED_AT_DEFAULT_VAL)
+                . ' AND fvf_main_form_id IN (' . $list . ') FOR UPDATE';
+        });
+    }
+
+    private function lockNcCandidateUsers($companyId, array $userIds)
+    {
+        return $this->lockChunks($userIds, function ($list) use ($companyId) {
+            return 'SELECT user_id, user_modules FROM users WHERE company_id = ' . (int) $companyId
+                . ' AND user_status = 0 AND deleted_at = ' . $this->db->escape(DELETED_AT_DEFAULT_VAL)
+                . " AND firstname != '' AND user_role > 2 AND user_role != 4"
+                . ' AND user_id IN (' . $list . ') FOR UPDATE';
+        });
+    }
+
+    private function applyNcRows($companyId, $forms, $users)
+    {
+        $stats = $this->emptyStats();
+        if (!is_array($forms) || !is_array($users) || count($forms) === 0) {
+            $stats['ok'] = false;
+            return $stats;
+        }
+        $stats['module_skipped'] = 0;
+        foreach ($forms as $form) {
+            $split = $this->splitUsersByModule($users, (int) $form->module_id);
+            $stats['module_skipped'] += $split['outside'];
+            $saved = $this->saveMergedRow('nc_users', $form, $split['inside'], 'fvf_nc_users', function ($row, $csv) use ($companyId) {
+                return $this->updateBy('form_via_form_main_forms', array(
+                    'fvf_main_form_id' => (int) $row->fvf_main_form_id,
+                    'company_id' => (int) $companyId,
+                ), array('fvf_nc_users' => $csv));
+            }, $stats);
+            if (!$saved) {
+                $stats['ok'] = false;
+                break;
+            }
+        }
+        return $stats;
+    }
+
+    private function splitUsersByModule($users, $moduleId)
+    {
+        $inside = array();
+        $outside = 0;
+        foreach ($users as $user) {
+            if ($this->csvHasId($user->user_modules, $moduleId)) {
+                $inside[] = (int) $user->user_id;
+                continue;
+            }
+            $outside++;
+        }
+        return array('inside' => $inside, 'outside' => $outside);
+    }
+
+    private function csvHasId($csv, $id)
+    {
+        $id = (int) $id;
+        if ($id < 1) {
+            return false;
+        }
+        foreach ($this->csvTokens($csv) as $token) {
+            if ((int) $token === $id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function moduleMatchSql(array $moduleIds)
+    {
+        $parts = array();
+        foreach ($moduleIds as $moduleId) {
+            $parts[] = 'FIND_IN_SET(' . (int) $moduleId . ", REPLACE(user_modules, ' ', ''))";
+        }
+        return implode(' OR ', $parts);
     }
 
     private function lockSections($companyId, array $sectionIds)
@@ -1064,6 +1191,7 @@ class BulkAssignmentModel extends CI_Model
             'already_assigned' => 0,
             'open_access_limited' => 0,
             'too_long' => 0,
+            'module_skipped' => 0,
         );
     }
 

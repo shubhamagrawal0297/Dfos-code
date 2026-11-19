@@ -14,9 +14,13 @@ $this->load->view('layout/header');
         line-height: 1.5;
         text-align: left;
     }
+    .bulk-full-modal .bulk-help.bulk-nc-note {
+        color: #1d4ed8;
+        font-weight: 700;
+    }
     .bulk-action-grid {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 12px;
     }
     .bulk-action-grid .sf-action-btn {
@@ -233,7 +237,9 @@ $this->load->view('layout/header');
     #bulk_form_users + .select2-container .select2-search--inline,
     #bulk_form_modules + .select2-container .select2-search--inline,
     #bulk_sec_users + .select2-container .select2-search--inline,
-    #bulk_secn_users + .select2-container .select2-search--inline {
+    #bulk_secn_users + .select2-container .select2-search--inline,
+    #bulk_nc_users + .select2-container .select2-search--inline,
+    #bulk_nc_modules + .select2-container .select2-search--inline {
         float: none;
         display: inline-block;
         width: auto !important;
@@ -244,7 +250,9 @@ $this->load->view('layout/header');
     #bulk_form_users + .select2-container .select2-search__field,
     #bulk_form_modules + .select2-container .select2-search__field,
     #bulk_sec_users + .select2-container .select2-search__field,
-    #bulk_secn_users + .select2-container .select2-search__field {
+    #bulk_secn_users + .select2-container .select2-search__field,
+    #bulk_nc_users + .select2-container .select2-search__field,
+    #bulk_nc_modules + .select2-container .select2-search__field {
         width: 190px !important;
         min-width: 190px !important;
         margin: 0;
@@ -477,6 +485,7 @@ $this->load->view('layout/header');
                 <button type="button" class="sf-action-btn" id="open_main_forms">Assign Main Form</button>
                 <button type="button" class="sf-action-btn" id="open_secondary_forms">Assign Secondary Forms</button>
                 <button type="button" class="sf-action-btn" id="open_sections">Assign Form Sections</button>
+                <button type="button" class="sf-action-btn" id="open_nc_users">Assign Form NC Users</button>
             </div>
         </div>
     </div>
@@ -853,6 +862,93 @@ $this->load->view('layout/header');
     </div>
 </div>
 
+<div class="modal fade bulk-full-modal" id="bulkNcModal" tabindex="-1" role="dialog" aria-labelledby="bulkNcTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="bulkNcTitle">Assign Form NC Users</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p class="bulk-help">Select the modules first. Users from every selected module are listed, using the same rules as the checksheet NC users dropdown. If you select users from one module and forms from another, each user is added only to forms for a module that user is assigned to. A user already on that list is not added again. Existing NC users stay on the form. A form with no NC users is not limited to a named list. Assigning users limits NC on that form to the users on the list. You can select up to 500 users at a time.</p>
+                <div class="bulk-filter-split">
+                    <div class="form-group">
+                        <label for="bulk_nc_department">Module department</label>
+                        <select id="bulk_nc_department" multiple="multiple">
+                            <?php foreach ($departments as $department) : ?>
+                                <option value="<?= (int) $department['id']; ?>"><?= htmlspecialchars($department['name'], ENT_QUOTES, 'UTF-8'); ?> (Dept-ID:<?= (int) $department['id']; ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <div class="bulk-field-head">
+                            <label for="bulk_nc_modules">Modules</label>
+                            <span class="bulk-module-pick-count" id="bulk_nc_module_count">0/0 modules selected</span>
+                            <label class="bulk-select-all" for="bulk_nc_module_all">
+                                <input type="checkbox" class="bulk-check" id="bulk_nc_module_all">
+                                <span>Select all</span>
+                            </label>
+                        </div>
+                        <select id="bulk_nc_modules" multiple="multiple"></select>
+                    </div>
+                </div>
+                <p class="bulk-help bulk-nc-note">Select the modules first. If you add or remove a module, the user list is refreshed, so finish the module selection before you choose users.</p>
+                <div class="form-group">
+                    <label for="bulk_nc_users">Users</label>
+                    <select id="bulk_nc_users" multiple="multiple"></select>
+                </div>
+                <div class="form-group">
+                    <label for="bulk_nc_search">Search forms</label>
+                    <div class="bulk-search-line">
+                        <input type="search" class="bulk-form-search" id="bulk_nc_search" placeholder="Search by form id, form name, or module name" autocomplete="off">
+                        <select id="bulk_nc_match" class="bulk-match-mode" aria-label="NC form search match">
+                            <option value="contains">Contains</option>
+                            <option value="starts">Starts with</option>
+                            <option value="exact">Exact</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="bulk-help" id="bulk_nc_count" style="margin-top:0;">Select one or more modules to list their forms.</p>
+                <table class="table table-bordered bulk-module-table bulk-form-table">
+                    <colgroup>
+                        <col class="bulk-form-col-check">
+                        <col class="bulk-form-col-id">
+                        <col class="bulk-form-col-name">
+                        <col class="bulk-form-col-module">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="bulk-select-head">
+                                <label class="bulk-select-all" for="bulk_nc_select_all">
+                                    <input type="checkbox" class="bulk-check" id="bulk_nc_select_all">
+                                    <span>Select all</span>
+                                </label>
+                            </th>
+                            <th>Form ID</th>
+                            <th>Form name</th>
+                            <th>Module</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bulk_nc_list">
+                        <tr><td colspan="4">Select one or more modules to list their forms.</td></tr>
+                    </tbody>
+                </table>
+                <p class="bulk-status" id="bulk_nc_status"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button type="button" class="sf-action-btn" id="bulk_nc_assign">Assign Form NC Users</button>
+            </div>
+            <div id="bulk_nc_loader" class="bulk-loader" aria-live="polite">
+                <div class="bulk-loader__card">
+                    <span class="bulk-loader__spin"></span>
+                    Assigning NC users...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php $this->load->view('layout/footer'); ?>
 <script>
 (function() {
@@ -864,6 +960,7 @@ $this->load->view('layout/header');
     }
     var modulesUrl = '<?= site_url('admin/settings/bulk-assignment/modules'); ?>';
     var formsUrl = '<?= site_url('admin/settings/bulk-assignment/main-forms'); ?>';
+    var ncUsersUrl = '<?= site_url('admin/settings/bulk-assignment/nc-users'); ?>';
     var secondaryUrl = '<?= site_url('admin/settings/bulk-assignment/secondary-forms'); ?>';
     var sectionsUrl = '<?= site_url('admin/settings/bulk-assignment/form-sections'); ?>';
     var assignUrl = '<?= site_url('admin/settings/bulk-assignment/assign'); ?>';
@@ -893,6 +990,13 @@ $this->load->view('layout/header');
     var secnRequest = 0;
     var secnLoading = false;
     var secnConfirmText = 'Are you sure you want to assign the selected sections to the selected users?';
+    var ncForms = [];
+    var selectedNcForms = {};
+    var ncQuery = '';
+    var ncRequest = 0;
+    var ncUserRequest = 0;
+    var ncLoading = false;
+    var ncConfirmText = 'Are you sure you want to assign the selected users as NC users on the selected forms?';
 
     $('#bulk_module_users').select2(checkPicker('Search and select'));
     $('#bulk_department').select2(checkPicker('All departments'));
@@ -905,20 +1009,24 @@ $this->load->view('layout/header');
     $('#bulk_secn_users').select2(checkPicker('Search and select', $('#bulkSectionModal')));
     $('#bulk_secn_department').select2(checkPicker('All departments', $('#bulkSectionModal')));
     $('#bulk_secn_modules').select2(checkPicker('Search and select', $('#bulkSectionModal')));
-    $('#bulk_module_users, #bulk_department, #bulk_form_users, #bulk_form_department, #bulk_form_modules, #bulk_sec_users, #bulk_sec_department, #bulk_sec_modules, #bulk_secn_users, #bulk_secn_department, #bulk_secn_modules').on('select2:open select2:select select2:unselect', function() {
+    $('#bulk_nc_users').select2(checkPicker('Search and select', $('#bulkNcModal')));
+    $('#bulk_nc_department').select2(checkPicker('All departments', $('#bulkNcModal')));
+    $('#bulk_nc_modules').select2(checkPicker('Search and select', $('#bulkNcModal')));
+    $('#bulk_module_users, #bulk_department, #bulk_form_users, #bulk_form_department, #bulk_form_modules, #bulk_sec_users, #bulk_sec_department, #bulk_sec_modules, #bulk_secn_users, #bulk_secn_department, #bulk_secn_modules, #bulk_nc_users, #bulk_nc_department, #bulk_nc_modules').on('select2:open select2:select select2:unselect', function() {
         var select = this;
         setTimeout(function() {
             syncChecks(select);
         }, 0);
     });
 
-    $('#bulkModuleModal, #bulkMainFormModal, #bulkSecondaryModal, #bulkSectionModal').on('show.bs.modal shown.bs.modal', function() {
+    $('#bulkModuleModal, #bulkMainFormModal, #bulkSecondaryModal, #bulkSectionModal, #bulkNcModal').on('show.bs.modal shown.bs.modal', function() {
         placeFullScreen(this);
     });
     $('#open_modules').on('click', openModules);
     $('#open_main_forms').on('click', openMainForms);
     $('#open_secondary_forms').on('click', openSecondary);
     $('#open_sections').on('click', openSections);
+    $('#open_nc_users').on('click', openNcUsers);
     $('#bulk_department').on('change', renderModules);
     $('#bulk_module_search').on('input', searchModules);
     $('#bulk_module_match').on('change', searchModules);
@@ -933,6 +1041,14 @@ $this->load->view('layout/header');
     $('#bulk_form_select_all').on('change', toggleVisibleForms);
     $('#bulk_form_list').on('change', '.bulk-form-check', toggleOneForm);
     $('#bulk_form_assign').on('click', confirmFormAssign);
+    $('#bulk_nc_department').on('change', syncNcModuleOptions);
+    $('#bulk_nc_modules').on('change', onNcModulesChange);
+    $('#bulk_nc_module_all').on('change', toggleAllNcModules);
+    $('#bulk_nc_search').on('input', searchNcForms);
+    $('#bulk_nc_match').on('change', searchNcForms);
+    $('#bulk_nc_select_all').on('change', toggleVisibleNcForms);
+    $('#bulk_nc_list').on('change', '.bulk-nc-check', toggleOneNcForm);
+    $('#bulk_nc_assign').on('click', confirmNcAssign);
     $('#bulk_sec_department').on('change', syncSecModuleOptions);
     $('#bulk_sec_modules').on('change', onSecModulesChange);
     $('#bulk_sec_module_all').on('change', toggleAllSecModules);
@@ -1661,6 +1777,383 @@ $this->load->view('layout/header');
 
     function notifyForm(ok, message, title) {
         $('#bulk_form_status').text(message).toggleClass('is-ok', ok).toggleClass('is-error', !ok);
+        openStatusSwal({
+            kind: ok ? 'ok' : 'ask',
+            badge: ok ? 'Completed' : 'Please review',
+            title: title,
+            message: message,
+            confirmText: 'OK',
+            confirmColor: ok ? '#10b981' : '#1E6BAD'
+        });
+    }
+
+    function openNcUsers() {
+        var modal = document.getElementById('bulkNcModal');
+        document.body.appendChild(modal);
+        placeFullScreen(modal);
+        $(modal).modal('show');
+        placeFullScreen(modal);
+        if (loaded) {
+            showNcPicker();
+            return;
+        }
+        loadModules(function() {
+            if (!loaded) {
+                $('#bulk_nc_count').text('The module list could not be loaded.');
+                return;
+            }
+            showNcPicker();
+        });
+    }
+
+    function showNcPicker() {
+        syncNcModuleOptions();
+        if (($('#bulk_nc_modules').val() || []).length === 0) {
+            ncForms = [];
+            renderNcForms();
+        }
+    }
+
+    function syncNcModuleOptions() {
+        var mods = ncModulesForDepartments();
+        var allow = {};
+        var html = '';
+        var kept = [];
+        var current = $('#bulk_nc_modules').val() || [];
+        var i;
+        for (i = 0; i < mods.length; i++) {
+            allow[String(mods[i].id)] = true;
+            html += '<option value="' + mods[i].id + '">' + esc(mods[i].name) + ' (Module-ID:#' + mods[i].id + ')</option>';
+        }
+        for (i = 0; i < current.length; i++) {
+            if (allow[String(current[i])]) {
+                kept.push(String(current[i]));
+            }
+        }
+        var changed = kept.join(',') !== current.map(String).join(',');
+        $('#bulk_nc_modules').html(html).val(kept).trigger('change.select2');
+        syncNcModuleSelectAll();
+        loadNcUsers();
+        if (changed) {
+            loadNcForms();
+        }
+    }
+
+    function ncModulesForDepartments() {
+        var chosen = $('#bulk_nc_department').val() || [];
+        if (chosen.length === 0) {
+            return allModules;
+        }
+        var allow = {};
+        var i;
+        for (i = 0; i < chosen.length; i++) {
+            allow[String(chosen[i])] = true;
+        }
+        return allModules.filter(function(mod) {
+            return allow[String(mod.department_id)] === true;
+        });
+    }
+
+    function onNcModulesChange() {
+        syncNcModuleSelectAll();
+        loadNcUsers();
+        loadNcForms();
+    }
+
+    function loadNcUsers() {
+        var moduleIds = $('#bulk_nc_modules').val() || [];
+        var current = $('#bulk_nc_users').val() || [];
+        ncUserRequest += 1;
+        var ticket = ncUserRequest;
+        if (moduleIds.length === 0) {
+            $('#bulk_nc_users').html('').val(null).trigger('change.select2');
+            return;
+        }
+        $.ajax({
+            type: 'POST',
+            url: ncUsersUrl,
+            dataType: 'json',
+            data: { module_ids: moduleIds }
+        }).done(function(response) {
+            if (ticket !== ncUserRequest) {
+                return;
+            }
+            var users = response && response.users ? response.users : [];
+            var allow = {};
+            var html = '';
+            var kept = [];
+            var i;
+            for (i = 0; i < users.length; i++) {
+                allow[String(users[i].id)] = true;
+                html += '<option value="' + users[i].id + '">' + esc(users[i].label) + '</option>';
+            }
+            for (i = 0; i < current.length; i++) {
+                if (allow[String(current[i])]) {
+                    kept.push(String(current[i]));
+                }
+            }
+            $('#bulk_nc_users').html(html).val(kept).trigger('change.select2');
+            syncChecks(document.getElementById('bulk_nc_users'));
+        }).fail(function() {
+            if (ticket !== ncUserRequest) {
+                return;
+            }
+            $('#bulk_nc_users').html('').val(null).trigger('change.select2');
+        });
+    }
+
+    function toggleAllNcModules() {
+        var ids = $('#bulk_nc_module_all').prop('checked') ? listedNcModuleIds() : [];
+        $('#bulk_nc_modules').val(ids).trigger('change');
+        setTimeout(function() {
+            syncChecks(document.getElementById('bulk_nc_modules'));
+        }, 0);
+    }
+
+    function listedNcModuleIds() {
+        var mods = ncModulesForDepartments();
+        var ids = [];
+        var i;
+        for (i = 0; i < mods.length; i++) {
+            ids.push(String(mods[i].id));
+        }
+        return ids;
+    }
+
+    function syncNcModuleSelectAll() {
+        var ids = listedNcModuleIds();
+        var chosen = $('#bulk_nc_modules').val() || [];
+        var allow = {};
+        var count = 0;
+        var i;
+        for (i = 0; i < ids.length; i++) {
+            allow[ids[i]] = true;
+        }
+        for (i = 0; i < chosen.length; i++) {
+            if (allow[String(chosen[i])] === true) {
+                count++;
+            }
+        }
+        var box = document.getElementById('bulk_nc_module_all');
+        box.checked = ids.length > 0 && count === ids.length;
+        box.indeterminate = count > 0 && count < ids.length;
+        writeModulePickCount('bulk_nc_module_count', count, ids.length);
+    }
+
+    function loadNcForms() {
+        var moduleIds = $('#bulk_nc_modules').val() || [];
+        ncRequest += 1;
+        var ticket = ncRequest;
+        ncQuery = '';
+        $('#bulk_nc_search').val('');
+        if (moduleIds.length === 0) {
+            ncLoading = false;
+            ncForms = [];
+            selectedNcForms = {};
+            renderNcForms();
+            return;
+        }
+        ncLoading = true;
+        $('#bulk_nc_count').text('Loading forms...');
+        $('#bulk_nc_list').html('<tr><td colspan="4">Loading forms...</td></tr>');
+        syncNcSelectAll([]);
+        $.ajax({
+            type: 'POST',
+            url: formsUrl,
+            dataType: 'json',
+            data: { module_ids: moduleIds }
+        }).done(function(response) {
+            if (ticket !== ncRequest) {
+                return;
+            }
+            ncLoading = false;
+            ncForms = response && response.forms ? response.forms : [];
+            keepListedNcForms();
+            renderNcForms();
+        }).fail(function() {
+            if (ticket !== ncRequest) {
+                return;
+            }
+            ncLoading = false;
+            ncForms = [];
+            selectedNcForms = {};
+            $('#bulk_nc_list').html('<tr><td colspan="4">The form list could not be loaded.</td></tr>');
+            $('#bulk_nc_count').text('The form list could not be loaded.');
+            syncNcSelectAll([]);
+        });
+    }
+
+    function keepListedNcForms() {
+        var allow = {};
+        var i;
+        for (i = 0; i < ncForms.length; i++) {
+            allow[String(ncForms[i].id)] = true;
+        }
+        Object.keys(selectedNcForms).forEach(function(id) {
+            if (allow[id] !== true) {
+                delete selectedNcForms[id];
+            }
+        });
+    }
+
+    function searchNcForms() {
+        ncQuery = $.trim($('#bulk_nc_search').val()).toLowerCase();
+        renderNcForms();
+    }
+
+    function visibleNcForms() {
+        if (ncQuery === '') {
+            return ncForms;
+        }
+        return ncForms.filter(function(form) {
+            return textMatchesQuery([form.name, form.id, form.module_name], ncQuery, searchMatchMode('bulk_nc_match'));
+        });
+    }
+
+    function renderNcForms() {
+        var modulesChosen = ($('#bulk_nc_modules').val() || []).length;
+        var visible = visibleNcForms();
+        var html = '';
+        var i;
+        for (i = 0; i < visible.length; i++) {
+            html += ncFormRow(visible[i]);
+        }
+        if (visible.length === 0) {
+            html = '<tr><td colspan="4">' + esc(emptyNcMessage(modulesChosen)) + '</td></tr>';
+        }
+        $('#bulk_nc_list').html(html);
+        syncNcSelectAll(visible);
+        var shown = modulesChosen === 0 ? 0 : visible.length;
+        $('#bulk_nc_count').text(Object.keys(selectedNcForms).length + ' selected. ' + shown + ' forms shown.');
+    }
+
+    function emptyNcMessage(modulesChosen) {
+        if (modulesChosen === 0) {
+            return 'Select one or more modules to list their forms.';
+        }
+        if (ncQuery !== '') {
+            return 'No forms match this search.';
+        }
+        return 'No forms found for the selected modules.';
+    }
+
+    function ncFormRow(form) {
+        var checked = selectedNcForms[form.id] ? ' checked' : '';
+        return '<tr>'
+            + '<td><input type="checkbox" class="bulk-check bulk-nc-check" value="' + form.id + '"' + checked + '></td>'
+            + '<td>' + form.id + '</td>'
+            + '<td>' + esc(form.name) + '</td>'
+            + '<td>' + moduleCell(form) + '</td>'
+            + '</tr>';
+    }
+
+    function toggleVisibleNcForms() {
+        var on = $('#bulk_nc_select_all').prop('checked');
+        var visible = visibleNcForms();
+        var i;
+        for (i = 0; i < visible.length; i++) {
+            if (on) {
+                selectedNcForms[visible[i].id] = true;
+            } else {
+                delete selectedNcForms[visible[i].id];
+            }
+        }
+        renderNcForms();
+    }
+
+    function toggleOneNcForm() {
+        var id = String($(this).val());
+        if ($(this).prop('checked')) {
+            selectedNcForms[id] = true;
+        } else {
+            delete selectedNcForms[id];
+        }
+        syncNcSelectAll(visibleNcForms());
+        var shown = ($('#bulk_nc_modules').val() || []).length === 0 ? 0 : visibleNcForms().length;
+        $('#bulk_nc_count').text(Object.keys(selectedNcForms).length + ' selected. ' + shown + ' forms shown.');
+    }
+
+    function syncNcSelectAll(visible) {
+        var checked = 0;
+        var i;
+        for (i = 0; i < visible.length; i++) {
+            if (selectedNcForms[visible[i].id]) {
+                checked++;
+            }
+        }
+        var box = document.getElementById('bulk_nc_select_all');
+        box.checked = visible.length > 0 && checked === visible.length;
+        box.indeterminate = checked > 0 && checked < visible.length;
+    }
+
+    function confirmNcAssign() {
+        var userIds = $('#bulk_nc_users').val() || [];
+        var ids = Object.keys(selectedNcForms);
+        if (ncLoading) {
+            notifyNc(false, 'Wait for the form list to finish loading.', 'Forms are loading');
+            return;
+        }
+        if (!userIds.length) {
+            notifyNc(false, 'Select at least one user.', 'Select users');
+            return;
+        }
+        if (!ids.length) {
+            notifyNc(false, 'Select at least one form.', 'Select forms');
+            return;
+        }
+        openStatusSwal({
+            kind: 'ask',
+            badge: 'Assign Form NC Users',
+            title: 'Are you sure?',
+            message: ncConfirmText,
+            showCancel: true,
+            confirmText: 'Yes, assign'
+        }).then(function(result) {
+            if (!swalConfirmed(result)) {
+                return;
+            }
+            postNcAssign(userIds, ids);
+        });
+    }
+
+    function postNcAssign(userIds, ids) {
+        showNcLoader(true);
+        $.ajax({
+            type: 'POST',
+            url: assignUrl,
+            dataType: 'json',
+            data: { target: 'nc_users', user_ids: userIds, ids: ids.join(',') }
+        }).done(function(response) {
+            var ok = !!(response && response.success);
+            if (ok) {
+                finishNcAssign();
+            }
+            notifyNc(ok, response && response.message ? response.message : 'The assignment could not be saved.', ok ? 'Assignment complete' : 'Assignment not saved');
+        }).fail(function() {
+            notifyNc(false, 'The assignment could not be saved.', 'Assignment not saved');
+        }).always(function() {
+            showNcLoader(false);
+        });
+    }
+
+    function showNcLoader(on) {
+        $('#bulk_nc_loader').toggleClass('is-on', on);
+        $('#bulk_nc_assign, #bulkNcModal .close, #bulkNcModal [data-dismiss="modal"]').prop('disabled', on);
+    }
+
+    function finishNcAssign() {
+        selectedNcForms = {};
+        ncQuery = '';
+        $('#bulk_nc_search').val('');
+        $('#bulk_nc_status').text('').removeClass('is-ok is-error');
+        $('#bulk_nc_users').val(null).trigger('change');
+        $('#bulk_nc_department').val(null).trigger('change');
+        $('#bulk_nc_modules').val(null).trigger('change');
+        $('#bulkNcModal').modal('hide');
+    }
+
+    function notifyNc(ok, message, title) {
+        $('#bulk_nc_status').text(message).toggleClass('is-ok', ok).toggleClass('is-error', !ok);
         openStatusSwal({
             kind: ok ? 'ok' : 'ask',
             badge: ok ? 'Completed' : 'Please review',

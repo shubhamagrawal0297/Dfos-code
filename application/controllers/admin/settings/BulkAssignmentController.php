@@ -63,6 +63,15 @@ class BulkAssignmentController extends CI_Controller
         ));
     }
 
+    public function ncUsers()
+    {
+        $this->ensureAccess();
+        $moduleIds = $this->bulk->normalizeIds($this->input->post('module_ids'));
+        $this->jsonResponse(true, '', array(
+            'users' => $this->bulk->ncUsersForModules($this->company_id, $moduleIds),
+        ));
+    }
+
     public function fetchIds()
     {
         $this->ensureAccess();
@@ -135,7 +144,7 @@ class BulkAssignmentController extends CI_Controller
     private function postedTarget()
     {
         $target = $this->input->post('target');
-        if ($target === 'modules' || $target === 'forms' || $target === 'sections') {
+        if ($target === 'modules' || $target === 'forms' || $target === 'sections' || $target === 'nc_users') {
             return $target;
         }
         return '';
@@ -221,6 +230,9 @@ class BulkAssignmentController extends CI_Controller
         if ((int) $stats['too_long'] > 0) {
             $parts[] = $this->countWord((int) $stats['too_long'], 'record was', 'records were') . ' skipped because the assignment list would be too long.';
         }
+        if ($target === 'nc_users' && (int) $stats['module_skipped'] > 0 && (int) $stats['links_added'] > 0) {
+            $parts[] = 'A selected user was not added to a form when that user is not assigned to the form\'s module.';
+        }
         return array('success' => true, 'message' => implode(' ', $parts));
     }
 
@@ -228,6 +240,9 @@ class BulkAssignmentController extends CI_Controller
     {
         if ((int) $stats['links_added'] === 0 && (int) $stats['too_long'] > 0) {
             return 'No assignments were saved.';
+        }
+        if ($target === 'nc_users' && (int) $stats['links_added'] === 0 && (int) $stats['module_skipped'] > 0) {
+            return 'No users were added. A selected user is not added to a form when that user is not assigned to the form\'s module.';
         }
         if ((int) $stats['links_added'] === 0) {
             return 'No changes were made. The selected IDs are already assigned.';
@@ -243,7 +258,7 @@ class BulkAssignmentController extends CI_Controller
             return 'Updated ' . $this->countWord($records, 'user', 'users')
                 . ' and added ' . $this->countWord($links, 'module link', 'module links') . '.';
         }
-        $recordName = $target === 'forms' ? array('form', 'forms') : array('section', 'sections');
+        $recordName = ($target === 'forms' || $target === 'nc_users') ? array('form', 'forms') : array('section', 'sections');
         return 'Updated ' . $this->countWord($records, $recordName[0], $recordName[1])
             . ' and added ' . $this->countWord($links, 'user link', 'user links') . '.';
     }
@@ -269,6 +284,9 @@ class BulkAssignmentController extends CI_Controller
         if ($target === 'modules') {
             return $this->moduleOpenAccessSentence($count);
         }
+        if ($target === 'nc_users') {
+            return $this->ncOpenAccessSentence($count);
+        }
         $noun = $target === 'forms' ? 'form' : 'section';
         if ($count === 1) {
             return '1 ' . $noun . ' had no assigned users, so anyone who can open it could use it. It is now limited to the users on its list.';
@@ -284,9 +302,17 @@ class BulkAssignmentController extends CI_Controller
         return $count . ' users had a blank module list and could open every module. Those users are now limited to the modules on their list.';
     }
 
+    private function ncOpenAccessSentence($count)
+    {
+        if ($count === 1) {
+            return '1 form had no NC users, so NC was not limited to a named list. It is now limited to the NC users on its list.';
+        }
+        return $count . ' forms had no NC users, so NC was not limited to a named list. They are now limited to the NC users on each list.';
+    }
+
     private function targetNoun($target)
     {
-        if ($target === 'forms') {
+        if ($target === 'forms' || $target === 'nc_users') {
             return 'form';
         }
         if ($target === 'sections') {
