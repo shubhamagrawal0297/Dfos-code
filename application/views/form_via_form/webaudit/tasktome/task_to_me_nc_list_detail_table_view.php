@@ -685,7 +685,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                         <?php } ?>
                     </div>
                     <div class="ttm-nc-detail-header__actions">
-                        <?php if ($_SERVER['HTTP_HOST'] == HERO_URL): ?>
+                        <?php if ($_SERVER['HTTP_HOST'] == HERO_URL && empty($hide_nc_view_toggle)): ?>
                             <a id="table_view" title="Switch to Normal View" href="#" class="view-toggle-btn">
                                 <img src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Switch to Normal View">
                             </a>
