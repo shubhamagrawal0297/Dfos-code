@@ -1124,7 +1124,7 @@ if (isset($_GET['filter_status'])) {
 				<div class="modal-body">
 					<div class="ttm-brm-field">
 						<label class="ttm-brm-label" for="bulkAuditApprovalRemark">Remark</label>
-						<textarea id="bulkAuditApprovalRemark" name="approver_remark" class="ttm-brm-textarea" placeholder="Enter your approval remark (optional)" rows="4"><?=(isset($_GET['remark']) ?$_GET['remark']:'')?></textarea>
+						<textarea id="bulkAuditApprovalRemark" name="approver_remark" class="ttm-brm-textarea" placeholder="Enter your approval remark (optional)" rows="4"><?= htmlspecialchars((string) (isset($_GET['remark']) ? $_GET['remark'] : ''), ENT_QUOTES, 'UTF-8') ?></textarea>
 					</div>
 					<input type="hidden" name="fvf_main_audit_id" value="">
 				</div>
@@ -1166,7 +1166,7 @@ if (isset($_GET['filter_status'])) {
 				<div class="modal-body">
 					<div class="ttm-brm-field">
 						<label class="ttm-brm-label" for="bulkAuditRejectRemark">Remark</label>
-						<textarea id="bulkAuditRejectRemark" name="approver_remark" class="ttm-brm-textarea" placeholder="Enter your rejection remark (optional)" rows="4"><?=(isset($_GET['remark']) ?$_GET['remark']:'')?></textarea>
+						<textarea id="bulkAuditRejectRemark" name="approver_remark" class="ttm-brm-textarea" placeholder="Enter your rejection remark (optional)" rows="4"><?= htmlspecialchars((string) (isset($_GET['remark']) ? $_GET['remark'] : ''), ENT_QUOTES, 'UTF-8') ?></textarea>
 					</div>
 					<input type="hidden" name="fvf_main_audit_id" value="">
 				</div>

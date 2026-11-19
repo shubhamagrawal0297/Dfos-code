@@ -93,6 +93,7 @@ class trendClass
             trigger_error("trend(): Number of elements in coordinate arrays do not match.", E_USER_ERROR);
         }
 
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         $key = md5($trendType.$const.serialize($yValues).serialize($xValues));
         //    Determine which trend method has been requested
         switch ($trendType) {

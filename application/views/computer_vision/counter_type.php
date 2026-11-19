@@ -53,7 +53,7 @@ $this->load->view("layout/header");
 								//print_r($edit_data); exit;
 								
 							}
-							echo $result->alarm_name.' >> '.$result->tag_type;
+							echo htmlspecialchars((string) $result->alarm_name, ENT_QUOTES, 'UTF-8').' >> '.htmlspecialchars((string) $result->tag_type, ENT_QUOTES, 'UTF-8');
 							
 							if($counter_list != '' && empty($edit_data->message))
 							{
@@ -70,7 +70,7 @@ $this->load->view("layout/header");
 							
 							?>
 							
-							<!--&nbsp;<button data-id='<?php echo $result->tag_type; ?>' data-counter_id="<?=$check->counter_id;?>" data-tag_id="<?php echo $result->parameter_id; ?>" class='taginfo btn btn-success'>Fetch Status</button>-->
+							<!--&nbsp;<button data-id='<?php echo htmlspecialchars((string) $result->tag_type, ENT_QUOTES, 'UTF-8'); ?>' data-counter_id="<?=htmlspecialchars((string) $check->counter_id, ENT_QUOTES, 'UTF-8');?>" data-tag_id="<?php echo htmlspecialchars((string) $result->parameter_id, ENT_QUOTES, 'UTF-8'); ?>" class='taginfo btn btn-success'>Fetch Status</button>-->
 							
                                 
                             </h3>
@@ -82,7 +82,7 @@ $this->load->view("layout/header");
 								$alarm_id = $_GET['alarm_id'];
 								$backUrl = !empty($list_id && $alarm_id) ? site_url('admin/booleanList/' . $list_id . '?alarm_id=' . $alarm_id) : site_url('admin/process/flow/view');
 							?>
-							<a href="<?= $backUrl ?>" class="btn btn-dark back-btn">Back</a>
+							<a href="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-dark back-btn">Back</a>
 						</div>
 						<!-- end -->
                     </div>
@@ -126,7 +126,7 @@ $this->load->view("layout/header");
                             </div>
                         </div>
 						
-						<input type="hidden" name="alarm_id" value="<?=$_GET['alarm_id'];?>">
+						<input type="hidden" name="alarm_id" value="<?=htmlspecialchars((string) $_GET['alarm_id'], ENT_QUOTES, 'UTF-8');?>">
 					
 						<div class="col-md-3 ank_counter"> 
                            <div class="form-group m-form__group">
@@ -177,7 +177,7 @@ $this->load->view("layout/header");
 									$resourceSensorTags = $this->Sitefunction->fetchData("ank_tags",array("resource_id"=>$alarmData->resource_id, "tag_classification"=>"Sensor", "parameter_name"=>"counter","deleted_at"=>'0000-00-00 00:00:00'));
 									if($resourceSensorTags){
 										foreach ($resourceSensorTags as $tkey => $tvalue) {?>
-											<option value="<?="tag".$tvalue->tag_id?>" <?php if(isset($counter_id)){if($edit_data->tag == 'tag'.$tvalue->tag_id){ ?> selected="selected"<?php }} ?> ><?=$tvalue->tag_id?>-<?=$tvalue->tag_type?></option>
+											<option value="<?=htmlspecialchars('tag'.$tvalue->tag_id, ENT_QUOTES, 'UTF-8')?>" <?php if(isset($counter_id)){if($edit_data->tag == 'tag'.$tvalue->tag_id){ ?> selected="selected"<?php }} ?> ><?=htmlspecialchars((string) $tvalue->tag_id, ENT_QUOTES, 'UTF-8')?>-<?=htmlspecialchars((string) $tvalue->tag_type, ENT_QUOTES, 'UTF-8')?></option>
 											<?php
 										}
 									}
@@ -409,7 +409,7 @@ $this->load->view("layout/header");
 						
 						<td>
                            
-						   <a href="<?=site_url();?>admin/computervision/CounterListEdit/<?=$value->counter_id;?>?list_id=<?=$list_id;?>&alarm_id=<?=$value->alarm_id?>"><i class="flaticon-edit-1 editIcon"></i></a>
+						   <a href="<?=site_url();?>admin/computervision/CounterListEdit/<?=htmlspecialchars((string) $value->counter_id, ENT_QUOTES, 'UTF-8');?>?list_id=<?=htmlspecialchars((string) $list_id, ENT_QUOTES, 'UTF-8');?>&alarm_id=<?=htmlspecialchars((string) $value->alarm_id, ENT_QUOTES, 'UTF-8');?>"><i class="flaticon-edit-1 editIcon"></i></a>
 							
                             <a href="<?=site_url();?>admin/computervision/counterDelete/<?=$value->counter_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
 							&nbsp;<button data-id='<?php echo $value->tag_type; ?>' data-counter_id="<?=$value->counter_id;?>" data-tag_id="<?php echo $value->tag_id; ?>" data-alarm_id="<?=$value->alarm_id?>" class='taginfo btn btn-success'>Test Trigger</button>

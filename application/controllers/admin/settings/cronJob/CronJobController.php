@@ -237,20 +237,6 @@ class CronJobController extends CI_Controller {
         $myfile = @file_put_contents($logPath, $message.PHP_EOL , FILE_APPEND | LOCK_EX);
     }
     
-    public function databaseBackup()
-    {
-        $filename='techfiles_live_'.date('G_a_m_d_y').'.sql';
-        exec('mysqldump '.BACKUP_DB_NAME.' --password='.BACKUP_DB_PASSWORD.' --user='.BACKUP_DB_USER.' --single-transaction >/home/nrvdepnf/DatabaseBackup/TechFiles/'.$filename,$output);
-
-        if($output==''){
-            $logmessage = "Database Download Success : ".date("Y-m-d H:i:s");
-            $this->putCronjobLog($logmessage);
-        }else {
-            $logmessage = "Database Download Error : ".date("Y-m-d H:i:s");
-            $this->putCronjobLog($logmessage);
-        }
-    }
-
     public function CronAuditEmailSend($company_id)
     {
         /*

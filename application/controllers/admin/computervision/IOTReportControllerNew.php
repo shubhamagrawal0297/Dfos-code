@@ -137,7 +137,9 @@ class IOTReportControllerNew extends CI_Controller
             "recordsFiltered" => $this->IOTReportModel->row_count_filter($_POST),
             "data" => $result,
         );
-        echo json_encode($output);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($output));
     }
 	public function tags_quarters() {
         $resource_id = $this->input->get("resource_id");
@@ -404,7 +406,9 @@ class IOTReportControllerNew extends CI_Controller
             "recordsFiltered" => $this->IOTReportModel->production_count_filter($_GET),
             "data" => $dataArray,
         );
-        echo json_encode($output);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($output));
     }
     // end production report 
 
@@ -506,7 +510,9 @@ class IOTReportControllerNew extends CI_Controller
             "recordsFiltered" => $this->IOTReportModel->row_count_filter($_POST),
             "data" => $result_array,
         );
-        echo json_encode($output);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($output));
     }
     /*process report end */
 

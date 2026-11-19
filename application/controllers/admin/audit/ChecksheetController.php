@@ -573,7 +573,8 @@ class ChecksheetController extends CI_Controller {
             'user_id' => $this->user_id,          // Custom claim: User ID
             'role' => 'admin'          // Custom claim: Role
         ];
-        $secretkey = "fd4f3233001a4a9cb4d2c284ac2690ba040460543baa6580b30bbffba6092de9";
+        $this->config->load('integrations', true);
+        $secretkey = $this->config->item('jwt_hs256_secret', 'integrations');
         $jwt = JWT::encode($payload, $secretkey, 'HS256');
         return $jwt;
     }

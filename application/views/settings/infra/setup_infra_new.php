@@ -271,9 +271,9 @@ if($user_role == 2){
     }
 </style>
 
-<input type="hidden" id="old_site_id" name="old_site_id" value="<?= !empty($_GET['site_id'])?$_GET['site_id']:''?>" />
-<input type="hidden" id="old_plant_id" name="old_plant_id" value="<?= !empty($_GET['plant_id'])?$_GET['plant_id']:''?>" />
-<input type="hidden" id="old_department_id" name="old_department_id" value="<?= !empty($_GET['department_id'])?$_GET['department_id']:''?>" />
+<input type="hidden" id="old_site_id" name="old_site_id" value="<?= htmlspecialchars((string) (!empty($_GET['site_id']) ? $_GET['site_id'] : ''), ENT_QUOTES, 'UTF-8') ?>" />
+<input type="hidden" id="old_plant_id" name="old_plant_id" value="<?= htmlspecialchars((string) (!empty($_GET['plant_id']) ? $_GET['plant_id'] : ''), ENT_QUOTES, 'UTF-8') ?>" />
+<input type="hidden" id="old_department_id" name="old_department_id" value="<?= htmlspecialchars((string) (!empty($_GET['department_id']) ? $_GET['department_id'] : ''), ENT_QUOTES, 'UTF-8') ?>" />
 
 <div class="m-content">
     <!-- <div class="row">

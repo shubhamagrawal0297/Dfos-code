@@ -2878,7 +2878,9 @@ class ComputerVisionController extends CI_Controller
             "aaData" => $raw_data
         );
 
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
     }
     public function onChangeReport()
     {
@@ -2933,7 +2935,9 @@ class ComputerVisionController extends CI_Controller
             "aaData" => $raw_data
         );
 
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
     }
 
     public function lineSpeedTable()

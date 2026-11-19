@@ -73,7 +73,9 @@ class NotificationTemplateController extends CI_Controller
             "data" => $totalRecordsWithFilter
         );
 
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
     }
 
     public function addNewRule($moduleId, $type)
@@ -404,7 +406,9 @@ class NotificationTemplateController extends CI_Controller
             "data" => $totalRecordsWithFilter
         );
 
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
     }
 
     public function createNewTemplate($moduleId)

@@ -375,6 +375,7 @@ class PHPExcel_Style_NumberFormat extends PHPExcel_Style_Supervisor implements P
         if ($this->isSupervisor) {
             return $this->getSharedComponent()->getHashCode();
         }
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->formatCode .
             $this->builtInFormatCode .

@@ -64,4 +64,20 @@ $config['secret_api_key'] = env('SECRET_API_KEY');
 
 $config['switchon_login_email'] = env('SWITCHON_LOGIN_EMAIL');
 $config['switchon_login_password'] = env('SWITCHON_LOGIN_PASSWORD');
+
+$config['jwt_hs256_secret'] = env('JWT_HS256_SECRET');
+
+$config['sms_rest_api_auth_key'] = env('SMS_REST_API_AUTH_KEY');
+$config['sms_rest_api_auth_token'] = env('SMS_REST_API_AUTH_TOKEN');
+
+$config['twilio_account_sid'] = env('TWILIO_ACCOUNT_SID');
+$config['twilio_auth_token'] = env('TWILIO_AUTH_TOKEN');
+
+$config['aisensy_api_key'] = env('AISENSY_API_KEY');
+
+$config['fleethunt_api_token'] = env('FLEETHUNT_API_TOKEN');
+
+$config['zoho_client_id'] = env('ZOHO_CLIENT_ID');
+$config['zoho_client_secret'] = env('ZOHO_CLIENT_SECRET');
+$config['zoho_refresh_token'] = env('ZOHO_REFRESH_TOKEN');
 /* End of file integrations.php */

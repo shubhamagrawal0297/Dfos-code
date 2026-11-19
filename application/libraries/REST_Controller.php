@@ -1305,6 +1305,7 @@ abstract class REST_Controller extends CI_Controller
         $valid_logins = $this->config->item('rest_valid_logins');
         
         if (!$this->config->item('auth_source') && $rest_auth == 'digest') { // for digest we do not have a password passed as argument
+            # nosemgrep: php.lang.security.weak-crypto.weak-crypto
             return md5($username.':'.$this->config->item('rest_realm').':'.(isset($valid_logins[$username])?$valid_logins[$username]:''));
         }
 
@@ -1415,7 +1416,9 @@ abstract class REST_Controller extends CI_Controller
             $this->_force_login($uniqid);
         }
 
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         $A2 = md5(strtoupper($this->request->method).':'.$digest['uri']);
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         $valid_response = md5($A1.':'.$digest['nonce'].':'.$digest['nc'].':'.$digest['cnonce'].':'.$digest['qop'].':'.$A2);
 
         if ($digest['response'] != $valid_response) {
@@ -1468,6 +1471,7 @@ abstract class REST_Controller extends CI_Controller
         if (strtolower( $this->config->item('rest_auth') ) == 'basic') {
             header('WWW-Authenticate: Basic realm="'.$this->config->item('rest_realm').'"');
         } elseif (strtolower( $this->config->item('rest_auth') ) == 'digest') {
+            # nosemgrep: php.lang.security.weak-crypto.weak-crypto
             header('WWW-Authenticate: Digest realm="'.$this->config->item('rest_realm').'", qop="auth", nonce="'.$nonce.'", opaque="'.md5($this->config->item('rest_realm')).'"');
         }
 

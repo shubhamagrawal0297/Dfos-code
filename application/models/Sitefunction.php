@@ -2075,7 +2075,8 @@ class SiteFunction extends CI_Model
 
     function sendWhatsupMessage($postfields, $otherparam = null)
     {
-        $apiKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjYxODBkZTUyMzI2NGNhMGU1ZGFhZTczNCIsIm5hbWUiOiJERk9TIiwiYXBwTmFtZSI6Ik5SVkRlc2lnbnhQdnRMdGQiLCJjbGllbnRJZCI6IjYxODBkZTRkMzI2NGNhMGU1ZGFhZTczMyIsImFjdGl2ZVBsYW4iOiJMSVRFIiwiaWF0IjoxNjM1OTEzNzA3fQ.f4u7HmbMJZn2s_DblMaJn-AI5NY8hdMV4joEtocfxlI";
+        $this->config->load('integrations', true);
+        $apiKey = $this->config->item('aisensy_api_key', 'integrations');
 
         $postfields['apiKey'] = $apiKey;
 
@@ -2242,8 +2243,9 @@ class SiteFunction extends CI_Model
     //@kiran@02082023 - Twilio send message
     function send_text_message($to, $message)
     {
-        $accountSid = 'AC2dcd61cafa9c6f2fcc1ef41b9fcffb4f';
-        $authToken = 'ddf11affc72b0eded495faf2ef0c458b';
+        $this->config->load('integrations', true);
+        $accountSid = $this->config->item('twilio_account_sid', 'integrations');
+        $authToken = $this->config->item('twilio_auth_token', 'integrations');
         $twilioNumber = '+12185629790';
 
         $url = 'https://api.twilio.com/2010-04-01/Accounts/' . $accountSid . '/Messages.json';
@@ -2268,8 +2270,9 @@ class SiteFunction extends CI_Model
     function send_text_message_countryapi($to, $message = null)
     {
 
-        $authKey = "D8CwoF3GokkQ7QRfkySF";
-        $authToken = "hoPh2rqbUy1ovjMBNJlYJiNMItOYwgT1fhvrNWFJ";
+        $this->config->load('integrations', true);
+        $authKey = $this->config->item('sms_rest_api_auth_key', 'integrations');
+        $authToken = $this->config->item('sms_rest_api_auth_token', 'integrations');
         $authorization = base64_encode($authKey . ":" . $authToken);
 
         // SMS Country API URL

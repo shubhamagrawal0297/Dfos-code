@@ -609,6 +609,7 @@ class PHPExcel_Style extends PHPExcel_Style_Supervisor implements PHPExcel_IComp
             $hashConditionals .= $conditional->getHashCode();
         }
 
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->fill->getHashCode() .
             $this->font->getHashCode() .

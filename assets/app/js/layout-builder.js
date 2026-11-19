@@ -296,7 +296,7 @@ var LayoutBuilder = function() {
 
   // localStorage.removeItem('envato');
   window.envato = {
-    apiKey: '05kxpfkxwymzzczjm75d9s3li4spg0j1',
+    apiKey: '',
     expires_in: '3600', // seconds
     isVerified: function() {
       // console.log(envato.getItem());
