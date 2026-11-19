@@ -3076,8 +3076,12 @@ class ComputerVisionController extends CI_Controller
     public function manualHourDataStore()
     {
         $url = $_SERVER['HTTP_REFERER'];
-        $location_id = trim($_REQUEST['location_id']);
-        $raw_dashboard_table = 'plc_floattable_' . (int) $location_id . '_dashboard';
+        $location_id = trim((string) $_REQUEST['location_id']);
+        if ($location_id === '' || !ctype_digit($location_id)) {
+            $this->session->set_flashdata('error', 'Data table does not exist!');
+            redirect($url);
+        }
+        $raw_dashboard_table = 'plc_floattable_' . ((int) $location_id) . '_dashboard';
         if (!$this->db->table_exists($raw_dashboard_table)) {
             $this->session->set_flashdata('error', $raw_dashboard_table . ' Data table does not exist!');
             redirect($url);
@@ -3096,10 +3100,12 @@ class ComputerVisionController extends CI_Controller
         $data['limit_tag'] = $linespeedTag;
         $data['limit_value'] = $linespeedLimit;
 
-        $res = $this->db->query(
-            "SELECT id FROM " . $raw_dashboard_table . " where shift_date = ? and shift_hour = ?",
-            array($data['shift_date'], $data['shift_hour'])
-        );
+        $this->db->reset_query();
+        $res = $this->db->select('id')
+            ->from($raw_dashboard_table)
+            ->where('shift_date', $data['shift_date'])
+            ->where('shift_hour', $data['shift_hour'])
+            ->get();
         //echo "SELECT id FROM ".$raw_dashboard_table." where shift_date = '".$data['shift_date']."' and shift_hour = ".$data['shift_hour']." ";die();
 
         if ($res->num_rows() > 0) {

@@ -56,7 +56,11 @@ class ImageUpload extends CI_Model
         // Attempt to move the uploaded file
         if (move_uploaded_file($tmp, $movefilename)) {
             // @bhavesh@27032026#newvapt2026 - Strip EXIF data from images.
-            $this->stripExifData($movefilename, $fileType);
+            //@mitesh@18112026#ImageCompression - compress in place only when this module uses compressed quality
+            $compressed = $this->applyModuleImageCompression($movefilename, $fileType, null, $filename);
+            if ($compressed === false) {
+                $this->stripExifData($movefilename, $fileType);
+            }
             
             return $imagename; // Return the uploaded file's name on success
         }
@@ -458,8 +462,13 @@ class ImageUpload extends CI_Model
             $uploaded_file = $upload_path . $data['file_name'];
             
             // @bhavesh@27032026#newvapt2026 - Strip EXIF data after upload
-            $fileType = ltrim($data['file_ext'], '.'); // Remove the dot from .jpg
-            $this->stripExifData($uploaded_file, $fileType);
+            $fileType = strtolower(ltrim($data['file_ext'], '.')); // Remove the dot from .jpg
+            //@mitesh@18112026#ImageCompression - same path and filename; only when the module setting is compressed
+            $compressionModuleId = isset($arg->module_id) ? $arg->module_id : null;
+            $compressed = $this->applyModuleImageCompression($uploaded_file, $fileType, $compressionModuleId, $fileName);
+            if ($compressed === false) {
+                $this->stripExifData($uploaded_file, $fileType);
+            }
             // @bhavesh@27032026#newvapt2026 - End
             
             //@kiran@19062025 - Code commented related to image re-save exif remove
@@ -957,5 +966,308 @@ class ImageUpload extends CI_Model
     }
 
     //@bhavesh@27032026#newvapt2026 - End
+
+    //@mitesh@18112026#ImageCompression - WhatsApp-style size reduction, same stored path and filename
+    private const IMAGE_COMPRESSION_MAX_EDGE = 1600;
+    private const IMAGE_COMPRESSION_JPEG_QUALITY = 72;
+    private const IMAGE_COMPRESSION_SKIP_BYTES = 204800;
+
+    private function applyModuleImageCompression($filepath, $fileType, $explicitModuleId, $fileField): bool
+    {
+        $fileType = strtolower((string) $fileType);
+        if (!in_array($fileType, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            return false;
+        }
+        if (!is_string($filepath) || !is_file($filepath)) {
+            return false;
+        }
+        if (!$this->imageNeedsCompression($filepath)) {
+            return false;
+        }
+        $moduleId = $this->resolveImageCompressionModuleId($explicitModuleId, (string) $fileField);
+        if (!$this->moduleUsesCompressedQuality($moduleId)) {
+            return false;
+        }
+        if (extension_loaded('imagick')) {
+            return $this->compressWithImagick($filepath, $fileType);
+        }
+        if (extension_loaded('gd')) {
+            return $this->compressWithGd($filepath, $fileType);
+        }
+        return false;
+    }
+
+    private function imageNeedsCompression(string $filepath): bool
+    {
+        $info = @getimagesize($filepath);
+        if (!is_array($info) || empty($info[0]) || empty($info[1])) {
+            return false;
+        }
+        $oversizedEdge = $info[0] > self::IMAGE_COMPRESSION_MAX_EDGE || $info[1] > self::IMAGE_COMPRESSION_MAX_EDGE;
+        $bytes = filesize($filepath);
+        $heavyFile = $bytes !== false && $bytes >= self::IMAGE_COMPRESSION_SKIP_BYTES;
+        return $oversizedEdge || $heavyFile;
+    }
+
+    private function resolveImageCompressionModuleId($explicitModuleId, string $fileField): int
+    {
+        $explicit = $this->positiveImageModuleId($explicitModuleId);
+        if ($explicit > 0) {
+            return $explicit;
+        }
+        $postedModule = $this->positiveImageModuleId($this->input->post('module_id'));
+        if ($postedModule > 0) {
+            return $postedModule;
+        }
+        $formModule = $this->moduleIdFromMainForm($this->input->post('fvf_main_form_id'));
+        if ($formModule === 0) {
+            $formModule = $this->moduleIdFromMainForm($this->input->post('form_id'));
+        }
+        if ($formModule > 0) {
+            return $formModule;
+        }
+        $questionModule = $this->moduleIdFromChecksheetQuestion($this->input->post('question_id'));
+        if ($questionModule > 0) {
+            return $questionModule;
+        }
+        if ($fileField !== 'audit_temp_image') {
+            return 0;
+        }
+        return $this->selectedModuleIdForUser($this->input->post('user_id'));
+    }
+
+    private function positiveImageModuleId($value): int
+    {
+        if ($value === null || $value === '' || !is_numeric($value)) {
+            return 0;
+        }
+        $moduleId = (int) $value;
+        return $moduleId > 0 ? $moduleId : 0;
+    }
+
+    private function moduleUsesCompressedQuality(int $moduleId): bool
+    {
+        static $columnReady = null;
+        static $cache = [];
+        if ($moduleId <= 0) {
+            return false;
+        }
+        if (isset($cache[$moduleId])) {
+            return $cache[$moduleId];
+        }
+        if ($columnReady === null) {
+            $columnReady = $this->db->field_exists('image_compression_quality', 'modules');
+        }
+        if ($columnReady !== true) {
+            $cache[$moduleId] = false;
+            return false;
+        }
+        $row = $this->db->select('image_compression_quality')
+            ->from('modules')
+            ->where('module_id', $moduleId)
+            ->limit(1)
+            ->get()
+            ->row();
+        $cache[$moduleId] = isset($row->image_compression_quality) && $row->image_compression_quality === 'compressed';
+        return $cache[$moduleId];
+    }
+
+    private function moduleIdFromMainForm($formId): int
+    {
+        $formId = $this->positiveImageModuleId($formId);
+        if ($formId <= 0) {
+            return 0;
+        }
+        $row = $this->db->select('module_id')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', $formId)
+            ->limit(1)
+            ->get()
+            ->row();
+        return $row ? (int) $row->module_id : 0;
+    }
+
+    private function moduleIdFromChecksheetQuestion($questionId): int
+    {
+        $questionId = $this->positiveImageModuleId($questionId);
+        if ($questionId <= 0) {
+            return 0;
+        }
+        $row = $this->db->select('c.module_id')
+            ->from('questions q')
+            ->join('checksheets c', 'c.checksheet_id = q.checksheet_id', 'inner')
+            ->where('q.question_id', $questionId)
+            ->limit(1)
+            ->get()
+            ->row();
+        return $row ? (int) $row->module_id : 0;
+    }
+
+    private function selectedModuleIdForUser($userId): int
+    {
+        $userId = $this->positiveImageModuleId($userId);
+        if ($userId <= 0) {
+            return 0;
+        }
+        $row = $this->db->select('selected_module_id')
+            ->from('users')
+            ->where('user_id', $userId)
+            ->limit(1)
+            ->get()
+            ->row();
+        return $row ? (int) $row->selected_module_id : 0;
+    }
+
+    private function compressWithImagick(string $filepath, string $fileType): bool
+    {
+        $tempPath = $filepath . '.cmp';
+        $image = null;
+        try {
+            $image = new Imagick($filepath);
+            if ($image->getNumberImages() > 1) {
+                return false;
+            }
+            $this->prepareImagickImage($image, $fileType);
+            $image->writeImage($tempPath);
+            return $this->replaceWithSmallerFile($filepath, $tempPath);
+        } catch (Exception $e) {
+            log_message('error', 'Module image compression failed: ' . $e->getMessage());
+            $this->deleteTempCompressionFile($tempPath);
+            return false;
+        } finally {
+            if ($image instanceof Imagick) {
+                $image->clear();
+                $image->destroy();
+            }
+        }
+    }
+
+    private function prepareImagickImage(Imagick $image, string $fileType): void
+    {
+        if (method_exists($image, 'autoOrient')) {
+            $image->autoOrient();
+        }
+        $image->stripImage();
+        $width = $image->getImageWidth();
+        $height = $image->getImageHeight();
+        if ($width > self::IMAGE_COMPRESSION_MAX_EDGE || $height > self::IMAGE_COMPRESSION_MAX_EDGE) {
+            $image->thumbnailImage(self::IMAGE_COMPRESSION_MAX_EDGE, self::IMAGE_COMPRESSION_MAX_EDGE, true);
+        }
+        $this->encodeImagickForType($image, $fileType);
+    }
+
+    private function encodeImagickForType(Imagick $image, string $fileType): void
+    {
+        if ($fileType === 'png') {
+            $image->setImageFormat('png');
+            $image->setImageCompression(Imagick::COMPRESSION_ZIP);
+            $image->setOption('png:compression-level', '9');
+            return;
+        }
+        if ($fileType === 'webp') {
+            $image->setImageFormat('webp');
+            $image->setImageCompressionQuality(self::IMAGE_COMPRESSION_JPEG_QUALITY);
+            return;
+        }
+        $image->setImageFormat('jpeg');
+        $image->setImageCompression(Imagick::COMPRESSION_JPEG);
+        $image->setImageCompressionQuality(self::IMAGE_COMPRESSION_JPEG_QUALITY);
+        $image->setInterlaceScheme(Imagick::INTERLACE_JPEG);
+    }
+
+    private function compressWithGd(string $filepath, string $fileType): bool
+    {
+        $tempPath = $filepath . '.cmp';
+        $source = $this->gdImageFromFile($filepath, $fileType);
+        if ($source === false) {
+            return false;
+        }
+        $resized = $this->gdResizeImage($source, $fileType);
+        imagedestroy($source);
+        if ($resized === false) {
+            return false;
+        }
+        $saved = $this->gdWriteImage($resized, $tempPath, $fileType);
+        imagedestroy($resized);
+        if ($saved !== true) {
+            $this->deleteTempCompressionFile($tempPath);
+            return false;
+        }
+        return $this->replaceWithSmallerFile($filepath, $tempPath);
+    }
+
+    private function gdImageFromFile(string $filepath, string $fileType)
+    {
+        if ($fileType === 'png') {
+            return @imagecreatefrompng($filepath);
+        }
+        if ($fileType === 'webp' && function_exists('imagecreatefromwebp')) {
+            return @imagecreatefromwebp($filepath);
+        }
+        if ($fileType === 'jpg' || $fileType === 'jpeg') {
+            return @imagecreatefromjpeg($filepath);
+        }
+        return false;
+    }
+
+    private function gdResizeImage($source, string $fileType)
+    {
+        $width = imagesx($source);
+        $height = imagesy($source);
+        if ($width < 1 || $height < 1) {
+            return false;
+        }
+        $scale = min(1, self::IMAGE_COMPRESSION_MAX_EDGE / max($width, $height));
+        $newWidth = max(1, (int) round($width * $scale));
+        $newHeight = max(1, (int) round($height * $scale));
+        $canvas = imagecreatetruecolor($newWidth, $newHeight);
+        if ($canvas === false) {
+            return false;
+        }
+        if ($fileType === 'png' || $fileType === 'webp') {
+            imagealphablending($canvas, false);
+            imagesavealpha($canvas, true);
+            $transparent = imagecolorallocatealpha($canvas, 0, 0, 0, 127);
+            imagefilledrectangle($canvas, 0, 0, $newWidth, $newHeight, $transparent);
+        }
+        imagecopyresampled($canvas, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+        return $canvas;
+    }
+
+    private function gdWriteImage($image, string $tempPath, string $fileType): bool
+    {
+        if ($fileType === 'png') {
+            return imagepng($image, $tempPath, 9);
+        }
+        if ($fileType === 'webp' && function_exists('imagewebp')) {
+            return imagewebp($image, $tempPath, self::IMAGE_COMPRESSION_JPEG_QUALITY);
+        }
+        return imagejpeg($image, $tempPath, self::IMAGE_COMPRESSION_JPEG_QUALITY);
+    }
+
+    private function replaceWithSmallerFile(string $originalPath, string $tempPath): bool
+    {
+        if (!is_file($tempPath)) {
+            return false;
+        }
+        $newSize = filesize($tempPath);
+        $oldSize = filesize($originalPath);
+        if ($newSize === false || $oldSize === false || $newSize >= $oldSize) {
+            $this->deleteTempCompressionFile($tempPath);
+            return false;
+        }
+        if (!rename($tempPath, $originalPath)) {
+            $this->deleteTempCompressionFile($tempPath);
+            return false;
+        }
+        return true;
+    }
+
+    private function deleteTempCompressionFile(string $tempPath): void
+    {
+        if (is_file($tempPath)) {
+            unlink($tempPath);
+        }
+    }
 
 }

@@ -707,7 +707,7 @@
 
                 <!-- Report Viewer and Designer component scripts -->
                 <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.5/scripts/v2.0/bold.report-viewer.min.js"><\/script>
-                <script src="<?= site_url(); ?>assets/externaljscss/boldreports/8.1.5/scripts/v2.0/bold.report-designer.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-designer.min.js"><\/script>
 
                 <script src="<?= site_url(); ?>assets/externaljscss/crypto-js/crypto-js.min.js"><\/script>
                 <script src="<?= site_url(); ?>assets/externaljscss/crypto-js/hmac-sha256.min.js"><\/script>
