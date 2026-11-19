@@ -1614,7 +1614,10 @@ class ReasonMasterController extends CI_Controller
         $q = 1;
         foreach ($department as $key => $value) {
             $q = !$q ? $value['department'] : $q; //@kiran@21032025 - Bug : QA Server : User is unable to change sequence of cloned check sheet 
-            $sql = $this->db->query("UPDATE tbl_department_master SET order_sequence=" . $q . " WHERE id=" . $value['department'] . "");
+            $sql = $this->db->query(
+                "UPDATE tbl_department_master SET order_sequence = ? WHERE id = ?",
+                array((int) $q, (int) $value['department'])
+            );
             $q++;
         }
     }
