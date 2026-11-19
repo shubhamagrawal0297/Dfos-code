@@ -22,6 +22,105 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
 .dataTables_wrapper.no-footer .dataTables_scrollBody{
     border-bottom: 0px; 
 }
+
+/* Keep every DataTable footer on one row, under the grid scrollbar. */
+.dataTables_wrapper {
+    max-width: 100%;
+    overflow-x: visible;
+}
+.dataTables_wrapper .dataTables_scroll {
+    clear: both;
+    width: 100%;
+    max-width: 100%;
+}
+.dataTables_wrapper .dataTables_scrollHead,
+.dataTables_wrapper .dataTables_scrollBody {
+    width: 100% !important;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+.dataTables_wrapper .dataTables_scrollHead {
+    overflow: hidden !important;
+}
+.dataTables_wrapper .dataTables_scrollBody {
+    overflow-x: auto !important;
+}
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate {
+    clear: none !important;
+    box-sizing: border-box;
+}
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_info {
+    float: left;
+    margin-top: 12px;
+    padding-top: 0;
+    line-height: 23px;
+}
+.dataTables_wrapper .dataTables_length label {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 0;
+    color: #A6A8B1;
+    font-weight: 400;
+    white-space: nowrap;
+}
+.dataTables_wrapper .dataTables_info {
+    margin-left: 16px;
+    padding-top: 0 !important;
+    color: #666666 !important;
+    font-size: 14px;
+    white-space: nowrap;
+}
+.dataTables_wrapper .dataTables_paginate,
+.sf-dt-footer .dataTables_paginate,
+.sf-flow-page .sf-dt-footer .dataTables_paginate {
+    float: right !important;
+    width: auto !important;
+    margin-top: 8px;
+    margin-left: auto !important;
+    padding-top: 0;
+    text-align: right;
+    justify-content: flex-end !important;
+}
+.dataTables_wrapper .dataTables_paginate ul.pagination,
+.sf-dt-footer .dataTables_paginate ul.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 0;
+    margin-left: auto;
+    row-gap: 6px;
+}
+@media (max-width: 767px) {
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_info {
+        float: none !important;
+        width: 100%;
+        margin-left: 0 !important;
+        text-align: left !important;
+    }
+    .dataTables_wrapper .dataTables_info {
+        white-space: normal;
+    }
+    .dataTables_wrapper .dataTables_paginate,
+    .sf-dt-footer .dataTables_paginate,
+    .sf-flow-page .sf-dt-footer .dataTables_paginate {
+        float: none !important;
+        width: 100%;
+        margin-left: 0 !important;
+        text-align: right !important;
+        justify-content: flex-end !important;
+    }
+    .dataTables_wrapper .dataTables_paginate ul.pagination,
+    .sf-dt-footer .dataTables_paginate ul.pagination {
+        white-space: normal;
+        justify-content: flex-end;
+        margin-left: auto;
+    }
+}
 #sample_1 > thead{
     border: 0;
     /*background: #10ABD7 !important;*/

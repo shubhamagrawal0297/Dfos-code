@@ -28,6 +28,37 @@ if (!function_exists('dfos_upload_file_name')) {
         return $name;
     }
 }
+if (!function_exists('dfos_report_query')) {
+    function dfos_report_query($conn, $sql, array $params)
+    {
+        $statement = $conn->prepare($sql);
+        if ($statement === false) {
+            return false;
+        }
+        if ($params !== array()) {
+            dfos_report_bind($statement, $params);
+        }
+        if ($statement->execute() === false) {
+            return false;
+        }
+        return $statement->get_result();
+    }
+}
+if (!function_exists('dfos_report_bind')) {
+    function dfos_report_bind($statement, array $params)
+    {
+        $types = str_repeat('s', count($params));
+        $values = array();
+        foreach ($params as $value) {
+            $values[] = (string) $value;
+        }
+        $refs = array($types);
+        foreach ($values as $index => $value) {
+            $refs[] = &$values[$index];
+        }
+        call_user_func_array(array($statement, 'bind_param'), $refs);
+    }
+}
 ?>
 <?php 
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE']; ?>
@@ -70,10 +101,10 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE']; ?>
 $main_form_audit_id = $_GET['audit_id']; 
 
 //$main_form_audit_id = $data['main_form_audit_id'];
-$main_audit_data = "SELECT `fa`.`fvf_main_audit_id`, `fa`.`fvf_main_form_id`, `fa`.`created_at`, `fvf`.`fvf_main_form_name`, `fa`.`user_id`, `fvf`.`view_score_form`, `fa`.`area_id`, `fvf`.`control_number`, `fa`.`resource_id`, `fa`.`subresource_id`, `fa`.`form_unique_number` FROM (`form_via_form_main_audits` `fa`, `form_via_form_main_audits`) JOIN `form_via_form_main_forms` `fvf` ON `fa`.`fvf_main_form_id` = `fvf`.`fvf_main_form_id` WHERE `fa`.`fvf_main_audit_id` =".$main_form_audit_id." AND `fa`.`deleted_at` = '0000-00-00 00:00:00' GROUP BY `fa`.`fvf_main_audit_id`";
+$main_audit_data = "SELECT `fa`.`fvf_main_audit_id`, `fa`.`fvf_main_form_id`, `fa`.`created_at`, `fvf`.`fvf_main_form_name`, `fa`.`user_id`, `fvf`.`view_score_form`, `fa`.`area_id`, `fvf`.`control_number`, `fa`.`resource_id`, `fa`.`subresource_id`, `fa`.`form_unique_number` FROM (`form_via_form_main_audits` `fa`, `form_via_form_main_audits`) JOIN `form_via_form_main_forms` `fvf` ON `fa`.`fvf_main_form_id` = `fvf`.`fvf_main_form_id` WHERE `fa`.`fvf_main_audit_id` = ? AND `fa`.`deleted_at` = '0000-00-00 00:00:00' GROUP BY `fa`.`fvf_main_audit_id`";
 
 
-$main_audit = $conn->query($main_audit_data); 
+$main_audit = dfos_report_query($conn, $main_audit_data, array($main_form_audit_id)); 
 
 
 $main_audit_result = array();
@@ -94,8 +125,8 @@ if ($main_audit->num_rows > 0) {
       $main_audit_result['form_unique_number'] = $row['form_unique_number']; 
       
 
-      $user_data = "SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type,mobile_number FROM users WHERE user_id = ".$main_audit_result['user_id'];
-      $userdata = $conn->query($user_data); 
+      $user_data = "SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type,mobile_number FROM users WHERE user_id = ?";
+      $userdata = dfos_report_query($conn, $user_data, array($main_audit_result['user_id'])); 
       foreach ($userdata as $user_detail) {
            $main_audit_result['audited_by'] = $user_detail['name'] ? $user_detail['name'] : "";  
       }
@@ -110,8 +141,8 @@ if ($main_audit->num_rows > 0) {
 
 
 $closure_form_id = 0;
-$closure_form_data = "SELECT nc_form_id FROM form_via_form_main_forms WHERE fvf_main_form_id =".$main_audit_result['fvf_main_form_id'];
-$closure_audit = $conn->query($closure_form_data);
+$closure_form_data = "SELECT nc_form_id FROM form_via_form_main_forms WHERE fvf_main_form_id = ?";
+$closure_audit = dfos_report_query($conn, $closure_form_data, array($main_audit_result['fvf_main_form_id']));
 if ($closure_audit->num_rows > 0) { 
   foreach($closure_audit as $row) {
         $closure_form_id = $row['nc_form_id'];
@@ -120,9 +151,9 @@ if ($closure_audit->num_rows > 0) {
 }
 
 
-$closure_audit_detail = "SELECT `fa`.`fvf_main_audit_id`, `fa`.`fvf_main_form_id`, `fa`.`created_at`, `fvf`.`fvf_main_form_name`, `fa`.`user_id`, `fvf`.`view_score_form`, `fa`.`area_id`, `fvf`.`control_number`, `fa`.`resource_id`, `fa`.`subresource_id`, `fa`.`form_unique_number` FROM (`form_via_form_main_audits` `fa`, `form_via_form_main_audits`) JOIN `form_via_form_main_forms` `fvf` ON `fa`.`fvf_main_form_id` = `fvf`.`fvf_main_form_id` WHERE `fa`.`fvf_main_form_id` =".$closure_form_id." AND `fa`.`deleted_at` = '0000-00-00 00:00:00' GROUP BY `fa`.`fvf_main_form_id`";
+$closure_audit_detail = "SELECT `fa`.`fvf_main_audit_id`, `fa`.`fvf_main_form_id`, `fa`.`created_at`, `fvf`.`fvf_main_form_name`, `fa`.`user_id`, `fvf`.`view_score_form`, `fa`.`area_id`, `fvf`.`control_number`, `fa`.`resource_id`, `fa`.`subresource_id`, `fa`.`form_unique_number` FROM (`form_via_form_main_audits` `fa`, `form_via_form_main_audits`) JOIN `form_via_form_main_forms` `fvf` ON `fa`.`fvf_main_form_id` = `fvf`.`fvf_main_form_id` WHERE `fa`.`fvf_main_form_id` = ? AND `fa`.`deleted_at` = '0000-00-00 00:00:00' GROUP BY `fa`.`fvf_main_form_id`";
 
-$closureAudit = $conn->query($closure_audit_detail);
+$closureAudit = dfos_report_query($conn, $closure_audit_detail, array($closure_form_id));
 
 $closure_audit_result = array();
 if ($closureAudit->num_rows > 0) {
@@ -142,8 +173,8 @@ if ($closureAudit->num_rows > 0) {
       $closure_audit_result['form_unique_number'] = $row['form_unique_number']; 
       
 
-      $user_data = "SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type,mobile_number FROM users WHERE user_id = ".$closure_audit_result['user_id'];
-      $userdata = $conn->query($user_data); 
+      $user_data = "SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type,mobile_number FROM users WHERE user_id = ?";
+      $userdata = dfos_report_query($conn, $user_data, array($closure_audit_result['user_id'])); 
       foreach ($userdata as $user_detail) {
            $closure_audit_result['audited_by'] = $user_detail['name'] ? $user_detail['name'] : "";  
       }
@@ -156,9 +187,9 @@ if ($closureAudit->num_rows > 0) {
 
 
 
-$closure_section_data = "SELECT `fvf_section_id`, `fvf_section_name` FROM `form_via_form_main_audit_answers` WHERE `fvf_main_audit_id` = ".$closure_audit_result['fvf_main_audit_id']." GROUP BY `fvf_section_id`";
+$closure_section_data = "SELECT `fvf_section_id`, `fvf_section_name` FROM `form_via_form_main_audit_answers` WHERE `fvf_main_audit_id` = ? GROUP BY `fvf_section_id`";
 
-$closureSectionData = $conn->query($closure_section_data);
+$closureSectionData = dfos_report_query($conn, $closure_section_data, array($closure_audit_result['fvf_main_audit_id']));
 $closureSectionData_result = array();
 
 if ($closureSectionData->num_rows > 0) { 
@@ -171,9 +202,9 @@ if ($closureSectionData->num_rows > 0) {
 
 
 //echo "<pre>"; print_r($main_audit_result); die;
-$section_data = "SELECT `fvf_section_id`, `fvf_section_name` FROM `form_via_form_main_audit_answers` WHERE `fvf_main_audit_id` = ".$main_form_audit_id." GROUP BY `fvf_section_id`";
+$section_data = "SELECT `fvf_section_id`, `fvf_section_name` FROM `form_via_form_main_audit_answers` WHERE `fvf_main_audit_id` = ? GROUP BY `fvf_section_id`";
 
-$sectiondata = $conn->query($section_data);
+$sectiondata = dfos_report_query($conn, $section_data, array($main_form_audit_id));
 $sectiondata_result = array();
 
 
@@ -196,12 +227,12 @@ $subaudits = "SELECT `fa`.`fvf_sub_audit_id`, `fa`.`fvf_sub_form_id`, `fa`.`crea
 FROM (`form_via_form_sub_audits` `fa`, `form_via_form_sub_audits`)
 JOIN `form_via_form_sub_forms` `fvf` ON `fa`.`fvf_sub_form_id` = `fvf`.`fvf_sub_form_id`
 JOIN `users` `ur` ON `fa`.`user_id` = `ur`.`user_id`
-WHERE `fa`.`fvf_main_audit_id` = '".$main_form_audit_id."'
+WHERE `fa`.`fvf_main_audit_id` = ?
 AND `fa`.`deleted_at` = '0000-00-00 00:00:00'
 GROUP BY `fa`.`fvf_sub_audit_id`
 ORDER BY `fa`.`created_at` ASC";
 
-$sub_audits = $conn->query($subaudits);
+$sub_audits = dfos_report_query($conn, $subaudits, array($main_form_audit_id));
 $sub_audits_result = array();
 
 if ($sub_audits->num_rows > 0) {
@@ -220,7 +251,7 @@ $secondary_auditsdata = "SELECT `fa`.`fvf_main_audit_id`, `fa`.`fvf_main_form_id
 FROM (`form_via_form_main_audits` `fa`, `form_via_form_main_audits`)
 JOIN `form_via_form_main_forms` `fvf` ON `fa`.`fvf_main_form_id` = `fvf`.`fvf_main_form_id`
 JOIN `users` `ur` ON `fa`.`user_id` = `ur`.`user_id`
-WHERE `fa`.`linked_mainaudit_id` = '".$main_form_audit_id."'
+WHERE `fa`.`linked_mainaudit_id` = ?
 AND `fa`.`deleted_at` = '0000-00-00 00:00:00'
 GROUP BY `fa`.`fvf_main_audit_id`
 ORDER BY `fa`.`created_at` ASC";
@@ -229,7 +260,7 @@ ORDER BY `fa`.`created_at` ASC";
 
 
 
-$secondary_audits = $conn->query($secondary_auditsdata);
+$secondary_audits = dfos_report_query($conn, $secondary_auditsdata, array($main_form_audit_id));
 $secondary_audits_result = array();
 
 if ($secondary_audits->num_rows > 0) {
@@ -245,12 +276,12 @@ if ($secondary_audits->num_rows > 0) {
         }
     }
 //echo "<pre>"; print_r($secondary_audits_result); die;
-$infradata = "SELECT `fa`.`fvf_main_audit_id`, `fa`.`fvf_main_form_id`, `fa`.`created_at`, `fvf`.`fvf_main_form_name`, `fa`.`user_id`, `fvf`.`view_score_form`, `fa`.`area_id`, `fvf`.`control_number`, `fa`.`resource_id`, `fa`.`subresource_id`, `fa`.`form_unique_number` FROM (`form_via_form_main_audits` `fa`, `form_via_form_main_audits`) JOIN `form_via_form_main_forms` `fvf` ON `fa`.`fvf_main_form_id` = `fvf`.`fvf_main_form_id` WHERE `fa`.`fvf_main_audit_id` = ".$main_form_audit_id." AND `fa`.`deleted_at` = '0000-00-00 00:00:00' GROUP BY `fa`.`fvf_main_audit_id`";
+$infradata = "SELECT `fa`.`fvf_main_audit_id`, `fa`.`fvf_main_form_id`, `fa`.`created_at`, `fvf`.`fvf_main_form_name`, `fa`.`user_id`, `fvf`.`view_score_form`, `fa`.`area_id`, `fvf`.`control_number`, `fa`.`resource_id`, `fa`.`subresource_id`, `fa`.`form_unique_number` FROM (`form_via_form_main_audits` `fa`, `form_via_form_main_audits`) JOIN `form_via_form_main_forms` `fvf` ON `fa`.`fvf_main_form_id` = `fvf`.`fvf_main_form_id` WHERE `fa`.`fvf_main_audit_id` = ? AND `fa`.`deleted_at` = '0000-00-00 00:00:00' GROUP BY `fa`.`fvf_main_audit_id`";
 
 
 
 
-$infra_data = $conn->query($infradata);
+$infra_data = dfos_report_query($conn, $infradata, array($main_form_audit_id));
 $infra_data_result = array();
 
 if ($infra_data->num_rows > 0) {
@@ -363,16 +394,16 @@ if ($infra_data->num_rows > 0) {
                     
                     $array_sect = array("fvf_main_audit_id"=>$main_form_audit_id,"fvf_section_id"=>$sectiondata_result['fvf_section_id']);
 
-                    $newdata = "SELECT * from form_via_form_main_audit_answers where fvf_main_audit_id = '".$array_sect['fvf_main_audit_id']."' AND fvf_main_field_id IN (SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE deleted_at = '0000-00-00 00:00:00') AND fvf_section_id =".$array_sect['fvf_section_id'];
+                    $newdata = "SELECT * from form_via_form_main_audit_answers where fvf_main_audit_id = ? AND fvf_main_field_id IN (SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE deleted_at = '0000-00-00 00:00:00') AND fvf_section_id = ?";
 
-                    $questions_answer = $conn->query($newdata);
+                    $questions_answer = dfos_report_query($conn, $newdata, array($array_sect['fvf_main_audit_id'], $array_sect['fvf_section_id']));
                     
                     foreach ($questions_answer as $keyQ => $value_q):
                        
                      
-                       $qnewdata = "SELECT fvf_main_field_info,fvf_main_field_info2,fvf_main_field_info3 from form_via_form_main_fields where fvf_main_field_id =".$value_q['fvf_main_field_id'];
+                       $qnewdata = "SELECT fvf_main_field_info,fvf_main_field_info2,fvf_main_field_info3 from form_via_form_main_fields where fvf_main_field_id = ?";
                       
-                       $question_data = $conn->query($qnewdata);
+                       $question_data = dfos_report_query($conn, $qnewdata, array($value_q['fvf_main_field_id']));
                     
                       if($value_q['fvf_main_field_type'] == 'Attachment'){
                         $attach_name = basename(dfos_upload_file_name($value_q['answer']));
@@ -410,9 +441,10 @@ if ($infra_data->num_rows > 0) {
                       <?php if(in_array($value_q['fvf_main_field_type'],['MultipleImage'])):
                         $urls = explode(',',$value_q['answer']);
                         foreach($urls as $imgurl):
+                          $safeImgUrl = htmlspecialchars((string) $imgurl, ENT_QUOTES, 'UTF-8');
                           echo "<td>
-                          <img src=".$imgurl." class='audit-img'>
-                          <a href=".$imgurl." target='_blank' rel='noopener noreferrer'>".$imgurl."</a>
+                          <img src=\"".$safeImgUrl."\" class='audit-img'>
+                          <a href=\"".$safeImgUrl."\" target='_blank' rel='noopener noreferrer'>".$safeImgUrl."</a>
                           </td>";
                         endforeach;
                       ?>
@@ -448,7 +480,7 @@ if ($infra_data->num_rows > 0) {
                     <th class="borderremove"></th>
                     <th><?=htmlspecialchars((string) $value['audited_by'], ENT_QUOTES, 'UTF-8');?></th>
                     <th class="borderremove"></th>
-                    <th><?=date("d/m/Y h:i A",strtotime($value['created_at']));?></th>
+                    <th><?=htmlspecialchars(date("d/m/Y h:i A",strtotime($value['created_at'])), ENT_QUOTES, 'UTF-8');?></th>
                   </tr>
 
                   <tr>
@@ -467,26 +499,26 @@ if ($infra_data->num_rows > 0) {
 
 
 
-                   $sql_subformdata = "SELECT fvf_sub_ans_id,fvf_sub_field_id,fvf_sub_field_name,fvf_sub_field_type,answer,answer_image,answer_remark,is_nc_marked,nc_remark,(SELECT fvf_sub_field_info FROM form_via_form_sub_fields WHERE fvf_sub_field_id = `form_via_form_sub_audit_answers`.`fvf_sub_field_id`) as question_info FROM form_via_form_sub_audit_answers where fvf_sub_audit_id =".$value['fvf_sub_audit_id'];
+                   $sql_subformdata = "SELECT fvf_sub_ans_id,fvf_sub_field_id,fvf_sub_field_name,fvf_sub_field_type,answer,answer_image,answer_remark,is_nc_marked,nc_remark,(SELECT fvf_sub_field_info FROM form_via_form_sub_fields WHERE fvf_sub_field_id = `form_via_form_sub_audit_answers`.`fvf_sub_field_id`) as question_info FROM form_via_form_sub_audit_answers where fvf_sub_audit_id = ?";
         
-                  $sub_formdata = $conn->query($sql_subformdata);
+                  $sub_formdata = dfos_report_query($conn, $sql_subformdata, array($value['fvf_sub_audit_id']));
                   foreach ($sub_formdata as $keyQ => $value_q){
                 ?>
                   <tr>
-                    <td><strong><?=$value_q['fvf_sub_field_name'];?></strong></td>
+                    <td><strong><?=htmlspecialchars((string) $value_q['fvf_sub_field_name'], ENT_QUOTES, 'UTF-8');?></strong></td>
                     <td></td>
                     <td></td>
                     <td></td>
-                    <td><?=$value_q['answer'];?></td>
+                    <td><?=htmlspecialchars((string) $value_q['answer'], ENT_QUOTES, 'UTF-8');?></td>
                     <td></td>
                     <td>
                       <?php if($value_q['answer_image']){ ?>
-                        <img src="<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/<?=$value_q['answer_image'];?>" class="audit-img">
-                        <a href="<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/<?=$value_q['answer_image'];?>" target="_blank" rel="noopener noreferrer">"<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/"<?=$value_q['answer_image'];?></a>
+                        <img src="<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/<?=htmlspecialchars((string) $value_q['answer_image'], ENT_QUOTES, 'UTF-8');?>" class="audit-img">
+                        <a href="<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/<?=htmlspecialchars((string) $value_q['answer_image'], ENT_QUOTES, 'UTF-8');?>" target="_blank" rel="noopener noreferrer">"<?php echo SITE_URL; ?>/uploads/form_via_form/answer_images/"<?=htmlspecialchars((string) $value_q['answer_image'], ENT_QUOTES, 'UTF-8');?></a>
                         </strong>
                       <?php } ?>
                     </td>
-                    <td><?=$value_q['answer_remark'];?></td>
+                    <td><?=htmlspecialchars((string) $value_q['answer_remark'], ENT_QUOTES, 'UTF-8');?></td>
                   </tr>
                 <?php
                     }
@@ -506,36 +538,36 @@ if ($infra_data->num_rows > 0) {
                     <th class="borderremove"><?=htmlspecialchars((string) $value_a['fvf_main_form_name'], ENT_QUOTES, 'UTF-8')." (Secondary Form)";?></th>
                     <th class="borderremove">Area :</th>
                     <th><?=htmlspecialchars((string) $value_a['audited_by'], ENT_QUOTES, 'UTF-8');?></th>
-                    <th><?=date("d/m/Y h:i A",strtotime($value_a['created_at']));?></th>
+                    <th><?=htmlspecialchars(date("d/m/Y h:i A",strtotime($value_a['created_at'])), ENT_QUOTES, 'UTF-8');?></th>
                   </tr>
                   <?php
 
-                  $sql_secondary_sectiondata = "SELECT fvf_section_id,fvf_section_name FROM form_via_form_main_audit_answers where fvf_main_audit_id = ".$value_a['fvf_main_audit_id']." GROUP BY fvf_section_id";
-                  $secondary_sectiondata = $conn->query($sql_secondary_sectiondata);
+                  $sql_secondary_sectiondata = "SELECT fvf_section_id,fvf_section_name FROM form_via_form_main_audit_answers where fvf_main_audit_id = ? GROUP BY fvf_section_id";
+                  $secondary_sectiondata = dfos_report_query($conn, $sql_secondary_sectiondata, array($value_a['fvf_main_audit_id']));
 
                   
 
                   foreach ($secondary_sectiondata as $key_s => $value_s) { ?>
                   <tr>
                     <td class="borderremove"></td>
-                    <td class="borderremove"><strong><?=$value_s['fvf_section_name'];?></strong></td>
+                    <td class="borderremove"><strong><?=htmlspecialchars((string) $value_s['fvf_section_name'], ENT_QUOTES, 'UTF-8');?></strong></td>
                     <td class="borderremove"></td>
                     <td class="borderremove"></td>
                   </tr>
 
                   <?php
                     
-                    $sql_question_answer = "SELECT * from form_via_form_main_audit_answers where fvf_main_audit_id =".$value_a['fvf_main_audit_id']." AND fvf_main_field_id IN (SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE deleted_at = '0000-00-00 00:00:00') AND fvf_section_id = ".$value_s['fvf_section_id'];
+                    $sql_question_answer = "SELECT * from form_via_form_main_audit_answers where fvf_main_audit_id = ? AND fvf_main_field_id IN (SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE deleted_at = '0000-00-00 00:00:00') AND fvf_section_id = ?";
                     
-                    $questions_answer = $conn->query($sql_question_answer);
+                    $questions_answer = dfos_report_query($conn, $sql_question_answer, array($value_a['fvf_main_audit_id'], $value_s['fvf_section_id']));
 
                     
                   
                     foreach ($questions_answer as $keyQ => $value_q):
 
                     
-                      $quesdata = "SELECT fvf_main_field_info,fvf_main_field_info2,fvf_main_field_info3 from form_via_form_main_fields where fvf_main_field_id =".$value_q['fvf_main_field_id'];
-                      $question_data = $conn->query($quesdata);  
+                      $quesdata = "SELECT fvf_main_field_info,fvf_main_field_info2,fvf_main_field_info3 from form_via_form_main_fields where fvf_main_field_id = ?";
+                      $question_data = dfos_report_query($conn, $quesdata, array($value_q['fvf_main_field_id']));  
                       
                      
                       $answer_imgar = array();
@@ -642,8 +674,8 @@ if ($infra_data->num_rows > 0) {
  
                     
                     $mainaudit_id = $_GET['audit_id'];
-                    $query_for_secondary_audit = "SELECT fvf_main_audit_id FROM `form_via_form_main_audits` WHERE `linked_mainaudit_id` =".$mainaudit_id;
-                    $secondary_audid_ids = $conn->query($query_for_secondary_audit);
+                    $query_for_secondary_audit = "SELECT fvf_main_audit_id FROM `form_via_form_main_audits` WHERE `linked_mainaudit_id` = ?";
+                    $secondary_audid_ids = dfos_report_query($conn, $query_for_secondary_audit, array($mainaudit_id));
 
                     foreach ($secondary_audid_ids as $key => $value) {
                         $secondary_audit_id = $value['fvf_main_audit_id'];
@@ -651,9 +683,9 @@ if ($infra_data->num_rows > 0) {
 
                     
                     $where = "fvf_main_audit_id = ".$secondary_audit_id;
-                    $final_data_closure_sql = "SELECT * FROM `form_via_form_main_audits` WHERE nc_id IN(SELECT fvf_main_ans_id FROM form_via_form_main_audit_answers WHERE `fvf_main_audit_id` = ".$secondary_audit_id.")";
+                    $final_data_closure_sql = "SELECT * FROM `form_via_form_main_audits` WHERE nc_id IN(SELECT fvf_main_ans_id FROM form_via_form_main_audit_answers WHERE `fvf_main_audit_id` = ?)";
                     
-                    $final_clousre_aduit_ids = $conn->query($final_data_closure_sql);
+                    $final_clousre_aduit_ids = dfos_report_query($conn, $final_data_closure_sql, array($secondary_audit_id));
                     
                     foreach ($final_clousre_aduit_ids as $key => $value) {
                        $clousre_id_arr[] =  $value['fvf_main_audit_id'];

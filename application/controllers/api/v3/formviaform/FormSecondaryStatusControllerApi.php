@@ -28,10 +28,19 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
             $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
             $is_edit_mode = $this->input->post('is_edit_mode'); //@kiran@19052025 - Passed on audit answer edit
 
-            $param_req = ['fvf_main_audit_id'];
+            $param_req = ['fvf_main_audit_id', 'user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req,'post');
             if ($param_error):
                 $this->response($param_error, 403);
+            endif;
+
+            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            if (!$decodedToken):
+                $response = [
+                    'status' => 'invalid',
+                    'message' => SESSION_EXPIRE_MSG
+                ];
+                $this->response($response, 403);
             endif;
 
             //@kiran@14072025 - Stop ifblock api call for android/iOS (intentional):

@@ -113,6 +113,10 @@ $this->load->view("layout/header");
             scrollCollapse: true,
             scrollX: false,
             pageLength: 10,
+            language: {
+                lengthMenu: '_MENU_ items per page',
+                info: '_START_ - _END_ of _TOTAL_ items'
+            },
             lengthMenu: [10, 50, 100, 200, 500, 1000, 2000],
             bSort: false,
             processing: true,
