@@ -29,15 +29,15 @@
     table.dataTable thead th, table.dataTable thead td { border-bottom: 1px solid #E1E2E9 !important;background-color: #fff !important;}
     /* .table-bordered th, .table-bordered td { border: 1px solid #E1E2E9 !important;} */
     .table-bordered th, .table-bordered td { border-left: none !important; border-right: none !important;padding: 10px !important; }
-    .dataTables_wrapper .dataTables_info { clear: none !important;}
+    .dataTables_wrapper .dataTables_info { clear: none !important; padding-top: 0 !important;}
     button.dt-button.buttons-excel{ background-color: #fff !important; color: #6C7D91 !important; border-radius: 4px; padding: 7px 26px; font-size: 14px; font-weight: 400; width: 139px; height: 38px; text-align: center; margin-bottom: 0}
     .select2-container--default .select2-selection--multiple .select2-selection__rendered { padding: 7px 10px !important;}
     table.dataTable.stripe tbody tr.odd, table.dataTable.display tbody tr.odd { background-color: #fff !important;}
-    .dataTables_length { margin-top: 20px;}
+    .dataTables_length { margin-top: 12px;}
     .dataTables_length label { color: #A6A8B1;}
     .dataTables_length select { width: 58px; height: 23px !important; background-color: #5E636614 !important; margin-right: 10px; border-radius: 5px !important; display: inline-block; font-size: 12px; padding: 0 4px !important;}
-    .dataTables_info { margin-top: 18px; margin-left: 15px; color: #666666 !important; font-size: 14px;}
-    .dataTables_wrapper .dataTables_paginate { margin-top: 10px;}
+    .dataTables_info { margin-top: 12px; margin-left: 16px; padding-top: 0; color: #666666 !important; font-size: 14px; line-height: 23px;}
+    .dataTables_wrapper .dataTables_paginate { margin-top: 8px; padding-top: 0;}
     table.dataTable thead th, table.dataTable tfoot th { font-weight: 400 !important; color: #2C2D33; text-transform: capitalize; font-size: 14px;}
     #sample_1_filter label, #sample_2_filter label { margin-bottom: 0px !important;}
     .dropdown-menu.dropdown-menu-right { padding: 0 !important;}
