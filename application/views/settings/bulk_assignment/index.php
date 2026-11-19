@@ -125,6 +125,14 @@ $this->load->view('layout/header');
         width: auto;
         margin: 0;
     }
+    .bulk-module-pick-count {
+        margin-left: auto;
+        color: #1e6bad;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
     .bulk-select-all {
         display: inline-flex;
         align-items: center;
@@ -574,6 +582,7 @@ $this->load->view('layout/header');
                     <div class="form-group">
                         <div class="bulk-field-head">
                             <label for="bulk_form_modules">Modules</label>
+                            <span class="bulk-module-pick-count" id="bulk_form_module_count">0/0 modules selected</span>
                             <label class="bulk-select-all" for="bulk_form_module_all">
                                 <input type="checkbox" class="bulk-check" id="bulk_form_module_all">
                                 <span>Select all</span>
@@ -663,6 +672,7 @@ $this->load->view('layout/header');
                     <div class="form-group">
                         <div class="bulk-field-head">
                             <label for="bulk_sec_modules">Module name</label>
+                            <span class="bulk-module-pick-count" id="bulk_sec_module_count">0/0 modules selected</span>
                             <label class="bulk-select-all" for="bulk_sec_module_all">
                                 <input type="checkbox" class="bulk-check" id="bulk_sec_module_all">
                                 <span>Select all</span>
@@ -765,6 +775,7 @@ $this->load->view('layout/header');
                     <div class="form-group">
                         <div class="bulk-field-head">
                             <label for="bulk_secn_modules">Module name</label>
+                            <span class="bulk-module-pick-count" id="bulk_secn_module_count">0/0 modules selected</span>
                             <label class="bulk-select-all" for="bulk_secn_module_all">
                                 <input type="checkbox" class="bulk-check" id="bulk_secn_module_all">
                                 <span>Select all</span>
@@ -798,14 +809,7 @@ $this->load->view('layout/header');
                     </div>
                     <div class="form-group">
                         <label for="bulk_secn_tag">Universal tag</label>
-                        <div class="bulk-search-line">
-                            <input type="search" class="bulk-form-search" id="bulk_secn_tag" placeholder="Enter universal tag" autocomplete="off">
-                            <select id="bulk_secn_tag_match" class="bulk-match-mode" aria-label="Universal tag search match">
-                                <option value="contains">Contains</option>
-                                <option value="starts">Starts with</option>
-                                <option value="exact" selected>Exact</option>
-                            </select>
-                        </div>
+                        <input type="number" class="bulk-form-search" id="bulk_secn_tag" placeholder="Enter universal tag" autocomplete="off">
                     </div>
                 </div>
                 <p class="bulk-help" id="bulk_secn_count" style="margin-top:0;">Select one or more modules to list their sections.</p>
@@ -947,7 +951,6 @@ $this->load->view('layout/header');
     $('#bulk_secn_search').on('input', searchSecnSections);
     $('#bulk_secn_match').on('change', searchSecnSections);
     $('#bulk_secn_tag').on('input', searchSecnTag);
-    $('#bulk_secn_tag_match').on('change', searchSecnTag);
     $('#bulk_secn_select_all').on('change', toggleVisibleSections);
     $('#bulk_secn_list').on('change', '.bulk-secn-check', toggleOneSection);
     $('#bulk_secn_assign').on('click', confirmSectionAssign);
@@ -1066,6 +1069,10 @@ $this->load->view('layout/header');
             var on = $(this).attr('aria-selected') === 'true';
             $(this).find('input').prop('checked', on);
         });
+    }
+
+    function writeModulePickCount(elementId, selected, total) {
+        $('#' + elementId).text(selected + '/' + total + ' modules selected');
     }
 
     function searchMatchMode(selectId) {
@@ -1410,6 +1417,7 @@ $this->load->view('layout/header');
         var box = document.getElementById('bulk_form_module_all');
         box.checked = ids.length > 0 && count === ids.length;
         box.indeterminate = count > 0 && count < ids.length;
+        writeModulePickCount('bulk_form_module_count', count, ids.length);
     }
 
     function formModulesForDepartments() {
@@ -1769,6 +1777,7 @@ $this->load->view('layout/header');
         var box = document.getElementById('bulk_sec_module_all');
         box.checked = ids.length > 0 && count === ids.length;
         box.indeterminate = count > 0 && count < ids.length;
+        writeModulePickCount('bulk_sec_module_count', count, ids.length);
     }
 
     function loadSecondary() {
@@ -2210,6 +2219,7 @@ $this->load->view('layout/header');
         var box = document.getElementById('bulk_secn_module_all');
         box.checked = ids.length > 0 && count === ids.length;
         box.indeterminate = count > 0 && count < ids.length;
+        writeModulePickCount('bulk_secn_module_count', count, ids.length);
     }
 
     function loadSections() {
@@ -2385,7 +2395,7 @@ $this->load->view('layout/header');
     }
 
     function tagMatches(item) {
-        return textMatchesQuery([item.universal_tag || ''], secnTagQuery, searchMatchMode('bulk_secn_tag_match'));
+        return textMatchesQuery([item.universal_tag || ''], secnTagQuery, 'exact');
     }
 
     function renderSections() {
