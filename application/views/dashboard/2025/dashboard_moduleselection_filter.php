@@ -35,50 +35,6 @@
             border-radius: 8px;
             background: #f0f2f4;
         }
-        .module-content .module-card-name {
-            font-size: 14px !important;
-            line-height: 1.35;
-            white-space: normal;
-        }
-        .module-content .module-card-users {
-            font-size: 13px !important;
-            line-height: 1.35;
-        }
-        .module-content .module-status-chip.btn-active {
-            float: right;
-            width: auto !important;
-            height: auto !important;
-            min-height: 28px;
-            margin: 8px 0 0 !important;
-            padding: 6px 12px !important;
-            font-size: 13px !important;
-            line-height: 1.3 !important;
-            white-space: nowrap;
-        }
-        .module-content .module-status-chip.expiring-soon-cls {
-            float: none;
-            display: block;
-            width: 100% !important;
-            height: 28px !important;
-            min-height: 28px;
-            padding: 0 10px !important;
-            color: #a64d50 !important;
-            background: #f6cfd3 !important;
-            font-weight: 600;
-            text-align: left;
-            white-space: nowrap;
-            overflow: hidden;
-        }
-        .module-content .module-status-chip.expiring-soon-cls marquee {
-            display: block;
-            height: 28px;
-            line-height: 28px;
-            font-size: 13px;
-        }
-        .module-content button.btn-active.module-status-chip.expiring-soon-cls:hover {
-            color: #a64d50 !important;
-            background: #f6cfd3 !important;
-        }
 
         .module-content{
             background:white;
@@ -226,11 +182,12 @@
                                                         <img src="<?= $image_url; ?>?v=1" alt=""
                                                             style="float: left; width: 67px; height: 67px; object-fit: cover; border-radius:6.7px" />
                                                         <div class="ml-[80px]">
-                                                            <p class="module-card-name text-[#33343A] font-semibold">
+                                                            <p class="text-[10px] lg:text-[14px] text-[#33343A] font-semibold w-[240px]"
+                                                                style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                                                 <?= $value->module_name; ?>
                                                             </p>
 
-                                                            <p class="module-card-users text-[#45464E] mt-[6px]">
+                                                            <p class="text-[10px] lg:text-[12px] text-[#45464E] mt-[6px]">
                                                                 <!-- Expiring on 31 August 2026 //commented by @kiran@16072025 -->
                                                                 <?php
                                                                 //@kiran@16072024 - Display Module mapped user count in new module list
@@ -265,9 +222,28 @@
                                                                     "class" => "btn-active"
                                                                 ];
                                                             ?>
-                                                            <button type="button" class="btn module-status-chip <?= $licenseExpiringMsg['class']; ?>">
+                                                            <style>
+                                                                .expiring-soon-cls {
+                                                                    width: auto !important;
+                                                                    color: #a64d50 !important;
+                                                                    background: #f6cfd3 !important;
+                                                                    font-weight: bold;
+                                                                    padding-left: 15px;
+                                                                    padding-right: 15px;
+                                                                }
+
+                                                                button.btn-active.expiring-soon-cls:hover {
+                                                                    width: auto !important;
+                                                                    color: #a64d50 !important;
+                                                                    background: #f6cfd3 !important;
+                                                                    font-weight: bold;
+                                                                }
+                                                            </style>
+                                                            <button class="btn <?= $licenseExpiringMsg['class']; ?> mt-0 float-right mr-0"
+                                                                style="line-height:12px;height:25px;">
                                                                 <?php if ($licenseExpiringMsg['label'] != 'Active'): ?>
                                                                     <marquee scrollamount="5"><?= $licenseExpiringMsg['label']; ?></marquee>
+                                                                    <!-- @kiran@21112025 - Marquee effect added for expire message -->
                                                                 <?php else: ?>
                                                                     <?= $licenseExpiringMsg['label']; ?>
                                                                 <?php endif; ?>
@@ -567,11 +543,12 @@
         // Convert to number and check
         if (parseInt(is_expired) === 1) {
             let module_name_attr = event.currentTarget.getAttribute('module-name-attr') || 'This module';
-            showDtNoticeSwal(
-                'Expired',
-                'Module Expired - ' + module_name_attr,
-                message || 'This module has expired and is no longer accessible.'
-            );
+            Swal.fire({
+                title: 'Module Expired - ' + module_name_attr,
+                text: message || 'This module has expired and is no longer accessible.',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
             return false; // Prevent default action
         }
         return true; // Allow default action

@@ -14,7 +14,7 @@ $this->load->view("layout/header");
 
         <div class="m-portlet__body">
             <button type="button" class="btn btn-primary" id="btnAddMachine" style="float:right;margin-bottom: 4px;">Add <?=$dylabels->resource_label;?></button>
-            <a href="<?=site_url();?>admin/location/csv/add" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" alt="" width="20px">Bulk Upload</b></a>
+            <a href="<?=site_url();?>admin/location/csv/add" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
             <?php if($company_id == 78) { ?>
               <div style="text-align: left;margin-bottom: 10px;">
                 <a href="<?=site_url();?>admin/formviaform/report/machinehistory/list" class="btn btn-primary" style="color: white;float: right;"><?=$dylabels->resource_label;?> History Card</a>
@@ -211,7 +211,7 @@ function ajaxTableLoad(is_filter=null){
                         html_action +=  `<i rel="${detail.machine_id}" title="Export Variable" class="fa fa-expand export_variable deleteIcon control_icons ml-2"></i>`;
                     }
                     if(detail.resource_qrcode_url && detail.resource_qrcode_url){
-                        html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" alt="QR code" width="30"></a>`;
+                        html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
                     }
 
                     if(detail.batch_compatible == 1){

@@ -207,8 +207,7 @@ if($user_role == 2){
                         <div class="col-lg-12">
                             <div class="m-portlet__body">
                             <?php if ($site_list) : ?>
-                                <?php $site_list = array_reverse($site_list);
-                                        foreach ($site_list as $key => $row) : ?>
+                                <?php foreach ($site_list as $key => $row) : ?>
                                     <?php $siteDisplayName = trim((string) $row->site_name) === '' ? 'Untitled Site' : $row->site_name; ?>
                                     <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5_<?=$row->site_id;?>" role="tablist">
                                         <div class="m-accordion__item">

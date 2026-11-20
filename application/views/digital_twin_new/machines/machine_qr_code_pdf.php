@@ -32,7 +32,7 @@ ob_start();
 			  		<br /><br />
 			  		<div class="text-center">
 			  			<?php if(!empty($value->resource_qrcode)) : ?>
-			  				<img src="<?=$value->resource_qrcode;?>" alt="QR code">
+			  				<img src="<?=$value->resource_qrcode;?>">
 			  			<?php endif;?>
 			  		</div>
 			  	</div>

@@ -1049,7 +1049,6 @@ $this->load->view("layout/header");
 
 
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <style>
     .btn:hover {

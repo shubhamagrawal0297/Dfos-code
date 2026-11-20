@@ -221,17 +221,17 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                     </div>
                                 <?php endif; ?>
 
-                                <div class="col-md-6 mb-2 userNameSelected">
+                                <div class="col-md-6 mb-3 userNameSelected">
                                     <div class="support-form-group">
                                         <label class="support-label">Name<span class="support-required">*</span></label>
                                         <input required type="text" name="name" class="support-input" value="<?= $username ?>" readonly>
                                     </div>
                                 </div>
 
-                                <div class="col-md-6 mb-2">
+                                <div class="col-md-6 mb-3">
                                     <div class="support-form-group">
                                         <label class="support-label">Contact Number</label>
-                                        <input type="tel" id="contact_number" name="contact_number" class="support-input" oninput="validateContactNo()" min="1" placeholder="Contact Number">
+                                        <input type="Number" id="contact_number" name="contact_number" class="support-input" oninput="validateContactNo()" placeholder="Contact Number">
                                         <div id="contactNoError" class="error text-danger" style="font-size:12px; margin-top:4px;"></div>
                                     </div>
                                 </div>
@@ -1306,53 +1306,18 @@ function resetForm() {
 <!-- end -->
 
 <!-- @maulik@23122024 - ## contact no must be 10 digit only -->
-<!-- <script type="text/javascript">
-    function validateContactNo() {
-        var contactNoInput = document.getElementById('contact_number');
-        if (!contactNoInput) {
-            return;
-        }
-        if ($('#ticketForm').data('validator')) {
-            $('#contact_number').valid();
-        }
-    }
-</script> -->
-<!-- end -->
-
-<!-- @shiv.shankar@20112026 - validation for contact number 10 to 15 digits and non negative numbers -->
 <script type="text/javascript">
-    /**
-     * Registers a custom jQuery Validate method for 10 to 15 digit contact numbers.
-     */
-    if ($.validator && !$.validator.methods.validContactNo) {
-        $.validator.addMethod('validContactNo', function(value, element) {
-            if (this.optional(element)) {
-                return true;
-            }
-            return /^\d{10,15}$/.test(value);
-        }, 'Please enter a valid contact number (10 to 15 digits).');
-    }
-
-    /**
-     * Sanitizes the contact number input to digits only (max 15)
-     * and triggers live validation on the field.
-     */
     function validateContactNo() {
         var contactNoInput = document.getElementById('contact_number');
         if (!contactNoInput) {
             return;
         }
-
-        contactNoInput.value = contactNoInput.value.replace(/\D/g, '').slice(0, 15);
-
         if ($('#ticketForm').data('validator')) {
-            $('#contact_number').rules('add', {
-                validContactNo: true
-            });
             $('#contact_number').valid();
         }
     }
 </script>
+<!-- end -->
 
 <!-- @Nilesh@20012026#-validation to multiple time submit button in form submit -->
     <script>

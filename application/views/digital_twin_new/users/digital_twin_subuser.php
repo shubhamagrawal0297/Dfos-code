@@ -608,7 +608,7 @@ $this->load->view("layout/header");
             <div class="m-portlet m-portlet--mobile bg-white user-table-portlet" id="user-table-container" style="display: none;">
                 <div class="m-portlet__body">
            <!--  <button type="button" class="btn btn-primary" id="btnAddUser" style="float:right;margin-bottom: 4px;">Add User</button>
-            <a href="<?=site_url();?>admin/user/csv_upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" alt="" width="20px">Bulk Upload</b></a> -->
+            <a href="<?=site_url();?>admin/user/csv_upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a> -->
             <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                 <thead>
                     <tr>
@@ -728,7 +728,7 @@ function ajaxTableLoad(is_filter=null){
         buttons: [
             {
                 extend: 'excelHtml5',
-                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" alt="" width="16px" style="margin-right: 8px;"> EXCEL',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
                     columns: [0, 1, 2]
@@ -736,7 +736,7 @@ function ajaxTableLoad(is_filter=null){
             }
         ],
         language: {
-            search: '<img src="<?=site_url();?>assets/image_used/Search.svg" alt="" width="16px" style="margin-right: 8px;">',
+            search: '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
             searchPlaceholder: "Search",
             lengthMenu: '_MENU_ items per page',
             info: '_START_ - _END_ of _TOTAL_ items',
@@ -793,12 +793,12 @@ function ajaxTableLoad(is_filter=null){
                 class: 'text-center',
                 render: function (data, type, detail, meta) {
                     var html_action = '';
-                    html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/subuser/delete/${detail.id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="" style="width: 17px; height: 17px; margin-right: 8px;">Delete</a>`;
+                    html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/subuser/delete/${detail.id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete" style="width: 17px; height: 17px; margin-right: 8px;">Delete</a>`;
                     
                     return `
                         <div class="dropdown">
                             <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" alt="More actions" style="margin-top: 4px">
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
                             </a>
                             <div class="dropdown-menu dropdown-menu-right">
                                 ${html_action}

@@ -259,7 +259,7 @@ $this->load->view("layout/header");
 								<td><?=($row->planned_reason == 1 ? "Planned Rejection" : "Unplanned Rejection");?></td>
 								<td><?=$module_name;?></td>
 								<td><?= $location_name; ?></td>
-								<td><?= date("d/m/Y H:i A", strtotime($row->created_at)); ?></td> <!-- @shiv.shankar@20112026 - format date to 12 hour format -->
+								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
 								<td>
 									<div class="dropdown">
 										<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">

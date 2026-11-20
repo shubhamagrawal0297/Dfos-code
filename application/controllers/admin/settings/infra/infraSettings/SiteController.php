@@ -59,7 +59,7 @@ class SiteController extends CI_Controller {
         $already = $this->Sitefunction->checkAlreadyExitsName($array_arg_check);
         
         if($already !='') {
-            $this->session->set_flashdata('error', 'Name is already exists.');
+            $this->session->set_flashdata('error', 'Name is already exits.');
             redirect($url);die();
         }
 

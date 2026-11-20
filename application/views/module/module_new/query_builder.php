@@ -143,28 +143,6 @@
         display: none !important;
     }
 </style>
-
-<!-- @shiv.shankar@20112026 - style for select2 dropdown tooltip in query builder -->
-<style>
-    #data_api_forms .form-group {
-        position: relative;
-    }
-
-    #data_api_forms select.select2-hidden-accessible {
-        position: absolute !important;
-        left: 0 !important;
-        bottom: 0 !important;
-        width: 100% !important;
-        height: 40px !important;
-        opacity: 0 !important;
-        pointer-events: none !important;
-        clip: auto !important;
-        -webkit-clip-path: none !important;
-        clip-path: none !important;
-        margin: 0 !important;
-    }
-</style>
-
 <div class="m-content">
 
 

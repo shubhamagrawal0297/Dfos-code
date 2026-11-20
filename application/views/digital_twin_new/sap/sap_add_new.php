@@ -12,7 +12,7 @@
       <div class="col-md-12">
           <div class="form-group">
               <label class="form-label">
-                API Name <span id="alert">*</span>
+                Api Name <span id="alert">*</span>
               </label>
               <input class="form-control m-input" type="text" value="<?=$sap_data->sap_name ?? '';?>" name="sap_name" required="" placeholder="Name *">
           </div>
@@ -22,7 +22,7 @@
       <div class="col-md-12">
           <div class="form-group ">
               <label class="form-label">
-                API URL <span id="alert">*</span>
+                Api URL <span id="alert">*</span>
               </label>
               <!-- Change text to url #vipin@25Apr2023 -->
               <input class="form-control m-input" type="url" value="<?=$sap_data->sap_url ?? '';?>" name="sap_url" required="" placeholder="URL *">

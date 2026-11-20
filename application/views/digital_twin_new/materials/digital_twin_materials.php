@@ -186,7 +186,7 @@ $(document).ready(function(){
             //'excel'
             {
                 extend: 'excelHtml5',
-                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" alt="" width="16px" style="margin-right: 8px;"> EXCEL',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
                     //columns: ':lt(14)',  
@@ -196,7 +196,7 @@ $(document).ready(function(){
             },
         ],
         "language": {
-            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" alt="" width="16px" style="margin-right: 8px;">',
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
             "searchPlaceholder": "Search",
             "lengthMenu": '_MENU_ items per page',
             "info": '_START_ - _END_ of _TOTAL_ items',
@@ -205,7 +205,7 @@ $(document).ready(function(){
         initComplete: function() {
         //  Append the QR button once the table initializes
             $("div.dt-buttons").append(
-                '<a href="<?=site_url();?>admin/material/csv/add" class="btn btn-white" ><img src="<?=site_url();?>assets/image_used/Group 1180.svg" alt="" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
+                '<a href="<?=site_url();?>admin/material/csv/add" class="btn btn-white" ><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
             );
         },
         "drawCallback": function( settings ) {
@@ -230,17 +230,17 @@ $(document).ready(function(){
                 class:'text-center',
                 render: function(data, type, detail, meta) {
                     var html_action = '';
-                    html_action += `<a class="dropdown-item mapMaterial" rel="${detail.material_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/programming-arrow.svg?>" alt=""> Machine Map </a>`;
-                    html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/materials-delete/${detail.material_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="" class="deleteIcon ml-0"> Delete </a>`;
-                    html_action += `<a class="dropdown-item" href="${site_url}admin/material/edit?material_id=${detail.material_id}"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt=""> Add/Edit info </a>`;
+                    html_action += `<a class="dropdown-item mapMaterial" rel="${detail.material_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/programming-arrow.svg?>" alt="Machine Map"> Machine Map </a>`;
+                    html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/materials-delete/${detail.material_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
+                    html_action += `<a class="dropdown-item" href="${site_url}admin/material/edit?material_id=${detail.material_id}"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Edit"> Add/Edit info </a>`;
                     if(detail.material_qrcode_url && detail.material_qrcode_url){
-                        html_action += `<a class="dropdown-item qrCode" rel="${detail.material_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt=""> QR Details </a>`;
+                        html_action += `<a class="dropdown-item qrCode" rel="${detail.material_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
                     }
 
                     return '\
 						<div class="dropdown">\
 							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" alt="More actions" style="margin-top: 4px">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
                             </a>\
 						  	<div class="dropdown-menu dropdown-menu-right">\
 						    	'+html_action+'\

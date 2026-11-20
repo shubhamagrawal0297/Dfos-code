@@ -8,7 +8,7 @@
     width: 100% !important;
 }
 .m-aside-left{
-    width: 220px;
+    width: 200px;
 }
 .m-aside-menu .m-menu__nav .m-menu__item{
     padding: 5px 15px 5px 15px;
@@ -27,7 +27,7 @@
 }
 /* Logo design */
 .m-brand{
-    width: 220px;
+    width: 200px;
     padding: 0px 15px; /**Left side spacing**/
 }
 .m-stack.m-stack--general.m-stack--ver > .m-stack__item.m-stack__item--center{
@@ -97,10 +97,10 @@
         display: flex !important;
     }
     .m-aside-left--fixed .m-body{
-        padding-left: 220px;
+        padding-left: 200px;
     }
     .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__submenu{
-        margin-left: 205px !important;
+        margin-left: 185px !important;
     }
     .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__submenu--minimized{
         margin-left: 60px !important;

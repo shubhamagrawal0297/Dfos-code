@@ -200,7 +200,7 @@ $enable_sub_section = !empty($enable_sub_section);
 <!-- end@maulik@30082024 -->
 
 <div class="m-content">
-    <div class="row sf-section-toolbar">
+    <div class="row">
         <?php 
          if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
             $url_back = $_GET['backUrl']; 
@@ -219,10 +219,10 @@ $enable_sub_section = !empty($enable_sub_section);
         } 
         ?>
       
-        <div class="col-12 col-md-4 order-1 order-md-2 sf-section-title">
+        <div class="col-12 col-md-4 order-1 order-md-2">
             <h5 style="text-align: center;color: #45464E;margin-bottom: 6px; word-break: break-all;margin-top: 10px;"> <?= $mainform_data->fvf_main_form_name; ?></h5>
         </div>
-        <div class="col-3 col-md-4 order-2 order-md-1 sf-section-actions">
+        <div class="col-3 col-md-4 order-2 order-md-1">
             <a href="<?= htmlspecialchars((string) $url_back, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-white float-left mb-2" style="width: 75px;"> Back </a>
             <?php if ($isEditIconAvailable) : ?>
                 <?php if ($is_show == 0 || $is_information_show == 0) : ?>
@@ -246,11 +246,11 @@ $enable_sub_section = !empty($enable_sub_section);
                 <?php endif; ?>
             <?php endif; ?>
         </div>
-        <div class="col-9 col-md-4 order-3 order-md-3 sf-section-actions">
+        <div class="col-9 col-md-4 order-3 order-md-3">
             <?php if ($isViewControlsAvailable) : ?>
                 <a
                     href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $fvf_main_form_id ?>?screen=section_list"
-                    class="btn btn-white float-right mb-2 sf-section-btn--wide" style="width: 160px;">
+                    class="btn btn-white float-right mb-2" style="width: 160px;">
                     <img class="add_btns"
                         src="<?= base_url('assets/image_used/category.svg') ?>" alt="icon">
                     View Controls
@@ -550,7 +550,7 @@ $enable_sub_section = !empty($enable_sub_section);
             */?>
 
             <div class="m-portlet__body">
-                <div class="row col-md-12 sf-section-list" style="overflow-y: auto;">
+                <div class="row col-md-12" style="overflow-y: auto;">
                     <?php foreach ($sections as $section) :
                         //@mitesh@06072026#sub_section - Row opens sub-section list when children exist; else unchanged section-details URL
                         $section_row_url = site_url('admin/formviaform/main/field/section-details/' . $fvf_main_form_id . '/' . $section->fvf_section_id);
@@ -558,7 +558,7 @@ $enable_sub_section = !empty($enable_sub_section);
                             $section_row_url = site_url('admin/formviaform/main/field/sections/' . $fvf_main_form_id . '/' . $section->fvf_section_id);
                         }
                     ?>
-                        <div class="m-accordion m-accordion--default sf-section-card" style="width: 100%; display: inline-block">
+                        <div class="m-accordion m-accordion--default" style="width: 100%; display: inline-block">
                             <div class="m-accordion__item" style="display: inline-block; width: 80%; float: left;">
                                 <div class="m-accordion__item-head">
                                     <span class="m-accordion__item-title">
@@ -836,96 +836,6 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
 <?php $this->load->view('layout/cdn/toastr'); ?>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <style>
-    @media (max-width: 767px) {
-        .sf-section-toolbar {
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
-            width: 100%;
-            max-width: 100%;
-            margin-left: 0;
-            margin-right: 0;
-        }
-        .sf-section-toolbar > .sf-section-title {
-            grid-column: 1 / -1;
-            width: 100% !important;
-            max-width: 100% !important;
-            flex: none !important;
-            padding-left: 0;
-            padding-right: 0;
-        }
-        .sf-section-toolbar > .sf-section-actions {
-            display: contents;
-        }
-        .sf-section-toolbar .btn {
-            width: 100% !important;
-            height: auto !important;
-            min-height: 38px;
-            float: none !important;
-            margin: 0 !important;
-            display: inline-flex !important;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            white-space: normal;
-        }
-        .sf-section-toolbar .sf-section-btn--wide {
-            grid-column: 1 / -1;
-        }
-        .sf-section-list {
-            width: 100% !important;
-            max-width: 100%;
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-            padding-left: 0;
-            padding-right: 0;
-            overflow-x: hidden;
-        }
-        .sf-section-card {
-            display: flex !important;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-            width: 100% !important;
-            margin: 0 0 14px !important;
-            float: none !important;
-        }
-        .sf-section-card > .m-accordion__item {
-            display: block !important;
-            float: none !important;
-            width: 100% !important;
-            margin: 0 !important;
-        }
-        .sf-section-card .previewBtn,
-        .sf-section-card .uploadImageButton {
-            position: static !important;
-            float: none !important;
-            display: inline-flex !important;
-            align-items: center;
-            justify-content: flex-start;
-            flex: 1 1 auto;
-            width: auto !important;
-            max-width: calc(100% - 52px);
-            min-width: 0;
-            height: 40px !important;
-            margin: 0 !important;
-            box-sizing: border-box;
-        }
-        .sf-section-card .uploadImageButton {
-            max-width: 100%;
-            width: 100% !important;
-        }
-        .sf-section-card .delete-section-image {
-            float: none !important;
-            display: inline-flex !important;
-            align-items: center;
-            justify-content: center;
-            flex: 0 0 40px;
-            width: 40px !important;
-            height: 40px !important;
-            margin: 0 !important;
-        }
-    }
     @media screen and (min-width: 320px) and (max-width: 750px) {
        .btn-twin-header{
             overflow-y: auto;

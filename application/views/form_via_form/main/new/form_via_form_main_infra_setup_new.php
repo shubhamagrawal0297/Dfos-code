@@ -24,7 +24,7 @@ $this->load->view("layout/header");
                 <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text">
                         <!-- Setup Proxy Date and SKU -->
-                         Setup Infra Controls (<?=$mainform_data->fvf_main_form_name;?>)
+                         Setup Infra Controls ( <?=$mainform_data->fvf_main_form_name;?> )
                     </h3>
                 </div>
             </div>
@@ -380,30 +380,29 @@ $this->load->view("layout/header");
 <script type="text/javascript">
      $("#sku_ids").select2({
         closeOnSelect: false,
-        placeholder:"Select Site"
+        //placeholder:"Select Site"
     })
     $("#site_ids").select2({
         closeOnSelect: false,
-        placeholder:"Select Site"
+        //placeholder:"Select Site"
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));
     $("#plant_ids").select2({
         closeOnSelect: false,
-        placeholder:"Select Plants"
+        //placeholder:"Select Plants"
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));
     $("#area_ids").select2({
         closeOnSelect: false,
-        placeholder:"Select Area"
+        //placeholder:"Select Area"
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));
 
     $("#line_ids").select2({
-        closeOnSelect: false,
-        placeholder:"Select Line"
+        closeOnSelect: false
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));
@@ -411,13 +410,13 @@ $this->load->view("layout/header");
 
     $("#resource_ids").select2({
         closeOnSelect: false,
-        placeholder:"Select Resource"
+        //placeholder:"Select Resource"
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));
     $("#subresource_ids").select2({
         closeOnSelect: false,
-        placeholder:"Select Sub Resource"
+        //placeholder:"Select Sub Resource"
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));

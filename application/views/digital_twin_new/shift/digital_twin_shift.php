@@ -161,7 +161,7 @@ function ajaxTableLoad(is_filter=null){
             //'excel'
             {
                 extend: 'excelHtml5',
-                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" alt="" width="16px" style="margin-right: 8px;"> EXCEL',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
                     columns: ':not(:last-child)', // Export all columns except the last one (Action column)
@@ -169,7 +169,7 @@ function ajaxTableLoad(is_filter=null){
             },
         ],
         "language": {
-            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" alt="" width="16px" style="margin-right: 8px;">',
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
             "searchPlaceholder": "Search",
             "lengthMenu": '_MENU_ items per page',
             "info": '_START_ - _END_ of _TOTAL_ items',
@@ -178,11 +178,11 @@ function ajaxTableLoad(is_filter=null){
         initComplete: function() {
             
             $("div.dt-buttons").append(
-                '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddShift" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" alt="" width="16px" style="margin-right: 8px;">Add Shift</button>'
+                '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddShift" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Shift</button>'
             );
 
              $("div.dt-buttons").append(
-                '<a class="btn btn-white mb-2 mr-2" href="<?=site_url('admin/shift/holidys/add')?>" style="width: 230px;" ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" alt="" style="margin-right: 5px;" width="50px">Yearly Holidays Calender</a>'
+                '<a class="btn btn-white mb-2 mr-2" href="<?=site_url('admin/shift/holidys/add')?>" style="width: 230px;" ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" style="margin-right: 5px;" width="50px">Yearly Holidays Calender</a>'
             );
         },
         "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
@@ -206,14 +206,14 @@ function ajaxTableLoad(is_filter=null){
                 // class:'text-center',
                 render: function (data, type, detail, meta) {
                     var html_action = '';
-                    html_action +=  `<a class="dropdown-item editShiftBtn" rel="${detail.shift_id}" href="#" title="Edit"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt=""> Edit </a>`;
+                    html_action +=  `<a class="dropdown-item editShiftBtn" rel="${detail.shift_id}" href="#" title="Edit"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
                     html_action +=  `<a class="dropdown-item editShiftHour" rel="${detail.shift_id}" href="#" title="Shift Setting"><img src="<?= site_url(); ?>assets/image_used/three-o-clock-clock.png?>" alt=""> Shift Setting </a>`;
-                    html_action +=  `<a class="dropdown-item dt-confirm-nav" rel="${detail.shift_id}" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/shift-delete/${detail.shift_id}" title="Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt=""> Delete </a>`;
+                    html_action +=  `<a class="dropdown-item dt-confirm-nav" rel="${detail.shift_id}" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/shift-delete/${detail.shift_id}" title="Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete"> Delete </a>`;
 
                     return '\
 						<div class="dropdown">\
 							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" alt="More actions" style="margin-top: 4px">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
                             </a>\
 						  	<div class="dropdown-menu dropdown-menu-right">\
 						    	'+html_action+'\
