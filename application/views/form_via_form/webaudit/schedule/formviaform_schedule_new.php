@@ -448,18 +448,235 @@ $this->load->view("layout/header");
     }
 
     #schedule_user_remark_id.is-invalid {
-        border: 1px solid #f4516c;
+        border: 1.5px solid #f4516c !important;
+        box-shadow: 0 0 0 3px rgba(244, 81, 108, 0.12) !important;
     }
 
     .schedule-remark-error {
         display: none;
         color: #f4516c;
-        font-size: 13px;
-        margin-top: 6px;
+        font-size: 12.5px;
+        font-weight: 500;
+        margin-top: 8px;
+        line-height: 1.4;
     }
 
     .schedule-remark-error.is-visible {
         display: block;
+    }
+
+    #add_remark_model.modal.show {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 24px 16px !important;
+        overflow-y: auto;
+    }
+
+    #add_remark_model .schedule-remark-dialog {
+        max-width: 560px;
+        width: 100%;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 auto !important;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #add_remark_model .schedule-remark-dialog::before,
+    #add_remark_model .schedule-remark-dialog::after {
+        display: none !important;
+        content: none !important;
+        height: 0 !important;
+    }
+
+    #add_remark_model .schedule-remark-modal {
+        width: 100%;
+        border: 0;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
+    }
+
+    #add_remark_model .schedule-remark-modal__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 22px 22px 16px !important;
+        border-bottom: 1px solid #E9EAEC;
+    }
+
+    #add_remark_model .schedule-remark-modal__heading {
+        min-width: 0;
+    }
+
+    #add_remark_model .schedule-remark-modal__header .modal-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #1E293B;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+    }
+
+    #add_remark_model .schedule-remark-modal__meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 6px 0 0;
+        font-size: 13px;
+        font-weight: 500;
+        color: #64748B;
+        line-height: 1.4;
+    }
+
+    #add_remark_model .schedule-remark-modal__ref {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #EEF2FF;
+        color: #2f58c9;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        line-height: 1.5;
+    }
+
+    #add_remark_model .schedule-remark-modal__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 34px;
+        height: 34px;
+        margin: 0;
+        padding: 0;
+        border: 1px solid #E5E7EB;
+        border-radius: 9px;
+        background: #F8FAFC;
+        color: #64748B;
+        cursor: pointer;
+        box-shadow: none;
+        transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    #add_remark_model .schedule-remark-modal__close:hover,
+    #add_remark_model .schedule-remark-modal__close:focus {
+        background: #F1F5F9;
+        border-color: #D1D5DB;
+        color: #334155;
+        outline: none;
+    }
+
+    #add_remark_model .schedule-remark-modal__body {
+        padding: 20px 22px 18px !important;
+    }
+
+    #add_remark_model .schedule-remark-field {
+        margin-bottom: 0;
+    }
+
+    #add_remark_model .schedule-remark-field label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    #add_remark_model #schedule_user_remark_id {
+        min-height: 112px;
+        padding: 12px 14px;
+        border: 1.5px solid #E5E7EB;
+        border-radius: 10px;
+        background: #fff;
+        color: #1E293B;
+        font-size: 14px;
+        line-height: 1.5;
+        resize: vertical;
+        box-shadow: none;
+    }
+
+    #add_remark_model #schedule_user_remark_id::placeholder {
+        color: #94A3B8;
+    }
+
+    #add_remark_model #schedule_user_remark_id:focus {
+        border-color: #2f58c9;
+        box-shadow: 0 0 0 3px rgba(47, 88, 201, 0.12);
+        outline: none;
+    }
+
+    #add_remark_model .schedule-remark-modal__footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 16px 22px !important;
+        border-top: 1px solid #E9EAEC;
+        background: #fff;
+    }
+
+    #add_remark_model .schedule-remark-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 108px;
+        height: 40px;
+        margin: 0;
+        padding: 0 18px;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        box-shadow: none;
+    }
+
+    #add_remark_model .schedule-remark-btn--cancel {
+        background: #fff;
+        border: 1.5px solid #E5E7EB;
+        color: #475569;
+    }
+
+    #add_remark_model .schedule-remark-btn--cancel:hover,
+    #add_remark_model .schedule-remark-btn--cancel:focus {
+        background: #F8FAFC;
+        border-color: #D1D5DB;
+        color: #334155;
+    }
+
+    #add_remark_model .schedule-remark-btn--submit {
+        background: #2f58c9;
+        border: 1.5px solid #2f58c9;
+        color: #fff;
+    }
+
+    #add_remark_model .schedule-remark-btn--submit:hover,
+    #add_remark_model .schedule-remark-btn--submit:focus {
+        background: #2649ab;
+        border-color: #2649ab;
+        color: #fff;
+    }
+
+    @media (max-width: 575px) {
+        #add_remark_model .schedule-remark-modal__header,
+        #add_remark_model .schedule-remark-modal__body,
+        #add_remark_model .schedule-remark-modal__footer {
+            padding-left: 16px !important;
+            padding-right: 16px !important;
+        }
+
+        #add_remark_model .schedule-remark-modal__footer {
+            flex-direction: column-reverse;
+        }
+
+        #add_remark_model .schedule-remark-btn {
+            width: 100%;
+        }
     }
 
     .btn-view-detail {
@@ -811,37 +1028,37 @@ $scheduleSearchActive = ($scheduleSearch !== '');
     </div>
 </div>
 <!-- Map model -->
-<div class="modal fade" id="add_remark_model" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">
-                    Schedule Remark : (ReferenceID : #<span class="referenceID"></span>)
-                </h5>
+<div class="modal fade" id="add_remark_model" tabindex="-1" role="dialog" aria-labelledby="scheduleRemarkTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered schedule-remark-dialog" role="document">
+        <div class="modal-content schedule-remark-modal">
+            <div class="modal-header schedule-remark-modal__header">
+                <div class="schedule-remark-modal__heading">
+                    <h5 class="modal-title" id="scheduleRemarkTitle">Schedule Remark</h5>
+                    <p class="schedule-remark-modal__meta">Reference ID <span class="schedule-remark-modal__ref">#<span class="referenceID"></span></span></p>
+                </div>
+                <button type="button" class="schedule-remark-modal__close" data-dismiss="modal" aria-label="Close">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
             </div>
-            <div class="modal-body">
-                <div class="map-scheduleview">
-                    <div class="remarkAddDiv">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <form id="schedule_remark_form" action="<?= site_url(); ?>admin/web/formviaform/schedule/remarkstore" method="post" onsubmit="return requireScheduleRemark(this)">
-                                    <input type="hidden" name="fvf_schedule_id" value="" class="fvf_schedule_id_cls">
-                                    <input type="hidden" name="created_on" id="schedule_created_on_id" value="">
-                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                                    <div class="form-group">
-                                        <label>Remark</label>
-                                        <textarea class="form-control" name="schedule_user_remark" id="schedule_user_remark_id" placeholder="Remark"></textarea>
-                                        <div class="schedule-remark-error">Remark is mandatory.</div>
-                                    </div>
-                                    <div class="form-group">
-                                        <button type="submit" class="btn btn-primary">Submit</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
+            <form id="schedule_remark_form" action="<?= site_url(); ?>admin/web/formviaform/schedule/remarkstore" method="post" onsubmit="return requireScheduleRemark(this)">
+                <input type="hidden" name="fvf_schedule_id" value="" class="fvf_schedule_id_cls">
+                <input type="hidden" name="created_on" id="schedule_created_on_id" value="">
+                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <div class="modal-body schedule-remark-modal__body">
+                    <div class="form-group schedule-remark-field">
+                        <label for="schedule_user_remark_id">Remark</label>
+                        <textarea class="form-control" name="schedule_user_remark" id="schedule_user_remark_id" placeholder="Remark" rows="4"></textarea>
+                        <div class="schedule-remark-error">Remark is mandatory.</div>
                     </div>
                 </div>
-            </div>
+                <div class="modal-footer schedule-remark-modal__footer">
+                    <button type="button" class="btn schedule-remark-btn schedule-remark-btn--cancel" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary schedule-remark-btn schedule-remark-btn--submit">Submit</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
