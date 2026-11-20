@@ -547,7 +547,7 @@ $this->load->view("layout/header");
     }
 
     #add_remark_model .schedule-remark-modal__form {
-        color: #1E293B;
+        color: #2f58c9;
         font-size: 13px;
         font-weight: 600;
         line-height: 1.45;
