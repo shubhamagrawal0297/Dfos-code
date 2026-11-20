@@ -1267,7 +1267,7 @@ $scheduleSearchActive = ($scheduleSearch !== '');
                         audit_btn = `<a href="${audit_url}" class="btn schedule-action-btn btn-start-audit">Start Audit</a>`;
                     }
                     if (status_class != 'schedule-completed' && value.schedule_audit_status !='Draft') {
-                        audit_remark_btn = `<button class="btn schedule-action-btn btn-add-remark" data-form-name="${escapeScheduleAttr(value.form_name)}" onclick="loadRemarkModel(${value.fvf_schedule_id}, this)">Add Remark</button>`;
+                        audit_remark_btn = buildScheduleRemarkButton(value);
                     }
 
                     if (value.plant_name) {
@@ -1415,13 +1415,22 @@ $scheduleSearchActive = ($scheduleSearch !== '');
         return true;
     }
 
-    function escapeScheduleAttr(value) {
-        return String(value == null ? '' : value)
-            .replace(/&/g, '&amp;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+    function scheduleRemarkIdLiteral(scheduleId) {
+        var rawId = String(scheduleId === null || scheduleId === undefined ? '' : scheduleId);
+        if (/^\d+$/.test(rawId) === false) {
+            return '0';
+        }
+        return rawId;
+    }
+
+    function buildScheduleRemarkButton(value) {
+        var remarkBtn = document.createElement('button');
+        var formName = value && value.form_name !== null && value.form_name !== undefined ? String(value.form_name) : '';
+        remarkBtn.className = 'btn schedule-action-btn btn-add-remark';
+        remarkBtn.setAttribute('data-form-name', formName);
+        remarkBtn.setAttribute('onclick', 'loadRemarkModel(' + scheduleRemarkIdLiteral(value && value.fvf_schedule_id) + ', this)');
+        remarkBtn.textContent = 'Add Remark';
+        return remarkBtn.outerHTML;
     }
 
     function getScheduleRemarkFormName(trigger) {
@@ -1433,7 +1442,7 @@ $scheduleSearchActive = ($scheduleSearch !== '');
 
     function loadRemarkModel(schedule_id, trigger) {
         $(".fvf_schedule_id_cls").val(schedule_id);
-        $(".referenceID").html(schedule_id);
+        $(".referenceID").text(schedule_id);
         $(".schedule-remark-modal__form").text(getScheduleRemarkFormName(trigger));
         $("#schedule_created_on_id").val(getSelectedScheduleDate());
         $("#schedule_user_remark_id").val("");
