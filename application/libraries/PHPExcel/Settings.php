@@ -359,31 +359,42 @@ class PHPExcel_Settings
      */
     public static function setLibXmlLoaderOptions($options = null)
     {
-        if (is_null($options) && defined('LIBXML_DTDLOAD')) {
-            $options = LIBXML_DTDLOAD | LIBXML_DTDATTR;
+        if (is_null($options)) {
+            $options = self::defaultLibXmlLoaderOptions();
         }
         if (version_compare(PHP_VERSION, '5.2.11') >= 0) {
-            @libxml_disable_entity_loader((bool) $options);
+            @libxml_disable_entity_loader(true);
         }
         self::$libXmlLoaderOptions = $options;
     }
 
     /**
      * Get defined options for libxml loader.
-     * Defaults to LIBXML_DTDLOAD | LIBXML_DTDATTR when not set explicitly.
+     * Defaults to LIBXML_NONET so spreadsheet XML cannot fetch remote DTDs.
      *
      * @return int Default options for libxml loader
      */
     public static function getLibXmlLoaderOptions()
     {
-        if (is_null(self::$libXmlLoaderOptions) && defined('LIBXML_DTDLOAD')) {
-            self::setLibXmlLoaderOptions(LIBXML_DTDLOAD | LIBXML_DTDATTR);
-        } elseif (is_null(self::$libXmlLoaderOptions)) {
-            self::$libXmlLoaderOptions = true;
+        if (is_null(self::$libXmlLoaderOptions)) {
+            self::setLibXmlLoaderOptions(self::defaultLibXmlLoaderOptions());
         }
         if (version_compare(PHP_VERSION, '5.2.11') >= 0) {
             @libxml_disable_entity_loader((bool) self::$libXmlLoaderOptions);
         }
         return self::$libXmlLoaderOptions;
+    }
+
+    /**
+     * Local spreadsheet XML does not need a DTD. NONET blocks remote entity fetches.
+     *
+     * @return int|bool
+     */
+    private static function defaultLibXmlLoaderOptions()
+    {
+        if (defined('LIBXML_NONET')) {
+            return LIBXML_NONET;
+        }
+        return true;
     }
 }
