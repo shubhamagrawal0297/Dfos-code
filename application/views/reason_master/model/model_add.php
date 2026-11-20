@@ -478,11 +478,10 @@ $this->load->view("layout/header");
 					class:'text-center',
 					render: function (data, type, detail, meta) {
 						var html_action = '';
-						var deletemsg = "'Are you sure want to delete?'";
 					
 						html_action +=  `<a class="dropdown-item editShiftBtn" href="${site_url}admin/model/add?mould_id=${detail.mould_id}" title="Edit"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
 					
-						html_action +=  `<a class="dropdown-item" href="${site_url}admin/settings/digital_twin/DigitaltwinController/deletemould/${detail.mould_id}" onclick="return confirm(${deletemsg})" title="Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete"> Delete </a>`;
+						html_action +=  `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/settings/digital_twin/DigitaltwinController/deletemould/${detail.mould_id}" title="Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete"> Delete </a>`;
 
 						return '\
 							<div class="dropdown">\
@@ -516,15 +515,20 @@ $this->load->view("layout/header");
 
 		var mould_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
 		if (mould_id.length > 0) {
-			$.ajax({
-				type: 'get',
-				url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiModel",
-				data: {
-					mould_id: mould_id
-				},
-				success: function(data) {
-					window.location.replace(site_url + "admin/model/add");
+			showDtConfirmSwal('Delete', 'Are you sure you want to delete the selected items?', 'Yes, Delete').then(function(result) {
+				if (!result.isConfirmed) {
+					return;
 				}
+				$.ajax({
+					type: 'get',
+					url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiModel",
+					data: {
+						mould_id: mould_id
+					},
+					success: function(data) {
+						window.location.replace(site_url + "admin/model/add");
+					}
+				});
 			});
 		} else {
 			alert("Please select at least one checkbox.");
@@ -634,17 +638,18 @@ $this->load->view("layout/header");
 	});
 	$("#sample_2").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
+		var $row = $(this).parent().parent();
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(this).parent().parent().remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (!result.isConfirmed) {
+					return;
+				}
+				$row.remove();
 				delete_mould(id);
-			} else {
-				return false;
-			}
-		} else {
-			$(this).parent().parent().remove();
+			});
+			return;
 		}
+		$row.remove();
 	});
 
 	function delete_mould(id) {
@@ -665,16 +670,14 @@ $this->load->view("layout/header");
 		var id = $(this).attr("data-id");
 		var divRow = "#rowId_" + deleteId;
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(divRow).remove();
-				return true;
-			} else {
-				return false;
-			}
-		} else {
-			$(divRow).remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (result.isConfirmed) {
+					$(divRow).remove();
+				}
+			});
+			return false;
 		}
+		$(divRow).remove();
 	}
 </script>
 
@@ -899,3 +902,4 @@ $this->load->view("layout/header");
 
 
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

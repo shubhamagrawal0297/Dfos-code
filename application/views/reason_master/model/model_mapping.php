@@ -215,7 +215,7 @@ $this->load->view("layout/header");
 						  				<div class="dropdown-menu dropdown-menu-right">
 											<a class="dropdown-item editSapBtn" href="<?= site_url('admin/model/interlock-mapping'); ?>?id=<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>
 
-											<a class="dropdown-item" href="<?= site_url('admin/reason_master/ReasonMasterController/delete_mapping/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?'')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
+											<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="<?= site_url('admin/reason_master/ReasonMasterController/delete_mapping/'); ?><?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
 						  				</div>
 									</div>
 								</td>
@@ -335,17 +335,17 @@ $this->load->view("layout/header");
 
 	$("#samplenew_1").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
+		var $row = $(this).parent().parent();
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(this).parent().parent().remove();
-				// delete_kpi(id);
-			} else {
-				return false;
-			}
-		} else {
-			$(this).parent().parent().remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (!result.isConfirmed) {
+					return;
+				}
+				$row.remove();
+			});
+			return;
 		}
+		$row.remove();
 	});
 
 
@@ -361,16 +361,14 @@ $this->load->view("layout/header");
 		var id = $(this).attr("data-id");
 		var divRow = "#rowId_" + deleteId;
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(divRow).remove();
-				return true;
-			} else {
-				return false;
-			}
-		} else {
-			$(divRow).remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (result.isConfirmed) {
+					$(divRow).remove();
+				}
+			});
+			return false;
 		}
+		$(divRow).remove();
 	}
 </script>
 <!-- #Maulik@23-01-2024 -->
@@ -383,3 +381,4 @@ $this->load->view("layout/header");
 <!-- end -->
 
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
