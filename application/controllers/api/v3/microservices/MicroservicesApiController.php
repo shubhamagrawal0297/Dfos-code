@@ -309,12 +309,8 @@ class MicroservicesApiController extends REST_Controller
         if ($informationFormResult) {
             $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
             if ($form_ids) {
-                $formIdPlaceholders = $this->sqlPlaceholders($form_ids);
                 //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
-                $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '_') AS new_form_name,qn.fvf_main_form_id
-                                            FROM form_via_form_main_audit_answers ans
-                                            JOIN form_via_form_main_fields qn ON ans.fvf_main_field_id = qn.fvf_main_field_id
-                                            WHERE ans.fvf_main_form_id IN ($formIdPlaceholders) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id", $form_ids)->result();
+                $FormResult = $this->informationNodeFormNames($form_ids, '_');
                 $repeatName = 0;
                 foreach ($informationFormResult as $info) {
 
@@ -605,12 +601,8 @@ class MicroservicesApiController extends REST_Controller
             if ($informationFormResult) {
                 $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
                 if ($form_ids) {
-                    $formIdPlaceholders = $this->sqlPlaceholders($form_ids);
                     //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
-                    $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '-') AS new_form_name,qn.fvf_main_form_id
-                                                FROM form_via_form_main_audit_answers ans
-                                                JOIN form_via_form_main_fields qn ON ans.fvf_main_field_id = qn.fvf_main_field_id
-                                                WHERE ans.fvf_main_form_id IN ($formIdPlaceholders) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id", $form_ids)->result();
+                    $FormResult = $this->informationNodeFormNames($form_ids, '-');
                     $repeatName = 0;
                     foreach ($informationFormResult as $info) {
 
@@ -1391,8 +1383,22 @@ class MicroservicesApiController extends REST_Controller
         return strtoupper((string) $query->row()->Null) === 'YES';
     }
 
-    private function sqlPlaceholders(array $values)
+    private function informationNodeFormNames(array $formIds, $separator)
     {
-        return implode(',', array_fill(0, count($values), '?'));
+        $nameSeparator = $separator === '-' ? '-' : '_';
+        $this->db->reset_query();
+        $this->db->select(
+            "GROUP_CONCAT(ans.answer SEPARATOR '" . $nameSeparator . "') AS new_form_name, qn.fvf_main_form_id",
+            false
+        );
+        $this->db->from('form_via_form_main_audit_answers ans');
+        $this->db->join('form_via_form_main_fields qn', 'ans.fvf_main_field_id = qn.fvf_main_field_id');
+        $this->db->where_in('ans.fvf_main_form_id', $formIds);
+        $this->db->where('qn.is_information_node_qn', 1);
+        $this->db->where('qn.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('ans.deleted_at', '0000-00-00 00:00:00');
+        $this->db->group_by('qn.fvf_main_form_id');
+        return $this->db->get()->result();
     }
+
 }

@@ -46,9 +46,9 @@ $this->load->view("layout/header");
 							<?php
 							if(!empty($_GET))
 							{
-								$result = $this->db->query("SELECT alarms.resource_id,alarms.parameter_id,ank_tags.tag_type,locations.location_name,ank_tags.parameter_name,alarms.alarm_name FROM `alarms` INNER JOIN ank_tags ON ank_tags.tag_id = alarms.parameter_id INNER JOIN locations ON locations.location_id = alarms.resource_id WHERE alarms.alarm_id = ".$_GET['alarm_id']."")->row();
+								$result = $this->db->query("SELECT alarms.resource_id,alarms.parameter_id,ank_tags.tag_type,locations.location_name,ank_tags.parameter_name,alarms.alarm_name FROM `alarms` INNER JOIN ank_tags ON ank_tags.tag_id = alarms.parameter_id INNER JOIN locations ON locations.location_id = alarms.resource_id WHERE alarms.alarm_id = ?", array((int) $_GET['alarm_id']))->row();
 								
-								$check = $this->db->query("SELECT alarm_id,counter_id FROM `ank_counter` WHERE alarm_id = ".$_GET['alarm_id']."")->row();
+								$check = $this->db->query("SELECT alarm_id,counter_id FROM `ank_counter` WHERE alarm_id = ?", array((int) $_GET['alarm_id']))->row();
 								
 								//print_r($edit_data); exit;
 								

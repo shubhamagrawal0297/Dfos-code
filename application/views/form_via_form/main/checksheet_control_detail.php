@@ -126,7 +126,7 @@ if ($mainform_data->is_secondary == '1') {
                             <strong>Form-Logo</strong>
                             <input type="file" accept="image/*" name="form_logo" value=""> -->
                             <?php if ($mainform_data->form_logo) : ?>
-                                <a href="<?= site_url() . "uploads/form_via_form/form_logo/" . $mainform_data->form_logo; ?>" target="_blank">View Logo</a>
+                                <a href="<?= site_url() . "uploads/form_via_form/form_logo/" . $mainform_data->form_logo; ?>" target="_blank" rel="noopener">View Logo</a>
                                 | <a href="javascript::void" onclick="$('#form_logo_name').val('');$(this).remove();">Remove-Logo</a>
                             <?php endif; ?>
                         </div>
