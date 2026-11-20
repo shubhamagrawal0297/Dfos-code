@@ -546,6 +546,14 @@ $this->load->view("layout/header");
         line-height: 1.5;
     }
 
+    #add_remark_model .schedule-remark-modal__form {
+        color: #1E293B;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.45;
+        word-break: break-word;
+    }
+
     #add_remark_model .schedule-remark-modal__close {
         display: inline-flex;
         align-items: center;
@@ -1034,7 +1042,7 @@ $scheduleSearchActive = ($scheduleSearch !== '');
             <div class="modal-header schedule-remark-modal__header">
                 <div class="schedule-remark-modal__heading">
                     <h5 class="modal-title" id="scheduleRemarkTitle">Schedule Remark</h5>
-                    <p class="schedule-remark-modal__meta">Reference ID <span class="schedule-remark-modal__ref">#<span class="referenceID"></span></span></p>
+                    <p class="schedule-remark-modal__meta">Reference ID <span class="schedule-remark-modal__ref">#<span class="referenceID"></span></span><span class="schedule-remark-modal__form"></span></p>
                 </div>
                 <button type="button" class="schedule-remark-modal__close" data-dismiss="modal" aria-label="Close">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
@@ -1258,7 +1266,7 @@ $scheduleSearchActive = ($scheduleSearch !== '');
                         audit_btn = `<a href="${audit_url}" class="btn schedule-action-btn btn-start-audit">Start Audit</a>`;
                     }
                     if (status_class != 'schedule-completed' && value.schedule_audit_status !='Draft') {
-                        audit_remark_btn = `<button class="btn schedule-action-btn btn-add-remark" onclick="loadRemarkModel(${value.fvf_schedule_id})">Add Remark</button>`;
+                        audit_remark_btn = `<button class="btn schedule-action-btn btn-add-remark" data-form-name="${escapeScheduleAttr(value.form_name)}" onclick="loadRemarkModel(${value.fvf_schedule_id}, this)">Add Remark</button>`;
                     }
 
                     if (value.plant_name) {
@@ -1406,9 +1414,26 @@ $scheduleSearchActive = ($scheduleSearch !== '');
         return true;
     }
 
-    function loadRemarkModel(schedule_id) {
+    function escapeScheduleAttr(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function getScheduleRemarkFormName(trigger) {
+        if (!trigger || typeof trigger.getAttribute !== 'function') {
+            return '';
+        }
+        return trigger.getAttribute('data-form-name') || '';
+    }
+
+    function loadRemarkModel(schedule_id, trigger) {
         $(".fvf_schedule_id_cls").val(schedule_id);
         $(".referenceID").html(schedule_id);
+        $(".schedule-remark-modal__form").text(getScheduleRemarkFormName(trigger));
         $("#schedule_created_on_id").val(getSelectedScheduleDate());
         $("#schedule_user_remark_id").val("");
         clearScheduleRemarkError();
