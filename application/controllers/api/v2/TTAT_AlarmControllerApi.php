@@ -1,10 +1,12 @@
 <?php 
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 
-// ini_set('display_errors',1);
 
 class TTAT_AlarmControllerApi extends REST_Controller {
 

@@ -1,4 +1,7 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class DigitalTwinNewShiftController extends CI_Controller {
 
@@ -67,6 +70,17 @@ class DigitalTwinNewShiftController extends CI_Controller {
         }
         $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
         $this->Sitefunction->updateData("tbl_shift","shift_id",$id,$deleteUp);
+        #ActivityLog-start @Nilesh@05112026 Digital Twin shift delete
+        $logData = [
+            "action" => "delete",
+            "table_name" => "tbl_shift",
+            "table_id" => $id,
+            "log_type" => 'shift_delete',
+            "additional_data" => "Digital Twin shift delete, shift_id = " . $id,
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        #ActivityLog-end
 
         //@maulik@mixpanel-11/11/2024
         $shiftDataData = $this->Sitefunction->fetchData("tbl_shift",array("shift_id"=>$id),"shift_name")[0]??"";

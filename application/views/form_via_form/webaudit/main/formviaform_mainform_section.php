@@ -133,7 +133,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 				//End
 				?>
-				<a href="<?= $backUrl; ?>" class="btn btn-secondary show_loader" style="background: #efefef; float: left; margin-top:-6px">BACK</a>&nbsp; &nbsp;&nbsp; &nbsp;
+				<a href="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-secondary show_loader" style="background: #efefef; float: left; margin-top:-6px">BACK</a>&nbsp; &nbsp;&nbsp; &nbsp;
 				<strong style="text-align: center;font-size: 15px;">Section List</strong>
 			</div>
 			<?php
@@ -208,8 +208,8 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 						<a 
 						class="show_loader confirm-link wd-100" 
 						style="color: black;text-decoration: none;<?= $disable_click; ?>;display:block;" 
-						href="<?= $url; ?>"
-						data-href="<?=$dataHrefUrl?>"
+						href="<?= htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8'); ?>"
+						data-href="<?= htmlspecialchars((string) $dataHrefUrl, ENT_QUOTES, 'UTF-8'); ?>"
 						data-showalert="<?=$showAlert?>"
 						data-alert-message="<?=$alertMessage?>"
 						>
@@ -244,7 +244,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 						<?php
 						if($value->is_na_all_question == 1 && $value->is_section_na == 1 && $value->section_audit_status != 'Completed' && $value->section_audit_status != 'Submitted' && $value->section_audit_status_new != 2) 
 						{ ?>
-							<a href="<?= $url; ?>&mark_na=1" class="btn btn-sm section_na_btn float-right"><span class="section_na_check"><i class="fa fa-check"></i></span><?=$value->section_na_label??'Mark All NA'?></a>
+							<a href="<?= htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8'); ?>&mark_na=1" class="btn btn-sm section_na_btn float-right"><span class="section_na_check"><i class="fa fa-check"></i></span><?=$value->section_na_label??'Mark All NA'?></a>
 
 						<?php }	
 						?>

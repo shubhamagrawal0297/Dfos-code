@@ -1,6 +1,4 @@
 <?php 
-// error_reporting(1);
-//ini_set('display_errors', 1); 
 ?>
 <style type="text/css">
     .select2-dropdown {z-index: 1050 !important;}
@@ -85,7 +83,10 @@
 </style>
 
 <div id="validationMessageContainer" class="col-md-12 mt-1"></div>
-<form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user/insert" id="userInsertNew" novalidate>
+<form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user/insert" id="userInsertNew" novalidate autocomplete="off">
+<?php // @shiv-shankar - UI change stopping the browser from filling a new user's email and password ?>
+<input type="text" name="prevent_autofill_user" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
+<input type="password" name="prevent_autofill_pass" autocomplete="current-password" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" id="user_id_id" name="user_id" value="<?= $user_data->user_id ?? ''; ?>">
     <input type="hidden" name="user_qrcode" value="<?= $user_data->user_qrcode ?? ''; ?>">
@@ -118,7 +119,7 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
+                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
                 </div>
             </div>
 
@@ -130,7 +131,7 @@
                     <label class="form-label">Temporary Password<span id="alert">&nbsp;*</span></label>
                     <!-- @maulik@25102024 ## password masking -->
                     <div class="input-group toggle-password" id="show_hide_password">
-                        <input class="form-control m-input" type="password" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" required>
+                        <input class="form-control m-input" type="password" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" required autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
                         <div class="input-group-addon">
                             <a href=""><i class="fa fa-eye-slash" aria-hidden="true"></i></a>
                         </div>
@@ -315,6 +316,7 @@
                     <input class="checkbox" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model<br>
                     <!-- <input class="checkbox" type="checkbox" name="special_access[can_access_dfos_chat_ai]" value="1" <?= (isset($special_access['can_access_dfos_chat_ai']) && $special_access['can_access_dfos_chat_ai'] == 1) ? 'checked' : '' ?>> Can Access Df-OS Chat AI<br> -->
                     <input class="checkbox" type="checkbox" name="special_access[can_access_manage_supervisor_jobs]" value="1" <?= (isset($special_access['can_access_manage_supervisor_jobs']) && $special_access['can_access_manage_supervisor_jobs'] == 1) ? 'checked' : '' ?>> Can Access Manage Supervisor Jobs<br>
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_bulk_assignment]" value="1" <?= (isset($special_access['can_access_bulk_assignment']) && $special_access['can_access_bulk_assignment'] == 1) ? 'checked' : '' ?>> Can Access Bulk Assignment<br>
                 </div> 
             </div>
             <?php

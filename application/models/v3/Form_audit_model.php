@@ -3338,7 +3338,7 @@ class Form_audit_model extends CI_Model
         $post_data = array("user_id" => $user_id, "fvf_main_audit_id" => $audit_id);
         $this->session->set_userdata('last_auditid', NULL);
         $url = site_url() . "api/v2/formviaform/secondary/ifblock-status-new";
-        $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
+        $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->ifblockRequestToken());
         $data = $api_response ? $api_response : false;
         if ($data) {
             http_response_code(200);
@@ -3359,6 +3359,23 @@ class Form_audit_model extends CI_Model
                 "data" => null
             ]);
         }
+    }
+
+    private function ifblockRequestToken()
+    {
+        $token = $this->Authorization ?? '';
+        if ($token !== '') {
+            return $token;
+        }
+
+        $headers = $this->input->request_headers();
+        foreach ($headers as $key => $value) {
+            if (strtolower($key) === 'authorization' && $value !== '') {
+                return $value;
+            }
+        }
+
+        return '';
     }
 
     //@gunjan@09102024 - function to get question color as per answer for FEATURE - Activity tab to be color based on Checksheet Control Condition

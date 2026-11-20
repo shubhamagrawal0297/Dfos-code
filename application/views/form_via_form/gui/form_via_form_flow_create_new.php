@@ -10,7 +10,7 @@
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/all.min.js"></script>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/drawflow.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/beautiful.css" />
-<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20261022e" />
+<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20261119c" />
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/micromodal.min.js"></script>
 
@@ -500,7 +500,7 @@
                     <!-- @kiran@19-4-23 form shifting from other module issue  -->
                     <input type="hidden" name="module_id" id="module_id" value="<?=$module_id;?>">
                     <!-- @maulik@02092024 - ##userpersona-  add backurl so that if i open flowy from workflow listing then backurl is workflow listing page and if i open flowy page form section listing then backurl is section listing page -->
-                    <input type="hidden" name="backScreen" value="<?=$screen;?>">
+                    <input type="hidden" name="backScreen" value="<?=htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8');?>">
                     <input type="hidden" name="fvf_main_form_id" value="<?=!empty($edit_data) ? $fvf_main_form_id : '';?>">
                     <button type="submit" class="btn-export btn btn-primary">Commit</button>
                 </form>
@@ -1322,7 +1322,7 @@
                            <p id="apicode" style="color:red;display:none;">Please enter api name</p>
                     </span>
                     <input type="button" name="btn" value="Add SAP" class="btn btn-primary addSap" style="margin-top: 15px;" />
-                    <a href="<?=site_url('admin/sap/list')?>" target="_blank" class="btn btn-primary" style="margin-top: 15px;">SAP List</a>
+                    <a href="<?=site_url('admin/sap/list')?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin-top: 15px;">SAP List</a>
                 </div>
             </div>
         </div>
@@ -1380,7 +1380,7 @@
                         <div class="col-md-6">
                             <input type="button" name="btn" value="Add Bot" class="btn btn-primary addBot" style="margin-top: 15px;" />
                             <!-- //@kiran@13012026#viewbotbuttonflowy -->
-                            <a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button" style="margin-top: 15px;"  href="<?= site_url('admin/bot_external_api?redirect=' . urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING'])) ?>" target="_blank">View Bot</a>
+                            <a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button" style="margin-top: 15px;"  href="<?= site_url('admin/bot_external_api?redirect=' . urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING'])) ?>" target="_blank" rel="noopener noreferrer">View Bot</a>
                             <!-- end@kiran -->
                         </div>
                     </div>
@@ -1798,7 +1798,7 @@
 
 <!-- <script src="<?=site_url();?>assets/flowy-master/demo/flowy.min.js"></script> -->
 <?php $this->load->view("form_via_form/gui/form_via_form_flow_js_new",array("module_flow"=>$module_flow,'user_list'=>$user_list,'edit_sub_form'=>$edit_sub_form,'edit_data'=>$edit_data,'fvf_main_form_id'=>$fvf_main_form_id ? $fvf_main_form_id: '')); ?>
-<script src="<?=site_url();?>assets/js/flowy_screen_ui.js?v=20261022f"></script>
+<script src="<?=site_url();?>assets/js/flowy_screen_ui.js?v=20261119b"></script>
 
 
 <script type="text/javascript">
@@ -4177,11 +4177,11 @@
                                 var dagName = match ? match[1] : '';
                                 if (dagName) {
                                     var domain = new URL(botUrlVal).host;
-                                    var viewLogBtn = `<a class="btn btn-blueButton view-log-btn" href="https://${domain}/dags/${dagName}/grid" target="_blank" style="margin-top: 15px; margin-left:10px;">View log</a>`;
+                                    var viewLogBtn = `<a class="btn btn-blueButton view-log-btn" href="https://${domain}/dags/${dagName}/grid" target="_blank" rel="noopener noreferrer" style="margin-top: 15px; margin-left:10px;">View log</a>`;
                                     $botNode.find(".addBot").after(viewLogBtn);
                                     $botNode.find(".view-bot-button").remove();
                                     let viewBotUrl = "<?= site_url('admin/bot_external_api?redirect=' .  urlencode(uri_string() . '?' . $_SERVER['QUERY_STRING']))?>";
-                                    $botNode.find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;" href="' + viewBotUrl + '" target="_blank">View Bot</a>');
+                                    $botNode.find(".view-log-btn").after('<a type="button" name="btn" value="Add Bot" class="btn btn-dark view-bot-button ml-2" style="margin-top: 15px;" href="' + viewBotUrl + '" target="_blank" rel="noopener noreferrer">View Bot</a>');
                                     let existingViewBtnUrl = viewBotUrl;
                                     if(existingViewBtnUrl){
                                         if(!dagName.includes('.txt')){

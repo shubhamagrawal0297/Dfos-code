@@ -91,7 +91,7 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 			} 
 			
 			?>
-			<a href="<?=$url_back;?>" class="btn btn-white dfos-page-back-btn hidden show_loader" style="text-transform: none !important;">
+			<a href="<?= htmlspecialchars((string) $url_back, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-white dfos-page-back-btn hidden show_loader" style="text-transform: none !important;">
 				<span class="dfos-page-back-btn__chev" aria-hidden="true">&lt;</span>
 				Back
 			</a>
@@ -186,8 +186,8 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 						<a 
 						class="show_loader confirm-link" 
 						style="color: black;text-decoration: none;<?=$disable_click;?>"
-						href="<?= $url; ?>"
-						data-href="<?=$dataHrefUrl?>"
+						href="<?= htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8'); ?>"
+						data-href="<?= htmlspecialchars((string) $dataHrefUrl, ENT_QUOTES, 'UTF-8'); ?>"
 						data-showalert="<?=$showAlert?>"
 						data-alert-message="<?=$alertMessage?>"
 						>

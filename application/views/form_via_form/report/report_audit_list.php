@@ -109,10 +109,6 @@ if(!empty($group_id) )
         width: 100px !important;
     }
 </style>
-<!-- <script type="text/javascript" src="https://dev.dfos.co/app/assets/externaljscss/datatable/jquery.dataTables.min.js"></script> -->
-<!-- <script type="text/javascript" src="https://dev.dfos.co/app/assets/externaljscss/moment.min.js"></script> -->
-<!-- <script type="text/javascript" src="https://cdn.datatables.net/plug-ins/1.13.4/filtering/row-based/range_dates.js"></script> -->
-
 <!-- End making Pagination and Proxy date Edit/Show :changes by vipin@14Apr2023 -->
 <div class="m-content">
     <?php $this->load->view("layout/flash_messages"); ?>
@@ -120,10 +116,10 @@ if(!empty($group_id) )
         <div class="m-portlet__body">
             <div class="form-group">
                 From date:
-                <input type="text" id="min" name="min" value="<?php echo $min_date; ?>" class="min_max_date form-control1">
+                <input type="text" id="min" name="min" value="<?php echo htmlspecialchars((string) $min_date, ENT_QUOTES, 'UTF-8'); ?>" class="min_max_date form-control1">
 
                 To date:
-                <input type="text" id="max" name="max" value="<?php echo $max_date; ?>" class="min_max_date form-control1">
+                <input type="text" id="max" name="max" value="<?php echo htmlspecialchars((string) $max_date, ENT_QUOTES, 'UTF-8'); ?>" class="min_max_date form-control1">
                 <input type="button" class="btn btn-primary" name="Filter" value="filter" id="filterButton">
             </div>
             <!-- @shraddha@27052024- multi delete -->
@@ -489,7 +485,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                         let html_action = '';
                         if (detail.auditQRcode != '') {
                             let auditqrpath = site_url + uploadPath + "uploads/form_via_form/audit_qrcodes/qrcodeaudit_" + detail.fvf_main_audit_id + ".png";
-                            html_action += `<a href="${site_url}admin/checksheet/audit/qrcode/scanner/${detail.fvf_main_audit_id}" target="_blank" >
+                            html_action += `<a href="${site_url}admin/checksheet/audit/qrcode/scanner/${detail.fvf_main_audit_id}" target="_blank" rel="noopener noreferrer" >
                                         <img src="${auditqrpath}" style="width: 40px;">
                                     </a>`;
                         }
@@ -583,7 +579,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                         // }
 
                         // #@mitesh@15102025#BotRetrigger
-                        // html_action+=`<a title="Bot Retrigger" target="_blank" style="cursor: pointer;" href="${site_url}admin/formviaform/report/get-bot/${detail.fvf_main_audit_id}/${detail.fvf_main_form_id}"> <img src="<?=site_url('assets/image_used/robot.png')?>" width="22" style="margin-left:6px;margin-bottom:11px">`;
+                        // html_action+=`<a title="Bot Retrigger" target="_blank" rel="noopener noreferrer" style="cursor: pointer;" href="${site_url}admin/formviaform/report/get-bot/${detail.fvf_main_audit_id}/${detail.fvf_main_form_id}"> <img src="<?=site_url('assets/image_used/robot.png')?>" width="22" style="margin-left:6px;margin-bottom:11px">`;
                         // end
                         // return html_action;
 
@@ -602,12 +598,12 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                             html_action += `<a class="dropdown-item editUserBtn" rel="${detail.fvf_main_audit_id}" data-id="${created_at}" data-id1="${created_at1}" data-id2="${proxy_date}" data-id3="${proxy_date1}"  href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
                         }
 
-                        html_action += `<a class="dropdown-item" target="_blank" href="${site_url}admin/formviaform/report/get-bot/${detail.fvf_main_audit_id}/${detail.fvf_main_form_id}"><img src="<?= site_url(); ?>assets/image_used/robot.png?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Bot Retrigger </a>`;
+                        html_action += `<a class="dropdown-item" target="_blank" rel="noopener noreferrer" href="${site_url}admin/formviaform/report/get-bot/${detail.fvf_main_audit_id}/${detail.fvf_main_form_id}"><img src="<?= site_url(); ?>assets/image_used/robot.png?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Bot Retrigger </a>`;
                         <?php
                         //@mitesh@13052026#ChangeUserButtonForWorkspaceOnly
                         if(canShowWorkspaceReassignUsersAction($this->module_id)) {
                         ?>
-                        html_action += `<a class="dropdown-item" target="_blank" href="${site_url}admin/formviaform/get-forms/${detail.fvf_main_audit_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Reassign Users" rel="${detail.user_id}" class="logHistoryBtn"> Reassign Users </a>`;
+                        html_action += `<a class="dropdown-item" target="_blank" rel="noopener noreferrer" href="${site_url}admin/formviaform/get-forms/${detail.fvf_main_audit_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Reassign Users" rel="${detail.user_id}" class="logHistoryBtn"> Reassign Users </a>`;
                         <?php
                         }
                         ?>

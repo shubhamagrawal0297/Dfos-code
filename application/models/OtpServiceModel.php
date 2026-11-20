@@ -57,8 +57,6 @@ class OtpServiceModel extends CI_Model
     // SMSCountry REST API — OTP template:
     // "Dear Customer, Your OTP for login is {#num#} and it will be valid for {#num#} Mins - Df-OS Powered by NRV DESIGNX."
     // Docs: https://www.smscountry.com/restapidoc.html
-    const SMS_REST_API_AUTH_KEY = 'D8CwoF3GokkQ7QRfkySF';
-    const SMS_REST_API_AUTH_TOKEN = 'hoPh2rqbUy1ovjMBNJlYJiNMItOYwgT1fhvrNWFJ';
     const SMS_OTP_TEMPLATE_ID = '1777178478915394644';
     const SMS_SENDER_ID = 'NRVDEX';
 
@@ -1326,8 +1324,10 @@ class OtpServiceModel extends CI_Model
             return false;
         }
 
-        $authKey = self::SMS_REST_API_AUTH_KEY;
-        $authorization = base64_encode($authKey . ':' . self::SMS_REST_API_AUTH_TOKEN);
+        $this->config->load('integrations', true);
+        $authKey = $this->config->item('sms_rest_api_auth_key', 'integrations');
+        $authToken = $this->config->item('sms_rest_api_auth_token', 'integrations');
+        $authorization = base64_encode($authKey . ':' . $authToken);
         $apiUrl = "https://restapi.smscountry.com/v0.1/Accounts/{$authKey}/SMSes/";
 
         // Must match the approved DLT template text exactly (only the {#num#} values change).

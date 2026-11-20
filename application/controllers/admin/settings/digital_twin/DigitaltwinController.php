@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 //session_start();
 
@@ -6,8 +9,6 @@ class DigitaltwinController extends CI_Controller {
 
     public function __construct()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('Sitefunction');
         $this->load->model('User');
@@ -437,6 +438,19 @@ class DigitaltwinController extends CI_Controller {
     public function delete_holiday(){
         $id = $this->input->get("id");
         $this->Sitefunction->deleteData("tbl_shift_holidays","id",$id);
+        if (!empty($id) && $id > 0) {
+            #ActivityLog-start @Nilesh@05112026 Digital Twin shift holiday delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "tbl_shift_holidays",
+                "table_id" => $id,
+                "log_type" => 'shift_holiday_delete',
+                "additional_data" => "Digital Twin shift holiday delete, id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+        }
         $this->session->set_flashdata('success', 'Deleted succesfully.');
     }
     public function shiftHourData(){
@@ -452,6 +466,19 @@ class DigitaltwinController extends CI_Controller {
     public function delete_hours(){
         $id = $this->input->get("id");
         $this->Sitefunction->deleteData("tbl_shift_hours","id",$id);
+        if (!empty($id) && $id > 0) {
+            #ActivityLog-start @Nilesh@05112026 Digital Twin shift hour delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "tbl_shift_hours",
+                "table_id" => $id,
+                "log_type" => 'shift_hour_delete',
+                "additional_data" => "Digital Twin shift hour delete, id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+        }
         $this->session->set_flashdata('success', 'Deleted succesfully.');
     }
 
@@ -562,8 +589,6 @@ class DigitaltwinController extends CI_Controller {
         $this->load->view("settings/digital_twin/dashboard_digital_twin_location_filter", $data);
     }
     public function updateLocationOnChangeStatus(){
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
         $location_id = $this->input->get('location_id');
         $onchange_statu = $this->input->get('onchange_statu');
@@ -781,7 +806,7 @@ class DigitaltwinController extends CI_Controller {
                         $file = $_FILES['model_image']['name'][$key];
                         $ext = explode(".",$file);
                         $curr_time = strtotime(CURRENT_DATETIME);
-                        $imagename = $curr_time.rand(10,50).".".$ext[1];
+                        $imagename = $curr_time.random_int(10,50).".".$ext[1];
                         $movefilename = $upload_path.$imagename;
                         $array_cmd = array("pathInfo"=>$upload_path);
                         $this->Sitefunction->createDirectoryMultiple($array_cmd);
@@ -1174,7 +1199,7 @@ class DigitaltwinController extends CI_Controller {
                         $file = $_FILES['model_image']['name'][$key];
                         $ext = explode(".",$file);
                         $curr_time = strtotime(CURRENT_DATETIME);
-                        $imagename = $curr_time.rand(10,50).".".$ext[1];
+                        $imagename = $curr_time.random_int(10,50).".".$ext[1];
                         $movefilename = $upload_path.$imagename;
                         $array_cmd = array("pathInfo"=>$upload_path);
                         $this->Sitefunction->createDirectoryMultiple($array_cmd);
@@ -1224,7 +1249,7 @@ class DigitaltwinController extends CI_Controller {
         /* QR Code*/
         $imagedir = QR_CODE_PATH."models/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
         $image_name = "model_qr_".$model_id .".png";
         $codeContents = "";
@@ -1253,6 +1278,21 @@ class DigitaltwinController extends CI_Controller {
             if(empty($checkPlanCurrent) || $checkPlanCurrent == ""){
                 $deleted_at = array("deleted_at"=>CURRENT_DATETIME);
                 $this->Sitefunction->updateData("tbl_mould_planning","mould_id",$id,$deleted_at);
+                //@Nilesh@05112026 Settings > Master only. Digital Twin model delete uses this same method and is not logged.
+                $masterReferer = $_SERVER['HTTP_REFERER'] ?? '';
+                if (strpos($masterReferer, 'admin/model/add') !== false) {
+                    #ActivityLog-start @Nilesh@05112026 Settings > Master model delete
+                    $logData = [
+                        "action" => "delete",
+                        "table_name" => "tbl_mould_planning",
+                        "table_id" => $id,
+                        "log_type" => 'model_planning_delete',
+                        "additional_data" => "Settings > Master - Model Planning delete, mould_id = " . $id,
+                        "existing_entry" => null
+                    ];
+                    $this->ActivityLogModel->log_activity($logData);
+                    #ActivityLog-end
+                }
                 $this->session->set_flashdata('success', 'Deleted succesfully.');
                 // $this->Sitefunction->deleteData("tbl_mould_planning","mould_id",$id);
             }else{
@@ -1622,6 +1662,17 @@ class DigitaltwinController extends CI_Controller {
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_production_planning","id",$id);
             $this->Sitefunction->deleteData("tbl_production_planning_data","planned_id",$id);
+            #ActivityLog-start @Nilesh@05112026 Digital Twin production plan delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "tbl_production_planning",
+                "table_id" => $id,
+                "log_type" => 'production_plan_delete',
+                "additional_data" => "Digital Twin production plan delete, id = " . $id . ", also deleted tbl_production_planning_data where planned_id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Deleted succesfully.');
         }
         redirect($_SERVER['HTTP_REFERER'],'refresh');
@@ -2686,6 +2737,17 @@ class DigitaltwinController extends CI_Controller {
     public function deleteplanRejection($id){
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_rejection","id",$id);
+            #ActivityLog-start @Nilesh@05112026 Digital Twin rejection plan delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "tbl_rejection",
+                "table_id" => $id,
+                "log_type" => 'rejection_plan_delete',
+                "additional_data" => "Digital Twin rejection plan delete, id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Deleted succesfully.');
         }
         redirect($_SERVER['HTTP_REFERER'],'refresh');

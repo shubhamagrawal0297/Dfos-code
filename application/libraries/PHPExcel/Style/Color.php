@@ -435,6 +435,7 @@ class PHPExcel_Style_Color extends PHPExcel_Style_Supervisor implements PHPExcel
         if ($this->isSupervisor) {
             return $this->getSharedComponent()->getHashCode();
         }
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->argb .
             __CLASS__

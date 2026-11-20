@@ -66,7 +66,7 @@
                             <div class="sf-ncassign-modal__detail-item">
                                 <strong>Attachment</strong>
                                 <span class="sf-ncassign-modal__detail-value">
-                                    <a href="<?= $qnAnswerData->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
+                                    <a href="<?= $qnAnswerData->answer_attachment_fileurl; ?>" target="_blank" rel="noopener noreferrer">View Attachment</a>
                                 </span>
                             </div>
                         <?php endif; ?>

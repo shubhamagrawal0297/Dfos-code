@@ -14,6 +14,57 @@ $this->load->view("layout/header");
 	div.dt-buttons{
 		right: 0 !important;
 	}
+	/* // @shiv-shankar - UI change keeping interlock mapping fields inside their columns */
+	#samplenew_1 {
+		table-layout: fixed;
+		width: 100% !important;
+	}
+	#samplenew_1 th:nth-child(4),
+	#samplenew_1 td:nth-child(4) {
+		width: 72px;
+	}
+	#samplenew_1 .form-group,
+	#samplenew_1 .form-control,
+	#samplenew_1 .select2-container {
+		width: 100% !important;
+		max-width: 100% !important;
+		min-width: 0;
+		box-sizing: border-box;
+	}
+	#samplenew_1 .form-group {
+		margin-bottom: 0;
+	}
+	#samplenew_1 .select2-container {
+		display: block;
+	}
+	/* // @shiv-shankar - UI change stacking the interlock mapping form on a small screen */
+	@media (max-width: 767px) {
+		#samplenew_1_wrapper,
+		form .table-responsive {
+			overflow-x: auto;
+			-webkit-overflow-scrolling: touch;
+			max-width: 100%;
+		}
+		#samplenew_1 {
+			min-width: 680px;
+		}
+		.m-form__actions .col-md-6 {
+			width: 100%;
+			max-width: 100%;
+			flex: 0 0 100%;
+		}
+		.m-form__actions .col-md-6 + .col-md-6 {
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 8px;
+			margin-top: 12px;
+		}
+		.m-form__actions .btn {
+			width: 100%;
+			margin-right: 0 !important;
+		}
+	}
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
@@ -143,9 +194,9 @@ $this->load->view("layout/header");
 						?>
 							<tr>
 								<td><?= $i; ?></td>
-								<td><?= $row->model_name ?? ''; ?></td>
-								<td><?= $location_name; ?></td>
-								<td><?= $row->part_no; ?></td>
+								<td><?= trim($row->model_name ?? '') ?: '-'; ?></td>
+								<td><?= trim($location_name ?? '') ?: '-'; ?></td>
+								<td><?= trim($row->part_no ?? '') ?: '-'; ?></td>
 								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
 								<td>
 									<!-- <a class="btn action_btn" href="<?= site_url('admin/model/interlock-mapping'); ?>?id=<?= $row->id; ?>"><i class="flaticon-edit-1 editIcon" title="Edit"></i></a> -->
@@ -158,7 +209,7 @@ $this->load->view("layout/header");
 						  				<div class="dropdown-menu dropdown-menu-right">
 											<a class="dropdown-item editSapBtn" href="<?= site_url('admin/model/interlock-mapping'); ?>?id=<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>
 
-											<a class="dropdown-item" href="<?= site_url('admin/reason_master/ReasonMasterController/delete_mapping/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?'')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
+											<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="<?= site_url('admin/reason_master/ReasonMasterController/delete_mapping/'); ?><?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
 						  				</div>
 									</div>
 								</td>
@@ -271,23 +322,24 @@ $this->load->view("layout/header");
 		var row_html = '<tr><td><div class="form-group"><input type="hidden" value="" name="id['+q_countar+']"><input type="text" class="form-control m-input" name="model_name['+q_countar+']" value=""></div></td><td><input type="text" class="form-control m-input" name="part_no['+q_countar+']" value=""></td><td><select class="form-control m-input m-select2" name="location_id['+q_countar+']" id="'+ moduleIdd +'"><option value=""></option><?php if (!empty($location_list)) : ?><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?><?php endif; ?></select></td><td id="col-sm" align="center" ><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#samplenew_1").append(row_html);
 		$("#" + moduleIdd).select2({
-			placeholder: "Select Resource"
+			placeholder: "Select Resource",
+			width: "100%"
 		});
 	});
 
 	$("#samplenew_1").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
+		var $row = $(this).parent().parent();
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(this).parent().parent().remove();
-				// delete_kpi(id);
-			} else {
-				return false;
-			}
-		} else {
-			$(this).parent().parent().remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (!result.isConfirmed) {
+					return;
+				}
+				$row.remove();
+			});
+			return;
 		}
+		$row.remove();
 	});
 
 
@@ -303,24 +355,24 @@ $this->load->view("layout/header");
 		var id = $(this).attr("data-id");
 		var divRow = "#rowId_" + deleteId;
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(divRow).remove();
-				return true;
-			} else {
-				return false;
-			}
-		} else {
-			$(divRow).remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (result.isConfirmed) {
+					$(divRow).remove();
+				}
+			});
+			return false;
 		}
+		$(divRow).remove();
 	}
 </script>
 <!-- #Maulik@23-01-2024 -->
 <script type="text/javascript">
 	$("#location_id").select2({
-		placeholder: "Select Resource"
+		placeholder: "Select Resource",
+		width: "100%"
 	});
 </script>
 <!-- end -->
 
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

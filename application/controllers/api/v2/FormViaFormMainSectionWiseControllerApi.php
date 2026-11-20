@@ -1,6 +1,9 @@
 <?php 
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 
@@ -14,8 +17,6 @@ class FormViaFormMainSectionWiseControllerApi extends REST_Controller {
         $this->load->model('FormViaFormWorkFlowModel');
         $this->load->model('MaterialModel');
         $techfiles = array(); 
-        /*error_reporting(E_ALL);
-        ini_set('display_errors', '1');*/
     }
 
     function is_json($string,$return_data = false) {

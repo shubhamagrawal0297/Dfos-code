@@ -327,6 +327,7 @@ $login_logo = $logo_data['login_logo'];
 					</div>
 
 					<form class="m-login__form m-form" action="#" method="post" id="forgot-otp-form" novalidate>
+						<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
 						<input type="hidden" id="forgotOtpSessionToken" value="" />
 
 						<div class="otp-input-container">

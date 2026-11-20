@@ -5,8 +5,6 @@ class IOTDataTransferController extends CI_Controller {
     public function __construct()
     {
         parent::__construct();
-        ini_set('display_errors', '1');
-        error_reporting(E_ALL);
         $this->load->model('User');
         $this->load->model('Sitefunction');
         $this->load->model('NotificationModel');
@@ -289,9 +287,10 @@ class IOTDataTransferController extends CI_Controller {
             return false;
         endif;
         $Authorization = "";
+        $this->config->load('integrations', true);
         $login_details = (object) array(
-            "email" => "huldoomdooma@api.switchon.io",
-            "password" => "6gMkOT#X5Yw59PS@",
+            "email" => $this->config->item('switchon_login_email', 'integrations'),
+            "password" => $this->config->item('switchon_login_password', 'integrations'),
             "stayLoggedIn" => true
         );
 
@@ -352,7 +351,7 @@ class IOTDataTransferController extends CI_Controller {
                                 $imgbase_data = $this->callCurlApi($img_api_url,$login_tokan);
                                 if(isset($imgbase_data->status) && $imgbase_data->status == 'success' && !empty($imgbase_data->data)){
                                     $image_path_new = "uploads/raw-data-images/".date('Y')."/".date('m')."/";
-                                    $imagename = strtotime(CURRENT_DATETIME) . rand(10, 50) . ".png";
+                                    $imagename = strtotime(CURRENT_DATETIME) . random_int(10, 50) . ".png";
                                     $file_name = $this->ImageUpload->saveBase64Image($imgbase_data->data,$image_path_new,$imagename);
                                     $insert_array = array(
                                         "created_at" => CURRENT_DATETIME,
@@ -555,9 +554,9 @@ class IOTDataTransferController extends CI_Controller {
             // json convert
             $json_data = json_encode($audit_data);
 
-            // Your credentials
-            $username = "P014810";
-            $password = "madhu@1234";
+            $this->config->load('integrations', true);
+            $username = $this->config->item('hero_sap_username', 'integrations');
+            $password = $this->config->item('hero_sap_password', 'integrations');
            
             // Initialize cURL session
             $ch = curl_init($url);
@@ -569,7 +568,7 @@ class IOTDataTransferController extends CI_Controller {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $json_data);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-                'Authorization: Basic UDAxNDgxMDptYWRodUAxMjM0',
+                'Authorization: Basic ' . base64_encode($username . ':' . $password),
                 'Content-Type: application/json',
             ));
 
@@ -617,92 +616,8 @@ class IOTDataTransferController extends CI_Controller {
     // end
     // @Nilesh@22042024##-sap data send hero server 
     public function sapDataSendNew(){
-        // fvf main audit id get parameter.
-        $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
-        if(!$fvf_main_audit_id){
-            echo json_encode(array("status"=>0,"message"=>"fvf_main_audit_id requried!"));
-            return false;
-        }
-        try
-        {
-            
-            $utc_datetime = gmdate('Y-m-d\TH:i:s\Z');
-            $future_utc_datetime = gmdate('Y-m-d\TH:i:s\Z', strtotime('-10 minutes', strtotime($utc_datetime)));
-
-            
-            // exit;
-            // Define the data
-            $data = (object) array(
-                "conf" => array(
-                    "aid" => $fvf_main_audit_id
-                ),
-                "dag_run_id" => (string) strtotime(CURRENT_DATETIME),
-                // "dag_run_id" => "t12_avi",
-                "data_interval_start" => $future_utc_datetime,
-                "data_interval_end" => $future_utc_datetime,
-                "execution_date" => $utc_datetime,
-                "logical_date" => $utc_datetime,
-                "note" => "string"
-            );
-
-          
-            $json_data = json_encode($data);
-
-            $airflowQaURL = $this->Sitefunction->getAirflowUrl("qa"); //@kiran@18112025#heronewurlchanges
-
-            // echo $json_data;exit;
-
-            // production url 
-            // $url = "https://airflow.dfos.co:8080/api/v1/dags/mysql_dag/dagRuns"; 
-            $url = $airflowQaURL."/api/v1/dags/HMCL_Supply_SendSAP/dagRuns";      
-
-            // Your credentials
-            $username = "admin";
-            $password = "admin@123";
-           
-            // Initialize cURL session
-            $ch = curl_init($url);
-
-            // Set cURL options for Basic Authentication and POST request
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
-            curl_setopt($ch, CURLOPT_ENCODING ,'');
-            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
-            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
-            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-            curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $json_data);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-                'Authorization: Basic YWRtaW46YWRtaW5AMTIz',
-                'Content-Type: application/json',
-            ));
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, dfos_curl_ssl_verify_peer());
-
-            // Execute the cURL session
-            $response = curl_exec($ch);
-
-            // Check for errors
-            if(curl_errno($ch)){
-                echo json_encode(array("status"=>0,"message"=>curl_error($ch)));
-                exit;
-            }
-
-            echo "<pre>";print_r($response);exit;
-
-            // Close cURL session
-            curl_close($ch);
-
-            // Handle the response as needed
-            $jsonString = preg_replace('/([{,])(\s*)([A-Za-z0-9_\-]+?)\s*:/','$1"$3":', $response);
-            $dataResp = json_decode($jsonString);
-            $alert_message = $dataResp->detail ?? "SAP Send Successfully.";
-            echo json_encode(array("status"=>1,"message"=>$alert_message ?? '')); 
-            exit();
-           
-        }catch (Exception $e) {
-            // send error response
-            echo json_encode(array("status"=>0,"message"=>$e->getMessage()));           
-        }
+        $this->load->library('Hero_sap_integration');
+        $this->hero_sap_integration->triggerAirflowSapDagRun($this->input->get("fvf_main_audit_id"));
     }
     // end
     // @Nilesh@25042024 dellorto data transfer minutes wise same as amber  

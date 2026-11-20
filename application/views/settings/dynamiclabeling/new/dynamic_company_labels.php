@@ -44,9 +44,11 @@ $this->load->view("layout/header");
                                         ?>
                                         <input type="hidden" name="default_label[]" value="<?=$key_lab;?>">
                                         
-                                        <tr>
-                                            <td><?=ucfirst($value->default_label);?></td>
-                                            <td>
+                                       <tr>
+                                            <td style="vertical-align: middle;">
+                                                <?=ucfirst($value->default_label);?>
+                                            </td>
+                                            <td style="vertical-align: middle;">
                                                 <input type="text" class="form-control m-input" placeholder="Enter Dynamic Label Value" name="dynamic_label[<?=$key_lab;?>]" value="<?=$value->dynamic_label;?>">
                                             </td>
                                         </tr>

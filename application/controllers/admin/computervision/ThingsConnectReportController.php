@@ -1,12 +1,12 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class ThingsConnectReportController extends CI_Controller {
 
     public function __construct()
     {
-       // ini_set('display_errors', '1');
-       // error_reporting(E_ALL);
-        // error_reporting(E_ERROR | E_PARSE);
 
         parent::__construct();
         $this->load->model('User');

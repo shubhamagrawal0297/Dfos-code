@@ -289,10 +289,10 @@ $module_active_status = 0;
                             <div class="col-md-6  machine_image ">
                               <h5 class="mb-0">
                                 <?php if(!empty($lValue->batch_id) && $lValue->batch_status == 1 && (in_array($user_role, array(5)) || in_array($user_role, array(3)))) : ?>
-                                  <a class="action_btn" target="_blank" href="<?=site_url('admin/web/resource/audit/fields/');?><?=$lValue->batch_id;?>" title="Open Form"><i class="fa fa-file"></i></a>
+                                  <a class="action_btn" target="_blank" rel="noopener noreferrer" href="<?=site_url('admin/web/resource/audit/fields/');?><?=$lValue->batch_id;?>" title="Open Form"><i class="fa fa-file"></i></a>
                                 <?php endif; ?>
                                 <!-- <?= site_url()?>admin/dashboard/iot?resource_id=<?=$lValue->location_id?>&view_type=dashboard --> 
-                                 <!-- target="_blank" -->
+                                 <!-- target="_blank" rel="noopener noreferrer" -->
                                 <a href="javascript:void(0)"  ><strong><?= $lValue->location_name; ?></strong></a>
                               </h5>
                               <?php if($resourceStatus) { ?>
@@ -301,7 +301,7 @@ $module_active_status = 0;
                                 <div class="greenbtn" style="background-color: red;" ></div>
                               <?php } ?>
                               <!-- <?= site_url()?>admin/dashboard/iot?resource_id=<?=$lValue->location_id?> -->
-                               <!-- target="_blank" -->
+                               <!-- target="_blank" rel="noopener noreferrer" -->
                               <a href="javascript:void(0)"  >
                                 <?php if(!empty($src_img)) { ?>
                                 <img src="<?=$src_img;?>" alt="" title="<?=$lValue->location_name?>" id="resourceImg" onerror="this.onerror=null;this.src='<?= site_url();?>assets/image_used/default-machine.jpg';" style="width: -webkit-fill-available;" />

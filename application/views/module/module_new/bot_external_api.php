@@ -115,7 +115,7 @@ if (!function_exists('botTypeBadge')) {
 ?>
 <?php $this->load->view("layout/header"); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
-<link rel="stylesheet" type="text/css" href="<?= site_url('assets/css/builder-page.css'); ?>">
+<link rel="stylesheet" type="text/css" href="<?= site_url('assets/css/builder-page.css'); ?>?v=20261120rows">
 <style>
     .dt-buttons {
         right: 0px !important;
@@ -141,6 +141,12 @@ if (!function_exists('botTypeBadge')) {
         max-width: 320px;
         white-space: normal !important;
         vertical-align: top;
+    }
+    #sample_1 th.bot-desc-cell,
+    #sample_1 th.bot-created-cell,
+    #sample_1 th.bot-updated-cell {
+        white-space: nowrap !important;
+        word-break: normal;
     }
     #sample_1 .bot-desc__text {
         margin: 0;
@@ -763,11 +769,11 @@ if (!function_exists('botTypeBadge')) {
                     <tr>
                         <th>Action</th>
                         <th class="bot-name-cell">Name</th>
-                        <th class="bot-desc-cell">Descrption</th>
+                        <th class="bot-desc-cell">Description</th>
                         <th>Type</th>
                         <th>Created By</th>
-                        <th>Created At</th>
-                        <th>Updated At</th>
+                        <th class="bot-created-cell">Created At</th>
+                        <th class="bot-updated-cell">Updated At</th>
                         <th>DAG performance</th>
                         <th>Copy URL</th>
                     </tr>
@@ -1069,6 +1075,7 @@ if (!function_exists('botTypeBadge')) {
 }
 </style>
 <!-- @end -->
+<?php $this->load->view('layout/cdn/ace'); ?>
 <script>
     $('#bot_type').select2({
         placeholder: "Select Bot Type"

@@ -383,8 +383,7 @@
    }
 </script>
 
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.4.1/html2canvas.js"></script>
-
+<?php $this->load->view('layout/cdn/html2canvas'); ?>
 <script type="text/javascript">
    $("form").on('submit', function(e) {
         e.preventDefault(); // prevent form submission

@@ -1,4 +1,7 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class UserController extends CI_Controller
 {
@@ -6,8 +9,6 @@ class UserController extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         $this->load->model('ModuleModel');
         $this->load->model('CommonConnectionModel');
         $this->load->model('User');
@@ -268,7 +269,7 @@ class UserController extends CI_Controller
         /* QR Code*/
         $imagedir = QR_CODE_PATH . "users/";
         if (!file_exists($imagedir)) {
-            mkdir($imagedir, 0777, true);
+            mkdir($imagedir, DIR_WRITE_MODE, true);
         }
         $site_name = "";
         if ($userData['site_id']) {
@@ -1697,6 +1698,17 @@ class UserController extends CI_Controller
             //@mitesh@02042025#UserLog
             $assigned_data = $this->User->userAssignedPlants($user_id);
             $this->Sitefunction->deleteData("user_plants", "id", $id);
+            #ActivityLog-start @Nilesh@05112026 Digital Twin user plant delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "user_plants",
+                "table_id" => $id,
+                "log_type" => 'user_plant_delete',
+                "additional_data" => "Digital Twin user plant delete, id = " . $id . ", plant_id = " . $plant_id . ", user_id = " . $user_id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
 
             //@mitesh@02042025#UserLog
             $additionalData['plants'] = $assigned_data->plant_assigned;
@@ -3277,6 +3289,17 @@ class UserController extends CI_Controller
             if ($id != '') {
                 $deleteUp = array("deleted_at" => CURRENT_DATETIME);
                 $this->CommonConnectionModel->updateData("signup_temp", "id", $id, $deleteUp);
+                #ActivityLog-start @Nilesh@05112026 Digital Twin app user delete
+                $logData = [
+                    "action" => "delete",
+                    "table_name" => "signup_temp",
+                    "table_id" => $id,
+                    "log_type" => 'app_user_delete',
+                    "additional_data" => "Digital Twin app user delete, id = " . $id,
+                    "existing_entry" => null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                #ActivityLog-end
                 $this->session->set_flashdata('success', 'App User Deleted Successfully.');
                 redirect($_SERVER['HTTP_REFERER']);
             }
@@ -3294,6 +3317,17 @@ class UserController extends CI_Controller
             );
 
             $this->CommonConnectionModel->updateData("signup_temp", "id", $user_id, $data_up);
+            #ActivityLog-start @Nilesh@05112026 Digital Twin app user delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "signup_temp",
+                "table_id" => $user_id,
+                "log_type" => 'app_user_delete',
+                "additional_data" => "Digital Twin app user delete, id = " . $user_id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
         }
     }
 

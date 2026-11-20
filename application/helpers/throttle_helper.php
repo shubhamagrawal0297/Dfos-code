@@ -47,6 +47,7 @@ function throttle_ratelimit($screen_name, $type = null, $limit = 50, $time_windo
         'api/v1/forgotpassword' => ['limit' => 10, 'time_window' => 86400], // 10 mail for 24 hours
         'admin/forgetPassword' => ['limit' => 10, 'time_window' => 86400],  // 10 mail for 24 hours
         'api/v3/audit/bot-call-submit' => ['limit' => 200, 'time_window' => 60], // @kiran@28052025 - 100 bot calls for 60 seconds
+        'api/v3/schedule' => ['limit' => 200, 'time_window' => 60], // @kiran@20112026 - 200 requests for 60 seconds
     ];
     
     foreach ($endpoint_limits as $endpoint => $config) {
@@ -117,7 +118,7 @@ function strict_ratelimit($key, $limit, $time_window) {
     $CI =& get_instance();
     $CI->load->driver('cache', ['adapter' => 'file', 'backup' => 'dummy']);
 
-    $cache_key = 'strict_rl_' . md5($key);
+    $cache_key = 'strict_rl_' . hash('sha256', $key);
     $now = time();
 
     // Addressed through ->file-> explicitly: the generic $CI->cache->get()

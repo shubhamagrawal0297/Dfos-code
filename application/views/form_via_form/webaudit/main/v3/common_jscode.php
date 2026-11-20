@@ -504,4 +504,53 @@
 
         // End @bhavesh@05022025 - Time answer type setting popup
     }
+
+    function isFormNumberAnswer(element) {
+        if (!element || element.tagName !== 'INPUT' || element.type !== 'number') {
+            return false;
+        }
+        return typeof element.closest === 'function' && !!element.closest('.m-content');
+    }
+
+    function numberAnswerScrollParent(node) {
+        var current = node;
+        if (current && current.nodeType !== 1) {
+            current = current.parentElement;
+        }
+        while (current && current !== document.body && current !== document.documentElement) {
+            var overflowY = window.getComputedStyle(current).overflowY;
+            var canScroll = (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') && current.scrollHeight > current.clientHeight + 1;
+            if (canScroll) {
+                return current;
+            }
+            current = current.parentElement;
+        }
+        return document.scrollingElement || document.documentElement;
+    }
+
+    function wheelPixelDelta(event) {
+        if (event.deltaMode === 1) {
+            return { x: event.deltaX * 16, y: event.deltaY * 16 };
+        }
+        if (event.deltaMode === 2) {
+            return { x: event.deltaX * window.innerWidth, y: event.deltaY * window.innerHeight };
+        }
+        return { x: event.deltaX, y: event.deltaY };
+    }
+
+    // A focused number answer changes on wheel. Cancel that and scroll the page instead.
+    document.addEventListener('wheel', function (event) {
+        if (!isFormNumberAnswer(document.activeElement)) {
+            return;
+        }
+        if (!event.cancelable) {
+            document.activeElement.blur();
+            return;
+        }
+        event.preventDefault();
+        var delta = wheelPixelDelta(event);
+        var scroller = numberAnswerScrollParent(event.target);
+        scroller.scrollLeft += delta.x;
+        scroller.scrollTop += delta.y;
+    }, { capture: true, passive: false });
 </script>

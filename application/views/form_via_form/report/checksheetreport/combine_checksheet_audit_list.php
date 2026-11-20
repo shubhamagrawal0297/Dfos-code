@@ -165,7 +165,7 @@ function ajaxTableLoad(is_filter=null){
             {
                 data:"",
                 render: function (data, type, full, meta) {
-                    return `<a href="${site_url}admin/formviaform/report/checksheetaudit/pdfreport/${full.fvf_main_audit_id}" class="btn btn-primary" target="_blank">Export PDF</a>`;
+                    return `<a href="${site_url}admin/formviaform/report/checksheetaudit/pdfreport/${full.fvf_main_audit_id}" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Export PDF</a>`;
                 },
             },
         	{ data: 'site_name'},

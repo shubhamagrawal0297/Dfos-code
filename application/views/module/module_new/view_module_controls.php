@@ -147,6 +147,21 @@ $this->load->view("layout/header");
     .license-key-tile .license-key-view-more:hover {
         text-decoration: underline;
     }
+    .image-compression-tile .image-compression-icon {
+        display: inline-block;
+        line-height: 0;
+    }
+    .image-compression-tile .image-compression-icon svg {
+        width: 40px;
+        height: 40px;
+        display: inline-block;
+    }
+    .image-compression-tile .image-compression-mode {
+        margin: 4px 0 0;
+        color: #74777b;
+        font-size: 12px;
+        line-height: 1.3;
+    }
     #licenseKeyViewModal .modal-dialog {
         width: 480px !important;
         min-width: 480px !important;
@@ -714,7 +729,23 @@ $this->load->view("layout/header");
                             }else{
                                 $LKeyMasked = 'No License Key Found';
                             }
+                            //@mitesh@18112026#ImageCompression - tile immediately before License Key
+                            $imageCompressionQuality = (isset($module_data->image_compression_quality) && $module_data->image_compression_quality === 'compressed') ? 'compressed' : 'original';
+                            $imageCompressionLabel = $imageCompressionQuality === 'compressed' ? 'Compressed Quality' : 'Original Quality';
                             ?>
+                            <div class="col-md-2 controls_btn image-compression-tile">
+                                <a href="javascript:void(0)" class="btn image_compression_setting" rel="<?= (int) $module_id ?>" title="Image compression">
+                                    <span class="image-compression-icon" aria-hidden="true">
+                                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="3.75" y="5.25" width="16.5" height="13.5" rx="2" stroke="#45464E" stroke-width="1.5"/>
+                                            <circle cx="8.5" cy="9.5" r="1.4" stroke="#45464E" stroke-width="1.5"/>
+                                            <path d="M4.5 16.25 9 12.25 12.25 15.25 15.25 12.75 19.5 16.5" stroke="#45464E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </span>
+                                    <h5 class="pt-2">Image compression</h5>
+                                    <p class="image-compression-mode"><?= htmlspecialchars($imageCompressionLabel, ENT_QUOTES, 'UTF-8') ?></p>
+                                </a>
+                            </div>
                             <div class="col-md-2 controls_btn license-key-tile">
                                 <span class="license-key-icon" title="License Key">
                                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1100,6 +1131,21 @@ $this->load->view("layout/header");
 </div>
 <!-- end  -->
 <!-- Machine assign module  -->
+<div class="modal fade" id="imageCompressionModel" tabindex="-1" role="dialog" aria-labelledby="imageCompressionModelLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageCompressionModelLabel">Image compression</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="imageCompression_div"></div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="modal fade" id="modulestatustypeModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content">
@@ -1192,6 +1238,164 @@ $this->load->view("layout/header");
     #fvf_report-model.fade .fvf-report-dialog {
         width: auto;
         max-width: 920px !important;
+    }
+    #imageCompressionModel.modal .modal-dialog,
+    #imageCompressionModel.modal.show .modal-dialog,
+    #imageCompressionModel.modal.fade .modal-dialog {
+        width: 520px !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 32px) !important;
+        display: block !important;
+        float: none !important;
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        margin-top: 7% !important;
+        margin-right: auto !important;
+        margin-bottom: 1.75rem !important;
+        margin-left: auto !important;
+        transform: none !important;
+    }
+    #imageCompressionModel.modal .modal-content,
+    #imageCompressionModel.modal.show .modal-content,
+    #imageCompressionModel.modal.fade .modal-content {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 12px 40px rgba(17, 24, 39, 0.18);
+        overflow: hidden;
+    }
+    #imageCompressionModel .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 24px;
+        border-bottom: 1px solid #E1E2E9;
+    }
+    #imageCompressionModel .modal-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: #2f3036;
+    }
+    #imageCompressionModel .modal-header .close {
+        margin: 0;
+        padding: 0;
+        font-size: 24px;
+        line-height: 1;
+        color: #6C7D91;
+        opacity: 1;
+    }
+    #imageCompressionModel .modal-body {
+        padding: 0 !important;
+    }
+    #imageCompressionModel .image-compression-body {
+        padding: 20px 24px;
+    }
+    #imageCompressionModel .image-compression-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin: 0 0 12px;
+        padding: 14px 16px;
+        border: 1px solid #E1E2E9;
+        border-radius: 8px;
+        background: #fff;
+        cursor: pointer;
+    }
+    #imageCompressionModel .image-compression-option:last-child {
+        margin-bottom: 0;
+    }
+    #imageCompressionModel .image-compression-option input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+    }
+    #imageCompressionModel .image-compression-radio {
+        position: relative;
+        flex: 0 0 18px;
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+        border: 2px solid #C5CAD3;
+        border-radius: 50%;
+        background: #fff;
+        box-sizing: border-box;
+    }
+    #imageCompressionModel .image-compression-option input:checked ~ .image-compression-radio {
+        border-color: #5570F1;
+    }
+    #imageCompressionModel .image-compression-option input:checked ~ .image-compression-radio:after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #5570F1;
+    }
+    #imageCompressionModel .image-compression-option:has(input:checked) {
+        border-color: #5570F1;
+        background: #F4F6FF;
+    }
+    #imageCompressionModel .image-compression-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+    #imageCompressionModel .image-compression-title {
+        color: #2f3036;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+    #imageCompressionModel .image-compression-hint {
+        color: #6C7D91;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.45;
+    }
+    #imageCompressionModel .image-compression-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 24px;
+        border-top: 1px solid #E1E2E9;
+        background: #fff;
+    }
+    #imageCompressionModel .image-compression-actions .btn {
+        float: none !important;
+        width: auto !important;
+        min-width: 96px;
+        height: 40px;
+        margin: 0 !important;
+        padding: 0 18px !important;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 38px;
+    }
+    #imageCompressionModel .image-compression-actions .btn-secondary {
+        background: #fff !important;
+        color: #3f4254 !important;
+        border: 1px solid #E1E2E9 !important;
+    }
+    #imageCompressionModel .image-compression-actions .btn-success {
+        background: #5570F1 !important;
+        color: #fff !important;
+        border: 1px solid #5570F1 !important;
     }
     #licenseKeyViewModal.modal .modal-dialog,
     #licenseKeyViewModal.modal.show .modal-dialog,
@@ -1778,6 +1982,23 @@ $this->load->view("layout/header");
                 success: function(response) {
                     $(".moduleMachine_div").html(response);
                     $('#moduleuMachineMap').modal('toggle');
+                }
+            });
+        }
+    });
+
+    $(".module_controls").on("click", ".image_compression_setting", function() {
+        var module_id = $(this).attr("rel");
+        if (module_id) {
+            $.ajax({
+                type: 'get',
+                url: site_url + 'admin/module/ModuleController/imageCompressionModel',
+                data: {
+                    module_id: module_id
+                },
+                success: function(response) {
+                    $(".imageCompression_div").html(response);
+                    $('#imageCompressionModel').modal('toggle');
                 }
             });
         }

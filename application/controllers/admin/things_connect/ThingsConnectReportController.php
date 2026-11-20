@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 	// Import the PhpSpreadsheet classes
     use PhpOffice\PhpSpreadsheet\Spreadsheet;
     use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -25,9 +28,6 @@
             $this->load->model('ReportColumnDynamicModel');
             $this->load->model('DepartmentModel');
 
-			// ini_set('display_errors', '1');
-       		// error_reporting(E_ALL);
-        	// error_reporting(E_ERROR | E_PARSE);
 		}
         // hourly report from combined oee table 
         public function hourlyReport(){

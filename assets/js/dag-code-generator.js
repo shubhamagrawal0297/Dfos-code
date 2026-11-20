@@ -96,6 +96,21 @@
     return lines + 1;
   };
 
+  const BLOCK_CODE_MIN_HEIGHT = 128;
+
+  const fitBlockTextarea = (area) => {
+    if (area.getClientRects().length === 0) {
+      return;
+    }
+    area.style.height = 'auto';
+    const nextHeight = Math.max(area.scrollHeight, BLOCK_CODE_MIN_HEIGHT);
+    area.style.height = nextHeight + 'px';
+  };
+
+  const fitBlockTextareas = () => {
+    blocksEl.querySelectorAll('textarea.dag-ai-block-code').forEach(fitBlockTextarea);
+  };
+
   const blockKind = (value) => (value === 'function' ? 'function' : 'variable');
 
   const blockTitle = (block, index) => {
@@ -159,6 +174,7 @@
       area.spellcheck = false;
       area.rows = textareaRows(block.code);
       area.value = block.code;
+      area.addEventListener('input', () => fitBlockTextarea(area));
 
       card.append(heading, area);
       wrap.append(rail, card);
@@ -169,7 +185,7 @@
   const collectCode = () => {
     const areas = blocksEl.querySelectorAll('textarea.dag-ai-block-code');
     return Array.from(areas)
-      .map((area) => area.value.replace(/\s+$/, ''))
+      .map((area) => area.value.trimEnd())
       .filter((code) => code !== '')
       .join('\n\n');
   };
@@ -272,6 +288,7 @@
       renderNotes(data.assumptions || [], data.warnings || []);
       renderBlocks(blocks);
       review.hidden = false;
+      window.requestAnimationFrame(fitBlockTextareas);
       status.textContent = '';
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : 'Generation failed.';

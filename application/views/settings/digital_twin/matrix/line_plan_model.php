@@ -135,7 +135,7 @@ $this->load->view("layout/header");
 										</td> -->
 										<td>
 											<?php if(!empty($edit_data->model_image)) : ?>
-												<a href="<?=site_url();?>/uploads/model_image/<?=$edit_data->model_image;?>" target="_blank" rel="noopener" >
+												<a href="<?=site_url();?>/uploads/model_image/<?=$edit_data->model_image;?>" target="_blank" rel="noopener noreferrer" >
 													<img src="<?=site_url();?>/uploads/model_image/<?=$edit_data->model_image;?>" width="100px" >
 												</a>
 											<?php endif; ?>
@@ -213,7 +213,7 @@ $this->load->view("layout/header");
 								<td><?=$row->mould_name;?></td>
 								<td>
 								<?php if($qr_code != "") : ?>
-									<a href="<?=$qr_code;?>" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="<?=$qr_code;?>" width="30"></a>
+									<a href="<?=$qr_code;?>" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="<?=$qr_code;?>" width="30"></a>
 								<?php endif; ?>
 								</td>
 								<td><?=$lineNames ? $lineNames : '';?></td>

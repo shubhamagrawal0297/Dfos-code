@@ -40,7 +40,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
             <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/location/additionalinfo/store" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="location_id" value="<?=$location_data->location_id;?>">
-                <input type="hidden" name="screen" value="<?=$_GET['screen'] ? $_GET['screen'] : "";?>">
+                <input type="hidden" name="screen" value="<?= htmlspecialchars((string) ($_GET['screen'] ? $_GET['screen'] : ''), ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="resource_qrcode" value="<?=$location_data->resource_qrcode;?>">
                 <div class="m-portlet__body">
                     <div class="row">
@@ -112,7 +112,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <label class="form-label">Gateway Flow File (Json File)</label>
                                 <input type="file" name="flow_file" class="form-control" value="" accept=".json" >
                                 <?php if($location_data->flow_file) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/flowFile/<?=$location_data->flow_file;?>" target="_blank"><?=$location_data->flow_file;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/flowFile/<?=$location_data->flow_file;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->flow_file;?></a>
                                 <?php } ?>
                             </div>
                         </div>
@@ -121,7 +121,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <label class="form-label">IVM Flow File(Json File)</label>
                                 <input type="file" name="ivm_flow_file" class="form-control" value="" accept=".json" >
                                 <?php if($location_data->ivm_flow_file) { ?>
-                                    <a href="<?=site_url();?>uploads/resource/flowFile/<?=$location_data->ivm_flow_file;?>" target="_blank"><?=$location_data->ivm_flow_file;?></a>
+                                    <a href="<?=site_url();?>uploads/resource/flowFile/<?=$location_data->ivm_flow_file;?>" target="_blank" rel="noopener noreferrer"><?=$location_data->ivm_flow_file;?></a>
                                 <?php } ?>
                             </div>
                         </div>

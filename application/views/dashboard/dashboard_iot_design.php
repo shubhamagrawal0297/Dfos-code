@@ -273,7 +273,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                                     <h5 style="word-break: break-word; padding-top: 10px;">
                                                     
                                                       <!-- <button class="btn btn-default" style="float:left;"></button> -->
-                                                      <a href="<?= site_url()?>admin/dashboard/iot?resource_id=<?=$lValue->location_id?>&view_type=dashboard" target="_blank" ><?= $lValue->location_name; ?></a>
+                                                      <a href="<?= site_url()?>admin/dashboard/iot?resource_id=<?=$lValue->location_id?>&view_type=dashboard" target="_blank" rel="noopener noreferrer" ><?= $lValue->location_name; ?></a>
                                                       <span>
                                                       <?php $totalTriggerCount = $this->db->query("SELECT count(*) as count FROM ank_trigger_push_notification where alarm_id IN (SELECT alarm_id FROM alarms where resource_id = ".$lValue->location_id.") and DATE_FORMAT(created_at, '%Y-%m-%d') = CURDATE() ")->row();?>
                                                       <a href="<?= site_url()?>admin/alarm/list?resource_id=<?=$lValue->location_id;?>">
@@ -287,7 +287,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                                     
                                                     <div class="row" style="margin-left: 0; margin-right: 0;">
                                                       <div class="col-md-4 mt-3 mb-3 machine_image">
-                                                        <a href="<?= site_url()?>admin/dashboard/iot?resource_id=<?=$lValue->location_id?>" target="_blank" >
+                                                        <a href="<?= site_url()?>admin/dashboard/iot?resource_id=<?=$lValue->location_id?>" target="_blank" rel="noopener noreferrer" >
                                                           <?php if(!empty($src_img)) { ?>
                                                           <img src="<?=$src_img;?>" alt="" title="<?=$lValue->location_name?>" id="resourceImg" onerror="this.onerror=null;this.src='<?= site_url();?>assets/image_used/default-machine.jpg';" style="width: -webkit-fill-available;" />
                                                           <?php } ?>
@@ -357,7 +357,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                                       <?php if(!empty($last_seen) && $last_seen->created_at != ''){ ?>
                                                           <label style="font-size: 10px !important;color: red;padding-left: 4px;margin-top: -13px;float: left;"> Since <?=!empty($last_seen) ? $last_seen->created_at : '';?></label>
                                                     <?php } ?>
-                                                    <span class="viewmore"><a target="_blank" href="<?= site_url()?>admin/dashboard/iot/linespeed?resource_id=<?=$lValue->location_id?>" >View more</a></span>
+                                                    <span class="viewmore"><a target="_blank" rel="noopener noreferrer" href="<?= site_url()?>admin/dashboard/iot/linespeed?resource_id=<?=$lValue->location_id?>" >View more</a></span>
                                                   </div>
                                                 </div>
                                               </div>
@@ -389,7 +389,6 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/modernizr.custom.js"></script>
 <script src="<?=site_url();?>assets/js/TabStylesInspiration/js/cbpFWTabs.js"></script>
-<!-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> -->
 <script src="<?=site_url();?>assets/externaljscss/chart/gauge.min.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/chart/Chart.min.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/chart/chartjs-plugin-labels.js"></script>
@@ -1301,7 +1300,7 @@ $(document).ready(function(){
         });
     }
 </script>
-<script type="text/javascript" src="https://bernii.github.io/gauge.js/dist/gauge.min.js" ></script>
+<?php $this->load->view('layout/cdn/gauge'); ?>
 <script type="text/javascript">
     function getRandomColorGauge() {
         const colorsArray = ["#30B32D","#FFDD00","#F03E3E","#0074CC","#eb09d1","#09cdeb"];

@@ -93,7 +93,7 @@ $this->load->view("layout/header");
                             <?php
                             if ($edit_data && $edit_data->info_attachment):
                                 $filePath = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $edit_data->info_attachment_file_path;
-                                echo "<a href='{$filePath}' target='_blank'>View file</a>";
+                                echo "<a href='{$filePath}' target='_blank' rel='noopener noreferrer'>View file</a>";
                             endif;
                             ?>
                         </div>
@@ -136,7 +136,7 @@ $this->load->view("layout/header");
                             <td><?= $module_details->module_name ?? '' ?></td>
                             <td><?= $row->info_title; ?></td>
                             <td><?= $row->info_description; ?></td>
-                            <td><?= $row->info_attachment ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->info_attachment_file_path . '" target="_blank">View File</a>' : '' ?></td>
+                            <td><?= $row->info_attachment ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->info_attachment_file_path . '" target="_blank" rel="noopener noreferrer">View File</a>' : '' ?></td>
                             <td>
                                 <div class="dropdown">
                                     <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">

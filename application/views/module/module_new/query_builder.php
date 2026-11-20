@@ -81,6 +81,67 @@
     .table-bordered thead th {
         background: #f4f4f4;
     }
+    #data_api_forms .select2-container {
+        width: 100% !important;
+    }
+    #data_api_forms .select2-container--default .select2-selection--single,
+    #data_api_forms .select2-container--default .select2-selection--multiple {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        height: 40px;
+        min-height: 40px;
+        border: 1px solid #E1E2E9;
+        border-radius: 7px;
+        background: #fff;
+        position: relative;
+    }
+    #data_api_forms .select2-container--default .select2-selection--single .select2-selection__rendered,
+    #data_api_forms .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        display: block;
+        line-height: 38px;
+        padding: 0 36px 0 12px !important;
+        margin: 0;
+        width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #data_api_forms .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        display: flex;
+        align-items: center;
+    }
+    #data_api_forms .select2-container--default .select2-selection--multiple .select2-search--inline {
+        float: none;
+        display: flex;
+        align-items: center;
+        margin: 0;
+    }
+    #data_api_forms .select2-container--default .select2-selection--multiple .select2-search__field {
+        margin: 0 !important;
+        height: 24px !important;
+        line-height: 24px;
+    }
+    #data_api_forms .select2-container--default .select2-selection--single .select2-selection__arrow,
+    #data_api_forms .select2-container--default .select2-selection--multiple .select2-selection__arrow {
+        top: 0 !important;
+        bottom: 0 !important;
+        height: auto !important;
+        right: 8px !important;
+        left: auto !important;
+        width: 1.9rem !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    #data_api_forms .select2-container--default .select2-selection__arrow:before {
+        line-height: 1 !important;
+        display: block !important;
+    }
+    #data_api_forms .select2-container--default .select2-selection__arrow b {
+        display: none !important;
+    }
 </style>
 <div class="m-content">
 
@@ -98,13 +159,13 @@
                 </div>
                 <!-- @Nilesh@19022026#access file if user logged in -->
                 <div class="button-div float-right">
-                    <!-- <a href="<?= site_url(); ?>/assets/html/DFOS_EMS_Query.html" class="btn btn btn-success ml-2  mt-3" target="_blank" style="color: #fff;" >EMS</a>
-                    <a href="<?= site_url(); ?>/assets/html/DFOS_Filter_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;" >Filter</a>
-                    <a href="<?= site_url(); ?>/assets/html/DFOS_IoT_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;" >iOT</a> -->
+                    <!-- <a href="<?= site_url(); ?>/assets/html/DFOS_EMS_Query.html" class="btn btn btn-success ml-2  mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;" >EMS</a>
+                    <a href="<?= site_url(); ?>/assets/html/DFOS_Filter_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;" >Filter</a>
+                    <a href="<?= site_url(); ?>/assets/html/DFOS_IoT_Query.html" class="btn  btn btn-success ml-2 mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;" >iOT</a> -->
 
-                    <a href="<?= site_url('query/view_file/ems'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>EMS</strong></a>
-                    <a href="<?= site_url('query/view_file/filter'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>Filter</strong></a>
-                    <a href="<?= site_url('query/view_file/iot'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" style="color: #fff;"><strong>OEE</strong></a>
+                    <a href="<?= site_url('query/view_file/ems'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;"><strong>EMS</strong></a>
+                    <a href="<?= site_url('query/view_file/filter'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;"><strong>Filter</strong></a>
+                    <a href="<?= site_url('query/view_file/iot'); ?>" class="btn btn-success ml-2 mt-3" target="_blank" rel="noopener noreferrer" style="color: #fff;"><strong>OEE</strong></a>
                 </div>
                 <!-- @end#nilesh -->
             </div>
@@ -317,6 +378,14 @@
     $('#genericFields').select2({
         placeholder:"Select Generic Fields",
         width:"100%"
+    });
+    $('#form_type').select2({
+        width:"100%",
+        minimumResultsForSearch: Infinity
+    });
+    $('#identify-question-div select[name="identify_by"]').select2({
+        width:"100%",
+        minimumResultsForSearch: Infinity
     });
     
     $('#generateQueryBtn').on('click', function () {

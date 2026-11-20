@@ -778,8 +778,7 @@ Class SiteFunction extends CI_Model
             $initialPath = $initialPath.$paths.'/';
             if (!file_exists(FCPATH.$initialPath)) {
                 
-                mkdir(FCPATH.$initialPath, 0777);
-                chmod(FCPATH.$initialPath, 0777);//Set Permission
+                mkdir(FCPATH.$initialPath, DIR_WRITE_MODE);
 
                 $content = "<!DOCTYPE html><html><head>
                     <title>403 Forbidden</title></head>
@@ -1599,7 +1598,8 @@ Class SiteFunction extends CI_Model
 
     function sendWhatsupMessage($postfields,$otherparam=null)
     {
-        $apiKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjYxODBkZTUyMzI2NGNhMGU1ZGFhZTczNCIsIm5hbWUiOiJERk9TIiwiYXBwTmFtZSI6Ik5SVkRlc2lnbnhQdnRMdGQiLCJjbGllbnRJZCI6IjYxODBkZTRkMzI2NGNhMGU1ZGFhZTczMyIsImFjdGl2ZVBsYW4iOiJMSVRFIiwiaWF0IjoxNjM1OTEzNzA3fQ.f4u7HmbMJZn2s_DblMaJn-AI5NY8hdMV4joEtocfxlI";
+        $this->config->load('integrations', true);
+        $apiKey = $this->config->item('aisensy_api_key', 'integrations');
 
         $postfields['apiKey'] = $apiKey;
 

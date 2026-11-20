@@ -450,6 +450,7 @@ class PHPExcel_Style_Alignment extends PHPExcel_Style_Supervisor implements PHPE
         if ($this->isSupervisor) {
             return $this->getSharedComponent()->getHashCode();
         }
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->horizontal .
             $this->vertical .

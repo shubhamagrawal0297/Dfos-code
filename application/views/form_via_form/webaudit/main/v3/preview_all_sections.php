@@ -363,7 +363,7 @@
                             <div class="preview-answer-wrapper">
                                 <div class="p-1 mb-1" style="border-left:3px solid #007bff; background:#f0f7ff;">
                                     <i class="fa fa-file-excel-o text-primary mr-2"></i>
-                                    <strong><a href="<?=$ans?>" target="_blank">View Attachment</a></strong>
+                                    <strong><a href="<?=$ans?>" target="_blank" rel="noopener noreferrer">View Attachment</a></strong>
                                 </div>
                             </div>
                             <?php

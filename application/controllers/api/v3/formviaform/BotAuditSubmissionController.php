@@ -1,5 +1,7 @@
-<?php
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require APPPATH . '/libraries/REST_Controller.php';
 //@kiran@22052025#botcallsubmit - BOT call on audit submit
 class BotAuditSubmissionController extends REST_Controller {

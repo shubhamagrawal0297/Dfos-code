@@ -374,7 +374,7 @@
 </table>
 </div>
 
-<script src="https://cdn.jsdelivr.net/gh/linways/table-to-excel@v1.0.4/dist/tableToExcel.js"></script>
+<?php $this->load->view('layout/cdn/table_to_excel'); ?>
 <script type="text/javascript">
 
 	function exportReportToExcel() {

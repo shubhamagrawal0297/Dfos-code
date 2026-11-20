@@ -9,7 +9,13 @@
 </FilesMatch>
  
 <IfModule mod_headers.c>
-    Header set Access-Control-Allow-Origin "*"
+    # First-party browser origins only. Requests with no Origin (mobile and server calls) do not need this header.
+    SetEnvIf Origin "^https?://([a-z0-9-]+\.)*dfos\.co$" CORS_ORIGIN=$0
+    SetEnvIf Origin "^https://([a-z0-9-]+\.)*heromotocorp\.com$" CORS_ORIGIN=$0
+    SetEnvIf Origin "^https://app\.predco\.ai$" CORS_ORIGIN=$0
+    Header always unset Access-Control-Allow-Origin
+    Header always set Access-Control-Allow-Origin "%{CORS_ORIGIN}e" env=CORS_ORIGIN
+    Header always append Vary "Origin" env=CORS_ORIGIN
     # Override /etc/apache2/conf-available/security.conf CSP so inline scripts (site_url) and CDN assets can load
     # Enabled only for devn.dfos.co
     # frame-src allows a Grafana dashboard URL (for example https://xplot.dfos.co) inside DFOS.
