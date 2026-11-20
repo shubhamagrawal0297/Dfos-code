@@ -77,3 +77,6 @@ application/config/integrations.php
 application/config/keys/*.json
 !application/config/keys/*.json.example
 application/config/keys/Grafana_*.pem
+
+#@shiv.shankar
+application/helpers/debug_helper.php
