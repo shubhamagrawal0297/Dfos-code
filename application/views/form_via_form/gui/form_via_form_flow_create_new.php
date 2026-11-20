@@ -10,7 +10,7 @@
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/all.min.js"></script>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/drawflow.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/beautiful.css" />
-<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20261022e" />
+<link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/css/flowy_screen_ui.css?v=20261119c" />
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script>
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/micromodal.min.js"></script>
 
@@ -1798,7 +1798,7 @@
 
 <!-- <script src="<?=site_url();?>assets/flowy-master/demo/flowy.min.js"></script> -->
 <?php $this->load->view("form_via_form/gui/form_via_form_flow_js_new",array("module_flow"=>$module_flow,'user_list'=>$user_list,'edit_sub_form'=>$edit_sub_form,'edit_data'=>$edit_data,'fvf_main_form_id'=>$fvf_main_form_id ? $fvf_main_form_id: '')); ?>
-<script src="<?=site_url();?>assets/js/flowy_screen_ui.js?v=20261022f"></script>
+<script src="<?=site_url();?>assets/js/flowy_screen_ui.js?v=20261119b"></script>
 
 
 <script type="text/javascript">

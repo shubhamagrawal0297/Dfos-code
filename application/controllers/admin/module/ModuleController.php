@@ -5740,7 +5740,7 @@ class ModuleController extends CI_Controller
         $s = 1;
         foreach ($section as $k => $v) {
             $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
-            $sql = $this->db->query("UPDATE locations SET order_sequence=" . $v['sort'] . " WHERE location_id=" . $v['section']);
+            $sql = $this->db->query("UPDATE locations SET order_sequence=? WHERE location_id=?", array($v['sort'], $v['section']));
         }
     }
 
@@ -5771,6 +5771,37 @@ class ModuleController extends CI_Controller
         );
         $this->CommonConnectionModel->updateData("modules", "module_id", $module_id, $data_up);
         $this->session->set_flashdata('success', 'Module status type updated successfully.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    //@mitesh@18112026#ImageCompression
+    public function imageCompressionModel()
+    {
+        $module_id = $this->input->get("module_id");
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+        $this->data['module_data'] = $this->Sitefunction->fetchData("modules", array("module_id" => $module_id), "module_id,module_name,image_compression_quality")[0] ?? "";
+        $this->data['module_id'] = $module_id;
+        $this->load->view("module/module_new/module_model/image_compression_model", $this->data);
+    }
+
+    //@mitesh@18112026#ImageCompression
+    public function updateImageCompression()
+    {
+        $module_id = $this->input->post("module_id");
+        $quality = $this->input->post("image_compression_quality");
+        $quality = $quality === 'compressed' ? 'compressed' : 'original';
+
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if (!$module_id) {
+            $this->session->set_flashdata('error', 'Invalid module ID.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $this->CommonConnectionModel->updateData("modules", "module_id", $module_id, array(
+            "image_compression_quality" => $quality,
+        ));
+        $this->session->set_flashdata('success', 'Image compression updated successfully.');
         redirect($_SERVER['HTTP_REFERER']);
     }
 

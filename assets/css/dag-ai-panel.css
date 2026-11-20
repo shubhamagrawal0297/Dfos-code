@@ -168,8 +168,29 @@
 .dag-ai-block-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   background: #fff;
   border-color: var(--dag-ai-border);
+}
+.data-api-builder-page .data-api-form-card textarea.dag-ai-block-code.form-control.m-input {
+  height: auto;
+  min-height: 128px;
+  max-height: none;
+  padding: 10px 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.data-api-builder-page .data-api-form-card textarea#dag-ai-prompt.form-control.m-input {
+  height: auto;
+  min-height: auto;
+  max-height: none;
+  padding: 10px 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .dag-ai-block-code:focus {
   border-color: var(--dag-ai-dot);

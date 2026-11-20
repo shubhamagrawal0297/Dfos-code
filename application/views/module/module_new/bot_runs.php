@@ -56,7 +56,7 @@ if (!function_exists('botRunsActionIcon')) {
 ?>
 <?php $this->load->view("layout/header"); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
-<link rel="stylesheet" type="text/css" href="<?= site_url('assets/css/builder-page.css'); ?>">
+<link rel="stylesheet" type="text/css" href="<?= site_url('assets/css/builder-page.css'); ?>?v=20261120code">
 <style>
     .bot-runs-page {
         padding-bottom: 24px;
@@ -1002,7 +1002,7 @@ if (!function_exists('botRunsActionIcon')) {
 </div>
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view('layout/cdn/ace'); ?>
-<script src="<?= site_url('assets/js/dag-code-generator.js'); ?>?v=20261008runs"></script>
+<script src="<?= site_url('assets/js/dag-code-generator.js'); ?>?v=20261120code"></script>
 <script>
     function bindDagCharCount(fieldId, counterId) {
         var field = document.getElementById(fieldId);

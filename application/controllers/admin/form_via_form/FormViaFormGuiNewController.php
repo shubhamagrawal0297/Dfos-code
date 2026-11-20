@@ -312,7 +312,7 @@ class FormViaFormGuiNewController extends CI_Controller
             // $res = $this->db->get();
             // $rowData['countQuestion'] = $res->num_rows();
             //@kiran@23082024 -Improvement - Workflow listing screen takes too much time to load Heromoto
-            $isQnQ = $this->db->query("SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE fvf_main_form_id = {$value->fvf_main_form_id} AND deleted_at = '0000-00-00 00:00:00' LIMIT 1");
+            $isQnQ = $this->db->query("SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE fvf_main_form_id = ? AND deleted_at = '0000-00-00 00:00:00' LIMIT 1", array($value->fvf_main_form_id));
             $rowData['countQuestion'] = $isQnQ->num_rows() > 0 ? 1 : 0;
             //end
 

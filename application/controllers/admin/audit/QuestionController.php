@@ -1220,13 +1220,13 @@ class QuestionController extends CI_Controller {
         $i=1;
         foreach($position as $k=>$v){
             if($type == "section") {
-                $sql = $this->db->query("DELETE from sections_order WHERE section_id=".$v." AND checksheet_id = '".$checksheet_id."'");
+                $sql = $this->db->query("DELETE from sections_order WHERE section_id=? AND checksheet_id = ?", array($v, $checksheet_id));
                 $insert_data = array("order_sequence"=>$i,"section_id"=>$v,"checksheet_id"=>$checksheet_id);
                 $this->Sitefunction->insertData("sections_order",$insert_data);
                 $i++;
             }
             if($type != "section") {
-                $sql = $this->db->query("UPDATE questions SET order_sequence=".$i." WHERE question_id=".$v." AND checksheet_id = '".$checksheet_id."'");
+                $sql = $this->db->query("UPDATE questions SET order_sequence=? WHERE question_id=? AND checksheet_id = ?", array($i, $v, $checksheet_id));
                 $i++;
             }
         }

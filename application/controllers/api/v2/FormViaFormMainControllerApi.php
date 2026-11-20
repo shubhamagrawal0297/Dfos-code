@@ -1963,7 +1963,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $checkIFblock = $this->Sitefunction->fetchData("form_via_form_ifblock_status",["audit_id"=>$answer_data->linked_mainaudit_id ? $answer_data->linked_mainaudit_id : $answer_data->fvf_main_audit_id])[0] ?? false;
         if($checkIFblock):
             $url = site_url() . "api/v2/formviaform/secondary/ifblock-status-new";
-            $post_data = array("fvf_main_audit_id"=>$answer_data->fvf_main_audit_id,"is_edit_mode"=>1);
+            $post_data = array("fvf_main_audit_id"=>$answer_data->fvf_main_audit_id,"is_edit_mode"=>1,"user_id"=>$user_id);
             $this->Sitefunction->callAPI("POST", $url, $post_data,$decodedToken->Authorization);
         endif;
         //end

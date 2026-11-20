@@ -801,7 +801,7 @@ class CI_Encryption {
 			//
 			// - Rijndael-128 is, at the same time all three of AES-128,
 			//   AES-192 and AES-256. The only difference between them is
-			//   the key size. Rijndael-192, Rijndael-256 on the other hand
+			//   the key size. Rijndael-192 and Rijndael-256 on the other hand
 			//   also have different block sizes and are NOT AES-compatible.
 			//
 			// - Blowfish is said to be supporting key sizes between

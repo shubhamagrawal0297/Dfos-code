@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="<?= site_url('assets/css/dag-ai-panel.css'); ?>?v=20261003count">
+<link rel="stylesheet" href="<?= site_url('assets/css/dag-ai-panel.css'); ?>?v=20261120code">
 <script>
 window.DFOS_DAG_AI_URL = <?= json_encode(site_url('api/dag-ai/generate')); ?>;
 window.DFOS_CSRF_COOKIE = <?= json_encode((string) $this->config->item('csrf_cookie_name')); ?>;

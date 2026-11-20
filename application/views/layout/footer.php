@@ -364,16 +364,20 @@
 		color: #F68667 !important;
 	}
 
-	/* @Nilesh@29102026 - Settings flyout: same blue active pill as the sidebar */
+	/* Settings flyout: selected item is dark text only, with no highlight fill */
+	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active {
+		background: transparent !important;
+		border-color: #E2E6EB !important;
+	}
 	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active > .m-menu__link {
-		background: #5670f1 !important;
-		border-radius: 5px !important;
+		background: transparent !important;
+		border-radius: 0 !important;
 	}
 	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active > .m-menu__link .m-menu__link-text {
-		color: #fff !important;
+		color: #111111 !important;
 	}
 	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active > .m-menu__link img {
-		filter: brightness(0) invert(1);
+		filter: none;
 	}
 	.js-settings-flyout > .m-menu__link.m-menu__item--active .m-menu__ver-arrow,
 	.m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link.m-menu__item--active .m-menu__ver-arrow {

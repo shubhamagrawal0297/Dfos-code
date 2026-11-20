@@ -351,7 +351,7 @@ class IOTDataTransferController extends CI_Controller {
                                 $imgbase_data = $this->callCurlApi($img_api_url,$login_tokan);
                                 if(isset($imgbase_data->status) && $imgbase_data->status == 'success' && !empty($imgbase_data->data)){
                                     $image_path_new = "uploads/raw-data-images/".date('Y')."/".date('m')."/";
-                                    $imagename = strtotime(CURRENT_DATETIME) . rand(10, 50) . ".png";
+                                    $imagename = strtotime(CURRENT_DATETIME) . random_int(10, 50) . ".png";
                                     $file_name = $this->ImageUpload->saveBase64Image($imgbase_data->data,$image_path_new,$imagename);
                                     $insert_array = array(
                                         "created_at" => CURRENT_DATETIME,

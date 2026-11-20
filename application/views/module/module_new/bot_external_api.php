@@ -115,7 +115,7 @@ if (!function_exists('botTypeBadge')) {
 ?>
 <?php $this->load->view("layout/header"); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
-<link rel="stylesheet" type="text/css" href="<?= site_url('assets/css/builder-page.css'); ?>">
+<link rel="stylesheet" type="text/css" href="<?= site_url('assets/css/builder-page.css'); ?>?v=20261120rows">
 <style>
     .dt-buttons {
         right: 0px !important;
