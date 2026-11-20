@@ -93,7 +93,7 @@
     color: var(--dab-text);
     margin-bottom: 8px;
 }
-.data-api-builder-page .data-api-form-card .form-control.m-input,
+.data-api-builder-page .data-api-form-card .form-control.m-input:not(textarea),
 .data-api-builder-page .data-api-form-card select.form-control.m-input {
     box-sizing: border-box;
     height: 44px;
@@ -128,8 +128,16 @@
     background: #F3F4F6;
     color: #6B7280;
 }
-.data-api-builder-page textarea.form-control.m-input {
+.data-api-builder-page textarea.form-control.m-input,
+.data-api-builder-page .data-api-form-card textarea.form-control.m-input {
+    box-sizing: border-box;
+    height: auto;
     min-height: auto;
+    max-height: none;
+    padding: 10px 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     resize: vertical;
 }
 .data-api-builder-page #editor {
