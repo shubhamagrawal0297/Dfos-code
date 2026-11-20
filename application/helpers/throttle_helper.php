@@ -47,6 +47,7 @@ function throttle_ratelimit($screen_name, $type = null, $limit = 50, $time_windo
         'api/v1/forgotpassword' => ['limit' => 10, 'time_window' => 86400], // 10 mail for 24 hours
         'admin/forgetPassword' => ['limit' => 10, 'time_window' => 86400],  // 10 mail for 24 hours
         'api/v3/audit/bot-call-submit' => ['limit' => 200, 'time_window' => 60], // @kiran@28052025 - 100 bot calls for 60 seconds
+        'api/v3/schedule' => ['limit' => 200, 'time_window' => 60], // @kiran@20112026 - 200 requests for 60 seconds
     ];
     
     foreach ($endpoint_limits as $endpoint => $config) {
