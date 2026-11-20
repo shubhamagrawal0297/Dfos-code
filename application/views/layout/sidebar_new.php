@@ -514,6 +514,7 @@ if($module_id){
                             <?php endif; ?>
                             <?php 
                             $can_access_manage_supervisor_jobs = false;
+                            $can_access_bulk_assignment = false;
                             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                                 $userRole = array(2,7);
                             } else{
@@ -526,6 +527,7 @@ if($module_id){
                                $can_access_highlights = false;
                                $can_access_dfos_chat_ai = false;
                                $can_access_manage_supervisor_jobs = false;
+                               $can_access_bulk_assignment = false;
 
                                if($user_role == 7)
                                {
@@ -551,6 +553,10 @@ if($module_id){
                                         if(isset($specialAccessData->can_access_manage_supervisor_jobs) && $specialAccessData->can_access_manage_supervisor_jobs == 1)
                                         {
                                             $can_access_manage_supervisor_jobs = true;
+                                        }
+                                        if(isset($specialAccessData->can_access_bulk_assignment) && $specialAccessData->can_access_bulk_assignment == 1)
+                                        {
+                                            $can_access_bulk_assignment = true;
                                         }
                                     }
                                 }
@@ -618,6 +624,19 @@ if($module_id){
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">Manage Supervisor Jobs</span>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+
+                            <?php if ($user_role == 7 && !empty($can_access_bulk_assignment)) : ?>
+                                <!-- @mitesh@26102026#BulkAssignment -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/settings/bulk-assignment'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/people.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">Bulk Assignment</span>
                                     </a>
                                 </li>
                             <?php endif; ?>

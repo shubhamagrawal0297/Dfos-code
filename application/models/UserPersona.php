@@ -279,6 +279,7 @@ Class UserPersona extends CI_Model
             'admin/builder',
             'admin/pqcs/vendor-material',
             'admin/settings/manage-fvf-combined',
+            'admin/settings/bulk-assignment',
             'admin/settings/manage_highlights',
         );
     }

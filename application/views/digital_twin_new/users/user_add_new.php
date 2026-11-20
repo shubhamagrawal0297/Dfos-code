@@ -316,6 +316,7 @@
                     <input class="checkbox" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model<br>
                     <!-- <input class="checkbox" type="checkbox" name="special_access[can_access_dfos_chat_ai]" value="1" <?= (isset($special_access['can_access_dfos_chat_ai']) && $special_access['can_access_dfos_chat_ai'] == 1) ? 'checked' : '' ?>> Can Access Df-OS Chat AI<br> -->
                     <input class="checkbox" type="checkbox" name="special_access[can_access_manage_supervisor_jobs]" value="1" <?= (isset($special_access['can_access_manage_supervisor_jobs']) && $special_access['can_access_manage_supervisor_jobs'] == 1) ? 'checked' : '' ?>> Can Access Manage Supervisor Jobs<br>
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_bulk_assignment]" value="1" <?= (isset($special_access['can_access_bulk_assignment']) && $special_access['can_access_bulk_assignment'] == 1) ? 'checked' : '' ?>> Can Access Bulk Assignment<br>
                 </div> 
             </div>
             <?php

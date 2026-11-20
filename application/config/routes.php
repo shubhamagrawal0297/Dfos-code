@@ -4164,6 +4164,17 @@ $route['admin/settings/manage-fvf-combined/view-by-audit'] = 'admin/settings/Man
 $route['admin/settings/manage-fvf-combined/view-details/(:num)'] = 'admin/settings/ManageFvfCombinedJobsController/viewDetails/$1';
 //end@mitesh@22092026#ManageFvfCombinedJobs
 
+//@mitesh@26102026#BulkAssignment
+$route['admin/settings/bulk-assignment'] = 'admin/settings/BulkAssignmentController/index';
+$route['admin/settings/bulk-assignment/modules'] = 'admin/settings/BulkAssignmentController/modules';
+$route['admin/settings/bulk-assignment/main-forms'] = 'admin/settings/BulkAssignmentController/mainForms';
+$route['admin/settings/bulk-assignment/secondary-forms'] = 'admin/settings/BulkAssignmentController/secondaryForms';
+$route['admin/settings/bulk-assignment/form-sections'] = 'admin/settings/BulkAssignmentController/formSections';
+$route['admin/settings/bulk-assignment/nc-users'] = 'admin/settings/BulkAssignmentController/ncUsers';
+$route['admin/settings/bulk-assignment/fetch'] = 'admin/settings/BulkAssignmentController/fetchIds';
+$route['admin/settings/bulk-assignment/assign'] = 'admin/settings/BulkAssignmentController/assign';
+//end@mitesh@26102026#BulkAssignment
+
 //@mitesh@11072026#PQCS_Vendor_Material_Management
 $route['admin/pqcs/vendor-material/list'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/index';
 $route['admin/pqcs/vendor-material/list-filter'] = 'admin/settings/pqcs/PqcsVendorMaterialValidationController/listFilter';
