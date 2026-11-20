@@ -996,6 +996,7 @@ $this->load->view('layout/header');
     var ncRequest = 0;
     var ncUserRequest = 0;
     var ncLoading = false;
+    var ncStatusMessage = null;
     var ncConfirmText = 'Are you sure you want to assign the selected users as NC users on the selected forms?';
 
     $('#bulk_module_users').select2(checkPicker('Search and select'));
@@ -1793,6 +1794,7 @@ $this->load->view('layout/header');
         placeFullScreen(modal);
         $(modal).modal('show');
         placeFullScreen(modal);
+        paintNcStatus();
         if (loaded) {
             showNcPicker();
             return;
@@ -2090,15 +2092,15 @@ $this->load->view('layout/header');
         var userIds = $('#bulk_nc_users').val() || [];
         var ids = Object.keys(selectedNcForms);
         if (ncLoading) {
-            notifyNc(false, 'Wait for the form list to finish loading.', 'Forms are loading');
+            warnNc('Wait for the form list to finish loading.', 'Forms are loading');
             return;
         }
         if (!userIds.length) {
-            notifyNc(false, 'Select at least one user.', 'Select users');
+            warnNc('Select at least one user.', 'Select users');
             return;
         }
         if (!ids.length) {
-            notifyNc(false, 'Select at least one form.', 'Select forms');
+            warnNc('Select at least one form.', 'Select forms');
             return;
         }
         openStatusSwal({
@@ -2117,6 +2119,8 @@ $this->load->view('layout/header');
     }
 
     function postNcAssign(userIds, ids) {
+        ncStatusMessage = null;
+        paintNcStatus();
         showNcLoader(true);
         $.ajax({
             type: 'POST',
@@ -2145,15 +2149,35 @@ $this->load->view('layout/header');
         selectedNcForms = {};
         ncQuery = '';
         $('#bulk_nc_search').val('');
-        $('#bulk_nc_status').text('').removeClass('is-ok is-error');
         $('#bulk_nc_users').val(null).trigger('change');
         $('#bulk_nc_department').val(null).trigger('change');
         $('#bulk_nc_modules').val(null).trigger('change');
         $('#bulkNcModal').modal('hide');
     }
 
+    function paintNcStatus() {
+        var box = $('#bulk_nc_status');
+        if (!ncStatusMessage) {
+            box.text('').removeClass('is-ok is-error');
+            return;
+        }
+        box.text(ncStatusMessage.message).toggleClass('is-ok', ncStatusMessage.ok).toggleClass('is-error', !ncStatusMessage.ok);
+    }
+
+    function warnNc(message, title) {
+        openStatusSwal({
+            kind: 'ask',
+            badge: 'Please review',
+            title: title,
+            message: message,
+            confirmText: 'OK',
+            confirmColor: '#1E6BAD'
+        });
+    }
+
     function notifyNc(ok, message, title) {
-        $('#bulk_nc_status').text(message).toggleClass('is-ok', ok).toggleClass('is-error', !ok);
+        ncStatusMessage = { ok: ok, message: message };
+        paintNcStatus();
         openStatusSwal({
             kind: ok ? 'ok' : 'ask',
             badge: ok ? 'Completed' : 'Please review',

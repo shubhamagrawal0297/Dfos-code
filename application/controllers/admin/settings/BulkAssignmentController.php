@@ -216,7 +216,7 @@ class BulkAssignmentController extends CI_Controller
         }
         $parts = array($this->resultLead($target, $stats));
         if ((int) $stats['links_added'] > 0 && (int) $stats['already_assigned'] > 0) {
-            $parts[] = $this->countWord((int) $stats['already_assigned'], 'existing assignment was', 'existing assignments were') . ' left unchanged.';
+            $parts[] = $this->alreadyAssignedSentence($target, (int) $stats['already_assigned']);
         }
         if ($skippedUsers > 0) {
             $parts[] = $this->skippedUserSentence($skippedUsers);
@@ -231,7 +231,7 @@ class BulkAssignmentController extends CI_Controller
             $parts[] = $this->countWord((int) $stats['too_long'], 'record was', 'records were') . ' skipped because the assignment list would be too long.';
         }
         if ($target === 'nc_users' && (int) $stats['module_skipped'] > 0 && (int) $stats['links_added'] > 0) {
-            $parts[] = 'A selected user was not added to a form when that user is not assigned to the form\'s module.';
+            $parts[] = 'Some selected users were not added to a form because they are not assigned to that form\'s module.';
         }
         return array('success' => true, 'message' => implode(' ', $parts));
     }
@@ -242,7 +242,10 @@ class BulkAssignmentController extends CI_Controller
             return 'No assignments were saved.';
         }
         if ($target === 'nc_users' && (int) $stats['links_added'] === 0 && (int) $stats['module_skipped'] > 0) {
-            return 'No users were added. A selected user is not added to a form when that user is not assigned to the form\'s module.';
+            return 'No users were added. Each user is added only to forms for a module they are assigned to.';
+        }
+        if ($target === 'nc_users' && (int) $stats['links_added'] === 0) {
+            return 'No changes were made. The selected users are already NC users on these forms.';
         }
         if ((int) $stats['links_added'] === 0) {
             return 'No changes were made. The selected IDs are already assigned.';
@@ -258,9 +261,20 @@ class BulkAssignmentController extends CI_Controller
             return 'Updated ' . $this->countWord($records, 'user', 'users')
                 . ' and added ' . $this->countWord($links, 'module link', 'module links') . '.';
         }
-        $recordName = ($target === 'forms' || $target === 'nc_users') ? array('form', 'forms') : array('section', 'sections');
+        if ($target === 'nc_users') {
+            return 'The selected users were added as NC users on ' . $this->countWord($records, 'form', 'forms') . '.';
+        }
+        $recordName = $target === 'forms' ? array('form', 'forms') : array('section', 'sections');
         return 'Updated ' . $this->countWord($records, $recordName[0], $recordName[1])
             . ' and added ' . $this->countWord($links, 'user link', 'user links') . '.';
+    }
+
+    private function alreadyAssignedSentence($target, $count)
+    {
+        if ($target === 'nc_users') {
+            return 'Users who were already NC users on a form were left as they are.';
+        }
+        return $this->countWord($count, 'existing assignment was', 'existing assignments were') . ' left unchanged.';
     }
 
     private function skippedUserSentence($count)
@@ -305,9 +319,9 @@ class BulkAssignmentController extends CI_Controller
     private function ncOpenAccessSentence($count)
     {
         if ($count === 1) {
-            return '1 form had no NC users, so NC was not limited to a named list. It is now limited to the NC users on its list.';
+            return '1 form did not have any NC users before. Only the NC users on that form can handle NC now.';
         }
-        return $count . ' forms had no NC users, so NC was not limited to a named list. They are now limited to the NC users on each list.';
+        return $count . ' forms did not have any NC users before. Only the NC users on those forms can handle NC now.';
     }
 
     private function targetNoun($target)
