@@ -75,29 +75,9 @@ class BulkAssignmentController extends CI_Controller
     public function fetchIds()
     {
         $this->ensureAccess();
-        $target = $this->postedTarget();
-        if ($target === '') {
-            $this->jsonResponse(false, 'Choose a valid assignment type.', array('ids' => ''));
-            return;
-        }
-        $query = $this->input->post('query');
-        if (!is_string($query)) {
-            $query = '';
-        }
-        $check = $this->bulk->validateSelectSql($query);
-        if (!$check['ok']) {
-            $this->jsonResponse(false, $check['error'], array('ids' => ''));
-            return;
-        }
-        $ran = $this->bulk->fetchNumericIds($check['sql']);
-        if (!$ran['ok']) {
-            $this->jsonResponse(false, $ran['error'], array('ids' => ''));
-            return;
-        }
-        $owned = $this->bulk->ownedIds($target, $this->company_id, $ran['ids']);
-        $this->jsonResponse(count($owned) > 0, $this->fetchMessage($target, $ran, $owned), array(
-            'ids' => implode(',', $owned),
-            'count' => count($owned),
+        $this->jsonResponse(false, 'Choose users and records on the assignment screen.', array(
+            'ids' => '',
+            'count' => 0,
         ));
     }
 

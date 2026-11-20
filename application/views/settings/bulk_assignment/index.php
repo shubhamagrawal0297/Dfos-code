@@ -3189,7 +3189,7 @@ $this->load->view('layout/header');
         if (value === undefined || value === null) {
             return '';
         }
-        return $('<div>').text(String(value)).html();
+        return $('<div>').text(String(value)).html().replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 })();
 </script>

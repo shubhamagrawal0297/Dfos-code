@@ -205,17 +205,13 @@ class BulkAssignmentModel extends CI_Model
 
     public function fetchNumericIds($sql)
     {
-        $empty = array('ok' => false, 'error' => 'The query could not be run.', 'ids' => array(), 'non_numeric' => 0);
-        $this->allowLongRun();
-        $this->runQuery('SET SESSION MAX_EXECUTION_TIME = 120000');
-        $result = $this->runQuery($sql);
-        $error = $this->databaseError();
-        $this->runQuery('SET SESSION MAX_EXECUTION_TIME = 0');
-        if (!$result) {
-            $empty['error'] = $error;
-            return $empty;
-        }
-        return $this->idsFromResult($result);
+        unset($sql);
+        return array(
+            'ok' => false,
+            'error' => 'A custom query cannot be run here.',
+            'ids' => array(),
+            'non_numeric' => 0,
+        );
     }
 
     public function ownedIds($target, $companyId, array $ids)
