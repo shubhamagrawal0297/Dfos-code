@@ -176,7 +176,7 @@ function ajaxTableLoad(is_filter=null){
             //'excel'
             {
                 extend: 'excelHtml5',
-                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" alt="" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
                     columns: [0, 2, 4, 5, 6, 7], // Export only specific columns (ID, Line Name, Area, Plant, Operator, Resource)
@@ -195,7 +195,7 @@ function ajaxTableLoad(is_filter=null){
             },
         ],
         "language": {
-            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" alt="" width="16px" style="margin-right: 8px;">',
             "searchPlaceholder": "Search",
             "lengthMenu": '_MENU_ items per page',
             "info": '_START_ - _END_ of _TOTAL_ items',
@@ -229,18 +229,18 @@ function ajaxTableLoad(is_filter=null){
                     var html_action = '';
 
                     if(user_role != 5){
-                        html_action += `<a class="dropdown-item resourceOperatorBtn" rel="${detail.line_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Operator" style="width: 17px; height: 17px;"> Map Operator </a>`;
+                        html_action += `<a class="dropdown-item resourceOperatorBtn" rel="${detail.line_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="" style="width: 17px; height: 17px;"> Map Operator </a>`;
 
-                        html_action += `<a class="dropdown-item mapLine" rel="${detail.line_id}" dep_id="${detail.department_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Map" style="width: 17px; height: 17px;"> Map Line </a>`;
+                        html_action += `<a class="dropdown-item mapLine" rel="${detail.line_id}" dep_id="${detail.department_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="" style="width: 17px; height: 17px;"> Map Line </a>`;
                     }
 
                     if(user_role != 5){
-                        html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/line-delete/${detail.line_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
+                        html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/line-delete/${detail.line_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
                     }
                     return '\
 						<div class="dropdown">\
 							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" alt="More actions" style="margin-top: 4px">\
                             </a>\
 						  	<div class="dropdown-menu dropdown-menu-right">\
 						    	'+html_action+'\
@@ -258,7 +258,7 @@ function ajaxTableLoad(is_filter=null){
                     if(detail.machine_status == 1){
                         // html_action += `<a href="${site_url}admin/line/model/plan/${detail.line_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
 
-                        html_action += `<a class="" href="${site_url}admin/line/model/plan/${detail.line_id}" title="Add Matrix" ><img src="<?= site_url(); ?>assets/image_used/Vector.svg?>" alt="Add Matrix" class="deleteIcon ml-0" style="width: 17px; height: 17px;"></a>`;
+                        html_action += `<a class="" href="${site_url}admin/line/model/plan/${detail.line_id}" title="Add Matrix" ><img src="<?= site_url(); ?>assets/image_used/Vector.svg?>" alt="Add matrix" class="deleteIcon ml-0" style="width: 17px; height: 17px;"></a>`;
                     }
                     return html_action;
                 },

@@ -14,14 +14,14 @@ $hasFlash = $flashSuccess || $flashError || $flashErrorMsg || $flashSuccessMsg;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        margin: 16px 0;
+        margin: 16px auto;
         padding: 12px 16px 12px 18px;
         border-radius: 14px;
         border: 1px solid transparent;
         box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
         animation: sf-flash-slide-in 0.35s ease-out;
         box-sizing: border-box;
-        width: 100%;
+        width: 96%; /* @shiv.shankar - 20/11/2026 fix the length of the displayed area for flash message */
     }
 
     .sf-flow-page > .sf-flash-banner {
@@ -77,7 +77,7 @@ $hasFlash = $flashSuccess || $flashError || $flashErrorMsg || $flashSuccessMsg;
         word-break: break-word;
     }
 
-    .sf-flash-banner__close {
+    /* .sf-flash-banner__close {
         flex-shrink: 0;
         align-self: center;
         width: 28px;
@@ -98,6 +98,40 @@ $hasFlash = $flashSuccess || $flashError || $flashErrorMsg || $flashSuccessMsg;
     .sf-flash-banner__close:hover {
         opacity: 1;
         background: rgba(15, 23, 42, 0.06);
+    } */
+
+    .sf-flash-banner__close {
+        flex-shrink: 0;
+        align-self: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background: transparent !important;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        opacity: 0.75;
+        transition: opacity 0.18s ease, background 0.18s ease;
+    }
+
+    .sf-flash-banner--success .sf-flash-banner__close {
+        color: #065f46 !important;
+    }
+
+    .sf-flash-banner--error .sf-flash-banner__close {
+        color: #991b1b !important;
+    }
+
+    .sf-flash-banner__close:hover {
+        opacity: 1;
+        background: rgba(15, 23, 42, 0.08) !important;
     }
 
     .sf-flash-banner--success {

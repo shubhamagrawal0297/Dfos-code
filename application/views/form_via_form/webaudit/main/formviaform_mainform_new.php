@@ -866,6 +866,57 @@ foreach ($form_list as $key => $value_f) {
 	}
 }
 
+/* @shiv.shankar - 20/11/2026 Update empty state */
+.mf-empty-state {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        width: 100%;
+        padding: 56px 24px;
+        margin: 16px 0;
+        background: #ffffff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        box-sizing: border-box;
+    }
+
+    .mf-empty-state__icon {
+        width: 56px;
+        height: 56px;
+        margin-bottom: 16px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .mf-empty-state__icon svg {
+        width: 28px;
+        height: 28px;
+        display: block;
+    }
+
+    .mf-empty-state__title {
+        margin: 0 0 8px 0 !important;
+        font-size: 17px;
+        font-weight: 600;
+        color: #0f172a;
+        line-height: 1.4;
+    }
+
+    .mf-empty-state__desc {
+        margin: 0 !important;
+        max-width: 380px;
+        font-size: 14px;
+        color: #64748b;
+        line-height: 1.5;
+    }
+
 @media (max-width: 480px) {
 	.mf-page__tools {
 		flex-wrap: nowrap;
@@ -895,6 +946,56 @@ foreach ($form_list as $key => $value_f) {
 	.mf-form-card__icon {
 		width: 36px;
 		height: 36px;
+	}
+
+	/*  */
+
+	.mf-empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		padding: 48px 24px;
+		margin: 16px 0;
+		background: #ffffff;
+		border: 1px dashed #cbd5e1;
+		border-radius: 14px;
+		box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+	}
+
+	.mf-empty__icon {
+		width: 56px;
+		height: 56px;
+		margin-bottom: 16px;
+		border-radius: 50%;
+		background: #f1f5f9;
+		color: #64748b;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.mf-empty__icon svg {
+		width: 28px;
+		height: 28px;
+		display: block;
+	}
+
+	.mf-empty__title {
+		margin: 0 0 6px 0;
+		font-size: 16px;
+		font-weight: 600;
+		color: #0f172a;
+		line-height: 1.4;
+	}
+
+	.mf-empty__desc {
+		margin: 0;
+		max-width: 380px;
+		font-size: 13.5px;
+		color: #64748b;
+		line-height: 1.5;
 	}
 }
 </style>
@@ -996,8 +1097,20 @@ foreach ($form_list as $key => $value_f) {
 					<?php if (!empty($req_data)): ?>
 						<?php $this->load->view('form_via_form/webaudit/main/formviaform_mainform_list', array('req_data' => $req_data, 'uat_status_text' => $uatStatusText)); ?>
 					<?php else: ?>
-						<div class="mf-empty">
+						<!-- <div class="mf-empty">
 							<img src="<?= site_url(); ?>assets/image_used/No_record_found.jpg" alt="No records found">
+						</div> -->
+
+						<!-- @shiv.shankar - 20/11/2026 Update empty state -->
+						<div class="mf-empty-state" role="status" aria-live="polite">
+							<div class="mf-empty-state__icon" aria-hidden="true">
+								<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<path d="M9 12H15M9 16H13M17 21H7C5.89543 21 5 20.1046 5 19V5C5 3.89543 5.89543 3 7 3H12.5858C12.851 3 13.1054 3.10536 13.2929 3.29289L18.7071 8.70711C18.8946 8.89464 19 9.149 19 9.41421V19C19 20.1046 18.1046 21 17 21Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+									<path d="M13 3V8C13 8.55228 13.4477 9 14 9H19" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+								</svg>
+							</div>
+							<h4 class="mf-empty-state__title">No Data Found</h4>
+							<p class="mf-empty-state__desc">There are currently no records available to display. Try adjusting your filters or check back later.</p>
 						</div>
 					<?php endif; ?>
 				</div>

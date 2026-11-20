@@ -123,7 +123,7 @@ function ajaxTableLoad(is_filter=null){
             //'excel'
             {
                 extend: 'excelHtml5',
-                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" alt="" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
                     columns: ':not(:last-child)', // Export all columns except the last one (Action column)
@@ -131,7 +131,7 @@ function ajaxTableLoad(is_filter=null){
             },
         ],
         "language": {
-            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" alt="" width="16px" style="margin-right: 8px;">',
             "searchPlaceholder": "Search",
             "lengthMenu": '_MENU_ items per page',
             "info": '_START_ - _END_ of _TOTAL_ items',
@@ -140,7 +140,7 @@ function ajaxTableLoad(is_filter=null){
         initComplete: function() {
             
             $("div.dt-buttons").append(
-                '<button type="button" class="btn btn-white mb-1 mr-2" id="btnAddBot" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create BOT</button>'
+                '<button type="button" class="btn btn-white mb-1 mr-2" id="btnAddBot" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" alt="" width="16px" style="margin-right: 8px;">Create BOT</button>'
             );
         },
         "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
@@ -167,14 +167,14 @@ function ajaxTableLoad(is_filter=null){
                     // html_action +=  `<i rel="${detail.bot_id}" class="flaticon-edit-1 editBotBtn control_icons" title="Edit"></i>`;
                     // html_action +=  `<a href="${site_url}admin/digital-twin-new/bot-delete/${detail.bot_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
 
-                    html_action += `<a class="dropdown-item editBotBtn" rel="${detail.bot_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>`;
+                    html_action += `<a class="dropdown-item editBotBtn" rel="${detail.bot_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="" style="width: 17px; height: 17px;"> Edit </a>`;
 
-                    html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/bot-delete/${detail.bot_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
+                    html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/digital-twin-new/bot-delete/${detail.bot_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
 
                     return '\
 						<div class="dropdown">\
 							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" alt="More actions" style="margin-top: 4px">\
                             </a>\
 						  	<div class="dropdown-menu dropdown-menu-right">\
 						    	'+html_action+'\

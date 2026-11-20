@@ -37,6 +37,12 @@ $this->load->view("layout/header");
 	#samplenew_1 .select2-container {
 		display: block;
 	}
+	.table-responsive 
+	{
+		overflow-x: unset;
+	}
+
+	
 	/* // @shiv-shankar - UI change stacking the interlock mapping form on a small screen */
 	@media (max-width: 767px) {
 		#samplenew_1_wrapper,
@@ -86,7 +92,7 @@ $this->load->view("layout/header");
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/modelMappingStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<div class="m-portlet__body table-responsive">
-					<table id="samplenew_1" class="table table-bordered resourceTbl" style="width:100%;">
+					<table id="samplenew_1" class="table table-bordered resourceTbl">
 						<thead>
 							<tr>
 								<th>Model</th>
@@ -101,11 +107,11 @@ $this->load->view("layout/header");
 									<td>
 										<div class="form-group">
 											<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" name="id[1]">
-											<input type="text" class="form-control m-input" name="model_name[1]" value="<?= (!empty($edit_data) && $edit_data->model_name != '' ? $edit_data->model_name : ''); ?>">
+											<input type="text" class="form-control m-input" name="model_name[1]" value="<?= (!empty($edit_data) && $edit_data->model_name != '' ? $edit_data->model_name : ''); ?>" placeholder="Enter model name">
 										</div>
 									</td>
 									<td>
-										<input type="text" class="form-control m-input" name="part_no[1]" value="<?= (!empty($edit_data) && $edit_data->part_no != '' ? $edit_data->part_no : '') ?>">
+										<input type="text" class="form-control m-input" name="part_no[1]" value="<?= (!empty($edit_data) && $edit_data->part_no != '' ? $edit_data->part_no : '') ?>" placeholder="Enter part no.">
 									</td>
 									<td>
 										<select class="form-control m-input m-select2" name="location_id[1]" id="location_id">
@@ -128,11 +134,11 @@ $this->load->view("layout/header");
 									<td>
 										<div class="form-group">
 											<input type="hidden" value="" name="id[1]">
-											<input type="text" class="form-control m-input" name="model_name[1]" value="">
+											<input type="text" class="form-control m-input" name="model_name[1]" value="" placeholder="Enter model name">
 										</div>
 									</td>
 									<td>
-										<input type="text" class="form-control m-input" name="part_no[1]" value="">
+										<input type="text" class="form-control m-input" name="part_no[1]" value="" placeholder="Enter part no.">
 									</td>
 									<td>
 										<select class="form-control m-input m-select2" name="location_id[1]" id="location_id">

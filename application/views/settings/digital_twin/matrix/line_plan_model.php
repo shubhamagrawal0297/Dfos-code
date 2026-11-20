@@ -88,16 +88,16 @@ $this->load->view("layout/header");
 						<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 						<input type="hidden" name="line_id" value="<?=$line_id;?>">
 						<div class="m-portlet__body">
-							<table id="sample_2" class="table table-bordered hidden">
+							<table id="sample_2" class="table table-bordered hidden model-plan-table">
 								<thead>
 									<tr>
-										<th>Model/Product/SKU</th>
+										<th class="model-col-sku">Model/Product/SKU</th>
 										<th>FG/SAP Code</th>
 										<th>Multiplier</th>
 										<th>Active Multiplier</th>
-										<th>Cavity Weight (In Gram)</th>
+										<th class="model-col-weight"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Cavity Weight (g)', 'unitTip' => 'Weight of one cavity, in grams', 'unitRequired' => false)); ?></th>
 										<th>Energy Multiplier</th>
-										<th>Ideal Cycle Time(in ml Sec.)1Sec=1000mlSec</th>
+										<th class="model-col-ict"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Ideal Cycle Time (ms)', 'unitTip' => '1 sec = 1000 ms', 'unitRequired' => false)); ?></th>
 										<th>UploadImage</th>
 										<th>Action</th>
 									</tr>
@@ -122,13 +122,14 @@ $this->load->view("layout/header");
 											<input type='number' class="form-control m-input" id="active_cavities_1" name="active_cavities[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->active_cavities : 1);?>"    placeholder="No. of Active Cavities" required="required" />
 										</td>
 										<td>
-											<input type='number' class="form-control m-input" id="cavity_weight_1" name="cavity_weight[]" value="<?=(!empty($edit_data) ? $edit_data->cavity_weight : "");?>"    placeholder="Cavity Weight (In Gram)" required="required" />
+											<input type='number' class="form-control m-input" id="cavity_weight_1" name="cavity_weight[]" value="<?=(!empty($edit_data) ? $edit_data->cavity_weight : "");?>"    placeholder="e.g. 12" required="required" />
 										</td>
 										<td>
 											<input type='number' class="form-control m-input" id="energy_multipler_1" name="energy_multipler[]" value="<?=(!empty($edit_data) ? $edit_data->energy_multipler : "");?>"    placeholder="Energy Multiplier" required="required" />
 										</td>
-										<td>
-											<input type='number' class="form-control m-input" id="ideal_cycle_time_1" name="ideal_cycle_time[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->ideal_cycle_time : 1);?>"   placeholder="Ideal Cycle Time" required="required" />
+										<td class="model-col-ict">
+											<input type='number' class="form-control m-input" id="ideal_cycle_time_1" name="ideal_cycle_time[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->ideal_cycle_time : 1);?>"   placeholder="e.g. 1500" required="required" />
+											<span class="model-unit-note">1 sec = 1000 ms</span>
 										</td>
 										<!-- <td>
 											<input type='number' class="form-control m-input" name="ict_frequency[]" min="0" value="<?=(!empty($edit_data) ? $edit_data->ict_frequency : "");?>"    placeholder="No. of Active Cavities" required="required" />
@@ -175,20 +176,20 @@ $this->load->view("layout/header");
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
 			<!--begin: Datatable -->
-			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
+			<table id="sample_1" class="table-bordered display hidden model-plan-table" style="width:100%">
 				<thead>
 					<tr> 
-						<th>Sr.No</th>
-						<th>Model/Product/SKU</th>
+						<th class="model-col-sr">Sr.No</th>
+						<th class="model-col-sku">Model/Product/SKU</th>
 						<th>QR Code</th>
 						<th>Line</th>
 						<th>Resource</th>
 						<th>FG/SAP Code</th>
 						<th>Multiplier</th>
 						<th>Active Multiplier</th>
-						<th>Cavity Weight (In Gram)</th>
+						<th class="model-col-weight"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Cavity Weight (g)', 'unitTip' => 'Weight of one cavity, in grams', 'unitRequired' => false)); ?></th>
 						<th>Energy Multiplier</th>
-						<th>Ideal Cycle Time (in ml Sec.)1Sec = 1000mlSec</th>
+						<th class="model-col-ict"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Ideal Cycle Time (ms)', 'unitTip' => '1 sec = 1000 ms', 'unitRequired' => false)); ?></th>
 						<th>ICT Frequency</th>
 						<!-- <th>Action</th> -->
 					</tr>
@@ -240,6 +241,7 @@ $this->load->view("layout/header");
 </div>
 			
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/model_unit_tip_assets"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <style>
@@ -300,7 +302,7 @@ $this->load->view("layout/header");
     var j = 1;
     $(".addNewRow").on("click", function (){
     	j++;
-    	var rowHtml = '<tr><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" onkeyup="modelSearch('+j+')" onchange="handleModelSelection('+j+')" id="mould_name_'+j+'" list="modelLIst_'+j+'" value="" name="mould_name[]"    placeholder="Model Name" required="required" /><datalist id="modelLIst_'+j+'"></datalist></div></td><td><input type="text" class="form-control m-input" id="sap_code_'+j+'" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required="required" /></td><td><input type="number" class="form-control m-input" id="no_of_cavities_'+j+'" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required="required" /></td><td><input type="number" class="form-control m-input" id="active_cavities_'+j+'" name="active_cavities[]" min="1" value="1"    placeholder="No. of Active Cavities" required="required" /></td><td><input type="number" class="form-control m-input" id="cavity_weight_'+j+'" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required="required" /></td><td><input type="number" class="form-control m-input" id="energy_multipler_'+j+'" name="energy_multipler[]" value=""    placeholder="Energy Multiplier" required="required" /></td><td><input type="number" class="form-control m-input" id="ideal_cycle_time_'+j+'" name="ideal_cycle_time[]" min="1" value="1"   placeholder="Ideal Cycle Time" required="required" /></td><td><input type="file" accept="image/*" class="form-control m-input"  name="model_image[]"></td><td align="center"><a class="unitkpideleterow" data-id="" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"></a></td></tr>';
+    	var rowHtml = '<tr><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" onkeyup="modelSearch('+j+')" onchange="handleModelSelection('+j+')" id="mould_name_'+j+'" list="modelLIst_'+j+'" value="" name="mould_name[]"    placeholder="Model Name" required="required" /><datalist id="modelLIst_'+j+'"></datalist></div></td><td><input type="text" class="form-control m-input" id="sap_code_'+j+'" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required="required" /></td><td><input type="number" class="form-control m-input" id="no_of_cavities_'+j+'" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required="required" /></td><td><input type="number" class="form-control m-input" id="active_cavities_'+j+'" name="active_cavities[]" min="1" value="1"    placeholder="No. of Active Cavities" required="required" /></td><td><input type="number" class="form-control m-input" id="cavity_weight_'+j+'" name="cavity_weight[]" value=""    placeholder="e.g. 12" required="required" /></td><td><input type="number" class="form-control m-input" id="energy_multipler_'+j+'" name="energy_multipler[]" value=""    placeholder="Energy Multiplier" required="required" /></td><td class="model-col-ict"><input type="number" class="form-control m-input" id="ideal_cycle_time_'+j+'" name="ideal_cycle_time[]" min="1" value="1"   placeholder="e.g. 1500" required="required" /><span class="model-unit-note">1 sec = 1000 ms</span></td><td><input type="file" accept="image/*" class="form-control m-input"  name="model_image[]"></td><td align="center"><a class="unitkpideleterow" data-id="" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"></a></td></tr>';
 		// <td><input type="number" class="form-control m-input" name="ict_frequency[]" min="0" value=""    placeholder="No. of Active Cavities" required="required" /></td>
     	$("#sample_2").append(rowHtml);
     	// var rowHtml = '<div class="row col-md-12" id="rowId_'+j+'" ><div class="col-md-3"><div class="form-group"><input type="hidden" value="" name="id[]"><input type="text" class="form-control m-input" name="mould_name[]"    placeholder="Model Name"/></div></div><div class="col-md-2"><div class="form-group"><input type="number" class="form-control m-input" min="1" name="no_of_cavities[]"    placeholder="No. Of Cavities"/></div></div><div class="col-md-2"><div class="form-group"><input type="number" class="form-control m-input" min="1" name="active_cavities[]"    placeholder="No. of Active Cavities"/></div></div><div class="col-md-3"><div class="form-group" style="display: flex;" ><input type="number" class="form-control m-input" min="1" name="ideal_cycle_time[]"    placeholder="Ideal Cycle Time"/></div></div><div class="col-md-2"><div class="form-group" style="display: flex;"><input type="number" class="form-control m-input" name="ict_frequency[]" min="0" value="0" placeholder="No. of Active Cavities"/><i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" data-id="" data-rel="checkboxOptionTable" onclick="functionDeleteRow('+j+')" ></i></div></div></div>';

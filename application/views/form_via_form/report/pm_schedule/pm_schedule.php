@@ -106,16 +106,16 @@
           			<div class="col-md-2">
 						<label><?=$infra_label->plant;?></label>
 						<select class="form-control" id="plantId_mail" name="plant_id" style="width: 100%;">
-							<option value=""></option>
+							<option value="">Select Plant</option>
 							<?php foreach ($plants as $key => $value):?>
 								<option value="<?=$value->plant_id;?>" <?=$value->plant_id == $plant_id ? "selected" : "";?>><?=$value->plant_name;?></option>
 							<?php endforeach;?>
 						</select>
 					</div>
 					<div class="col-md-2">
-						<label>PM STATUS</label>
+						<label>PM Status</label>
 						<select class="form-control" id="pm_status_id" name="pm_done_status" style="width: 100%;">
-							<option value=""></option>
+							<option value="">Select PM Status</option>
 							<option value="1">Done</option>
 							<option value="2">Not-Done</option>
 						</select>
@@ -178,13 +178,13 @@
 
 <script type="text/javascript">
 	$("#plantId").select2({
-		placeholder:"Select Line"
+		placeholder:"Select Plant"
 	});
 	$("#areaId").select2({
-		placeholder:"Select Machine"
+		placeholder:"Select Area"
 	});
 	$("#resourceId").select2({
-		placeholder:"Select Parts"
+		placeholder:"Select Resource"
 	});
 	$("#subresourceId").select2({
 		placeholder:"Select Sub Resource"
@@ -280,7 +280,7 @@ function ajaxTableLoad(is_filter=null){
             'excel'
         ],
         pageLength: 20,
-        "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
+        "lengthMenu": [ 10, 20, 50 , 100 , 200 , 500 , 1000 ],
         "bSort":false,
         'processing': true,
         'serverSide': true,

@@ -1195,7 +1195,7 @@ if($module_id){
                 //@kiran@20062024#userAdminModule //if (!in_array($user_role, array(3)) && !$is_aggregator)
                 if ($isModuleAdmin && !$is_aggregator):
                 ?>
-                    <li class="m-menu__item " aria-haspopup="true" data-redirect="true">
+                    <li class="m-menu__item fvfworkflow-menu" aria-haspopup="true" data-redirect="true">
                         <!-- <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="m-menu__link "> --> <!-- //@gunjan@18052025 - code commented by gunjan-->
                         <a href="<?php echo ($checkDasURLQ <= 0 || $checkDasURLQ != '') ? site_url('admin/formviaform/gui/flow') : '#'; ?>" class="m-menu__link"> <!-- //@gunjan@18052025 - Resolved bug for dashboard url -->
                             <img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg?v=3" alt="<?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>" class="m-menu__link-icon m-menu__link-icon-img">

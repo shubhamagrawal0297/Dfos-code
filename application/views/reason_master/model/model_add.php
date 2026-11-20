@@ -9,8 +9,9 @@ $this->load->view("layout/header");
 		background-color: #ebedf2 !important;
 	}
 	.rowCheckbox {
-		transform: scale(1.5); /* Increase size */
-		margin: 5px; /* Add some spacing */
+		width: 16px;
+		height: 16px;
+		margin: 0;
 	}
 	div.dt-buttons{
 		right: 0 !important;
@@ -28,7 +29,8 @@ $this->load->view("layout/header");
 		min-width: 120px !important;
 	}
 	#sample_2>thead>tr>th {
-        word-break: break-all;
+        word-break: normal;
+        overflow-wrap: normal;
     }
 	.form-control[readonly] {
 		background-color: #e5e8eb !important;
@@ -43,9 +45,6 @@ $this->load->view("layout/header");
 		min-width: 170px !important;
 		max-width: 190px !important;
 	}
-	#sample_2 #mdskuth,
-	#sample_2 th:nth-child(2),
-	#sample_2 td:nth-child(2),
 	#sample_2 th:nth-child(3),
 	#sample_2 td:nth-child(3) {
 		width: 155px !important;
@@ -112,17 +111,17 @@ $this->load->view("layout/header");
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/model_store'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<div class="m-portlet__body table-responsive">
-					<table id="sample_2" class="table table-bordered resourceTbl " style="width: 100%;">
+					<table id="sample_2" class="table table-bordered resourceTbl model-plan-table" style="width: 100%;">
 						<thead>
 							<tr>
-								<th id="rchader">Resource<span class="req-star">*</span></th>
-								<th id="mdskuth">Model/Product/SKU<span class="req-star">*</span></th>
-								<th id="mdskuth">FG/SAP Code<span class="req-star">*</span></th>
-								<th id="minCol">Multiplier<span class="req-star">*</span></th>
-								<th>Active Multiplier<span class="req-star">*</span></th>
-								<th>Cavity Weight (In Gram)<span class="req-star">*</span></th>
-								<th>Energy Multiplier<span class="req-star">*</span></th>
-								<th id="minCol">Ideal Cycle Time(in ml Sec.)1Sec=1000mlSec<span class="req-star">*</span></th>
+								<th id="rchader"><span class="model-head-label">Resource<span class="req-star">*</span></span></th>
+								<th id="mdskuth" class="model-col-sku"><span class="model-head-label">Model/Product/SKU<span class="req-star">*</span></span></th>
+								<th id="mdskuth"><span class="model-head-label">FG/SAP Code<span class="req-star">*</span></span></th>
+								<th id="minCol"><span class="model-head-label">Multiplier<span class="req-star">*</span></span></th>
+								<th><span class="model-head-label">Active Multiplier<span class="req-star">*</span></span></th>
+								<th class="model-col-weight"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Cavity Weight (g)', 'unitTip' => 'Weight of one cavity, in grams', 'unitRequired' => true)); ?></th>
+								<th><span class="model-head-label">Energy Multiplier<span class="req-star">*</span></span></th>
+								<th class="model-col-ict"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Ideal Cycle Time (ms)', 'unitTip' => '1 sec = 1000 ms', 'unitRequired' => true)); ?></th>
 								<th id="minCol">UploadImage</th>
 								<th id="minCol" class="text-center">Action</th>
 							</tr>
@@ -147,7 +146,7 @@ $this->load->view("layout/header");
 										</label>
 									</div>
 								</td>
-								<td id="mdskuth">
+								<td id="mdskuth" class="model-col-sku">
 									<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->mould_id : ''); ?>" name="id[]">
 									<div class="form-group">
 										<input type='text' class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->mould_name : ''); ?>" name="mould_name[]" placeholder="Model Name" <?= !empty($edit_data) ? 'readonly' : 'required' ?> data-msg-required="Please enter model name." />
@@ -162,14 +161,15 @@ $this->load->view("layout/header");
 								<td>
 									<input type='number' class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value="<?= (!empty($edit_data) ? $edit_data->active_cavities : ""); ?>" placeholder="No. of Active Cavities" required data-msg-required="Please enter active multiplier." data-rule-activenotgreater="true" />
 								</td>
-								<td>
-									<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?= (!empty($edit_data) ? $edit_data->cavity_weight : ""); ?>" min="0" placeholder="Cavity Weight (In Gram)" required data-msg-required="Please enter cavity weight." data-msg-min="Cavity weight cannot be negative." />
+								<td class="model-col-weight">
+									<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?= (!empty($edit_data) ? $edit_data->cavity_weight : ""); ?>" min="0" placeholder="e.g. 12" required data-msg-required="Please enter cavity weight." data-msg-min="Cavity weight cannot be negative." />
 								</td>
 								<td>
 									<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?= (!empty($edit_data) ? $edit_data->energy_multipler : ""); ?>"  min="0"  placeholder="Energy Multiplier" required data-msg-required="Please enter energy multiplier." data-msg-min="Energy multiplier cannot be negative." />
 								</td>
-								<td id="minCol">
-									<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->ideal_cycle_time : 1); ?>" placeholder="Ideal Cycle Time" required data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." />
+								<td class="model-col-ict">
+									<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->ideal_cycle_time : 1); ?>" placeholder="e.g. 1500" required data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." />
+									<span class="model-unit-note">1 sec = 1000 ms</span>
 								</td>
 								<!-- <td>
 									<input type='number' class="form-control m-input" name="ict_frequency[]" min="0" value="<?= (!empty($edit_data) ? $edit_data->ict_frequency : ""); ?>" placeholder="No. of Active Cavities" required />
@@ -217,23 +217,23 @@ $this->load->view("layout/header");
 					</button>
                 </div>
 			</div> -->
-			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
+			<table id="sample_1" class="table-bordered display hidden model-plan-table" style="width:100%">
 				<thead>
 					<tr>
-						<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Sr.No</th>
-						<th style="width:40%;">Resources</th>
+						<th class="model-col-sr"><span class="model-sr"><input type="checkbox" class="checkAll rowCheckbox" rel="" /><span>Sr.No</span></span></th>
+						<th>Resources</th>
 						<th>Model Id</th>
-						<th>Model/Product/SKU</th>
+						<th class="model-col-sku">Model/Product/SKU</th>
 						<th>QRCode</th>
 						<th>FG/SAP Code</th>
 						<th>SAP QRCode</th>
 						<th>Multiplier</th>
 						<th>Active Multiplier</th>
-						<th>Cavity Weight (In Gram)</th>
+						<th class="model-col-weight"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Cavity Weight (g)', 'unitTip' => 'Weight of one cavity, in grams', 'unitRequired' => false)); ?></th>
 						<th>Energy Multiplier</th>
-						<th>Ideal Cycle Time (in ml Sec.)1Sec = 1000mlSec</th>
+						<th class="model-col-ict"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Ideal Cycle Time (ms)', 'unitTip' => '1 sec = 1000 ms', 'unitRequired' => false)); ?></th>
 						<th>ICT Frequency</th>
-						<th>Status</th>
+						<th class="model-col-status">Status</th>
 						<th>Image</th>
 						<th>Action</th>
 					</tr>
@@ -245,6 +245,7 @@ $this->load->view("layout/header");
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/model_unit_tip_assets"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <!-- @Nilesh@28012026#responsive ui design for mobile screen -->
@@ -408,15 +409,13 @@ $this->load->view("layout/header");
 				// { data: 'sr_no'},
 				{
 					data: '',
+					className: 'model-col-sr',
 					render: function(data, type, detail, meta) {
-						var html_action = '';
+						var html_action = '<div class="model-sr">';
 						if (detail.mould_id) {
-								html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" rel="${detail.mould_id}" />`;
+							html_action += `<input type="checkbox" class="rowCheckbox" rel="${detail.mould_id}" />`;
 						}
-						html_action += detail.sr_no;
-
-						html_action += `</div> `;
-
+						html_action += '<span class="model-sr-num">' + detail.sr_no + '</span></div>';
 						return html_action;
 					},
 				},
@@ -454,14 +453,13 @@ $this->load->view("layout/header");
 				{ data: 'ict_frequency'},
 				{ 
 					data:'',
+					className: 'model-col-status',
 					render: function (data, type, detail, meta) {
 						var is_checkd = detail.model_status == 1 ? 'checked' : '';
 
 						var status_text = detail.model_status == 1 ? 'Active' : 'Inactive';
 
-						// return `<input type="checkbox" value="${detail.model_status}" ${is_checkd} onclick="model_status(this);" id="model_status" style="width:18px;height:18px;" rel="${detail.mould_id}" name="model_status">`;
-
-						return `<div class="d-flex"><span class="m-switch m-switch--outline m-switch--warning"><label><input type="checkbox" class="model_status" name="model_status" rel="${detail.mould_id}" ${is_checkd} id="model_status"><span></span></label></span><span class="ml-2">${status_text}</span></div>`;
+						return `<div class="model-status-cell"><span class="m-switch m-switch--outline m-switch--warning"><label><input type="checkbox" class="model_status" name="model_status" rel="${detail.mould_id}" ${is_checkd} id="model_status"><span></span></label></span><span>${status_text}</span></div>`;
 
 					},
 				},
@@ -625,7 +623,7 @@ $this->load->view("layout/header");
 	var j = 0;
 	$(".addNewRow").on("click", function() {
 		j++;
-		var rowHtml = '<tr><td><select class="form-control m-input m-select2 resource_id" id="" name="resource_id[' + j + '][]" multiple required data-msg-required="Please select a resource."><option value="">Select Resource</option><?php if (!empty($resource_list)) : ?><?php foreach ($resource_list as $key => $rrow) : ?><option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option><?php endforeach; ?><?php endif; ?></select><div class="m-checkbox-inline mb-2"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" class="select-all-checkbox"> Select All<span></span></label></div></td><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required data-msg-required="Please enter model name." /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required data-msg-required="Please enter FG/SAP code." /></td><td id="minCol"><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required data-msg-required="Please enter multiplier." data-msg-min="Multiplier must be at least 1." /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value=""    placeholder="No. of Active Cavities" required data-msg-required="Please enter active multiplier." data-rule-activenotgreater="true" /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required data-msg-required="Please enter cavity weight." /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" placeholder="Energy Multiplier" required data-msg-required="Please enter energy multiplier." /></td><td id="minCol"><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." /></td><td id="minCol"><label for="file-upload" class="file-upload-button" data-text="Choose File"><input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload"></label></td><td id="minCol" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var rowHtml = '<tr><td><select class="form-control m-input m-select2 resource_id" id="" name="resource_id[' + j + '][]" multiple required data-msg-required="Please select a resource."><option value="">Select Resource</option><?php if (!empty($resource_list)) : ?><?php foreach ($resource_list as $key => $rrow) : ?><option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option><?php endforeach; ?><?php endif; ?></select><div class="m-checkbox-inline mb-2"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" class="select-all-checkbox"> Select All<span></span></label></div></td><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required data-msg-required="Please enter model name." /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required data-msg-required="Please enter FG/SAP code." /></td><td id="minCol"><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required data-msg-required="Please enter multiplier." data-msg-min="Multiplier must be at least 1." /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value=""    placeholder="No. of Active Cavities" required data-msg-required="Please enter active multiplier." data-rule-activenotgreater="true" /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="e.g. 12" required data-msg-required="Please enter cavity weight." /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" placeholder="Energy Multiplier" required data-msg-required="Please enter energy multiplier." /></td><td class="model-col-ict"><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="e.g. 1500" required data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." /><span class="model-unit-note">1 sec = 1000 ms</span></td><td id="minCol"><label for="file-upload" class="file-upload-button" data-text="Choose File"><input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload"></label></td><td id="minCol" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		var $newRow = $(rowHtml);
 		assignModelPlanRowIds($newRow);
 		$("#sample_2").append($newRow);

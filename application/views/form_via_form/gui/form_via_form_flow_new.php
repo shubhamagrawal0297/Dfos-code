@@ -426,6 +426,43 @@ $this->load->view("layout/header");
         }
     }
     /* end */
+
+    /* remove vertical scrollbar from the table */
+    #sample_1,
+    #sample_1_wrapper .dataTables_scrollBody,
+    .table-responsive {
+        overflow-x: auto !important;
+        overflow-y: auto !important; /* Change to 'hidden' if you don't need vertical scrolling at all */
+    }
+
+    /* width = vertical scrollbar (hidden), height = horizontal scrollbar (visible) */
+    #sample_1::-webkit-scrollbar,
+    #sample_1_wrapper .dataTables_scrollBody::-webkit-scrollbar,
+    .table-responsive::-webkit-scrollbar {
+        width: 0px;
+        height: 8px;
+    }
+
+    #sample_1::-webkit-scrollbar-track,
+    #sample_1_wrapper .dataTables_scrollBody::-webkit-scrollbar-track,
+    .table-responsive::-webkit-scrollbar-track {
+        background: #F1F5F9;
+        border-radius: 4px;
+    }
+
+    #sample_1::-webkit-scrollbar-thumb,
+    #sample_1_wrapper .dataTables_scrollBody::-webkit-scrollbar-thumb,
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: #CBD5E1;
+        border-radius: 4px;
+    }
+
+    #sample_1::-webkit-scrollbar-thumb:hover,
+    #sample_1_wrapper .dataTables_scrollBody::-webkit-scrollbar-thumb:hover,
+    .table-responsive::-webkit-scrollbar-thumb:hover {
+        background: #94A3B8;
+    }
+
 </style>
 
 <div class="m-content sf-flow-page">
@@ -467,7 +504,7 @@ $this->load->view("layout/header");
                             <?php
                             if ($workflow_button->button_url_type == 2) :
                             ?>
-                                <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="sf-action-btn hidden btn-dynamic botApibutton"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
+                                <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="sf-action-btn hidden btn-dynamic botApibutton"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= ucwords($workflow_button->title) ?></span></a>
                             <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
                                 <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="sf-action-btn hidden btn-dynamic api-button"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
                             <?php else : ?>
@@ -884,13 +921,38 @@ $this->load->view("layout/header");
     }
 
     .sf-flow-page .sf-flow-search-group {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
         flex-wrap: nowrap !important;
+        box-sizing: border-box;
+    }
+    .sf-flow-page .sf-flow-search-group .sf-flow-sort {
+        flex: 0 0 110px;
+        width: 110px;
+        max-width: 110px;
+        min-width: 0;
+    }
+    .sf-flow-page .sf-flow-search-group .select2-container {
+        width: 110px !important;
+        max-width: 100%;
     }
 
     .sf-flow-page .sf-flow-search-group #sample_1_filter,
     .sf-flow-page .sf-flow-search-group .dataTables_filter {
+        flex: 1 1 auto;
         width: auto !important;
+        min-width: 0 !important;
         float: none !important;
+    }
+    .sf-flow-page .sf-flow-table-main > .d-flex {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
     }
 
     .sf-flow-page #sample_1_filter label {
@@ -913,7 +975,7 @@ $this->load->view("layout/header");
     .sf-flow-page #sample_1_filter input[type="search"] {
         box-sizing: border-box !important;
         width: 100% !important;
-        min-width: 260px !important;
+        min-width: 0 !important;
         height: 40px !important;
         padding: 0 16px 0 48px !important;
         margin-left: 0 !important;
@@ -964,6 +1026,47 @@ $this->load->view("layout/header");
         min-height: 0;
         overflow-x: auto !important;
         overflow-y: auto !important;
+    }
+    @media (max-width: 767px) {
+        .sf-flow-page .m-portlet__body,
+        .sf-flow-page .dataTables_wrapper,
+        .sf-flow-page .sf-flow-table-main > .d-flex {
+            max-width: 100%;
+            min-width: 0;
+        }
+        .sf-flow-page .sf-flow-search-group {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto auto;
+            gap: 10px;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+        }
+        .sf-flow-page .sf-flow-search-group #sample_1_filter {
+            grid-row: 1;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+        }
+        .sf-flow-page .sf-flow-search-group #sample_1_filter label {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+        }
+        .sf-flow-page #sample_1_filter input[type="search"] {
+            min-width: 0 !important;
+            width: 100% !important;
+        }
+        .sf-flow-page .sf-flow-search-group .sf-flow-sort {
+            grid-row: 2;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        .sf-flow-page .sf-flow-search-group .select2-container {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
     }
 </style>
 
