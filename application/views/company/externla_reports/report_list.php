@@ -159,7 +159,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                         <?=$row->is_display_in_new_tab == 2 ? 'Open without login' : 'Open with login';?>
                                     </td>
                                     <!-- End -->
-                                    <td><?=date("d-m-Y H:i:s",strtotime($row->created_at));?></td>
+                                    <td><?= date("d/m/Y h:i A", strtotime($row->created_at)); ?></td> <!-- @shiv.shankar@20112026 - format date to 12 hour format -->
                                     <td>
                                         <div class="dropdown">
                                             <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">

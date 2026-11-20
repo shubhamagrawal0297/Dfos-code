@@ -43,6 +43,11 @@ $this->load->view("layout/header");
 		margin: 5px; /* Add some spacing */
 	}
 
+	#btnDelete:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+
 	#sample_1 thead th{
 		max-width: 750px !important;
 		min-width: 150px !important;
@@ -151,7 +156,7 @@ $this->load->view("layout/header");
 						<thead>
 							<tr>
 								<th>Reason</th>
-								<th>Planned/Unplanned DOWNTIME</th>
+								<th>Planned/Unplanned Downtime</th>
 								<th>Module</th>
 								<th>Resources</th>
 								<th id="col-sm" class="text-center">Action</th>
@@ -259,7 +264,7 @@ $this->load->view("layout/header");
 					<tr>
 						<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Sr.No</th>
 						<th title="Field #3">Downtime Reason</th>
-						<th>Planned/Unplanned DOWNTIME</th>
+						<th>Planned/Unplanned Downtime</th>
 						<th>Module</th>
 						<th>Resources</th>
 						<th>CreatedAt</th>
@@ -271,8 +276,9 @@ $this->load->view("layout/header");
 						<?php foreach ($result as $key => $row) {
 							$rids = !empty($row->resource_ids) ? $row->resource_ids : 0;
 							$location_name = "";
-							if(!empty($rids)){
+							if (!empty($rids)) {
 								$location_name = $this->ThingsConnectModel->get_group_location_list($rids);
+								$location_name = str_replace(',', ', ', $location_name);
 							}
 							$module_name = $this->SitefunctionIot->get_data_by_id("modules","module_id",$row->module_id,"module_name")[0]->module_name ?? "";
 							$i++;
@@ -403,7 +409,7 @@ $this->load->view("layout/header");
 		initComplete: function() {
         //  Append the QR button once the table initializes
 			$("div.dt-buttons").prepend(
-				' <button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;">Delete</button>'
+				'<button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;" disabled>Delete</button>'
 			);
 		},
 	});
@@ -444,11 +450,17 @@ $this->load->view("layout/header");
 		}
 	});
 
+	function syncDowntimeDeleteButton() {
+		var hasSelectedRow = $('#sample_1 tbody .rowCheckbox:checked').length > 0;
+		$('#btnDelete').prop('disabled', !hasSelectedRow);
+	}
+
 	$(document).ready(function () {
 		// When checkAll checkbox is clicked
 		$('.checkAll').on('change', function () {
 			// Check or uncheck all checkboxes based on the state of checkAll
 			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+			syncDowntimeDeleteButton();
 		});
 
 		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
@@ -458,7 +470,9 @@ $this->load->view("layout/header");
 			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
 				$('.checkAll').prop('checked', true);
 			}
+			syncDowntimeDeleteButton();
 		});
+		syncDowntimeDeleteButton();
 	});
 
 	$('#samplenew_1').dataTable({

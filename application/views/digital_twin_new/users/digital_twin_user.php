@@ -652,7 +652,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 //'excel'
                 {
                     extend: 'excelHtml5',
-                    text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                    text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" alt="" width="16px" style="margin-right: 8px;"> EXCEL',
                     titleAttr: 'Excel',
                     exportOptions: {
                         columns: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
@@ -676,7 +676,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 },
             ],
             "language": {
-                "search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" alt="" width="16px" style="margin-right: 8px;">',
                 "searchPlaceholder": "Search",
                 "lengthMenu": '_MENU_ items per page',
                 "info": '_START_ - _END_ of _TOTAL_ items',
@@ -685,13 +685,13 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             initComplete: function() {
                 <?php if ($isAddButtonAvailable) : ?>
                     $("div.dt-buttons").append(
-                    '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddUser"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create User</button>'
+                    '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddUser"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" alt="" width="16px" style="margin-right: 8px;">Create User</button>'
                 );
                 <?php endif; ?>
 
                 <?php if ($isBulkUploadAvailable) : ?>
                     $("div.dt-buttons").append(
-                        '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
+                        '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" alt="" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
                     );
                 <?php endif; ?>
                 var $wrapper = $('#sample_1_wrapper');
@@ -747,38 +747,38 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
 
                         if (isEditIconAvailable) {
                             //html_action +=  `<i rel="${detail.user_id}" class="flaticon-edit-1 editUserBtn control_icons" title="Edit"></i>`;
-                            html_action += `<a class="dropdown-item editUserBtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
+                            html_action += `<a class="dropdown-item editUserBtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt=""> Edit </a>`;
                         }
                         if (isMappingAvailable) {
                             //html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
-                            html_action += `<a class="dropdown-item mapUser" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Map"> Map </a>`;
+                            html_action += `<a class="dropdown-item mapUser" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt=""> Map </a>`;
                         }
                         if (showLogHistoryIcon) {
                             //html_action +=  `<a target="_blank" rel="noopener noreferrer" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
-                            html_action += `<a class="dropdown-item" target="_blank" rel="noopener noreferrer" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
+                            html_action += `<a class="dropdown-item" target="_blank" rel="noopener noreferrer" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
                         }
                         if (detail.user_qrcode && detail.user_qrcode_url) {
                             //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
                             //target="_blank" href="${detail.user_qrcode_url}"
-                            html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
+                            html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt=""> QR Details </a>`;
                         }
                         if (isAssignSiteAvailable) {
                             //html_action += `<button class="btn btn-secondary mapSitebtn" rel="${detail.user_id}">Assign Site</button>`;
-                            html_action += `<a class="dropdown-item mapSitebtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Assign Site"> Assign Site </a>`;
+                            html_action += `<a class="dropdown-item mapSitebtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt=""> Assign Site </a>`;
                         }
                         if (isAssignPlantAvailable) {
                             //html_action += `<button class="btn btn-secondary ml-2 mapPlantbtn" rel="${detail.user_id}">Assign Plant</button>`;
-                            html_action += `<a class="dropdown-item mapPlantbtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Add Plant"> Add Plant </a>`;
+                            html_action += `<a class="dropdown-item mapPlantbtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt=""> Add Plant </a>`;
                         }
                         if (isDeleteAvailable) {
                             //html_action +=  `<a href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
-                            html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/user/delete/${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
+                            html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/user/delete/${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="" class="deleteIcon ml-0"> Delete </a>`;
                         }
 
                         return '\
                             <div class="dropdown">\
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" alt="More actions" style="margin-top: 4px">\
                                 </a>\
                                 <div class="dropdown-menu dropdown-menu-right">\
                                     ' + html_action + '\

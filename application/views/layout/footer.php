@@ -379,7 +379,8 @@
 	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active > .m-menu__link img {
 		filter: none;
 	}
-	.js-settings-flyout > .m-menu__link.m-menu__item--active .m-menu__ver-arrow {
+	.js-settings-flyout > .m-menu__link.m-menu__item--active .m-menu__ver-arrow,
+	.m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link.m-menu__item--active .m-menu__ver-arrow {
 		color: #fff !important;
 	}
 
@@ -632,6 +633,203 @@
 		});
 	}
 
+	function sidebarHrefUsable(anchor) {
+		var raw = (anchor.getAttribute('href') || '').replace(/^\s+|\s+$/g, '');
+		if (raw === '' || raw === '#') {
+			return false;
+		}
+		return raw.indexOf('javascript:') !== 0;
+	}
+
+	function sidebarSearchValue(search, key) {
+		var query = search.charAt(0) === '?' ? search.substring(1) : search;
+		var pairs = query ? query.split('&') : [];
+		var index;
+		for (index = 0; index < pairs.length; index += 1) {
+			var parts = pairs[index].split('=');
+			if (decodeURIComponent(parts[0] || '') === key) {
+				return decodeURIComponent(parts.slice(1).join('='));
+			}
+		}
+		return null;
+	}
+
+	function sidebarLinkQueryMatches(currentSearch, linkSearch) {
+		if (!linkSearch || linkSearch === '?') {
+			return true;
+		}
+		var query = linkSearch.charAt(0) === '?' ? linkSearch.substring(1) : linkSearch;
+		var pairs = query.split('&');
+		var index;
+		for (index = 0; index < pairs.length; index += 1) {
+			var parts = pairs[index].split('=');
+			var key = decodeURIComponent(parts[0] || '');
+			if (!key) {
+				continue;
+			}
+			var value = decodeURIComponent(parts.slice(1).join('='));
+			if (sidebarSearchValue(currentSearch, key) !== value) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	function activityDraftOwnsPath(path, search) {
+		if (path.indexOf('/formviaform/main/auditedforms') !== -1) {
+			return true;
+		}
+		if (path.indexOf('/formviaform/main/draft/section/list/') !== -1) {
+			return true;
+		}
+		if (path.indexOf('/formviaform/main/auditedform/list/detail/') !== -1) {
+			return true;
+		}
+		if (path.indexOf('/formviaform/main/auditedform/detail/new/') !== -1) {
+			return true;
+		}
+		return path.indexOf('/formviaform/main/formfields/') !== -1 && sidebarQueryHas(search, 'is_draft_audit');
+	}
+
+	function workflowInnerPath(path) {
+		return path.indexOf('/admin/formviaform/gui/flow-new/view-controls/') !== -1
+			|| path.indexOf('/admin/formviaform/main/field/sections/') !== -1
+			|| path.indexOf('/admin/formviaform/main/field/sections-questions/') !== -1
+			|| path.indexOf('/admin/formviaform/secondary/form/list/') !== -1
+			|| path.indexOf('/admin/formviaform/schedules-all') !== -1;
+	}
+
+	function highlightWorkflowSidebar(path) {
+		if (!workflowInnerPath(path)) {
+			return false;
+		}
+		markSidebarMenuActive('.fvfworkflow-menu');
+		return true;
+	}
+
+	function longestTopLevelSidebarLink(currentPath, currentSearch) {
+		var $best = $();
+		var bestLength = 0;
+		$('.m-menu__nav > .m-menu__item > a.m-menu__link[href]').each(function () {
+			if (!sidebarHrefUsable(this)) {
+				return;
+			}
+			var linkPath = sidebarMenuPath(this.href);
+			if (!sidebarPathMatches(currentPath, linkPath) || linkPath.length <= bestLength) {
+				return;
+			}
+			if (!sidebarLinkQueryMatches(currentSearch, this.search || '')) {
+				return;
+			}
+			bestLength = linkPath.length;
+			$best = $(this);
+		});
+		return $best;
+	}
+
+	function digitalTwinInnerPath(path) {
+		return path.indexOf('/admin/user/csv_upload') !== -1;
+	}
+
+	function highlightDigitalTwinSidebar(path) {
+		if (!digitalTwinInnerPath(path)) {
+			return false;
+		}
+		var marked = false;
+		$('.m-menu__nav > .m-menu__item > a.m-menu__link[href]').each(function () {
+			if (!sidebarHrefUsable(this)) {
+				return;
+			}
+			if (sidebarMenuPath(this.href).indexOf('/admin/digital-twin-new/users') === -1) {
+				return;
+			}
+			var $link = $(this);
+			$link.addClass('m-menu__item--active');
+			applyWhiteSidebarIcon($link);
+			marked = true;
+		});
+		return marked;
+	}
+
+	function taskToMeInnerPath(path) {
+		return path.indexOf('/admin/web/formviaform/tasktome/') !== -1;
+	}
+
+	function highlightTaskToMeSidebar(path) {
+		if (!taskToMeInnerPath(path)) {
+			return false;
+		}
+		markSidebarMenuActive('.fvftasktome-menu');
+		return true;
+	}
+
+	function highlightSidebarPrefix() {
+		var currentPath = sidebarMenuPath(window.location.href);
+		var currentSearch = window.location.search || '';
+		if (highlightWorkflowSidebar(currentPath) || highlightDigitalTwinSidebar(currentPath) || highlightTaskToMeSidebar(currentPath) || activityDraftOwnsPath(currentPath, currentSearch)) {
+			return;
+		}
+		var $match = longestTopLevelSidebarLink(currentPath, currentSearch);
+		if (!$match.length || $match.hasClass('m-menu__item--active')) {
+			return;
+		}
+		$match.addClass('m-menu__item--active');
+		applyWhiteSidebarIcon($match);
+	}
+
+	function submenuAlreadyActive() {
+		return $('.m-menu__subnav a.m-menu__item--active, .m-menu__subnav > .m-menu__item.m-menu__item--active').length > 0;
+	}
+
+	function longestSubmenuSidebarLink(currentPath, currentSearch) {
+		var $best = $();
+		var bestLength = 0;
+		$('.m-menu__subnav a.m-menu__link[href]').each(function () {
+			if (!sidebarHrefUsable(this)) {
+				return;
+			}
+			var linkPath = sidebarMenuPath(this.href);
+			if (!sidebarPathMatches(currentPath, linkPath) || linkPath.length <= bestLength) {
+				return;
+			}
+			if (!sidebarLinkQueryMatches(currentSearch, this.search || '')) {
+				return;
+			}
+			bestLength = linkPath.length;
+			$best = $(this);
+		});
+		return $best;
+	}
+
+	function highlightSubmenuPrefix() {
+		var currentPath = sidebarMenuPath(window.location.href);
+		var currentSearch = window.location.search || '';
+		if (activityDraftOwnsPath(currentPath, currentSearch) || submenuAlreadyActive()) {
+			return;
+		}
+		var $match = longestSubmenuSidebarLink(currentPath, currentSearch);
+		if (!$match.length) {
+			return;
+		}
+		$match.addClass('m-menu__item--active');
+		$match.closest('li').addClass('m-menu__item--active');
+	}
+
+	function highlightActiveSubmenuParents() {
+		$('.m-menu__nav > .m-menu__item').each(function () {
+			var $item = $(this);
+			if (!$item.find('.m-menu__subnav a.m-menu__item--active, .m-menu__subnav > .m-menu__item.m-menu__item--active').length) {
+				return;
+			}
+			var $parentLink = $item.children('a.m-menu__link').first();
+			if (!$parentLink.length || $parentLink.hasClass('m-menu__item--active')) {
+				return;
+			}
+			$parentLink.addClass('m-menu__item--active');
+			applyWhiteSidebarIcon($parentLink);
+		});
+	}
+
 	$(function() {
 
 		//@kiran@18082025#sidebardesign - Change the image source on hover for sidebar menu items (excluding submenus)
@@ -691,6 +889,9 @@
 		});
 		highlightActivityDraftSidebar();
 		highlightSettingsSidebar();
+		highlightSidebarPrefix();
+		highlightSubmenuPrefix();
+		highlightActiveSubmenuParents();
 
 		// Start@mitesh@22042024#scoring_in_hidden_question
 		$(".number-input").keypress(function (e)

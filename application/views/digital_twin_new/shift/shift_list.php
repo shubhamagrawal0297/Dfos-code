@@ -56,7 +56,7 @@ $this->load->view("layout/header");
 		</div>
 		<div class="m-portlet m-portlet--mobile">
 			<div class="m-portlet__body">
-				<button type="button" class="btn btn-white btn-shift hidden" rel="<?= $module_id; ?>" style="position: absolute; right: 175px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Shift</button>
+				<button type="button" class="btn btn-white btn-shift hidden" rel="<?= $module_id; ?>" style="position: absolute; right: 175px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" alt="" width="16px" style="margin-right: 8px;">Add Shift</button>
 				<!--begin: Datatable -->
 				<table id="sample_1" class="table table-bordered nowrap resourceTbl2" style="width:99.8%">
 					<thead>
@@ -119,23 +119,23 @@ $this->load->view("layout/header");
 									<td class="text-center">
 										<div class="dropdown">
 											<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-												<img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+												<img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" alt="More actions" style="margin-top: 4px">
 											</a>
 											<div class="dropdown-menu dropdown-menu-right">
 
 												<!-- Edit Shift -->
 												<a class="dropdown-item editShiftBtn" href="javascript:void(0);" rel="<?= $row->shift_id; ?>">
-													<img src="<?= site_url(); ?>assets/image_used/edit.svg" alt="Edit"> Edit
+													<img src="<?= site_url(); ?>assets/image_used/edit.svg" alt=""> Edit
 												</a>
 
 												<!-- Shift Dashboard Setting -->
 												<a class="dropdown-item editShiftHour" href="javascript:void(0);" rel="<?= $row->shift_id; ?>">
-													<img src="<?= site_url(); ?>assets/image_used/clock.svg" alt="Dashboard"> Dashboard
+													<img src="<?= site_url(); ?>assets/image_used/clock.svg" alt=""> Dashboard
 												</a>
 
 												<!-- Delete Shift -->
 												<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="<?= site_url(); ?>/admin/digital-twin-new/shift-delete/<?= $row->shift_id; ?>">
-													<img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete" class="deleteIcon ml-0"> Delete
+													<img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="" class="deleteIcon ml-0"> Delete
 												</a>
 
 											</div>
@@ -252,14 +252,14 @@ $this->load->view("layout/header");
 		dom: '<"top"fB><"middle"rt><"bottom"lip>', //'fBrtlip',
 		buttons: [{
 			extend: 'excelHtml5',
-			text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+			text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" alt="" width="16px" style="margin-right: 8px;"> EXCEL',
 			titleAttr: 'Excel',
 			exportOptions: {
 				columns: ':not(:last-child)', // Export all columns except the last one (Action column)
 			}
 		}, ],
 		"language": {
-			"search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+			"search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" alt="" width="16px" style="margin-right: 8px;">',
 			"searchPlaceholder": "Search",
 			"lengthMenu": '_MENU_ items per page',
 			"info": '_START_ - _END_ of _TOTAL_ items',

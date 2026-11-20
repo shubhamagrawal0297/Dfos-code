@@ -82,6 +82,31 @@
     }
 </style>
 
+<!-- @shiv.shankar@20112026 - Red border highlight on validation error -->
+<style>
+    /* Red border highlight on validation error */
+    #userInsertNew input.error,
+    #userInsertNew select.error,
+    #userInsertNew textarea.error,
+    #userInsertNew #mobile_number.mobile-input-error {
+        border: 1px solid #dc3545 !important;
+    }
+
+    #userInsertNew input.error:focus,
+    #userInsertNew select.error:focus,
+    #userInsertNew textarea.error:focus,
+    #userInsertNew #mobile_number.mobile-input-error:focus {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+        outline: none;
+    }
+
+    /* Optional: highlight Select2 dropdowns if validated */
+    #userInsertNew select.error + .select2-container .select2-selection {
+        border: 1px solid #dc3545 !important;
+    }
+</style>
+
 <div id="validationMessageContainer" class="col-md-12 mt-1"></div>
 <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user/insert" id="userInsertNew" novalidate autocomplete="off">
 <?php // @shiv-shankar - UI change stopping the browser from filling a new user's email and password ?>
@@ -102,7 +127,7 @@
                         First Name <span id="alert">*</span>
                     </label>
                     <!-- add onkeypress #vipin@10Apr2023 -->
-                    <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" name="firstname" required="" placeholder="First Name *" onkeypress="return (event.charCode > 64 && 
+                    <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" name="firstname" required="" placeholder="First Name *" maxlength="100" onkeypress="return (event.charCode > 64 && 
         event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)">
                 </div>
             </div>
@@ -110,7 +135,7 @@
                 <div class="form-group">
                     <label class="form-label">Last Name</label>
                     <?php //@Nilesh@15102026## - Last Name placeholder uses one space ?>
-                    <input class="form-control m-input" type="text" id="lastName" value="<?= $user_data->lastname ?? ''; ?>" name="lastname" placeholder="Last Name" onkeypress="return (event.charCode > 64 && 
+                    <input class="form-control m-input" type="text" id="lastName" value="<?= $user_data->lastname ?? ''; ?>" name="lastname" placeholder="Last Name" maxlength="100" onkeypress="return (event.charCode > 64 && 
         event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)" title="Last Name">
                 </div>
                 <!-- End add onkeypress #vipin@10Apr2023 -->
@@ -119,7 +144,7 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
+                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" autocomplete="off" maxlength="150" readonly onfocus="this.removeAttribute('readonly');"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
                 </div>
             </div>
 
@@ -395,6 +420,37 @@
 //     $('html, body').animate({ scrollTop: 0 }, 'slow');
 // });
 
+    // function validateMobileNumber1() {
+    //     var mobileNumberInput = document.getElementById('mobile_number');
+    //     var mobileNumberError = document.getElementById('mobileNumberError1');
+    //     var countryCodeSelect = document.getElementById('dt-country-code');
+    //     if (!mobileNumberInput || !mobileNumberError) {
+    //         return;
+    //     }
+
+    //     mobileNumberInput.value = mobileNumberInput.value.replace(/\D/g, '');
+    //     var mobileNumber = mobileNumberInput.value.trim();
+    //     var countryCode = countryCodeSelect ? countryCodeSelect.value : '+91';
+    //     var $mobileInput = $(mobileNumberInput);
+
+    //     if (mobileNumber.length === 0) {
+    //         mobileNumberError.textContent = '';
+    //         $mobileInput.removeClass('error');
+    //         return;
+    //     }
+
+    //     // if (countryCode === '+91') {
+    //     //     mobileNumberError.textContent = (mobileNumber.length === 10) ? '' : 'Please enter a valid 10-digit mobile number';
+    //     //     $mobileInput.removeClass('error');
+    //     // } else if (mobileNumber.length < 6 || mobileNumber.length > 15) {
+    //     //     mobileNumberError.textContent = 'Please enter a valid mobile number';
+    //     //     $mobileInput.removeClass('error');
+    //     // } else {
+    //     //     mobileNumberError.textContent = '';
+    //     // }
+    // }
+
+    // @shiv.shankar@20112026 - simplify the code for error highlighting
     function validateMobileNumber1() {
         var mobileNumberInput = document.getElementById('mobile_number');
         var mobileNumberError = document.getElementById('mobileNumberError1');
@@ -406,18 +462,28 @@
         mobileNumberInput.value = mobileNumberInput.value.replace(/\D/g, '');
         var mobileNumber = mobileNumberInput.value.trim();
         var countryCode = countryCodeSelect ? countryCodeSelect.value : '+91';
+        var $mobileInput = $(mobileNumberInput);
 
         if (mobileNumber.length === 0) {
             mobileNumberError.textContent = '';
+            $mobileInput.removeClass('mobile-input-error');
             return;
         }
 
         if (countryCode === '+91') {
-            mobileNumberError.textContent = (mobileNumber.length === 10) ? '' : 'Please enter a valid 10-digit mobile number';
+            if (mobileNumber.length === 10) {
+                mobileNumberError.textContent = '';
+                $mobileInput.removeClass('mobile-input-error');
+            } else {
+                mobileNumberError.textContent = 'Please enter a valid 10-digit mobile number';
+                $mobileInput.addClass('mobile-input-error');
+            }
         } else if (mobileNumber.length < 6 || mobileNumber.length > 15) {
             mobileNumberError.textContent = 'Please enter a valid mobile number';
+            $mobileInput.addClass('mobile-input-error');
         } else {
             mobileNumberError.textContent = '';
+            $mobileInput.removeClass('mobile-input-error');
         }
     }
 

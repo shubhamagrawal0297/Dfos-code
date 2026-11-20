@@ -78,3 +78,7 @@ application/config/keys/*.json
 application/config/keys/*.json.example
 application/config/keys/grafana_private_key.pem
 application/config/keys/grafana_*.pem
+
+
+#@shiv.shankar@20112026
+application/helpers/debug_helper.php

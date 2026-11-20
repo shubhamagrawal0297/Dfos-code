@@ -954,6 +954,83 @@ class User extends CI_Model
 
         return $data;
     }
+
+    /* @shiv.shankar@20112026 - filter users list for digital twin new with proper search using special characters and strings*/
+
+    public function usersListDigitalTwinNewFilter($arg)
+    {
+        if ($arg['user_role'] == 5) {
+            $admin_data = $this->db->select('user_modules')->get_where('users', array('user_id' => $this->user_id))->row_array();
+            $this->db->where_not_in("user_role", [7, 5]);
+            $this->db->group_start();
+            if ($arg['site_id']) {
+                $this->db->where("site_id", $arg['site_id']);
+            }
+            $admin_modules = explode(',', $admin_data['user_modules']);
+            foreach ($admin_modules as $admin_module) {
+                $this->db->or_where("FIND_IN_SET('$admin_module', user_modules) > 0");
+            }
+            $this->db->group_end();
+        }
+        if ($arg['user_role'] == 7) {
+            $this->db->where("user_role <>", 7);
+        }
+        $this->db->join('user_role', 'user_role.role_id = users.user_role', 'left');
+        $this->db->select("users.*, user_role.role_name as user_role_name, (SELECT GROUP_CONCAT(module_name) FROM modules WHERE FIND_IN_SET(module_id, users.user_modules) AND deleted_at = '0000-00-00 00:00:00' AND module_status = 0) as user_modules_name");
+        $this->db->where("company_id", $arg['company_id']);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+
+        if ($arg['module'] && !empty($arg['module'])) {
+            $mid = implode(',', $arg['module']);
+            $this->db->where("CONCAT(',', users.user_modules, ',') REGEXP CONCAT(',(', REPLACE('".$mid."', ',', '|'), '),')");
+        }
+
+        /* @shiv.shankar@20112026 - filter users list for digital twin new with proper search using special characters and strings*/
+        if (isset($arg['searchValue']) && trim($arg['searchValue']) !== '') {
+            $search = $this->db->escape(mb_strtolower(trim($arg['searchValue']), 'UTF-8'));
+
+            $this->db->having(
+                "(INSTR(LOWER(COALESCE(firstname, '')), {$search}) > 0
+                OR INSTR(LOWER(COALESCE(lastname, '')), {$search}) > 0
+                OR INSTR(LOWER(CONCAT(COALESCE(firstname, ''), ' ', COALESCE(lastname, ''))), {$search}) > 0
+                OR INSTR(LOWER(COALESCE(email, '')), {$search}) > 0
+                OR INSTR(LOWER(COALESCE(employee_id, '')), {$search}) > 0
+                OR INSTR(LOWER(COALESCE(user_modules_name, '')), {$search}) > 0
+                OR INSTR(LOWER(COALESCE(user_type, '')), {$search}) > 0)",
+                null,
+                false
+            );
+        }
+
+        if ($arg['is_limit']) {
+            $this->db->limit($arg['rowperpage'], $arg['start']);
+        }
+        if ($arg['user_id']) {
+            $this->db->where("user_id", $arg['user_id']);
+        }
+        $this->db->where("user_role > ", 2);
+        if ($arg['is_total']) {
+            return $this->db->count_all_results('users');
+        }
+        $this->db->order_by('user_id', 'DESC');
+        $res = $this->db->get('users');
+
+        if (!$res->num_rows() > 0) {
+            return $arg['is_total'] ? 0 : array();
+        }
+        $result = $res->result();
+
+        $data = array();
+        foreach ($result as $value):
+            $value->name = $value->firstname . " " . $value->lastname;
+            $value->user_role_name = $this->Sitefunction->fetchData("user_role", array("role_id" => $value->user_role), "role_name")[0]->role_name ?? "";
+            $value->user_qrcode_url = $value->user_qrcode && file_exists(QR_CODE_PATH . "users/" . $value->user_qrcode) ? site_url() . QR_CODE_PATH . "users/" . $value->user_qrcode : "";
+            $data[] = $value;
+        endforeach;
+
+        return $data;
+    }
+
     public function resourcesFromUserModules($arg)
     {
         if (!$arg['user_modules']) {
