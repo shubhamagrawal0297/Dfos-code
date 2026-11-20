@@ -62,6 +62,10 @@ class Helpers
             return $protocol . $host . $base_path;
         }
 
+        if (self::isUnsafeStream($url)) {
+            return '';
+        }
+
         // Is the url already fully qualified, a Data URI, or a reference to a named anchor?
         if (mb_strpos($url, "://") !== false || mb_substr($url, 0, 1) === "#" || mb_strpos($url, "data:") === 0 || mb_strpos($url, "mailto:") === 0) {
             return $url;
@@ -819,8 +823,18 @@ class Helpers
      * @param int $maxlen (ignored if curl is used)
      * @return bool|array
      */
+    public static function isUnsafeStream($uri)
+    {
+        $value = ltrim((string) $uri);
+        return (bool) preg_match('/^(phar|php|glob|expect|zip|ogg|rar|compress\.zlib|compress\.bzip2):/i', $value);
+    }
+
     public static function getFileContent($uri, $context = null, $offset = 0, $maxlen = null)
     {
+        if (self::isUnsafeStream($uri)) {
+            return array(false, null);
+        }
+
         $result = false;
         $headers = null;
         list($proto, $host, $path, $file) = Helpers::explode_url($uri);
@@ -833,9 +847,9 @@ class Helpers
                 $uri = Helpers::encodeURI($uri);
             }
             if (isset($maxlen)) {
-                $result = file_get_contents($uri, null, $context, $offset, $maxlen);
+                $result = file_get_contents($uri, false, $context, $offset, $maxlen);
             } else {
-                $result = file_get_contents($uri, null, $context, $offset);
+                $result = file_get_contents($uri, false, $context, $offset);
             }
             if (isset($http_response_header)) {
                 $headers = $http_response_header;

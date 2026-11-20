@@ -356,7 +356,7 @@ if ($infra_data->num_rows > 0) {
     <div class="col-md-12">
       <div class="AuditView" style="border-radius: 0;text-align: center;">
         <strong style="text-align: center;font-size: 15px;">Test Tyre Tracking Audit Report View 2.0</strong>
-        <a href="<?=$_SERVER['HTTP_REFERER']?>" style="float: right;margin-top: -7px;" class="btn btn-secondary mb-2 ml-0">BACK</a>
+        <a href="<?=htmlspecialchars((string) ($_SERVER['HTTP_REFERER'] ?? ''), ENT_QUOTES, 'UTF-8')?>" style="float: right;margin-top: -7px;" class="btn btn-secondary mb-2 ml-0">BACK</a>
       </div>
       <div class="AuditView">
         <div class="AuditData row">
@@ -375,7 +375,7 @@ if ($infra_data->num_rows > 0) {
               <thead>
                 <tr>
                   <th><?=htmlspecialchars((string) $main_audit_result['fvf_main_form_name'], ENT_QUOTES, 'UTF-8')." (Main Form)";?></th>
-                  <th>Area : <?=$area_name;?></th>
+                  <th>Area : <?=htmlspecialchars((string) ($area_name ?? ''), ENT_QUOTES, 'UTF-8');?></th>
                   <th><?=htmlspecialchars((string) $main_audit_result['audited_by'], ENT_QUOTES, 'UTF-8');?></th>
                   <th><?=htmlspecialchars(date("d/m/Y h:i A",strtotime($main_audit_result['created_at'])), ENT_QUOTES, 'UTF-8');?></th>
                 </tr>
@@ -461,9 +461,9 @@ if ($infra_data->num_rows > 0) {
                          ?>
               
                            
-                           <img src="<?=$ansimg;?>" class="audit-img">
+                           <img src="<?=htmlspecialchars((string) $ansimg, ENT_QUOTES, 'UTF-8');?>" class="audit-img">
                           </strong>
-                          <a href="<?=$ansimg;?>" target="_blank" rel="noopener noreferrer"><?=$ansimg;?></a>
+                          <a href="<?=htmlspecialchars((string) $ansimg, ENT_QUOTES, 'UTF-8');?>" target="_blank" rel="noopener noreferrer"><?=htmlspecialchars((string) $ansimg, ENT_QUOTES, 'UTF-8');?></a>
                         <?php endforeach; endif; ?>
                       </td>
                       <td><?=htmlspecialchars((string) $value_q['answer_remark'], ENT_QUOTES, 'UTF-8');?></td>
@@ -593,16 +593,17 @@ if ($infra_data->num_rows > 0) {
 
                   
                     <tr>
-                      <td><strong><?=$value_q['fvf_main_field_name'];?></strong></td>
+                      <td><strong><?=htmlspecialchars((string) $value_q['fvf_main_field_name'], ENT_QUOTES, 'UTF-8');?></strong></td>
                       <?php if(in_array($value_q['fvf_main_field_type'],['MultipleImage'])):
                         $answer = explode('----', $value_q['answer']);
                         foreach ($answer as $key => $value1) { 
                           $urls = explode(',',$value1);
                           $site_url_answer_images = SITE_URL_NEW."uploads/form_via_form/answer_images/";
                           foreach($urls as $imgurl):
+                            $safeImgUrl = htmlspecialchars((string) ($site_url_answer_images.$imgurl), ENT_QUOTES, 'UTF-8');
                             echo "<td>
-                            <a href=".$site_url_answer_images.$imgurl." target='_blank' rel='noopener noreferrer'>
-                            <img src=".$site_url_answer_images.$imgurl." class='audit-img'>
+                            <a href=\"".$safeImgUrl."\" target='_blank' rel='noopener noreferrer'>
+                            <img src=\"".$safeImgUrl."\" class='audit-img'>
                             </a>
                             </td>";
                           endforeach;
@@ -613,19 +614,19 @@ if ($infra_data->num_rows > 0) {
                         $total_c[] = count($answer);
                         foreach ($answer as $key => $value1) { ?>
                           
-                        <td><?=$value1;?></td>
+                        <td><?=htmlspecialchars((string) $value1, ENT_QUOTES, 'UTF-8');?></td>
                         <?php } endif; ?>
                     
                       <td>
                         <?php if(!empty($answer_imgar)):
                           foreach($answer_imgar as $ansimg):
                          ?>
-                           <img src="<?=$ansimg;?>" class='audit-img'>
+                           <img src="<?=htmlspecialchars((string) $ansimg, ENT_QUOTES, 'UTF-8');?>" class='audit-img'>
                           </strong>
-                          <a href="<?=$ansimg;?>" target="_blank" rel="noopener noreferrer"><?=$ansimg;?></a>
+                          <a href="<?=htmlspecialchars((string) $ansimg, ENT_QUOTES, 'UTF-8');?>" target="_blank" rel="noopener noreferrer"><?=htmlspecialchars((string) $ansimg, ENT_QUOTES, 'UTF-8');?></a>
                         <?php endforeach; endif; ?>
                       </td>
-                      <td><?=$value_q['answer_remark'];?></td>
+                      <td><?=htmlspecialchars((string) $value_q['answer_remark'], ENT_QUOTES, 'UTF-8');?></td>
                     </tr>
                    
                    <?php if(in_array($value_q['fvf_main_field_type'],['MultipleImage'])){ ?>
@@ -656,9 +657,9 @@ if ($infra_data->num_rows > 0) {
                <thead>
                 <tr>
                   <th class="borderremove"><?=htmlspecialchars((string) $closure_audit_result['fvf_main_form_name'], ENT_QUOTES, 'UTF-8')." (Closure Form)";?></th>
-                  <th>Area : <?=$area_name;?></th>
+                  <th>Area : <?=htmlspecialchars((string) ($area_name ?? ''), ENT_QUOTES, 'UTF-8');?></th>
                   <th><?=htmlspecialchars((string) $closure_audit_result['audited_by'], ENT_QUOTES, 'UTF-8');?></th>
-                  <th colspan="1"><?=date("d/m/Y h:i A",strtotime($closure_audit_result['created_at']));?></th>
+                  <th colspan="1"><?=htmlspecialchars(date("d/m/Y h:i A",strtotime($closure_audit_result['created_at'])), ENT_QUOTES, 'UTF-8');?></th>
                 </tr>
               </thead>
 
@@ -818,7 +819,7 @@ if ($infra_data->num_rows > 0) {
                      foreach ($finalClosureDataArr as $key => $value_q) {  ?>
                       
                      <tr>
-                            <td><strong><?=$feildArr[$key]; ?></strong></td>
+                            <td><strong><?=htmlspecialchars((string) $feildArr[$key], ENT_QUOTES, 'UTF-8'); ?></strong></td>
                             
                             
                             
@@ -826,7 +827,7 @@ if ($infra_data->num_rows > 0) {
                             <?php 
                             if($answerDataArrstatic == false){
                             foreach ($arrData as $value) { ?>
-                                   <td><?=$value; ?></td>
+                                   <td><?=htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); ?></td>
                             <?php  } ?>
                             <?php $answerDataArrstatic = true; } ?>
                       
@@ -837,7 +838,7 @@ if ($infra_data->num_rows > 0) {
                             foreach ($arrAnwerData as $value) { 
                              $site_url_answer_images = SITE_URL_NEW."uploads/form_via_form/answer_images/";
                               ?>
-                                   <td><a href="<?=$site_url_answer_images.$value;?>" target='_blank' rel='noopener noreferrer'><img src="<?=$site_url_answer_images.$value;?>" class='audit-img'> </a></td>
+                                   <td><a href="<?=htmlspecialchars((string) ($site_url_answer_images.$value), ENT_QUOTES, 'UTF-8');?>" target="_blank" rel="noopener noreferrer"><img src="<?=htmlspecialchars((string) ($site_url_answer_images.$value), ENT_QUOTES, 'UTF-8');?>" class='audit-img'> </a></td>
                             <?php  } ?>
                             <?php $arrAnwerDatastatic = true; } ?>
                             
@@ -847,7 +848,7 @@ if ($infra_data->num_rows > 0) {
                             if(($fdata == false) && ($key == '2')) {
                               
                             foreach ($arrAnwerDataNew as $value) { ?>
-                                   <td><?=$value; ?></td>
+                                   <td><?=htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); ?></td>
                             <?php  } ?>
                             <?php $fdata = true; } ?>
                             
@@ -1055,7 +1056,7 @@ if ($infra_data->num_rows > 0) {
       // debugger;
     var colspanValue = $(this).attr('colspan'); 
     if(colspanValue == 1){
-      $(this).attr('colspan','<?php echo max($total_c); ?>');
+      $(this).attr('colspan','<?php echo htmlspecialchars((string) max($total_c), ENT_QUOTES, 'UTF-8'); ?>');
     }
     console.log('Current colspan:', colspanValue); 
     });*/ // Change the colspan attribute of all td elements $('#myTable td').attr('colspan', '3'); 

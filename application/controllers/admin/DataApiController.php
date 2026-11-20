@@ -2872,6 +2872,16 @@ PHP;
             . "print(\"hello world\")\n";
     }
 
+    private function getBotEngineCredentials()
+    {
+        $this->config->load('integrations', true);
+
+        return array(
+            'username' => $this->config->item('bot_engine_username', 'integrations'),
+            'password' => $this->config->item('bot_engine_password', 'integrations'),
+        );
+    }
+
     private function externalBotAirflowBaseUrl($botType = '')
     {
         return external_bot_airflow_base_url($botType);
