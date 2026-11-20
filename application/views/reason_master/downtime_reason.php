@@ -300,7 +300,7 @@ $this->load->view("layout/header");
 											<a class="dropdown-item mapUser" href="<?= site_url('admin/reason/master/downtime-sub-reason/add/'); ?><?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?&gt;" alt="Add SubReason"> Add SubReason </a>
 
 											<a class="dropdown-item editSapBtn" href="<?= site_url('admin/reason/master/downtime/reason/add'); ?>?reason_id=<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>
-											<a class="dropdown-item" href="<?= site_url('admin/reason_master/ReasonMasterController/deleteRejectionReason/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?'')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
+											<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="<?= site_url('admin/reason_master/ReasonMasterController/deleteRejectionReason/'); ?><?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
 						  				</div>
 									</div>
 								</td>
@@ -424,8 +424,10 @@ $this->load->view("layout/header");
 
 		var reason_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
 		if (reason_id.length > 0) {
-			const isConfirmed = confirm("Are you sure you want to delete the selected items?");
-			if (isConfirmed) {
+			showDtConfirmSwal('Delete', 'Are you sure you want to delete the selected items?', 'Yes, Delete').then(function(result) {
+				if (!result.isConfirmed) {
+					return;
+				}
 				$.ajax({
 					type: 'get',
 					url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiReason",
@@ -436,7 +438,7 @@ $this->load->view("layout/header");
 						window.location.replace(site_url + "admin/reason/master/downtime/reason/add");
 					}
 				});
-			}
+			});
 		} else {
 			alert("Please select at least one checkbox.");
 		}
@@ -477,17 +479,18 @@ $this->load->view("layout/header");
 	});
 	$("#samplenew_1").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
+		var $row = $(this).parent().parent();
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(this).parent().parent().remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (!result.isConfirmed) {
+					return;
+				}
+				$row.remove();
 				delete_kpi(id);
-			} else {
-				return false;
-			}
-		} else {
-			$(this).parent().parent().remove();
+			});
+			return;
 		}
+		$row.remove();
 	});
 
 	function delete_kpi(id) {
@@ -545,3 +548,4 @@ $this->load->view("layout/header");
 <!-- end -->
 
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
