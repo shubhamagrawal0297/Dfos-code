@@ -902,45 +902,45 @@ foreach ($form_list as $key => $value_f) {
 <!-- @shiv.shankar - 23/11/26 - Added the empty state for the my forms new -->
 <style>
 	.mf-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    margin: 24px;
-    padding: 72px 24px;
-    min-height: 300px;
-    border: 1.5px dashed #cbd5e1;
-    border-radius: 12px;
-    background-color: #ffffff;
-}
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		margin: 24px;
+		padding: 72px 24px;
+		min-height: 300px;
+		border: 1.5px dashed #cbd5e1;
+		border-radius: 12px;
+		background-color: #ffffff;
+	}
 
-.mf-empty-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background-color: #f1f5f9;
-    color: #64748b;
-    margin-bottom: 16px;
-}
+	.mf-empty-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		background-color: #f1f5f9;
+		color: #64748b;
+		margin-bottom: 16px;
+	}
 
-.mf-empty-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: #0f172a;
-    margin: 0 0 8px 0;
-}
+	.mf-empty-title {
+		font-size: 16px;
+		font-weight: 600;
+		color: #0f172a;
+		margin: 0 0 8px 0;
+	}
 
-.mf-empty-desc {
-    font-size: 14px;
-    color: #64748b;
-    max-width: 400px;
-    margin: 0;
-    line-height: 1.5;
-}
+	.mf-empty-desc {
+		font-size: 14px;
+		color: #64748b;
+		max-width: 400px;
+		margin: 0;
+		line-height: 1.5;
+	}
 </style>
 
 <div class="m-content mf-page-content">
