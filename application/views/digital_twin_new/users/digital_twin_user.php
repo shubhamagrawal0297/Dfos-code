@@ -344,7 +344,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         box-sizing: border-box;
     }
     #sample_1_wrapper .user-toolbar .dataTables_filter {
-        flex: 0 1 220px;
+        /* flex: 0 1 220px; */
         width: 220px;
         max-width: 240px;
     }
@@ -374,7 +374,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     }
     #sample_1_wrapper .user-toolbar .md-filter {
         display: flex !important;
-        flex: 0 1 340px;
+        /* flex: 0 1 340px; */
         align-items: center;
         gap: 8px;
         width: auto;
@@ -615,170 +615,6 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             max-width: calc(100% - 16px) !important;
         }
     }
-
-    #sample_1_wrapper > .dt-man-toolbar {
-        display: flex;
-        align-items: center;
-        flex-wrap: nowrap;
-        gap: 8px;
-        width: 100%;
-        margin: 0 0 12px;
-        clear: both;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .dataTables_filter {
-        float: none !important;
-        position: relative;
-        flex: 1 1 170px;
-        min-width: 130px;
-        max-width: 240px;
-        margin: 0 !important;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .dataTables_filter label {
-        position: relative;
-        margin: 0;
-        display: flex;
-        align-items: center;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar #sample_1_filter img {
-        position: absolute !important;
-        left: 10px !important;
-        top: 50% !important;
-        right: auto !important;
-        margin: 0 !important;
-        transform: translateY(-50%);
-        width: 14px;
-        height: 14px;
-        pointer-events: none;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .dataTables_filter input {
-        width: 100% !important;
-        min-width: 0 !important;
-        max-width: 100%;
-        height: 38px !important;
-        border: 1px solid #E1E2E9 !important;
-        box-sizing: border-box;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .md-filter {
-        position: static !important;
-        left: auto !important;
-        visibility: visible !important;
-        pointer-events: auto;
-        display: flex !important;
-        align-items: center;
-        gap: 8px;
-        flex: 1 1 260px;
-        min-width: 230px;
-        max-width: 340px !important;
-        width: auto !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .md-filter .moduleSelect {
-        flex: 1 1 150px;
-        width: auto !important;
-        min-width: 0;
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .md-filter > .col-md-4 {
-        flex: 0 0 auto;
-        width: auto !important;
-        max-width: none !important;
-        padding: 0 !important;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .moduleSelect .select2-container {
-        width: 100% !important;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .moduleSelect .select2-selection--multiple {
-        position: relative;
-        border: 1px solid #E1E2E9 !important;
-        border-radius: 4px !important;
-        min-height: 38px !important;
-        box-sizing: border-box;
-        background-color: #fff !important;
-        display: flex;
-        align-items: center;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .moduleSelect .select2-selection__rendered {
-        display: flex !important;
-        align-items: center;
-        flex-wrap: wrap;
-        padding: 0 28px 0 12px !important;
-        line-height: 36px !important;
-        margin: 0;
-        width: 100%;
-        min-height: 36px;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .moduleSelect .select2-search--inline {
-        display: flex;
-        align-items: center;
-        float: none;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .moduleSelect .select2-search__field {
-        margin: 0 !important;
-        height: 34px !important;
-        line-height: 34px !important;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .moduleSelect .select2-selection__placeholder {
-        color: #6C7D91;
-        line-height: 36px;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .moduleSelect .select2-selection--multiple:before {
-        top: 50%;
-        margin-top: -2px;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar #btnFilterModule {
-        height: 38px;
-        padding: 0 28px !important;
-        border-radius: 4px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        white-space: nowrap;
-        line-height: 1;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .dt-buttons {
-        display: flex !important;
-        align-items: center;
-        gap: 8px;
-        margin: 0 0 0 auto !important;
-        float: none !important;
-        position: static !important;
-        right: auto !important;
-        flex: 0 0 auto;
-        width: auto !important;
-        max-width: none !important;
-        text-align: right;
-    }
-
-    #sample_1_wrapper > .dt-man-toolbar .dt-buttons .btn,
-    #sample_1_wrapper > .dt-man-toolbar .dt-buttons .dt-button,
-    #sample_1_wrapper > .dt-man-toolbar .buttons-excel {
-        margin: 0 !important;
-        flex: 0 0 auto;
-        width: auto !important;
-        min-width: 0;
-        padding-left: 12px !important;
-        padding-right: 12px !important;
-        white-space: nowrap;
-    }
 </style>
 <!-- #end -->
 <?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
@@ -876,7 +712,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 //'excel'
                 {
                     extend: 'excelHtml5',
-                    text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;" alt=""> EXCEL',
+                    text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                     titleAttr: 'Excel',
                     exportOptions: {
                         columns: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
@@ -900,7 +736,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 },
             ],
             "language": {
-                "search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;" alt="">',
+                "search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
                 "searchPlaceholder": "Search",
                 "lengthMenu": '_MENU_ items per page',
                 "info": '_START_ - _END_ of _TOTAL_ items',
@@ -909,17 +745,17 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             initComplete: function() {
                 <?php if ($isAddButtonAvailable) : ?>
                     $("div.dt-buttons").append(
-                    '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddUser"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;" alt="">Create User</button>'
+                    '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddUser"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create User</button>'
                 );
                 <?php endif; ?>
 
                 <?php if ($isBulkUploadAvailable) : ?>
                     $("div.dt-buttons").append(
-                        '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;" alt="">Bulk Upload</a>'
+                        '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
                     );
                 <?php endif; ?>
                 var $wrapper = $('#sample_1_wrapper');
-                if (!$wrapper.children('.dt-man-toolbar').length) {
+                if (!$wrapper.children('.user-toolbar').length) {
                     var $toolbar = $('<div class="user-toolbar"></div>');
                     $toolbar.append($wrapper.children('.dataTables_filter'));
                     $toolbar.append($('.md-filter'));
@@ -982,7 +818,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                             html_action += `<a class="dropdown-item" target="_blank" rel="noopener noreferrer" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
                         }
                         if (detail.user_qrcode && detail.user_qrcode_url) {
-                            //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%" alt="QR code"></a>`;
+                            //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
                             //target="_blank" href="${detail.user_qrcode_url}"
                             html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
                         }
@@ -1002,7 +838,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         return '\
                             <div class="dropdown">\
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px" alt="More actions">\
+                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
                                 </a>\
                                 <div class="dropdown-menu dropdown-menu-right">\
                                     ' + html_action + '\
