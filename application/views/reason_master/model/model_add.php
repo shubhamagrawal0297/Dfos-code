@@ -94,16 +94,14 @@ $this->load->view("layout/header");
 	}
 
 </style>
-<div class="m-content">
+<div class="m-content model-plan-page">
 	<?php $this->load->view('reason_master/master_header'); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
-			<div class="m-portlet__head-caption">
-				<div class="m-portlet__head-title" style="width:100%;">
-					<h3 class="m-portlet__head-text">
-						<span  style="float: left;margin-top:8px;" >Add Model Planning</span>
-						<a href="<?=site_url('admin/model/bulk/upload-new');?>" class="btn btn-white hidden" style="float: right;background-color:rgb(248, 250, 252);"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
-					</h3>
+			<div class="m-portlet__head-caption w-100">
+				<div class="model-head-toolbar d-flex align-items-center justify-content-between flex-wrap w-100">
+					<h3 class="m-portlet__head-text mb-0">Add Model Planning</h3>
+					<a href="<?=site_url('admin/model/bulk/upload-new');?>" class="btn btn-white model-btn-bulk-upload"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" alt="">BULK UPLOAD</a>
 				</div>
 			</div>
 		</div>
@@ -116,13 +114,13 @@ $this->load->view("layout/header");
 						<thead>
 							<tr>
 								<th id="rchader">Resource<span class="req-star">*</span></th>
-								<th id="mdskuth">Model/Product/SKU<span class="req-star">*</span></th>
+								<th id="mdskuth" class="model-col-sku"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Model', 'unitTip' => 'Product / SKU', 'unitRequired' => true)); ?></th>
 								<th id="mdskuth">FG/SAP Code<span class="req-star">*</span></th>
 								<th id="minCol">Multiplier<span class="req-star">*</span></th>
 								<th>Active Multiplier<span class="req-star">*</span></th>
-								<th class="model-col-weight"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Cavity Weight (g)', 'unitTip' => 'Weight of one cavity, in grams', 'unitRequired' => true)); ?></th>
+								<th class="model-col-weight"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Cavity Weight', 'unitTip' => 'In Gram', 'unitRequired' => true)); ?></th>
 								<th>Energy Multiplier<span class="req-star">*</span></th>
-								<th class="model-col-ict"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Ideal Cycle Time (ms)', 'unitTip' => '1 sec = 1000 ms', 'unitRequired' => true)); ?></th>
+								<th class="model-col-ict"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Ideal Cycle Time', 'unitTip' => 'In ml Sec. (1 Sec = 1000 mlSec)', 'unitRequired' => true)); ?></th>
 								<th id="minCol">UploadImage</th>
 								<th id="minCol" class="text-center">Action</th>
 							</tr>
@@ -221,20 +219,20 @@ $this->load->view("layout/header");
 			<table id="sample_1" class="table-bordered display hidden model-plan-table" style="width:100%">
 				<thead>
 					<tr>
-						<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Sr.No</th>
-						<th style="width:40%;">Resources</th>
+						<th class="model-col-sr"><div class="model-sr"><input type="checkbox" class="checkAll rowCheckbox" rel="" /><span>Sr.No</span></div></th>
+						<th style="min-width: 160px;">Resources</th>
 						<th>Model Id</th>
-						<th>Model/Product/SKU</th>
+						<th class="model-col-sku"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Model', 'unitTip' => 'Product / SKU', 'unitRequired' => false)); ?></th>
 						<th>QRCode</th>
 						<th>FG/SAP Code</th>
 						<th>SAP QRCode</th>
 						<th>Multiplier</th>
 						<th>Active Multiplier</th>
-						<th class="model-col-weight"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Cavity Weight (g)', 'unitTip' => 'Weight of one cavity, in grams', 'unitRequired' => false)); ?></th>
+						<th class="model-col-weight"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Cavity Weight', 'unitTip' => 'In Gram', 'unitRequired' => false)); ?></th>
 						<th>Energy Multiplier</th>
-						<th class="model-col-ict"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Ideal Cycle Time (ms)', 'unitTip' => '1 sec = 1000 ms', 'unitRequired' => false)); ?></th>
+						<th class="model-col-ict"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Ideal Cycle Time', 'unitTip' => 'In ml Sec. (1 Sec = 1000 mlSec)', 'unitRequired' => false)); ?></th>
 						<th>ICT Frequency</th>
-						<th>Status</th>
+						<th class="model-col-status">Status</th>
 						<th>Image</th>
 						<th>Action</th>
 					</tr>
@@ -249,67 +247,249 @@ $this->load->view("layout/header");
 <?php $this->load->view('layout/model_unit_tip_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
-<!-- @Nilesh@28012026#responsive ui design for mobile screen -->
+<!-- Responsive UI design for mobile, tablet, and desktop matching schedule list pattern -->
 <style>
-    @media (max-width: 767px) {
-    /* 1. Force the container to stack items vertically */
-    .dataTables_wrapper {
-        display: flex;
-        flex-direction: column;
-    }
-
-    /* 2. Position Buttons on the first row */
-    .dt-buttons {
-        width: 100% !important;
-        float: none !important;
-        display: flex !important;
-        justify-content: flex-start; /* Aligns buttons to the left */
-        margin-bottom: 10px !important;
-    }
-
-    /* 3. Position Search bar on the second row */
-    .dataTables_filter {
-        width: 100% !important;
-        text-align: left !important;
-        float: none !important;
-        margin-left: 0 !important;
-    }
-
-    .dataTables_filter label {
-        width: 100%;
-        display: flex !important;
-        align-items: center;
-    }
-
-    .dataTables_filter input {
-        width: 100% !important;
-        margin-left: 10px !important;
-    }
-    #sample_1_filter img{
-        margin-top:0;
-    }
-    
-    /* Ensure table scrolls horizontally if too wide */
-    .dataTables_wrapper {
-        overflow-x: auto;
-    }
-	button.dt-button.buttons-excel{
-		margin-left:0 !important;
-		margin-right:0 !important;
+	.model-plan-page .model-btn-bulk-upload {
+		display: inline-flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+		gap: 8px !important;
+		visibility: visible !important;
+		background-color: #fff !important;
+		border: 1px solid #E0E0E0 !important;
+		border-radius: 4px !important;
+		color: #6C7D91 !important;
+		font-size: 14px !important;
+		font-weight: 400 !important;
+		text-transform: uppercase !important;
+		height: 38px !important;
+		padding: 0 16px !important;
+		text-decoration: none !important;
 	}
-	
-}
+	.model-plan-page .model-btn-bulk-upload img {
+		margin: 0 !important;
+		width: 16px !important;
+		height: 16px !important;
+	}
+	.model-plan-page .model-btn-bulk-upload:hover {
+		background-color: #F8FAFC !important;
+		color: #2C2D33 !important;
+	}
+
+	.model-plan-page .table-toolbar {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		width: 100%;
+		margin-bottom: 12px;
+	}
+	.model-plan-page .table-filter-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 8px;
+		align-items: center;
+		width: 100%;
+		min-width: 0;
+	}
+	.model-plan-page .table-filter-row .dataTables_filter {
+		float: none !important;
+		width: 100% !important;
+		min-width: 0 !important;
+		margin: 0 !important;
+		position: static !important;
+	}
+	.model-plan-page .table-filter-row .dataTables_filter label {
+		width: 100% !important;
+		max-width: 100% !important;
+		margin: 0 !important;
+		display: block !important;
+		position: relative !important;
+	}
+	.model-plan-page .table-filter-row .dataTables_filter img {
+		display: none !important;
+	}
+	.model-plan-page .table-filter-row .dataTables_filter input,
+	.model-plan-page .table-filter-row .dataTables_filter input[type="search"] {
+		box-sizing: border-box !important;
+		width: 100% !important;
+		min-width: 0 !important;
+		height: 38px !important;
+		padding: 0 16px 0 42px !important;
+		margin: 0 !important;
+		border: 1px solid #dbe3ee !important;
+		border-radius: 4px !important;
+		background-color: #fff !important;
+		background-image: url("<?= site_url(); ?>assets/image_used/Search.svg") !important;
+		background-repeat: no-repeat !important;
+		background-position: 14px center !important;
+		background-size: 16px 16px !important;
+		color: #6C7D91 !important;
+		font-size: 14px !important;
+	}
+	.model-plan-page .table-actions-line {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 8px;
+		width: 100%;
+	}
+	.model-plan-page .table-actions-line .dt-buttons {
+		display: contents;
+	}
+	.model-plan-page .table-actions-line .dt-button,
+	.model-plan-page .table-actions-line .btn {
+		width: 100% !important;
+		float: none !important;
+		margin: 0 !important;
+		display: inline-flex !important;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-height: 38px;
+		height: 38px;
+		white-space: nowrap;
+		background-color: #fff !important;
+		border: 1px solid #E0E0E0 !important;
+		border-radius: 4px !important;
+		color: #6C7D91 !important;
+		font-size: 14px !important;
+		font-weight: 400 !important;
+		text-transform: uppercase;
+		padding: 0 16px !important;
+		text-decoration: none !important;
+	}
+	.model-plan-page .table-actions-line .dt-button img,
+	.model-plan-page .table-actions-line .btn img {
+		margin: 0 !important;
+		width: 16px !important;
+		height: 16px !important;
+	}
+	.model-plan-page .table-actions-line .dt-button:hover,
+	.model-plan-page .table-actions-line .btn:hover {
+		background-color: #F8FAFC !important;
+		color: #2C2D33 !important;
+	}
+	.model-plan-page div.dt-buttons {
+		position: static !important;
+		float: none !important;
+		right: auto !important;
+	}
+
+	@media (min-width: 768px) and (max-width: 1099px) {
+		.model-plan-page .table-actions-line {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 1100px) {
+		.model-plan-page .table-toolbar {
+			display: grid;
+			grid-template-columns: minmax(220px, 340px) 1fr;
+			align-items: center;
+			gap: 12px;
+		}
+		.model-plan-page .table-filter-row {
+			width: 100%;
+		}
+		.model-plan-page .table-actions-line {
+			display: flex;
+			flex-direction: row;
+			justify-content: flex-end;
+			align-items: center;
+			gap: 8px;
+			width: auto;
+		}
+		.model-plan-page .table-actions-line .dt-buttons {
+			display: flex;
+			gap: 8px;
+			width: auto;
+		}
+		.model-plan-page .table-actions-line .dt-button,
+		.model-plan-page .table-actions-line .btn {
+			width: auto !important;
+			min-width: 120px;
+		}
+	}
+
+	@media (max-width: 767px) {
+		.model-plan-page .model-head-toolbar {
+			flex-direction: column !important;
+			align-items: stretch !important;
+			gap: 10px;
+		}
+		.model-plan-page .model-btn-bulk-upload {
+			width: 100% !important;
+		}
+		.model-plan-page .m-form__actions .row > div {
+			width: 100% !important;
+		}
+		.model-plan-page .m-form__actions .btn-add {
+			width: 100% !important;
+			margin-bottom: 10px !important;
+		}
+		.model-plan-page .m-form__actions .btn-success,
+		.model-plan-page .m-form__actions .btn-secondary {
+			width: 48% !important;
+			float: none !important;
+			display: inline-block !important;
+			text-align: center;
+		}
+		#sample_1_wrapper .dataTables_length,
+		#sample_1_wrapper .dataTables_info,
+		#sample_1_wrapper .dataTables_paginate {
+			float: none !important;
+			width: 100% !important;
+			text-align: left !important;
+			margin-left: 0 !important;
+			margin-top: 8px !important;
+		}
+		#sample_1_wrapper .dataTables_paginate {
+			display: flex;
+			justify-content: flex-start;
+			overflow-x: auto;
+		}
+	}
 </style>
-<!-- @end -->
 <script type="text/javascript">
 	$(document).ready(function(){
     	ajaxTableLoad();
 	});
 	base_url = '<?=site_url();?>';
+
+	function releaseTableToolbar() {
+		var $wrapper = $('#sample_1_wrapper');
+		var $toolbar = $wrapper.children('.table-toolbar');
+		if ($toolbar.length) {
+			$wrapper.prepend($toolbar.find('.dataTables_filter'));
+			$wrapper.prepend($toolbar.find('div.dt-buttons'));
+			$toolbar.remove();
+		}
+	}
+
+	function buildTableToolbar() {
+		var $wrapper = $('#sample_1_wrapper');
+		if (!$wrapper.length || $wrapper.children('.table-toolbar').length) {
+			return;
+		}
+		var $toolbar = $('<div class="table-toolbar"></div>');
+		var $filters = $('<div class="table-filter-row"></div>');
+		var $actions = $('<div class="table-actions-line"></div>');
+
+		$filters.append($wrapper.children('#sample_1_filter, .dataTables_filter'));
+		$actions.append($wrapper.children('div.dt-buttons'));
+
+		$toolbar.append($filters);
+		$toolbar.append($actions);
+		$wrapper.prepend($toolbar);
+	}
+
 	function ajaxTableLoad(is_filter=null){    
 		var offset_start = 0;
 		var page_limit = 50;
 		var pdf_url = base_url+"admin/model/qr/pdf?offset=0&limit=50";
+		releaseTableToolbar();
+		if ($.fn.DataTable.isDataTable('#sample_1')) {
+			$('#sample_1').DataTable().destroy();
+		}
 		$('#sample_1').dataTable({
 			order: [],
 			dom: 'fBrtlip',
@@ -317,17 +497,17 @@ $this->load->view("layout/header");
 			buttons: [
 				{
 					extend: 'excelHtml5',
-					text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+					text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" alt=""> EXCEL',
 					titleAttr: 'Excel',
 					exportOptions: {
 						columns: ':not(:first-child):not(:last-child)', // Skip first & last
 						format: {
+							header: function (data, column, node) {
+								var $el = $('<div>' + data + '</div>');
+								$el.find('.model-info, .model-info-tip').remove();
+								return $.trim($el.text());
+							},
 							body: function (data, row, column, node) {
-								// Force column 3 & 4 as text
-								// if (column === 3 || column === 4) {
-								// 	return '="' + $(data).text() + '"';  
-								// }
-
 								// If data looks like HTML → parse with jQuery
 								if (/<[a-z][\s\S]*>/i.test(data)) {
 									let $el = $('<div>' + data + '</div>'); // wrap safely
@@ -358,18 +538,22 @@ $this->load->view("layout/header");
 			},
 			pageLength: 50,
 			initComplete: function() {
-			//  Append the QR button once the table initializes
-				$("div.dt-buttons").append(
-					'<a href="javascript:void(0)" class="btn btn-white ml-2" rel="0" data-id="50" id="qrcode-btn">' +
-					'<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
-				);
+				var $dtButtons = $("div.dt-buttons");
+				if (!$('#qrcode-btn').length) {
+					$dtButtons.append(
+						'<a href="javascript:void(0)" class="btn btn-white ml-2" rel="0" data-id="50" id="qrcode-btn">' +
+						'<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" alt=""> QR CODE PDF</a>'
+					);
+				}
 
-				$("div.dt-buttons").append(
-					`<button type="button" class="btn btn-white btn-custom ml-2" id="btnDelete">
-						<img src="<?=site_url();?>assets/image_used/Delete.svg" width="16px" style="margin-right: 8px;"> Delete
-					</button>`
-				);
-
+				if (!$('#btnDelete').length) {
+					$dtButtons.append(
+						`<button type="button" class="btn btn-white btn-custom ml-2" id="btnDelete">
+							<img src="<?=site_url();?>assets/image_used/Delete.svg" width="16px" alt=""> DELETE
+						</button>`
+					);
+				}
+				buildTableToolbar();
 			},
 
 			"drawCallback": function( settings ) {
@@ -416,7 +600,7 @@ $this->load->view("layout/header");
 						if (detail.mould_id) {
 							html_action += '<input type="checkbox" class="rowCheckbox" rel="' + detail.mould_id + '" />';
 						}
-						html_action += '<span class="model-sr-num">' + detail.sr_no + '</span></div>';
+						html_action += '<span class="model-sr-num">' + (detail.sr_no ? detail.sr_no : '') + '</span></div>';
 						return html_action;
 					},
 				},
@@ -460,7 +644,7 @@ $this->load->view("layout/header");
 
 						var status_text = detail.model_status == 1 ? 'Active' : 'Inactive';
 
-						return '<div class="model-status-cell"><span class="m-switch m-switch--outline m-switch--warning"><label><input type="checkbox" class="model_status" name="model_status" rel="' + detail.mould_id + '" ' + is_checkd + ' id="model_status"><span></span></label></span><span>' + status_text + '</span></div>';
+						return '<div class="model-status-cell"><span class="m-switch m-switch--outline m-switch--warning m-0"><label class="mb-0"><input type="checkbox" class="model_status" name="model_status" rel="' + detail.mould_id + '" ' + is_checkd + ' id="model_status"><span></span></label></span><span class="status-text ml-2">' + status_text + '</span></div>';
 
 					},
 				},
