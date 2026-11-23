@@ -161,7 +161,7 @@ function ajaxTableLoad(is_filter=null){
             //'excel'
             {
                 extend: 'excelHtml5',
-                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;" alt=""> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
                     columns: ':not(:last-child)', // Export all columns except the last one (Action column)
@@ -169,7 +169,7 @@ function ajaxTableLoad(is_filter=null){
             },
         ],
         "language": {
-            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;" alt="">',
             "searchPlaceholder": "Search",
             "lengthMenu": '_MENU_ items per page',
             "info": '_START_ - _END_ of _TOTAL_ items',
@@ -178,11 +178,11 @@ function ajaxTableLoad(is_filter=null){
         initComplete: function() {
             
             $("div.dt-buttons").append(
-                '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddShift" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Shift</button>'
+                '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddShift" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;" alt="">Add Shift</button>'
             );
 
              $("div.dt-buttons").append(
-                '<a class="btn btn-white mb-2 mr-2" href="<?=site_url('admin/shift/holidys/add')?>" style="width: 230px;" ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" style="margin-right: 5px;" width="50px">Yearly Holidays Calender</a>'
+                '<a class="btn btn-white mb-2 mr-2" href="<?=site_url('admin/shift/holidys/add')?>" style="width: 230px;" ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" style="margin-right: 5px;" width="50px" alt="">Yearly Holidays Calender</a>'
             );
         },
         "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
@@ -213,7 +213,7 @@ function ajaxTableLoad(is_filter=null){
                     return '\
 						<div class="dropdown">\
 							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px" alt="More actions">\
                             </a>\
 						  	<div class="dropdown-menu dropdown-menu-right">\
 						    	'+html_action+'\

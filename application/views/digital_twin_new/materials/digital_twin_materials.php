@@ -186,7 +186,7 @@ $(document).ready(function(){
             //'excel'
             {
                 extend: 'excelHtml5',
-                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;" alt=""> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
                     //columns: ':lt(14)',  
@@ -196,7 +196,7 @@ $(document).ready(function(){
             },
         ],
         "language": {
-            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;" alt="">',
             "searchPlaceholder": "Search",
             "lengthMenu": '_MENU_ items per page',
             "info": '_START_ - _END_ of _TOTAL_ items',
@@ -205,7 +205,7 @@ $(document).ready(function(){
         initComplete: function() {
         //  Append the QR button once the table initializes
             $("div.dt-buttons").append(
-                '<a href="<?=site_url();?>admin/material/csv/add" class="btn btn-white" ><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
+                '<a href="<?=site_url();?>admin/material/csv/add" class="btn btn-white" ><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;" alt="">Bulk Upload</a>'
             );
         },
         "drawCallback": function( settings ) {
@@ -240,7 +240,7 @@ $(document).ready(function(){
                     return '\
 						<div class="dropdown">\
 							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px" alt="More actions">\
                             </a>\
 						  	<div class="dropdown-menu dropdown-menu-right">\
 						    	'+html_action+'\

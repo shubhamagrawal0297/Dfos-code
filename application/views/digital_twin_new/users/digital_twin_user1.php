@@ -14,7 +14,7 @@ $this->load->view("layout/header");
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
             <button type="button" class="btn btn-primary" id="btnAddUser" style="float:right;margin-bottom: 4px;">Add User</button>
-            <a href="<?=site_url();?>admin/user/csv_upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
+            <a href="<?=site_url();?>admin/user/csv_upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px" alt="">Bulk Upload</b></a>
             <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                 <thead>
                     <tr>
@@ -158,7 +158,7 @@ function ajaxTableLoad(is_filter=null){
                     html_action +=  `<a href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
                     html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
                     if(detail.user_qrcode && detail.user_qrcode_url){
-                        html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="${detail.user_qrcode_url}" width="30"></a>`;
+                        html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="${detail.user_qrcode_url}" width="30" alt="QR code"></a>`;
                     }
                     
                     html_action += `<div class='mt-3'>`;

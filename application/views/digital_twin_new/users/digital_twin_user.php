@@ -712,7 +712,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 //'excel'
                 {
                     extend: 'excelHtml5',
-                    text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                    text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;" alt=""> EXCEL',
                     titleAttr: 'Excel',
                     exportOptions: {
                         columns: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
@@ -736,7 +736,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 },
             ],
             "language": {
-                "search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;" alt="">',
                 "searchPlaceholder": "Search",
                 "lengthMenu": '_MENU_ items per page',
                 "info": '_START_ - _END_ of _TOTAL_ items',
@@ -745,13 +745,13 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             initComplete: function() {
                 <?php if ($isAddButtonAvailable) : ?>
                     $("div.dt-buttons").append(
-                    '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddUser"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create User</button>'
+                    '<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddUser"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;" alt="">Create User</button>'
                 );
                 <?php endif; ?>
 
                 <?php if ($isBulkUploadAvailable) : ?>
                     $("div.dt-buttons").append(
-                        '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
+                        '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;" alt="">Bulk Upload</a>'
                     );
                 <?php endif; ?>
                 var $wrapper = $('#sample_1_wrapper');
@@ -818,7 +818,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                             html_action += `<a class="dropdown-item" target="_blank" rel="noopener noreferrer" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
                         }
                         if (detail.user_qrcode && detail.user_qrcode_url) {
-                            //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
+                            //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%" alt="QR code"></a>`;
                             //target="_blank" href="${detail.user_qrcode_url}"
                             html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
                         }
@@ -838,7 +838,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         return '\
                             <div class="dropdown">\
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px" alt="More actions">\
                                 </a>\
                                 <div class="dropdown-menu dropdown-menu-right">\
                                     ' + html_action + '\

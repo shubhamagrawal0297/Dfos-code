@@ -96,13 +96,15 @@
     <!-- end -->
     <div class="m-portlet__body pt-2 pb-2">
         <div class="row userCreate">
+
+            <!-- @shiv.shankar - 23/11/26 - Added the maxlength attribute to the first name, last name and email fields -->
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">
                         First Name <span id="alert">*</span>
                     </label>
                     <!-- add onkeypress #vipin@10Apr2023 -->
-                    <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" name="firstname" required="" placeholder="First Name *" onkeypress="return (event.charCode > 64 && 
+                    <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" name="firstname" maxlength="100" required="" placeholder="First Name *" onkeypress="return (event.charCode > 64 && 
         event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)">
                 </div>
             </div>
@@ -110,7 +112,7 @@
                 <div class="form-group">
                     <label class="form-label">Last Name</label>
                     <?php //@Nilesh@15102026## - Last Name placeholder uses one space ?>
-                    <input class="form-control m-input" type="text" id="lastName" value="<?= $user_data->lastname ?? ''; ?>" name="lastname" placeholder="Last Name" onkeypress="return (event.charCode > 64 && 
+                    <input class="form-control m-input" type="text" id="lastName" value="<?= $user_data->lastname ?? ''; ?>" name="lastname" maxlength="100" placeholder="Last Name" onkeypress="return (event.charCode > 64 && 
         event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)" title="Last Name">
                 </div>
                 <!-- End add onkeypress #vipin@10Apr2023 -->
@@ -119,7 +121,7 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
+                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" maxlength="150" placeholder="Email *" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
                 </div>
             </div>
 
