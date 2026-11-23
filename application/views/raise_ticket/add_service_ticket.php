@@ -221,14 +221,14 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                     </div>
                                 <?php endif; ?>
 
-                                <div class="col-md-6 mb-3 userNameSelected">
+                                <div class="col-md-6 userNameSelected">
                                     <div class="support-form-group">
                                         <label class="support-label">Name<span class="support-required">*</span></label>
                                         <input required type="text" name="name" class="support-input" value="<?= $username ?>" readonly>
                                     </div>
                                 </div>
 
-                                <div class="col-md-6 mb-3">
+                                <div class="col-md-6">
                                     <div class="support-form-group">
                                         <label class="support-label">Contact Number</label>
                                         <input type="Number" id="contact_number" name="contact_number" class="support-input" oninput="validateContactNo()" placeholder="Contact Number">
