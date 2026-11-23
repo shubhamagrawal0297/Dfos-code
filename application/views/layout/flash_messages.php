@@ -80,24 +80,35 @@ $hasFlash = $flashSuccess || $flashError || $flashErrorMsg || $flashSuccessMsg;
     .sf-flash-banner__close {
         flex-shrink: 0;
         align-self: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         width: 28px;
         height: 28px;
         margin: 0;
         padding: 0;
         border: none;
         border-radius: 8px;
-        background: transparent;
-        color: inherit;
+        background: transparent !important;
         font-size: 20px;
+        font-weight: 600;
         line-height: 1;
         cursor: pointer;
-        opacity: 0.55;
+        opacity: 0.75;
         transition: opacity 0.18s ease, background 0.18s ease;
+    }
+
+    .sf-flash-banner--success .sf-flash-banner__close {
+        color: #065f46 !important;
+    }
+
+    .sf-flash-banner--error .sf-flash-banner__close {
+        color: #991b1b !important;
     }
 
     .sf-flash-banner__close:hover {
         opacity: 1;
-        background: rgba(15, 23, 42, 0.06);
+        background: rgba(15, 23, 42, 0.08) !important;
     }
 
     .sf-flash-banner--success {

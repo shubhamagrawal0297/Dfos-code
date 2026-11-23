@@ -39,7 +39,7 @@ $this->load->view("layout/header");
                             <div class="form-group">
                                 <!-- <label class="form-label">Enable Site</label> -->
                                 <label class="m-checkbox m-checkbox--brand">
-                                    <input type="checkbox" value="1" class="checkbox" name="is_fvf_main_site" <?=($mainform_data->is_fvf_main_site == 1) ? "checked": ''; ?>>
+                                    <input type="checkbox" value="1" class="checkbox" placeholder="Enable Site" name="is_fvf_main_site" <?=($mainform_data->is_fvf_main_site == 1) ? "checked": ''; ?>>
                                     Enable <?=$infra_label->site ? $infra_label->site : 'Site';?>
                                     <span></span>
                                 </label>
@@ -380,23 +380,23 @@ $this->load->view("layout/header");
 <script type="text/javascript">
      $("#sku_ids").select2({
         closeOnSelect: false,
-        //placeholder:"Select Site"
+        placeholder:"Select Site"
     })
     $("#site_ids").select2({
         closeOnSelect: false,
-        //placeholder:"Select Site"
+        placeholder:"Select Site"
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));
     $("#plant_ids").select2({
         closeOnSelect: false,
-        //placeholder:"Select Plants"
+        placeholder:"Select Plants"
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));
     $("#area_ids").select2({
         closeOnSelect: false,
-        //placeholder:"Select Area"
+        placeholder:"Select Area"
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));
@@ -410,13 +410,13 @@ $this->load->view("layout/header");
 
     $("#resource_ids").select2({
         closeOnSelect: false,
-        //placeholder:"Select Resource"
+        placeholder:"Select Resource"
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));
     $("#subresource_ids").select2({
         closeOnSelect: false,
-        //placeholder:"Select Sub Resource"
+        placeholder:"Select Sub Resource"
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));

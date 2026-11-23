@@ -231,7 +231,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                 <div class="col-md-6">
                                     <div class="support-form-group">
                                         <label class="support-label">Contact Number</label>
-                                        <input type="Number" id="contact_number" name="contact_number" class="support-input" oninput="validateContactNo()" placeholder="Contact Number">
+                                        <input type="tel" id="contact_number" name="contact_number" class="support-input" oninput="validateContactNo()" maxlength="15" placeholder="Contact Number">
                                         <div id="contactNoError" class="error text-danger" style="font-size:12px; margin-top:4px;"></div>
                                     </div>
                                 </div>

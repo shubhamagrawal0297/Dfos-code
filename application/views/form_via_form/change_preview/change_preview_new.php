@@ -133,6 +133,11 @@ li.section {
     outline: 1px dashed #5867dd;
     outline-offset: 2px;
 }
+
+.m-portlet .m-portlet__body
+{
+    padding: 10px 30px;
+}
 </style>
 
 <div class="m-content">
