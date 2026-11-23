@@ -156,7 +156,7 @@ $this->load->view("layout/header");
 						<thead>
 							<tr>
 								<th>Reason</th>
-								<th>Planned/Unplanned DOWNTIME</th>
+								<th>Planned/Unplanned Downtime</th>
 								<th>Module</th>
 								<th>Resources</th>
 								<th id="col-sm" class="text-center">Action</th>
@@ -264,7 +264,7 @@ $this->load->view("layout/header");
 					<tr>
 						<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Sr.No</th>
 						<th title="Field #3">Downtime Reason</th>
-						<th>Planned/Unplanned DOWNTIME</th>
+						<th>Planned/Unplanned Downtime</th>
 						<th>Module</th>
 						<th>Resources</th>
 						<th>CreatedAt</th>
@@ -287,7 +287,7 @@ $this->load->view("layout/header");
 								<td><?= (!empty($row) ? $row->reason : ''); ?></td>
 								<td><?=($row->planned_reason == 1 ? "Planned Downtime" : "Unplanned Downtime");?></td>
 								<td><?=$module_name;?></td>
-								<td><?= $location_name; ?></td>
+								<td><?= !empty($location_name) ? str_replace(',', ', ', $location_name) : ''; ?></td>
 								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
 								<td>
 									<!-- <a class="" href="<?= site_url('admin/reason/master/downtime-sub-reason/add/'); ?><?= $row->id; ?>" title="Add SubReason" ><i class="fa fa fa-tag deleteIcon control_icons"></i></a> -->
