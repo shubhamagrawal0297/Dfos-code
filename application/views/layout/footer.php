@@ -634,7 +634,31 @@
 	}
 
 	function digitalTwinInnerPath(path) {
-		return path.indexOf('/admin/user/csv_upload') !== -1;
+		if (path.indexOf('/admin/digital-twin-new/planning-machines') !== -1) {
+			return false;
+		}
+		if (path.indexOf('/admin/digital-twin-new/') !== -1) {
+			return true;
+		}
+		return pathContainsAny(path, [
+			'/admin/user/csv_upload',
+			'/admin/data/model/add',
+			'/admin/data/model/tags/',
+			'/admin/data/model/tag/',
+			'/admin/data/model/delete/',
+			'/admin/data/model/module/',
+			'/admin/data/model/data/',
+			'/admin/data/model/lineup/',
+			'/admin/shift/holidys/',
+			'/admin/settings/digital_twin/',
+			'/admin/mould/',
+			'/admin/material/type',
+			'/admin/material/subsku',
+			'/admin/material/csv/',
+			'/admin/material/insert',
+			'/admin/material/edit',
+			'/admin/material/store/tag'
+		]);
 	}
 
 	function highlightDigitalTwinSidebar(path) {
@@ -643,10 +667,15 @@
 		}
 		var marked = false;
 		$('.m-menu__nav > .m-menu__item > a.m-menu__link[href]').each(function () {
-			if (sidebarMenuPath(this.href).indexOf('/admin/digital-twin-new/users') === -1) {
+			var linkPath = sidebarMenuPath(this.href);
+			if (linkPath.indexOf('/admin/digital-twin-new/') === -1) {
 				return;
 			}
 			var $link = $(this);
+			if ($link.hasClass('m-menu__item--active')) {
+				marked = true;
+				return;
+			}
 			$link.addClass('m-menu__item--active');
 			applyWhiteSidebarIcon($link);
 			marked = true;

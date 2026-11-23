@@ -177,6 +177,63 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
         font-size: 1rem;
         font-weight: 600;
     }
+
+    /* @shiv.shankar - 23/11/26 - Updated the radio button style for responsiveness */
+    .radio-btn-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 6px;
+        padding: 4px;
+        gap: 4px;
+    }
+
+    .radio-btn-item {
+        position: relative;
+        margin: 0 !important;
+        cursor: pointer;
+        flex: 1 1 auto;
+    }
+
+    .radio-btn-item input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .radio-btn-item span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 15px;
+        border-radius: 5px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #6C7D91;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .radio-btn-item:hover span {
+        color: #334155;
+        background-color: #EEF2FF;
+    }
+
+    .radio-btn-item input[type="radio"]:checked + span {
+        background-color: #5670F1;
+        color: #ffffff;
+        box-shadow: 0 1px 3px rgba(86, 112, 241, 0.3);
+    }
+
+    /* Stack cleanly on very small screens */
+    @media (max-width: 480px) {
+        .radio-btn-group {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('company/externla_reports/report_header'); ?>
@@ -415,7 +472,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                     </div> -->
                                 <!-- #M0307@maulik@03072024 - Add radio button instead of checkbox -->
                                 <?php if ($button_url_type == 1): ?>
-                                <div class="col-md-8 mt-3">
+                                <!-- <div class="col-md-8 mt-3">
                                     <div class="form-group">
                                         <label></label>
                                         <div class="m-radio-inline">
@@ -436,7 +493,9 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                             </label>
                                         </div>
                                     </div>
-                                    <!-- <div class="col-12">
+                                    
+                                    @shiv.shankar - 23/11/26 - removed comment from here
+                                    <div class="col-12">
                                         <?php if ($button_url_type == 1): ?>
 
                                             <label class="radio-inline"> <input class="scale" type="radio" name="disp_new_tab"
@@ -447,7 +506,28 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                             <label class="radio-inline ml-2"> <input class="scale" type="radio"
                                                     name="disp_new_tab" value="2" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 2) ? 'checked' : '' ?>> API </label>
                                         <?php endif; ?>
-                                    </div> -->
+                                    </div>
+                                </div> -->
+                                
+                                <!-- @shiv.shankar - 23/11/26 - Updated the radio button style for responsiveness-->
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        <label class="d-none d-md-block">&nbsp;</label>
+                                        <div class="radio-btn-group" role="radiogroup">
+                                            <label class="radio-btn-item">
+                                                <input type="radio" name="disp_new_tab" value="0" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 0) ? 'checked' : '' ?>>
+                                                <span>Display in Same Tab</span>
+                                            </label>
+                                            <label class="radio-btn-item">
+                                                <input type="radio" name="disp_new_tab" value="1" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 1) ? 'checked' : '' ?>>
+                                                <span>Display in New Tab</span>
+                                            </label>
+                                            <label class="radio-btn-item">
+                                                <input type="radio" name="disp_new_tab" value="2" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 2) ? 'checked' : '' ?>>
+                                                <span>API</span>
+                                            </label>
+                                        </div>
+                                    </div>
                                 </div>
                                 <?php endif; ?>
                                 <!-- end#M0307@maulik -->
