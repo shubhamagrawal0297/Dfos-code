@@ -53,7 +53,7 @@ $this->load->view("layout/header");
     }
     .schedule-list-page .schedule-filter-row {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(80px, 0.72fr) minmax(210px, 1.28fr);
         gap: 8px;
         align-items: center;
         width: 100%;
@@ -83,15 +83,15 @@ $this->load->view("layout/header");
         width: 100% !important;
         min-width: 0 !important;
         height: 38px !important;
-        padding: 0 16px 0 42px !important;
+        padding: 0 12px 0 36px !important;
         margin: 0 !important;
         border: 1px solid #dbe3ee !important;
         border-radius: 4px !important;
         background-color: #fff !important;
         background-image: url("<?= site_url(); ?>assets/image_used/Search.svg") !important;
         background-repeat: no-repeat !important;
-        background-position: 14px center !important;
-        background-size: 16px 16px !important;
+        background-position: 12px center !important;
+        background-size: 14px 14px !important;
         color: #6C7D91 !important;
         font-size: 14px !important;
     }
@@ -99,14 +99,28 @@ $this->load->view("layout/header");
         margin: 0;
     }
     .schedule-list-page .schedule-frequency-slot .frequency {
+        box-sizing: border-box !important;
         width: 100% !important;
         height: 38px !important;
+        line-height: normal !important;
         border: 1px solid #dbe3ee !important;
         border-radius: 4px !important;
         background-color: #fff !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236C7D91' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 12px center !important;
+        background-size: 12px 12px !important;
         color: #6C7D91 !important;
-        font-size: 14px !important;
-        padding: 0 6px !important;
+        font-size: 13.5px !important;
+        padding: 0 32px 0 12px !important;
+        white-space: nowrap !important;
+        cursor: pointer !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        appearance: none !important;
+    }
+    .schedule-list-page .schedule-frequency-slot .frequency::-ms-expand {
+        display: none;
     }
     .schedule-list-page .schedule-actions-line {
         display: grid;
@@ -140,10 +154,31 @@ $this->load->view("layout/header");
         right: auto !important;
     }
 
+    /* Mobile: ensure frequency and search fit smoothly on small devices */
+    @media (max-width: 767px) {
+        .schedule-list-page .schedule-filter-row {
+            grid-template-columns: minmax(70px, 0.7fr) minmax(210px, 1.3fr);
+            gap: 8px;
+        }
+        .schedule-list-page .schedule-filter-row .dataTables_filter input,
+        .schedule-list-page .schedule-filter-row .dataTables_filter input[type="search"] {
+            font-size: 13px !important;
+            padding: 0 10px 0 32px !important;
+            background-position: 10px center !important;
+            background-size: 13px 13px !important;
+        }
+        .schedule-list-page .schedule-frequency-slot .frequency {
+            font-size: 13px !important;
+            padding: 0 30px 0 10px !important;
+            background-position: right 10px center !important;
+            background-size: 11px 11px !important;
+        }
+    }
+
     /* Tablet: 2 items in a row */
     @media (min-width: 768px) and (max-width: 1099px) {
         .schedule-list-page .schedule-filter-row {
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-columns: minmax(140px, 0.85fr) minmax(220px, 1.15fr);
             gap: 8px;
         }
         .schedule-list-page .schedule-actions-line {
@@ -185,12 +220,12 @@ $this->load->view("layout/header");
             order: 2;
         }
         .schedule-list-page .schedule-filter-row .dataTables_filter {
-            width: 190px !important;
-            flex: 0 1 190px;
+            width: 180px !important;
+            flex: 0 1 180px;
         }
         .schedule-list-page .schedule-filter-row .schedule-frequency-slot {
-            width: 200px !important;
-            flex: 0 1 200px;
+            width: 220px !important;
+            flex: 0 1 220px;
         }
         .schedule-list-page .schedule-nav-right {
             display: flex;
