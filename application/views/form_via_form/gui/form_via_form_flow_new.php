@@ -467,11 +467,11 @@ $this->load->view("layout/header");
                             <?php
                             if ($workflow_button->button_url_type == 2) :
                             ?>
-                                <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="sf-action-btn hidden btn-dynamic botApibutton"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
+                                <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="sf-action-btn hidden btn-dynamic botApibutton"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= ucwords($workflow_button->title) ?? '' ?></span></a>
                             <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
-                                <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="sf-action-btn hidden btn-dynamic api-button"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
+                                <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="sf-action-btn hidden btn-dynamic api-button"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= ucwords($workflow_button->title) ?? '' ?></span></a>
                             <?php else : ?>
-                                <a href='<?= $workflow_button->url ?>' class="sf-action-btn hidden" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank" rel="noopener noreferrer"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
+                                <a href='<?= $workflow_button->url ?>' class="sf-action-btn hidden" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank" rel="noopener noreferrer"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= ucwords($workflow_button->title) ?? '' ?></span></a>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     </div>
