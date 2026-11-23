@@ -82,6 +82,31 @@
     }
 </style>
 
+<!-- Shiv.shankar - 23/11/26 - Added the styles for the validation error -->
+<style>
+    /* Red border highlight on validation error */
+    #userInsertNew input.error,
+    #userInsertNew select.error,
+    #userInsertNew textarea.error,
+    #userInsertNew #mobile_number.mobile-input-error {
+        border: 1px solid #dc3545 !important;
+    }
+
+    #userInsertNew input.error:focus,
+    #userInsertNew select.error:focus,
+    #userInsertNew textarea.error:focus,
+    #userInsertNew #mobile_number.mobile-input-error:focus {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+        outline: none;
+    }
+
+    /* Optional: highlight Select2 dropdowns if validated */
+    #userInsertNew select.error + .select2-container .select2-selection {
+        border: 1px solid #dc3545 !important;
+    }
+</style>
+
 <div id="validationMessageContainer" class="col-md-12 mt-1"></div>
 <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user/insert" id="userInsertNew" novalidate autocomplete="off">
 <?php // @shiv-shankar - UI change stopping the browser from filling a new user's email and password ?>
@@ -408,18 +433,29 @@
         mobileNumberInput.value = mobileNumberInput.value.replace(/\D/g, '');
         var mobileNumber = mobileNumberInput.value.trim();
         var countryCode = countryCodeSelect ? countryCodeSelect.value : '+91';
+        var $mobileInput = $(mobileNumberInput); // Shiv.shankar - 23/11/26 - Added the validation error for the mobile number
 
         if (mobileNumber.length === 0) {
             mobileNumberError.textContent = '';
+            $mobileInput.removeClass('error'); // Shiv.shankar - 23/11/26 - Added the validation error for the mobile number
             return;
         }
-
+        
+        // Shiv.shankar - 23/11/26 - Added the validation error for the mobile number
         if (countryCode === '+91') {
-            mobileNumberError.textContent = (mobileNumber.length === 10) ? '' : 'Please enter a valid 10-digit mobile number';
+            if (mobileNumber.length === 10) {
+                mobileNumberError.textContent = '';
+                $mobileInput.removeClass('mobile-input-error');
+            } else {
+                mobileNumberError.textContent = 'Please enter a valid 10-digit mobile number';
+                $mobileInput.addClass('mobile-input-error');
+            }
         } else if (mobileNumber.length < 6 || mobileNumber.length > 15) {
             mobileNumberError.textContent = 'Please enter a valid mobile number';
+            $mobileInput.addClass('mobile-input-error');
         } else {
             mobileNumberError.textContent = '';
+            $mobileInput.removeClass('mobile-input-error');
         }
     }
 
