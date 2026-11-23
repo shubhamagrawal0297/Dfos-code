@@ -6621,7 +6621,7 @@ a.text-dark:focus, a.text-dark:hover {
     padding: 25px; }
 
 .modal-open {
-  overflow: hidden !important;
+  overflow: auto !important;
   padding: 0 !important; }
 
 .modal .modal-content {

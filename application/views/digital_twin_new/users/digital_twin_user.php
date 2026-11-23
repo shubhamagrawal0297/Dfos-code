@@ -450,17 +450,11 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         overflow-x: auto !important;
     }
     @media (max-width: 1199px) {
-        #sample_1_wrapper,
-        #sample_1_wrapper .user-toolbar {
-            max-width: 100%;
-            min-width: 0;
-        }
         #sample_1_wrapper .user-toolbar {
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
             align-items: center;
             gap: 10px;
-            overflow: visible;
         }
         #sample_1_wrapper .user-toolbar .dataTables_filter {
             grid-column: 1;
@@ -485,27 +479,18 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         #sample_1_wrapper .user-toolbar div.dt-buttons {
             grid-column: 1 / -1;
             grid-row: 2;
-            display: flex !important;
-            flex-wrap: wrap !important;
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             align-items: center;
-            justify-content: flex-start;
             width: 100%;
-            max-width: 100%;
-            min-width: 0;
             margin-left: 0 !important;
             gap: 10px;
-            overflow: visible;
-            white-space: normal !important;
-            height: auto !important;
         }
         #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
         #sample_1_wrapper .user-toolbar div.dt-buttons .dt-button,
         #sample_1_wrapper .user-toolbar div.dt-buttons .btn-white,
         #sample_1_wrapper .user-toolbar button.dt-button.buttons-excel {
-            flex: 0 0 auto !important;
-            width: auto !important;
-            max-width: 100%;
-            min-width: max-content;
+            width: 100% !important;
         }
     }
     
@@ -541,19 +526,12 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             display: flex !important;
             flex-wrap: wrap !important;
             justify-content: flex-start !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            min-width: 0 !important;
             gap: 8px !important;
-            overflow: visible !important;
-            height: auto !important;
         }
         #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
         #sample_1_wrapper .user-toolbar div.dt-buttons .dt-button {
-            flex: 0 0 auto !important;
+            flex: 1 1 auto !important;
             width: auto !important;
-            max-width: 100% !important;
-            min-width: max-content;
             margin: 0 !important;
         }
 
