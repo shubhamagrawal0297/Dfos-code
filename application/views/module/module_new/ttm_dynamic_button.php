@@ -401,7 +401,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                         </label>
                                         <!-- <input class="form-control m-input" id="report_url" type="url" value="<?= !empty($edit_data) ? $edit_data->url : '' ?>" name="report_url" placeholder="Enter Report Url" required=""> -->
                                         <textarea rows="1" class="form-control m-input" id="report_url" type="url" value=""
-                                            name="report_url" placeholder="Enter Report Url"
+                                            name="report_url" placeholder="Enter Button Url"
                                             required=""><?= !empty($edit_data) ? $edit_data->url : '' ?></textarea>
                                     </div>
                                 </div>

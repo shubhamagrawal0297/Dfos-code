@@ -98,11 +98,16 @@ $this->load->view("layout/header");
 	<?php $this->load->view('reason_master/master_header'); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
-			<div class="m-portlet__head-caption w-100">
-				<div class="model-head-toolbar d-flex align-items-center justify-content-between flex-wrap w-100">
-					<h3 class="m-portlet__head-text mb-0">Add Model Planning</h3>
-					<a href="<?=site_url('admin/model/bulk/upload-new');?>" class="btn btn-white model-btn-bulk-upload"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" alt="">BULK UPLOAD</a>
+			<div class="m-portlet__head-caption">
+				<div class="m-portlet__head-title">
+					<h3 class="m-portlet__head-text">Add Model Planning</h3>
 				</div>
+			</div>
+			<div class="m-portlet__head-tools">
+				<a href="<?=site_url('admin/model/bulk/upload-new');?>" class="btn model-btn-bulk-upload">
+					<img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16" alt="" class="mr-1">
+					BULK UPLOAD
+				</a>
 			</div>
 		</div>
 		<div class="m-portlet__body">
