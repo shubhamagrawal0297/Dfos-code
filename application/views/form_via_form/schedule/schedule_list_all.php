@@ -43,14 +43,150 @@ $this->load->view("layout/header");
         background-color: #5570F1 !important;
         border-color: #5570F1 !important;
     }
+
+    .schedule-list-page .schedule-toolbar {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        margin-bottom: 12px;
+    }
+    .schedule-list-page .schedule-filter-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+    }
+    .schedule-list-page .schedule-filter-row .dataTables_filter,
+    .schedule-list-page .schedule-frequency-slot {
+        float: none !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        position: static !important;
+    }
+    .schedule-list-page .schedule-filter-row .dataTables_filter label,
+    .schedule-list-page .schedule-filter-row .dataTables_filter input {
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }
+    .schedule-list-page .schedule-frequency-slot .form-group {
+        margin: 0;
+    }
+    .schedule-list-page .schedule-frequency-slot .frequency {
+        width: 100% !important;
+        height: 38px;
+    }
+    .schedule-list-page .schedule-actions-line {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
+    }
+    .schedule-list-page .schedule-nav-right {
+        display: contents;
+    }
+    .schedule-list-page .schedule-actions-line .dt-buttons {
+        display: contents;
+    }
+    .schedule-list-page .schedule-nav-btn,
+    .schedule-list-page .schedule-actions-line .dt-button,
+    .schedule-list-page .schedule-actions-line .btn {
+        width: 100% !important;
+        float: none !important;
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 38px;
+        white-space: nowrap;
+    }
+    .schedule-list-page div.dt-buttons {
+        position: static !important;
+        float: none !important;
+        right: auto !important;
+    }
+
+    @media (min-width: 768px) and (max-width: 1099px) {
+        .schedule-list-page .schedule-filter-row {
+            grid-template-columns: minmax(140px, 0.7fr) minmax(0, 1.5fr);
+        }
+        .schedule-list-page .schedule-actions-line {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .schedule-list-page .schedule-actions-line .btn-skip-schedule {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (min-width: 1100px) {
+        .schedule-list-page .schedule-toolbar {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-areas:
+                "back . navright"
+                "filters filters dtbtns";
+            align-items: center;
+            gap: 12px 10px;
+        }
+        .schedule-list-page .schedule-actions-line {
+            display: contents;
+        }
+        .schedule-list-page .schedule-nav-btn--back {
+            grid-area: back;
+            width: auto !important;
+            justify-self: start;
+        }
+        .schedule-list-page .schedule-nav-right {
+            display: flex;
+            grid-area: navright;
+            justify-self: end;
+            gap: 8px;
+        }
+        .schedule-list-page .schedule-nav-right .schedule-nav-btn {
+            width: auto !important;
+        }
+        .schedule-list-page .schedule-filter-row {
+            grid-area: filters;
+            grid-template-columns: minmax(180px, 280px) minmax(220px, 420px);
+            justify-content: start;
+        }
+        .schedule-list-page .schedule-actions-line .dt-buttons {
+            display: flex;
+            grid-area: dtbtns;
+            justify-self: end;
+            justify-content: flex-end;
+            gap: 8px;
+            width: auto;
+        }
+        .schedule-list-page .schedule-actions-line .dt-button,
+        .schedule-list-page .schedule-actions-line .btn-skip-schedule {
+            width: auto !important;
+        }
+    }
 </style>
-<div class="m-content">
-    <div class="row">
-        <div class="col-md-12">
-            <a href="<?= site_url(); ?>admin/formviaform/gui/flow"  class="btn btn-white hidden ">BACK</a>
-            <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn btn-white hidden" style="float: right;visibility: visible;"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
+<div class="m-content schedule-list-page">
+    <div id="schedule_chrome_park">
+        <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-white hidden schedule-nav-btn schedule-nav-btn--back">BACK</a>
+        <div class="schedule-nav-right">
             <!-- //@mitesh@29102025#ScheduleReorder -->
-            <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn btn-white hidden" style="float: right;visibility: visible;margin-right: 9px"><img src="<?=site_url();?>assets/image_used/chart.svg" width="16px"">Re-Order</b></a>
+            <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn btn-white hidden schedule-nav-btn"><img src="<?=site_url();?>assets/image_used/chart.svg" alt="" width="16">Re-Order</a>
+            <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn btn-white hidden schedule-nav-btn"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" alt="" width="16">Bulk Upload</a>
+        </div>
+        <div class="schedule-frequency-slot">
+            <div class="form-group mb-0">
+                <select class="form-control frequency" id="frequency" name="frequency">
+                    <option value="">All (Schedule Frequency)</option>
+                    <option value="1">Daily</option>
+                    <option value="2">Weekly</option>
+                    <option value="3">Monthly</option>
+                    <option value="4">Custom</option>
+                </select>
+            </div>
         </div>
     </div>
     <div class="m-portlet m-portlet--mobile mt-20 rounded-12">

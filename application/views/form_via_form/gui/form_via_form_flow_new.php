@@ -883,7 +883,20 @@ $this->load->view("layout/header");
         padding-left: var(--sf-flow-row-gutter) !important;
     }
 
+    .sf-flow-page .sf-flow-table-main > .d-flex,
+    .sf-flow-page .dataTables_wrapper > .d-flex {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 10px;
+        width: 100%;
+    }
+
     .sf-flow-page .sf-flow-search-group {
+        flex: 1 1 280px !important;
+        width: auto !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
         flex-wrap: nowrap !important;
     }
 
@@ -910,10 +923,11 @@ $this->load->view("layout/header");
         display: none !important;
     }
 
+    .sf-flow-page .sf-flow-search-group #sample_1_filter input[type="search"],
     .sf-flow-page #sample_1_filter input[type="search"] {
         box-sizing: border-box !important;
         width: 100% !important;
-        min-width: 260px !important;
+        min-width: 0 !important;
         height: 40px !important;
         padding: 0 16px 0 48px !important;
         margin-left: 0 !important;
@@ -970,7 +984,49 @@ $this->load->view("layout/header");
 <style>
     /* @Nilesh@16012026#-responsive new design  */
     /* This will cover mobile (like iPhone 14 Pro Max) up to Tablet */
-    @media screen and (min-width: 320px) and (max-width: 750px) {
+    @media screen and (max-width: 767px) {
+        .sf-flow-page .sf-flow-search-group {
+            flex: 1 1 100% !important;
+            width: 100% !important;
+        }
+
+        .sf-flow-page .sf-flow-search-group #sample_1_filter,
+        .sf-flow-page .sf-flow-search-group .dataTables_filter,
+        .sf-flow-page .sf-flow-search-group #sample_1_filter label {
+            flex: 1 1 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+        }
+
+        .sf-flow-page .sf-flow-search-group #sample_1_filter input[type="search"],
+        .sf-flow-page #sample_1_filter input[type="search"] {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: none !important;
+        }
+
+        .sf-flow-page .dataTables_wrapper > .d-flex > .dt-buttons,
+        .sf-flow-page .sf-flow-table-main > .d-flex > .dt-buttons,
+        .sf-flow-page div.dt-buttons,
+        .sf-flow-page .sf-flow-dt-buttons {
+            flex: 1 1 100% !important;
+            width: 100% !important;
+            margin-left: 0 !important;
+            float: none !important;
+            right: auto !important;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .sf-flow-page .sf-flow-dt-buttons > .sf-action-btn,
+        .sf-flow-page .sf-flow-dt-buttons > button,
+        .sf-flow-page .sf-flow-dt-buttons > a {
+            width: 100% !important;
+            min-width: 0 !important;
+            justify-content: center;
+        }
+
         #sort_order {
             width: 85px !important;
         }
@@ -983,11 +1039,6 @@ $this->load->view("layout/header");
             width: calc(25vw) !important;
         } */
 
-        div.dt-buttons{
-            float: right !important;
-            margin-bottom: 10px;
-            /* margin-top: 0.5em; */
-        }
         .modal-content-560width {
             width: 390px !important;
         }
