@@ -667,7 +667,11 @@
 		}
 		var marked = false;
 		$('.m-menu__nav > .m-menu__item > a.m-menu__link[href]').each(function () {
-			var linkPath = sidebarMenuPath(this.href);
+			var rawHref = $(this).attr('href') || '';
+			if (rawHref === '#' || rawHref === '' || rawHref.indexOf('javascript:') === 0) {
+				return;
+			}
+			var linkPath = sidebarMenuPath(rawHref);
 			if (linkPath.indexOf('/admin/digital-twin-new/') === -1) {
 				return;
 			}
