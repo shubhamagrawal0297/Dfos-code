@@ -77,6 +77,107 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
     }
     table.dataTable.no-footer { border-bottom: none !important;}
 </style>
+
+<!-- @shiv.shankar - 23/11/26 - Updated the view of the UI for dynamic variables note -->
+<style>
+    .dv-note-card {
+        background-color: #f5f7ff;
+        border: 1px solid #dce3ff;
+        border-left: 4px solid #4f6ef7;
+        border-radius: 8px;
+        padding: 16px 20px;
+        color: #374151;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        margin-bottom: 16px;
+    }
+
+    .dv-note-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 12px;
+    }
+
+    .dv-note-header svg {
+        color: #4f6ef7;
+        flex-shrink: 0;
+    }
+
+    .dv-note-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 0 0 8px 0;
+    }
+
+    .dv-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .dv-chip {
+        background-color: #ffffff;
+        color: #4f6ef7;
+        border: 1px solid #cfd8ff;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .dv-important-box {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 12px 16px;
+        font-size: 1rem;
+        color: #4b5563;
+        font-weight: 600;
+    }
+
+    .dv-important-title {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #1f2937;
+        margin-bottom: 8px;
+    }
+
+    .dv-important-title svg {
+        color: #4f6ef7;
+        flex-shrink: 0;
+    }
+
+    .dv-important-list {
+        margin: 0;
+        padding-left: 22px;
+    }
+
+    .dv-important-list li {
+        margin-bottom: 4px;
+    }
+
+    .dv-important-list li:last-child {
+        margin-bottom: 0;
+    }
+
+    .dv-inline-code {
+        background-color: #eef2ff;
+        color: #4338ca;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+</style>
 <div class="m-content">
     <?php $this->load->view('company/externla_reports/report_header'); ?>
     <!-- <div class="row">
@@ -120,29 +221,40 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                 <div class="m-portlet__body">
                     <!-- //@kiran@29122025 - Improvement - Button URL : question_answer_id to be passed as a new parameter using question mark -->
                     <?php if ($button_url_type == 1): ?>
+                        <!-- @shiv.shankar - 23/11/26 - Updated the view of the UI for dynamic variables note -->
                         <div class="col-md-12">
-                            <div class="alert alert-info" role="alert">
-                                <h6 class="alert-heading mb-2">
-                                    <i class="bi bi-info-circle me-2"></i>Dynamic Variables Note
-                                </h6>
-                                <p class="mb-2"><strong>Available dynamic variables:</strong></p>
-                                <div class="mb-2">
-                                    <code class="bg-light px-2 py-1 rounded me-2">{audit_id}</code>
-                                    <code class="bg-light px-2 py-1 rounded me-2">{module_id}</code>
-                                    <code class="bg-light px-2 py-1 rounded me-2">{nc_id}</code>
-                                    <code class="bg-light px-2 py-1 rounded me-2">{form_id}</code>
-                                    <code class="bg-light px-2 py-1 rounded me-2">{section_id}</code>
-                                    <code class="bg-light px-2 py-1 rounded">{question_answer_id}</code>
+                            <div class="dv-note-card" role="alert">
+                                <div class="dv-note-header">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                                        <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+                                    </svg>
+                                    <span>Dynamic Variables Note</span>
                                 </div>
-                                <hr class="my-2">
-                                <div class="small">
-                                    <i class="bi bi-exclamation-triangle me-1"></i>
-                                    <strong>Important:</strong> <code>{question_answer_id}</code> only works when:
-                                    <ul class="mb-0 mt-1 ps-3">
-                                        <li><code>{audit_id}</code> is present in the URL</li>
-                                        <li>A static <code>question_id</code> parameter is passed in the URL</li>
-                                        <li>Button location is set to "Secondary form"</li>
-                                        <li>When above conditions are met, <code>{question_answer_id}</code> will be replaced with the actual answer corresponding to the specified question in the given audit.</li>
+
+                                <div class="dv-note-section">
+                                    <p class="dv-note-label">Available dynamic variables</p>
+                                    <div class="dv-chips">
+                                        <code class="dv-chip">{audit_id}</code>
+                                        <code class="dv-chip">{module_id}</code>
+                                        <code class="dv-chip">{nc_id}</code>
+                                        <code class="dv-chip">{form_id}</code>
+                                        <code class="dv-chip">{section_id}</code>
+                                        <code class="dv-chip">{question_answer_id}</code>
+                                    </div>
+                                </div>
+
+                                <div class="dv-important-box">
+                                    <div class="dv-important-title">
+                                        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                                            <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                                        </svg>
+                                        <span><strong>Important:</strong> <code class="dv-inline-code">{question_answer_id}</code> only works when:</span>
+                                    </div>
+                                    <ul class="dv-important-list">
+                                        <li><code class="dv-inline-code">{audit_id}</code> is present in the URL</li>
+                                        <li>A static <code class="dv-inline-code">question_id</code> parameter is passed in the URL</li>
+                                        <li>Button location is set to <strong>"Secondary form"</strong></li>
+                                        <li>When the above conditions are met, <code class="dv-inline-code">{question_answer_id}</code> will be replaced with the actual answer corresponding to the specified question in the given audit.</li>
                                     </ul>
                                 </div>
                             </div>

@@ -617,6 +617,70 @@
 		applyWhiteSidebarIcon($parentLink);
 	}
 
+	function workflowInnerPath(path) {
+		return path.indexOf('/admin/formviaform/gui/flow-new/view-controls/') !== -1
+			|| path.indexOf('/admin/formviaform/main/field/sections/') !== -1
+			|| path.indexOf('/admin/formviaform/main/field/sections-questions/') !== -1
+			|| path.indexOf('/admin/formviaform/secondary/form/list/') !== -1
+			|| path.indexOf('/admin/formviaform/schedules-all') !== -1;
+	}
+
+	function highlightWorkflowSidebar(path) {
+		if (!workflowInnerPath(path)) {
+			return false;
+		}
+		markSidebarMenuActive('.fvfworkflow-menu');
+		return true;
+	}
+
+	function digitalTwinInnerPath(path) {
+		return path.indexOf('/admin/user/csv_upload') !== -1;
+	}
+
+	function highlightDigitalTwinSidebar(path) {
+		if (!digitalTwinInnerPath(path)) {
+			return false;
+		}
+		var marked = false;
+		$('.m-menu__nav > .m-menu__item > a.m-menu__link[href]').each(function () {
+			if (sidebarMenuPath(this.href).indexOf('/admin/digital-twin-new/users') === -1) {
+				return;
+			}
+			var $link = $(this);
+			$link.addClass('m-menu__item--active');
+			applyWhiteSidebarIcon($link);
+			marked = true;
+		});
+		return marked;
+	}
+
+	function taskToMeInnerPath(path) {
+		return path.indexOf('/admin/web/formviaform/tasktome/') !== -1;
+	}
+
+	function highlightTaskToMeSidebar(path) {
+		if (!taskToMeInnerPath(path)) {
+			return false;
+		}
+		markSidebarMenuActive('.fvftasktome-menu');
+		return true;
+	}
+
+	function highlightActiveSubmenuParents() {
+		$('.m-menu__nav > .m-menu__item').each(function () {
+			var $item = $(this);
+			if (!$item.find('.m-menu__subnav a.m-menu__item--active, .m-menu__subnav > .m-menu__item.m-menu__item--active').length) {
+				return;
+			}
+			var $parentLink = $item.children('a.m-menu__link').first();
+			if (!$parentLink.length || $parentLink.hasClass('m-menu__item--active')) {
+				return;
+			}
+			$parentLink.addClass('m-menu__item--active');
+			applyWhiteSidebarIcon($parentLink);
+		});
+	}
+
 	function highlightSettingsSidebar() {
 		var currentPath = sidebarMenuPath(window.location.href);
 		$('.js-settings-flyout').each(function () {
@@ -691,6 +755,11 @@
 		});
 		highlightActivityDraftSidebar();
 		highlightSettingsSidebar();
+		var sidebarPath = sidebarMenuPath(window.location.href);
+		highlightWorkflowSidebar(sidebarPath);
+		highlightDigitalTwinSidebar(sidebarPath);
+		highlightTaskToMeSidebar(sidebarPath);
+		highlightActiveSubmenuParents();
 
 		// Start@mitesh@22042024#scoring_in_hidden_question
 		$(".number-input").keypress(function (e)

@@ -494,9 +494,9 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         }
     }
     
-    @media (max-width: 767px) {
+    /* @media (max-width: 767px) {
         /* Mobile layout fixes for toolbar spacing */
-        #sample_1_wrapper .user-toolbar {
+        /* #sample_1_wrapper .user-toolbar {
             display: block !important;
             height: auto !important;
         }
@@ -504,12 +504,12 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         #sample_1_wrapper .user-toolbar > .md-filter,
         #sample_1_wrapper .user-toolbar > div.dt-buttons {
             display: block !important;
-            position: static !important; /* Overrides inline absolute positioning */
+            position: static !important;
             width: 100% !important;
             max-width: 100% !important;
-            margin: 0 0 15px 0 !important; /* Consistent bottom spacing */
+            margin: 0 0 15px 0 !important;
             padding: 0 !important;
-        }
+        } 
         #sample_1_wrapper .user-toolbar .md-filter {
             display: flex !important;
             flex-direction: row !important;
@@ -531,6 +531,66 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
         #sample_1_wrapper .user-toolbar div.dt-buttons .dt-button {
             flex: 1 1 auto !important;
+            width: auto !important;
+            margin: 0 !important;
+        }
+
+        #sample_1_wrapper .dataTables_length,
+        #sample_1_wrapper .dataTables_info,
+        #sample_1_wrapper .dataTables_paginate {
+            float: none !important;
+            width: 100%;
+            text-align: left !important;
+            margin-left: 0 !important;
+        }
+        .m-portlet .m-portlet__body {
+            padding: 12px !important;
+        }
+        #map-usermodel .modal-dialog,
+        #mapSitearea .modal-dialog,
+        #maparea .modal-dialog,
+        #userAddEditView .modal-dialog {
+            margin: 8px auto !important;
+            max-width: calc(100% - 16px) !important;
+        }
+    } */
+
+    /* @shiv.shankar - 23/11/26 - added styles for mobile view */
+    @media (max-width: 767px) {
+        /* Mobile layout fixes for toolbar */
+        #sample_1_wrapper .user-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        #sample_1_wrapper .user-toolbar .dataTables_filter {
+            width: 100%;
+            max-width: 100%;
+        }
+        #sample_1_wrapper .user-toolbar .md-filter {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap;
+            width: 100%;
+            max-width: 100%;
+            gap: 8px;
+        }
+        #sample_1_wrapper .user-toolbar .md-filter .moduleSelect {
+            flex: 1 1 auto !important;
+            max-width: none;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons {
+            display: flex !important;
+            flex-wrap: wrap; /* Allows buttons to drop to next line if needed */
+            justify-content: flex-start;
+            width: 100%;
+            gap: 8px;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
+        #sample_1_wrapper .user-toolbar div.dt-buttons .dt-button,
+        #sample_1_wrapper .user-toolbar div.dt-buttons .btn-white,
+        #sample_1_wrapper .user-toolbar button.dt-button.buttons-excel {
+            flex: 1 1 auto;
             width: auto !important;
             margin: 0 !important;
         }
