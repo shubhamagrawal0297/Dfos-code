@@ -329,7 +329,7 @@ if($module_id){
 
             <?php if (in_array($user_role, array(2, 5, 7))) : ?>
                 <?php if (!$hideDigitalTwinSidebar) : ?>
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                <li class="m-menu__item dashboardMenu js-digital-twin-menu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/digital-twin-new/users" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/digital-twin.svg" alt="<?= isset($dynamicLabelsData['digital_twin']) ? $dynamicLabelsData['digital_twin'] : 'Digital Twin' ?>" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
