@@ -208,39 +208,34 @@
         
         // Function to handle printing with current data
         const printWithCurrentData = () => {
-            // Product label layout (product name header, parental batch, batch size, TWt/GWt/NWt) for small roll printers
+            // Same layout as the 30 Oct label: larger type, larger QR, box filling the sticker
             const zpl = `
                         ^XA
                         ^PW812
                         ^LL457
                         ^LH75,0
+                        ^LT-6
                         ^LS0
                         ^CI28
-                        ^MD15   // Darker print
+                        ^MD15
 
-                        // Outer border - kept inside the printable width so the right edge prints
                         ^FO10,33
                         ^GB640,394,4^FS
 
-                        // Header - product name
                         ^FO25,51
                         ^A0N,26,26
                         ^FD${header_text}^FS
 
-                        // Header underline
                         ^FO10,91
                         ^GB640,4,4^FS
 
-                        // QR Code (reduced size)
                         ^FO30,158
                         ^BQN,2,6
                         ^FDLA,${qrString}^FS
 
-                        // Vertical divider
                         ^FO185,95
                         ^GB4,260,4^FS
 
-                        // Right-side text
                         ^FO205,104
                         ^A0N,26,26
                         ^FDProduct Batch No.: ${product_batch}^FS
@@ -265,11 +260,9 @@
                         ^A0N,26,26
                         ^FDBatch Size: ${batch_size}^FS
 
-                        // Bottom divider
                         ^FO10,355
                         ^GB640,4,4^FS
 
-                        // Weight information
                         ^FO25,380
                         ^A0N,24,24
                         ^FDTWt: ${tare_weight} ${unit}^FS
@@ -284,7 +277,6 @@
 
                         ^XZ
             `;
-            
 
             console.log("Sending ZPL:", zpl);
 
