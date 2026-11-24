@@ -568,19 +568,8 @@ $this->load->view("layout/header");
 		//status = thisStatus.checked == true ? 'Enable' : 'Disable';
 		var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
-		// SweetAlert confirmation dialog
-		Swal.fire({
-			title: 'Are you sure?',
-			text: "Do you really want to change the model status?",
-			icon: 'warning',
-			showCancelButton: true,
-			confirmButtonColor: '#3085d6',
-			cancelButtonColor: '#d33',
-			cancelButtonText: 'Cancel',
-			confirmButtonText: 'Yes',
-		}).then((result) => {
-			if (result.isConfirmed) {
-				// User confirmed the change, proceed with the status update
+		showDtConfirmSwal('Model', 'Do you really want to change the model status?', 'Yes').then(function(result) {
+			if (result.isConfirmed || result.value) {
 				$.ajax({
 					type: 'POST',
 					url: site_url + 'admin/reason_master/ReasonMasterController/modelStatusChange',
@@ -590,26 +579,17 @@ $this->load->view("layout/header");
 						'csrf_token': csrf_token
 					},
 					success: function(data) {
-						Swal.fire(
-							'Updated!',
-							'Model status has been updated successfully.',
-							'success'
-						);
+						showDtResultSwal('Model', 'Updated!', 'Model status has been updated successfully.');
 						$('#sample_1').dataTable().fnDestroy();
 
 						ajaxTableLoad();
 					},
 					error: function(xhr, status, error) {
 						$this.prop('checked', !status_state);
-						Swal.fire(
-							'Error!',
-							'An error occurred while updating model statuts.',
-							'error'
-						);
+						showDtNoticeSwal('Model', 'Error!', 'An error occurred while updating model statuts.');
 					}
 				});
 			} else {
-				// User cancelled the change, revert the checkbox to its previous state
 				$this.prop('checked', !status_state);
 			}
 		});

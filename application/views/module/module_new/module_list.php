@@ -442,6 +442,7 @@ $this->load->view("layout/header");
 <!-- end -->
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
@@ -889,31 +890,27 @@ $this->load->view("layout/header");
     //@kiran@09072025 - send mail button - Send mail to all users of module
     $(document).on('click', '.sendMailBtn', function() {
         const moduleId = $(this).attr('rel');
-        Swal.fire({
-            title: 'Are you sure you want to send mail to all users of this module?',
-            showCancelButton: true,
-            confirmButtonText: 'Yes, Send it!',
-            cancelButtonText: 'No, cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                $.ajax({
-                    url: site_url + 'admin/module/ModuleController/sendMailModule',
-                    type: 'POST',
-                    data: {
-                        module_id: moduleId
-                    },
-                    success: function(response) {
-                        if (response) {
-                            Swal.fire('Mail sent successfully', '', 'success');
-                        } else {
-                            Swal.fire('Error sending mail', '', 'error');
-                        }
-                    },
-                    error: function() {
-                        Swal.fire('Error sending mail', '', 'error');
-                    }
-                });
+        showDtConfirmSwal('Send Mail', 'Are you sure you want to send mail to all users of this module?', 'Yes, Send it!').then(function(result) {
+            if (!(result.isConfirmed || result.value)) {
+                return;
             }
+            $.ajax({
+                url: site_url + 'admin/module/ModuleController/sendMailModule',
+                type: 'POST',
+                data: {
+                    module_id: moduleId
+                },
+                success: function(response) {
+                    if (response) {
+                        showDtResultSwal('Send Mail', 'Success', 'Mail sent successfully');
+                    } else {
+                        showDtNoticeSwal('Send Mail', 'Error', 'Error sending mail');
+                    }
+                },
+                error: function() {
+                    showDtNoticeSwal('Send Mail', 'Error', 'Error sending mail');
+                }
+            });
         });
     });
     //end@kiran

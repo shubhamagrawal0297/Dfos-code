@@ -109,7 +109,7 @@
                             			</a>
 						  				<div class="dropdown-menu dropdown-menu-right">
 											<a class="dropdown-item editSapBtn" href="<?= site_url('admin/reason/master/downtime-sub-reason/add/'); ?><?=$reason_id?>?id=<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>
-											<a class="dropdown-item" href="<?= site_url('admin/reason_master/ReasonMasterController/deletedSubReason'); ?>?id=<?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?'')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
+											<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="<?= site_url('admin/reason_master/ReasonMasterController/deletedSubReason'); ?>?id=<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
 						  				</div>
 									</div>
 								</td>
@@ -123,6 +123,7 @@
 	</div>
 </div>
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
@@ -170,17 +171,18 @@
 
     $("#samplenew_1").on('click', '.remove_kpi', function() {
 		var id = $(this).attr("data-id");
+		var $row = $(this).parent().parent();
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(this).parent().parent().remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (!(result.isConfirmed || result.value)) {
+					return;
+				}
+				$row.remove();
 				delete_kpi(id);
-			} else {
-				return false;
-			}
-		} else {
-			$(this).parent().parent().remove();
+			});
+			return;
 		}
+		$row.remove();
 	});
 
 	function delete_kpi(id) {

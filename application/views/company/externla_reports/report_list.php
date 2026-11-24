@@ -167,7 +167,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             </a>
                                             <div class="dropdown-menu dropdown-menu-right">
                                                 <a href="<?=site_url();?>admin/external/report/add?report_id=<?=$row->report_id;?>" title="Edit" class="dropdown-item"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                                <a href="<?=site_url('admin/company/ExternalReportController/externalReportDelete');?>?id=<?=$row->report_id;?>&type=delete" title="Delete" class="dropdown-item delete-group" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                                <a href="<?=site_url('admin/company/ExternalReportController/externalReportDelete');?>?id=<?=$row->report_id;?>&type=delete" title="Delete" class="dropdown-item delete-group dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                             </div>
                                         </div>
                                         <!-- <a href="<?=site_url();?>admin/external/report/add?report_id=<?=$row->report_id;?>"><i class="flaticon-edit-1 editIcon" title="Edit"></i></a>
@@ -186,6 +186,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
     </div>
 </div>
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <!-- @Nilesh@28012026#responsive ui design for mobile screen -->

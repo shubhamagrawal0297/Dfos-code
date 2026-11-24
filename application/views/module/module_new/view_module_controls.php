@@ -327,9 +327,9 @@ $this->load->view("layout/header");
                                     <?php endif; ?>
 
                                     <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'things_connect_performance') : ?>
-                                        &nbsp;<a href="<?= $base_url ?>admin/module/dashboard/label/resource/wise/add/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration">
+                                        <!-- &nbsp;<a href="<?= $base_url ?>admin/module/dashboard/label/resource/wise/add/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration">
                                             <i class="flaticon-settings-1"></i>
-                                        </a>
+                                        </a> -->
                                     <?php endif; ?>
 
                                     <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'mom') : ?>
@@ -1759,11 +1759,7 @@ $this->load->view("layout/header");
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
                         $this.prop("checked", !$this.is(":checked"));
-                        Swal.fire(
-                            'Error!',
-                            'An error occurred while updating the push notification status.',
-                            'error'
-                        );
+                        showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating the push notification status.');
                     }
                 });
             } else {
@@ -1803,11 +1799,7 @@ $this->load->view("layout/header");
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
                         $this.prop("checked", !$this.is(":checked"));
-                        Swal.fire(
-                            'Error!',
-                            'An error occurred while updating the push notification status.',
-                            'error'
-                        );
+                        showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating the push notification status.');
                     }
                 });
             } else {
@@ -1847,11 +1839,7 @@ $this->load->view("layout/header");
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
                         $this.prop("checked", !$this.is(":checked"));
-                        Swal.fire(
-                            'Error!',
-                            'An error occurred while updating the push notification status.',
-                            'error'
-                        );
+                        showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating the push notification status.');
                     }
                 });
             } else {
@@ -1912,11 +1900,7 @@ $this->load->view("layout/header");
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
                         $this.prop("checked", !$this.is(":checked"));
-                        Swal.fire(
-                            'Error!',
-                            'An error occurred while updating the push notification status.',
-                            'error'
-                        );
+                        showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating the push notification status.');
                     }
                 });
             } else {
@@ -1955,11 +1939,7 @@ $this->load->view("layout/header");
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
                         $this.prop("checked", !$this.is(":checked"));
-                        Swal.fire(
-                            'Error!',
-                            'An error occurred while updating the push notification status.',
-                            'error'
-                        );
+                        showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating the push notification status.');
                     }
                 });
             } else {
