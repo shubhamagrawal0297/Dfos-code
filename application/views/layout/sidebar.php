@@ -963,7 +963,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 												//@kiran@24092024#boldreportindfos
 												$boldReportViewURL = $e_row->report_url;
 												if ($e_row->is_display_in_new_tab == 2):
-													$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
+													$boldReportViewURL = bold_report_view_url($e_row->report_url); //code commented @kiran@05082024
 													$target = "target='_blank' rel='noopener noreferrer'";
 												endif;
 												//end
@@ -1544,7 +1544,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 											//@kiran@24092024#boldreportindfos
 											$boldReportViewURL = $e_row->report_url;
 											if ($e_row->is_display_in_new_tab == 2):
-												$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
+												$boldReportViewURL = bold_report_view_url($e_row->report_url); //code commented @kiran@05082024
 												$target = "target='_blank' rel='noopener noreferrer'";
 											endif;
 											//end
@@ -2310,7 +2310,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 											//@kiran@24092024#boldreportindfos
 											$boldReportViewURL = $e_row->report_url;
 											if ($e_row->is_display_in_new_tab == 2):
-												$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
+												$boldReportViewURL = bold_report_view_url($e_row->report_url); //code commented @kiran@05082024
 												$target = "target='_blank' rel='noopener noreferrer'";
 											endif;
 											//end
@@ -2380,7 +2380,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 											//@kiran@24092024#boldreportindfos
 											$boldReportViewURL = $e_row->report_url;
 											if ($e_row->is_display_in_new_tab == 2):
-												$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
+												$boldReportViewURL = bold_report_view_url($e_row->report_url); //code commented @kiran@05082024
 												$target = "target='_blank' rel='noopener noreferrer'";
 											endif;
 											//end
@@ -2588,7 +2588,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 											//@kiran@24092024#boldreportindfos
 											$boldReportViewURL = $e_row->report_url;
 											if ($e_row->is_display_in_new_tab == 2):
-												$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
+												$boldReportViewURL = bold_report_view_url($e_row->report_url); //code commented @kiran@05082024
 												$target = "target='_blank' rel='noopener noreferrer'";
 											endif;
 											//end
@@ -2848,7 +2848,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										//@kiran@24092024#boldreportindfos
 										$boldReportViewURL = $e_row->report_url;
 										if ($e_row->is_display_in_new_tab == 2):
-											$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
+											$boldReportViewURL = bold_report_view_url($e_row->report_url); //code commented @kiran@05082024
 											$target = "target='_blank' rel='noopener noreferrer'";
 										endif;
 										//end
@@ -3141,7 +3141,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 												//@kiran@24092024#boldreportindfos
 												$boldReportViewURL = $e_row->report_url;
 												if ($e_row->is_display_in_new_tab == 2):
-													$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
+													$boldReportViewURL = bold_report_view_url($e_row->report_url); //code commented @kiran@05082024
 													$target = "target='_blank' rel='noopener noreferrer'";
 												endif;
 												//end
@@ -3400,7 +3400,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										//@kiran@24092024#boldreportindfos
 										$boldReportViewURL = $e_row->report_url;
 										if ($e_row->is_display_in_new_tab == 2):
-											$boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
+											$boldReportViewURL = bold_report_view_url($e_row->report_url); //code commented @kiran@05082024
 											$target = "target='_blank' rel='noopener noreferrer'";
 										endif;
 										//end
