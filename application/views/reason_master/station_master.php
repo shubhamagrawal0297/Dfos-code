@@ -13,6 +13,7 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
+	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
@@ -27,7 +28,6 @@ $this->load->view("layout/header");
 			</div>
 		</div>
 		<div class="m-portlet__body">
-			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/master_add'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="reason_type" value="rejection">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">

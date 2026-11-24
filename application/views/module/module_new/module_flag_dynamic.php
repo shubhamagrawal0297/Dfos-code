@@ -14,6 +14,7 @@ $this->load->view("layout/header");
 
 <div class="m-content">
     <?php $this->load->view('settings/dynamiclabeling/new/dynamic_label_header'); ?>
+    <?php $this->load->view("layout/flash_messages"); ?>
     <!-- <a href="<?= site_url() ?>admin/module/list/controls/<?= $module_id ?>" class="btn btn-secondary mb-2">Back</a> -->
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
@@ -34,7 +35,6 @@ $this->load->view("layout/header");
                     </select>
                 </div>
             </div>
-            <?php $this->load->view("layout/flash_messages"); ?>
             <form method="post" action="<?= site_url(); ?>admin/module/dynamiclabelstore">
                 <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                 <input type="hidden" name="module_id" value="<?= $module_id; ?>">

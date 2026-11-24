@@ -65,7 +65,7 @@ $nameLabel = "BOT";
     /* end */
 </style>
 <div class="m-content">
-
+    <?php $this->load->view("layout/flash_messages"); ?>
 
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
@@ -80,7 +80,6 @@ $nameLabel = "BOT";
                 </div>
             </div>
         </div>
-        <?php $this->load->view("layout/flash_messages"); ?>
 
         <div class="m-portlet__body">
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/bot-api/store" id="module_url_forms" enctype="multipart/form-data" autocomplete="off">

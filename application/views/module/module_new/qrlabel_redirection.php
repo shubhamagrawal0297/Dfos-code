@@ -60,6 +60,7 @@
 </style>
 <div class="m-content">
     <?php $this->load->view('company/externla_reports/report_header'); ?>
+    <?php $this->load->view("layout/flash_messages"); ?>
     <!-- <div class="row">
         <div class="col-md-12"> -->
             <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -88,7 +89,6 @@
                             <a href="<?= site_url('admin/module/formviaform/qrlabel/file-upload'); ?>" class="btn btn-success" style="margin-top: 30px;">File Upload</a>
                         </div>
                     </div>
-                    <?php $this->load->view("layout/flash_messages"); ?>
                     <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/module/formviaform/qrlabel-redirection/store" enctype="multipart/form-data">
                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                         <div class="m-portlet__body" style="overflow-x:auto;" >
