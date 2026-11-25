@@ -63,6 +63,14 @@
         data-product-name="<?= htmlspecialchars($productName) ?>"
         data-product-batch="<?= htmlspecialchars($productBatch) ?>"
         data-batch-size="<?= htmlspecialchars($batchSize) ?>"
+        data-sku-name="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['sku_name'])) ?>"
+        data-sku-code="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['sku_code'])) ?>"
+        data-batch-number="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['batch_number'])) ?>"
+        data-grn-number="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['grn_number', 'grn_no'])) ?>"
+        data-mfg-date="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['mfg_date'])) ?>"
+        data-exp-date="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['exp_date'])) ?>"
+        data-test-quantity="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['test_quantity'])) ?>"
+        data-test-type="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['test_type'])) ?>"
         onclick="printQR(this)" >Print QR</button>    
     <?php endif; ?>
 </div>
@@ -160,7 +168,15 @@
             unit: $btn.data('unit'),
             productName: $btn.attr('data-product-name'),
             productBatch: $btn.attr('data-product-batch'),
-            batchSize: $btn.attr('data-batch-size')
+            batchSize: $btn.attr('data-batch-size'),
+            skuName: $btn.attr('data-sku-name'),
+            skuCode: $btn.attr('data-sku-code'),
+            batchNumber: $btn.attr('data-batch-number'),
+            grnNumber: $btn.attr('data-grn-number'),
+            mfgDate: $btn.attr('data-mfg-date'),
+            expDate: $btn.attr('data-exp-date'),
+            testQuantity: $btn.attr('data-test-quantity'),
+            testType: $btn.attr('data-test-type')
         };
 
         if (!selectedPrinter) {

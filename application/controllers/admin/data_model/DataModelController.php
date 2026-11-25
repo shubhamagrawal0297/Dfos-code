@@ -2024,6 +2024,14 @@ class DataModelController extends CI_Controller
             'productName' => $this->dataModelLabelField($row, ['parent_material_description', 'parant_material_description']),
             'productBatch' => $this->dataModelLabelField($row, ['parental_batch_no', 'parent_batch_no', 'parant_batch_no', 'parental_batch_number', 'parent_batch_number', 'parant_batch_number']),
             'batchSize' => $this->dataModelLabelField($row, ['batch_size']),
+            'skuName' => $this->dataModelLabelField($row, ['sku_name']),
+            'skuCode' => $this->dataModelLabelField($row, ['sku_code']),
+            'batchNumber' => $this->dataModelLabelField($row, ['batch_number']),
+            'grnNumber' => $this->dataModelLabelField($row, ['grn_number', 'grn_no']),
+            'mfgDate' => $this->dataModelLabelField($row, ['mfg_date']),
+            'expDate' => $this->dataModelLabelField($row, ['exp_date']),
+            'testQuantity' => $this->dataModelLabelField($row, ['test_quantity']),
+            'testType' => $this->dataModelLabelField($row, ['test_type']),
         ];
     }
 

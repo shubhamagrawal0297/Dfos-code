@@ -22,7 +22,91 @@ function cleanDataModelStickerZpl(zpl) {
     return clean.join('\r\n') + '\r\n';
 }
 
+function buildSkuDataModelStickerZpl(data) {
+    const source = data || {};
+    const qrString = stickerValue(source.qrString);
+    const skuName = fitLabelText(source.skuName, 52);
+    const skuCode = fitLabelText(source.skuCode, 18);
+    const batchNumber = fitLabelText(source.batchNumber, 16);
+    const grnNumber = fitLabelText(source.grnNumber, 20);
+    const mfgDate = fitLabelText(source.mfgDate, 16);
+    const expDate = fitLabelText(source.expDate, 16);
+    const testQuantity = fitLabelText(source.testQuantity, 16);
+    const testType = fitLabelText(source.testType, 16);
+
+    return cleanDataModelStickerZpl(`
+                        ^XA
+                        ^PW812
+                        ^LL457
+                        ^LH75,0
+                        ^LT-6
+                        ^LS0
+                        ^CI28
+                        ^MD15
+
+                        ^FO10,24
+                        ^GB640,420,4^FS
+
+                        ^FO20,34
+                        ^A0N,48,44
+                        ^FB600,1,0,C
+                        ^FDQC Lab Sample^FS
+                        ^FO21,34
+                        ^A0N,48,44
+                        ^FB600,1,0,C
+                        ^FDQC Lab Sample^FS
+
+                        ^FO10,90
+                        ^GB640,4,4^FS
+
+                        ^FO30,168
+                        ^BQN,2,6
+                        ^FDLA,${qrString}^FS
+
+                        ^FO185,94
+                        ^GB4,342,4^FS
+
+                        ^FO205,100
+                        ^A0N,32,28
+                        ^FB420,2,6,L
+                        ^FDSKU Name: ${skuName}^FS
+
+                        ^FO205,176
+                        ^A0N,32,28
+                        ^FDSKU Code: ${skuCode}^FS
+
+                        ^FO205,210
+                        ^A0N,32,28
+                        ^FDBatch No: ${batchNumber}^FS
+
+                        ^FO205,244
+                        ^A0N,32,28
+                        ^FDGRN No: ${grnNumber}^FS
+
+                        ^FO205,278
+                        ^A0N,32,28
+                        ^FDMfg Date: ${mfgDate}^FS
+
+                        ^FO205,312
+                        ^A0N,32,28
+                        ^FDExp Date: ${expDate}^FS
+
+                        ^FO205,346
+                        ^A0N,32,28
+                        ^FDQTY: ${testQuantity}^FS
+
+                        ^FO205,380
+                        ^A0N,32,28
+                        ^FDTest Type: ${testType}^FS
+
+                        ^XZ
+            `);
+}
+
 function buildDataModelStickerZpl(data) {
+    if (window.dataModelStickerTemplate !== 'hri') {
+        return buildSkuDataModelStickerZpl(data);
+    }
     const source = data || {};
     const qrString = stickerValue(source.qrString);
     const material_description = source.materialDesc;

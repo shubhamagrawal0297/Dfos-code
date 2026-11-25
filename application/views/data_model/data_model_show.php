@@ -189,8 +189,14 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<?php
+$stickerAppPath = parse_url(base_url(), PHP_URL_PATH);
+$stickerAppPath = is_string($stickerAppPath) ? strtolower(rtrim($stickerAppPath, '/')) : '';
+$isHriSticker = ($stickerAppPath === '/hri' || substr($stickerAppPath, -4) === '/hri');
+?>
+<script>window.dataModelStickerTemplate = <?= $isHriSticker ? "'hri'" : "'sku'" ?>;</script>
 <script src="<?=site_url();?>assets/js/BrowserPrint-3.1.250.min.js"></script>
-<script src="<?=site_url();?>assets/js/data_model_zebra_label.js?v=20261104b"></script>
+<script src="<?=site_url();?>assets/js/data_model_zebra_label.js?v=20261125e"></script>
 
 <style type="text/css">
     #sample_1 tbody td {
