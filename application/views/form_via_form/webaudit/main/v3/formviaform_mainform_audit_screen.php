@@ -29,7 +29,7 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                 $newUiUrl = str_replace('formfields', 'audit', $currentUrl);
                 $finalUrl = $newUiUrl . "?" . http_build_query($_GET);
                 ?>
-                <a class="btn btn-primary float-right mb-3" href="<?= $finalUrl ?>" target="_blank">Switch to OLD UI</a>
+                <a class="btn btn-primary float-right mb-3" href="<?= htmlspecialchars((string) $finalUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">Switch to OLD UI</a>
             </div>
         <?php
         }
@@ -79,7 +79,7 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                     }
 
                 ?>
-                    <button data-backurl="<?= $backUrl ?>"
+                    <button data-backurl="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8') ?>"
                         class="btn btn-secondary mb-2 ml-0 open_url_back_btn">BACK</button>
                 <?php } ?>
                 <!-- end@maulik -->
@@ -135,15 +135,15 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                 <!-- Audit Form Start -->
                 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm"
                     action="<?= site_url(); ?>admin/web/formviaform/store-audit">
-                    <input type="hidden" name="audit_view_type" value="<?=isset($_GET['view'])?$_GET['view']:''?>">
+                    <input type="hidden" name="audit_view_type" value="<?= htmlspecialchars((string) (isset($_GET['view']) ? $_GET['view'] : ''), ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="csrf_token"
                                                         value="<?= $this->security->get_csrf_hash(); ?>" />
                     <?php //@mitesh@15072026#LongBackUrlManagement - session fallback for hidden backbtn when query param omitted ?>
                     <input type="hidden" name="backbtn"
-                        value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : (get_stored_audit_backbtn_encoded() ? get_stored_audit_backbtn_encoded() : '') ?>">
-                    <input type="hidden" name="reference_answer_id" value="<?= $rererenceAnswerId ?>">
+                        value="<?= htmlspecialchars((string) ((isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : (get_stored_audit_backbtn_encoded() ? get_stored_audit_backbtn_encoded() : '')), ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="reference_answer_id" value="<?= htmlspecialchars((string) $rererenceAnswerId, ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="ref_module_id"
-                        value="<?= (isset($_GET['ref_module_id']) && $_GET['ref_module_id']) ? $_GET['ref_module_id'] : '' ?>">
+                        value="<?= htmlspecialchars((string) ((isset($_GET['ref_module_id']) && $_GET['ref_module_id']) ? $_GET['ref_module_id'] : ''), ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="isLinkedMainFormIsClosureForm"
                         value="<?= $isLinkedMainFormIsClosureForm ?>">
                     <input type="hidden" name="is_draft">
@@ -3607,7 +3607,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if (typeof validationFields !== "undefined" && validationFields && validationFields.length > 0) {
             // Dynamically load math.js only if validationFields has a value
             var script = document.createElement('script');
-            script.src = "https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.1.0/math.js";
+            script.src = "<?= site_url(); ?>assets/externaljscss/mathjs/math.js";
             script.onload = function() {
                 console.log("math.js loaded successfully");
                 // You can now use math.js functionality here, like math.evaluate()
@@ -4431,7 +4431,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 attachmentHtml += `
                                 <div class="p-1 mb-1" style="border-left:3px solid #007bff; background:#f0f7ff;">
                                     <i class="fa fa-file-excel-o text-primary mr-2"></i>
-                                    <strong><a href="${fileName}" target="_blank">View Attachment</a></strong>
+                                    <strong><a href="${fileName}" target="_blank" rel="noopener noreferrer">View Attachment</a></strong>
                                 </div>`;
                                 if(index < attachment.length - 1) {
                                     attachmentHtml += `<br>`;

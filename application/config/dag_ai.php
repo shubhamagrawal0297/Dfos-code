@@ -39,6 +39,46 @@ if (!function_exists('dag_ai_env')) {
     }
 }
 
+if (!function_exists('dag_ai_apply_env_line')) {
+    function dag_ai_apply_env_line($line)
+    {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#') {
+            return;
+        }
+        if (strpos($line, '=') === false) {
+            return;
+        }
+
+        list($name, $value) = explode('=', $line, 2);
+        $name = trim($name);
+        $value = dag_ai_unquote_env_value(trim($value));
+        if ($name === '') {
+            return;
+        }
+
+        putenv($name . '=' . $value);
+        $_ENV[$name] = $value;
+        $_SERVER[$name] = $value;
+    }
+}
+
+if (!function_exists('dag_ai_unquote_env_value')) {
+    function dag_ai_unquote_env_value($value)
+    {
+        if ($value === '' || ($value[0] !== '"' && $value[0] !== "'")) {
+            return $value;
+        }
+
+        $quote = $value[0];
+        if (substr($value, -1) === $quote) {
+            return substr($value, 1, -1);
+        }
+
+        return $value;
+    }
+}
+
 if (!function_exists('dag_ai_load_dotenv')) {
     function dag_ai_load_dotenv()
     {
@@ -48,28 +88,7 @@ if (!function_exists('dag_ai_load_dotenv')) {
         }
 
         foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
-            $line = trim($line);
-            if ($line === '' || $line[0] === '#') {
-                continue;
-            }
-            if (strpos($line, '=') === false) {
-                continue;
-            }
-            list($name, $value) = explode('=', $line, 2);
-            $name = trim($name);
-            $value = trim($value);
-            if ($value !== '' && ($value[0] === '"' || $value[0] === "'")) {
-                $quote = $value[0];
-                if (substr($value, -1) === $quote) {
-                    $value = substr($value, 1, -1);
-                }
-            }
-            if ($name === '') {
-                continue;
-            }
-            putenv($name . '=' . $value);
-            $_ENV[$name] = $value;
-            $_SERVER[$name] = $value;
+            dag_ai_apply_env_line($line);
         }
     }
 }

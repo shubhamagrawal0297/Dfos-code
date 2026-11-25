@@ -77,7 +77,7 @@ $this->load->view("layout/header");
   </div>
 </div>
 <div class="modal fade" id="shiftHourEditView" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-lg" role="document" style="max-width: 1100px;" >
+  <div class="modal-dialog modal-lg" role="document" style="max-width: 1280px;" >
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
@@ -100,8 +100,8 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment-with-locales.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/moment/moment.min.js" integrity="sha384-VCGDSwGwLWkVOK5vAWSaY38KZ4oKJ0whHjpJQhjqrMlWadpf2dUVKLgOLBdEaLvZ" crossorigin="anonymous"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/moment/moment-with-locales.min.js" integrity="sha384-IFyOtsSJQkqd1kMlhelCNzXIOub/YQewnLE43aaVvkbMDQMBbg7WApLMjn9yuW9M" crossorigin="anonymous"></script>
 <!-- @Nilesh@22012026# mobile responsive css  -->
 <style>
     div.dt-buttons{

@@ -5,6 +5,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
 $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 $comingSoon = false;
+$dashboardAuthToken = trim((string) ($dashboard_auth_token ?? $this->Authorization ?? ''));
 
 if (!empty($mainFormList) && count($mainFormList) == 1) {
     $fvf_main_form_id = $mainFormList[0]->fvf_main_form_id;
@@ -130,6 +131,7 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                         <select class="form-control m-input" style="width: 250px;margin-top: 10px;" id="selecDropdown" onchange="changeURLSelect(this.value,false,this)">
                                             <?php foreach ($module_data as $tkey => $tvalue) {
                                                 $section_url = "";
+                                                $optionUrl = $tvalue->url;
                                                 if ($tvalue->modules_url_id == 1390) {
                                                     $section_url = $tvalue->url . '?user_id=' . $this->user_id;
                                                 } else {
@@ -141,8 +143,8 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                                     $selectedOptionHeight = $tvalue->height;
                                                 }
                                             ?>
-                                                <option value="<?= $tvalue->url; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>">
-                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $tvalue->url; ?>')" target="_blank" class="icon icon-box">
+                                                <option value="<?= $optionUrl; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>">
+                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $optionUrl; ?>')" target="_blank" rel="noopener noreferrer" class="icon icon-box">
                                                         <span><?= $tvalue->title; ?></span>
                                                     </a>
                                                 </option>
@@ -170,7 +172,21 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="m-portlet m-portlet--mobile">
-                                                <iframe frameborder=0 src="<?= $selectedOptionUrl ?>" id="myIframe" style="width: 100%;height: <?= $selectedOptionHeight; ?>px;overflow-x: scroll;"></iframe>
+                                                <iframe frameborder=0 id="myIframe" data-dashboard-url="<?= htmlspecialchars((string) $selectedOptionUrl, ENT_QUOTES, 'UTF-8') ?>" style="width: 100%;height: <?= $selectedOptionHeight; ?>px;overflow-x: scroll;"></iframe>
+                                                <script>
+                                                    (function () {
+                                                        var frame = document.getElementById('myIframe');
+                                                        var dashboardAuthToken = <?= json_encode($dashboardAuthToken, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                                                        var url = frame ? frame.getAttribute('data-dashboard-url') : '';
+                                                        if (!frame || !url) {
+                                                            return;
+                                                        }
+                                                        if (dashboardAuthToken && url.indexOf('token=') === -1) {
+                                                            url += (url.indexOf('?') === -1 ? '?' : '&') + 'token=' + encodeURIComponent(dashboardAuthToken);
+                                                        }
+                                                        frame.src = url;
+                                                    })();
+                                                </script>
                                             </div>
                                         </div>
                                     </div>
@@ -179,17 +195,7 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                 //@gunjan@08082024 - add query for getting first dashboard url in ascending order
                                 $res_s = $this->db->query("SELECT url FROM modules_url where module_id = $this->module_id and url_status!=1 and is_button_location is null  order by modules_url_id limit 1 ");
                                 $url = $res_s->result();
-                                // Parse the URL to get its components
-                                $parsed_url = parse_url($url[0]->url ?? '');
-                                
-                                // Check if a query string already exists
-                                if (isset($parsed_url['query'])) {
-                                    // If it exists, append using '&'
-                                    $dasUrl = $url[0]->url . '&token=' . urlencode($this->Authorization ?? '');
-                                } else {
-                                    // If it doesn't exist, append using '?'
-                                    $dasUrl = $url[0]->url . '?token=' . urlencode($this->Authorization ?? '');
-                                }
+                                $dasUrl = append_dashboard_auth_token($url[0]->url ?? '', $dashboardAuthToken);
                                 ?>
                                 <input type="hidden" id="iframeURL" value="<?php echo $dasUrl; ?>">
                                 <!--@end-->
@@ -216,7 +222,7 @@ if (!$comingSoon) {
         }
 
         function changeURLSelect(elm, hasRun, value) {
-            var url = selectedDashboardUrl(value);
+            var url = appendDashboardToken(selectedDashboardUrl(value));
             var newTab = value.options[value.selectedIndex].getAttribute('data-new-tab');
 
             if (newTab === "1") {
@@ -229,6 +235,24 @@ if (!$comingSoon) {
 
         var grafanaOpenStep = 0;
         var grafanaManualUserId = <?= json_encode((string) $login_id); ?>;
+        var dashboardAuthToken = <?= json_encode($dashboardAuthToken); ?>;
+
+        function appendDashboardToken(url) {
+            if (!url || dashboardAuthToken === '') {
+                return url;
+            }
+            var hash = '';
+            var hashAt = url.indexOf('#');
+            if (hashAt !== -1) {
+                hash = url.slice(hashAt);
+                url = url.slice(0, hashAt);
+            }
+            if (/(?:^|[?&])token=/.test(url)) {
+                return url + hash;
+            }
+            var separator = url.indexOf('?') === -1 ? '?' : '&';
+            return url + separator + 'token=' + encodeURIComponent(dashboardAuthToken) + hash;
+        }
 
         function grafanaBasePath(url) {
             try {
@@ -419,6 +443,7 @@ if (!$comingSoon) {
             if (hasRun || !iframeURL) {
                 return;
             }
+            iframeURL = appendDashboardToken(iframeURL);
             var frame = document.getElementById('myIframe');
             if (!frame) {
                 return;

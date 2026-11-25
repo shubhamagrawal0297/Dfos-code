@@ -54,6 +54,23 @@ $this->load->view("layout/header");
 	#sample_2 .form-control.error {
 		border-color: #f4516c !important;
 	}
+	/* Listing grid fills the card. table-responsive display:block kept columns content-sized and left a gap after Status. */
+	#sample_1_wrapper {
+		width: 100%;
+		max-width: 100%;
+	}
+	#sample_1.table-responsive {
+		display: table !important;
+		width: 100% !important;
+		max-width: 100%;
+		table-layout: auto;
+		overflow: visible;
+	}
+	#sample_1.table-responsive th,
+	#sample_1.table-responsive td {
+		white-space: normal;
+		vertical-align: middle;
+	}
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -130,7 +147,7 @@ $this->load->view("layout/header");
 								</td> -->
 								<td>
 									<?php if(!empty($edit_data->model_image)) : ?>
-										<a href="<?=site_url();?>/uploads/model_image/<?=$edit_data->model_image;?>" target="_blank" rel="noopener" >
+										<a href="<?=site_url();?>/uploads/model_image/<?=$edit_data->model_image;?>" target="_blank" rel="noopener noreferrer" >
 											<img src="<?=site_url();?>/uploads/model_image/<?=$edit_data->model_image;?>" width="100px" >
 										</a>
 									<?php endif; ?>
@@ -203,7 +220,7 @@ $this->load->view("layout/header");
 								<td><?=$row->mould_name;?></td>
 								<td>
 								<?php if($qr_code != "") : ?>
-									<a href="<?=$qr_code;?>" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="<?=$qr_code;?>" width="30"></a>
+									<a href="<?=$qr_code;?>" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="<?=$qr_code;?>" width="30"></a>
 								<?php endif; ?>
 								</td>
 								<td><?=$row->sap_code ?? '';?></td>
@@ -245,6 +262,7 @@ $this->load->view("layout/header");
     $('#sample_1').dataTable({
 		"bSort":false,
         "ordering": false,
+        "autoWidth": false,
         order: [],
         dom: 'fBrtlip',
         buttons: [

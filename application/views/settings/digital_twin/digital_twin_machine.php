@@ -46,7 +46,7 @@ $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
                                     <table>
                                         <tbody id="tabbody">                                        
                                             <tr>
-                                            <input type="hidden" name="id" value="<?php echo $machine_id; ?>">                                                
+                                            <input type="hidden" name="id" value="<?= htmlspecialchars((string) $machine_id, ENT_QUOTES, 'UTF-8'); ?>">                                                
                                               <td  width="70%" style="padding: 10px;">
                                                 <select class="form-control m-select2" name="location[]" id="location_select">
                                                   <option value="0" selected="true" disabled="true">Select a Location</option>

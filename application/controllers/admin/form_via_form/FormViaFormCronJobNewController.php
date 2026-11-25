@@ -1,11 +1,11 @@
-<?php
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class FormViaFormCronJobNewController extends CI_Controller {
 
 	public function __construct(){
-        //error_reporting(E_ALL);
-		//ini_set('display_errors', '1');
         parent::__construct();
     }
 

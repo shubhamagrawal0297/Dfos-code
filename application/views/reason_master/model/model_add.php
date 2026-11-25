@@ -52,11 +52,6 @@ $this->load->view("layout/header");
 		min-width: 145px !important;
 		max-width: 165px !important;
 	}
-	.model-plan-note {
-		margin: 0 0 12px;
-		font-size: 12px;
-		color: #7e8299;
-	}
 	.req-star {
 		color: #f4516c;
 		font-weight: 700;
@@ -101,6 +96,7 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
+	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
@@ -113,10 +109,8 @@ $this->load->view("layout/header");
 			</div>
 		</div>
 		<div class="m-portlet__body">
-			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/model_store'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
-				<p class="model-plan-note"><span class="req-star">*</span> Required fields</p>
 				<div class="m-portlet__body table-responsive">
 					<table id="sample_2" class="table table-bordered resourceTbl " style="width: 100%;">
 						<thead>
@@ -185,7 +179,7 @@ $this->load->view("layout/header");
 										<input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload">
 									</label>
 									<?php if (!empty($edit_data->model_image)) : ?>
-										<a href="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" target="_blank" rel="noopener">
+										<a href="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" target="_blank" rel="noopener noreferrer">
 											<img src="<?= site_url(); ?>/uploads/model_image/<?= $edit_data->model_image; ?>" width="100px">
 										</a>
 									<?php endif; ?>
@@ -434,7 +428,7 @@ $this->load->view("layout/header");
 					render: function (data, type, detail, meta) {
 						var html_action = '';
 						if(detail.model_qrcode != ''){
-							html_action = `<a href="${detail.model_qrcode}" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_qrcode}" width="30"></a>`;
+							html_action = `<a href="${detail.model_qrcode}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_qrcode}" width="30"></a>`;
 						}
 						return html_action;
 					},
@@ -445,7 +439,7 @@ $this->load->view("layout/header");
 					render: function (data, type, detail, meta) {
 						var html_action = '';
 						if(detail.sap_code_qrcode != ''){
-							html_action = `<a href="${detail.sap_code_qrcode}" class="" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.sap_code_qrcode}" width="30"></a>`;
+							html_action = `<a href="${detail.sap_code_qrcode}" class="" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="${detail.sap_code_qrcode}" width="30"></a>`;
 						}else{
 							html_action = `<a class="" href="${site_url}admin/model/sap-qr-code/generate/${detail.mould_id}" title="Download SAP Qrcode"><img title="Download SAP Qrcode" src="${site_url}assets/image_used/importicon.svg?&gt;" class="importIcon"></a>`;
 						}
@@ -476,7 +470,7 @@ $this->load->view("layout/header");
 					render: function (data, type, detail, meta) {
 						var html_action = '';
 						if(detail.model_image != ''){
-							html_action = `<a href="${detail.model_image}" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_image}" width="30"></a>`;
+							html_action = `<a href="${detail.model_image}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="${detail.model_image}" width="30"></a>`;
 						}
 						return html_action;
 					},
@@ -486,11 +480,10 @@ $this->load->view("layout/header");
 					class:'text-center',
 					render: function (data, type, detail, meta) {
 						var html_action = '';
-						var deletemsg = "'Are you sure want to delete?'";
 					
 						html_action +=  `<a class="dropdown-item editShiftBtn" href="${site_url}admin/model/add?mould_id=${detail.mould_id}" title="Edit"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
 					
-						html_action +=  `<a class="dropdown-item" href="${site_url}admin/settings/digital_twin/DigitaltwinController/deletemould/${detail.mould_id}" onclick="return confirm(${deletemsg})" title="Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete"> Delete </a>`;
+						html_action +=  `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="${site_url}admin/settings/digital_twin/DigitaltwinController/deletemould/${detail.mould_id}" title="Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete"> Delete </a>`;
 
 						return '\
 							<div class="dropdown">\
@@ -524,15 +517,20 @@ $this->load->view("layout/header");
 
 		var mould_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
 		if (mould_id.length > 0) {
-			$.ajax({
-				type: 'get',
-				url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiModel",
-				data: {
-					mould_id: mould_id
-				},
-				success: function(data) {
-					window.location.replace(site_url + "admin/model/add");
+			showDtConfirmSwal('Delete', 'Are you sure you want to delete the selected items?', 'Yes, Delete').then(function(result) {
+				if (!result.isConfirmed) {
+					return;
 				}
+				$.ajax({
+					type: 'get',
+					url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiModel",
+					data: {
+						mould_id: mould_id
+					},
+					success: function(data) {
+						window.location.replace(site_url + "admin/model/add");
+					}
+				});
 			});
 		} else {
 			alert("Please select at least one checkbox.");
@@ -570,19 +568,8 @@ $this->load->view("layout/header");
 		//status = thisStatus.checked == true ? 'Enable' : 'Disable';
 		var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
-		// SweetAlert confirmation dialog
-		Swal.fire({
-			title: 'Are you sure?',
-			text: "Do you really want to change the model status?",
-			icon: 'warning',
-			showCancelButton: true,
-			confirmButtonColor: '#3085d6',
-			cancelButtonColor: '#d33',
-			cancelButtonText: 'Cancel',
-			confirmButtonText: 'Yes',
-		}).then((result) => {
-			if (result.isConfirmed) {
-				// User confirmed the change, proceed with the status update
+		showDtConfirmSwal('Model', 'Do you really want to change the model status?', 'Yes').then(function(result) {
+			if (result.isConfirmed || result.value) {
 				$.ajax({
 					type: 'POST',
 					url: site_url + 'admin/reason_master/ReasonMasterController/modelStatusChange',
@@ -592,26 +579,17 @@ $this->load->view("layout/header");
 						'csrf_token': csrf_token
 					},
 					success: function(data) {
-						Swal.fire(
-							'Updated!',
-							'Model status has been updated successfully.',
-							'success'
-						);
+						showDtResultSwal('Model', 'Updated!', 'Model status has been updated successfully.');
 						$('#sample_1').dataTable().fnDestroy();
 
 						ajaxTableLoad();
 					},
 					error: function(xhr, status, error) {
 						$this.prop('checked', !status_state);
-						Swal.fire(
-							'Error!',
-							'An error occurred while updating model statuts.',
-							'error'
-						);
+						showDtNoticeSwal('Model', 'Error!', 'An error occurred while updating model statuts.');
 					}
 				});
 			} else {
-				// User cancelled the change, revert the checkbox to its previous state
 				$this.prop('checked', !status_state);
 			}
 		});
@@ -642,17 +620,18 @@ $this->load->view("layout/header");
 	});
 	$("#sample_2").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
+		var $row = $(this).parent().parent();
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(this).parent().parent().remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (!result.isConfirmed) {
+					return;
+				}
+				$row.remove();
 				delete_mould(id);
-			} else {
-				return false;
-			}
-		} else {
-			$(this).parent().parent().remove();
+			});
+			return;
 		}
+		$row.remove();
 	});
 
 	function delete_mould(id) {
@@ -673,16 +652,14 @@ $this->load->view("layout/header");
 		var id = $(this).attr("data-id");
 		var divRow = "#rowId_" + deleteId;
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(divRow).remove();
-				return true;
-			} else {
-				return false;
-			}
-		} else {
-			$(divRow).remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (result.isConfirmed) {
+					$(divRow).remove();
+				}
+			});
+			return false;
 		}
+		$(divRow).remove();
 	}
 </script>
 
@@ -907,3 +884,4 @@ $this->load->view("layout/header");
 
 
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

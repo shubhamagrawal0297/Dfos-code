@@ -54,7 +54,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                             $shift_total = $shift_total + $shift_dtat;
                                         ?>
                                         <div class="col-md-4" style="margin-bottom: 5px;">
-                                            <div style="box-shadow: 0px 1px 15px 1px rgb(69 65 78 / 35%);background-color: #ffffff;padding-left:6px;padding-right:6px; padding: 6px 10px;"  >
+                                            <div style="box-shadow: 0px 1px 15px 1px rgb(69 65 78 / 35%);background-color: #ffffff;padding: 6px 10px;"  >
 
                                                 <p style="margin-bottom:5px;font-size: 15px;"><strong><?=$alias_value;?></strong></p>
                                                 <p style="margin-bottom:5px;"><?=$shift_dtat;?></p>

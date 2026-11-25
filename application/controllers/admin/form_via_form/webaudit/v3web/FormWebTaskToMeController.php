@@ -1,5 +1,8 @@
 <?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 class FormWebTaskToMeController extends CI_Controller
 {
 
@@ -179,6 +182,11 @@ class FormWebTaskToMeController extends CI_Controller
         $pagelimit = '';
         // Check for 'screen' parameter
         $screen = $this->input->get('screen'); //@maulik@13062024 get screen parameter
+        //@mitesh@19112026#NpdNcAuditNormalView - NPD (department 13) stays on the normal detail view
+        $hideNcViewToggle = $this->isNpdModuleDepartment();
+        if ($hideNcViewToggle && $screen === 'tabular_view') {
+            $screen = '';
+        }
         if ($screen === 'tabular_view') {
             $offset = '';
             $pagelimit = '500';  // Set offset to blank to fetch all data
@@ -200,7 +208,8 @@ class FormWebTaskToMeController extends CI_Controller
             'dynamic_labels' => $dynamic_labels,
             'no_header_enable' => $no_header_enable,
             'screen' => $screen,
-            'audit_id' => $audit_id
+            'audit_id' => $audit_id,
+            'hide_nc_view_toggle' => $hideNcViewToggle
         ];
 
         if ($screen === 'tabular_view') {
@@ -925,5 +934,19 @@ class FormWebTaskToMeController extends CI_Controller
         $showAuditDateFilter = true;
 
         $this->load->view('form_via_form/webaudit/tasktome/task_to_me_audit_approval_list_new_table_view', ['approvals' => $data->Root, 'offset' => $data->offset, 'is_more_data' => $data->is_more_data, 'activebtn' => 'audit_approvals', 'dynamic_labels' => $dynamic_labels, 'filter_status' => $filter_status, 'showLineFilter' => $showLineFilter, 'lineFilterLabel' => $lineFilterLabel, 'showAreaFilter' => $showAreaFilter, 'areaFilterLabel' => $areaFilterLabel, 'showAuditDateFilter' => $showAuditDateFilter, 'auditDateFilterLabel' => $auditDateFilterLabel]);
+    }
+
+    //@mitesh@19112026#NpdNcAuditNormalView - Hero NPD modules use the normal NC audit detail, without the tabular switch
+    private function isNpdModuleDepartment()
+    {
+        if ($_SERVER['HTTP_HOST'] != HERO_URL) {
+            return false;
+        }
+        $moduleId = (int) $this->module_id;
+        if ($moduleId <= 0) {
+            return false;
+        }
+        $row = $this->db->query("SELECT module_department FROM modules WHERE module_id = {$moduleId}")->row();
+        return $row && (int) $row->module_department === 13;
     }
 }

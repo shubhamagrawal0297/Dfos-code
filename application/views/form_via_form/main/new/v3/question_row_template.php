@@ -102,7 +102,7 @@ $icon_base_url = site_url('assets/image_used/');
                 </button>
             </div>
             <?php if($question_data && $question_data->fvf_main_field_type == 'Dropdown'):?>
-                <a type="button" class="btn btn-sm btn-outline-primary" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$field_id;?>?redirect=<?= urlencode(current_url()); ?>" target="_blank">
+                <a type="button" class="btn btn-sm btn-outline-primary" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$field_id;?>?redirect=<?= urlencode(current_url()); ?>" target="_blank" rel="noopener noreferrer">
                     <i class="la la-plus" alt="Add Dropdown Questions"></i>
                 </a>
             <?php endif;?>

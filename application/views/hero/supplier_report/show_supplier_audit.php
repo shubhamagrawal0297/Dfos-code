@@ -57,7 +57,7 @@ $is_screen = $this->input->get("is_screen");
                                 <!-- Supplier Audit  -->
                                 General Information
                             </h3>
-                            <a href="<?=site_url('admin/hero/supplier/audit/show/pdf/')?><?=$fvf_main_audit_id;?>"  class="btn btn-secondary ml-2" target="_blank" style="margin-top: 12px;float: right;" ><i class="fa fa-print" aria-hidden="true"></i> pdf</a>
+                            <a href="<?=site_url('admin/hero/supplier/audit/show/pdf/')?><?=$fvf_main_audit_id;?>"  class="btn btn-secondary ml-2" target="_blank" rel="noopener noreferrer" style="margin-top: 12px;float: right;" ><i class="fa fa-print" aria-hidden="true"></i> pdf</a>
                             
                             <?php
                                 //Pending approval & Audit completed
@@ -83,7 +83,7 @@ $is_screen = $this->input->get("is_screen");
                             <?php endif;?>
 
 
-                            <!-- <a href="<?=site_url('admin/hero/supplier/audit/show/pdf/')?><?=$fvf_main_audit_id;?>?type=pdf-data"  class="btn btn-secondary" target="_blank" style="margin-top: -10px;float: right;" ><i class="fa fa-print" aria-hidden="true"></i> Download</a> -->
+                            <!-- <a href="<?=site_url('admin/hero/supplier/audit/show/pdf/')?><?=$fvf_main_audit_id;?>?type=pdf-data"  class="btn btn-secondary" target="_blank" rel="noopener noreferrer" style="margin-top: -10px;float: right;" ><i class="fa fa-print" aria-hidden="true"></i> Download</a> -->
                         </div>
                     </div>
                 </div>
@@ -610,7 +610,7 @@ $is_screen = $this->input->get("is_screen");
                                                                         $imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                                     ?>
                                                                     <?php if($imageNewUrl) : ?>
-                                                                        <a href="<?=$imageNewUrl;?>" target="_blank" >  
+                                                                        <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" >  
                                                                         <img src="<?=$imageNewUrl;?>" width="100">
                                                                         </a>
                                                                     <?php endif; ?>
@@ -747,7 +747,7 @@ $is_screen = $this->input->get("is_screen");
                                                         foreach ($answer_arr as $value) {
                                                             $imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                         ?>
-                                                        <a href="<?=$imageNewUrl;?>" target="_blank" >  
+                                                        <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" >  
                                                           <img src="<?=$imageNewUrl;?>" width="100">
                                                         </a>
                                                     <?php }} ?>
@@ -902,7 +902,7 @@ $is_screen = $this->input->get("is_screen");
                                                         foreach ($answer_arr as $value) {
                                                             $imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                             ?>
-                                                    <a href="<?=$imageNewUrl;?>" target="_blank" > 
+                                                    <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" > 
                                                        <img src="<?=$imageNewUrl;?>" width="100">
                                                     </a>
                                                 <?php }} ?>
@@ -1011,7 +1011,7 @@ $is_screen = $this->input->get("is_screen");
                                                         foreach ($answer_arr as $value) {
                                                             $imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                             ?>
-                                                        <a href="<?=$imageNewUrl;?>" target="_blank" >  
+                                                        <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" >  
                                                           <img src="<?=$imageNewUrl;?>" width="100">
                                                         </a>
                                                     <?php }} ?>
@@ -1181,7 +1181,7 @@ $is_screen = $this->input->get("is_screen");
                                                     foreach ($answer_arr as $value) {
                                                         $imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                  ?>
-                                                    <a href="<?=$imageNewUrl;?>" target="_blank" > 
+                                                    <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" > 
                                                        <img src="<?=$imageNewUrl;?>" width="100">
                                                     </a>
                                                 <?php }} ?>
@@ -1292,7 +1292,7 @@ $is_screen = $this->input->get("is_screen");
                                                         foreach ($answer_arr as $value) {
                                                             $imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                          ?>
-                                                        <a href="<?=$imageNewUrl;?>" target="_blank" >  
+                                                        <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" >  
                                                           <img src="<?=$imageNewUrl;?>" width="100">
                                                         </a>
                                                     <?php }} ?>
@@ -1462,7 +1462,7 @@ $is_screen = $this->input->get("is_screen");
                                                         foreach ($answer_arr as $value) {
                                                             $imageNewUrl = $this->ImageUpload->getAnswerImageUrl($value,$value_q->created_at);
                                                             ?>
-                                                    <a href="<?=$imageNewUrl;?>" target="_blank" > 
+                                                    <a href="<?=$imageNewUrl;?>" target="_blank" rel="noopener noreferrer" > 
                                                        <img src="<?=$imageNewUrl;?>" width="100">
                                                     </a>
                                                 <?php }} ?>
@@ -1491,7 +1491,7 @@ $is_screen = $this->input->get("is_screen");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script src="<?=site_url();?>assets/externaljscss/chart/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/puppeteer-jquery@0.3.4/lib/index.min.js"></script>
+<?php $this->load->view('layout/cdn/puppeteer_jquery'); ?>
 <script type="text/javascript">
     $('#general_table').dataTable({
         order: [],

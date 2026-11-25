@@ -46,6 +46,7 @@ function buildDataModelStickerZpl(data) {
                         ^PW812
                         ^LL457
                         ^LH75,0
+                        ^LT-6
                         ^LS0
                         ^CI28
                         ^MD15   // Darker print

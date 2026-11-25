@@ -205,7 +205,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 							<a class="btn action_btn" href="<?=site_url();?>admin/checksheet/delete/<?=$value->checksheet_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a>
 							<?php if($value->checksheet_qr_code):?>
 								
-								<a href="<?=site_url();?>uploads/qr_codes/checksheets/<?=$value->checksheet_id;?>/<?=$value->checksheet_qr_code;?>" class="btn action_btn" target="_blank"><img src="<?=site_url();?>uploads/qr_codes/checksheets/<?=$value->checksheet_id;?>/<?=$value->checksheet_qr_code;?>" width="20"></a>
+								<a href="<?=site_url();?>uploads/qr_codes/checksheets/<?=$value->checksheet_id;?>/<?=$value->checksheet_qr_code;?>" class="btn action_btn" target="_blank" rel="noopener noreferrer"><img src="<?=site_url();?>uploads/qr_codes/checksheets/<?=$value->checksheet_id;?>/<?=$value->checksheet_qr_code;?>" width="20"></a>
 								
 							<?php endif;?>
 							<a class="btn action_btn" href="<?=site_url();?>admin/question/list/new/<?=$value->checksheet_id;?>"><i class="fa fa-eye" title="View"></i></a>

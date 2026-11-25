@@ -148,6 +148,95 @@ if (!function_exists('deny_direct_audit_unless_workflow_accepted')) {
     }
 }
 
+if (!function_exists('npd_master_workflow_status')) {
+    //@mitesh@05112026#NpdMasterPqcsLock - workflow_approve_status 9 is NPD Master
+    function npd_master_workflow_status($formId)
+    {
+        $formId = (int) $formId;
+        if ($formId <= 0) {
+            return 0;
+        }
+        $CI = &get_instance();
+        $row = $CI->db->select('workflow_approve_status')
+            ->where('fvf_main_form_id', $formId)
+            ->limit(1)
+            ->get('form_via_form_main_forms')
+            ->row();
+        return $row ? (int) $row->workflow_approve_status : 0;
+    }
+}
+
+if (!function_exists('is_npd_master_page_blocked')) {
+    /**
+     * Excel page: block when this form is NPD Master.
+     * Information page: block only an information form whose own or linked main form is NPD Master.
+     */
+    function is_npd_master_page_blocked($formId, $page)
+    {
+        $formId = (int) $formId;
+        if ($formId <= 0) {
+            return false;
+        }
+        if ($page === 'excel') {
+            return npd_master_workflow_status($formId) === 9;
+        }
+        if ($page !== 'information') {
+            return false;
+        }
+
+        $CI = &get_instance();
+        $form = $CI->db->select('is_informationform, linked_main_form, workflow_approve_status')
+            ->where('fvf_main_form_id', $formId)
+            ->limit(1)
+            ->get('form_via_form_main_forms')
+            ->row();
+        if (!$form || (int) $form->is_informationform !== 1) {
+            return false;
+        }
+        if ((int) $form->workflow_approve_status === 9) {
+            return true;
+        }
+        $parentId = (int) $form->linked_main_form;
+        if ($parentId <= 0) {
+            return false;
+        }
+        return npd_master_workflow_status($parentId) === 9;
+    }
+}
+
+if (!function_exists('deny_npd_master_page')) {
+    function deny_npd_master_page($formId, $page)
+    {
+        if (!is_npd_master_page_blocked($formId, $page)) {
+            return;
+        }
+        $CI = &get_instance();
+        $CI->session->set_flashdata('error', 'Information form and Excel upload are not available for NPD Master.');
+        redirect(site_url('admin/formviaform/gui/flow'));
+        exit;
+    }
+}
+
+if (!function_exists('deny_npd_master_information_audit')) {
+    function deny_npd_master_information_audit($auditId)
+    {
+        $auditId = (int) $auditId;
+        if ($auditId <= 0) {
+            return;
+        }
+        $CI = &get_instance();
+        $audit = $CI->db->select('fvf_main_form_id')
+            ->where('fvf_main_audit_id', $auditId)
+            ->limit(1)
+            ->get('form_via_form_main_audits')
+            ->row();
+        if (!$audit) {
+            return;
+        }
+        deny_npd_master_page((int) $audit->fvf_main_form_id, 'information');
+    }
+}
+
 if (!function_exists('store_audit_back_url')) { //@mitesh@15072026#LongBackUrlManagement
     /**
      * Persist journey-origin back URL in session from encoded or raw URL.
@@ -444,6 +533,58 @@ if (!function_exists('getIpAddress')) { //@mitesh@24102024 - For mixpanel
     }
 }
 
+if (!function_exists('dfos_cors_host_allowed')) {
+    function dfos_cors_host_allowed($host, $scheme)
+    {
+        if ($host === 'app.predco.ai') {
+            return $scheme === 'https';
+        }
+        if ($host === 'dfos.co' || substr($host, -8) === '.dfos.co') {
+            return true;
+        }
+        if (defined('HERO_URL') && $host === strtolower((string) HERO_URL)) {
+            return true;
+        }
+        $serverHost = isset($_SERVER['HTTP_HOST']) ? strtolower($_SERVER['HTTP_HOST']) : '';
+        $serverHost = preg_replace('/:\d+$/', '', $serverHost);
+        return $serverHost !== '' && $host === $serverHost;
+    }
+}
+
+if (!function_exists('dfos_cors_origin')) {
+    function dfos_cors_origin()
+    {
+        if (empty($_SERVER['HTTP_ORIGIN'])) {
+            return '';
+        }
+        $parts = parse_url($_SERVER['HTTP_ORIGIN']);
+        if (!is_array($parts) || empty($parts['host']) || empty($parts['scheme']) || !empty($parts['port'])) {
+            return '';
+        }
+        $scheme = strtolower($parts['scheme']);
+        $host = strtolower($parts['host']);
+        if ($scheme !== 'https' && $scheme !== 'http') {
+            return '';
+        }
+        if (!dfos_cors_host_allowed($host, $scheme)) {
+            return '';
+        }
+        return $scheme . '://' . $host;
+    }
+}
+
+if (!function_exists('dfos_send_cors_origin_header')) {
+    function dfos_send_cors_origin_header()
+    {
+        $origin = dfos_cors_origin();
+        if ($origin === '') {
+            return;
+        }
+        header('Access-Control-Allow-Origin: ' . $origin);
+        header('Vary: Origin');
+    }
+}
+
 if (!function_exists('getBrowserData')) { //@mitesh@24102024 - For mixpanel
 
     function getBrowserData()
@@ -509,21 +650,41 @@ if (!function_exists('isNesaServer')) { //@mitesh@03112026 - hulnesa.dfos.co mov
     }
 }
 
+if (!function_exists('isNirankariDfosServer')) { //@mitesh@04112026 - apps.nirankari.org/dfos
+    function isNirankariDfosServer()
+    {
+        return isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
+            && $_SERVER['HTTP_HOST'] === 'apps.nirankari.org'
+            && strpos($_SERVER['REQUEST_URI'], '/dfos') === 0;
+    }
+}
+
 if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and other page logo URL
     function isPhpFpmRequest()
     {
-        $server = ['staging.dfos.co','devn.dfos.co','qa.dfos.co'];
-        if(in_array($_SERVER['HTTP_HOST'], $server) || isNesaServer())
-        {
+        $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+        $phpFpmHosts = ['staging.dfos.co', 'devn.dfos.co', 'qa.dfos.co'];
+        if (in_array($host, $phpFpmHosts, true) || isNesaServer() || isNirankariDfosServer()) {
             return true;
         }
-        //@mitesh@21092026 - Treat web.dfos.co/workspace as php-fpm request
-        if (
-            isset($_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'])
-            && $_SERVER['HTTP_HOST'] === 'web.dfos.co'
-            && strpos($_SERVER['REQUEST_URI'], 'workspace') !== false
-        ) {
-            return true;
+
+        //@mitesh@21092026 - Treat selected web.dfos.co paths as php-fpm requests
+        return isWebDfosPhpFpmPath($host);
+    }
+}
+
+if (!function_exists('isWebDfosPhpFpmPath')) {
+    function isWebDfosPhpFpmPath($host)
+    {
+        if ($host !== 'web.dfos.co' || !isset($_SERVER['REQUEST_URI'])) {
+            return false;
+        }
+
+        $paths = ['workspace', 'ppap', 'naturepearl'];
+        foreach ($paths as $path) {
+            if (strpos($_SERVER['REQUEST_URI'], $path) !== false) {
+                return true;
+            }
         }
         return false;
     }
@@ -532,86 +693,56 @@ if (!function_exists('isPhpFpmRequest')) { //@mitesh@18032025 - For Login and ot
 if (!function_exists('isWorkspaceUrl')) { //@mitesh@18032025 - For Login and other page logo URL
     function isWorkspaceUrl($requestFrom = '')
     {
-        $flag = false;
-        if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'workspace'))
-        {
-            $flag = true;
+        $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+        $uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
+        if (isUnconditionalWorkspaceUrl($host, $uri)) {
+            return true;
         }
-        else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'itc'))
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
+        if ($requestFrom === 'dashboard') {
+            return false;
+        }
+        return isConditionalWorkspaceUrl($host, $uri);
+    }
+}
+
+if (!function_exists('isUnconditionalWorkspaceUrl')) {
+    function isUnconditionalWorkspaceUrl($host, $uri)
+    {
+        if ($host === 'web.dfos.co' && strpos($uri, 'workspace')) {
+            return true;
+        }
+        return $host === 'dfos.heromotocorp.com' && strpos($uri, 'hero_qa');
+    }
+}
+
+if (!function_exists('isConditionalWorkspaceUrl')) {
+    function isConditionalWorkspaceUrl($host, $uri)
+    {
+        if ($host === 'web.dfos.co') {
+            return webDfosUriMatchesWorkspacePath($uri);
+        }
+
+        $hosts = [
+            'cdgn-iot.mindacorp.com',
+            'dfos.heromotocorp.com',
+            'devn.dfos.co',
+            'staging.dfos.co',
+            'qa.dfos.co',
+        ];
+        return in_array($host, $hosts, true) || isNesaServer() || isNirankariDfosServer();
+    }
+}
+
+if (!function_exists('webDfosUriMatchesWorkspacePath')) {
+    function webDfosUriMatchesWorkspacePath($uri)
+    {
+        $paths = ['itc', 'ppap', 'naturepearl', 'sandbox', 'hri'];
+        foreach ($paths as $path) {
+            if (strpos($uri, $path)) {
+                return true;
             }
         }
-        else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'sandbox')) //Added on 30012026
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'web.dfos.co' && strpos($_SERVER['REQUEST_URI'], 'hri'))
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'cdgn-iot.mindacorp.com')
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com' && strpos($_SERVER['REQUEST_URI'], 'hero_qa'))
-        {
-            $flag = true;
-        }
-        else if($_SERVER['HTTP_HOST'] == 'dfos.heromotocorp.com')
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'devn.dfos.co')
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'staging.dfos.co')
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if($_SERVER['HTTP_HOST'] == 'qa.dfos.co') #Added on 17022026
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        else if(isNesaServer()) #Added on 30032026 //@mitesh@03112026 - hulnesa.dfos.co moved to designx.techfiles.ai/nesa
-        {
-            if($requestFrom != 'dashboard')
-            {
-                $flag = true;
-            }
-        }
-        // else //For all other server
-        // {
-        //     if($requestFrom != 'dashboard')
-        //     {
-        //         $flag = true;
-        //     }
-        // }
-        return $flag;
+        return false;
     }
 }
 
@@ -1045,5 +1176,292 @@ if (!function_exists('redirect_back_formviaform')) {
             return;
         }
         redirect_back('admin/formviaform/gui/flow', $method);
+    }
+}
+
+if (!function_exists('append_dashboard_auth_token')) {
+    function append_dashboard_auth_token($url, $token)
+    {
+        $url = trim((string) $url);
+        $token = trim((string) $token);
+        if ($url === '' || $token === '') {
+            return $url;
+        }
+
+        $fragment = '';
+        $hashPos = strpos($url, '#');
+        if ($hashPos !== false) {
+            $fragment = substr($url, $hashPos);
+            $url = substr($url, 0, $hashPos);
+        }
+
+        $query = parse_url($url, PHP_URL_QUERY);
+        if (is_string($query) && preg_match('/(^|&)token=/', $query) === 1) {
+            return $url . $fragment;
+        }
+
+        $separator = strpos($url, '?') !== false ? '&' : '?';
+        return $url . $separator . 'token=' . urlencode($token) . $fragment;
+    }
+}
+
+if (!function_exists('browser_tab_page_name')) {
+    function browser_tab_page_name()
+    {
+        $CI = &get_instance();
+        $path = trim((string) $CI->uri->uri_string(), '/');
+        $query = $CI->input->get();
+        if (!is_array($query)) {
+            $query = array();
+        }
+        return browser_tab_name_for($path, $query);
+    }
+}
+
+if (!function_exists('browser_tab_name_for')) {
+    function browser_tab_name_for($path, $query)
+    {
+        $path = trim((string) $path, '/');
+        if (!is_array($query)) {
+            $query = array();
+        }
+        $exact = browser_tab_exact_titles();
+        if (isset($exact[$path])) {
+            return browser_tab_apply_edit($exact[$path], $query);
+        }
+        $fromPath = browser_tab_name_from_path($path);
+        if ($fromPath === '') {
+            $fromPath = 'Dashboard';
+        }
+        return browser_tab_apply_edit($fromPath, $query);
+    }
+}
+
+if (!function_exists('browser_tab_exact_titles')) {
+    function browser_tab_exact_titles()
+    {
+        return array(
+            'admin/company/list' => 'Companies',
+            'admin/company/add-company' => 'Add Company',
+            'admin/company/user/list' => 'Users',
+            'admin/company/app/user/list' => 'App Users',
+            'admin/user/acknowledgement/list' => 'User Consent',
+            'admin/user/acknowledgement/add' => 'Add User Consent',
+            'admin/industry/list' => 'Industry Add',
+            'admin/industry/add' => 'Industry Add',
+            'admin/grafana/clients' => 'Grafana Clients',
+            'admin/image-repository' => 'Image Repository',
+            'admin/module-images/upload' => 'Module Images',
+            'admin/company/resource/list' => 'Active Resources',
+            'admin/company/resource/view' => 'Deleted Resources',
+            'admin/dashboard' => 'Dashboard',
+            'admin/dashboard/new' => 'Dashboard',
+            'admin/infra/view/new' => 'Setup Infra',
+            'admin/infra/view' => 'Setup Infra',
+            'admin/digital-twin-new/users' => 'Man',
+            'admin/digital-twin-new/machines' => 'Machine',
+            'admin/digital-twin-new/materials' => 'Material',
+            'admin/digital-twin-new/areas' => 'Area',
+            'admin/digital-twin-new/lines' => 'Line',
+            'admin/digital-twin-new/shift' => 'Shift',
+            'admin/digital-twin-new/sap' => 'API',
+            'admin/digital-twin-new/bot' => 'API',
+            'admin/material/type' => 'Add SKU',
+            'admin/material/subsku' => 'Add SUB SKU',
+            'admin/material/type/tag' => 'Add Material Tag',
+            'admin/data/model/add' => 'Data Model',
+            'admin/module/list/new' => 'Module Setting',
+            'admin/reason/master' => 'Rejection Reason',
+            'admin/dynamiclabel/new' => 'Dynamic Labels',
+            'admin/dynamiclabelnew' => 'Dynamic Module Labels',
+            'admin/module/url' => 'Link Dashboard & Reports',
+            'admin/bot-api/add' => 'BOT Configuration',
+            'admin/raise/ticket' => 'Raise Tickets',
+            'admin/iot_data_upload_list' => 'IOT Sample Data',
+            'admin/global/question/tag/list' => 'Question Tags',
+            'admin/data_api_builder' => 'Data API Builder',
+            'admin/bot_api_builder' => 'BOT API Builder',
+            'admin/builder' => 'Query Builder',
+            'admin/settings/manage-fvf-combined' => 'Manage Supervisor Jobs',
+            'admin/settings/announcements' => 'Announcement',
+            'admin/pqcs/vendor-material/list' => 'PQCS Vendor Material Management',
+            'admin/settings/manage_highlights' => 'Manage Highlights',
+            'admin/external/report/add' => 'Link External Reports',
+            'admin/formviaform/task-transfer' => 'Task Transfer',
+            'admin/user-persona/manage-controls' => 'User Persona',
+        );
+    }
+}
+
+if (!function_exists('browser_tab_name_from_path')) {
+    function browser_tab_name_from_path($path)
+    {
+        $parts = browser_tab_path_parts($path);
+        if (count($parts) === 0) {
+            return '';
+        }
+        $last = $parts[count($parts) - 1];
+        $split = browser_tab_split_action($last);
+        $subject = browser_tab_subject_parts($parts);
+        $subject = browser_tab_append_subject($subject, $split['subject']);
+        if ($split['action'] === '') {
+            return browser_tab_join_parts(array_slice($parts, -2));
+        }
+        if ($split['action'] === 'New' && browser_tab_join_parts($subject) === 'Infra') {
+            return 'Setup Infra';
+        }
+        if (count($subject) === 0) {
+            return $split['action'];
+        }
+        if ($split['action'] === 'List') {
+            return browser_tab_join_parts(array_slice($subject, -2));
+        }
+        return $split['action'] . ' ' . browser_tab_join_parts(array_slice($subject, -2));
+    }
+}
+
+if (!function_exists('browser_tab_path_parts')) {
+    function browser_tab_path_parts($path)
+    {
+        $skip = array('admin', 'web', 'digital-twin-new');
+        $parts = array();
+        foreach (explode('/', (string) $path) as $part) {
+            if ($part === '' || ctype_digit($part) || in_array($part, $skip, true)) {
+                continue;
+            }
+            $parts[] = $part;
+        }
+        return $parts;
+    }
+}
+
+if (!function_exists('browser_tab_split_action')) {
+    function browser_tab_split_action($segment)
+    {
+        $actions = array(
+            'add' => 'Add',
+            'create' => 'Add',
+            'edit' => 'Edit',
+            'update' => 'Edit',
+            'view' => 'View',
+            'show' => 'View',
+            'list' => 'List',
+            'listing' => 'List',
+            'new' => 'New',
+            'upload' => 'Upload',
+            'index' => 'List',
+        );
+        $lower = strtolower((string) $segment);
+        if (isset($actions[$lower])) {
+            return array('action' => $actions[$lower], 'subject' => '');
+        }
+        if (preg_match('/^(add|edit|create|update)[-_](.+)$/', $lower, $matches) === 1) {
+            $action = ($matches[1] === 'edit' || $matches[1] === 'update') ? 'Edit' : 'Add';
+            return array('action' => $action, 'subject' => $matches[2]);
+        }
+        if (preg_match('/^(.+)[-_](add|edit|create|update|list|view|new)$/', $lower, $matches) === 1) {
+            return array('action' => $actions[$matches[2]], 'subject' => $matches[1]);
+        }
+        return array('action' => '', 'subject' => '');
+    }
+}
+
+if (!function_exists('browser_tab_append_subject')) {
+    function browser_tab_append_subject($subject, $embedded)
+    {
+        if ($embedded === '') {
+            return $subject;
+        }
+        $current = browser_tab_join_parts(array_slice($subject, -1));
+        if (strcasecmp($current, browser_tab_humanize($embedded)) === 0) {
+            return $subject;
+        }
+        $subject[] = $embedded;
+        return $subject;
+    }
+}
+
+if (!function_exists('browser_tab_subject_parts')) {
+    function browser_tab_subject_parts($parts)
+    {
+        $fillers = array('view', 'new', 'list', 'listing', 'index', 'show', 'add', 'edit', 'create', 'update', 'upload');
+        $subject = array();
+        $lastIndex = count($parts) - 1;
+        foreach ($parts as $index => $part) {
+            if ($index === $lastIndex || in_array(strtolower($part), $fillers, true)) {
+                continue;
+            }
+            $subject[] = $part;
+        }
+        return $subject;
+    }
+}
+
+if (!function_exists('browser_tab_humanize')) {
+    function browser_tab_humanize($segment)
+    {
+        $text = ucwords(str_replace(array('-', '_'), ' ', (string) $segment));
+        $replacements = array(
+            'Api' => 'API',
+            'Sku' => 'SKU',
+            'Sap' => 'SAP',
+            'Iot' => 'IoT',
+            'Qr' => 'QR',
+            'Id' => 'ID',
+        );
+        return str_replace(array_keys($replacements), array_values($replacements), $text);
+    }
+}
+
+if (!function_exists('browser_tab_join_parts')) {
+    function browser_tab_join_parts($parts)
+    {
+        $words = array();
+        foreach ($parts as $part) {
+            if ($part !== '') {
+                $words[] = browser_tab_humanize($part);
+            }
+        }
+        return trim(implode(' ', $words));
+    }
+}
+
+if (!function_exists('browser_tab_apply_edit')) {
+    function browser_tab_apply_edit($name, $query)
+    {
+        if (stripos($name, 'Add ') !== 0 || !browser_tab_request_is_edit($query)) {
+            return $name;
+        }
+        return 'Edit ' . substr($name, 4);
+    }
+}
+
+if (!function_exists('browser_tab_request_is_edit')) {
+    function browser_tab_request_is_edit($query)
+    {
+        if (!is_array($query)) {
+            return false;
+        }
+        foreach ($query as $key => $value) {
+            if (browser_tab_is_entity_id($key, $value)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+if (!function_exists('browser_tab_is_entity_id')) {
+    function browser_tab_is_entity_id($key, $value)
+    {
+        $key = (string) $key;
+        if ($value === '' || $value === null || $value === '0' || $value === 0) {
+            return false;
+        }
+        $ignored = array('module_id', 'plant_id', 'site_id', 'department_id', 'clear', 'type', 'page', 'offset', 'limit', 'view_type', 'tab');
+        if (in_array($key, $ignored, true)) {
+            return false;
+        }
+        return $key === 'id' || substr($key, -3) === '_id';
     }
 }

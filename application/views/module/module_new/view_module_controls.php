@@ -147,12 +147,31 @@ $this->load->view("layout/header");
     .license-key-tile .license-key-view-more:hover {
         text-decoration: underline;
     }
+    .image-compression-tile .image-compression-icon {
+        display: inline-block;
+        line-height: 0;
+    }
+    .image-compression-tile .image-compression-icon svg {
+        width: 40px;
+        height: 40px;
+        display: inline-block;
+    }
+    .image-compression-tile .image-compression-mode {
+        margin: 4px 0 0;
+        color: #74777b;
+        font-size: 12px;
+        line-height: 1.3;
+    }
     #licenseKeyViewModal .modal-dialog {
-        max-width: 460px;
-        width: calc(100% - 32px);
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
         margin: 1.75rem auto;
     }
     #licenseKeyViewModal .modal-content {
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
         border: 0;
         border-radius: 12px;
         box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
@@ -217,7 +236,8 @@ $this->load->view("layout/header");
 
     .modal-dialog {
         max-width: 95%;
-        margin: 0;
+        margin-left: auto;
+        margin-right: auto;
     }
 </style>
 <div class="m-content">
@@ -307,9 +327,9 @@ $this->load->view("layout/header");
                                     <?php endif; ?>
 
                                     <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'things_connect_performance') : ?>
-                                        &nbsp;<a href="<?= $base_url ?>admin/module/dashboard/label/resource/wise/add/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration">
+                                        <!-- &nbsp;<a href="<?= $base_url ?>admin/module/dashboard/label/resource/wise/add/<?= $module_id ?>" id="linkedit" title="Dashboard Configuration">
                                             <i class="flaticon-settings-1"></i>
-                                        </a>
+                                        </a> -->
                                     <?php endif; ?>
 
                                     <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'mom') : ?>
@@ -366,7 +386,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
                                 <div class="col-md-2 controls_btn">
                                     <!-- 'delete' -->
-                                    <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" class="delete-form">
+                                    <form action="<?= $base_url ?>admin/module/new/delete" method="post" style="display: inline;" id="moduleControlDeleteForm">
                                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                                         <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
                                         <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">
@@ -709,7 +729,23 @@ $this->load->view("layout/header");
                             }else{
                                 $LKeyMasked = 'No License Key Found';
                             }
+                            //@mitesh@18112026#ImageCompression - tile immediately before License Key
+                            $imageCompressionQuality = (isset($module_data->image_compression_quality) && $module_data->image_compression_quality === 'compressed') ? 'compressed' : 'original';
+                            $imageCompressionLabel = $imageCompressionQuality === 'compressed' ? 'Compressed Quality' : 'Original Quality';
                             ?>
+                            <div class="col-md-2 controls_btn image-compression-tile">
+                                <a href="javascript:void(0)" class="btn image_compression_setting" rel="<?= (int) $module_id ?>" title="Image compression">
+                                    <span class="image-compression-icon" aria-hidden="true">
+                                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="3.75" y="5.25" width="16.5" height="13.5" rx="2" stroke="#45464E" stroke-width="1.5"/>
+                                            <circle cx="8.5" cy="9.5" r="1.4" stroke="#45464E" stroke-width="1.5"/>
+                                            <path d="M4.5 16.25 9 12.25 12.25 15.25 15.25 12.75 19.5 16.5" stroke="#45464E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </span>
+                                    <h5 class="pt-2">Image compression</h5>
+                                    <p class="image-compression-mode"><?= htmlspecialchars($imageCompressionLabel, ENT_QUOTES, 'UTF-8') ?></p>
+                                </a>
+                            </div>
                             <div class="col-md-2 controls_btn license-key-tile">
                                 <span class="license-key-icon" title="License Key">
                                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -838,7 +874,7 @@ $this->load->view("layout/header");
 
 <!-- consumption report setting  -->
 <div class="modal fade" id="consumption_model" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width:1100px;">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -866,7 +902,7 @@ $this->load->view("layout/header");
 <!-- end  -->
 <!-- Iot Dashboard style  -->
 <div class="modal fade" id="iotdashboardstyle" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document" style="max-width:550px;">
+    <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -893,7 +929,7 @@ $this->load->view("layout/header");
 
 <!-- form report shwo model  -->
 <div class="modal fade" id="fvf_report-model" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-dialog modal-lg fvf-report-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -1095,8 +1131,23 @@ $this->load->view("layout/header");
 </div>
 <!-- end  -->
 <!-- Machine assign module  -->
+<div class="modal fade" id="imageCompressionModel" tabindex="-1" role="dialog" aria-labelledby="imageCompressionModelLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageCompressionModelLabel">Image compression</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="imageCompression_div"></div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="modal fade" id="modulestatustypeModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-sm" role="document" style="max-width: 33% !important;" >
+    <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">
@@ -1141,10 +1192,266 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
+<style type="text/css">
+    .modal.show,
+    .modal.fade {
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    .modal.show .modal-dialog,
+    .modal.fade .modal-dialog {
+        width: 920px !important;
+        max-width: calc(100vw - 32px) !important;
+        margin-top: 7% !important;
+        margin-right: auto !important;
+        margin-bottom: 1.75rem !important;
+        margin-left: auto !important;
+        min-height: 0 !important;
+        height: auto !important;
+        display: block !important;
+        float: none !important;
+        position: relative !important;
+        transform: none !important;
+        left: auto !important;
+        right: auto !important;
+    }
+    .modal.show .modal-dialog::before,
+    .modal.fade .modal-dialog::before {
+        display: none !important;
+        content: none !important;
+        height: 0 !important;
+    }
+    .modal.show .modal-content,
+    .modal.fade .modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+    #fvf_report-model.show .fvf-report-dialog,
+    #fvf_report-model.fade .fvf-report-dialog {
+        width: auto;
+        max-width: 920px !important;
+    }
+    #imageCompressionModel.modal .modal-dialog,
+    #imageCompressionModel.modal.show .modal-dialog,
+    #imageCompressionModel.modal.fade .modal-dialog {
+        width: 520px !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 32px) !important;
+        display: block !important;
+        float: none !important;
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        margin-top: 7% !important;
+        margin-right: auto !important;
+        margin-bottom: 1.75rem !important;
+        margin-left: auto !important;
+        transform: none !important;
+    }
+    #imageCompressionModel.modal .modal-content,
+    #imageCompressionModel.modal.show .modal-content,
+    #imageCompressionModel.modal.fade .modal-content {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 12px 40px rgba(17, 24, 39, 0.18);
+        overflow: hidden;
+    }
+    #imageCompressionModel .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 24px;
+        border-bottom: 1px solid #E1E2E9;
+    }
+    #imageCompressionModel .modal-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: #2f3036;
+    }
+    #imageCompressionModel .modal-header .close {
+        margin: 0;
+        padding: 0;
+        font-size: 24px;
+        line-height: 1;
+        color: #6C7D91;
+        opacity: 1;
+    }
+    #imageCompressionModel .modal-body {
+        padding: 0 !important;
+    }
+    #imageCompressionModel .image-compression-body {
+        padding: 20px 24px;
+    }
+    #imageCompressionModel .image-compression-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin: 0 0 12px;
+        padding: 14px 16px;
+        border: 1px solid #E1E2E9;
+        border-radius: 8px;
+        background: #fff;
+        cursor: pointer;
+    }
+    #imageCompressionModel .image-compression-option:last-child {
+        margin-bottom: 0;
+    }
+    #imageCompressionModel .image-compression-option input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+    }
+    #imageCompressionModel .image-compression-radio {
+        position: relative;
+        flex: 0 0 18px;
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+        border: 2px solid #C5CAD3;
+        border-radius: 50%;
+        background: #fff;
+        box-sizing: border-box;
+    }
+    #imageCompressionModel .image-compression-option input:checked ~ .image-compression-radio {
+        border-color: #5570F1;
+    }
+    #imageCompressionModel .image-compression-option input:checked ~ .image-compression-radio:after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #5570F1;
+    }
+    #imageCompressionModel .image-compression-option:has(input:checked) {
+        border-color: #5570F1;
+        background: #F4F6FF;
+    }
+    #imageCompressionModel .image-compression-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+    #imageCompressionModel .image-compression-title {
+        color: #2f3036;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+    #imageCompressionModel .image-compression-hint {
+        color: #6C7D91;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.45;
+    }
+    #imageCompressionModel .image-compression-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 24px;
+        border-top: 1px solid #E1E2E9;
+        background: #fff;
+    }
+    #imageCompressionModel .image-compression-actions .btn {
+        float: none !important;
+        width: auto !important;
+        min-width: 96px;
+        height: 40px;
+        margin: 0 !important;
+        padding: 0 18px !important;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 38px;
+    }
+    #imageCompressionModel .image-compression-actions .btn-secondary {
+        background: #fff !important;
+        color: #3f4254 !important;
+        border: 1px solid #E1E2E9 !important;
+    }
+    #imageCompressionModel .image-compression-actions .btn-success {
+        background: #5570F1 !important;
+        color: #fff !important;
+        border: 1px solid #5570F1 !important;
+    }
+    #licenseKeyViewModal.modal .modal-dialog,
+    #licenseKeyViewModal.modal.show .modal-dialog,
+    #licenseKeyViewModal.modal.fade .modal-dialog {
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
+        display: block !important;
+        float: none !important;
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        margin-top: 7% !important;
+        margin-right: auto !important;
+        margin-bottom: 1.75rem !important;
+        margin-left: auto !important;
+        transform: none !important;
+    }
+    #licenseKeyViewModal.modal .modal-dialog::before {
+        display: none !important;
+        content: none !important;
+        height: 0 !important;
+    }
+    #licenseKeyViewModal.modal .modal-content,
+    #licenseKeyViewModal.modal.show .modal-content,
+    #licenseKeyViewModal.modal.fade .modal-content {
+        width: 480px !important;
+        min-width: 480px !important;
+        max-width: 480px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+</style>
+<script type="text/javascript">
+    function placeModuleModalOnBody(modal) {
+        if (modal && modal.parentNode !== document.body) {
+            document.body.appendChild(modal);
+        }
+    }
+    $('.modal').each(function () {
+        placeModuleModalOnBody(this);
+    });
+    $(document).on('show.bs.modal', '.modal', function () {
+        placeModuleModalOnBody(this);
+    });
+</script>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script type="text/javascript">
+    document.querySelectorAll('.modal').forEach(function (modal) {
+        if (modal.parentNode !== document.body) {
+            document.body.appendChild(modal);
+        }
+    });
+
     function copyLicenseKeyToClipboard(licenseKey) {
         if (navigator.clipboard && window.isSecureContext) {
             return navigator.clipboard.writeText(licenseKey);
@@ -1372,6 +1679,10 @@ $this->load->view("layout/header");
                     //     width: '100%',
                     //     dropdownParent: $('#fvf_report-model')
                     // });
+                    var reportModal = document.getElementById('fvf_report-model');
+                    if (reportModal && reportModal.parentNode !== document.body) {
+                        document.body.appendChild(reportModal);
+                    }
                     $('#fvf_report-model').modal('toggle');
                     $('.user_ids').select2({
                         placeholder: "Select Users",
@@ -1430,16 +1741,7 @@ $this->load->view("layout/header");
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         // @maulik@14112024 ## add confirmation popup
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change module status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Status', 'Do you really want to change module status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1450,22 +1752,14 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Module status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Status', 'Success!', 'Module status has been updated.').then(() => {
                             location.reload();
                         });
                     },
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
                         $this.prop("checked", !$this.is(":checked"));
-                        Swal.fire(
-                            'Error!',
-                            'An error occurred while updating the push notification status.',
-                            'error'
-                        );
+                        showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating the push notification status.');
                     }
                 });
             } else {
@@ -1487,16 +1781,7 @@ $this->load->view("layout/header");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
         // @maulik@14112024 ## add confirmation popup
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change module dashboard status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Dashboard', 'Do you really want to change module dashboard status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1507,22 +1792,14 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'module dashboard status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Dashboard', 'Success!', 'module dashboard status has been updated.').then(() => {
                             location.reload();
                         });
                     },
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
                         $this.prop("checked", !$this.is(":checked"));
-                        Swal.fire(
-                            'Error!',
-                            'An error occurred while updating the push notification status.',
-                            'error'
-                        );
+                        showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating the push notification status.');
                     }
                 });
             } else {
@@ -1544,16 +1821,7 @@ $this->load->view("layout/header");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
         // @maulik@14112024 ## add confirmation popup
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the email notification status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Email', 'Do you really want to change the email notification status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1564,24 +1832,18 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Email notification status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Email', 'Success!', 'Email notification status has been updated.').then(() => {
                             location.reload();
                         });
                     },
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
                         $this.prop("checked", !$this.is(":checked"));
-                        Swal.fire(
-                            'Error!',
-                            'An error occurred while updating the push notification status.',
-                            'error'
-                        );
+                        showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating the push notification status.');
                     }
                 });
+            } else {
+                $this.prop("checked", !$this.is(":checked"));
             }
         });
     }
@@ -1620,16 +1882,7 @@ $this->load->view("layout/header");
         }
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the expiring soon status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Expiring', 'Do you really want to change the expiring soon status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1640,24 +1893,18 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Expiring soon status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Expiring', 'Success!', 'Expiring soon status has been updated.').then(() => {
                             location.reload();
                         });
                     },
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
                         $this.prop("checked", !$this.is(":checked"));
-                        Swal.fire(
-                            'Error!',
-                            'An error occurred while updating the push notification status.',
-                            'error'
-                        );
+                        showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating the push notification status.');
                     }
                 });
+            } else {
+                $this.prop("checked", !$this.is(":checked"));
             }
         });
     }
@@ -1674,16 +1921,7 @@ $this->load->view("layout/header");
         }
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to change the show expire alert on click status?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
+        showDtConfirmSwal('Alert', 'Do you really want to change the show expire alert on click status?', 'Yes').then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
                     type: 'POST',
@@ -1694,24 +1932,18 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        Swal.fire(
-                            'Success!',
-                            'Show module expire alert on click status has been updated.',
-                            'success'
-                        ).then(() => {
+                        showDtResultSwal('Alert', 'Success!', 'Show module expire alert on click status has been updated.').then(() => {
                             location.reload();
                         });
                     },
                     error: function(xhr, status, error) {
                         // Revert the checkbox to its original state if the request fails
                         $this.prop("checked", !$this.is(":checked"));
-                        Swal.fire(
-                            'Error!',
-                            'An error occurred while updating the push notification status.',
-                            'error'
-                        );
+                        showDtNoticeSwal('Error', 'Error!', 'An error occurred while updating the push notification status.');
                     }
                 });
+            } else {
+                $this.prop("checked", !$this.is(":checked"));
             }
         });
     }
@@ -1735,6 +1967,23 @@ $this->load->view("layout/header");
         }
     });
 
+    $(".module_controls").on("click", ".image_compression_setting", function() {
+        var module_id = $(this).attr("rel");
+        if (module_id) {
+            $.ajax({
+                type: 'get',
+                url: site_url + 'admin/module/ModuleController/imageCompressionModel',
+                data: {
+                    module_id: module_id
+                },
+                success: function(response) {
+                    $(".imageCompression_div").html(response);
+                    $('#imageCompressionModel').modal('toggle');
+                }
+            });
+        }
+    });
+
      /*module user model view */
     $(".module_controls").on("click", ".module_status_type", function() {
         var module_id = $(this).attr("rel");
@@ -1751,6 +2000,19 @@ $this->load->view("layout/header");
                 }
             });
         }
+    });
+
+    //@Nilesh@05112026##-Delete confirm on this page uses the Digital Twin popup
+    //@mitesh@04112026 - POST the CSRF form once; native submit skips this handler
+    $(document).on('submit', '#moduleControlDeleteForm', function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var form = this;
+        showDtConfirmSwal('Delete', "You won't be able to revert this action!", 'Yes, delete it!').then(function(result) {
+            if (result.isConfirmed) {
+                HTMLFormElement.prototype.submit.call(form);
+            }
+        });
     });
 
 </script>

@@ -208,8 +208,48 @@ if($module_id){
         overflow-y: auto;
         display: inline-block;
     }
+    /* System Reports flyout follows its items instead of a fixed empty panel */
+    .system-reports-flyout > .m-menu__subnav {
+        width: max-content !important;
+        max-width: 530px;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: calc(100vh - 140px);
+        display: flex !important;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        box-sizing: border-box;
+    }
+    .system-reports-flyout .fvfreport_subm {
+        width: 250px !important;
+        max-width: 100%;
+        float: none !important;
+        flex: 0 0 250px;
+        box-sizing: border-box;
+    }
+    .system-reports-flyout > .polygonImg {
+        top: 30px;
+        margin-top: 0;
+        transform: translateY(-50%);
+    }
+    @media (min-width: 993px) {
+        .m-aside-menu.m-aside-menu--dropdown .m-menu__nav .m-menu__item:not([data-menu-submenu-mode='accordion']).m-menu__item--hover > .m-menu__submenu.system-reports-flyout,
+        .m-aside-menu.m-aside-menu--dropdown .m-menu__nav .m-menu__item:not([data-menu-submenu-mode='accordion']).m-menu__item--open > .m-menu__submenu.system-reports-flyout {
+            width: auto !important;
+            height: auto !important;
+            top: 0 !important;
+            bottom: auto;
+        }
+    }
     <?php //if ((isset($design_option) && $design_option) || $selected_theme == 2) : ?>
     .polygonImg { position: absolute; margin-top: 20px;}
+    @media (max-width: 992px) {
+        .polygonImg {
+            display: none !important;
+        }
+    }
     .setting-menu .fvfreport_subm {
         border: 1px solid #E2E6EB;
         padding: 10px !important;
@@ -289,7 +329,7 @@ if($module_id){
 
             <?php if (in_array($user_role, array(2, 5, 7))) : ?>
                 <?php if (!$hideDigitalTwinSidebar) : ?>
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                <li class="m-menu__item dashboardMenu js-digital-twin-menu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/digital-twin-new/users" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/digital-twin.svg" alt="<?= isset($dynamicLabelsData['digital_twin']) ? $dynamicLabelsData['digital_twin'] : 'Digital Twin' ?>" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
@@ -474,6 +514,7 @@ if($module_id){
                             <?php endif; ?>
                             <?php 
                             $can_access_manage_supervisor_jobs = false;
+                            $can_access_bulk_assignment = false;
                             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                                 $userRole = array(2,7);
                             } else{
@@ -486,6 +527,7 @@ if($module_id){
                                $can_access_highlights = false;
                                $can_access_dfos_chat_ai = false;
                                $can_access_manage_supervisor_jobs = false;
+                               $can_access_bulk_assignment = false;
 
                                if($user_role == 7)
                                {
@@ -511,6 +553,10 @@ if($module_id){
                                         if(isset($specialAccessData->can_access_manage_supervisor_jobs) && $specialAccessData->can_access_manage_supervisor_jobs == 1)
                                         {
                                             $can_access_manage_supervisor_jobs = true;
+                                        }
+                                        if(isset($specialAccessData->can_access_bulk_assignment) && $specialAccessData->can_access_bulk_assignment == 1)
+                                        {
+                                            $can_access_bulk_assignment = true;
                                         }
                                     }
                                 }
@@ -578,6 +624,19 @@ if($module_id){
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">Manage Supervisor Jobs</span>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
+
+                            <?php if ($user_role == 7 && !empty($can_access_bulk_assignment)) : ?>
+                                <!-- @mitesh@26102026#BulkAssignment -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/settings/bulk-assignment'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/people.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">Bulk Assignment</span>
                                     </a>
                                 </li>
                             <?php endif; ?>
@@ -774,7 +833,7 @@ if($module_id){
                         <span class="m-menu__link-text">Chat Bot</span>
                     </a>
                 </li>
-                <form id="clientRedirectPredcoForm" method="POST" target="_blank" action="https://app.predco.ai/reasoning/context-ai" style="display: none;">
+                <form id="clientRedirectPredcoForm" method="POST" target="_blank" rel="noopener noreferrer" action="https://app.predco.ai/reasoning/context-ai" style="display: none;">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
@@ -796,7 +855,7 @@ if($module_id){
                         <span class="m-menu__link-text" style="margin-top: 6px">Df-OS Chat AI</span>
                     </a>
                 </li>-->
-                <form id="clientRedirectDfosChat" method="get" target="_blank" action="<?=$chatUrl;?>" style="display: none;">
+                <form id="clientRedirectDfosChat" method="get" target="_blank" rel="noopener noreferrer" action="<?=$chatUrl;?>" style="display: none;">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="auth_token" id="authToken" value="<?= $user_data['token'] ?>" />
                     <input type="hidden" name="url" id="url" value="<?= site_url() ?>" />
@@ -850,9 +909,15 @@ if($module_id){
             <?php endif; ?> -->
 
             <?php if (in_array($user_role, array(1))) : ?>
+                <?php
+                // @shiv-shankar - UI change keeping the Companies sidebar item active on the list, add-company, and resource pages
+                $companyMenuPath = rtrim((string) uri_string(), '/');
+                $isCompanyMenuActive = in_array($companyMenuPath, array('admin/company/list', 'admin/company/add-company'), true)
+                    || strpos($companyMenuPath, 'admin/company/resource/') === 0;
+                ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
-                    <a href="<?= site_url(); ?>admin/company/list" class="m-menu__link ">
-                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_managecomp.svg" alt="Manage Companies" class="m-menu__link-icon m-menu__link-icon-img">
+                    <a href="<?= site_url(); ?>admin/company/list" class="m-menu__link<?= $isCompanyMenuActive ? ' m-menu__item--active' : ''; ?>">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/<?= $isCompanyMenuActive ? 'new_white' : 'new'; ?>/superad_managecomp.svg" alt="Manage Companies" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Companies
                             <!-- Manage Companies -->
@@ -1039,12 +1104,12 @@ if($module_id){
                             <?php foreach ($external_report as $ekey => $e_row) : ?>
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                 <?php
-                                    $target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+                                    $target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
                                     //@kiran@24032025#boldreportindfos
                                     $boldReportViewURL = $e_row->report_url;
                                     if ($e_row->is_display_in_new_tab == 2):
                                         $boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url);
-                                        $target = "target='_blank'";
+                                        $target = "target='_blank' rel='noopener noreferrer'";
                                     endif;
                                     //end
                                 ?>
@@ -1336,7 +1401,7 @@ if($module_id){
                                     </span>
                                     <i class="m-menu__ver-arrow la la-angle-right"></i>
                                 </a>
-                                <div class="m-menu__submenu m-menu__submenu--up setting-menu">
+                                <div class="m-menu__submenu m-menu__submenu--up setting-menu system-reports-flyout">
                                     <!-- <span class="m-menu__arrow"></span> -->
                                     <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
                                     <ul class="m-menu__subnav" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">
@@ -1391,7 +1456,7 @@ if($module_id){
                                                     }
                                                 ?>
                                                     <li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
-                                                        <a href="<?= site_url(); ?><?= $rv->report_url; ?><?= $parameters_url; ?>" class="m-menu__link " target="_blank">
+                                                        <a href="<?= site_url(); ?><?= $rv->report_url; ?><?= $parameters_url; ?>" class="m-menu__link " target="_blank" rel="noopener noreferrer">
                                                             <i class="m-menu__link-bullet">
                                                                 <img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
                                                                 <span></span>
@@ -1875,13 +1940,13 @@ if($module_id){
                                     <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                         <!-- #Maulik#26-March-2024 display linked external report in new tab -->
                                         <?php
-                                        $target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+                                        $target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank" rel="noopener noreferrer"' : '';
 
                                         //@kiran@24092024#boldreportindfos
                                         $boldReportViewURL = $e_row->report_url;
                                         if ($e_row->is_display_in_new_tab == 2):
                                             $boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
-                                            $target = "target='_blank'";
+                                            $target = "target='_blank' rel='noopener noreferrer'";
                                         endif;
                                         //end
 

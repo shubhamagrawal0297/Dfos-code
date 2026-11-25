@@ -124,6 +124,21 @@
         removeCheckedUserSpacer($root);
     }
 
+    function isMainOrSecondaryQuestionLink(el) {
+        if (!el || !el.classList || !el.classList.contains('btn-success')) {
+            return false;
+        }
+        return origClosest.call($(el), '.secondary_form_model, .checksheet_model, .information_form_model').length > 0;
+    }
+
+    function keepQuestionLinkInCurrentTab(el) {
+        el.removeAttribute('target');
+        el.removeAttribute('rel');
+        if (el.getAttribute('title') === 'Add Question (opens in a new window)') {
+            el.setAttribute('title', 'Add Question');
+        }
+    }
+
     function decorateFlowyPageLinks($root) {
         var $scope = $root && $root.length ? $root : $('.flowy-screen-new');
         $scope.find('a[href]').each(function() {
@@ -131,6 +146,10 @@
             if (!href || href === '#' || href.indexOf('javascript:') === 0) return;
             if (this.id === 'removeblockid' || this.classList.contains('flowy-btn-back')) return;
             if (this.closest('.TabDiv')) return;
+            if (isMainOrSecondaryQuestionLink(this)) {
+                keepQuestionLinkInCurrentTab(this);
+                return;
+            }
             this.setAttribute('target', '_blank');
             this.setAttribute('rel', 'noopener noreferrer');
             if (this.classList.contains('add_condition')) {
@@ -139,8 +158,6 @@
                 this.setAttribute('title', 'View Bot (opens in a new window)');
             } else if (this.classList.contains('view-log-btn')) {
                 this.setAttribute('title', 'View log (opens in a new window)');
-            } else if (this.classList.contains('btn-success') && origClosest.call($(this), '.secondary_form_model, .checksheet_model').length) {
-                this.setAttribute('title', 'Add Question (opens in a new window)');
             }
         });
     }
@@ -607,6 +624,10 @@
         if (!href || href === '#' || href.indexOf('javascript:') === 0) return;
         if (this.id === 'removeblockid' || this.classList.contains('flowy-btn-back')) return;
         if (this.closest('.TabDiv')) return;
+        if (isMainOrSecondaryQuestionLink(this)) {
+            keepQuestionLinkInCurrentTab(this);
+            return;
+        }
         this.setAttribute('target', '_blank');
         this.setAttribute('rel', 'noopener noreferrer');
     });

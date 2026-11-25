@@ -1,13 +1,14 @@
 <?php 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require APPPATH . '/libraries/REST_Controller.php';
 
 class OpenApiController extends REST_Controller {
     
     public function __construct(){
         parent::__construct();
-        error_reporting(E_ALL);
-        ini_set('display_errors',1);
         $this->load->library('authorizationcheck');
     }
     // @Nilesh@16042024#update audit data to row table 

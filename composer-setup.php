@@ -462,28 +462,6 @@ function getPlatformIssues(&$errors, &$warnings, $install)
         );
     }
 
-    ob_start();
-    phpinfo(INFO_GENERAL);
-    $phpinfo = ob_get_clean();
-    if (preg_match('{Configure Command(?: *</td><td class="v">| *=> *)(.*?)(?:</td>|$)}m', $phpinfo, $match)) {
-        $configure = $match[1];
-
-        if (false !== strpos($configure, '--enable-sigchild')) {
-            $warnings['sigchild'] = array(
-                'PHP was compiled with --enable-sigchild which can cause issues on some platforms.',
-                'Recompile it without this flag if possible, see also:',
-                '    https://bugs.php.net/bug.php?id=22999'
-            );
-        }
-
-        if (false !== strpos($configure, '--with-curlwrappers')) {
-            $warnings['curlwrappers'] = array(
-                'PHP was compiled with --with-curlwrappers which will cause issues with HTTP authentication and GitHub.',
-                'Recompile it without this flag if possible'
-            );
-        }
-    }
-
     // Stringify the message arrays
     foreach ($errors as $key => $value) {
         $errors[$key] = PHP_EOL.implode(PHP_EOL, $value);
@@ -706,16 +684,6 @@ class Installer
             $this->initTls();
             $this->httpClient = new HttpClient($this->disableTls, $this->cafile);
             $result = $this->install($version, $channel);
-
-            // in case --1 or --2 is passed, we leave the default channel for next self-update to stable
-            if (1 === preg_match('{^\d+$}D', $channel)) {
-                $channel = 'stable';
-            }
-
-            if ($result && $channel !== 'stable' && !$version && defined('PHP_BINARY')) {
-                $null = (defined('PHP_WINDOWS_VERSION_MAJOR') ? 'NUL' : '/dev/null');
-                @exec(escapeshellarg(PHP_BINARY) .' '.escapeshellarg($this->target).' self-update --'.$channel.' --set-channel-only -q > '.$null.' 2> '.$null, $output);
-            }
         } catch (Exception $e) {
             $result = false;
         }

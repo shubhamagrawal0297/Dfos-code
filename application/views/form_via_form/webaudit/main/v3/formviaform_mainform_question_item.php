@@ -1398,7 +1398,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 <a
                                     class="mb-10 view_attachment view_que_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                     href="<?= $answerAttachment ?>"
-                                    target="_blank"
+                                    target="_blank" rel="noopener noreferrer"
                                     title="click here to view in full screen">
                                     View Attachment
                                 </a>
@@ -1431,7 +1431,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             id="answer_attachment_file_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                             class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                             onchange="readFileUploadQues(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount?>');" <?= !$answerAttachment ? 'required' : '' ?>>
-                        <a style="display: none;" class="mb-10" id="preview_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="" target="_blank" title="Click here to preview attachment">Preview Attachment</a>
+                        <a style="display: none;" class="mb-10" id="preview_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="" target="_blank" rel="noopener noreferrer" title="Click here to preview attachment">Preview Attachment</a>
                     </div>
                 <?php
                 } else if ($value->fvf_main_field_type == "MultipleImage") { ?>
@@ -1461,7 +1461,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     <?php
                                     foreach ($answerMultipleImage as $img) {
                                         if ($img) {
-                                            $imgClass = $value->fvf_main_field_id . '_' . $uniqueSectionCount . '_' . $uniqueQuestionCount . '_' . rand(1, 1000) . '_' . strtotime("now");
+                                            $imgClass = $value->fvf_main_field_id . '_' . $uniqueSectionCount . '_' . $uniqueQuestionCount . '_' . random_int(1, 1000) . '_' . strtotime("now");
                                     ?>
                                             <div class="image-container attachment_preview_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> <?= $imgClass ?>_div">
                                                 <img title="Click here to preview" src="<?= $img ?>" onclick="showDetails('<?= $img ?>')" alt="Image" class="img_preview mr-2">
@@ -2091,7 +2091,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             if ($answerImage) {
                                 foreach ($answerImageUrl as $ansImg) {
                                     if ($ansImg) {
-                                        $imgClass = $value->fvf_main_field_id . '_' . $uniqueSectionCount .'_' . $uniqueQuestionCount . '_' . rand(1, 1000) . '_' . strtotime("now");
+                                        $imgClass = $value->fvf_main_field_id . '_' . $uniqueSectionCount .'_' . $uniqueQuestionCount . '_' . random_int(1, 1000) . '_' . strtotime("now");
                             ?>
                                         <div class="image-container answer_attachment_preview_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> <?= $imgClass ?>_div">
                                             <img title="Click here to preview" src="<?= $ansImg ?>" onclick="showDetails('<?= $ansImg ?>')" alt="Image" class="img_preview mr-2">
@@ -2188,7 +2188,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             <?php
                             if ($answerAttachmentFileUrl) {
                             ?>
-                                <a class="mb-10 ml-2 view_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="<?= $answerAttachmentFileUrl ?>" target="_blank" title="click here to view in full screen">View Attachment</a>
+                                <a class="mb-10 ml-2 view_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="<?= $answerAttachmentFileUrl ?>" target="_blank" rel="noopener noreferrer" title="click here to view in full screen">View Attachment</a>
                                 <button
                                     type="button"
                                     class="btn btn-sm delete-saved-attachment-icon delete_saved_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
@@ -2208,7 +2208,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             <input type="file" id="answer_image_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="answer_enable_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" onchange="readEnableAttachmentFileUploadQues(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')" class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" <?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? 'required' : '' ?> data-is-attachment-required="<?= $value->enable_attachment ?>" data-option-attachment-control="<?= $showAttachmentByOption ? 1 : 0; ?>" data-field-type="<?= htmlspecialchars((string) $value->fvf_main_field_type, ENT_QUOTES, 'UTF-8'); ?>" />
                             <?php //end@Nilesh@07102026#EnableAttachmentImageForNoAnswerType ?>
                             <div class="col-md-12 attachment-container p-0 attachment_container_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" style="display: none;">
-                                <a class="mb-10" id="preview_ans_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="" target="_blank" title="Click here to preview attachment">Preview Attachment</a>
+                                <a class="mb-10" id="preview_ans_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="" target="_blank" rel="noopener noreferrer" title="Click here to preview attachment">Preview Attachment</a>
                                 <span
                                     class="delete-attachment-icon delete_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                     title="Delete"
@@ -2289,7 +2289,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
             if ($value->fvf_main_field_excel) { 
             ?>
                 <div class="ques-img mt-3 ml-3">
-                    <a href="<?= $value->fvf_main_field_excel ?>" class="btn btn-primary" target="_blank"> 
+                    <a href="<?= $value->fvf_main_field_excel ?>" class="btn btn-primary" target="_blank" rel="noopener noreferrer"> 
                         Download Excel
                     </a>
                 </iframe>

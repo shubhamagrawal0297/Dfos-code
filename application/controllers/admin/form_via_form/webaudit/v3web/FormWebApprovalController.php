@@ -1,5 +1,8 @@
 <?php 
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 class FormWebApprovalController extends CI_Controller{
     
     // @kiran@06032024#sequenceapproval - Created for audit approval process in web v3
@@ -46,8 +49,9 @@ class FormWebApprovalController extends CI_Controller{
             }
         }
         
-        header('Content-Type: application/json');
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
     }
 
     public function approvalStore(){

@@ -1,13 +1,14 @@
 <?php 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require APPPATH . '/libraries/REST_Controller.php';
 
 class ThingsConnectReportController extends REST_Controller {
     
     public function __construct(){
         parent::__construct();
-        // error_reporting(E_ALL);
-        // ini_set('display_errors',1);
         $this->load->library('authorizationcheck');
         $this->load->model('v3/ThingsConnectReportModel');
         $this->load->model("IOTModel");

@@ -66,7 +66,7 @@
                                             $multi_ans = explode(',', $closureansdata->answer_image);
                                             foreach ($multi_ans as $img_url) :
                                             ?>
-                                                <a href="<?= $img_url; ?>" target="_blank"><img class="cursor-pointer" src="<?= $img_url; ?>" width="100" style="border-radius:8px;margin-right:8px;"></a>
+                                                <a href="<?= $img_url; ?>" target="_blank" rel="noopener noreferrer"><img class="cursor-pointer" src="<?= $img_url; ?>" width="100" style="border-radius:8px;margin-right:8px;"></a>
                                             <?php endforeach; ?>
                                         </span>
                                     </div>

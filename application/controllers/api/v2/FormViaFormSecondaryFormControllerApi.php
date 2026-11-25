@@ -1,6 +1,9 @@
 <?php 
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 
@@ -181,16 +184,32 @@ class FormViaFormSecondaryFormControllerApi extends REST_Controller {
     -   @kiran@16082023
     -   Based on ifblock conditions store secondary-form status
     -   api/v2/formviaform/secondary/ifblock-status
-    -   Removed authorization because this api used in open url also
     */
     public function ifblockSecondaryFormStatus_post()
     {
         $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
         $user_id = $this->input->post('user_id');
 
-        if(!$fvf_main_audit_id){
+        if(!$fvf_main_audit_id || !$user_id){
             $status = 'incomplete';
             $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        if (empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles = array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }

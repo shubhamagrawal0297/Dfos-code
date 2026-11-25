@@ -922,6 +922,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     public function excelUploadMainForm()
     {
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        deny_npd_master_page($fvf_main_form_id, 'excel'); //@mitesh@05112026#NpdMasterPqcsLock
         if (!isset($_FILES["question_excel_file"]["name"])) {
             $this->session->set_flashdata('error', 'Please select excel file.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -1021,7 +1022,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . bin2hex(random_bytes(4)) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -1133,7 +1134,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . bin2hex(random_bytes(4)) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -3806,7 +3807,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . bin2hex(random_bytes(4)) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -3969,7 +3970,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . bin2hex(random_bytes(4)) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -4014,6 +4015,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         //ini_set('display_errors', 1);
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        deny_npd_master_page($fvf_main_form_id, 'excel'); //@mitesh@05112026#NpdMasterPqcsLock
         if (!isset($_FILES["question_excel_file"]["name"])) {
             $this->session->set_flashdata('error', 'Please select an excel file.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -4450,7 +4452,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . bin2hex(random_bytes(4)) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -4645,7 +4647,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . bin2hex(random_bytes(4)) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -4757,6 +4759,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         {
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
             $fvf_main_form_name = $this->input->post("fvf_main_form_name");
+            if (is_npd_master_page_blocked($fvf_main_form_id, 'excel')) { //@mitesh@05112026#NpdMasterPqcsLock
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Excel upload is not available for NPD Master.', site_url('admin/formviaform/gui/flow'));
+            }
 
             //echo site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list';exit;die;
             $uploadErrorMessage = $this->pqcsExcelUploadFailureMessage('question_excel_file');
@@ -5779,7 +5784,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                     // Create folder recursively if not exists
                     if (!is_dir($uploadPath)) {
-                        mkdir($uploadPath, 0777, true);
+                        mkdir($uploadPath, DIR_WRITE_MODE, true);
                     }
                     // Configure upload
                     $config['upload_path'] = $uploadPath;
@@ -5876,6 +5881,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         //@kiran@24022026#newvapt2026 - check workflow access
         $this->UrlAccessModel->validateFormAccess($formId, 'excel_upload'); //@mitesh@10092026#ExcelUploadHiddenHead
+        deny_npd_master_page($formId, 'excel'); //@mitesh@05112026#NpdMasterPqcsLock
 
         // if($_SERVER['HTTP_HOST'] == HERO_URL)
         // {
@@ -6990,7 +6996,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                             if (file_exists($imagePath)) {
                                                 /* 2. Create destination directory if not exists */
                                                 if (!is_dir($newDir)) {
-                                                    mkdir($newDir, 0777, true);
+                                                    mkdir($newDir, DIR_WRITE_MODE, true);
                                                 }
 
                                                 /* 3. Copy file */
@@ -7737,7 +7743,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 // Create folder recursively if not exists
                 if (!is_dir($uploadPath)) {
-                    mkdir($uploadPath, 0777, true);
+                    mkdir($uploadPath, DIR_WRITE_MODE, true);
                 }
                 // Configure upload
                 $config['upload_path'] = $uploadPath;

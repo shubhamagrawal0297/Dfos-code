@@ -1,4 +1,7 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class SubResourceController extends CI_Controller
 {
@@ -88,7 +91,6 @@ class SubResourceController extends CI_Controller
         }
 
         if ($id != '' && $id != null) {
-            ini_set("display_errors", 1);
             $insert_data['updated_at'] = CURRENT_DATETIME;
             $inserted_id = $id;
 
@@ -111,7 +113,6 @@ class SubResourceController extends CI_Controller
             $this->session->set_flashdata('success', 'Updated Successfully.');
             $url = "admin/subresource/list/" . $resource_id;
         } else {
-            ini_set("display_errors", 1);
             $insert_data['created_at'] = CURRENT_DATETIME;
             $inserted_id = $this->Sitefunction->insertData("subresources", $insert_data);
 
@@ -168,7 +169,6 @@ class SubResourceController extends CI_Controller
 
     //     // echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;        
     //     if ($id != '' && $id != null) {
-    //         ini_set("display_errors", 1);
     //         $insert_data['updated_at'] = CURRENT_DATETIME;
     //         $inserted_id = $id;
     //         // @Maulik @07-05-2024 add subresource image
@@ -195,7 +195,6 @@ class SubResourceController extends CI_Controller
     //         $this->session->set_flashdata('success', 'Updated Successfully.');
     //         $url = "admin/subresource/list/" . $resource_id;
     //     } else {
-    //         ini_set("display_errors", 1);
     //         $insert_data['created_at'] = CURRENT_DATETIME;
     //         $inserted_id = $this->Sitefunction->insertData("subresources", $insert_data);
     //         // @Maulik @07-05-2024 add subresource image

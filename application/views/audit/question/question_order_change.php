@@ -12,7 +12,7 @@
         padding: 5px;color: black;font-weight: bold;margin-bottom: 0;
     }
 </style>
-<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
 <div class="m-content">
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
@@ -53,7 +53,7 @@
             
 <?php $this->load->view("layout/footer");?>
 
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
 
 <script type="text/javascript">
     

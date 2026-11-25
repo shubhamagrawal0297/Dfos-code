@@ -1,6 +1,9 @@
 <?php 
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 //mitesh@22012026#ScheduleJobWorker
@@ -8,8 +11,6 @@ class ManageScheduleJobWorker extends REST_Controller {
 
     public function __construct(){  
         parent::__construct();
-        /*error_reporting(E_ALL);
-        ini_set('display_errors', '1');*/
     }
 
     // Entrypoint. Accepts CLI args or GET/POST params

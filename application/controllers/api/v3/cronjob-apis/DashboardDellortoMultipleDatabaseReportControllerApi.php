@@ -1,13 +1,14 @@
 <?php 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 require APPPATH . '/libraries/REST_Controller.php';
 
 class DashboardDellortoMultipleDatabaseReportControllerApi extends REST_Controller {
     
     public function __construct(){
         parent::__construct();
-        // error_reporting(E_ALL);
-        // ini_set('display_errors',1);
         $this->load->library('authorizationcheck');
 
     }
@@ -69,9 +70,20 @@ class DashboardDellortoMultipleDatabaseReportControllerApi extends REST_Controll
         if ($param_error):
             $this->response($param_error, 403);
         endif;
-    	$conn = mysqli_connect("35.200.189.53","dellorto-bidevloper","Xplot@321","dellorto_dfos");
+        $this->config->load('integrations', true);
+    	$conn = mysqli_connect(
+            $this->config->item('dellorto_source_db_host', 'integrations'),
+            $this->config->item('dellorto_source_db_user', 'integrations'),
+            $this->config->item('dellorto_source_db_password', 'integrations'),
+            $this->config->item('dellorto_source_db_name', 'integrations')
+        );
 
-        $delComConn = mysqli_connect("34.93.224.200","prem","dfos@123","dfos_dellorto_combined_db");
+        $delComConn = mysqli_connect(
+            $this->config->item('dellorto_db_host', 'integrations'),
+            $this->config->item('dellorto_db_user', 'integrations'),
+            $this->config->item('dellorto_db_password', 'integrations'),
+            $this->config->item('dellorto_db_name', 'integrations')
+        );
         $delComData = $delComConn->query("SELECT max(id) as id FROM dellorto_plan_production_data");
         $delDatas = $delComData -> fetch_all(MYSQLI_ASSOC);
         $delDatas =$delDatas[0];

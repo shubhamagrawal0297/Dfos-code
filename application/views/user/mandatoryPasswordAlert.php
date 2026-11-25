@@ -84,6 +84,7 @@ $this->load->view("layout/header");
   </div>
 </div>
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view('layout/cdn/sweetalert2'); ?>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         var uId = $("#userId").val();

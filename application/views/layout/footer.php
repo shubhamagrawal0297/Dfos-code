@@ -160,7 +160,7 @@
 				<span class="m-footer__copyright">
 					<span>Copyright &copy; <?= date('Y'); ?> All Rights Reserved</span>
 					<span class="footer-sep" aria-hidden="true"></span>
-					<span>Designed &amp; Developed by <span class="footer-brand"><a href="https://dfos.ai" target="_blank">Df-OS</a></span></span>
+					<span>Designed &amp; Developed by <span class="footer-brand"><a href="https://dfos.ai" target="_blank" rel="noopener noreferrer">Df-OS</a></span></span>
 				</span>
 			</div>
 
@@ -364,6 +364,25 @@
 		color: #F68667 !important;
 	}
 
+	/* Settings flyout: selected item is dark text only, with no highlight fill */
+	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active {
+		background: transparent !important;
+		border-color: #E2E6EB !important;
+	}
+	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active > .m-menu__link {
+		background: transparent !important;
+		border-radius: 0 !important;
+	}
+	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active > .m-menu__link .m-menu__link-text {
+		color: #111111 !important;
+	}
+	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item .setting-menu .m-menu__item.m-menu__item--active > .m-menu__link img {
+		filter: none;
+	}
+	.js-settings-flyout > .m-menu__link.m-menu__item--active .m-menu__ver-arrow {
+		color: #fff !important;
+	}
+
 	.loader {
 		display: inline-block;
 		width: 10px;
@@ -413,6 +432,24 @@
 		img.attr('src', src.replace('/new/', '/new_white/'));
 	}
 
+	function digitalTwinTabPath(currentPath) {
+		if (currentPath.indexOf('/admin/data/model') !== -1) {
+			return true;
+		}
+		if (/\/admin\/material\/(type|subsku)(\/|$)/.test(currentPath)) {
+			return true;
+		}
+		return /\/admin\/digital-twin-new\/(users|subusers|machines|materials|areas|area-delete|lines|line-delete|shift|sap|bot|show-log|send-mail)(\/|$|-)/.test(currentPath);
+	}
+
+	function highlightDigitalTwinSidebar() {
+		var currentPath = sidebarMenuPath(window.location.href);
+		if (!digitalTwinTabPath(currentPath)) {
+			return;
+		}
+		markSidebarMenuActive('.js-digital-twin-menu');
+	}
+
 	function highlightActivityDraftSidebar() {
 		var path = window.location.pathname;
 		var search = window.location.search || '';
@@ -434,6 +471,185 @@
 		}
 	}
 
+	function sidebarMenuPath(href) {
+		var anchor = document.createElement('a');
+		anchor.href = href || '';
+		var path = anchor.pathname || '';
+		if (path.length > 1 && path.charAt(path.length - 1) === '/') {
+			path = path.slice(0, -1);
+		}
+		return path;
+	}
+
+	function sidebarPathMatches(currentPath, linkPath) {
+		if (!linkPath || linkPath === '/') {
+			return false;
+		}
+		return currentPath === linkPath || currentPath.indexOf(linkPath + '/') === 0;
+	}
+
+	function applyWhiteSidebarIcon($link) {
+		var img = $link.find('img').first();
+		var src = img.attr('src') || '';
+		if (src.indexOf('/new/') === -1 || src.indexOf('/new_white/') !== -1) {
+			return;
+		}
+		if (!img.attr('data-original-src')) {
+			img.attr('data-original-src', src);
+		}
+		img.attr('src', src.replace('/new/', '/new_white/'));
+	}
+
+	function findSettingsMenuMatch($parent, currentPath) {
+		var $match = $();
+		var matchLength = 0;
+		$parent.find('.setting-menu a.m-menu__link[href]').each(function () {
+			var linkPath = sidebarMenuPath(this.href);
+			if (!sidebarPathMatches(currentPath, linkPath) || linkPath.length <= matchLength) {
+				return;
+			}
+			matchLength = linkPath.length;
+			$match = $(this);
+		});
+		return $match;
+	}
+
+	function pathContainsAny(currentPath, segments) {
+		var index;
+		for (index = 0; index < segments.length; index += 1) {
+			if (segments[index] && currentPath.indexOf(segments[index]) !== -1) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	function settingsSectionRules() {
+		return [
+			{
+				suffix: '/admin/reason/master',
+				paths: [
+					'/admin/reason/master',
+					'/admin/station/master/',
+					'/admin/model/',
+					'/admin/department/master/',
+					'/admin/department/sorting',
+					'/admin/department/save-sorting'
+				]
+			},
+			{
+				suffix: '/admin/module/list/new',
+				paths: [
+					'/admin/module/list/controls/',
+					'/admin/module/info/',
+					'/admin/module/edit/',
+					'/admin/module/details/'
+				]
+			},
+			{
+				suffix: '/admin/module/url',
+				paths: [
+					'/admin/module/formviaform/ttm-dynamic-button',
+					'/admin/module/formviaform/qrlabel-redirection',
+					'/admin/module/formviaform/qrlabel/',
+					'/admin/module/ttm/dynamic-button/',
+					'/admin/external/report/'
+				]
+			},
+			{
+				suffix: '/admin/dynamiclabel/new',
+				paths: [
+					'/admin/dynamiclabelnew',
+					'/admin/dynamiclabel/ui'
+				]
+			},
+			{
+				suffix: '/admin/iot_data_upload_list',
+				paths: ['/admin/iot_data_upload/']
+			},
+			{
+				suffix: '/admin/global/question/tag/list',
+				paths: ['/admin/global/question/tag/']
+			},
+			{
+				suffix: '/admin/bot-api/add',
+				paths: ['/admin/bot-api/']
+			},
+			{
+				suffix: '/admin/data_api_builder',
+				paths: ['/admin/data_api/']
+			},
+			{
+				suffix: '/admin/bot_api_builder',
+				paths: ['/admin/bot_external_api/']
+			},
+			{
+				suffix: '/admin/settings/manage_highlights',
+				paths: [
+					'/admin/settings/highlights/',
+					'/admin/settings/save_highlights'
+				]
+			},
+			{
+				suffix: '/admin/pqcs/vendor-material/list',
+				paths: ['/admin/pqcs/vendor-material/']
+			},
+			{
+				suffix: '/admin/raise/ticket',
+				paths: ['/admin/service/ticket/']
+			}
+		];
+	}
+
+	function findSettingsSectionLink($parent, currentPath) {
+		var rules = settingsSectionRules();
+		var ruleIndex;
+		for (ruleIndex = 0; ruleIndex < rules.length; ruleIndex += 1) {
+			if (!pathContainsAny(currentPath, rules[ruleIndex].paths)) {
+				continue;
+			}
+			var $link = findSettingsLinkBySuffix($parent, rules[ruleIndex].suffix);
+			if ($link.length) {
+				return $link;
+			}
+		}
+		return $();
+	}
+
+	function findSettingsLinkBySuffix($parent, needle) {
+		var $found = $();
+		$parent.find('.setting-menu a.m-menu__link[href]').each(function () {
+			var linkPath = sidebarMenuPath(this.href);
+			if (linkPath.length >= needle.length && linkPath.indexOf(needle) === linkPath.length - needle.length) {
+				$found = $(this);
+			}
+		});
+		return $found;
+	}
+
+	function markSettingsMenuActive($parent, $match) {
+		$match.closest('li').addClass('m-menu__item--active');
+		$match.addClass('m-menu__item--active');
+		var $parentLink = $parent.children('a.m-menu__link').first();
+		$parentLink.addClass('m-menu__item--active');
+		applyWhiteSidebarIcon($parentLink);
+	}
+
+	function highlightSettingsSidebar() {
+		var currentPath = sidebarMenuPath(window.location.href);
+		$('.js-settings-flyout').each(function () {
+			var $parent = $(this);
+			var $match = findSettingsMenuMatch($parent, currentPath);
+			if (!$match.length) {
+				$match = findSettingsSectionLink($parent, currentPath);
+			}
+			if (!$match.length) {
+				return;
+			}
+			markSettingsMenuActive($parent, $match);
+		});
+	}
+
 	$(function() {
 
 		//@kiran@18082025#sidebardesign - Change the image source on hover for sidebar menu items (excluding submenus)
@@ -446,6 +662,9 @@
 				}
 				var img = $link.find('img');
 				var src = img.attr('src');
+				if (src && src.indexOf('/new_white/') !== -1) {
+					return;
+				}
 				img.attr('data-original-src', src); // Store original src
 				img.attr('src', src.replace('/new/', '/new_white/')); // Change to white
 			},
@@ -489,6 +708,8 @@
 			}
 		});
 		highlightActivityDraftSidebar();
+		highlightSettingsSidebar();
+		highlightDigitalTwinSidebar();
 
 		// Start@mitesh@22042024#scoring_in_hidden_question
 		$(".number-input").keypress(function (e)
@@ -944,3 +1165,283 @@ $isDigitalTwinPage = strpos($digitalTwinUri, 'digital-twin') !== false
 <?php endif; ?>
 
 <!-- @Nilesh@13102026## - digital twin page select2 search fix end -->
+<script>
+	// Match the browser tab to the visible screen name, and use Edit when an existing record is open.
+	(function () {
+		function cleanText(value) {
+			return String(value || '').replace(/\s+/g, ' ').trim();
+		}
+
+		function companyName() {
+			var welcome = document.querySelector('#m_header_menu span');
+			var moduleName = document.getElementById('module_name_text');
+			var text = welcome ? cleanText(welcome.textContent) : '';
+			text = text.replace(/^Welcome\s+/i, '');
+			if (moduleName) {
+				text = cleanText(text.replace(moduleName.textContent, ''));
+			}
+			return text.replace(/^[-–]\s*/, '');
+		}
+
+		function nodeTitle(node) {
+			var clone = node.cloneNode(true);
+			var extra = clone.querySelectorAll('a, button, img, i, script');
+			var index;
+			for (index = 0; index < extra.length; index += 1) {
+				extra[index].parentNode.removeChild(extra[index]);
+			}
+			return cleanText(clone.textContent);
+		}
+
+		function ignoredQueryKey(key) {
+			var ignored = {
+				module_id: true,
+				plant_id: true,
+				site_id: true,
+				department_id: true,
+				clear: true,
+				type: true,
+				page: true,
+				offset: true,
+				limit: true,
+				view_type: true,
+				tab: true
+			};
+			return !!ignored[key];
+		}
+
+		function editingRecord() {
+			var params = new URLSearchParams(window.location.search);
+			var editing = false;
+			params.forEach(function (value, key) {
+				if (editing || ignoredQueryKey(key) || value === '' || value === '0') {
+					return;
+				}
+				if (key === 'id' || key.slice(-3) === '_id') {
+					editing = true;
+				}
+			});
+			return editing;
+		}
+
+		function withEditAction(name) {
+			if (!editingRecord() || name.indexOf('Add ') !== 0) {
+				return name;
+			}
+			return 'Edit ' + name.slice(4);
+		}
+
+		function screenTitle() {
+			var main = document.querySelector('h1.main-page-title');
+			var headings = document.querySelectorAll('h3.m-portlet__head-text');
+			var activeTab = document.querySelector('.btn-twins.btn-success');
+			var company = companyName();
+			var index;
+			var name;
+			if (main) {
+				name = nodeTitle(main);
+				if (name !== '') {
+					return name;
+				}
+			}
+			for (index = 0; index < headings.length; index += 1) {
+				name = nodeTitle(headings[index]);
+				if (name === '' || name === company || name.length > 80) {
+					continue;
+				}
+				return name;
+			}
+			if (!activeTab) {
+				return '';
+			}
+			name = nodeTitle(activeTab);
+			if (name === '' || name === company) {
+				return '';
+			}
+			return name;
+		}
+
+		var title = withEditAction(screenTitle());
+		if (title === '') {
+			return;
+		}
+		document.title = title + ' | ' + <?= json_encode(APP_TITLE); ?>;
+	})();
+</script>
+<script>
+	// Hide the DataTables horizontal scrollbar when the columns already fit.
+	(function () {
+		var SLACK_LIMIT = 20;
+
+		function scrollSlack(body, table) {
+			return table.scrollWidth - body.clientWidth;
+		}
+
+		function scrollParts(body) {
+			var head = body.parentNode.querySelector('.dataTables_scrollHead');
+			return {
+				table: body.querySelector('table'),
+				headInner: head ? head.querySelector('.dataTables_scrollHeadInner') : null,
+				headTable: head ? head.querySelector('table') : null
+			};
+		}
+
+		function savedWidths(parts) {
+			return {
+				table: parts.table.style.width,
+				headInner: parts.headInner ? parts.headInner.style.width : '',
+				headPadding: parts.headInner ? parts.headInner.style.paddingRight : '',
+				headTable: parts.headTable ? parts.headTable.style.width : ''
+			};
+		}
+
+		function writeWidths(parts, width, paddingRight) {
+			parts.table.style.width = width;
+			if (!parts.headInner) {
+				return;
+			}
+			parts.headInner.style.width = width;
+			parts.headInner.style.paddingRight = paddingRight;
+			if (parts.headTable) {
+				parts.headTable.style.width = width;
+			}
+		}
+
+		function restoreWidths(parts, saved) {
+			parts.table.style.width = saved.table;
+			if (!parts.headInner) {
+				return;
+			}
+			parts.headInner.style.width = saved.headInner;
+			parts.headInner.style.paddingRight = saved.headPadding;
+			if (parts.headTable) {
+				parts.headTable.style.width = saved.headTable;
+			}
+		}
+
+		function setHorizontalScroll(body, hidden) {
+			body.style.setProperty('overflow-x', hidden ? 'hidden' : 'auto', 'important');
+		}
+
+		function fitDataTableHorizontalScroll(wrapper) {
+			var body = wrapper.querySelector('.dataTables_scrollBody');
+			var parts;
+			var saved;
+			if (!body || !body.clientWidth) {
+				return;
+			}
+			parts = scrollParts(body);
+			if (!parts.table) {
+				return;
+			}
+			if (scrollSlack(body, parts.table) <= 1) {
+				setHorizontalScroll(body, true);
+				return;
+			}
+			if (scrollSlack(body, parts.table) > SLACK_LIMIT) {
+				setHorizontalScroll(body, false);
+				return;
+			}
+			saved = savedWidths(parts);
+			writeWidths(parts, body.clientWidth + 'px', '0px');
+			if (scrollSlack(body, parts.table) > SLACK_LIMIT) {
+				restoreWidths(parts, saved);
+				setHorizontalScroll(body, false);
+				return;
+			}
+			setHorizontalScroll(body, true);
+		}
+
+		function fitFromTable(table) {
+			var wrapper = table && table.closest ? table.closest('.dataTables_wrapper') : null;
+			if (!wrapper) {
+				return;
+			}
+			window.requestAnimationFrame(function () {
+				fitDataTableHorizontalScroll(wrapper);
+			});
+		}
+
+		$(document).on('draw.dt', function (event) {
+			fitFromTable(event.target);
+		});
+
+		$(window).on('resize', function () {
+			$('.dataTables_scrollBody').each(function () {
+				fitFromTable(this.querySelector('table'));
+			});
+		});
+	})();
+</script>
+<style>
+	/* // @shiv-shankar - UI change keeping list pagination compact and wrapping page buttons inside the footer */
+	.sf-dt-footer {
+		max-width: 100% !important;
+		height: auto !important;
+		min-height: 0 !important;
+		box-sizing: border-box !important;
+		justify-content: flex-start !important;
+		align-content: flex-start !important;
+	}
+	.sf-dt-footer__meta,
+	.sf-dt-footer .dataTables_length,
+	.sf-dt-footer .dataTables_info,
+	.sf-dt-footer .dataTables_paginate {
+		flex: 0 0 auto !important;
+		height: auto !important;
+		min-height: 0 !important;
+	}
+	.sf-dt-footer .dataTables_paginate,
+	.sf-dt-footer .dataTables_paginate > span,
+	.sf-dt-footer .dataTables_paginate ul.pagination {
+		display: flex !important;
+		flex-wrap: wrap !important;
+		align-items: center !important;
+		align-content: flex-start !important;
+		max-width: 100% !important;
+		white-space: normal !important;
+		box-sizing: border-box !important;
+		row-gap: 8px !important;
+		column-gap: 6px !important;
+		float: none !important;
+	}
+	.sf-dt-footer .dataTables_paginate li.paginate_button,
+	.sf-dt-footer .dataTables_paginate .paginate_button,
+	.sf-dt-footer .dataTables_paginate .ellipsis {
+		flex: 0 0 auto !important;
+		float: none !important;
+	}
+	@media (max-width: 991px) {
+		.sf-dt-footer {
+			flex-direction: column !important;
+			align-items: flex-start !important;
+			justify-content: flex-start !important;
+			gap: 12px !important;
+		}
+		.sf-dt-footer__meta {
+			display: flex !important;
+			flex-direction: column !important;
+			align-items: flex-start !important;
+			justify-content: flex-start !important;
+			align-content: flex-start !important;
+			gap: 8px !important;
+			width: 100% !important;
+			height: auto !important;
+		}
+		.sf-dt-footer .dataTables_info {
+			padding-left: 0 !important;
+			margin: 0 !important;
+		}
+		.sf-dt-footer .dataTables_info::before {
+			display: none !important;
+		}
+		.sf-dt-footer .dataTables_paginate {
+			width: 100% !important;
+			margin: 0 !important;
+			justify-content: flex-start !important;
+		}
+		.sf-dt-footer .dataTables_paginate > span {
+			display: contents !important;
+		}
+	}
+</style>

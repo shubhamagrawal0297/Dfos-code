@@ -17,7 +17,7 @@ def connection_for_all_master(base_url):
 
         # Connect to the master DB to fetch replica details
         master_connection = pymysql.connect(
-            host="10.115.144.23",
+            host=os.getenv('adb_db_host'),
             user=user_name,
             password=password_read,
             database="dfos_master_qa"
@@ -61,7 +61,7 @@ def connection_for_iot_data_transformation(base_url):
 
         # Connect to the master DB to fetch replica details
         master_connection = pymysql.connect(
-            host="10.115.144.23",
+            host=os.getenv('adb_db_host'),
             user=user_name,
             password=password_read,
             database="dfos_master_qa"
@@ -110,7 +110,7 @@ def connection_for_data_model(base_url):
 
         # Connect to the master DB to fetch replica details
         master_connection = pymysql.connect(
-            host="10.115.144.23",
+            host=os.getenv('adb_db_host'),
             user=user_name,
             password=password_read,
             database="dfos_master_qa"

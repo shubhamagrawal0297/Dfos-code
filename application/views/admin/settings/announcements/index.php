@@ -27,21 +27,163 @@
         max-width: 260px;
     }
     .ann-filter-row .form-group { margin-bottom: 12px; }
-    .ann-filter-row .btn { min-width: 110px; height: 38px; border: none; border-radius: 4px; font-size: 14px; }
+    .ann-filter-row .btn { min-width: 100px; height: 38px; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; }
     .ann-filter-row .btn-success { background-color: #5570F1; color: #fff; }
     .ann-filter-row .btn-secondary { background-color: #F8FAFC; color: #6C7D91; }
+    .ann-filter-btn-group { display: flex; gap: 10px; align-items: center; }
+    .ann-filter-btn-group .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Single search field styling */
+    .ann-search-wrap { position: relative; width: 100%; }
+    .ann-search-wrap .ann-search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 14px;
+        height: 14px;
+        opacity: 0.6;
+        pointer-events: none;
+    }
+    .ann-search-wrap .ann-search-input {
+        padding-left: 36px !important;
+        height: 38px !important;
+        border: 1px solid #E1E2E9 !important;
+        border-radius: 4px !important;
+        font-size: 14px !important;
+        color: #495057 !important;
+        background-color: #fff !important;
+        box-shadow: none !important;
+    }
+    .ann-search-wrap .ann-search-input:focus { border-color: #5570F1 !important; }
+
+    /* Themed Select2 dropdown */
+    .ann-filter-row .select2-container { width: 100% !important; }
+    .ann-filter-row .select2-container--default .select2-selection--single {
+        height: 38px !important;
+        border: 1px solid #E1E2E9 !important;
+        border-radius: 4px !important;
+        padding: 5px 12px !important;
+        background-color: #fff !important;
+        display: flex;
+        align-items: center;
+    }
+    .ann-filter-row .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 26px !important;
+        color: #495057 !important;
+        font-size: 14px !important;
+        padding-left: 0 !important;
+    }
+    .ann-filter-row .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px !important;
+        right: 8px !important;
+    }
+    .ann-filter-row .select2-container--default.select2-container--focus .select2-selection--single,
+    .ann-filter-row .select2-container--default.select2-container--open .select2-selection--single {
+        border-color: #5570F1 !important;
+    }
+
+    /* Themed Datepicker */
+    .ann-datepicker-group { display: flex; position: relative; width: 100%; }
+    .ann-datepicker-group .ann-datepicker {
+        height: 38px !important;
+        border: 1px solid #E1E2E9 !important;
+        border-right: none !important;
+        border-radius: 4px 0 0 4px !important;
+        background-color: #fff !important;
+        cursor: pointer;
+        font-size: 14px !important;
+        color: #495057 !important;
+    }
+    .ann-datepicker-group .input-group-append .input-group-text {
+        height: 38px !important;
+        background-color: #fff !important;
+        border: 1px solid #E1E2E9 !important;
+        border-left: none !important;
+        border-radius: 0 4px 4px 0 !important;
+        color: #6C7D91 !important;
+        cursor: pointer;
+        padding: 0 12px !important;
+        display: flex;
+        align-items: center;
+    }
+    .ann-datepicker-group:focus-within .ann-datepicker,
+    .ann-datepicker-group:focus-within .input-group-append .input-group-text {
+        border-color: #5570F1 !important;
+    }
+    .datepicker.datepicker-dropdown {
+        z-index: 99999 !important;
+        border: 1px solid #E1E2E9 !important;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
+        border-radius: 8px !important;
+        padding: 8px !important;
+    }
+
+    /* Hide any duplicate datatable search box */
+    #sample_1_filter,
+    .dataTables_filter {
+        display: none !important;
+    }
+
+    /* Table headers and sort icon spacing */
+    #sample_1 thead th {
+        white-space: nowrap !important;
+        vertical-align: middle !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: #2C2D33 !important;
+        border-bottom: 1px solid #E1E2E9 !important;
+        padding: 12px 30px 12px 14px !important;
+        position: relative;
+    }
+    #sample_1 thead th.sorting,
+    #sample_1 thead th.sorting_asc,
+    #sample_1 thead th.sorting_desc {
+        padding-right: 32px !important;
+        background-position: right 12px center !important;
+        cursor: pointer;
+    }
+    #sample_1 thead th.ann-col-status {
+        min-width: 120px !important;
+        text-align: center !important;
+        padding-right: 32px !important;
+        padding-left: 14px !important;
+    }
+    #sample_1 thead th.ann-col-action {
+        min-width: 90px !important;
+        text-align: center !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+        background-image: none !important;
+        cursor: default !important;
+    }
+    #sample_1 thead th.ann-col-action:after,
+    #sample_1 thead th.ann-col-action:before {
+        display: none !important;
+    }
+    #sample_1 tbody td.ann-col-status,
+    #sample_1 tbody td.ann-col-action {
+        text-align: center !important;
+    }
 </style>
 <div class="m-content ann-list-page">
     <div class="m-portlet m-portlet--mobile bg-white rounded-12">
         <div class="m-portlet__head">
-            <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title" style="width:100%;">
-                    <h3 class="m-portlet__head-text">
-                        <span style="float:left;margin-top:8px;">Announcements</span>
-                        <a href="<?= site_url('admin/settings/announcements/create'); ?>" class="btn ann-btn" style="float:right;">
+            <div class="m-portlet__head-caption" style="width: 100%;">
+                <div class="row align-items-center w-100 m-0 py-2">
+                    
+                    <!-- Title Column: Takes full width on mobile, half on tablet/desktop -->
+                    <div class="col-12 col-sm-6 mb-2 mb-sm-0">
+                        <h3 class="m-portlet__head-text m-0">Announcements</h3>
+                    </div>
+                    
+                    <!-- Button Column: Aligns left on mobile, right on tablet/desktop -->
+                    <div class="col-12 col-sm-6 d-flex justify-content-sm-end justify-content-start">
+                        <a href="<?= site_url('admin/settings/announcements/create'); ?>" class="btn ann-btn">
                             <img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;" alt="">Add New
                         </a>
-                    </h3>
+                    </div>
+                    
                 </div>
             </div>
         </div>
@@ -50,36 +192,45 @@
             <?php $this->load->view("layout/flash_messages"); ?>
             <form class="m-form ann-filter-row" method="get" action="<?= site_url('admin/settings/announcements'); ?>">
                 <div class="row align-items-end">
-                    <div class="col-md-3">
+                    <div class="col-12 col-sm-6 col-lg-3">
                         <div class="form-group">
                             <label class="form-label">Search</label>
-                            <input class="form-control m-input" type="text" name="search" value="<?= htmlspecialchars($filters['search'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search title">
+                            <div class="ann-search-wrap">
+                                <img src="<?= site_url(); ?>assets/image_used/Search.svg" class="ann-search-icon" alt="">
+                                <input class="form-control m-input ann-search-input" type="text" name="search" id="filter_search" value="<?= htmlspecialchars($filters['search'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search title" autocomplete="off">
+                            </div>
                         </div>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-12 col-sm-6 col-lg-2">
                         <div class="form-group">
                             <label class="form-label">Status</label>
-                            <select class="form-control m-input" name="is_active">
+                            <select class="form-control m-input select2" name="is_active" id="filter_status">
                                 <option value="">All status</option>
                                 <option value="1" <?= (($filters['is_active'] ?? '') === '1') ? 'selected' : ''; ?>>Active</option>
                                 <option value="0" <?= (($filters['is_active'] ?? '') === '0') ? 'selected' : ''; ?>>Inactive</option>
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-12 col-sm-6 col-lg-2">
                         <div class="form-group">
                             <label class="form-label">From date</label>
-                            <input class="form-control m-input" type="date" name="start_date" value="<?= htmlspecialchars($filters['start_date'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                            <div class="input-group date ann-datepicker-group">
+                                <input class="form-control m-input ann-datepicker" type="text" name="start_date" id="start_date" value="<?= htmlspecialchars($filters['start_date'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="dd-mm-yyyy" autocomplete="off" readonly>
+                                <span class="input-group-addon ann-datepicker-addon"><i class="la la-calendar"></i></span>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-12 col-sm-6 col-lg-2">
                         <div class="form-group">
                             <label class="form-label">To date</label>
-                            <input class="form-control m-input" type="date" name="end_date" value="<?= htmlspecialchars($filters['end_date'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                            <div class="input-group date ann-datepicker-group">
+                                <input class="form-control m-input ann-datepicker" type="text" name="end_date" id="end_date" value="<?= htmlspecialchars($filters['end_date'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="dd-mm-yyyy" autocomplete="off" readonly>
+                                <span class="input-group-addon ann-datepicker-addon"><i class="la la-calendar"></i></span>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="form-group">
+                    <div class="col-12 col-sm-12 col-lg-3">
+                        <div class="form-group ann-filter-btn-group">
                             <button type="submit" class="btn btn-success">Filter</button>
                             <a href="<?= site_url('admin/settings/announcements'); ?>" class="btn btn-secondary">Reset</a>
                         </div>
@@ -104,8 +255,8 @@
                         <th>Frequency</th>
                         <th>Schedule</th>
                         <th>Views</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-center">Action</th>
+                        <th class="text-center ann-col-status">Status</th>
+                        <th class="text-center ann-col-action">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -146,7 +297,7 @@
                                 <td><?= htmlspecialchars(ucfirst((string) $row['show_frequency']), ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td><?= !empty($schedule) ? htmlspecialchars(implode(' - ', $schedule), ENT_QUOTES, 'UTF-8') : 'Always'; ?></td>
                                 <td><?= (int) $row['view_count']; ?></td>
-                                <td class="text-center">
+                                <td class="text-center ann-col-status">
                                     <span class="m-switch m-switch--outline m-switch--warning">
                                         <label>
                                             <input type="checkbox" class="ann-toggle-status" data-id="<?= (int) $row['id']; ?>" <?= ((int) $row['is_active'] === 1) ? 'checked' : ''; ?>>
@@ -154,7 +305,7 @@
                                         </label>
                                     </span>
                                 </td>
-                                <td class="text-center">
+                                <td class="text-center ann-col-action">
                                     <div class="dropdown">
                                         <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                                             <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" alt="Actions" style="margin-top: 4px">
@@ -320,26 +471,67 @@
         color: #64748b;
     }
     @media (max-width: 767px) {
-        .dataTables_wrapper { display: flex; flex-direction: column; overflow-x: auto; }
-        .dt-buttons { width: 100% !important; float: none !important; display: flex !important; justify-content: flex-start; margin-bottom: 10px !important; }
-        .dataTables_filter { width: 100% !important; text-align: left !important; float: none !important; margin-left: 0 !important; }
-        .dataTables_filter label { width: 100%; display: flex !important; align-items: center; }
-        .dataTables_filter input { width: 100% !important; margin-left: 10px !important; }
-        #sample_1_filter img { margin-top: 0; }
-        .ann-filter-row .btn { margin-bottom: 8px; }
+        .ann-list-page .m-portlet .m-portlet__body .m-portlet__body {
+            padding: 16px 14px !important;
+        }
+        .ann-filter-btn-group {
+            width: 100%;
+        }
+        .ann-filter-btn-group .btn {
+            width: 50%;
+        }
+        .dataTables_wrapper {
+            display: flex;
+            flex-direction: column;
+            overflow-x: auto;
+        }
     }
 </style>
 <script>
-    $('#sample_1').dataTable({
-        order: [],
-        dom: 'frtlip',
-        scrollX: true,
-        language: {
-            search: '<img src="' + site_url + 'assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
-            searchPlaceholder: "Search",
-            lengthMenu: '_MENU_ items per page',
-            info: '_START_ - _END_ of _TOTAL_ items',
-        },
+    $(document).ready(function () {
+        if ($.fn.select2) {
+            $('#filter_status').select2({
+                minimumResultsForSearch: -1,
+                width: '100%'
+            });
+        }
+
+        if ($.fn.datepicker) {
+            $('.ann-datepicker').datepicker({
+                format: 'dd-mm-yyyy',
+                autoclose: true,
+                todayHighlight: true,
+                clearBtn: true,
+                orientation: 'bottom auto',
+                templates: {
+                    leftArrow: '<i class="la la-angle-left"></i>',
+                    rightArrow: '<i class="la la-angle-right"></i>'
+                }
+            });
+
+            $('.ann-datepicker-group .input-group-text').on('click', function () {
+                $(this).closest('.ann-datepicker-group').find('.ann-datepicker').datepicker('show').focus();
+            });
+        }
+
+        var table = $('#sample_1').DataTable({
+            order: [],
+            dom: 'rtlip',
+            scrollX: true,
+            columnDefs: [
+                { targets: [9], orderable: false }
+            ],
+            language: {
+                lengthMenu: '_MENU_ items per page',
+                info: '_START_ - _END_ of _TOTAL_ items',
+            },
+        });
+
+        $('#filter_search').on('keyup', function () {
+            table.search(this.value).draw();
+        });
+
+        $('#sample_1').removeClass('hidden');
     });
 
     $(document).on('change', '.ann-toggle-status', function () {

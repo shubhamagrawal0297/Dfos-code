@@ -17,9 +17,156 @@ $this->load->view("layout/header");
 		right: 0 !important;
 	}
 
+	/* // @shiv-shankar - UI change showing Delete as inactive until a table row is selected */
+	#btnDelete:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+
+	/* // @shiv-shankar - UI change highlighting invalid reason fields with the same red border used on the other forms */
+	#registerForm .form-control.error,
+	#registerForm select.error + .select2-container .select2-selection,
+	#registerForm select.error + div.error + .select2-container .select2-selection,
+	#registerForm select.error + label.error + .select2-container .select2-selection {
+		border-color: #EF4444 !important;
+		box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+	}
+
+	#sample_2 {
+		width: 100% !important;
+		table-layout: fixed;
+	}
+	#sample_2 th:nth-child(1),
+	#sample_2 td:nth-child(1) { width: 18%; }
+	#sample_2 th:nth-child(2),
+	#sample_2 td:nth-child(2) { width: 24%; }
+	#sample_2 th:nth-child(3),
+	#sample_2 td:nth-child(3) { width: 24%; }
+	#sample_2 th:nth-child(4),
+	#sample_2 td:nth-child(4) { width: 28%; }
+	#sample_2 th:nth-child(5),
+	#sample_2 td:nth-child(5) { width: 6%; }
+	#sample_2 td .form-control,
+	#sample_2 .select2-container {
+		width: 100% !important;
+		max-width: 100%;
+		box-sizing: border-box;
+	}
+	#sample_2 .select2-container {
+		display: block;
+	}
+	#sample_2 .select2-container--default .select2-selection--single,
+	#sample_2 .select2-container--default .select2-selection--multiple {
+		position: relative;
+	}
+	#sample_2 .select2-container--default .select2-selection--single .select2-selection__rendered {
+		display: block;
+		width: 100%;
+		box-sizing: border-box;
+		padding-right: 2.2rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	#sample_2 .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+		width: 100%;
+		box-sizing: border-box;
+		padding-right: 2.2rem !important;
+	}
+	#registerForm .table-responsive {
+		overflow-x: hidden;
+	}
+	#sample_2 .select2-container--default .select2-selection--multiple .select2-search--inline,
+	#sample_2 .select2-container--default .select2-selection--multiple .select2-search__field {
+		width: 100% !important;
+		max-width: 100% !important;
+		min-width: 0 !important;
+	}
+	#sample_2 .select2-container--default .select2-selection--multiple .select2-search__field {
+		text-overflow: ellipsis;
+	}
+	#sample_2 .select2-container--default .select2-selection--single .select2-selection__arrow,
+	#sample_2 .select2-container--default .select2-selection--multiple .select2-selection__arrow {
+		position: absolute;
+		top: 50%;
+		right: 8px;
+		left: auto;
+		z-index: 2;
+	}
+	#sample_2 .rejection-select-all {
+		display: block;
+		margin: 8px 0 0;
+	}
+	#sample_2 .rejection-select-all label.m-checkbox {
+		margin-bottom: 0 !important;
+	}
+
+	@media (max-width: 991px) {
+		#registerForm .table-responsive,
+		#sample_2_wrapper {
+			overflow: visible;
+			width: 100%;
+			max-width: 100%;
+		}
+		#sample_2,
+		#sample_2 tbody,
+		#sample_2 tr,
+		#sample_2 td {
+			display: block !important;
+			width: 100% !important;
+			max-width: 100% !important;
+			box-sizing: border-box;
+		}
+		#sample_2 {
+			table-layout: auto !important;
+			border: 0 !important;
+		}
+		#sample_2 thead {
+			display: none !important;
+		}
+		#sample_2 tr {
+			margin: 0 0 12px;
+			border: 1px solid #E1E2E9;
+			border-radius: 8px;
+			padding: 8px 8px 4px;
+			background: #fff;
+		}
+		#sample_2 td {
+			border: 0 !important;
+			padding: 8px 4px !important;
+			text-align: left !important;
+		}
+		#sample_2 td::before {
+			display: block;
+			margin-bottom: 6px;
+			font-size: 13px;
+			font-weight: 500;
+			color: #2C2D33;
+			white-space: normal;
+		}
+		#sample_2 td:nth-child(1)::before { content: "Reason"; }
+		#sample_2 td:nth-child(2)::before { content: "Planned/Unplanned Rejection"; }
+		#sample_2 td:nth-child(3)::before { content: "Module"; }
+		#sample_2 td:nth-child(4)::before { content: "Resources"; }
+		#sample_2 td:nth-child(5)::before { content: "Action"; }
+		#sample_2 .select2-container--default .select2-selection--single,
+		#sample_2 .select2-container--default .select2-selection--multiple {
+			height: auto !important;
+			min-height: 38px;
+		}
+		#sample_2 .select2-container--default .select2-selection--single .select2-selection__rendered,
+		#sample_2 .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+			white-space: normal;
+			text-overflow: unset;
+			overflow: visible;
+			line-height: 1.4;
+		}
+	}
+
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
+	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
@@ -32,7 +179,6 @@ $this->load->view("layout/header");
 			</div>
 		</div>
 		<div class="m-portlet__body">
-			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/rejectionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="reason_type" value="rejection">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
@@ -76,7 +222,7 @@ $this->load->view("layout/header");
 												<option value="<?= $lrow->location_id; ?>" <?= in_array($lrow->location_id, $updteids) ? 'selected' : ''; ?>><?= $lrow->location_name; ?></option>
 											<?php endforeach ?>
 										</select>
-										<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
+										<div class="m-checkbox-inline rejection-select-all"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All<span></span></label></div>
 									</td>
 									<td id="col-sm" align="center">
 										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" data-rel="checkboxOptionTable"></i> -->
@@ -111,7 +257,7 @@ $this->load->view("layout/header");
 												<option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option>
 											<?php endforeach ?>
 										</select>
-										<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
+										<div class="m-checkbox-inline rejection-select-all"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All<span></span></label></div>
 									</td>
 									<td id="col-sm" align="center">
 										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i> -->
@@ -141,7 +287,7 @@ $this->load->view("layout/header");
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
 			<!--begin: Datatable -->
-			<!-- <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+			<!-- <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); margin-top: -22px; z-index: 1;">
 				<div>
                     <button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;">Delete</button>
                 </div>
@@ -183,7 +329,7 @@ $this->load->view("layout/header");
                             			</a>
 						  				<div class="dropdown-menu dropdown-menu-right">
 											<a class="dropdown-item editSapBtn" href="<?= site_url('admin/reason/master'); ?>?reason_id=<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>
-											<a class="dropdown-item" href="<?= site_url('admin/reason_master/ReasonMasterController/deleteRejectionReason/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?'')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
+											<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="<?= site_url('admin/reason_master/ReasonMasterController/deleteRejectionReason/'); ?><?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
 						  				</div>
 									</div>
 								</td>
@@ -287,7 +433,7 @@ $this->load->view("layout/header");
 		initComplete: function() {
         //  Append the QR button once the table initializes
 			$("div.dt-buttons").prepend(
-				'<button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;">Delete</button>'
+				'<button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;" disabled>Delete</button>'
 			);
 		},
 	});
@@ -310,8 +456,10 @@ $this->load->view("layout/header");
 		
 		// console.log(reason_id);
 		if (reason_id.length > 0) {
-			const isConfirmed = confirm("Are you sure you want to delete the selected items?");
-			if (isConfirmed) {
+			showDtConfirmSwal('Delete', 'Are you sure you want to delete the selected items?', 'Yes, Delete').then(function(result) {
+				if (!result.isConfirmed) {
+					return;
+				}
 				$.ajax({
 					type: 'get',
 					url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiReason",
@@ -322,7 +470,7 @@ $this->load->view("layout/header");
 						window.location.replace(site_url + "admin/reason/master");
 					}
 				});
-			}
+			});
 		} else {
 			alert("Please select at least one checkbox.");
 		}
@@ -334,11 +482,18 @@ $this->load->view("layout/header");
         "searching": false
     });
 	
+	// @shiv-shankar - UI change enabling Delete only when a rejection reason row is selected
+	function syncReasonDeleteButton() {
+		var hasSelectedRow = $('#sample_1 tbody .rowCheckbox:checked').length > 0;
+		$('#btnDelete').prop('disabled', !hasSelectedRow);
+	}
+
 	$(document).ready(function () {
 		// When checkAll checkbox is clicked
 		$('.checkAll').on('change', function () {
 			// Check or uncheck all checkboxes based on the state of checkAll
 			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+			syncReasonDeleteButton();
 		});
 
 		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
@@ -348,7 +503,9 @@ $this->load->view("layout/header");
 			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
 				$('.checkAll').prop('checked', true);
 			}
+			syncReasonDeleteButton();
 		});
+		syncReasonDeleteButton();
 	});
 
 
@@ -357,7 +514,7 @@ $this->load->view("layout/header");
 		q_countar++;
 
 		var moduleIdd = "module_id_"+q_countar;
-		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Rejection Reason..." required ></td><td><select class="form-control m-input" id="planned_reason_' + q_countar + '" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><label><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All</label></td><td id="col-sm" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Rejection Reason..." required ></td><td><select class="form-control m-input" id="planned_reason_' + q_countar + '" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><div class="m-checkbox-inline rejection-select-all"><label class="m-checkbox m-checkbox--state-primary"><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All<span></span></label></div></td><td id="col-sm" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 
 
 		$("#sample_2").append(row_html);
@@ -367,17 +524,18 @@ $this->load->view("layout/header");
 	});
 	$("#sample_2").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
+		var $row = $(this).parent().parent();
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(this).parent().parent().remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (!result.isConfirmed) {
+					return;
+				}
+				$row.remove();
 				delete_kpi(id);
-			} else {
-				return false;
-			}
-		} else {
-			$(this).parent().parent().remove();
+			});
+			return;
 		}
+		$row.remove();
 	});
 
 	function delete_kpi(id) {
@@ -413,16 +571,14 @@ $this->load->view("layout/header");
 		var id = $(this).attr("data-id");
 		var divRow = "#rowId_" + deleteId;
 		if (typeof id != 'undefined' && id != '') {
-			var confirm_action = confirm("Are you sure to delete!");
-			if (confirm_action == true) {
-				$(divRow).remove();
-				return true;
-			} else {
-				return false;
-			}
-		} else {
-			$(divRow).remove();
+			showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+				if (result.isConfirmed) {
+					$(divRow).remove();
+				}
+			});
+			return false;
 		}
+		$(divRow).remove();
 	}
 </script>
 <!-- @Nilesh@26062024##module wise resources show -->
@@ -457,3 +613,4 @@ $this->load->view("layout/header");
 <!-- end -->
 
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

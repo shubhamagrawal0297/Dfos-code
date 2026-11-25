@@ -15,7 +15,7 @@
     <td><?=$value->approver_users;?></td>
     <td>
         <?php if($value->last_audit):?>
-            <a href="<?=site_url();?>admin/formviaform/report/checksheetaudit/view/<?=$value->last_audit->fvf_main_audit_id;?>" class="btn btn-primary" target="_blank">View</a>
+            <a href="<?=site_url();?>admin/formviaform/report/checksheetaudit/view/<?=$value->last_audit->fvf_main_audit_id;?>" class="btn btn-primary" target="_blank" rel="noopener noreferrer">View</a>
         <?php endif;?>
     </td>
 </tr>

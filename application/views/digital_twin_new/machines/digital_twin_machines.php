@@ -57,7 +57,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
 
     .dataTables_scroll {
         position: relative;
-        overflow: auto;
+        overflow: visible;
     }
 
     .dataTables_scrollHead {
@@ -69,7 +69,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     }
 
     .dataTables_scrollBody {
-        overflow: auto;
+        overflow: visible;
         /* height: 450px; */
         /* Adjust as needed */
     }
@@ -112,17 +112,180 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
 		margin: 5px; /* Add some spacing */
 	}
     div.dt-buttons{
-        right: 310px !important;
+        right: 0 !important;
+        position: static !important;
+        float: none !important;
     }
-    .dataTables_wrapper .dataTables_filter input{
-        width: calc(12vw) !important;
+    /* // @shiv-shankar - UI change aligning search, the module filter, and the action buttons on one toolbar */
+    #sample_1_wrapper .machine-toolbar {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin: 0 0 12px;
+    }
+    #sample_1_wrapper .machine-toolbar .dataTables_filter,
+    #sample_1_wrapper .machine-toolbar div.dt-buttons,
+    #sample_1_wrapper .machine-toolbar .md-filter {
+        float: none !important;
+        position: static !important;
+        right: auto !important;
+        margin: 0 !important;
+        text-align: left;
+        box-sizing: border-box;
+    }
+    #sample_1_wrapper .machine-toolbar .dataTables_filter {
+        flex: 0 1 260px;
+        width: 260px;
+        min-width: 160px;
+        max-width: 100%;
+        position: relative;
+    }
+    #sample_1_wrapper .machine-toolbar .dataTables_filter label {
+        display: block;
+        width: 100%;
+        margin: 0;
+        position: relative;
+    }
+    #sample_1_wrapper .machine-toolbar div.dt-buttons {
+        display: flex;
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-left: auto !important;
+    }
+    #sample_1_wrapper .machine-toolbar div.dt-buttons .btn,
+    #sample_1_wrapper .machine-toolbar div.dt-buttons .dt-button,
+    #sample_1_wrapper .machine-toolbar #btnFilterModule {
+        height: 38px !important;
+        min-height: 38px;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 14px !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        box-sizing: border-box;
+        line-height: 1;
+    }
+    .md-filter {
+        position: static !important;
+        display: flex !important;
+        align-items: center !important;
+        width: auto !important;
+        max-width: 420px !important;
+        min-width: 200px;
+        flex: 1 1 240px;
+        margin: 0 !important;
+        padding: 0 !important;
+        z-index: 2;
+        box-sizing: border-box;
+        gap: 8px;
+    }
+    .md-filter .moduleSelect {
+        flex: 1 1 auto;
+        width: auto !important;
+        max-width: none;
+        min-width: 0;
+        padding: 0 !important;
+    }
+    .md-filter .col-md-4 {
+        width: auto !important;
+        max-width: none;
+        flex: 0 0 auto;
+        padding: 0 !important;
+    }
+    .md-filter .select2-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0;
+    }
+    .md-filter .select2-container--default .select2-selection--multiple {
+        min-height: 38px !important;
+        height: 38px !important;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+    }
+    .md-filter .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        display: block;
+        padding: 0 28px 0 10px !important;
+        line-height: 36px !important;
+        margin: 0;
+    }
+    .md-filter .select2-container .select2-search--inline .select2-search__field {
+        margin-top: 0 !important;
+        height: 36px !important;
+    }
+    #sample_1_wrapper,
+    #sample_1_wrapper table.dataTable {
+        width: 100% !important;
+        overflow-x: visible !important;
+    }
+    #sample_1_wrapper .machine-toolbar .dataTables_filter input {
+        width: 100% !important;
+        height: 38px !important;
+        margin: 0 !important;
+        box-sizing: border-box;
+    }
+    @media (max-width: 767px) {
+        #sample_1_wrapper .machine-toolbar {
+            flex-wrap: wrap;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+        #sample_1_wrapper .machine-toolbar .dataTables_filter,
+        #sample_1_wrapper .machine-toolbar .md-filter,
+        #sample_1_wrapper .machine-toolbar div.dt-buttons {
+            flex: 1 1 100%;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: 0 !important;
+        }
+        #sample_1_wrapper .machine-toolbar .md-filter {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        #sample_1_wrapper .machine-toolbar .md-filter .col-md-4,
+        #sample_1_wrapper .machine-toolbar #btnFilterModule,
+        #sample_1_wrapper .machine-toolbar div.dt-buttons .btn,
+        #sample_1_wrapper .machine-toolbar div.dt-buttons .dt-button {
+            width: 100% !important;
+        }
+        #sample_1_wrapper .machine-toolbar div.dt-buttons {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+    /* // @shiv-shankar - UI change letting the machine table scroll sideways to the other columns */
+    @media (max-width: 991px) {
+        #sample_1_wrapper .machine-table-scroll {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+        #sample_1_wrapper .machine-table-scroll table.dataTable {
+            width: max-content !important;
+            min-width: 980px;
+        }
+        #sample_1_wrapper .machine-table-scroll table.dataTable th,
+        #sample_1_wrapper .machine-table-scroll table.dataTable td {
+            white-space: nowrap;
+        }
     }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <div class="col-md-3 pl-0 hidden md-filter mb-2" style="display: flex; position: absolute; margin-left: calc(15.5vw); maragin-top: -22px; z-index: 1;">
+            <div class="col-md-3 pl-0 hidden md-filter mb-2" style="display: flex; position: absolute; margin-left: calc(15.5vw); margin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <!-- <label>Module</label> -->
                     <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">
@@ -136,7 +299,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                     <button type="button" class="btn btn-success" id="btnFilterModule" style="padding: 9px 30px;">Apply</button>
                 </div>
             </div>
-            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
+            <table id="sample_1" class="table-bordered display hidden" style="width:100%">
                 <thead>
                     <tr>
                         <th><label><input type="checkbox" class="checkAll rowCheckbox" rel="" /><span class="ml-1">ID</span></th>
@@ -332,55 +495,11 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         right: 0 !important;
     }
     @media (max-width: 767px) {
-        /* Make the DataTable Search bar full width on mobile */
-        .dataTables_filter {
-            text-align: left !important;
-            width: 100%;
-        }
-        .dataTables_filter label {
-            width: 100%;
-            display: flex !important;
-            align-items: center;
-        }
-        .dataTables_filter input {
-            width: 100% !important;
-            margin-left: 10px !important;
-        }
-
-        /* Stack the Excel button and Search bar */
-        .dt-buttons {
-            width: 100%;
-            justify-content: center;
-            display: block;
-            float: left !important;
-        }
-        
-        /* Ensure the table doesn't break the container */
-        .dataTables_wrapper {
-            overflow-x: auto;
-        }
-
         #sample_1_wrapper{
             margin-top: 0px;
         }
-        button.dt-button.buttons-excel{
-            margin-left: 0;
-            margin-bottom: 0.5rem !important;
-        }
-        div.dt-buttons{
-            float: left !important;
-            text-align: left !important;
-        }
-        .md-filter{
-            position: relative !important;
-            margin-left:0px !important;
-            margin-top:8px !important;
-        }
-        .dataTables_wrapper .dataTables_filter input{
-            width: 100% !important;
-        }
         #sample_1_filter img, #sample_2_filter img{
-            margin-top:0px !important;
+            margin-top: 13px !important;
         }
     }
 </style>
@@ -404,7 +523,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             //scrollCollapse: true,
             order: [],
             dom: 'fBrtlip',
-            scrollX: true,
+            scrollX: false,
             buttons: [
                 //'excel'
                 {
@@ -472,6 +591,16 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         );
                     <?php } ?>
                 <?php endif; ?>
+                // @shiv-shankar - UI change moving the module filter onto the search and button row
+                var $wrapper = $('#sample_1_wrapper');
+                var $toolbar = $('<div class="machine-toolbar"></div>');
+                $toolbar.append($wrapper.children('.dataTables_filter'));
+                $toolbar.append($('.md-filter'));
+                $toolbar.append($wrapper.children('div.dt-buttons'));
+                $wrapper.prepend($toolbar);
+                if (!$('#sample_1').parent().hasClass('machine-table-scroll')) {
+                    $('#sample_1').wrap('<div class="machine-table-scroll"></div>');
+                }
             },
             "drawCallback": function( settings ) {
                 page_limit = settings.oAjaxData.length;
@@ -598,7 +727,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                             html_action += `<i rel="${detail.machine_id}" title="Export Variable" class="fa fa-expand export_variable deleteIcon control_icons ml-2"></i>`;
                         }
                         if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
-                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
+                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
                         }
                         if (detail.compatibility_status == 1) {
                             html_action += `<i rel="${detail.machine_id}" title="Resource Setting" class="fa fa-cog  resource_setting deleteIcon control_icons ml-2"></i>`;
@@ -624,7 +753,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                     render: function (data, type, detail, meta) {
                         var html_action = '';
                         if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
-                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
+                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
                         }
                         return html_action;
                     }

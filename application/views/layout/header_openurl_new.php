@@ -18,7 +18,7 @@
 		<meta http-equiv="Cache-Control" content="no-cache" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 		<!--begin::Web font -->
-		<script src="https://dev.dfos.co/app/assets/externaljscss/jquery/webfont.js"></script>
+		<script src="<?= site_url(); ?>assets/externaljscss/jquery/webfont.js" integrity="sha384-0bIyOfFEbXDmR9pWVT6PKyzSRIx8gTXuOsrfXQA51wfXn3LRXt+ih6riwq9Zv2yn" crossorigin="anonymous"></script>
 		<script>
           WebFont.load({
             google: {"families":["Montserrat:300,400,500,600,700","Roboto:300,400,500,600,700"]},
@@ -29,13 +29,13 @@
 		</script>
 		<!--end::Web font -->
         <!--begin::Base Styles -->
-		<link href="https://dev.dfos.co/app/assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
-		<link href="https://dev.dfos.co/app/assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
+		<link href="<?= base_url('assets/vendors/base/vendors.bundle.css') ?>" rel="stylesheet" type="text/css" />
+		<link href="<?= base_url('assets/demo/demo3/base/style.bundle.css') ?>" rel="stylesheet" type="text/css" />
 		<!--end::Base Styles -->
 		<!-- <link rel="shortcut icon" href="https://dev.dfos.co/app/assets/image_used/favicon.png" /> -->
 		<!-- <link rel="shortcut icon" href="https://dev.dfos.co/app/assets/image_used/logo_login.png" /> -->
-		<link rel="shortcut icon" href="https://dev.dfos.co/app/assets/image_used/logo_login.png" />
-		<link href="https://dev.dfos.co/app/assets/css/custom.css?1672223989" rel="stylesheet" type="text/css" />
+		<link rel="shortcut icon" href="<?= base_url('assets/image_used/logo_login.png') ?>" />
+		<link href="<?= base_url('assets/css/custom.css?1672223989') ?>" rel="stylesheet" type="text/css" />
 		<style type="text/css">
 			/*.search_txt{
 				padding: 11px 20px;
@@ -1359,23 +1359,23 @@ data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout
 		<!-- begin::Quick Nav -->
 
 		<script type="text/javascript">
-			var site_url = "https://dev.dfos.co/app/";
+			var site_url = "<?= base_url(); ?>";
 		</script>	
 		
     	<!--begin::Base Scripts -->
-		<script src="https://dev.dfos.co/app/assets/vendors/base/vendors.bundle.js" type="text/javascript"></script>
-		<script src="https://dev.dfos.co/app/assets/demo/demo3/base/scripts.bundle.js" type="text/javascript"></script>
+		<script src="<?= base_url('assets/vendors/base/vendors.bundle.js') ?>" type="text/javascript"></script>
+		<script src="<?= base_url('assets/demo/demo3/base/scripts.bundle.js') ?>" type="text/javascript"></script>
 		<!--end::Base Scripts -->   
         <!--begin::Page Snippets -->
-		<script src="https://dev.dfos.co/app/assets/app/js/dashboard.js" type="text/javascript"></script>
+		<script src="<?= base_url('assets/app/js/dashboard.js') ?>" type="text/javascript"></script>
 		<!--end::Page Snippets -->
 
-		<script src="https://dev.dfos.co/app/assets/demo/demo3/custom/components/forms/widgets/bootstrap-datepicker.js" type="text/javascript"></script>
+		<script src="<?= base_url('assets/demo/demo3/custom/components/forms/widgets/bootstrap-datepicker.js') ?>" type="text/javascript"></script>
 
-		<script src="https://dev.dfos.co/app/assets/js/validator/validation.js?1672223989" type="text/javascript"></script>
-		<script src="https://dev.dfos.co/app/assets/js/validator/jquery.validate.js" type="text/javascript"></script>
+		<script src="<?= base_url('assets/js/validator/validation.js?1672223989') ?>" type="text/javascript"></script>
+		<script src="<?= base_url('assets/js/validator/jquery.validate.js') ?>" type="text/javascript"></script>
 		
-		<script src="https://dev.dfos.co/app/assets/js/serverJS/serverAjaxCall.js?1672223989" type="text/javascript"></script>
+		<script src="<?= base_url('assets/js/serverJS/serverAjaxCall.js?1672223989') ?>" type="text/javascript"></script>
 
 		
 
@@ -1446,8 +1446,8 @@ data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout
 
 
 
-<link rel="stylesheet" type="text/css" href="https://dev.dfos.co/app/assets/externaljscss/jquery/bootstrap-slider.css">
-<script type="text/javascript" src="https://dev.dfos.co/app/assets/externaljscss/jquery/bootstrap-slider.js"></script>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.css" integrity="sha384-SLZg9akGuvKZKKwkVms6DJp1Bf0Dn93SqUlM6Pt/Tej3UaZL2ltQYfS4XzpOWi/+" crossorigin="anonymous">
+<script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.js" integrity="sha384-DmLrLZnz42XDiNpe+ziK3Vi5mm/mVC5ZVdvhdXimOMcFF7wZbSq447iclKnN3Qtn" crossorigin="anonymous"></script>
 
 <script type="text/javascript">
 	/*$('.DynamicSelect').select2({
@@ -1813,7 +1813,7 @@ data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout
 </script>
 
 <!-- Signature -->
-<script type="text/javascript" src="https://dev.dfos.co/app/assets/js/signaturepad/signature_pad.min.js"></script>
+<script type="text/javascript" src="<?= site_url(); ?>assets/js/signaturepad/signature_pad.min.js" integrity="sha384-7zN3fQkaIupAs3hLeDmc6DY8Ec1rZh1AUOWfvhPQqYxhf0lTyk6bJw2r7/ibz6wZ" crossorigin="anonymous"></script>
 <script type="text/javascript">
 	var signaturePad = new SignaturePad(document.getElementById('signature-pad'));
 	var saveButton = document.getElementById('save_signature');

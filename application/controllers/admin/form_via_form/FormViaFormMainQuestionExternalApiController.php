@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 class FormViaFormMainQuestionExternalApiController extends CI_Controller {
 
     public function __construct()
@@ -233,7 +236,11 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
                 $headers[] = $value.': '.$headerVal[$key];
             }
         }
-        //$headers
+        //@kiran@03112026#apiHeader - pass login method and platform type on External API Fetch Data
+        $headers = $headers ?? array();
+        $loginMethod = $this->session->userdata('is_sociallogin') ? 1 : 0;
+        $headers[] = 'X-Login-Method: ' . $loginMethod;
+        $headers[] = 'X-Platform-Type: 1';
 
 
         foreach ($parameterKey as $key => $value) {

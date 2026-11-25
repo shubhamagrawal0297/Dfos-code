@@ -452,3 +452,13 @@ button.dt-button:active:not(.disabled):hover:not(.disabled), button.dt-button.ac
   height: auto; /*#@mitesh@07102025#ActivityScreenTableView*/
 }
 /* end */
+
+/* Lock the page while a Bootstrap modal is open so only the modal scrolls. */
+html:has(body.modal-open),
+body.modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+body.modal-open .modal {
+  overscroll-behavior: contain;
+}

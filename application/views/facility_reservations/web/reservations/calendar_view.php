@@ -91,7 +91,7 @@
                         </div>
                         <div class="col-md-6 mb-3 text-right">
                             <button class="btn btn-blueButton print-pdf-btn">PDF</button>
-                            <a href="<?= site_url('admin/facilities/web/reservations/table-view'); ?>" class="btn btn-primary" target="_blank">Table View</a>
+                            <a href="<?= site_url('admin/facilities/web/reservations/table-view'); ?>" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Table View</a>
                         </div>
                     </div>
                     <div id="reservation_calendar"></div>
@@ -105,14 +105,11 @@
 
 <script src="<?= site_url(); ?>assets/vendors/custom/fullcalendar/fullcalendar.bundle.js" type="text/javascript"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.3.4/jspdf.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/jspdf/jspdf.min.js"></script>
 
-<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
+<!-- <script src="<?= site_url(); ?>assets/externaljscss/jspdf/jspdf.umd.min.js"></script> -->
 
-<!-- <script  src="https://cdnjs.cloudflare.com/ajax/libs/amcharts/3.13.3/exporting/jspdf.plugin.addimage.js"></script> -->
-<!-- <script  src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/0.5.0-beta4/html2canvas.min.js"></script> -->
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/jspdf/jspdf.umd.min.js"></script>
 
 
 <script type="text/javascript">

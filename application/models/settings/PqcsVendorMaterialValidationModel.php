@@ -68,6 +68,16 @@ class PqcsVendorMaterialValidationModel extends CI_Model {
             ));
     }
 
+    public function updateRunLog($id, $remark) {
+        return $this->db
+            ->where('id', (int) $id)
+            ->where('deleted_at IS NULL', null, false)
+            ->update($this->table, array(
+                'run_log' => (string) $remark,
+                'updated_at' => CURRENT_DATETIME,
+            ));
+    }
+
     private function applyListFilters($search = '') {
         $this->db->from($this->table);
         $this->db->where('deleted_at IS NULL', null, false);
@@ -98,13 +108,33 @@ class PqcsVendorMaterialValidationModel extends CI_Model {
         $start = isset($post['start']) ? (int) $post['start'] : 0;
         $length = isset($post['length']) ? (int) $post['length'] : 10;
 
-        $this->db->select('id, scp_vendor, plant, material, part_name, status, is_workflow_created, created_at, updated_at');
+        $columns = 'id, scp_vendor, plant, material, part_name, status, is_workflow_created, created_at, updated_at';
+        if ($this->db->field_exists('run_log', $this->table)) {
+            $columns .= ', run_log';
+        }
+        $this->db->select($columns);
         $this->applyListFilters($search);
         $this->db->order_by('id', 'DESC');
         if ($length > 0) {
             $this->db->limit($length, $start);
         }
         return $this->db->get()->result_array();
+    }
+
+    /**
+     * Active live rows, newest first. Used only to pick bulk workflow creation targets.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public function getActiveRowsOrderedDesc() {
+        return $this->db
+            ->select('id, scp_vendor, material')
+            ->from($this->table)
+            ->where('status', 1)
+            ->where('deleted_at IS NULL', null, false)
+            ->order_by('id', 'DESC')
+            ->get()
+            ->result_array();
     }
 
     public function getExportRowsChunk($offset, $limit) {

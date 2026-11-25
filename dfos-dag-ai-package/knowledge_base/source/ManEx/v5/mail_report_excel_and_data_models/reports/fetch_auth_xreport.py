@@ -33,7 +33,7 @@ class FetchAuthXreportMixin:
             })
             headers = {'Content-Type': 'application/json'}
 
-            response = requests.post(api_endpoint, headers=headers, data=payload, verify=False)
+            response = requests.post(api_endpoint, headers=headers, data=payload)
             if response.status_code == 200:
                 return response.json().get("access_token", "NONE")
             else:

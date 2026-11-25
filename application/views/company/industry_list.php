@@ -361,19 +361,41 @@ $this->load->view("layout/header");
     }
 
     @media (max-width: 767px) {
+        /* // @shiv-shankar - UI change stacking search and Excel full width like the module images list */
+        #sample_1_wrapper .dt-buttons {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            float: none !important;
+            align-items: stretch !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        #sample_1_wrapper button.dt-button.buttons-excel,
+        #sample_1_wrapper button.dt-button.buttons-pdf {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: 0 !important;
+            margin-bottom: 16px !important;
+            justify-content: center !important;
+            display: flex !important;
+        }
         #sample_1_filter {
             float: none !important;
-            text-align: center !important;
-            margin-bottom: 10px !important;
+            text-align: left !important;
+            margin-bottom: 12px !important;
+            width: 100% !important;
+            display: block !important;
         }
-        #sample_1_wrapper .dt-buttons {
-            float: none !important;
-            display: flex !important;
-            justify-content: center !important;
-            margin-bottom: 10px !important;
+        #sample_1_filter label {
+            width: 100% !important;
+            display: block !important;
         }
         #sample_1_filter input {
             width: 100% !important;
+            max-width: 100% !important;
+            display: block !important;
+            box-sizing: border-box !important;
         }
     }
     .dataTables_scroll {
@@ -568,6 +590,30 @@ $this->load->view("layout/header");
         font-family: 'Outfit', sans-serif !important;
         font-weight: 500 !important;
     }
+
+    /* @shiv.shankar - Added dynamic row remove button styles*/
+    /* Dynamic Row Remove Button */
+    .btn-remove-row {
+        background-color: #FFF0F0 !important;
+        border: 1px solid #FCA5A5 !important;
+        color: #EF4444 !important;
+        border-radius: 6px !important;
+        height: 42px !important;
+        width: 42px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+        flex-shrink: 0 !important;
+    }
+
+    .btn-remove-row:hover {
+        background-color: #FEE2E2 !important;
+        border-color: #EF4444 !important;
+        color: #B91C1C !important;
+    }
 </style>
 <div class="m-content">
 	<div class="row">
@@ -595,7 +641,7 @@ $this->load->view("layout/header");
 					
 					<?php } ?>
 					
-					<div class="m-portlet__body">
+					<!-- <div class="m-portlet__body">
 						<div class="row">
 							<div class="row col-md-12 industryAdd">
 								
@@ -619,7 +665,7 @@ $this->load->view("layout/header");
 									</strong>
 									<?php } ?>
 								</div>
-								<div class="col-4 text-right">
+								<div class="col-4 text-right md-2">
 									<button type="Submit" class="btn btn-success">
 										Submit
 									</button>
@@ -628,6 +674,33 @@ $this->load->view("layout/header");
 							</div>
 						</div>
 						
+					</div> -->
+
+                    <div class="m-portlet__body">
+						<!-- Inputs Container -->
+						<div class="industryAdd w-100">
+							<div class="dynamic-industry-row">
+								<div class="form-group mb-0">
+									<label>Industry Name</label>
+									<input class="form-control m-input" type="text" placeholder="Industry name" id="industry_name_1" name="industry_name[]" data-current="<?=isset($industry_id) && !empty($edit_data) ? htmlspecialchars($edit_data->industry_name, ENT_QUOTES) : "";?>" value="<?=isset($industry_id) && !empty($edit_data) ? htmlspecialchars($edit_data->industry_name, ENT_QUOTES) : "";?>">
+								</div>
+							</div>
+						</div>
+
+						<!-- Action Footer -->
+						<div class="m-portlet__foot" style="border-top: 1px solid #E2E8F0 !important; padding: 20px 0 0 0 !important; margin-top: 24px !important; background: transparent !important; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+							<div class="text-left">
+								<?php if(empty($edit_data)){ ?>
+								<strong style="cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable">
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1F4C7E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: middle;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Add New Value
+								</strong>
+								<?php } ?>
+							</div>
+							<div class="text-right" style="display: flex; gap: 10px;">
+								<button type="Submit" class="btn btn-success m-0">Submit</button>
+								<a href="<?=site_url();?>admin/industry/list" class="btn btn-secondary m-0"> Cancel</a>
+							</div>
+						</div>
 					</div>
 				</form>
             </div>
@@ -843,10 +916,25 @@ $this->load->view("layout/header");
     }
 
     var industryRowIndex = 1;
+    // @shiv.shankar - Added event listener to add a new row and remove the added row
     $(".addNewRow").on("click", function () {
         industryRowIndex++;
-        var rowHtml = '<div class="col-md-12"><div class="form-group"><input class="form-control m-input" type="text" placeholder="Industry name" id="industry_name_' + industryRowIndex + '" name="industry_name[]"></div></div>';
+        var rowHtml = '<div class="dynamic-industry-row" style="margin-top: 15px;">' +
+                        '<div style="display: flex; gap: 10px; align-items: flex-start;">' +
+                            '<div style="flex: 1;">' +
+                                '<input class="form-control m-input" type="text" placeholder="Industry name" id="industry_name_' + industryRowIndex + '" name="industry_name[]">' +
+                            '</div>' +
+                            '<button type="button" class="btn-remove-row" title="Remove Field">' +
+                                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
+                            '</button>' +
+                        '</div>' +
+                      '</div>';
         $(".industryAdd").append(rowHtml);
+    });
+
+    // @shiv.shankar - Event listener to remove the added row
+    $(document).on("click", ".btn-remove-row", function() {
+        $(this).closest('.dynamic-industry-row').remove();
     });
 
     // @Nilesh@13102026 - jquery validation blocks duplicate and blank industry names before submit

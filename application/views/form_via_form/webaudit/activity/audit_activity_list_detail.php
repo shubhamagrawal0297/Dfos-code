@@ -1501,7 +1501,7 @@
                             <h1 class="activity-detail-header__title">Activity Detail</h1>
                             <span class="activity-detail-header__id">#<?= $audit_id ?></span>
                         </div>
-                        <a href="<?= $url_rediect; ?>" class="activity-detail-back-btn">
+                        <a href="<?= htmlspecialchars((string) $url_rediect, ENT_QUOTES, 'UTF-8'); ?>" class="activity-detail-back-btn">
                             <span class="activity-detail-back-btn__chev" aria-hidden="true">&lt;</span>
                             Back
                         </a>

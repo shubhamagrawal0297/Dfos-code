@@ -471,7 +471,7 @@ $this->load->view("layout/header");
                             <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
                                 <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="sf-action-btn hidden btn-dynamic api-button"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
                             <?php else : ?>
-                                <a href='<?= $workflow_button->url ?>' class="sf-action-btn hidden" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank" rel="noopener"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
+                                <a href='<?= $workflow_button->url ?>' class="sf-action-btn hidden" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank" rel="noopener noreferrer"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" alt=""><span><?= $workflow_button->title ?></span></a>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     </div>
@@ -1002,9 +1002,7 @@ $this->load->view("layout/header");
 </style>
 
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<?php $this->load->view('layout/cdn/toastr'); ?>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 
 <script type="text/javascript">
@@ -1729,7 +1727,7 @@ $this->load->view("layout/header");
                     render: function (data, type, detail, meta) {
                         var html_action = '';
                         if(detail.fvf_main_qrcode != ''){
-                            html_action = `<a href="${detail.fvf_main_qrcode}" class=" ml-2" target="_blank" rel="noopener" style="padding: 15px 10px 12px 10px;"><img src="${detail.fvf_main_qrcode}" width="30"></a>`;
+                            html_action = `<a href="${detail.fvf_main_qrcode}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 10px;"><img src="${detail.fvf_main_qrcode}" width="30"></a>`;
                         }
                         return html_action;
                     },
@@ -1905,6 +1903,10 @@ $this->load->view("layout/header");
                 {
                     data: 'information_form_name',
                     render: function(data, type, row) {
+                        //@mitesh@05112026#NpdMasterPqcsLock - NPD Master has no Information Form action
+                        if (Number(row.workflow_approve_status) === 9) {
+                            return '';
+                        }
                         if (data && row.workflow_approve_status != 13) {
                             let btnClass = row.information_audit_status == 1 ? 'sf-table-action-btn--success' : 'sf-table-action-btn--orange';
                             let icon = row.information_audit_status == 1 ? 'document-cloud.svg' : 'document-icon.svg';
@@ -1931,6 +1933,10 @@ $this->load->view("layout/header");
                     data: 'upload_excel',
                     className: 'sf-flow-col-center',
                     render: function(data, type, row) {
+                        //@mitesh@05112026#NpdMasterPqcsLock - NPD Master has no Upload Excel action
+                        if (Number(row.workflow_approve_status) === 9) {
+                            return '';
+                        }
                         //@mitesh@16092026#MismatchPqcsViewReport - Mismatch list: View Report page only when PQCS uploaded; never upload
                         if (row.is_mismatch_pqcs == 1) {
                             if (row.information_audit_status == 1 && row.pqcs_view_url) {

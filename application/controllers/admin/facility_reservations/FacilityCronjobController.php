@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class FacilityCronjobController extends CI_Controller {
 
@@ -95,7 +98,7 @@ class FacilityCronjobController extends CI_Controller {
                     }</style>
                 Please find the below details of slot Booking. <br><br><table><thead><th>Booking Date & Time</th>';
                 foreach ($question as $que) {
-                    $msg .= '<th>'.$que->name.'</th>';
+                    $msg .= '<th>'.htmlspecialchars((string) $que->name, ENT_QUOTES, 'UTF-8').'</th>';
                 }
                 $msg .='<th>Raised By</th><th>Coordinator</th></thead><tbody>';
             }
@@ -106,9 +109,9 @@ class FacilityCronjobController extends CI_Controller {
                 foreach ($answers as  $ans) {
                     $answ[$ans->question_id] = $ans->answer;
                 }
-                $msg .= '<tr><td>'.$coordintor_data->created_at.'</td>';
+                $msg .= '<tr><td>'.htmlspecialchars((string) $coordintor_data->created_at, ENT_QUOTES, 'UTF-8').'</td>';
                 foreach ($question as $que) {
-                    $msg .= '<td>'.$answ[$que->id].'</td>';
+                    $msg .= '<td>'.htmlspecialchars((string) $answ[$que->id], ENT_QUOTES, 'UTF-8').'</td>';
                 }
                 $this->db->select("CONCAT(firstname,' ',lastname) as name");
                 $this->db->where("user_id",$coordintor_data->user_id);
@@ -117,7 +120,7 @@ class FacilityCronjobController extends CI_Controller {
                 $this->db->select("CONCAT(firstname,' ',lastname) as name");
                 $this->db->where("user_id",$coordintor_data->coordinator_id);
                 $coor = $this->db->where("deleted_at","0000-00-00 00:00:00")->from('users')->get()->row();
-                $msg .= '<td>'.$user_sub->name.'</td><td>'.$coor->name.'</td></tr>';
+                $msg .= '<td>'.htmlspecialchars((string) $user_sub->name, ENT_QUOTES, 'UTF-8').'</td><td>'.htmlspecialchars((string) $coor->name, ENT_QUOTES, 'UTF-8').'</td></tr>';
             }
 
             $msg .= '</tbody></table><br><br>';

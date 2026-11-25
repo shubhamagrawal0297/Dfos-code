@@ -100,7 +100,7 @@ $this->load->view("layout/header");
 						$backurl = site_url()."admin/formviaform/main/field/section-details/".$form_id."/".$section_id;
 					endif;
 				?>
-				<a href="<?=$backurl;?>" title="Back to Question" class="btn btn-white hidden mt-3 add-site-icon" style="position: absolute; right: 40px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 150px;">Back to Question</a>
+				<a href="<?= htmlspecialchars((string) $backurl, ENT_QUOTES, 'UTF-8'); ?>" title="Back to Question" class="btn btn-white hidden mt-3 add-site-icon" style="position: absolute; right: 40px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 150px;">Back to Question</a>
 			<?php endif;?>
 		</div>
 		<?php $this->load->view("layout/flash_messages"); ?>

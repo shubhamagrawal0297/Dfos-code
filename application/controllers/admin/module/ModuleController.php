@@ -1,4 +1,7 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class ModuleController extends CI_Controller
 {
@@ -6,8 +9,6 @@ class ModuleController extends CI_Controller
     {
         parent::__construct();
 
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         $this->load->model('User');
         $this->load->model('Sitefunction');
         $this->load->model('ModuleModel');
@@ -86,15 +87,45 @@ class ModuleController extends CI_Controller
 
     public function ModuleDelete($id)
     {
+        //@mitesh@04112026 - Opening /admin/module/delete/{id} must not delete. POST + CSRF only.
+        $this->denyModuleDeleteUnlessPost();
+
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess(array("module_id" => $id, "is_page" => "module"));
 
         if ($id != '') {
+            $existingModule = $this->Sitefunction->fetchData("modules", array("module_id" => $id))[0] ?? "";
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->CommonConnectionModel->updateData("modules", "module_id", $id, $deleteUp);
+            $this->logModuleDeleted($id, $existingModule);
             $this->session->set_flashdata('success', 'Deleted Successfully.');
             redirect($_SERVER['HTTP_REFERER']);
         }
+    }
+
+    private function denyModuleDeleteUnlessPost()
+    {
+        if (strtolower((string) $this->input->method()) === 'post') {
+            return;
+        }
+        show_error('The action you have requested is not allowed.', 403);
+    }
+
+    private function logModuleDeleted($moduleId, $moduleData)
+    {
+        if (!is_object($moduleData)) {
+            return;
+        }
+        $moduleName = isset($moduleData->module_name) ? $moduleData->module_name : '';
+        $logData = array(
+            "action" => "delete",
+            "table_name" => "modules",
+            "table_id" => $moduleId,
+            "log_type" => "module_delete",
+            "additional_data" => "Module deleted - " . $moduleName,
+            "existing_entry" => json_encode($moduleData)
+        );
+        $this->ActivityLogModel->log_activity($logData);
     }
 
     public function ModuleAssignList($company_id)
@@ -1990,7 +2021,7 @@ class ModuleController extends CI_Controller
             if ($uploaded_module_image) {
                 // Ensure the destination directory exists, or create it
                 if (!is_dir($newImageDir)) {
-                    if (!mkdir($newImageDir, 0777, true)) {
+                    if (!mkdir($newImageDir, DIR_WRITE_MODE, true)) {
                         error_log("Failed to create directory: $newImageDir");
                         die("Error: Unable to create destination directory.");
                     }
@@ -2052,7 +2083,8 @@ class ModuleController extends CI_Controller
 
     public function moduleNew_delete()
     {
-        //Validate CSRF token //@mitesh@30102024
+        //@mitesh@04112026 - CSRF is enforced by csrf_protection on this POST. GET must not delete.
+        $this->denyModuleDeleteUnlessPost();
         //validateCsrf("custom_csrf_token_module_list");
         $id = $this->Sitefunction->decrypt($this->input->post('module_id'));
 
@@ -2060,13 +2092,14 @@ class ModuleController extends CI_Controller
         $this->UrlAccessModel->validateModuleAccess(array("module_id" => $id, "is_page" => "module"));
 
         if ($id) {
+            //@maulik@mixpanel-11/11/2024
+            $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $id))[0] ?? "";
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->CommonConnectionModel->updateData("modules", "module_id", $id, $deleteUp);
-            //@maulik@mixpanel-11/11/2024
-            $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $id), "module_name")[0] ?? "";
 
             //@kiran@08072025 - Remove module id from users.user_admin_modules column on module deletion
             $this->db->query("UPDATE users SET user_admin_modules = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', user_admin_modules, ','), ',$id,', ',')) WHERE FIND_IN_SET($id, user_admin_modules) > 0");
+            $this->logModuleDeleted($id, $moduleData);
 
             $this->MixPanelModal->trackActivity(
                 $this->user_id,
@@ -2198,6 +2231,17 @@ class ModuleController extends CI_Controller
         $modules_url_id = $this->input->get("id");
         if ($modules_url_id) {
             $this->Sitefunction->deleteData("modules_url", "modules_url_id", $modules_url_id);
+            #ActivityLog-start @Nilesh@05112026 Settings > Link Dashboard delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "modules_url",
+                "table_id" => $modules_url_id,
+                "log_type" => 'module_url_delete',
+                "additional_data" => "Settings > Link Dashboard & Reports delete, modules_url_id = " . $modules_url_id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             //@maulik@mixpanel-11/11/2024
             $moduleURLData = $this->Sitefunction->fetchData("modules_url", array("modules_url_id" => $modules_url_id), "title")[0] ?? "";
 
@@ -3337,7 +3381,7 @@ class ModuleController extends CI_Controller
                             $i_counter++;
                             $message .= "<tr>" .
                                 "<td align='right' style='padding:5px;'>" . $i_counter . "</td>" .
-                                "<td align='right' style='padding:5px;'><a href='" . $redirect_url . "' target='" . $url_target . "'>" . $ur_row->report_type . "</a></td>" .
+                                "<td align='right' style='padding:5px;'><a href='" . $redirect_url . "' target='" . $url_target . "' rel='noopener noreferrer'>" . $ur_row->report_type . "</a></td>" .
                                 "<td align='center' style='padding:5px;'>" . date("d M, Y", strtotime($ur_row->created_at)) . "</td>" .
                                 "</tr>";
                         }
@@ -3365,8 +3409,6 @@ class ModuleController extends CI_Controller
     public function sendModuleKpiReport()
     {
         // $this->load->model("FormViaFormDashboardModel");
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
 
         $this->load->model('FormViaFormDashboardModel');
@@ -4296,8 +4338,6 @@ class ModuleController extends CI_Controller
     }
     public function weldModuleConfig()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
         $module_id = $this->input->get("module_id");
         $this->data['module'] = $this->Sitefunction->getIdWiseData("modules", "module_id", $module_id);
@@ -4782,8 +4822,6 @@ class ModuleController extends CI_Controller
 
     public function storeDetails()
     {
-        //error_reporting(E_ALL);
-        //ini_set('display_errors', '1');
         $module_id = $this->input->post('module_id');
         $module_details_id = $this->input->post('module_details_id');
         $consultant_email = $this->input->post('consultant_email');
@@ -5702,7 +5740,7 @@ class ModuleController extends CI_Controller
         $s = 1;
         foreach ($section as $k => $v) {
             $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
-            $sql = $this->db->query("UPDATE locations SET order_sequence=" . $v['sort'] . " WHERE location_id=" . $v['section']);
+            $sql = $this->db->query("UPDATE locations SET order_sequence=? WHERE location_id=?", array($v['sort'], $v['section']));
         }
     }
 
@@ -5733,6 +5771,37 @@ class ModuleController extends CI_Controller
         );
         $this->CommonConnectionModel->updateData("modules", "module_id", $module_id, $data_up);
         $this->session->set_flashdata('success', 'Module status type updated successfully.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    //@mitesh@18112026#ImageCompression
+    public function imageCompressionModel()
+    {
+        $module_id = $this->input->get("module_id");
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+        $this->data['module_data'] = $this->Sitefunction->fetchData("modules", array("module_id" => $module_id), "module_id,module_name,image_compression_quality")[0] ?? "";
+        $this->data['module_id'] = $module_id;
+        $this->load->view("module/module_new/module_model/image_compression_model", $this->data);
+    }
+
+    //@mitesh@18112026#ImageCompression
+    public function updateImageCompression()
+    {
+        $module_id = $this->input->post("module_id");
+        $quality = $this->input->post("image_compression_quality");
+        $quality = $quality === 'compressed' ? 'compressed' : 'original';
+
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
+        if (!$module_id) {
+            $this->session->set_flashdata('error', 'Invalid module ID.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $this->CommonConnectionModel->updateData("modules", "module_id", $module_id, array(
+            "image_compression_quality" => $quality,
+        ));
+        $this->session->set_flashdata('success', 'Image compression updated successfully.');
         redirect($_SERVER['HTTP_REFERER']);
     }
 

@@ -1,6 +1,9 @@
 <?php 
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 
@@ -14,8 +17,6 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
         $this->load->model('FormViaFormWorkFlowModel');
         $this->load->model('MaterialModel');
         $techfiles = array(); 
-        /*error_reporting(E_ALL);
-        ini_set('display_errors', '1');*/
     }
 
     function is_json($string,$return_data = false) {
@@ -1183,6 +1184,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $processCategorizationColorValue = false;
             $processCategorizationAuditData = false;
 
+            //@mitesh@20112026#RepeatSectionCompletedAuditBot - Remember a new answer insert on Repeat Section (Add) of an already submitted audit
+            $loadedAuditData = (isset($audit_data) && is_object($audit_data)) ? $audit_data : null;
+            $isCompletedAuditSectionRepeat = $this->isCompletedAuditSectionRepeat($isDraft, $isAuditEditMode, $loadedAuditData, $last_section_repeat_id);
+            $insertedRepeatAnswerOnCompletedAudit = false;
+
             foreach ($form_answer_array as $key_s => $value_section) {
 
                 $fvf_section_id = $value_section->fvf_section_id;
@@ -1566,6 +1572,10 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                                 $this->response($error, 500);
                             endif;
 
+                            if ($isCompletedAuditSectionRepeat) {
+                                $insertedRepeatAnswerOnCompletedAudit = true;
+                            }
+
                             $this->softDeleteDuplicateAuditAnswers(
                                 $fvf_main_audit_id,
                                 $fvf_section_id,
@@ -1826,29 +1836,14 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
             //@kiran@30062026#botforbuttonNew - Improvement  - Audit level edit - Need to call functionality to add a bot (PICL Requirement)
             if((int)$isAuditEditMode === 1 && !empty($fvf_main_audit_id) && !empty($module_id)){
-                try {
-                    $btnlocationID = 10; //Button Location ID defined in dynamic button add screen - Answer Edit
-                    $findBot = $this->Sitefunction->fetchData("modules_url", [
-                        "module_id"          => $module_id,
-                        "button_url_type"    => '3',
-                        "is_button_location" => $btnlocationID,
-                    ])[0] ?? false;
-                    if($findBot && !empty($findBot->modules_url_id)){
-                        $argb = [
-                            "form_id"        => $fvf_main_form_id  ?? null,
-                            "audit_id"       => $fvf_main_audit_id,
-                            "audit_date"     => CURRENT_DATETIME,
-                            "id"             => $findBot->modules_url_id,
-                            "param_id"       => null,  // not applicable for audit-edit trigger
-                            "next_form_json" => null,  // not applicable for audit-edit trigger
-                        ];
-                        $this->BotModel->dynamicButtonBotApi($argb);
-                    }
-                } catch(\Throwable $e) {
-                    log_message('error', 'botforbuttonNew audit-edit bot call failed: ' . $e->getMessage());
-                }
+                $this->triggerAuditAnswerEditBot($module_id, $fvf_main_form_id, $fvf_main_audit_id);
             }
             //end@kiran@30062026#botforbuttonNew
+
+            //@mitesh@20112026#RepeatSectionCompletedAuditBot - Same Audit-Answer Edit bot when a completed audit gets a new repeated section
+            if ($insertedRepeatAnswerOnCompletedAudit && !empty($fvf_main_audit_id) && !empty($module_id)) {
+                $this->triggerAuditAnswerEditBot($module_id, $fvf_main_form_id, $fvf_main_audit_id);
+            }
 
             //@kiran@9062025#allowauditresubmit - 386659 - The NC Audits tab displays the status based on the NC closure form workflow status
             if($is_resubmit_icon == 1 && $clone_reference_audit_id){
@@ -1912,6 +1907,49 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 'message' => $e->getMessage()//$e->getLine()
             ];
             $this->response($error, 500);
+        }
+    }
+
+    //@mitesh@20112026#RepeatSectionCompletedAuditBot - Repeat Section (Add) on an audit that was already submitted. Audit edit keeps its own call.
+    private function isCompletedAuditSectionRepeat($isDraft, $isAuditEditMode, $auditData, $lastSectionRepeatId)
+    {
+        if ((int) $isDraft === 1 || (int) $isAuditEditMode === 1) {
+            return false;
+        }
+        if (!is_object($auditData) || (int) $auditData->is_draft_save !== 0) {
+            return false;
+        }
+        return $lastSectionRepeatId !== null && $lastSectionRepeatId !== '';
+    }
+
+    //@kiran@30062026#botforbuttonNew - Audit-Answer Edit bot (location 10)
+    private function triggerAuditAnswerEditBot($moduleId, $formId, $auditId)
+    {
+        if (empty($moduleId) || empty($auditId)) {
+            return;
+        }
+        try {
+            $this->load->model("v3/BotModel");
+            $btnlocationID = 10; //Button Location ID defined in dynamic button add screen - Answer Edit
+            $findBot = $this->Sitefunction->fetchData("modules_url", [
+                "module_id"          => $moduleId,
+                "button_url_type"    => '3',
+                "is_button_location" => $btnlocationID,
+            ])[0] ?? false;
+            if (!$findBot || empty($findBot->modules_url_id)) {
+                return;
+            }
+            $argb = [
+                "form_id"        => $formId ?? null,
+                "audit_id"       => $auditId,
+                "audit_date"     => CURRENT_DATETIME,
+                "id"             => $findBot->modules_url_id,
+                "param_id"       => null,
+                "next_form_json" => null,
+            ];
+            $this->BotModel->dynamicButtonBotApi($argb);
+        } catch (\Throwable $e) {
+            log_message('error', 'botforbuttonNew audit-edit bot call failed: ' . $e->getMessage());
         }
     }
 
@@ -2132,12 +2170,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $upload_path = ANSWER_IMAGE_PATH . $year . '/' . $month . '/';
                     
                     if (!is_dir($upload_path)) :
-                        mkdir($upload_path, 0777, true);
+                        mkdir($upload_path, DIR_WRITE_MODE, true);
                         $this->ImageUpload->createIndexHtml($upload_path);
                     endif;
     
                     // Generate new file name
-                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $imgcmEx[1];
+                    $newFileName = strtotime(CURRENT_DATETIME) . random_int(10, 50) . '.' . $imgcmEx[1];
                     $newImagePath = $upload_path . $newFileName;
     
                     // Attempt to copy the file
@@ -2170,12 +2208,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $upload_path = ANSWER_IMAGE_PATH . $year . '/' . $month . '/';
                     
                     if (!is_dir($upload_path)) :
-                        mkdir($upload_path, 0777, true);
+                        mkdir($upload_path, DIR_WRITE_MODE, true);
                         $this->ImageUpload->createIndexHtml($upload_path);
                     endif;
     
                     // Generate new file name
-                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $imgcmEx[1];
+                    $newFileName = strtotime(CURRENT_DATETIME) . random_int(10, 50) . '.' . $imgcmEx[1];
                     $newImagePath = $upload_path . $newFileName;
     
                     // Attempt to copy the file
@@ -2196,7 +2234,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $answerExattach = explode('.', $value->answer);
                 if (count($answerExattach) >= 2) {
                     // Generate new file name
-                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $answerExattach[1];
+                    $newFileName = strtotime(CURRENT_DATETIME) . random_int(10, 50) . '.' . $answerExattach[1];
                     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answertype_attachment/";
                     $newImagePath = $upload_path . $newFileName;
                     // Attempt to copy the file

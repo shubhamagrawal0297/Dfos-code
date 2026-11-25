@@ -137,7 +137,9 @@ class IOTReportControllerNew extends CI_Controller
             "recordsFiltered" => $this->IOTReportModel->row_count_filter($_POST),
             "data" => $result,
         );
-        echo json_encode($output);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($output));
     }
 	public function tags_quarters() {
         $resource_id = $this->input->get("resource_id");
@@ -287,19 +289,27 @@ class IOTReportControllerNew extends CI_Controller
         }
         $shift_data = $this->Sitefunction->getIdWiseData("tbl_shift","shift_id",$shift_id);
         $shift_arg = "";
+        $date_mode = '';
+        $range_start = '';
+        $range_end = '';
         if(!empty($shift_data)){
             $start_time = $shift_data->start_time != '' ? $shift_data->start_time : '';
             $end_time = $shift_data->end_time != '' ? $shift_data->end_time : '';
             if($start_time != '' && $end_time != ''){
+                $date_mode = 'timestamp';
                 if($shift_id == 11){
                     $end_date = date('Y-m-d', strtotime($todate . ' +1 day'));
-                    $date_arg = " where(timestamp(created_at) between '".$todate.' '.$start_time."' and '".$end_date.' '.$end_time."') ";
+                    $range_start = $todate.' '.$start_time;
+                    $range_end = $end_date.' '.$end_time;
                 }else{
-                    $date_arg = " where(timestamp(created_at) between '".$todate.' '.$start_time."' and '".$todate.' '.$end_time."') ";
+                    $range_start = $todate.' '.$start_time;
+                    $range_end = $todate.' '.$end_time;
                 }
             }
         }else{
-            $date_arg = " where(date(created_at) between '".$todate."' and '".$todate."') ";
+            $date_mode = 'date';
+            $range_start = $todate;
+            $range_end = $todate;
         }
         $_GET['fvf_main_form_id'] = $fvf_main_form_id;
         $_GET['location_id'] = $location_id;
@@ -332,31 +342,23 @@ class IOTReportControllerNew extends CI_Controller
                 {
                     $resource_name = $multiAnswers->answer;
                     $location_id = 0;
-                    $location_data = $this->db->query("select location_id from locations where location_name = '".$resource_name."' and deleted_at = '0000-00-00 00:00:00' ;");
+                    $location_data = $this->db->query(
+                        "select location_id from locations where location_name = ? and deleted_at = '0000-00-00 00:00:00'",
+                        array($resource_name)
+                    );
                     if($location_data->num_rows() > 0){
                         $location_id = $location_data->row()->location_id;
                     }
                     if($location_id > 0){
                         $tag_id = '';
-                        $tag_data = $this->db->query(" SELECT tag_id FROM ank_tags where resource_id = ".$location_id." AND tag_type = 'Machine ON' and deleted_at = '0000-00-00 00:00:00' ;");
+                        $tag_data = $this->db->query(
+                            "SELECT tag_id FROM ank_tags where resource_id = ? AND tag_type = 'Machine ON' and deleted_at = '0000-00-00 00:00:00'",
+                            array((int) $location_id)
+                        );
                         if($tag_data->num_rows() > 0){
                             $tag_id = $tag_data->row()->tag_id;
                         }
-                        if($quarter_table == 'current_q'){
-                            $table_name = "plc_floattable_".$location_id."_countbool"; 
-                        }else{
-                            // $table_name = "plc_floattable_".$location_id.'_'.$quarter_table; 
-                            $table_name = "plc_floattable_".$location_id.'_'.$quarter_table; 
-                        }
-                        $columns_name = !empty($tag_id) ? 'tag'.$tag_id : '';
-                        if($this->db->table_exists($table_name) && $this->db->field_exists($columns_name,$table_name)){
-                            $sql_qq = "select sum(".$columns_name.") as total_tag_sum from ".$table_name." ".$date_arg;
-                            // echo $sql_qq.'<br>';
-                            $total_tagdata = $this->db->query($sql_qq);
-                            if($total_tagdata->num_rows() > 0){
-                                $actul_run_time = $total_tagdata->row()->total_tag_sum;
-                            }
-                        }
+                        $actul_run_time = $this->productionMachineOnSum($location_id, $quarter_table, $tag_id, $date_mode, $range_start, $range_end);
                     }
                 }
                 if($value_q->fvf_main_field_id == '28524')
@@ -371,11 +373,14 @@ class IOTReportControllerNew extends CI_Controller
             $product_kg_daywise =  0;
             if(!empty($product_type) && !empty($resource_name)){
                 $fvf_main_form_id_new = 1020;
-                $sql_query = "select fvf_main_audit_id from form_via_form_main_audit_answers where fvf_main_audit_id in(select fvf_main_audit_id from form_via_form_main_audit_answers where fvf_main_form_id = 1020 and answer = '".$product_type."' and fvf_main_field_type = 'Material') and fvf_main_form_id = 1020  and answer = '".$resource_name."' and fvf_main_field_type = 'Resource';";
-                $last_result = $this->db->query($sql_query);
+                $sql_query = "select fvf_main_audit_id from form_via_form_main_audit_answers where fvf_main_audit_id in(select fvf_main_audit_id from form_via_form_main_audit_answers where fvf_main_form_id = 1020 and answer = ? and fvf_main_field_type = 'Material') and fvf_main_form_id = 1020  and answer = ? and fvf_main_field_type = 'Resource'";
+                $last_result = $this->db->query($sql_query, array($product_type, $resource_name));
                 $fvf_main_audit_id = $last_result->num_rows() > 0 ? $last_result->row()->fvf_main_audit_id : "";
                 if(!empty($fvf_main_audit_id)){
-                    $product_kg = $this->db->query("SELECT answer FROM form_via_form_main_audit_answers where fvf_main_form_id = 1020 and fvf_main_audit_id = ".$fvf_main_audit_id." and fvf_main_field_id = 28522 ;");
+                    $product_kg = $this->db->query(
+                        "SELECT answer FROM form_via_form_main_audit_answers where fvf_main_form_id = 1020 and fvf_main_audit_id = ? and fvf_main_field_id = 28522",
+                        array($fvf_main_audit_id)
+                    );
                     if(!empty($shift_id)){
                         $product_kg_daywise = $product_kg->num_rows() > 0 ? round($product_kg->row()->answer / 2,2) : '';
                     }else{
@@ -404,7 +409,9 @@ class IOTReportControllerNew extends CI_Controller
             "recordsFiltered" => $this->IOTReportModel->production_count_filter($_GET),
             "data" => $dataArray,
         );
-        echo json_encode($output);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($output));
     }
     // end production report 
 
@@ -506,7 +513,9 @@ class IOTReportControllerNew extends CI_Controller
             "recordsFiltered" => $this->IOTReportModel->row_count_filter($_POST),
             "data" => $result_array,
         );
-        echo json_encode($output);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($output));
     }
     /*process report end */
 
@@ -519,4 +528,39 @@ class IOTReportControllerNew extends CI_Controller
         // echo "<pre>";print_r($this->data['result']);
     }
     /*end*/
+
+    private function productionMachineOnSum($location_id, $quarter_table, $tag_id, $date_mode, $range_start, $range_end)
+    {
+        $location_id = (int) $location_id;
+        $tag_id = (int) $tag_id;
+        if ($location_id <= 0 || $tag_id <= 0) {
+            return 0;
+        }
+        if ($quarter_table === 'current_q') {
+            $table_name = 'plc_floattable_' . $location_id . '_countbool';
+        } elseif (is_string($quarter_table) && preg_match('/^processed_q([1-4])_([0-9]{4})$/', $quarter_table, $quarter_match)) {
+            $table_name = 'plc_floattable_' . $location_id . '_processed_q' . (int) $quarter_match[1] . '_' . (int) $quarter_match[2];
+        } else {
+            return 0;
+        }
+        $columns_name = 'tag' . $tag_id;
+        if (!$this->db->table_exists($table_name) || !$this->db->field_exists($columns_name, $table_name)) {
+            return 0;
+        }
+        $date_sql = '';
+        $date_binds = array();
+        if ($date_mode === 'timestamp') {
+            $date_sql = " where(timestamp(created_at) between ? and ?) ";
+            $date_binds = array($range_start, $range_end);
+        } elseif ($date_mode === 'date') {
+            $date_sql = " where(date(created_at) between ? and ?) ";
+            $date_binds = array($range_start, $range_end);
+        }
+        $sql_qq = "select sum(" . $columns_name . ") as total_tag_sum from " . $table_name . " " . $date_sql;
+        $total_tagdata = $this->db->query($sql_qq, $date_binds);
+        if ($total_tagdata->num_rows() > 0) {
+            return $total_tagdata->row()->total_tag_sum;
+        }
+        return 0;
+    }
 }

@@ -47,7 +47,7 @@ $this->load->view("layout/header");
                         </span>
                     </h3>
                 </div>
-                <a href="<?= $backURL ?>" class="btn btn-white sf-page-back-btn">
+                <a href="<?= htmlspecialchars((string) $backURL, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-white sf-page-back-btn">
                     <i class="la la-angle-left sf-page-back-btn__icon" aria-hidden="true"></i>
                     <span>Back</span>
                 </a>
@@ -82,7 +82,12 @@ $this->load->view("layout/header");
                     <form method="post"
                         action="<?= site_url('admin/form_via_form/FormViaFormGuiController/addUniqueNumber'); ?>">
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
+                        <?php if ($screen !== null && $screen !== false && $screen !== '') { ?>
+<input type="hidden" name="screen" value="<?= htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
+<?php if ($referenceId !== null && $referenceId !== false && $referenceId !== '') { ?>
+<input type="hidden" name="reference_form_id" value="<?= htmlspecialchars((string) $referenceId, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                         <div class="sf-formname-modal__field">
                             <label for="form_unique_number_<?= $fvf_main_form_id; ?>">Checksheet Unique Number</label>
@@ -124,7 +129,12 @@ $this->load->view("layout/header");
                     <form method="post"
                         action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
+                        <?php if ($screen !== null && $screen !== false && $screen !== '') { ?>
+<input type="hidden" name="screen" value="<?= htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
+<?php if ($referenceId !== null && $referenceId !== false && $referenceId !== '') { ?>
+<input type="hidden" name="reference_form_id" value="<?= htmlspecialchars((string) $referenceId, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
                         <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id"
                             value="<?= $fvf_main_form_id; ?>">
 
@@ -177,7 +187,7 @@ $this->load->view("layout/header");
                                     <div class="form-group m-form__group ">
                                         <div class="custom-control custom-checkbox pl-0">
 
-                                            <a id="hrefdata_<?= $fvf_main_form_id; ?>" target="_blank" <?php
+                                            <a id="hrefdata_<?= $fvf_main_form_id; ?>" target="_blank" rel="noopener noreferrer" <?php
                                               if ($open_url_status == '1') { ?> style="display: block;" <?php } else { ?>
                                                     style="display: none;" <?php } ?>>
                                                 <span style="margin-left: 67px;"><img style="height: 68px;width: 68px;" <?php
@@ -229,7 +239,7 @@ $this->load->view("layout/header");
                                         <?= ($open_url_status == '1' ? '' : 'style="display:none;"'); ?>>
                                         Click here to copy open url
                                     </button>
-                                    <!-- <a target="_blank" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
+                                    <!-- <a target="_blank" rel="noopener noreferrer" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
                                                            Click to render open url
                                                          </a> -->
                                 </div>
@@ -356,7 +366,12 @@ $this->load->view("layout/header");
                     <form method="post"
                         action="<?= site_url('admin/save-checksheet-setting'); ?>">
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
+                        <?php if ($screen !== null && $screen !== false && $screen !== '') { ?>
+<input type="hidden" name="screen" value="<?= htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
+<?php if ($referenceId !== null && $referenceId !== false && $referenceId !== '') { ?>
+<input type="hidden" name="reference_form_id" value="<?= htmlspecialchars((string) $referenceId, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
                         <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id"
                             value="<?= $fvf_main_form_id; ?>">
                         <input type="hidden" name="userid"
@@ -664,7 +679,7 @@ $this->load->view("layout/header");
                         <?php if (file_exists('uploads/form_via_form/qrcodes/' . $fvf_main_qrcode)): ?>
                             <div class="sf-vc-control-tile controls_btn">
                                 <a href="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $fvf_main_qrcode; ?>" class="btn"
-                                    target="_blank" title="QR code">
+                                    target="_blank" rel="noopener noreferrer" title="QR code">
                                     <img src="<?= site_url(); ?>uploads/form_via_form/qrcodes/<?= $fvf_main_qrcode; ?>"
                                         width="20" />
                                     <h5>QR</h5>
@@ -771,7 +786,12 @@ $this->load->view("layout/header");
 
                                                     <input type="hidden" name="csrf_token"
                                                         value="<?= $this->security->get_csrf_hash(); ?>" />
-                                                    <?= formviaform_view_controls_query_hidden_fields($screen, $referenceId); ?>
+                                                    <?php if ($screen !== null && $screen !== false && $screen !== '') { ?>
+<input type="hidden" name="screen" value="<?= htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
+<?php if ($referenceId !== null && $referenceId !== false && $referenceId !== '') { ?>
+<input type="hidden" name="reference_form_id" value="<?= htmlspecialchars((string) $referenceId, ENT_QUOTES, 'UTF-8'); ?>">
+<?php } ?>
                                                     <input type="hidden" name="fvf_main_form_id"
                                                         value="<?= $fvf_main_form_id; ?>">
                                                     <div class="m-portlet__body">
@@ -941,13 +961,7 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css"
-    integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g=="
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"
-    integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw=="
-    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<?php $this->load->view('layout/cdn/toastr'); ?>
 <script type="text/javascript">
     $(document).ready(function () {
         //    $(".form_only_access_qrcode").bootstrapSwitch();
@@ -1115,8 +1129,8 @@ $this->load->view("layout/header");
                 url: site_url + 'admin/form_via_form/FormViaFormGuiController/getModuleWiseUsers',
                 data: {
                     fvf_main_form_id: fvf_main_form_id,
-                    screen: <?= json_encode($screen); ?>,
-                    reference_form_id: <?= json_encode(!empty($referenceId) ? $referenceId : ''); ?>
+                    screen: <?= json_encode(htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8')); ?>,
+                    reference_form_id: <?= json_encode(htmlspecialchars((string) (!empty($referenceId) ? $referenceId : ''), ENT_QUOTES, 'UTF-8')); ?>
                 },
                 success: function (response) {
                     $(".consumption_div").html(response);
@@ -1143,8 +1157,8 @@ $this->load->view("layout/header");
                 url: site_url + 'admin/form_via_form/FormViaFormGuiController/getMqttSetting',
                 data: {
                     fvf_main_form_id: fvf_main_form_id,
-                    screen: <?= json_encode($screen); ?>,
-                    reference_form_id: <?= json_encode(!empty($referenceId) ? $referenceId : ''); ?>
+                    screen: <?= json_encode(htmlspecialchars((string) $screen, ENT_QUOTES, 'UTF-8')); ?>,
+                    reference_form_id: <?= json_encode(htmlspecialchars((string) (!empty($referenceId) ? $referenceId : ''), ENT_QUOTES, 'UTF-8')); ?>
                 },
                 success: function (response) {
                     $(".feature_mqtt_setting_div").html(response);

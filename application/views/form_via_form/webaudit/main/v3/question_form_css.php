@@ -58,7 +58,6 @@
     }
 
     .delete-upload-img {
-        margin-right: 2px;
         border: 1px solid grey;
         padding: 3px;
         width: 150px;
@@ -1214,4 +1213,16 @@
         }
     }
     /* end */
+
+    /* Number answer type: hide spinner arrows. Input stays type=number. */
+    .m-content input[type="number"]::-webkit-outer-spin-button,
+    .m-content input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .m-content input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
 </style>

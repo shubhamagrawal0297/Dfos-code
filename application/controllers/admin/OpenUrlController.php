@@ -1,11 +1,12 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class OpenUrlController extends CI_Controller {
 
     public function __construct()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('Sitefunction');
         $this->load->model('CompanyModel');
@@ -530,7 +531,6 @@ class OpenUrlController extends CI_Controller {
         echo $fvf_main_audit_id;
     }
     public function machineDataShow(){
-        header('Access-Control-Allow-Origin: *');
         $resource_id = $this->input->get('resource_id');
         $is_counter = $this->input->get('is_counter');
         $locaiton_data = $this->SitefunctionIot->get_data_by_id("locations","location_id",$resource_id,"location_id,location_name,company_id",array("deleted_at"=>"0000-00-00 00:00:00"))[0] ?? "";
@@ -699,7 +699,7 @@ class OpenUrlController extends CI_Controller {
     }
     /*@nilesh 26/10/2023 get row table data machine wise */
     // public function getMachineData(){
-    //     header('Access-Control-Allow-Origin: *');
+    
     //     $resource_id = $this->input->get("location_id");
     //     $location_id = $resource_id ?? 1;
 
@@ -726,7 +726,6 @@ class OpenUrlController extends CI_Controller {
     /* end */
 
     public function getMachineData(){
-        header('Access-Control-Allow-Origin: *');
         $unit_id = $this->input->get("unit_id");
         $unit_id = $unit_id;
         $unit_array = array('','UNIT 1','UNIT 2','UNIT 3','UNIT 4');
@@ -791,7 +790,7 @@ class OpenUrlController extends CI_Controller {
     // @nilesh@10022025##machine oee data api
     public function machine_oee_data(){
         $this->load->model("ThingsConnectReportModel");
-        // header('Access-Control-Allow-Origin: *');
+        
         $resource_id = $this->input->get('resource_id');
 
         $is_counter = $this->input->get('is_counter');
