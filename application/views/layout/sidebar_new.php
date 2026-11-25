@@ -349,14 +349,21 @@ if($module_id){
                             </span>
                         </a>
                     </li>
-                    <?php /* @mitesh@02092026#UserTaskActivityTransfer */ ?>
+                    <!-- end@Maulik -->
+                <?php endif; ?>
+                <?php
+                //@mitesh@02092026#UserTaskActivityTransfer
+                //@mitesh@25112026#TaskTransferItAdminAccess - Company Admin always; IT Admin only with Digital Twin special access
+                $can_access_task_transfer_menu = ((int) $user_role === 2 && !$hideSetupInfraSidebar)
+                    || ((int) $user_role === 7 && $this->UrlAccessModel->hasTaskTransferAccess());
+                ?>
+                <?php if ($can_access_task_transfer_menu) : ?>
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                         <a href="<?= site_url(); ?>admin/formviaform/task-transfer" class="m-menu__link">
                             <img src="<?= site_url(); ?>assets/image_used/menu/new/user-persona.svg?v=3" alt="Task Transfer" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">Task Transfer</span>
                         </a>
                     </li>
-                    <!-- end@Maulik -->
                 <?php endif; ?>
                 <?php if (!$hideSettingsSidebar) : ?>
                 <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1 js-settings-flyout" aria-haspopup="true" data-menu-submenu-toggle="hover">
