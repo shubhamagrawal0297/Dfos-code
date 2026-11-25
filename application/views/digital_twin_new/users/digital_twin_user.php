@@ -274,8 +274,8 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     </div>
 </div>
 <div class="modal fade" id="userAddEditView" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:7% !important;margin-bottom:0 !important;">
-        <div class="modal-content" style="margin:0 !important; max-width: 100% !important;">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
                     User Details
@@ -506,6 +506,47 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             width: auto !important;
             max-width: 100%;
             min-width: max-content;
+        }
+    }
+
+    /* Keep the user form below the fixed app header. The title and close stay put; the fields scroll. */
+    #userAddEditView.modal.show {
+        margin: 0 !important;
+        padding-top: 88px !important;
+        overflow: hidden !important;
+    }
+    #userAddEditView .modal-dialog {
+        max-width: 90% !important;
+        width: 90%;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 auto 12px !important;
+    }
+    #userAddEditView .modal-content {
+        margin: 0 !important;
+        max-height: calc(100vh - 108px);
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+    }
+    #userAddEditView .modal-header {
+        flex: 0 0 auto;
+    }
+    #userAddEditView .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: calc(100vh - 180px);
+        overflow-y: auto;
+    }
+    @media (max-width: 992px) {
+        #userAddEditView.modal.show {
+            padding-top: 68px !important;
+        }
+        #userAddEditView .modal-content {
+            max-height: calc(100vh - 88px);
+        }
+        #userAddEditView .modal-body {
+            max-height: calc(100vh - 160px);
         }
     }
     

@@ -174,6 +174,20 @@ if($user_role == 2){
     .toggleImg { float: right; margin-top: 7px;}
     .toggleImg img { width: 26px; height: 26px; margin-right: 3px !important; }
     .dropdown img { width: 20px; height: 20px; margin-top: 6px}
+    /* An open action menu must not widen the page or add a horizontal scrollbar. */
+    html, body {
+        overflow-x: hidden;
+    }
+    body > .dropdown-menu.infra-row-menu {
+        position: fixed !important;
+        right: auto !important;
+        bottom: auto !important;
+        float: none !important;
+        transform: none !important;
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        z-index: 1070;
+    }
     @media (max-width: 991px) {
         #com_border .m-accordion__item-head {
             display: flex;
@@ -1082,6 +1096,27 @@ if($user_role == 2){
 
 <script type="text/javascript">
 
+    function focusInfraPopupField(modalSelector, fieldSelector) {
+        $(document).on('shown.bs.modal', modalSelector, function () {
+            var field = this.querySelector(fieldSelector);
+            var end;
+            if (!field) {
+                return;
+            }
+            field.focus();
+            if (typeof field.setSelectionRange !== 'function') {
+                return;
+            }
+            end = field.value.length;
+            field.setSelectionRange(end, end);
+        });
+    }
+
+    focusInfraPopupField('.add_site', 'input[name="site_name"]');
+    focusInfraPopupField('#plant_model', 'input[name="plant_name"]');
+    focusInfraPopupField('.department_model', 'input[name="department_name"]');
+    focusInfraPopupField('.line_model', 'input[name="line_name"]');
+
 // ----------------------------- Site Add/Edit -----------------------------
     function siteNameIsOnlySpaces(value) {
         return typeof value === 'string' && value !== '' && value.trim() === '';
@@ -1270,6 +1305,133 @@ if($user_role == 2){
             }
         });
     });
+
+    function findInfraActionMenu(dropdownEl) {
+        var nested = dropdownEl.querySelector('.dropdown-menu');
+        var menus;
+        var index;
+        var parent;
+
+        if (nested) {
+            return nested;
+        }
+        menus = document.body.children;
+        for (index = 0; index < menus.length; index++) {
+            if (!menus[index].classList || !menus[index].classList.contains('dropdown-menu')) {
+                continue;
+            }
+            parent = $(menus[index]).data('parent');
+            if (parent && parent[0] === dropdownEl) {
+                return menus[index];
+            }
+        }
+        return null;
+    }
+
+    function infraMenuShouldOpenAbove(toggle, menuHeight) {
+        var head = toggle.closest('.m-accordion__item-head');
+        var margin = 8;
+        var headerClearance = 88;
+        var spaceAbove;
+        var spaceBelow;
+        var rect;
+
+        if (!head || head.classList.contains('collapsed')) {
+            return false;
+        }
+        rect = toggle.getBoundingClientRect();
+        spaceAbove = rect.top - headerClearance;
+        spaceBelow = window.innerHeight - rect.bottom - margin;
+        return spaceAbove >= Math.min(menuHeight, spaceBelow);
+    }
+
+    function placeInfraActionMenu(toggle, menu) {
+        var rect = toggle.getBoundingClientRect();
+        var margin = 8;
+        var headerClearance = 88;
+        var menuWidth;
+        var menuHeight;
+        var left;
+        var top;
+        var available;
+
+        menu.style.display = 'block';
+        menu.style.setProperty('position', 'fixed', 'important');
+        menu.style.setProperty('right', 'auto', 'important');
+        menu.style.setProperty('bottom', 'auto', 'important');
+        menu.style.setProperty('float', 'none', 'important');
+        menu.style.setProperty('transform', 'none', 'important');
+        menu.style.setProperty('width', 'max-content', 'important');
+        menu.style.margin = '0';
+        menu.style.zIndex = '1070';
+        menu.style.maxHeight = 'none';
+        menu.style.overflowY = 'visible';
+
+        menuWidth = menu.offsetWidth;
+        menuHeight = menu.offsetHeight;
+        left = rect.right - menuWidth;
+        if (left < margin) {
+            left = margin;
+        }
+        if (left + menuWidth > document.documentElement.clientWidth - margin) {
+            left = Math.max(margin, document.documentElement.clientWidth - menuWidth - margin);
+        }
+
+        top = rect.bottom + 4;
+        if (infraMenuShouldOpenAbove(toggle, menuHeight)) {
+            top = rect.top - menuHeight - 4;
+        }
+        if (top < headerClearance) {
+            top = headerClearance;
+        }
+        available = window.innerHeight - top - margin;
+        if (available < menuHeight) {
+            menu.style.maxHeight = available + 'px';
+            menu.style.overflowY = 'auto';
+        }
+        menu.style.left = left + 'px';
+        menu.style.top = top + 'px';
+    }
+
+    // The shared placer shifts this menu left, so it cuts across the department row underneath.
+    document.addEventListener('click', function (e) {
+        var toggle;
+        var dropdownEl;
+        var menu;
+        var $menu;
+        var isOpen;
+
+        if (!e.target || typeof e.target.closest !== 'function') {
+            return;
+        }
+        toggle = e.target.closest('#com_border [data-toggle="dropdown"]');
+        if (!toggle) {
+            return;
+        }
+        dropdownEl = toggle.closest('.dropdown');
+        if (!dropdownEl) {
+            return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+
+        menu = findInfraActionMenu(dropdownEl);
+        if (!menu) {
+            return;
+        }
+        if (menu.parentNode !== document.body) {
+            $(menu).detach().appendTo(document.body).data('parent', $(dropdownEl));
+        }
+        menu.classList.add('infra-row-menu');
+        $menu = $(menu);
+        isOpen = $menu.is(':visible');
+        $('.dropdown-menu').not($menu).hide().removeClass('show');
+        if (isOpen) {
+            $menu.hide().removeClass('show');
+            return;
+        }
+        placeInfraActionMenu(toggle, menu);
+    }, true);
 </script>
 <?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
 <?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

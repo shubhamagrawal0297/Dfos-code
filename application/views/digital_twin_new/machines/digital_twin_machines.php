@@ -226,6 +226,13 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         width: 100% !important;
         overflow-x: visible !important;
     }
+    /* Keep the row action menu above the table and the fixed header. */
+    #sample_1 td .dropdown {
+        position: relative;
+    }
+    body > .dropdown-menu.machine-row-menu {
+        z-index: 1070;
+    }
     #sample_1_wrapper .machine-toolbar .dataTables_filter input {
         width: 100% !important;
         height: 38px !important;
@@ -1359,6 +1366,119 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         // Reset padding-left for search field
         $(".select2-search__field").css("padding-left", 10 + "px");
     });
+
+    function findMachineActionMenu(dropdownEl) {
+        var nested = dropdownEl.querySelector('.dropdown-menu');
+        var menus;
+        var index;
+        var parent;
+
+        if (nested) {
+            return nested;
+        }
+        menus = document.body.children;
+        for (index = 0; index < menus.length; index++) {
+            if (!menus[index].classList || !menus[index].classList.contains('dropdown-menu')) {
+                continue;
+            }
+            parent = $(menus[index]).data('parent');
+            if (parent && parent[0] === dropdownEl) {
+                return menus[index];
+            }
+        }
+        return null;
+    }
+
+    function placeMachineActionMenu(toggle, menu) {
+        var rect = toggle.getBoundingClientRect();
+        var table = document.getElementById('sample_1');
+        var tableLeft = table ? table.getBoundingClientRect().left : 8;
+        var margin = 8;
+        var menuWidth;
+        var menuHeight;
+        var left;
+        var top;
+        var spaceBelow;
+        var spaceAbove;
+        var available;
+
+        menu.style.display = 'block';
+        menu.style.position = 'fixed';
+        menu.style.right = 'auto';
+        menu.style.bottom = 'auto';
+        menu.style.transform = 'none';
+        menu.style.margin = '0';
+        menu.style.zIndex = '1070';
+        menu.style.maxHeight = 'none';
+        menu.style.overflowY = 'visible';
+
+        menuWidth = menu.offsetWidth;
+        menuHeight = menu.offsetHeight;
+        left = rect.right - menuWidth;
+        if (left < Math.max(margin, tableLeft)) {
+            left = rect.left;
+        }
+        if (left + menuWidth > window.innerWidth - margin) {
+            left = Math.max(margin, window.innerWidth - menuWidth - margin);
+        }
+
+        spaceBelow = window.innerHeight - rect.bottom - margin;
+        spaceAbove = rect.top - margin;
+        top = rect.bottom + 4;
+        if (menuHeight > spaceBelow && spaceAbove > spaceBelow) {
+            top = rect.top - menuHeight - 4;
+        }
+        if (top < margin) {
+            top = margin;
+        }
+        available = window.innerHeight - top - margin;
+        if (available < menuHeight) {
+            menu.style.maxHeight = available + 'px';
+            menu.style.overflowY = 'auto';
+        }
+        menu.style.left = left + 'px';
+        menu.style.top = top + 'px';
+    }
+
+    // The shared dropdown placer pins a tall first-row menu to the top of the page, which hides that machine's actions.
+    document.addEventListener('click', function (e) {
+        var toggle;
+        var dropdownEl;
+        var menu;
+        var $menu;
+        var isOpen;
+
+        if (!e.target || typeof e.target.closest !== 'function') {
+            return;
+        }
+        toggle = e.target.closest('#sample_1 [data-toggle="dropdown"]');
+        if (!toggle) {
+            return;
+        }
+        dropdownEl = toggle.closest('.dropdown');
+        if (!dropdownEl) {
+            return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+
+        menu = findMachineActionMenu(dropdownEl);
+        if (!menu) {
+            return;
+        }
+        if (menu.parentNode !== document.body) {
+            $(menu).detach().appendTo(document.body).data('parent', $(dropdownEl));
+        }
+        menu.classList.add('machine-row-menu');
+        $menu = $(menu);
+        isOpen = $menu.is(':visible');
+        $('.dropdown-menu').not($menu).hide().removeClass('show');
+        if (isOpen) {
+            $menu.hide().removeClass('show');
+            return;
+        }
+        placeMachineActionMenu(toggle, menu);
+    }, true);
 </script>
 
 <?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
