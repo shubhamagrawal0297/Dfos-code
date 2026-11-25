@@ -402,7 +402,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         if(!$audit_temp_file){
             $status = "error";
-            $message = "Something went wrong";
+            $message = $this->ImageUpload->uploadFailureReason('audit_temp_file');
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
@@ -1444,7 +1444,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         if(!$audit_temp_file){
             $status = "error";
-            $message = "Something went wrong";
+            $message = $this->ImageUpload->uploadFailureReason('audit_temp_file');
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }

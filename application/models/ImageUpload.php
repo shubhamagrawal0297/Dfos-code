@@ -519,13 +519,46 @@ class ImageUpload extends CI_Model
         return false;
     }
 
+    private string $uploadRejectReason = '';
+
+    private function rejectUpload(string $reason): bool
+    {
+        $this->uploadRejectReason = $reason;
+        return false;
+    }
+
+    public function uploadFailureReason(string $field): string
+    {
+        if ($this->uploadRejectReason !== '') {
+            return $this->uploadRejectReason;
+        }
+        if (!isset($_FILES[$field]) || !is_array($_FILES[$field])) {
+            return 'The file is too large. Maximum request size is ' . ini_get('post_max_size') . '.';
+        }
+        $error = isset($_FILES[$field]['error']) ? (int) $_FILES[$field]['error'] : UPLOAD_ERR_NO_FILE;
+        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+            return 'The file is too large. Maximum upload size is ' . ini_get('upload_max_filesize') . '.';
+        }
+        if ($error === UPLOAD_ERR_PARTIAL) {
+            return 'The file was only partially uploaded. Please try again.';
+        }
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            return 'No file was received.';
+        }
+        if ($error !== UPLOAD_ERR_OK) {
+            return 'The file could not be uploaded. Please try again.';
+        }
+        return 'The file could not be saved. Please try again.';
+    }
+
     //@kiran@03032026#newvapt2026 - Block multiple dots (double extension attack)
     private function validateUploadedFile(string $tmpPath, string $originalName): bool
     {
+        $this->uploadRejectReason = '';
         $allowedExtensions = $this->allowedExtensions();
         
         if (!file_exists($tmpPath)) {
-            return false;
+            return $this->rejectUpload('The uploaded file was not received.');
         }      
 
         // 1️⃣ Block double extension
@@ -534,7 +567,7 @@ class ImageUpload extends CI_Model
         if (count($nameParts) > 2) {
             foreach ($nameParts as $part) {
                 if (in_array($part, $dangerousExtensions, true)) {
-                    return false;
+                    return $this->rejectUpload('This file name is not allowed.');
                 }
             }
         }
@@ -543,7 +576,7 @@ class ImageUpload extends CI_Model
 
         // 2️⃣ Validate extension allowed
         if (!in_array($extension, $allowedExtensions, true)) {
-            return false;
+            return $this->rejectUpload('This file type is not allowed.');
         }
 
         // Real JPEG/PNG/GIF files are accepted even when finfo reports a nonstandard MIME.
@@ -557,7 +590,7 @@ class ImageUpload extends CI_Model
         fclose($handle);
 
         if (substr($firstBytes, 0, 2) === "MZ") {
-            return false;
+            return $this->rejectUpload('This file is not allowed.');
         }
 
         // 4️⃣ MIME validation
@@ -615,12 +648,12 @@ class ImageUpload extends CI_Model
         // Normalize MIME
         $realMime = trim(strtolower($realMime));
         if (!isset($mimeMap[$extension])) {
-            return false;
+            return $this->rejectUpload('This file type is not allowed.');
         }
         // Normalize allowed MIME list
         $allowedMimes = array_map('strtolower', $mimeMap[$extension]);
         if (!in_array($realMime, $allowedMimes, true)) {
-            return false;
+            return $this->rejectUpload('The file content does not match the .' . $extension . ' format.');
         }
 
         // 5️⃣ Signature validation for critical types
@@ -651,7 +684,7 @@ class ImageUpload extends CI_Model
             }
 
             if (!$valid) {
-                return false;
+                return $this->rejectUpload('The file content does not match the .' . $extension . ' format.');
             }
         }
 
