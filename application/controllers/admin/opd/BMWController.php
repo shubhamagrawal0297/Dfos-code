@@ -40,7 +40,10 @@ class BMWController extends CI_Controller
                 $data['checksheet_year'] = $year;
                 $data['company_id'] = $company_id ;
                 
-                $data['bmw_list'] = $this->db->query("SELECT * FROM `opd_bmw_form`where chalan_month like '%".$year."-".$month."%'")->result();
+                $data['bmw_list'] = $this->db->query(
+                    "SELECT * FROM `opd_bmw_form` WHERE chalan_month LIKE ?",
+                    array('%' . $year . '-' . $month . '%')
+                )->result();
                 $this->load->view('opd/bmw/bmw_form',$data);
             }
             else
@@ -62,7 +65,10 @@ class BMWController extends CI_Controller
             $year = $this->input->post('checksheet_year');
             $month = $this->input->post('checksheet_date');
             $challan_date = $year.'-'.$month;
-            $challan_no1 = $this->db->query("SELECT challan_no FROM `opd_bmw_form`where chalan_month like '%".$challan_date."%'")->row_array();
+            $challan_no1 = $this->db->query(
+                "SELECT challan_no FROM `opd_bmw_form` WHERE chalan_month LIKE ?",
+                array('%' . $challan_date . '%')
+            )->row_array();
             if(empty($challan_no1)){
                 $challan_no = $this->db->query("SELECT max(challan_no) as m_challan FROM `opd_bmw_form`")->row_array()['m_challan'];
                 $challan_no = $challan_no + 1;
@@ -89,14 +95,20 @@ class BMWController extends CI_Controller
                     $img['bmw_signature'] = $sign_photo;
                     $img['upload_path'] = $sign_dir;
                     $img['challan_no'] = $challan_no;
-                    $count = $this->db->query("SELECT count(challan_no) as c FROM `opd_bmw_signature` where challan_no = $challan_no")->row();
+                    $count = $this->db->query(
+                        "SELECT count(challan_no) as c FROM `opd_bmw_signature` WHERE challan_no = ?",
+                        array($challan_no)
+                    )->row();
                     if($count->c == '0')
                     {
                         $data_insert_id = $this->Sitefunction->insertData("opd_bmw_signature",$img);
                     }
                     else
                     {
-                        $this->db->query("UPDATE opd_bmw_signature SET bmw_signature = '$sign_photo',updated_at='".CURRENT_DATETIME."' WHERE challan_no = $challan_no");    
+                        $this->db->where('challan_no', $challan_no)->update('opd_bmw_signature', array(
+                            'bmw_signature' => $sign_photo,
+                            'updated_at' => CURRENT_DATETIME,
+                        ));
                     }
                 }
             }

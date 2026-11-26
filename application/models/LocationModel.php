@@ -390,7 +390,7 @@ Class LocationModel extends CI_Model
     //     $this->db->where("company_id",$arg['company_id']);
     //     $this->db->where("deleted_at","0000-00-00 00:00:00");
     //     if($arg['searchValue']){
-    //         $this->db->having("(location_name LIKE '%".$arg['searchValue']."%' OR location_id LIKE '%".$arg['searchValue']."%')");
+    //         $this->db->having("(location_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR location_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")");
     //     }
     //     if($arg['is_limit']){
     //         $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -427,7 +427,7 @@ Class LocationModel extends CI_Model
     //     $this->db->where("company_id",$arg['company_id']);
     //     $this->db->where("locations.deleted_at","0000-00-00 00:00:00");
     //     if($arg['searchValue']){
-    //         $this->db->having("(location_name LIKE '%".$arg['searchValue']."%' OR location_id LIKE '%".$arg['searchValue']."%')");
+    //         $this->db->having("(location_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR location_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")");
     //     }
     //     if($arg['is_limit']){
     //         $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -489,9 +489,9 @@ Class LocationModel extends CI_Model
         //echo $this->db->last_query();//exit();
          if($arg['searchValue']){
             // @pravesh @13052024 @Module name search
-            $this->db->having("(locations.location_id LIKE '%".$arg['searchValue']."%' OR locations.location_name LIKE '%".$arg['searchValue']."%' OR assigned_module_names LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(locations.location_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR locations.location_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR assigned_module_names LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
             //old code
-            //$this->db->having("(locations.location_name LIKE '%".$arg['git']."%' OR locations.location_id LIKE '%".$arg['searchValue']."%' OR assigned_module_names LIKE '%".$arg['searchValue']."%')");
+            //$this->db->having("(locations.location_name LIKE '%".$arg['git']."%' OR locations.location_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR assigned_module_names LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")");
         }
 
         #@Nilesh@12112025# module filter apply to machine list 
@@ -598,7 +598,7 @@ Class LocationModel extends CI_Model
         }
 
         if($arg['searchValue']){
-            $this->db->having("(l.location_id LIKE '%".$arg['searchValue']."%' OR l.location_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(l.location_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR l.location_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -728,6 +728,12 @@ Class LocationModel extends CI_Model
         }else{
             return array();
         }
+    }
+
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
     }
 
 }

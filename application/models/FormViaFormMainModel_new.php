@@ -229,7 +229,7 @@ Class FormViaFormMainModel extends CI_Model
         }
 
         if($array_arg['filter_search']){
-            $this->db->where("(fvf.fvf_main_form_name LIKE '%".$array_arg['filter_search']."%' OR fa.form_unique_number = '".$array_arg['filter_search']."')");
+            $this->db->where("(fvf.fvf_main_form_name LIKE " . $this->sqlSearchLike($array_arg['filter_search']) . " OR fa.form_unique_number = " . $this->db->escape((string) $array_arg['filter_search']) . ")", null, false);
             $this->db->where("fa.is_draft_save !=",1);
         }else{
             //$end_date = date("Y-m-d");
@@ -276,7 +276,7 @@ Class FormViaFormMainModel extends CI_Model
             $this->db->where($sub_q);
         }
         if($array_arg['filter_search']){
-            $this->db->where("(form_unique_number = '".$array_arg['filter_search']."')");
+            $this->db->where("(form_unique_number = " . $this->db->escape((string) $array_arg['filter_search']) . ")", null, false);
             $this->db->where("is_draft_save !=",1);
         }
         $this->db->order_by("created_at","desc");
@@ -1611,6 +1611,12 @@ Class FormViaFormMainModel extends CI_Model
             return false;
         }
     }
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
+
 }
 
 ?>

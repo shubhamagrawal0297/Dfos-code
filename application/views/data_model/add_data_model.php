@@ -17,6 +17,33 @@ $this->load->view("layout/header");
     .hidden{
         visibility:hidden;
     }
+    #sample_1 td.data-model-multi-print-cell,
+    #sample_1 th.data-model-multi-print-cell {
+        vertical-align: middle;
+        text-align: center;
+    }
+    #sample_1 .data-model-multi-print-cell .m-checkbox-list {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        line-height: 1;
+    }
+    #sample_1 .data-model-multi-print-cell .m-checkbox {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+        min-height: 24px;
+        margin: 0;
+        padding: 0;
+        line-height: 24px;
+        vertical-align: middle;
+    }
+    #sample_1 .data-model-multi-print-cell .m-checkbox > span {
+        top: 0;
+        left: 0;
+        margin: 0;
+    }
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -31,6 +58,7 @@ $this->load->view("layout/header");
 						<th>Action</th>
                         <th>Data Model Name</th>
 						<th>Table name</th>
+						<th class="data-model-multi-print-cell">Multi Print</th>
 						<th>Created_At</th>
 					</tr>
 				</thead>
@@ -59,6 +87,14 @@ $this->load->view("layout/header");
                             </td>
 							<td><?= htmlspecialchars((string) ($value->data_model_name ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                             <td><?=$value->data_model_table_name ?? '';?></td>
+                            <td class="data-model-multi-print-cell">
+                                <div class="m-checkbox-list">
+                                    <label class="m-checkbox m-checkbox--brand">
+                                        <input type="checkbox" class="data-model-multi-print" value="1" data-id="<?= (int) $value->data_model_id ?>" <?= (isset($value->multi_print) && (int) $value->multi_print === 1) ? 'checked' : '' ?>>
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </td>
                             <td><?=$value->created_at ?? '';?></td>
                         </tr>
                         <?php endforeach; ?>
@@ -306,6 +342,30 @@ $this->load->view("layout/header");
         });
     });
 	//@bhavesh-22062026 assign user for deleting data end
+
+    $(document).on('change', '.data-model-multi-print', function () {
+        var $input = $(this);
+        var enabled = $input.is(':checked') ? 1 : 0;
+        $.ajax({
+            type: 'POST',
+            url: site_url + 'admin/data_model/DataModelController/multiPrintChange',
+            data: {
+                data_model_id: $input.data('id'),
+                multi_print: enabled
+            },
+            dataType: 'json',
+            success: function (response) {
+                if (!response || response.status !== 'success') {
+                    $input.prop('checked', enabled !== 1);
+                    alert((response && response.message) ? response.message : 'Could not update multi print.');
+                }
+            },
+            error: function () {
+                $input.prop('checked', enabled !== 1);
+                alert('Could not update multi print.');
+            }
+        });
+    });
 	
 </script>
 <?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>

@@ -13,7 +13,7 @@ Class NotificationTemplateModel extends CI_Model
         $this->db->where("module_id", $array_arg['module_id']);
 
         if ($array_arg['searchValue']) {
-            $this->db->having("(id LIKE '%" . $array_arg['searchValue'] . "%' OR template_name LIKE '%" . $array_arg['searchValue'] . "%')");
+            $this->db->having("(id LIKE " . $this->sqlSearchLike($array_arg['searchValue']) . " OR template_name LIKE " . $this->sqlSearchLike($array_arg['searchValue']) . ")", null, false);
         }
 
         if ($array_arg['sortName'] && $array_arg['sortValue']) {
@@ -66,7 +66,7 @@ Class NotificationTemplateModel extends CI_Model
         $this->db->group_by('etr.id');
 
         if ($array_arg['searchValue']) {
-            $this->db->having("(etr.id LIKE '%" . $array_arg['searchValue'] . "%' OR etr.rule_name LIKE '%" . $array_arg['searchValue'] . "%' OR met.template_name LIKE '%" . $array_arg['searchValue'] . "%' OR (fvf.fvf_main_form_name LIKE '%" . $array_arg['searchValue'] . "%') OR (fvf.fvf_main_form_id LIKE '%" . $array_arg['searchValue'] . "%'))");
+            $this->db->having("(etr.id LIKE " . $this->sqlSearchLike($array_arg['searchValue']) . " OR etr.rule_name LIKE " . $this->sqlSearchLike($array_arg['searchValue']) . " OR met.template_name LIKE " . $this->sqlSearchLike($array_arg['searchValue']) . " OR (fvf.fvf_main_form_name LIKE " . $this->sqlSearchLike($array_arg['searchValue']) . ") OR (fvf.fvf_main_form_id LIKE " . $this->sqlSearchLike($array_arg['searchValue']) . "))", null, false);
         }
 
         if ($array_arg['sortName'] && $array_arg['sortValue']) {
@@ -97,5 +97,11 @@ Class NotificationTemplateModel extends CI_Model
             return array();
         }
     }
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
+
 }
 ?> 

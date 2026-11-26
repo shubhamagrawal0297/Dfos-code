@@ -450,7 +450,7 @@ class UserLoginController extends CI_Controller
                 // @gunjan@10092024 - #vaptreport - is_reset_password=1 means reset link is active
                 if($resetPasswordStatus == 1)
                 {
-                    $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
+                    $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = ?", array((int) $user_id));
                     if ($matchdata->num_rows() > 0) {
                         $currentPassword = $matchdata->row()->password; //@mitesh@28102024
                         //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
@@ -933,10 +933,10 @@ class UserLoginController extends CI_Controller
         }
             //@end
 
-        $user_id = $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
+        $user_id = (int) $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
         if ($user_id && $password && $old_password) {
-            $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
+            $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = ?", array($user_id));
             if ($matchdata->num_rows() > 0) {
                 $currentPassword = $matchdata->row()->password; //@mitesh@28102024
                 //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable

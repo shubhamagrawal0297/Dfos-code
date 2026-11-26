@@ -483,7 +483,7 @@ class LoginController extends CI_Controller
             //@end 
 
             //@mitesh@28102024 - Check user's current password to verify with New password
-            $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
+            $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = ?", array((int) $user_id));
             if ($matchdata->num_rows() > 0) {
 
                 $currentPassword = $matchdata->row()->password; //@mitesh@28102024

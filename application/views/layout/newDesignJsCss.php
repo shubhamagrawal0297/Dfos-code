@@ -1211,6 +1211,9 @@
     //@udit@13082025 - Start - Hide dropdowns on scroll
     window.addEventListener('scroll', function () {
     document.querySelectorAll('.dropdown-menu').forEach(function (menu) {
+        if (menu.classList.contains('machine-row-menu')) {
+            return;
+        }
         if (window.getComputedStyle(menu).display === 'block') {
             menu.style.display = 'none';
         }
