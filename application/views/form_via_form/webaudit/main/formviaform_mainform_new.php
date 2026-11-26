@@ -1047,7 +1047,7 @@ foreach ($form_list as $key => $value_f) {
 				</div> -->
 
 				<!-- @shiv.shankar - 23/11/26 - Added the empty state for the my forms new -->
-				<div class="mf-form-list section-list-container question-list-container">
+				<!-- <div class="mf-form-list section-list-container question-list-container">
 					<?php if (!empty($req_data)): ?>
 						<?php $this->load->view('form_via_form/webaudit/main/formviaform_mainform_list', array('req_data' => $req_data, 'uat_status_text' => $uatStatusText)); ?>
 					<?php else: ?>
@@ -1060,6 +1060,19 @@ foreach ($form_list as $key => $value_f) {
 									<line x1="8" y1="17" x2="13" y2="17"></line>
 								</svg>
 							</div>
+							<h4 class="mf-empty-title">No Data Found</h4>
+							<p class="mf-empty-desc">There are currently no records available to display. Try adjusting your filters or check back later.</p>
+						</div>
+					<?php endif; ?>
+				</div> -->
+
+				<!-- @shiv.shankar - 23/11/26 - Added the empty state for the my forms new -->
+				<div class="mf-form-list section-list-container question-list-container">
+					<?php if (!empty($req_data)): ?>
+						<?php $this->load->view('form_via_form/webaudit/main/formviaform_mainform_list', array('req_data' => $req_data, 'uat_status_text' => $uatStatusText)); ?>
+					<?php else: ?>
+						<div class="mf-empty">
+							<img src="<?= site_url(); ?>assets/image_used/No_record_found.jpg" alt="No records found" class="mf-empty-img">
 							<h4 class="mf-empty-title">No Data Found</h4>
 							<p class="mf-empty-desc">There are currently no records available to display. Try adjusting your filters or check back later.</p>
 						</div>
