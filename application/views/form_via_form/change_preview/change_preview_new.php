@@ -34,6 +34,7 @@ li.section {
     font-size: 14px;
     line-height: 1.5;
     color: #3f4254;
+    margin-left: 25px;
 }
 .change-preview-note strong {
     color: #1f2937;

@@ -4214,6 +4214,11 @@ $route['api/v4/amber/downtime'] = 'api/v4/AmberProductionApiController/downtime'
 $route['admin/winding/line/tracebility/report'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReport';
 $route['admin/winding/line/tracebility/report/filter'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReportFilter';
 // end
+// @Nilesh@26112026## - BLDC loss production report
+$route['admin/bldc/loss/production/report'] = 'admin/things_connect/ThingsConnectReportController/bldcLossProductionReport';
+$route['admin/bldc/loss/production/report/filter'] = 'admin/things_connect/ThingsConnectReportController/bldcLossProductionReportFilter';
+$route['admin/bldc/loss/production/report/update'] = 'admin/things_connect/ThingsConnectReportController/bldcLossProductionUpdate';
+// end
 // @Nilesh@18082026## - api for module wise submission data
 $route['api/v4/module/submission/data/get'] = 'api/v4/OpenApiController/moduleSubmissionData';
 $route['api/v4/module/user/submission/data/get'] = 'api/v4/OpenApiController/moduleUserSubmissionData';
